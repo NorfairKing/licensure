@@ -16,7 +16,6 @@ mkDerivation {
   executableHaskellDepends = [ base ];
   homepage = "https://github.com/NorfairKing/licensure#readme";
   description = "Check that what a set of Nix packages distributes may be distributed";
-  license = lib.licenses.unfree;
-  hydraPlatforms = lib.platforms.none;
+  license = lib.licenses.mit;
   mainProgram = "licensure";
 }

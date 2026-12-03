@@ -11,7 +11,7 @@ category: Nix
 author: Tom Sydney Kerckhove
 maintainer: syd@cs-syd.eu
 copyright: Copyright (c) 2026 Tom Sydney Kerckhove
-license: AllRightsReserved
+license: MIT
 license-file: LICENSE
 
 extra-source-files:

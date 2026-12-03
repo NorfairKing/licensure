@@ -19,6 +19,5 @@ mkDerivation {
   testToolDepends = [ sydtest-discover ];
   homepage = "https://github.com/NorfairKing/licensure#readme";
   description = "Generators for licensure";
-  license = lib.licenses.unfree;
-  hydraPlatforms = lib.platforms.none;
+  license = lib.licenses.mit;
 }
