@@ -9,6 +9,13 @@
       "version": "1.0.4"
     }
   ],
+  "known": {
+    "numactl": {
+      "licenses": [
+        "LGPL-2.1-only"
+      ]
+    }
+  },
   "opaque": [
     "a-rust-program"
   ],
@@ -78,7 +85,8 @@
     "xz": {
       "licenses": [
         "0BSD"
-      ]
+      ],
+      "reason": "liblzma is 0BSD."
     }
   },
   "policy": {

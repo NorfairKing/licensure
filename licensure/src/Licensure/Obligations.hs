@@ -3,8 +3,8 @@
 
 -- | What the first stage writes and the second reads: every part that is
 -- distributed, how, under which licenses, and what that obliges us to.
--- It is there to be read and argued with, so it says which of it a person
--- decided rather than licensure.
+-- It is there to be read and argued with, so it says which of it was decided
+-- by hand rather than derived.
 module Licensure.Obligations
   ( Obligations (..),
     OwedPart (..),
@@ -69,7 +69,7 @@ instance HasCodec OwedPart where
         <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
         <*> requiredField "obligations" "What it obliges us to" .= owedPartOwed
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
-        <*> optionalFieldWithOmittedDefault "overridden" [] "What a person decided rather than licensure" .= owedPartOverridden
+        <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
 
 data Owed = Owed
   { owedNotice :: !Bool,
@@ -104,7 +104,7 @@ instance HasCodec OwedVendored where
         <*> requiredField "notice" "Whether its notice must be shown" .= owedVendoredNotice
 
 data Overridden = Overridden
-  { -- | Which of what licensure found a person overrode.
+  { -- | Which of what licensure derived was decided by hand instead.
     overriddenWhat :: !Text,
     overriddenReason :: !(Maybe Text)
   }

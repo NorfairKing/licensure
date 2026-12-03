@@ -29,7 +29,13 @@ data Fulfilments = Fulfilments
   { -- | The standard license texts, by SPDX identifier.
     fulfilmentsSpdxDir :: !(Path Abs Dir),
     -- | By part name.
-    fulfilmentsParts :: !(Map Text Fulfilment)
+    fulfilmentsParts :: !(Map Text Fulfilment),
+    -- | How licensure knows the obligations of parts that many users
+    -- distribute are fulfilled, by their name, for those the user gives no
+    -- fulfilment of their own.
+    -- It need not be about any part this user distributes, so no entry of it
+    -- is ever stale.
+    fulfilmentsKnown :: !(Map Text Fulfilment)
   }
   deriving (Show, Eq, Generic)
 
@@ -43,6 +49,7 @@ instance HasCodec Fulfilments where
       Fulfilments
         <$> requiredFieldWith "spdxDir" absDirCodec "The standard license texts" .= fulfilmentsSpdxDir
         <*> optionalFieldWithOmittedDefault "parts" mempty "By part name" .= fulfilmentsParts
+        <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
 
 absDirCodec :: JSONCodec (Path Abs Dir)
 absDirCodec = bimapCodec (\s -> maybe (Left (unwords ["Not an absolute directory:", s])) Right (parseAbsDir s)) fromAbsDir stringCodec

@@ -21,7 +21,7 @@ import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.Either (partitionEithers)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isJust)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -47,7 +47,7 @@ obligationsOf :: Manifest -> OweInputs -> Either [OweProblem] Obligations
 obligationsOf manifest inputs =
   let policy = manifestPolicy manifest
       overrideOf :: Text -> PartOverride
-      overrideOf name = Map.findWithDefault emptyPartOverride name (manifestParts manifest)
+      overrideOf = fst . overrideFor manifest
       packages = map (overrideLicenses overrideOf) (manifestPackages manifest)
       byOutput = Map.fromList [(output, package) | package <- packages, output <- packageOutputs package]
       ourPaths = Set.fromList [output | package <- packages, packageOurs package, output <- packageOutputs package]
@@ -71,8 +71,8 @@ obligationsOf manifest inputs =
             | path <- closure,
               Just package <- [Map.lookup path byOutput]
             ]
-      staticResults = [staticPart policy (overrideOf (packageName package)) (oweInputsCabalFiles inputs) package | package <- staticPackages]
-      runtimeParts = [runtimePart package (if isLinked then SectionDynamic else SectionShipped) | (package, isLinked) <- runtimePackages]
+      staticResults = [staticPart policy (overrideFor manifest (packageName package)) (oweInputsCabalFiles inputs) package | package <- staticPackages]
+      runtimeParts = [runtimePart (overrideOf (packageName package)) package (if isLinked then SectionDynamic else SectionShipped) | (package, isLinked) <- runtimePackages]
       extraParts = map extraPart (manifestExtraParts manifest)
       -- Every output on its own, because two packages of the same name and
       -- version need not have the same licenses.
@@ -100,6 +100,15 @@ obligationsOf manifest inputs =
    in case nubOrdOn renderOweProblem problems of
         [] -> Right (Obligations parts)
         unique -> Left unique
+
+-- | The user's override of a part, or else what licensure knows about it.
+-- The user's replaces licensure's whole, so that what they wrote is all
+-- there is to read about the part.
+overrideFor :: Manifest -> Text -> (PartOverride, Origin)
+overrideFor manifest name =
+  case Map.lookup name (manifestParts manifest) of
+    Just override -> (override, OriginUser)
+    Nothing -> (Map.findWithDefault emptyPartOverride name (manifestKnown manifest), OriginKnown)
 
 partitionResults :: [Either [e] a] -> ([e], [a])
 partitionResults results =
@@ -143,8 +152,8 @@ owedFor licenses =
 
 -- | Compiled in, so under licenses accepted for that, with the foreign
 -- sources of a Haskell library accounted for.
-staticPart :: Policy -> PartOverride -> Map StorePath SB.ByteString -> Package -> Either [OweProblem] OwedPart
-staticPart policy override cabalFiles package =
+staticPart :: Policy -> (PartOverride, Origin) -> Map StorePath SB.ByteString -> Package -> Either [OweProblem] OwedPart
+staticPart policy (override, origin) cabalFiles package =
   let name = packageName package
       licenses = map packageLicense (packageLicenses package)
       classification = partOverrideCSources override
@@ -153,7 +162,9 @@ staticPart policy override cabalFiles package =
         Just cabalFile -> maybe (Left (OweProblemUnparseableCabalFile name)) Right (compiledForeignSources cabalFile)
       cProblems = case (foreignSources, classification) of
         (Left problem, _) -> [problem]
-        (Right [], Just _) -> [OweProblemCSourcesWithoutC name]
+        (Right [], Just _) -> case origin of
+          OriginUser -> [OweProblemCSourcesWithoutC name]
+          OriginKnown -> []
         (Right files@(_ : _), Nothing) -> [OweProblemUnclassifiedCSources name files]
         (Right files@(_ : _), Just (CSources False [])) -> [OweProblemUnclassifiedCSources name files]
         _ -> []
@@ -186,12 +197,12 @@ staticPart policy override cabalFiles package =
                       }
                   | code <- vendored
                   ],
-                owedPartOverridden = []
+                owedPartOverridden = licensesOverridden override ++ cSourcesOverridden override
               }
         _ -> Left problems
 
-runtimePart :: Package -> Section -> OwedPart
-runtimePart package use =
+runtimePart :: PartOverride -> Package -> Section -> OwedPart
+runtimePart override package use =
   let licenses = map packageLicense (packageLicenses package)
    in OwedPart
         { owedPartName = packageName package,
@@ -202,8 +213,16 @@ runtimePart package use =
           owedPartSources = packageSources package,
           owedPartOwed = owedFor licenses,
           owedPartVendored = [],
-          owedPartOverridden = []
+          owedPartOverridden = licensesOverridden override
         }
+
+licensesOverridden :: PartOverride -> [Overridden]
+licensesOverridden override =
+  [Overridden "licenses" (partOverrideReason override) | isJust (partOverrideLicenses override)]
+
+cSourcesOverridden :: PartOverride -> [Overridden]
+cSourcesOverridden override =
+  [Overridden "cSources" (partOverrideReason override) | isJust (partOverrideCSources override)]
 
 extraPart :: ExtraPart -> OwedPart
 extraPart part =

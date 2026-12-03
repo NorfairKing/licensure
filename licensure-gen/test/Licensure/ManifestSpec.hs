@@ -61,10 +61,16 @@ spec = do
                 ],
               manifestParts =
                 Map.fromList
-                  [ ("xz", emptyPartOverride {partOverrideLicenses = Just [License0BSD]}),
+                  [ ( "xz",
+                      emptyPartOverride
+                        { partOverrideLicenses = Just [License0BSD],
+                          partOverrideReason = Just "liblzma is 0BSD."
+                        }
+                    ),
                     ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources True [VendoredCode "xxHash" [LicenseBSD2Clause]])}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")})
                   ],
+              manifestKnown = Map.fromList [("numactl", emptyPartOverride {partOverrideLicenses = Just [LicenseLGPL21Only]})],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
               manifestOpaque = ["a-rust-program"]
             }

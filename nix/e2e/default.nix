@@ -66,29 +66,15 @@ let
     allowedDynamicLicenses = [ "LGPL-2.0-or-later" "LGPL-2.1-only" ];
   };
 
-  # What the C toolchain and its libc ship with every program, which every
-  # consumer that builds C needs to say.
-  toolchainParts = { };
-  toolchainFulfilments = {
-    # With the notices of the parts of it under other licences.
-    glibc.licenseFiles = [ "COPYING.LIB" "LICENSES" ];
-    # The library is under the LGPL-3 or the GPL-2, its programs are under
-    # the GPL-3, and it holds tables of Unicode data.
-    libidn2.licenseFiles = [ "COPYING.LESSERv3" "COPYINGv2" "COPYING" "COPYING.unicode" ];
-    libunistring.licenseFiles = [ "COPYING.LIB" "COPYING" ];
-    # With the GCC Runtime Library Exception.
-    xgcc.licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
-  };
-
+  # What the C toolchain and its libc ship with every program, licensure
+  # knows, so this says nothing about them.
   obligations = pkgs.licensure.obligations {
     packages = [ app ];
     inherit policy;
-    parts = toolchainParts;
   };
 
   licenses = pkgs.licensure.fulfil {
     inherit obligations;
-    fulfilments = toolchainFulfilments;
   };
 
   # Fails to build, and says why.
@@ -110,6 +96,7 @@ in
     jq --exit-status '.shipped.tool.sources | length > 0' ${licenses}
     jq --exit-status '.static.libstatic.text | startswith("Copyright (c) 2026 Static Author")' ${licenses}
     jq --exit-status '[.. | objects | select(has("name")) | .name] | index("app") == null' ${obligations}
+    jq --exit-status 'any(.parts[]; .name == "xgcc" and .overridden[0].what == "licenses")' ${obligations}
     touch $out
   '';
 
@@ -117,26 +104,31 @@ in
     (pkgs.licensure.obligations {
       packages = [ app ];
       policy = policy // { allowedStaticLicenses = [ "BSD-3-Clause" ]; };
-      parts = toolchainParts;
     });
 
   unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots."
     (pkgs.licensure.obligations {
       packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
       inherit policy;
-      parts = toolchainParts;
     });
 
   stale-override = failsWith "stale-override" "nothing-like-it: it is overridden, but is not part of what is distributed any more, so the override can go."
     (pkgs.licensure.obligations {
       packages = [ app ];
       inherit policy;
-      parts = toolchainParts // { nothing-like-it.licenses = [ "MIT" ]; };
+      parts.nothing-like-it.licenses = [ "MIT" ];
     });
 
   stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: it has a fulfilment, but owes nothing any more, so the fulfilment can go."
     (pkgs.licensure.fulfil {
       inherit obligations;
-      fulfilments = toolchainFulfilments // { nothing-like-it.licenseFiles = [ "LICENSE" ]; };
+      fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
+    });
+
+  # A wrapper script would hide what the program it runs links.
+  not-elf = failsWith "not-elf" "is not an ELF executable, so what it links cannot be found."
+    (pkgs.licensure.obligations {
+      packages = [ (pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app") ];
+      inherit policy;
     });
 }

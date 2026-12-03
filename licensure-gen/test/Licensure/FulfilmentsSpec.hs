@@ -41,7 +41,8 @@ spec = do
                         }
                     ),
                     ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseBSD2Clause])]})
-                  ]
+                  ],
+              fulfilmentsKnown = Map.fromList [("glibc", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB", "LICENSES"]})]
             }
     -- [check:ref FulfilmentsFormat]
     it "writes fulfilments as nix/fulfil.nix does" $

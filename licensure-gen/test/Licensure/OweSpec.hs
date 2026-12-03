@@ -94,10 +94,29 @@ spec = do
       obligationsOf
         emptyManifest
           { manifestPackages = [static "a"],
-            manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources False [VendoredCode "v" [LicenseMIT], VendoredCode "w" [LicenseCC0]])})]
+            manifestParts =
+              Map.fromList
+                [ ( "a",
+                    emptyPartOverride
+                      { partOverrideLicenses = Just [LicenseMIT],
+                        partOverrideCSources = Just (CSources False [VendoredCode "v" [LicenseMIT], VendoredCode "w" [LicenseCC0]]),
+                        partOverrideReason = Just "Its C is all vendored."
+                      }
+                  )
+                ]
           }
         noInputs {oweInputsCabalFiles = Map.fromList [(StorePath "/src/a", cabalFile "v/v.c")]}
-        `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseMIT] True False) {owedPartVendored = [OwedVendored "v" [LicenseMIT] True, OwedVendored "w" [LicenseCC0] False]}])
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseMIT] True False)
+                  { owedPartVendored = [OwedVendored "v" [LicenseMIT] True, OwedVendored "w" [LicenseCC0] False],
+                    owedPartOverridden =
+                      [ Overridden "licenses" (Just "Its C is all vendored."),
+                        Overridden "cSources" (Just "Its C is all vendored.")
+                      ]
+                  }
+              ]
+          )
 
     it "applies an override of the licenses, which count as free, and of the obligations, saying why" $
       obligationsOf
@@ -108,13 +127,78 @@ spec = do
                 [ ( "s",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseGPL2Only],
-                        partOverrideObligations = Just (ObligationsOverride Nothing (Just False) "The source is offered in writing.")
+                        partOverrideObligations = Just (ObligationsOverride Nothing (Just False) "The source is offered in writing."),
+                        partOverrideReason = Just "Its library is GPL-2.0-only."
                       }
                   )
                 ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
-        `shouldBe` Right (Obligations [(owed "s" "1" SectionShipped [LicenseGPL2Only] True False) {owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]}])
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "s" "1" SectionShipped [LicenseGPL2Only] True False)
+                  { owedPartOverridden =
+                      [ Overridden "licenses" (Just "Its library is GPL-2.0-only."),
+                        Overridden "obligations.source" (Just "The source is offered in writing.")
+                      ]
+                  }
+              ]
+          )
+
+    it "takes what licensure knows where the user overrides nothing, and the user's override whole where they do" $
+      obligationsOf
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [],
+            manifestPackages =
+              [ package "k" "1" [PackageLicense (LicenseOther "unfree") False],
+                package "u" "1" [PackageLicense (LicenseOther "unfree") False]
+              ],
+            manifestParts = Map.fromList [("u", emptyPartOverride {partOverrideLicenses = Just [LicenseGPL3Only]})],
+            manifestKnown =
+              Map.fromList
+                [ ( "k",
+                    emptyPartOverride
+                      { partOverrideLicenses = Just [LicenseGPL2Only],
+                        partOverrideReason = Just "k reason"
+                      }
+                  ),
+                  ( "u",
+                    emptyPartOverride
+                      { partOverrideLicenses = Just [LicenseMIT],
+                        partOverrideObligations = Just (ObligationsOverride (Just False) (Just False) "u reason")
+                      }
+                  )
+                ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-k-1", StorePath "/nix/store/h-u-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "k" "1" SectionShipped [LicenseGPL2Only] True True) {owedPartOverridden = [Overridden "licenses" (Just "k reason")]},
+                (owed "u" "1" SectionShipped [LicenseGPL3Only] True True) {owedPartOverridden = [Overridden "licenses" Nothing]}
+              ]
+          )
+
+    it "never reports what licensure knows as stale, nor its foreign sources of a library that compiles none or of a part that is not compiled in" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ static "without-c",
+                package "runtime" "1" [PackageLicense LicenseMIT True]
+              ],
+            manifestKnown =
+              Map.fromList
+                [ ("absent", emptyPartOverride {partOverrideLicenses = Just [LicenseMIT]}),
+                  ("without-c", emptyPartOverride {partOverrideCSources = Just (CSources True [])}),
+                  ("runtime", emptyPartOverride {partOverrideCSources = Just (CSources True [])})
+                ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-runtime-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "without-c" "1" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "cSources" Nothing]},
+                owed "runtime" "1" SectionShipped [LicenseMIT] True False
+              ]
+          )
 
     it "takes the source of a package from another of the same name and version that only copies its outputs" $
       obligationsOf

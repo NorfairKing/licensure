@@ -99,6 +99,7 @@ emptyManifest =
           },
       manifestPackages = [],
       manifestParts = Map.empty,
+      manifestKnown = Map.empty,
       manifestExtraParts = [],
       manifestOpaque = []
     }
@@ -108,5 +109,6 @@ emptyFulfilments :: Fulfilments
 emptyFulfilments =
   Fulfilments
     { fulfilmentsSpdxDir = [absdir|/spdx|],
-      fulfilmentsParts = Map.empty
+      fulfilmentsParts = Map.empty,
+      fulfilmentsKnown = Map.empty
     }

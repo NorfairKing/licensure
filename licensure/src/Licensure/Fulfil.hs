@@ -15,6 +15,7 @@ module Licensure.Fulfil
   ( FulfilInputs (..),
     Source (..),
     fulfil,
+    fulfilmentFor,
     FulfilProblem (..),
     renderFulfilProblem,
     noticeComment,
@@ -38,7 +39,7 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Fulfilments
-import Licensure.Manifest (StorePath (..))
+import Licensure.Manifest (Origin (..), StorePath (..))
 import Licensure.Obligations
 import Path
 
@@ -70,10 +71,8 @@ emptySource =
 
 fulfil :: Obligations -> Fulfilments -> FulfilInputs -> Either [FulfilProblem] Licenses
 fulfil obligations fulfilments inputs =
-  let fulfilmentOf :: Text -> Fulfilment
-      fulfilmentOf name = Map.findWithDefault emptyFulfilment name (fulfilmentsParts fulfilments)
-      owing = filter owesAnything (unObligations obligations)
-      results = [(owedPartUse part, fulfilPart inputs (fulfilmentOf (owedPartName part)) part) | part <- owing]
+  let owing = filter owesAnything (unObligations obligations)
+      results = [(owedPartUse part, fulfilPart inputs (fulfilmentFor fulfilments (owedPartName part)) part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
       inSection :: Section -> Map Text Part
       inSection section = Map.fromList [named | (use, Right named) <- results, use == section]
@@ -88,13 +87,31 @@ fulfil obligations fulfilments inputs =
               }
         _ -> Left problems
 
-fulfilPart :: FulfilInputs -> Fulfilment -> OwedPart -> Either [FulfilProblem] (Text, Part)
-fulfilPart inputs fulfilment part =
+-- | The user's fulfilment of a part, or else how licensure knows it is
+-- fulfilled.
+-- The user's replaces licensure's whole, so that what they wrote is all
+-- there is to read about the part.
+fulfilmentFor :: Fulfilments -> Text -> (Fulfilment, Origin)
+fulfilmentFor fulfilments name =
+  case Map.lookup name (fulfilmentsParts fulfilments) of
+    Just fulfilment -> (fulfilment, OriginUser)
+    Nothing -> (Map.findWithDefault emptyFulfilment name (fulfilmentsKnown fulfilments), OriginKnown)
+
+fulfilPart :: FulfilInputs -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] (Text, Part)
+fulfilPart inputs (fulfilment, origin) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       textResult = case fulfilmentText fulfilment of
         Just file -> maybe (Left (FulfilProblemTextMissing name file)) (Right . Just) (Map.lookup file (fulfilInputsTexts inputs))
-        Nothing -> licenseText name (fulfilmentLicenseFiles fulfilment) (sourceRootFiles source)
+        Nothing ->
+          let chosen = licenseText name (fulfilmentLicenseFiles fulfilment) (sourceRootFiles source)
+           in case origin of
+                OriginUser -> chosen
+                -- What licensure knows may be about another version of the
+                -- part, which needed a choice where this one needs none.
+                OriginKnown -> case chosen of
+                  Left (FulfilProblemChoiceUnneeded _) -> licenseText name Nothing (sourceRootFiles source)
+                  _ -> chosen
       sourcesResult
         | owedSource (owedPartOwed part) = case fromMaybe (owedPartSources part) (fulfilmentSources fulfilment) of
             [] -> Left (FulfilProblemNoSource (owedPartUse part) name)

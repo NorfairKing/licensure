@@ -64,7 +64,7 @@ spec =
             }
 
     describe "gatherFulfilInputs" $
-      it "reads the root files and named files of every unpacked source, the standard texts and the notices given outright" $ \tmp -> do
+      it "reads the root files and named files of every unpacked source, the standard texts and the notices given outright, for the fulfilments of the parts there are" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let unpackedTarball = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
         ensureDir (unpackedTarball </> [reldir|v|])
@@ -85,6 +85,9 @@ spec =
         writeFile (fromAbsFile (spdxDir </> [relfile|Apache-2.0.txt|])) "Apache text"
         let givenFile = tmp </> [relfile|bulma-LICENSE|]
         writeFile (fromAbsFile givenFile) "bulma license"
+        let givenOtherFile = tmp </> [relfile|other-LICENSE|]
+        writeFile (fromAbsFile givenOtherFile) "other license"
+        writeFile (fromAbsFile (spdxDir </> [relfile|ISC.txt|])) "ISC text"
         let storePath path = StorePath (Text.pack (fromAbsFile path))
         let part name src =
               OwedPart
@@ -104,7 +107,9 @@ spec =
                   part "a-again" "/nix/store/h-a-1.tar.gz",
                   part "b" "/nix/store/h-b-src",
                   part "c" "/nix/store/h-c-src",
-                  part "unpacked-nowhere" "/nix/store/h-gone"
+                  part "unpacked-nowhere" "/nix/store/h-gone",
+                  (part "bulma" "/nix/store/h-bulma-src") {owedPartSource = Nothing},
+                  (part "elsewhere" "/nix/store/h-elsewhere-src") {owedPartSource = Nothing}
                 ]
         let fulfilments =
               Fulfilments
@@ -112,9 +117,15 @@ spec =
                   fulfilmentsParts =
                     Map.fromList
                       [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"])]}),
-                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [])]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
-                        ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")})
+                        ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
+                        ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
+                      ],
+                  fulfilmentsKnown =
+                    Map.fromList
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC])]}),
+                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [])]}),
+                        ("absent", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ]
                 }
         inputs <- gatherFulfilInputs obligations fulfilments sourcesDir

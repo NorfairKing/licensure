@@ -103,11 +103,12 @@ gatherOweInputs manifest sourcesDir closure linked = do
 
 -- | The root files of the source of every part, the files the fulfilments of
 -- the code it vendors name, the standard texts those ask for, and the
--- notices given outright.
+-- notices given outright, all for the fulfilments of the parts there are.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
   let fulfilmentOf :: Text -> Fulfilment
-      fulfilmentOf name = Map.findWithDefault emptyFulfilment name (fulfilmentsParts fulfilments)
+      fulfilmentOf = fst . fulfilmentFor fulfilments
+  let inEffect = map (fulfilmentOf . owedPartName) (unObligations obligations)
   let namedFilesOf :: Text -> [Path Rel File]
       namedFilesOf name =
         concat
@@ -127,12 +128,12 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
               sourceNamedFiles = Map.fromList (catMaybes namedContents)
             }
         )
-  let spdxLicenses = Set.fromList [license | fulfilment <- Map.elems (fulfilmentsParts fulfilments), vendored <- Map.elems (fulfilmentVendored fulfilment), license <- vendoredFulfilmentSpdxTexts vendored]
+  let spdxLicenses = Set.fromList [license | fulfilment <- inEffect, vendored <- Map.elems (fulfilmentVendored fulfilment), license <- vendoredFulfilmentSpdxTexts vendored]
   spdxTexts <- forM (Set.toList spdxLicenses) $ \license ->
     case parseRelFile (concat [Text.unpack (renderLicense license), ".txt"]) of
       Nothing -> pure Nothing
       Just file -> fmap ((,) license) <$> readFileIfExists (fulfilmentsSpdxDir fulfilments </> file)
-  texts <- forM [file | fulfilment <- Map.elems (fulfilmentsParts fulfilments), Just file <- [fulfilmentText fulfilment]] $ \file ->
+  texts <- forM [file | fulfilment <- inEffect, Just file <- [fulfilmentText fulfilment]] $ \file ->
     case parseAbsFile (Text.unpack (unStorePath file)) of
       Nothing -> pure Nothing
       Just path -> fmap ((,) file) <$> readFileIfExists path

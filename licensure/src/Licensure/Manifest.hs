@@ -13,6 +13,7 @@ module Licensure.Manifest
     PackageLicense (..),
     PartOverride (..),
     emptyPartOverride,
+    Origin (..),
     CSources (..),
     VendoredCode (..),
     ObligationsOverride (..),
@@ -36,6 +37,11 @@ data Manifest = Manifest
     manifestPackages :: ![Package],
     -- | What licensure cannot know, or knows wrong, about a part, by its name.
     manifestParts :: !(Map Text PartOverride),
+    -- | What licensure knows about parts that nixpkgs gets wrong or leaves
+    -- out, by their name, for those the user does not override.
+    -- It is about parts that many users distribute and need not be about any
+    -- part this user does, so no entry of it is ever stale.
+    manifestKnown :: !(Map Text PartOverride),
     -- | Parts no walk finds.
     manifestExtraParts :: ![ExtraPart],
     -- | The names of packages whose dependencies are vendored in a way no walk
@@ -55,6 +61,7 @@ instance HasCodec Manifest where
         <$> requiredField "policy" "Which licenses are accepted" .= manifestPolicy
         <*> requiredField "packages" "Every package found" .= manifestPackages
         <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
+        <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
         <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
         <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
 
@@ -139,7 +146,9 @@ data PartOverride = PartOverride
     partOverrideLicenses :: !(Maybe [License]),
     -- | Whose the foreign sources are that a Haskell library compiles.
     partOverrideCSources :: !(Maybe CSources),
-    partOverrideObligations :: !(Maybe ObligationsOverride)
+    partOverrideObligations :: !(Maybe ObligationsOverride),
+    -- | Why its licenses or foreign sources are as it says.
+    partOverrideReason :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -150,7 +159,8 @@ emptyPartOverride =
   PartOverride
     { partOverrideLicenses = Nothing,
       partOverrideCSources = Nothing,
-      partOverrideObligations = Nothing
+      partOverrideObligations = Nothing,
+      partOverrideReason = Nothing
     }
 
 instance HasCodec PartOverride where
@@ -160,6 +170,14 @@ instance HasCodec PartOverride where
         <$> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
         <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
         <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
+        <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
+
+-- | Who said what an override or a fulfilment says.
+data Origin
+  = -- | The user, who is held to keeping it in step with what is distributed.
+    OriginUser
+  | -- | licensure, which knows it about a part many users distribute.
+    OriginKnown
 
 data CSources = CSources
   { -- | Whether some of them are the library's own, under its own licenses.

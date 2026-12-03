@@ -8,8 +8,10 @@
 #
 # What can be in their runtime closure: everything reached through buildInputs
 # and propagatedBuildInputs from them, from extraRoots, from their compiler's
-# runtime libraries and libc, and from what builds them (their
-# nativeBuildInputs, such as a compiler whose runtime libraries it links in).
+# runtime libraries and libc, from what builds them (their nativeBuildInputs),
+# and from what those hand on to whatever they build (their depsTargetTarget
+# and depsTargetTargetPropagated, such as the runtime libraries GHC links into
+# every program).
 # A store path that ends up in the runtime closure some other way, such as one
 # spliced into a script, is not found here, so the check fails on it until it
 # is added to extraRoots.
@@ -22,6 +24,8 @@ let
   toolchainOf = pkg:
     let cc = pkg.stdenv.cc or null;
     in derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
+  builtWith = pkg: derivationsIn [ (pkg.nativeBuildInputs or [ ]) ];
+  handedOnBy = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
 
   linkedIn = builtins.genericClosure {
     startSet = map item (lib.concatMap linksAgainst packages);
@@ -33,7 +37,8 @@ let
   found = builtins.genericClosure {
     startSet = map item (packages ++ extraRoots
       ++ lib.concatMap toolchainOf packages
-      ++ lib.concatMap (pkg: derivationsIn [ (pkg.nativeBuildInputs or [ ]) ]) packages
+      ++ lib.concatMap builtWith packages
+      ++ lib.concatMap handedOnBy (lib.concatMap builtWith packages)
       ++ map (it: it.pkg) linkedIn);
     operator = it: map item (linksAgainst it.pkg);
   };

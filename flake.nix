@@ -84,6 +84,8 @@
         tests = pkgs.haskellPackages.licensure-gen;
         shell = self.devShells.${system}.default;
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs; });
+        self = import ./nix/self.nix { inherit pkgs; };
+        known = import ./nix/known-check { inherit pkgs; };
         # Mutation testing over the one instrumented library.
         # The test suite lives in licensure-gen, so that package supplies the
         # coverage rather than being instrumented itself.

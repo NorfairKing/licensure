@@ -202,6 +202,74 @@ spec = do
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
         `shouldBe` Right noLicenses {licensesShipped = Map.fromList [("s", Part "1" [LicenseGPL3Only] (Just "two") [] ["/nix/store/h-s-src"])]}
 
+    it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
+      fulfil
+        (Obligations [owing "k" SectionStatic [LicenseMIT] True False, owing "u" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments
+          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]})],
+            fulfilmentsKnown =
+              Map.fromList
+                [ ("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]}),
+                  ( "u",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["LICENSE"],
+                        fulfilmentText = Just (StorePath "/nix/store/h-u-LICENSE")
+                      }
+                  )
+                ]
+          }
+        noInputs
+          { fulfilInputsSources =
+              Map.fromList
+                [ (StorePath "/src/k", source [("LICENSE", "k one"), ("COPYING", "k two")] []),
+                  (StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])
+                ],
+            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-u-LICENSE", "u given")]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic =
+                Map.fromList
+                  [ ("k", Part "1" [LicenseMIT] (Just "k two") [] []),
+                    ("u", Part "1" [LicenseMIT] (Just "u two") [] [])
+                  ]
+            }
+
+    it "never reports what licensure knows as stale, nor a choice of license files it knows as unneeded" $
+      fulfil
+        (Obligations [owing "one" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments
+          { fulfilmentsKnown =
+              Map.fromList
+                [ ( "one",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"],
+                        fulfilmentVendored = Map.fromList [("gone", VendoredFulfilment [] [] [])]
+                      }
+                  ),
+                  ("absent", emptyFulfilment)
+                ]
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
+        `shouldBe` Right noLicenses {licensesStatic = Map.fromList [("one", Part "1" [LicenseMIT] (Just "the license") [] [])]}
+
+    it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
+      fulfil
+        (Obligations [owing "one" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments
+          { fulfilmentsParts = Map.fromList [("one", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})],
+            fulfilmentsKnown = Map.fromList [("one", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"]})]
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
+        `shouldBe` Left [FulfilProblemChoiceUnneeded "one"]
+
+    it "reports a license file licensure knows to choose that is not there" $
+      fulfil
+        (Obligations [owing "k" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB"]})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
+        `shouldBe` Left [FulfilProblemChoiceMissing "k" "COPYING.LIB" ["LICENSE", "COPYING"]]
+
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
         ( Obligations

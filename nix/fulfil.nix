@@ -13,14 +13,19 @@
   # which licence files make its notice, its notice outright, its sources
   # outright, and where the notices of the code it vendors are.
 , fulfilments ? { }
+  # How licensure knows the obligations of parts many users distribute are
+  # fulfilled, for those that fulfilments does not name. [ref:Known]
+, knownFulfilments ? (import ./known.nix).fulfilments
 }:
 let
+  # A notice given outright as a file, by its store path.
+  withTextPaths = builtins.mapAttrs
+    (_: fulfilment: fulfilment // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { }));
   # [check:ref FulfilmentsFormat]
   fulfilmentsJSON = builtins.toJSON {
     spdxDir = "${spdx-license-list-data.text}/text";
-    parts = builtins.mapAttrs
-      (_: fulfilment: fulfilment // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { }))
-      fulfilments;
+    parts = withTextPaths fulfilments;
+    known = withTextPaths knownFulfilments;
   };
 in
 runCommand "licenses.json"

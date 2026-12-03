@@ -30,6 +30,9 @@
 , parts ? { }
   # Parts no walk finds, such as a web asset fetched with fetchurl.
 , extraParts ? [ ]
+  # What licensure knows about parts many users distribute, for those that
+  # parts does not name. [ref:Known]
+, knownParts ? (import ./known.nix).parts
 }:
 let
   walk = import ./walk.nix { inherit lib; } {
@@ -43,6 +46,7 @@ let
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
     inherit policy parts extraParts;
+    known = knownParts;
     inherit (walk) packages opaque;
   };
 
@@ -106,8 +110,16 @@ runCommand "obligations.json"
   queue=()
   for package in ${lib.escapeShellArgs packages}
   do
-    for file in "$package"/bin/*
+    for file in "$package"/bin/* "$package"/bin/.[!.]*
     do
+      if [ ! -e "$file" ]; then continue; fi
+      # Anything else, such as a wrapper script, would hide what the program
+      # it runs links, and so would let that pass as only shipped.
+      if ! readelf --file-header "$file" > /dev/null 2>&1
+      then
+        echo "$file is not an ELF executable, so what it links cannot be found."
+        exit 1
+      fi
       queue+=("$(realpath "$file")")
     done
   done

@@ -1,4 +1,12 @@
 {
+  "known": {
+    "glibc": {
+      "licenseFiles": [
+        "COPYING.LIB",
+        "LICENSES"
+      ]
+    }
+  },
   "parts": {
     "bulma": {
       "text": "/nix/store/h-bulma-LICENSE"
