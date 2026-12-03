@@ -36,7 +36,7 @@ spec = do
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
                   owedPartVendored = [OwedVendored "xxHash" [LicenseBSD2Clause] True],
-                  owedPartOverridden = []
+                  owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
                 { owedPartName = "glibc",

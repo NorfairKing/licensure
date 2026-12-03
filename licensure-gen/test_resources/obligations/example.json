@@ -9,6 +9,11 @@
         "notice": true,
         "source": false
       },
+      "overridden": [
+        {
+          "what": "cSources"
+        }
+      ],
       "source": "/nix/store/h-hashable-1.5.tar.gz",
       "use": "static",
       "vendored": [

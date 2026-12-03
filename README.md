@@ -59,6 +59,8 @@ licensure ships what it knows about those in
 [`nix/known.nix`](nix/known.nix), so you need not repeat it.
 Your own entry for a part, in `parts` or in `fulfilments`, replaces the one
 licensure knows whole.
+To do without it altogether, pass `knownParts = { }` to `obligations` and
+`knownFulfilments = { }` to `fulfil`.
 `checks.known` runs both stages over a program that has every part named
 there, to keep it in step with nixpkgs.
 
