@@ -1,0 +1,1 @@
+Error in $.static: parsing Map ~Text failed, expected Object, but encountered Array

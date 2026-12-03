@@ -1,0 +1,92 @@
+{
+  "extraParts": [
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "bulma",
+      "use": "embedded",
+      "version": "1.0.4"
+    }
+  ],
+  "opaque": [
+    "a-rust-program"
+  ],
+  "packages": [
+    {
+      "licenses": [
+        {
+          "free": true,
+          "name": "LGPL-2.1-or-later"
+        }
+      ],
+      "linkedIn": false,
+      "name": "glibc",
+      "ours": false,
+      "outputs": [
+        "/nix/store/h-glibc-2.42",
+        "/nix/store/h-glibc-2.42-bin"
+      ],
+      "sources": [
+        "/nix/store/h-glibc-2.42.tar.xz",
+        "/nix/store/h-patch"
+      ],
+      "src": "/nix/store/h-glibc-2.42.tar.xz",
+      "version": "2.42"
+    },
+    {
+      "licenses": [
+        {
+          "free": true,
+          "name": "BSD-3-Clause"
+        },
+        {
+          "free": false,
+          "name": "unfree"
+        }
+      ],
+      "linkedIn": true,
+      "name": "hashable",
+      "ours": false,
+      "outputs": [
+        "/nix/store/h-hashable-1.5"
+      ],
+      "version": "1.5"
+    }
+  ],
+  "parts": {
+    "hashable": {
+      "cSources": {
+        "own": true,
+        "vendored": [
+          {
+            "licenses": [
+              "BSD-2-Clause"
+            ],
+            "name": "xxHash"
+          }
+        ]
+      }
+    },
+    "lgpl": {
+      "obligations": {
+        "notice": true,
+        "reason": "We ship it as object files.",
+        "source": false
+      }
+    },
+    "xz": {
+      "licenses": [
+        "0BSD"
+      ]
+    }
+  },
+  "policy": {
+    "allowedDynamicLicenses": [
+      "LGPL-2.1-only"
+    ],
+    "allowedStaticLicenses": [
+      "MIT"
+    ]
+  }
+}

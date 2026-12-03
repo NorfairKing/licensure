@@ -1,0 +1,65 @@
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
+
+module Licensure.ObligationsSpec (spec) where
+
+import Autodocodec
+import qualified Data.Aeson.Encode.Pretty as JSON
+import Licensure
+import Licensure.Gen ()
+import Licensure.Manifest (StorePath (..))
+import Licensure.Obligations
+import Test.Syd
+import Test.Syd.Validity
+
+spec :: Spec
+spec = do
+  genValidSpec @Obligations
+  genValidSpec @OwedPart
+  genValidSpec @Owed
+  genValidSpec @OwedVendored
+  genValidSpec @Overridden
+
+  describe "Obligations" $ do
+    it "reads back any value it writes" $
+      forAllValid $ \value ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: Obligations)
+
+    let obligations =
+          Obligations
+            [ OwedPart
+                { owedPartName = "hashable",
+                  owedPartVersion = "1.5",
+                  owedPartUse = SectionStatic,
+                  owedPartLicenses = [LicenseBSD3Clause],
+                  owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
+                  owedPartSources = [],
+                  owedPartOwed = Owed True False,
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseBSD2Clause] True],
+                  owedPartOverridden = []
+                },
+              OwedPart
+                { owedPartName = "glibc",
+                  owedPartVersion = "2.42",
+                  owedPartUse = SectionDynamic,
+                  owedPartLicenses = [LicenseLGPL21OrLater],
+                  owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
+                  owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
+                  owedPartOwed = Owed True False,
+                  owedPartVendored = [],
+                  owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
+                }
+            ]
+    -- [check:ref ObligationsFormat]
+    it "writes obligations as it always has" $
+      pureGoldenLazyByteStringFile "test_resources/obligations/example.json" $
+        JSON.encodePretty'
+          JSON.defConfig
+            { JSON.confIndent = JSON.Spaces 2,
+              JSON.confCompare = compare,
+              JSON.confTrailingNewline = True
+            }
+          (toJSONViaCodec obligations)
+
+    it "reads back what it writes" $
+      eitherDecodeJSONViaCodec (encodeJSONViaCodec obligations) `shouldBe` Right obligations

@@ -1,0 +1,69 @@
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
+
+module Licensure.FulfilmentsSpec (spec) where
+
+import Autodocodec
+import qualified Data.Aeson.Encode.Pretty as JSON
+import qualified Data.ByteString.Lazy as LB
+import qualified Data.Map.Strict as Map
+import Licensure
+import Licensure.Fulfilments
+import Licensure.Gen ()
+import Licensure.Manifest (StorePath (..))
+import Licensure.TestUtils
+import Path
+import Test.Syd
+import Test.Syd.Validity
+
+spec :: Spec
+spec = do
+  genValidSpec @Fulfilments
+  genValidSpec @Fulfilment
+  genValidSpec @VendoredFulfilment
+
+  describe "Fulfilments" $ do
+    it "reads back any value it writes" $
+      forAllValid $ \value ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: Fulfilments)
+
+    let fulfilments =
+          emptyFulfilments
+            { fulfilmentsParts =
+                Map.fromList
+                  [ ("zstd", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]}),
+                    ("bulma", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-bulma-LICENSE")}),
+                    ( "libfoo",
+                      emptyFulfilment
+                        { fulfilmentSources = Just [StorePath "/nix/store/h-libfoo-src"],
+                          fulfilmentReason = Just "nixpkgs names none."
+                        }
+                    ),
+                    ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseBSD2Clause])]})
+                  ]
+            }
+    -- [check:ref FulfilmentsFormat]
+    it "writes fulfilments as nix/fulfil.nix does" $
+      pureGoldenLazyByteStringFile "test_resources/fulfilments/full.json" $
+        JSON.encodePretty'
+          JSON.defConfig
+            { JSON.confIndent = JSON.Spaces 2,
+              JSON.confCompare = compare,
+              JSON.confTrailingNewline = True
+            }
+          (toJSONViaCodec fulfilments)
+
+    it "reads back what it writes" $
+      eitherDecodeJSONViaCodec (encodeJSONViaCodec fulfilments) `shouldBe` Right fulfilments
+
+    let invalidDir = [reldir|test_resources/fulfilments-invalid|]
+    let errorDir = [reldir|test_resources/fulfilments-invalid-error|]
+    scenarioDir invalidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (errorDir </> rf)
+      it (unwords ["refuses", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          contents <- LB.readFile (fromRelFile (invalidDir </> rf))
+          case eitherDecodeJSONViaCodec contents of
+            Left err -> pure err
+            Right parsed -> expectationFailure (unwords ["Expected a failure, but read:", show (parsed :: Fulfilments)])

@@ -1,0 +1,62 @@
+{
+  "dynamic": {
+    "glibc": {
+      "licenses": [
+        "LGPL-2.1-or-later"
+      ],
+      "sources": [
+        "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"
+      ],
+      "vendored": [],
+      "version": "2.42"
+    }
+  },
+  "embedded": {
+    "bulma": {
+      "licenses": [
+        "MIT"
+      ],
+      "text": "Copyright (c) 2023 Jeremy Thomas",
+      "vendored": [],
+      "version": "1.0.4"
+    }
+  },
+  "shipped": {
+    "bash": {
+      "licenses": [
+        "GPL-3.0-or-later"
+      ],
+      "sources": [
+        "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
+        "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
+      ],
+      "vendored": [],
+      "version": "5.3p9"
+    }
+  },
+  "static": {
+    "aeson": {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "text": "Copyright (c) 2011, MailRank, Inc.",
+      "vendored": [],
+      "version": "2.2.3.0"
+    },
+    "libyaml-clib": {
+      "licenses": [
+        "MIT"
+      ],
+      "vendored": [
+        {
+          "licenses": [
+            "MIT"
+          ],
+          "name": "libyaml",
+          "text": "Copyright (c) 2006-2016 Kirill Simonov"
+        }
+      ],
+      "version": "0.2.5"
+    }
+  }
+}

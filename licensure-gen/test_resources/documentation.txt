@@ -1,0 +1,144 @@
+[36mUsage: [m[33mlicensure[m COMMAND
+
+[36mAll settings[m:
+  [34mShow this help text[m
+  switch: [37m-h[m[36m|[m[37m--help[m
+
+  [34mOutput version information[m
+  switch: [37m--version[m
+
+[36mAll commands[m:
+  [34mFind what is distributed, how, under which licenses, and so what we owe for it.[m
+  command: [35mobligations[m
+    [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
+    option: [37m--manifest-file[m [33mFILE_PATH[m
+    env: [37mMANIFEST_FILE[m [33mFILE_PATH[m
+    config:
+      [37mmanifest-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe store paths of the runtime closure of what is distributed, one per line[m
+    option: [37m--closure-file[m [33mFILE_PATH[m
+    env: [37mCLOSURE_FILE[m [33mFILE_PATH[m
+    config:
+      [37mclosure-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe store paths that are loaded into the distributed executables, one per line[m
+    option: [37m--linked-file[m [33mFILE_PATH[m
+    env: [37mLINKED_FILE[m [33mFILE_PATH[m
+    config:
+      [37mlinked-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe unpacked sources, each in a directory named for its store path[m
+    option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37msources-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write what we owe[m
+    option: [37m--out-file[m [33mFILE_PATH[m
+    env: [37mOUT_FILE[m [33mFILE_PATH[m
+    config:
+      [37mout-file[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mFind what fulfils every obligation, and write what a licenses page lists.[m
+  command: [35mfulfil[m
+    [34mWhat we owe, as the obligations command wrote it[m
+    option: [37m--obligations-file[m [33mFILE_PATH[m
+    env: [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m
+    config:
+      [37mobligations-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mHow the user says obligations are fulfilled[m
+    option: [37m--fulfilments-file[m [33mFILE_PATH[m
+    env: [37mFULFILMENTS_FILE[m [33mFILE_PATH[m
+    config:
+      [37mfulfilments-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe unpacked sources, each in a directory named for its store path[m
+    option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37msources-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write what a licenses page lists[m
+    option: [37m--out-file[m [33mFILE_PATH[m
+    env: [37mOUT_FILE[m [33mFILE_PATH[m
+    config:
+      [37mout-file[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+
+[36mOptions[m:
+  [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
+  [37m--version[m [34mOutput version information[m
+  [35mobligations[m [34mFind what is distributed, how, under which licenses, and so what we owe for it.[m
+      [37m--manifest-file[m [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
+      [37m--closure-file[m  [34mThe store paths of the runtime closure of what is distributed, one per line[m         
+      [37m--linked-file[m   [34mThe store paths that are loaded into the distributed executables, one per line[m      
+      [37m--sources-dir[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
+      [37m--out-file[m      [34mWhere to write what we owe[m                                                          
+  [35mfulfil[m [34mFind what fulfils every obligation, and write what a licenses page lists.[m
+      [37m--obligations-file[m [34mWhat we owe, as the obligations command wrote it[m                  
+      [37m--fulfilments-file[m [34mHow the user says obligations are fulfilled[m                       
+      [37m--sources-dir[m      [34mThe unpacked sources, each in a directory named for its store path[m
+      [37m--out-file[m         [34mWhere to write what a licenses page lists[m                         
+
+[36mEnvironment Variables[m:
+  [37mMANIFEST_FILE[m [33mFILE_PATH[m      [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
+  [37mCLOSURE_FILE[m [33mFILE_PATH[m       [34mThe store paths of the runtime closure of what is distributed, one per line[m         
+  [37mLINKED_FILE[m [33mFILE_PATH[m        [34mThe store paths that are loaded into the distributed executables, one per line[m      
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
+  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what we owe[m                                                          
+  [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m   [34mWhat we owe, as the obligations command wrote it[m                                    
+  [37mFULFILMENTS_FILE[m [33mFILE_PATH[m   [34mHow the user says obligations are fulfilled[m                                         
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
+  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what a licenses page lists[m                                           
+
+[36mConfiguration Values[m:
+  [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
+  [37mmanifest-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe store paths of the runtime closure of what is distributed, one per line[m
+  [37mclosure-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe store paths that are loaded into the distributed executables, one per line[m
+  [37mlinked-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe unpacked sources, each in a directory named for its store path[m
+  [37msources-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write what we owe[m
+  [37mout-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhat we owe, as the obligations command wrote it[m
+  [37mobligations-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mHow the user says obligations are fulfilled[m
+  [37mfulfilments-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe unpacked sources, each in a directory named for its store path[m
+  [37msources-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write what a licenses page lists[m
+  [37mout-file[m:
+    # [32mor null[m
+    [33m<string>[m
+

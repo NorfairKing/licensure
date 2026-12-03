@@ -1,0 +1,94 @@
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
+
+module Licensure.ManifestSpec (spec) where
+
+import Autodocodec
+import qualified Data.Aeson.Encode.Pretty as JSON
+import qualified Data.ByteString.Lazy as LB
+import qualified Data.Map.Strict as Map
+import Licensure
+import Licensure.Gen ()
+import Licensure.Manifest
+import Licensure.TestUtils
+import Path
+import Test.Syd
+import Test.Syd.Validity
+
+spec :: Spec
+spec = do
+  genValidSpec @Manifest
+  genValidSpec @Policy
+  genValidSpec @StorePath
+  genValidSpec @Package
+  genValidSpec @PackageLicense
+  genValidSpec @PartOverride
+  genValidSpec @CSources
+  genValidSpec @VendoredCode
+  genValidSpec @ObligationsOverride
+  genValidSpec @ExtraPart
+
+  describe "Manifest" $ do
+    it "reads back any value it writes" $
+      forAllValid $ \value ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: Manifest)
+
+    let manifest =
+          emptyManifest
+            { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+              manifestPackages =
+                [ Package
+                    { packageName = "glibc",
+                      packageVersion = "2.42",
+                      packageLicenses = [PackageLicense LicenseLGPL21OrLater True],
+                      packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
+                      packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
+                      packageOutputs = [StorePath "/nix/store/h-glibc-2.42", StorePath "/nix/store/h-glibc-2.42-bin"],
+                      packageLinkedIn = False,
+                      packageOurs = False
+                    },
+                  Package
+                    { packageName = "hashable",
+                      packageVersion = "1.5",
+                      packageLicenses = [PackageLicense LicenseBSD3Clause True, PackageLicense (LicenseOther "unfree") False],
+                      packageSource = Nothing,
+                      packageSources = [],
+                      packageOutputs = [StorePath "/nix/store/h-hashable-1.5"],
+                      packageLinkedIn = True,
+                      packageOurs = False
+                    }
+                ],
+              manifestParts =
+                Map.fromList
+                  [ ("xz", emptyPartOverride {partOverrideLicenses = Just [License0BSD]}),
+                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources True [VendoredCode "xxHash" [LicenseBSD2Clause]])}),
+                    ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")})
+                  ],
+              manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
+              manifestOpaque = ["a-rust-program"]
+            }
+    -- [check:ref ManifestFormat]
+    it "writes a manifest as nix/obligations.nix does" $
+      pureGoldenLazyByteStringFile "test_resources/manifest/full.json" $
+        JSON.encodePretty'
+          JSON.defConfig
+            { JSON.confIndent = JSON.Spaces 2,
+              JSON.confCompare = compare,
+              JSON.confTrailingNewline = True
+            }
+          (toJSONViaCodec manifest)
+
+    it "reads back what it writes" $
+      eitherDecodeJSONViaCodec (encodeJSONViaCodec manifest) `shouldBe` Right manifest
+
+    let invalidDir = [reldir|test_resources/manifest-invalid|]
+    let errorDir = [reldir|test_resources/manifest-invalid-error|]
+    scenarioDir invalidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (errorDir </> rf)
+      it (unwords ["refuses", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          contents <- LB.readFile (fromRelFile (invalidDir </> rf))
+          case eitherDecodeJSONViaCodec contents of
+            Left err -> pure err
+            Right parsed -> expectationFailure (unwords ["Expected a failure, but read:", show (parsed :: Manifest)])

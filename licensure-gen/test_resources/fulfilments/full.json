@@ -1,0 +1,34 @@
+{
+  "parts": {
+    "bulma": {
+      "text": "/nix/store/h-bulma-LICENSE"
+    },
+    "hashable": {
+      "vendored": {
+        "xxHash": {
+          "licenseFiles": [
+            "LICENSE.xxhash"
+          ],
+          "noticeFiles": [
+            "xxHash/xxhash.h"
+          ],
+          "spdxTexts": [
+            "BSD-2-Clause"
+          ]
+        }
+      }
+    },
+    "libfoo": {
+      "reason": "nixpkgs names none.",
+      "sources": [
+        "/nix/store/h-libfoo-src"
+      ]
+    },
+    "zstd": {
+      "licenseFiles": [
+        "LICENSE"
+      ]
+    }
+  },
+  "spdxDir": "/spdx/"
+}

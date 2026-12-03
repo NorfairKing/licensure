@@ -1,0 +1,11 @@
+a: its notice is given as /nix/store/h-LICENSE which could not be read.
+a: it is a dynamic part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment.
+a: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment.
+a: the notice of v is said to be in v/LICENSE which its source does not hold.
+a: the notice of v is said to be in a comment of v.c about its copyright, which has none.
+a: the notice of v takes the standard text of NOT-SPDX which has none.
+a: its source holds several different license files, so choose which make its notice in its fulfilment's licenseFiles: LICENSE COPYING
+a: license files are chosen, but its source holds at most one, so the choice can go.
+a: the chosen license file NOTICE is not at the root of its source, which holds: LICENSE COPYING
+a: it has a fulfilment, but owes nothing any more, so the fulfilment can go.
+a: its fulfilment says where the notice of v is, but it vendors no such code any more, so that can go.

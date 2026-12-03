@@ -1,0 +1,17 @@
+LGPL-2.1-only: it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it never does for what is compiled in.
+a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into yet.
+a: it is loaded into what is distributed as it runs, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
+a: it is loaded into what is distributed as it runs, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
+a: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: LGPL-2.1-only
+a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
+/nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots.
+a: its cabal file could not be parsed, so what it compiles is unknown.
+a: it compiles foreign sources, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
+a: its cSources are classified, but it compiles no foreign sources, so they can go.
+a: it vendors v into what is distributed, under licenses not in allowedStaticLicenses: GPL-3.0-only
+a: it is overridden, but is not part of what is distributed any more, so the override can go.
+a: its cSources are classified, but it is not compiled into what is distributed any more, so they can go.
+a: more than one static part has this name, so a licenses page could not tell them apart.
+a: more than one dynamic part has this name, so a licenses page could not tell them apart.
+a: more than one shipped part has this name, so a licenses page could not tell them apart.
+a: more than one embedded part has this name, so a licenses page could not tell them apart.

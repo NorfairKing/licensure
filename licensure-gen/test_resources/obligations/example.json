@@ -1,0 +1,48 @@
+{
+  "parts": [
+    {
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "hashable",
+      "obligations": {
+        "notice": true,
+        "source": false
+      },
+      "source": "/nix/store/h-hashable-1.5.tar.gz",
+      "use": "static",
+      "vendored": [
+        {
+          "licenses": [
+            "BSD-2-Clause"
+          ],
+          "name": "xxHash",
+          "notice": true
+        }
+      ],
+      "version": "1.5"
+    },
+    {
+      "licenses": [
+        "LGPL-2.1-or-later"
+      ],
+      "name": "glibc",
+      "obligations": {
+        "notice": true,
+        "source": false
+      },
+      "overridden": [
+        {
+          "reason": "The source is offered in writing.",
+          "what": "obligations.source"
+        }
+      ],
+      "source": "/nix/store/h-glibc-2.42.tar.xz",
+      "sources": [
+        "/nix/store/h-glibc-2.42.tar.xz"
+      ],
+      "use": "dynamic",
+      "version": "2.42"
+    }
+  ]
+}

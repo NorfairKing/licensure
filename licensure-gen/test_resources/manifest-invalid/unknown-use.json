@@ -1,0 +1,1 @@
+{"policy": {"allowedStaticLicenses": []}, "packages": [], "extraParts": [{"name": "a", "version": "1", "licenses": ["MIT"], "use": "haskell"}]}

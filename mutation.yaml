@@ -1,0 +1,13 @@
+debug: true
+
+operators:
+  ConstConstructor:
+    skip-calls-to:
+      - minBound
+      # The empty map, which Tip also is.
+      - mempty
+  ConstEmptyList:
+    skip-strings: true
+  SwitchFunctionArguments:
+    skip-calls-to:
+      - union
