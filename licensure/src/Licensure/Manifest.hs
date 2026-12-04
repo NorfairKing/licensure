@@ -301,7 +301,8 @@ instance HasCodec CSources where
 
 -- | Code of another project among the foreign sources of a Haskell library.
 data VendoredSources = VendoredSources
-  { vendoredSourcesCode :: !VendoredCode,
+  { vendoredSourcesName :: !Text,
+    vendoredSourcesLicenses :: ![License],
     -- | Its foreign sources, by path, as in 'CSources'.
     vendoredSourcesFiles :: ![Text]
   }
@@ -313,11 +314,8 @@ instance HasCodec VendoredSources where
   codec =
     object "VendoredSources" $
       VendoredSources
-        <$> ( VendoredCode
-                <$> requiredField "name" "Name" .= vendoredCodeName
-                <*> requiredField "licenses" "Licenses" .= vendoredCodeLicenses
-            )
-          .= vendoredSourcesCode
+        <$> requiredField "name" "Name" .= vendoredSourcesName
+        <*> requiredField "licenses" "Licenses" .= vendoredSourcesLicenses
         <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
 
 -- | What someone found looking through the source of a part that is no

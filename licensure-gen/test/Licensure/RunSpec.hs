@@ -33,12 +33,16 @@ spec =
               ensureDir (parent file)
               writeFile (fromAbsFile file) contents
         let aRoot = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
-        write (aRoot </> [relfile|a.cabal|]) "cabal-version: 2.4\nname: a\nversion: 1\nlibrary\n  exposed-modules: A\n  c-sources: cbits/a.c\n  include-dirs: include\n  install-includes: top.h\n"
+        write (aRoot </> [relfile|a.cabal|]) "cabal-version: 2.4\nname: a\nversion: 1\nlibrary\n  exposed-modules: A\n  c-sources: cbits/a.c cbits/odd.x\n  include-dirs: include missing\n  install-includes: top.h absent.h\n"
+        write (aRoot </> [relfile|cbits/odd.x|]) ""
+        write (aRoot </> [relfile|cbits/sub/z.c|]) ""
         write (aRoot </> [relfile|cbits/a.c|]) ""
         write (aRoot </> [relfile|cbits/a.h|]) ""
         write (aRoot </> [relfile|cbits/README|]) ""
         write (aRoot </> [relfile|include/x/y.h|]) ""
         write (aRoot </> [relfile|include/LICENSE|]) ""
+        write (aRoot </> [relfile|include/notes.txt|]) ""
+        mapM_ (\name -> write (aRoot </> [reldir|include/kinds|] </> name) "") [[relfile|a.c|], [relfile|a.cc|], [relfile|a.cpp|], [relfile|a.cxx|], [relfile|a.hh|], [relfile|a.hpp|], [relfile|a.hxx|], [relfile|a.S|], [relfile|a.s|], [relfile|a.asm|], [relfile|a.cmm|], [relfile|a.inc|], [relfile|a.def|]]
         write (aRoot </> [relfile|top.h|]) ""
         write (aRoot </> [relfile|other/z.c|]) ""
         write (sourcesDir </> [relfile|h-b-src/b.cabal|]) "one"
@@ -79,7 +83,7 @@ spec =
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
               oweInputsHaskellSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", HaskellSourceForeign ["cbits/a.c", "cbits/a.h", "include/x/y.h", "top.h"]),
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", HaskellSourceForeign (["cbits/a.c", "cbits/a.h", "cbits/odd.x"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "top.h"])),
                     (StorePath "/nix/store/h-b-src", HaskellSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", HaskellSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", HaskellSourceUnparseable)
@@ -213,7 +217,7 @@ spec =
                         packageSource = Nothing,
                         packageSources = [],
                         packageOutputs = [Output "out" (StorePath "/nix/store/h-l-1")],
-                        packageLinkedIn = False,
+                        packageLinkedIn = True,
                         packageOurs = False,
                         packageDistributed = False,
                         packageHaskell = False,
@@ -230,13 +234,15 @@ spec =
         writeFile (fromAbsFile closureFile) "/nix/store/h-s-1\n/nix/store/h-l-1\n"
         let linkedFile = tmp </> [relfile|linked|]
         writeFile (fromAbsFile linkedFile) "/nix/store/h-l-1\n"
+        let sharedFile = tmp </> [relfile|shared|]
+        writeFile (fromAbsFile sharedFile) "/nix/store/h-s-1\n"
         let outFile = tmp </> [relfile|obligations.json|]
         runObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = linkedFile,
-              obligationsSettingsSharedFile = linkedFile,
+              obligationsSettingsSharedFile = sharedFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
@@ -245,7 +251,7 @@ spec =
           `shouldBe` Right
             ( Obligations
                 [ OwedPart "l" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "l holds nothing else.")],
-                  OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "s holds nothing else.")]
+                  OwedPart "s" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "s holds nothing else.")]
                 ]
             )
 

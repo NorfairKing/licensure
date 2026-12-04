@@ -129,7 +129,7 @@ fulfilPart inputs (fulfilment, origin) part =
                 -- What licensure knows may be about another version of the
                 -- part, which needed a choice where this one needs none.
                 OriginKnown -> case chosen of
-                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name choice Nothing excluded (sourceRootFiles source)
+                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name LicenseFilesChoiceIfSeveral Nothing [] (sourceRootFiles source)
                   _ -> chosen
       excludedProblems =
         [ FulfilProblemExcludedMissing name file
@@ -256,10 +256,11 @@ data LicenseFilesChoice
 -- appears in a later version is not left out unseen.
 licenseText :: Text -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
 licenseText name choice chosenFiles excluded rootFiles =
-  let candidates = [file | (file, _) <- rootFiles, isLicenseFile file, file `notElem` excluded]
+  let candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
+      candidates = map fst candidateFiles
       contentsOf :: Text -> Maybe SB.ByteString
       contentsOf file = lookup file rootFiles
-      distinct = nubOrdOn (fmap essence . contentsOf) candidates
+      distinct = map fst (nubOrdOn (essence . snd) candidateFiles)
       textOf :: [Text] -> Either [FulfilProblem] (Maybe Text)
       textOf files =
         case partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (decodeFile name file) (contentsOf file) | file <- files] of
@@ -278,9 +279,8 @@ licenseText name choice chosenFiles excluded rootFiles =
               let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
                   unchosen =
                     [ FulfilProblemUnchosen name file
-                    | file <- candidates,
-                      file `notElem` chosen,
-                      maybe True ((`Set.notMember` chosenEssences) . essence) (contentsOf file)
+                    | (file, contents) <- candidateFiles,
+                      essence contents `Set.notMember` chosenEssences
                     ]
                in case unchosen of
                     [] -> textOf chosen

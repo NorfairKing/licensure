@@ -117,7 +117,7 @@ obligationsOf manifest inputs =
             [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
               Set.member name usedNames || any (\package -> packageName package == name && isOursOrDistributed package) packages,
-              isNothing (partOverrideOpaque (fst (overrideByName manifest name)))
+              isNothing (partOverrideOpaque (overrideByName manifest name))
             ],
             [problem | (_, Left problem) <- decided],
             partProblems,
@@ -148,11 +148,11 @@ overrideFor manifest name version outputs =
         Nothing -> (maybe emptyPartOverride applicable (Map.lookup name (manifestKnown manifest)), OriginKnown)
 
 -- | The override of a name, for what is about a package whatever its version.
-overrideByName :: Manifest -> Text -> (PartOverride, Origin)
+overrideByName :: Manifest -> Text -> PartOverride
 overrideByName manifest name =
   case Map.lookup name (manifestParts manifest) of
-    Just override -> (override, OriginUser)
-    Nothing -> (Map.findWithDefault emptyPartOverride name (manifestKnown manifest), OriginKnown)
+    Just override -> override
+    Nothing -> Map.findWithDefault emptyPartOverride name (manifestKnown manifest)
 
 -- | Whether an override is about this version of a part, with these of its
 -- outputs in the runtime closure.
@@ -247,29 +247,22 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
       licenses = map packageLicense (packageLicenses package)
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
       vendoredResult = vendoredOf haskellSources (override, origin) package
-      section :: Use -> Maybe Section
-      section = \case
-        UseStatic -> Just SectionStatic
-        UseDynamic -> Just SectionDynamic
-        UseShipped -> Just SectionShipped
-        UseNone -> Nothing
-      policyProblems :: Section -> [OweProblem]
-      policyProblems = \case
-        SectionStatic -> [OweProblemNotAllowedStatic name licenses | not (isAllowedIn (policyAllowedStaticLicenses policy) licenses)]
-        SectionDynamic -> concatMap (loadedProblems policy) (NE.toList members)
-        SectionShipped -> concatMap shippedProblems (NE.toList members)
-        SectionEmbedded -> [OweProblemNotAllowedStatic name licenses | not (isAllowedIn (policyAllowedStaticLicenses policy) licenses)]
-      vendoredProblems :: Section -> [VendoredCode] -> [OweProblem]
-      vendoredProblems partSection vendored =
-        [ OweProblemVendoredNotAllowed name (vendoredCodeName code) (vendoredCodeLicenses code)
-        | code <- vendored,
-          not (isAllowedIn (allowedFor policy partSection) (vendoredCodeLicenses code))
-        ]
-   in case section use of
-        Nothing -> Right Nothing
-        Just partSection -> case vendoredResult of
-          Left problems -> Left (differ ++ policyProblems partSection ++ problems)
-          Right vendored -> case concat [differ, policyProblems partSection, vendoredProblems partSection vendored] of
+      -- The code of others a part holds is held to what is accepted for how
+      -- the part is used, but for what is shipped alongside, which may be
+      -- under any license that names itself, so is held to what is accepted
+      -- for what is loaded.
+      listed :: Section -> [OweProblem] -> [License] -> Either [OweProblem] (Maybe OwedPart)
+      listed partSection policyProblems allowedVendored = case vendoredResult of
+        Left problems -> Left (differ ++ policyProblems ++ problems)
+        Right vendored ->
+          case concat
+            [ differ,
+              policyProblems,
+              [ OweProblemVendoredNotAllowed name (vendoredCodeName code) (vendoredCodeLicenses code)
+              | code <- vendored,
+                not (isAllowedIn allowedVendored (vendoredCodeLicenses code))
+              ]
+            ] of
             [] ->
               Right
                 ( Just
@@ -289,6 +282,11 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
                     )
                 )
             problems -> Left problems
+   in case use of
+        UseNone -> Right Nothing
+        UseStatic -> listed SectionStatic [OweProblemNotAllowedStatic name licenses | not (isAllowedIn (policyAllowedStaticLicenses policy) licenses)] (policyAllowedStaticLicenses policy)
+        UseDynamic -> listed SectionDynamic (concatMap (loadedProblems policy) (NE.toList members)) (allowedDynamic policy)
+        UseShipped -> listed SectionShipped (concatMap shippedProblems (NE.toList members)) (allowedDynamic policy)
 
 -- | A library of ours that compiles the code of other projects, which is
 -- listed for that code alone.
@@ -349,7 +347,7 @@ classifyForeign name (override, origin) source =
         (HaskellSourceSeveralCabalFiles files, _) -> Left [OweProblemSeveralCabalFiles name files]
         (HaskellSourceUnparseable, Just _)
           -- What the user says it compiles is all there is to go on.
-          | byUser -> Right (maybe [] (map vendoredSourcesCode . cSourcesVendored) classification)
+          | byUser -> Right (maybe [] (map codeOf . cSourcesVendored) classification)
         (HaskellSourceUnparseable, _) -> Left [OweProblemUnparseableCabalFile name]
         (HaskellSourceForeign [], Nothing) -> Right []
         (HaskellSourceForeign [], Just _)
@@ -358,11 +356,11 @@ classifyForeign name (override, origin) source =
         (HaskellSourceForeign files, Nothing) -> Left [OweProblemUnclassifiedCSources name files]
         (HaskellSourceForeign files, Just cSources) ->
           let classes :: [(Maybe VendoredCode, [Text])]
-              classes = (Nothing, cSourcesOwn cSources) : [(Just (vendoredSourcesCode classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources]
-              classesOf :: Text -> [Maybe VendoredCode]
-              classesOf file = [code | (code, classified) <- classes, any (`matchesPath` file) classified]
-              unclassified = [file | file <- files, null (classesOf file)]
-              overlapping = [OweProblemCSourcesOverlap name file | file <- files, length (classesOf file) > 1]
+              classes = (Nothing, cSourcesOwn cSources) : [(Just (codeOf classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources]
+              classesOf :: Text -> Int
+              classesOf file = length [() | (_, classified) <- classes, any (`matchesPath` file) classified]
+              unclassified = [file | file <- files, classesOf file == 0]
+              overlapping = [OweProblemCSourcesOverlap name file | file <- files, classesOf file > 1]
               unmatched =
                 [ OweProblemCSourcesUnmatched name path
                 | byUser,
@@ -374,6 +372,14 @@ classifyForeign name (override, origin) source =
            in case concat [[OweProblemUnclassifiedCSources name unclassified | not (null unclassified)], overlapping, unmatched] of
                 [] -> Right vendored
                 problems -> Left problems
+
+-- | The code of another project that a classification names.
+codeOf :: VendoredSources -> VendoredCode
+codeOf classified =
+  VendoredCode
+    { vendoredCodeName = vendoredSourcesName classified,
+      vendoredCodeLicenses = vendoredSourcesLicenses classified
+    }
 
 -- | Whether a path in a classification stands for a file: a path ending in a
 -- slash for everything under it, and any other for itself.
@@ -399,15 +405,6 @@ isAllowedIn allowed licenses =
 
 allowedDynamic :: Policy -> [License]
 allowedDynamic policy = policyAllowedStaticLicenses policy ++ policyAllowedDynamicLicenses policy
-
--- | The licenses accepted for the code of other projects that a part holds.
--- What is shipped alongside may be under any license that names itself.
-allowedFor :: Policy -> Section -> [License]
-allowedFor policy = \case
-  SectionStatic -> policyAllowedStaticLicenses policy
-  SectionEmbedded -> policyAllowedStaticLicenses policy
-  SectionDynamic -> allowedDynamic policy
-  SectionShipped -> allowedDynamic policy
 
 -- | What licensure derives a part owes from its licenses.
 -- What is compiled in never owes its source, but that needs no case here:
@@ -522,8 +519,8 @@ staleOverrideProblems manifest inClosure packages grouped =
       applies name override =
         any (\package -> packageName package == name && appliesTo (packageVersion package) (closureOutputs inClosure package) override) packages
           || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
-      usedAs :: Text -> [(Use, Package)]
-      usedAs name = [(use, package) | (use, package :| _) <- grouped, packageName package == name, use /= UseNone]
+      usedAs :: Text -> [Package]
+      usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone]
       oursHaskell :: Text -> Bool
       oursHaskell name = any (\package -> packageName package == name && packageHaskell package && (packageOurs package || packageDistributed package)) packages
    in concat
@@ -533,13 +530,13 @@ staleOverrideProblems manifest inClosure packages grouped =
             applies name override,
             isJust (partOverrideCSources override),
             not (oursHaskell name),
-            not (any (packageHaskell . snd) (usedAs name))
+            not (any packageHaskell (usedAs name))
           ],
           [ OweProblemStaleVendored name
           | (name, override) <- Map.toList (manifestParts manifest),
             applies name override,
             isJust (partOverrideVendored override),
-            all (packageHaskell . snd) (usedAs name)
+            all packageHaskell (usedAs name)
           ]
         ]
 

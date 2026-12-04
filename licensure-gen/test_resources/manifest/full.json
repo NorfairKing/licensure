@@ -94,8 +94,15 @@
     },
     "glibc": {
       "vendored": {
-        "code": [],
-        "reason": "Its LICENSES file carries every notice of others it holds."
+        "code": [
+          {
+            "licenses": [
+              "ISC"
+            ],
+            "name": "The resolver of BIND"
+          }
+        ],
+        "reason": "Its LICENSES file carries every notice of others it holds but this one."
       }
     },
     "hashable": {

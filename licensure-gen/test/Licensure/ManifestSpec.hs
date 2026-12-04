@@ -78,8 +78,8 @@ spec = do
                           partOverrideReason = Just "liblzma is 0BSD."
                         }
                     ),
-                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources (VendoredCode "xxHash" [LicenseBSD2Clause]) ["xxHash-0.8.3/"]])}),
-                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Its LICENSES file carries every notice of others it holds.")}),
+                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseBSD2Clause] ["xxHash-0.8.3/"]])}),
+                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})

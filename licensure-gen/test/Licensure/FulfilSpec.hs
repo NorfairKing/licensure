@@ -116,6 +116,10 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Left [FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE", "COPYING"]]
 
+    it "takes no notice from a choice of no license files" $
+      licenseText "a" LicenseFilesChoiceAlways (Just []) ["LICENSE"] [("LICENSE", "one")]
+        `shouldBe` Right Nothing
+
     it "refuses a license file that is not UTF-8" $
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
         `shouldBe` Left [FulfilProblemNotUtf8 "a" "LICENSE"]
@@ -202,7 +206,8 @@ spec = do
         ( Obligations
             [ owing "several" SectionStatic [LicenseMIT, LicenseISC] True False,
               (owing "overridden" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
-              owing "chosen" SectionStatic [LicenseMIT, LicenseISC] True False
+              owing "chosen" SectionStatic [LicenseMIT, LicenseISC] True False,
+              (owing "use-overridden" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is compiled in.")]}
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
@@ -211,7 +216,8 @@ spec = do
               Map.fromList
                 [ (StorePath "/src/several", source [("LICENSE", "one")] []),
                   (StorePath "/src/overridden", source [("LICENSE", "one")] []),
-                  (StorePath "/src/chosen", source [("LICENSE", "one")] [])
+                  (StorePath "/src/chosen", source [("LICENSE", "one")] []),
+                  (StorePath "/src/use-overridden", source [("LICENSE", "one")] [])
                 ]
           }
         `shouldBe` Left
@@ -329,7 +335,8 @@ spec = do
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"],
                         fulfilmentExcludedLicenseFiles = ["gone"],
-                        fulfilmentVendored = Map.fromList [("gone", emptyVendoredFulfilment)]
+                        fulfilmentVendored = Map.fromList [("gone", emptyVendoredFulfilment)],
+                        fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")
                       }
                   ),
                   ("absent", emptyFulfilment)
@@ -361,6 +368,7 @@ spec = do
             [ (owing "nosource" SectionDynamic [LicenseLGPL21Only] False True) {owedPartSources = []},
               (owing "shipped-nosource" SectionShipped [LicenseGPL3Only] False True) {owedPartSources = []},
               owing "unconfirmed" SectionShipped [LicenseGPL3Only] False True,
+              owing "unconfirmed-loaded" SectionDynamic [LicenseLGPL21Only] False True,
               owing "unowed-sources" SectionStatic [LicenseMIT] True False,
               (owing "ambiguous" SectionStatic [LicenseMIT] True False) {owedPartVendored = [OwedVendored "q" [LicenseMIT] True]},
               owing "missing-text" SectionEmbedded [LicenseMIT] True False,
@@ -387,7 +395,7 @@ spec = do
                       { fulfilmentVendored =
                           Map.fromList
                             [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseOther "NOT-SPDX"] False),
-                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseMIT] False),
+                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseISC, LicenseBSD2Clause] False),
                               ("gone", emptyVendoredFulfilment)
                             ]
                       }
@@ -407,12 +415,13 @@ spec = do
                   (StorePath "/src/v", source [] [([relfile|x.c|], "/* no notice */"), ([relfile|z.c|], "\xff")])
                 ],
             fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-garbled", "\xfe")],
-            fulfilInputsSpdxTexts = Map.fromList [(LicenseMIT, "\xfd")]
+            fulfilInputsSpdxTexts = Map.fromList [(LicenseISC, "\xfd"), (LicenseBSD2Clause, "\xfc")]
           }
         `shouldBe` Left
           [ FulfilProblemNoSource SectionDynamic "nosource",
             FulfilProblemNoSource SectionShipped "shipped-nosource",
             FulfilProblemSourcesUnconfirmed SectionShipped "unconfirmed",
+            FulfilProblemSourcesUnconfirmed SectionDynamic "unconfirmed-loaded",
             FulfilProblemSourcesUnneeded "unowed-sources",
             FulfilProblemAmbiguous "ambiguous" ["LICENSE", "COPYING"],
             FulfilProblemTextMissing "missing-text" (StorePath "/nix/store/h-gone"),
@@ -424,7 +433,8 @@ spec = do
             FulfilProblemUnknownSpdxText "v" "x" (LicenseOther "NOT-SPDX"),
             FulfilProblemNoVendoredNotice "v" "y",
             FulfilProblemNotUtf8 "v" "z.c",
-            FulfilProblemNotUtf8 "v" "MIT",
+            FulfilProblemNotUtf8 "v" "ISC",
+            FulfilProblemNotUtf8 "v" "BSD-2-Clause",
             FulfilProblemNoPartTextForVendored "vendoring" "z",
             FulfilProblemStale "free",
             FulfilProblemStale "nowhere",
