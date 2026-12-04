@@ -142,8 +142,9 @@ obligationsOf manifest inputs =
 --
 -- * Linked in: what any of what is distributed links against, and from there
 --   what those hand on to whatever links against them.
--- * Built with directly: that, what a static build of it compiles in besides
---   it, and what builds any of it, or what is distributed.
+-- * Built with directly: that, and of what of it is not in the runtime
+--   closure, and so can be compiled in, what a static build of it compiles in
+--   besides it, and what builds it, or what is distributed.
 resolveGraph :: Set StorePath -> [Package] -> [Package]
 resolveGraph inClosure packages =
   let byKey = Map.fromList [(packageKey package, package) | package <- packages]
@@ -163,11 +164,12 @@ resolveGraph inClosure packages =
          in go Set.empty
       linked = reach (named (concatMap packageLinksAgainst distributed))
       linkedPackages = named (Set.toList linked)
+      compilable = filter (not . inRuntimeClosure) linkedPackages
       direct =
         Set.unions
           [ linked,
-            Set.fromList (concatMap packageCompiledInWith linkedPackages),
-            Set.fromList (concatMap packageBuiltWith (distributed ++ linkedPackages))
+            Set.fromList (concatMap packageCompiledInWith compilable),
+            Set.fromList (concatMap packageBuiltWith (distributed ++ compilable))
           ]
    in [ package
           { packageLinkedIn = Set.member (packageKey package) linked,

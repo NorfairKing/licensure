@@ -72,6 +72,9 @@
       overlays.default = import ./nix/overlay.nix;
       packages.${system} = {
         default = pkgs.licensure;
+        # What licensure makes of each program of nix/e2e/programs, which
+        # licensure-e2e-golden compares with its golden files.
+        e2e-programs = (import ./nix/e2e/programs { inherit pkgs; }).results;
         # Uploads exactly those packages whose version is not on Hackage yet,
         # so a push that bumps no version releases nothing.
         # Nothing runs it yet: the packages are not ready to be released.
@@ -86,6 +89,12 @@
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs; });
         self = import ./nix/self.nix { inherit pkgs; };
         known = import ./nix/known-check { inherit pkgs; };
+        e2e-programs = pkgs.runCommand "e2e-programs"
+          {
+            nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
+            LICENSURE_E2E_RESULTS = self.packages.${system}.e2e-programs;
+            LICENSURE_E2E_GOLDEN = ./nix/e2e/programs/golden;
+          } "licensure-e2e-golden && touch $out";
         # Mutation testing over the one instrumented library.
         # The test suite lives in licensure-gen, so that package supplies the
         # coverage rather than being instrumented itself.

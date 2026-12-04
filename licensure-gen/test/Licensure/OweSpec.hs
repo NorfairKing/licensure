@@ -137,6 +137,21 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-both-1"]}
         `shouldBe` Left [OweProblemUndecided "both"]
 
+    it "takes a package that is linked against and in the closure without being loaded, and holds no static archive, for shipped, or for loaded where it holds a shared library" $
+      obligationsOf
+        emptyManifest {manifestPackages = [static "shipped", static "shared"]}
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-shipped-1", StorePath "/nix/store/h-shared-1"],
+            oweInputsShared = Set.fromList [StorePath "/nix/store/h-shared-1"],
+            oweInputsHaskellSources = Map.fromList [(StorePath "/src/shipped", HaskellSourceForeign []), (StorePath "/src/shared", HaskellSourceForeign [])]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ owed "shared" "1" SectionDynamic [LicenseMIT] True False,
+                owed "shipped" "1" SectionShipped [LicenseMIT] True False
+              ]
+          )
+
     it "loads a package that is linked against, in the closure and loaded" $
       run
         emptyManifest {manifestPackages = [static "l"]}
@@ -222,6 +237,17 @@ spec = do
           [ OweProblemVendoredNotAllowed "loaded" "x" [LicenseGPL3Only],
             OweProblemVendoredUndeclared "undeclared"
           ]
+
+    it "asks the code of others a shipped part holds to name its licenses" $
+      run
+        emptyManifest
+          { manifestPackages = [cLibrary "shipped"],
+            manifestParts =
+              Map.fromList
+                [("shipped", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "nameless" []] "Its lib holds it.")})]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-shipped-1"]}
+        `shouldBe` Left [OweProblemVendoredNotAllowed "shipped" "nameless" []]
 
     it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
       run
@@ -1347,6 +1373,47 @@ spec = do
                      ("generator", False, True),
                      ("compiler", False, True),
                      ("unrelated", False, False)
+                   ]
+
+    it "follows what is handed on through cycles, from everything what is distributed links against" $
+      flags
+        ( resolveGraph
+            Set.empty
+            [ (node "app")
+                { packageDistributed = True,
+                  packageLinksAgainst = ["a", "b"]
+                },
+              (node "a") {packagePropagates = ["c"]},
+              node "b",
+              (node "c") {packagePropagates = ["a"]}
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("a", True, True),
+                     ("b", True, True),
+                     ("c", True, True)
+                   ]
+
+    it "leaves how a library that what is distributed loads from the runtime closure is built to it" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-loaded"])
+            [ (node "app")
+                { packageDistributed = True,
+                  packageLinksAgainst = ["loaded"]
+                },
+              (node "loaded")
+                { packageCompiledInWith = ["its-static-dep"],
+                  packageBuiltWith = ["its-compiler"]
+                },
+              node "its-static-dep",
+              node "its-compiler"
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("loaded", True, True),
+                     ("its-static-dep", False, False),
+                     ("its-compiler", False, False)
                    ]
 
     it "leaves what a shipped package of others links against and is built with to it" $

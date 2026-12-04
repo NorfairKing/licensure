@@ -27,6 +27,12 @@
   ],
   "packages": [
     {
+      "builtWith": [
+        "/nix/store/h-gcc.drv"
+      ],
+      "compiledInWith": [
+        "/nix/store/h-libunistring.drv"
+      ],
       "direct": true,
       "distributed": false,
       "haskell": false,
@@ -36,6 +42,9 @@
           "free": true,
           "name": "LGPL-2.1-or-later"
         }
+      ],
+      "linksAgainst": [
+        "/nix/store/h-libidn2.drv"
       ],
       "name": "glibc",
       "ours": false,
@@ -48,6 +57,9 @@
           "name": "bin",
           "path": "/nix/store/h-glibc-2.42-bin"
         }
+      ],
+      "propagates": [
+        "/nix/store/h-libidn2.drv"
       ],
       "sources": [
         "/nix/store/h-glibc-2.42.tar.xz",

@@ -43,15 +43,22 @@ closure, not from any language's package metadata:
 - What else can be in their runtime closure: whatever those depend on.
 - How each part is used, from the runtime closure and the dynamic loader's own
   search rules (`DT_RPATH`, `DT_RUNPATH`, `$ORIGIN`, the program interpreter),
-  followed through every ELF file the distributed packages hold:
+  followed through every ELF file of the runtime closure:
   - **dynamic**: in the closure, and loaded by the dynamic loader, or holding
     a shared library that a program can load with `dlopen`;
-  - **shipped**: in the closure, and neither;
-  - **static**: linked against, but not in the closure, so compiled in;
+  - **shipped**: in the closure, and neither, or distributed but not claimed
+    by `isOurs`;
+  - **static**: linked against by what is distributed, holding a static
+    archive, but not in the closure, so compiled in;
   - **embedded**: declared by you, because no walk finds it.
 
   Packages of the same name and version used the same way are one part, so
   that a package which only copies another's outputs adds nothing.
+
+  What is distributed is the distributed packages and what of `isOurs` is in
+  the runtime closure.
+  The rest of the closure is handed on as nixpkgs builds it, so what that is
+  built from, and the code of others it holds, are left to its licenses.
 
 Wherever this cannot tell, licensure fails and asks you to decide, saying why,
 rather than guess:
@@ -61,12 +68,12 @@ rather than guess:
   puts nothing there: say so with its `use`;
 - a package linked against and in the closure without being loaded, which may
   be compiled in or loaded with `dlopen`: say which with its `use`;
-- an executable that is not an ELF file, such as a wrapper script, or one that
-  names `LD_LIBRARY_PATH` or `LD_PRELOAD`, as a binary wrapper can: say in
-  `wrappers` why what it runs is accounted for;
 - a library needed from outside the loader's search path: say in
-  `systemLibraries` that the system provides it;
-- a distributed package that `isOurs` does not claim.
+  `systemLibraries` that the system provides it.
+
+A wrapper script needs nothing said: what the program it runs loads is in the
+runtime closure, where every shared library is held to what is accepted for
+what is loaded.
 
 Where licensure's derivation is wrong, say so with a part's `use` too: a
 library that only a test suite takes is not used at all.
@@ -86,6 +93,11 @@ ending in a slash standing for everything under it, so that a file a later
 version adds is noticed.
 For anything else, its `vendored` must say what someone found looking
 through its source, and how.
+That code is held to what is accepted for how its part is used, and that of a
+library of ours to what is accepted for what is compiled in; that of a
+shipped part is handed on with it, so it need only name its licenses.
+A part owes its source for the code of others it holds whose licenses ask
+for it.
 
 Rust, Go, Node, Java, PHP, Dart and .NET packages vendor their dependencies
 in one fixed-output derivation, which licensure cannot see into, so it refuses
@@ -186,10 +198,6 @@ obligations = pkgs.licensure.obligations {
     a-rust-tool.opaque = "Its crates are in extraParts.";
   };                                                        # default { }
 
-  # Files that hide what they make the dynamic loader load, by path inside
-  # their package, and why what they run is accounted for.
-  wrappers."bin/myapp" = "It runs bin/.myapp-wrapped, which is distributed too.";  # default { }
-
   # Libraries needed from outside the dynamic loader's search path, by
   # soname, and why.
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
@@ -227,7 +235,7 @@ licenses = pkgs.licensure.fulfil {
 ```
 
 Both stages report every problem at once, including any override,
-fulfilment, wrapper or system library of yours that no longer changes
+fulfilment or system library of yours that no longer changes
 anything, so that none of them go stale.
 Every notice a license asks for must be found or given: a part or vendored
 code that owes one and has none is refused, unless you override its
@@ -278,4 +286,16 @@ A Haskell program reads it with the `licensure` library's `Licensure` module:
 5. `nix build .#checks.x86_64-linux.self .#checks.x86_64-linux.known`: both
    stages over licensure's own release, and over a program with every part
    [`nix/known.nix`](nix/known.nix) names.
-6. `nix flake check`
+6. `nix build .#checks.x86_64-linux.e2e-programs`: both stages over real
+   programs, from nixpkgs and from their own repositories, compared with
+   golden files under [`nix/e2e/programs/golden`](nix/e2e/programs/golden).
+   licensure only runs inside the nix build; to write the golden files from
+   what it built, run:
+
+   ```shell
+   nix build .#e2e-programs
+   LICENSURE_E2E_RESULTS=result LICENSURE_E2E_GOLDEN=nix/e2e/programs/golden \
+     cabal run licensure-e2e-golden -- --golden-reset
+   ```
+
+7. `nix flake check`

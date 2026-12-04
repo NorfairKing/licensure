@@ -1,0 +1,321 @@
+{
+    "parts": [
+        {
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "gcc",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "source": "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+            "sources": [
+                "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
+                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
+                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
+                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
+                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
+                "/nix/store/kxfa7n7k3clgw13yafj5irj51gk2w3dg-c++tools-dont-check-enable-default-pie.patch"
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu",
+                    "notice": false
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database",
+                    "notice": false
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "notice": true
+                }
+            ],
+            "version": "15.3.0"
+        },
+        {
+            "licenses": [
+                "LGPL-2.0-or-later"
+            ],
+            "name": "glibc",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz",
+            "sources": [
+                "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz",
+                "/nix/store/sq3hr919x6n2i93vrz6p94sdwzdz6xa9-2.42-master.patch",
+                "/nix/store/nc5hqqizlj7042vvhvx121kzf4nwh35p-nix-locale-archive.patch",
+                "/nix/store/b1w7zbvm39ff1i52iyjggyvw2rdxz104-dont-use-system-ld-so-cache.patch",
+                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
+                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
+                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
+                "/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch",
+                "/nix/store/0mb1pqwqkz9sk1fwgn897zlwzhhgfpbf-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
+                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The resolver of BIND",
+                    "notice": true
+                }
+            ],
+            "version": "2.42"
+        },
+        {
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libidn2",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
+            "sources": [
+                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-Costello-Punycode"
+                    ],
+                    "name": "Punycode by Adam M. Costello",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "Gnulib",
+                    "notice": true
+                }
+            ],
+            "version": "2.3.8"
+        },
+        {
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libunistring",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
+            "sources": [
+                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+            ],
+            "use": "dynamic",
+            "version": "1.4.2"
+        },
+        {
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "xgcc",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "source": "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+            "sources": [
+                "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
+                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
+                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
+                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
+                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
+                "/nix/store/kxfa7n7k3clgw13yafj5irj51gk2w3dg-c++tools-dont-check-enable-default-pie.patch"
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu",
+                    "notice": false
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database",
+                    "notice": false
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "notice": true
+                }
+            ],
+            "version": "15.3.0"
+        },
+        {
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "obligations": {
+                "notice": false,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                },
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
+            "sources": [
+                "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
+                "/nix/store/0rw1qmkghff7lf6lm75c6i0pi7jrm2jm-export-variable.patch",
+                "/nix/store/g1zsx66259am5yg3bypr5ini6jpqvgsh-cve-2026-85091.patch"
+            ],
+            "use": "dynamic",
+            "version": "1.3.2"
+        },
+        {
+            "licenses": [
+                "publicDomain"
+            ],
+            "name": "sqlite",
+            "obligations": {
+                "notice": false,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/bc1m3wk0917fy7yrj6mys6r3wizvy8fd-sqlite-src-3530300.zip",
+            "sources": [
+                "/nix/store/bc1m3wk0917fy7yrj6mys6r3wizvy8fd-sqlite-src-3530300.zip",
+                "/nix/store/llxwdmlx05zblmyyca5b2998k176al0a-0001-sqlite-testrunner-communicate-test-failure-to-make.patch",
+                "/nix/store/6lsgg84b6hxpka0v7hds98si52cfb5j6-sqlite-3.53.3-fix-fts3corrupt4-test.patch"
+            ],
+            "use": "shipped",
+            "version": "3.53.3"
+        }
+    ]
+}

@@ -37,10 +37,6 @@ let
     curl = accepted {
       packages = [ pkgs.curl ];
       parts = {
-        libedit = none "Only the programs of krb5 link it, and curl loads only its libraries.";
-        libev = none "Only the programs of nghttp2 and ngtcp2 link it, and curl loads only their libraries.";
-        c-ares = none "Only the programs of nghttp2 link it, and curl loads only its library.";
-        libxslt = none "libpsl only builds its documentation with it.";
         perl = none "curl only runs its own scripts with it while building.";
       };
     };
@@ -52,6 +48,12 @@ let
     hopinion = accepted {
       packages = [ sources.hopinion ];
       isOurs = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
+      # hopinion-hie links the ghc library, so GHC is built with these.
+      parts = pkgs.lib.genAttrs [ "bash-interactive" "hadrian" "ghc-settings-edit" "hscolour" "perl" "python3" "sphinx" ]
+        (_: none "GHC only builds itself and its documentation with it, and the code of its runtime and libraries is its own.") // {
+        postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
+        postgresql-test-hook = none "It is a setup hook, which only runs shell functions while building.";
+      };
     };
     # Their crates are vendored where licensure cannot see them, and nothing
     # here says how they are accounted for.

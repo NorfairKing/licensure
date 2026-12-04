@@ -195,63 +195,57 @@ spec =
             }
 
     describe "runObligations" $ do
-      it "writes what is owed for what is distributed" $ \tmp -> do
+      it "writes what is owed for what is distributed, from what is loaded, what holds shared libraries and what holds static archives" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let manifestFile = tmp </> [relfile|manifest.json|]
+        let cPackage name =
+              Package
+                { packageKey = name,
+                  packageName = name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [PackageLicense LicenseMIT True],
+                  packageSource = Nothing,
+                  packageSources = [],
+                  packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
+                  packageLinkedIn = False,
+                  packageOurs = False,
+                  packageDistributed = False,
+                  packageHaskell = False,
+                  packageDirect = False
+                }
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestPackages =
-                  [ Package
-                      { packageKey = "s",
-                        packageName = "s",
-                        packageLinksAgainst = [],
-                        packagePropagates = [],
-                        packageCompiledInWith = [],
-                        packageBuiltWith = [],
-                        packageVersion = "1",
-                        packageLicenses = [PackageLicense LicenseMIT True],
-                        packageSource = Nothing,
-                        packageSources = [],
-                        packageOutputs = [Output "out" (StorePath "/nix/store/h-s-1")],
-                        packageLinkedIn = False,
-                        packageOurs = False,
-                        packageDistributed = False,
-                        packageHaskell = False,
-                        packageDirect = False
+              { manifestPolicy = Policy [LicenseMIT] [],
+                manifestPackages =
+                  [ (cPackage "app")
+                      { packageLinksAgainst = ["loaded", "compiled"],
+                        packageOurs = True,
+                        packageDistributed = True
                       },
-                    Package
-                      { packageKey = "l",
-                        packageName = "l",
-                        packageLinksAgainst = [],
-                        packagePropagates = [],
-                        packageCompiledInWith = [],
-                        packageBuiltWith = [],
-                        packageVersion = "1",
-                        packageLicenses = [PackageLicense LicenseMIT True],
-                        packageSource = Nothing,
-                        packageSources = [],
-                        packageOutputs = [Output "out" (StorePath "/nix/store/h-l-1")],
-                        packageLinkedIn = True,
-                        packageOurs = False,
-                        packageDistributed = False,
-                        packageHaskell = False,
-                        packageDirect = False
-                      }
+                    cPackage "loaded",
+                    cPackage "compiled",
+                    cPackage "shared"
                   ],
                 manifestKnown =
                   Map.fromList
-                    [ ("s", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "s holds nothing else.")}),
-                      ("l", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "l holds nothing else.")})
+                    [ (name, emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})
+                    | name <- ["loaded", "compiled", "shared"]
                     ]
               }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-s-1\n/nix/store/h-l-1\n"
+        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-loaded-1\n/nix/store/h-shared-1\n"
         let linkedFile = tmp </> [relfile|linked|]
-        writeFile (fromAbsFile linkedFile) "/nix/store/h-l-1\n"
+        writeFile (fromAbsFile linkedFile) "/nix/store/h-loaded-1\n"
         let sharedFile = tmp </> [relfile|shared|]
-        writeFile (fromAbsFile sharedFile) "/nix/store/h-s-1\n"
+        writeFile (fromAbsFile sharedFile) "/nix/store/h-shared-1\n"
+        let staticFile = tmp </> [relfile|static|]
+        writeFile (fromAbsFile staticFile) "/nix/store/h-loaded-1\n/nix/store/h-compiled-1\n"
         let outFile = tmp </> [relfile|obligations.json|]
         runObligations
           ObligationsSettings
@@ -259,16 +253,18 @@ spec =
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = linkedFile,
               obligationsSettingsSharedFile = sharedFile,
-              obligationsSettingsStaticFile = sharedFile,
+              obligationsSettingsStaticFile = staticFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
         written <- LB.readFile (fromAbsFile outFile)
+        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "l" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "l holds nothing else.")],
-                  OwedPart "s" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "s holds nothing else.")]
+                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing [] (Owed True False) [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] overridden,
+                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] overridden
                 ]
             )
 
