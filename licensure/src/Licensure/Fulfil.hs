@@ -119,7 +119,9 @@ fulfilPart inputs (fulfilment, origin) part =
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
           Nothing -> Left [FulfilProblemTextMissing name file]
-          Just contents -> either (Left . pure) (Right . Just) (decodeFile name (unStorePath file) contents)
+          Just contents -> case decodeFile name (unStorePath file) contents of
+            Left problem -> Left [problem]
+            Right text -> Right (Just text)
         Nothing ->
           let chosen = licenseText name choice (fulfilmentLicenseFiles fulfilment) excluded (sourceRootFiles source)
            in case origin of

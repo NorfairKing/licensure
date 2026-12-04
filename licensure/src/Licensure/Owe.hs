@@ -360,17 +360,17 @@ classifyForeign name (override, origin) source =
           let classes :: [(Maybe VendoredCode, [Text])]
               classes = (Nothing, cSourcesOwn cSources) : [(Just (vendoredSourcesCode classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources]
               classesOf :: Text -> [Maybe VendoredCode]
-              classesOf file = [code | (code, patterns) <- classes, any (`matchesPath` file) patterns]
+              classesOf file = [code | (code, classified) <- classes, any (`matchesPath` file) classified]
               unclassified = [file | file <- files, null (classesOf file)]
               overlapping = [OweProblemCSourcesOverlap name file | file <- files, length (classesOf file) > 1]
               unmatched =
-                [ OweProblemCSourcesUnmatched name pattern
+                [ OweProblemCSourcesUnmatched name path
                 | byUser,
-                  (_, patterns) <- classes,
-                  pattern <- patterns,
-                  not (any (pattern `matchesPath`) files)
+                  (_, classified) <- classes,
+                  path <- classified,
+                  not (any (path `matchesPath`) files)
                 ]
-              vendored = [code | (Just code, patterns) <- classes, any (\pattern -> any (pattern `matchesPath`) files) patterns]
+              vendored = [code | (Just code, classified) <- classes, any (\path -> any (path `matchesPath`) files) classified]
            in case concat [[OweProblemUnclassifiedCSources name unclassified | not (null unclassified)], overlapping, unmatched] of
                 [] -> Right vendored
                 problems -> Left problems
@@ -378,10 +378,10 @@ classifyForeign name (override, origin) source =
 -- | Whether a path in a classification stands for a file: a path ending in a
 -- slash for everything under it, and any other for itself.
 matchesPath :: Text -> Text -> Bool
-matchesPath pattern file =
-  if "/" `Text.isSuffixOf` pattern
-    then pattern `Text.isPrefixOf` file
-    else pattern == file
+matchesPath path file =
+  if "/" `Text.isSuffixOf` path
+    then path `Text.isPrefixOf` file
+    else path == file
 
 -- | Two packages of the same name and version as one part, built from what
 -- either is built from, because one of them may only copy the other's outputs
@@ -539,7 +539,7 @@ staleOverrideProblems manifest inClosure packages grouped =
           | (name, override) <- Map.toList (manifestParts manifest),
             applies name override,
             isJust (partOverrideVendored override),
-            not (any (not . packageHaskell . snd) (usedAs name))
+            all (packageHaskell . snd) (usedAs name)
           ]
         ]
 
@@ -620,8 +620,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "it is a Haskell library, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
   OweProblemCSourcesOverlap name file ->
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack file, "more than once, so whose it is is unclear."]
-  OweProblemCSourcesUnmatched name pattern ->
-    unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack pattern, "but it compiles or includes no such file, so that can go."]
+  OweProblemCSourcesUnmatched name path ->
+    unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack path, "but it compiles or includes no such file, so that can go."]
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemStaleVendored name ->

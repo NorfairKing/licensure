@@ -202,7 +202,7 @@ spec = do
         ( Obligations
             [ owing "several" SectionStatic [LicenseMIT, LicenseISC] True False,
               (owing "overridden" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
-              (owing "chosen" SectionStatic [LicenseMIT, LicenseISC] True False)
+              owing "chosen" SectionStatic [LicenseMIT, LicenseISC] True False
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
