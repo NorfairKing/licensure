@@ -72,7 +72,11 @@ pkgs.licensure.fulfil {
   obligations = pkgs.licensure.obligations {
     packages = [ program pkgs.licensure ];
     inherit (selfPolicy) isOurs policy;
-    parts = known.parts;
+    # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
+    # program that loads libpq as a shared library compiles none of.
+    parts = known.parts // lib.genAttrs [ "bash" "c-ares" "find-xml-catalogs-hook" "libedit" "libev" "libxml2" "libxslt" ] (_: {
+      use = { is = "none"; reason = "It is only in the build environment of postgresql-libpq-pkgconfig, and libpq is loaded as a shared library."; };
+    });
     knownParts = { };
   };
   fulfilments = known.fulfilments;

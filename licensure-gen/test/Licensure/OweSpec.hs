@@ -867,6 +867,7 @@ spec = do
                 package "l" "1" [PackageLicense LicenseMIT True],
                 package "s" "1" [PackageLicense LicenseMIT True],
                 package "n" "1" [PackageLicense LicenseMIT True],
+                (package "tool" "1" [PackageLicense LicenseMIT True]) {packageDirect = True},
                 package "both" "1" [PackageLicense LicenseMIT True],
                 (package "both" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
                 (package "other-version" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True}
@@ -877,6 +878,7 @@ spec = do
                   ("l", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "l")}),
                   ("s", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "s")}),
                   ("n", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "n")}),
+                  ("tool", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "It only builds.")}),
                   ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "both")}),
                   ("other-version", emptyPartOverride {partOverrideVersions = Just ["1"], partOverrideUse = Just (UseOverride UseStatic "other")}),
                   ("gone", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "gone")})

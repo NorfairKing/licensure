@@ -46,6 +46,23 @@ data License
   | LicenseGPL2OrLater
   | LicenseGPL3Only
   | LicenseGPL3OrLater
+  | -- | The runtime of GCC, which compiled programs may carry under any terms.
+    LicenseGPL3OrLaterWithGCCException31
+  | -- | Code of the FSF that any program may link, such as libiberty's
+    -- demangler in libstdc++.
+    LicenseGPL2OrLaterWithGCCException20
+  | -- | Code of the FSF that any program may link, such as glibc's soft-fp in
+    -- libgcc.
+    LicenseLGPL21OrLaterWithGCCException20
+  | -- | The permission notice of the STL of HP and SGI in libstdc++, which has
+    -- no SPDX identifier.
+    LicenseRefHPSGISTL
+  | -- | The permission notice of the com_err of MIT's SIPB in krb5, which has
+    -- no SPDX identifier.
+    LicenseRefMITSIPB
+  | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
+    -- which has no SPDX identifier.
+    LicenseRefCostelloPunycode
   | LicenseISC
   | LicenseLGPL2Only
   | LicenseLGPL2OrLater
@@ -101,6 +118,12 @@ knownLicenses =
     LicenseGPL2OrLater,
     LicenseGPL3Only,
     LicenseGPL3OrLater,
+    LicenseGPL3OrLaterWithGCCException31,
+    LicenseGPL2OrLaterWithGCCException20,
+    LicenseLGPL21OrLaterWithGCCException20,
+    LicenseRefHPSGISTL,
+    LicenseRefMITSIPB,
+    LicenseRefCostelloPunycode,
     LicenseISC,
     LicenseLGPL2Only,
     LicenseLGPL2OrLater,
@@ -143,6 +166,12 @@ renderLicense = \case
   LicenseGPL2OrLater -> "GPL-2.0-or-later"
   LicenseGPL3Only -> "GPL-3.0-only"
   LicenseGPL3OrLater -> "GPL-3.0-or-later"
+  LicenseGPL3OrLaterWithGCCException31 -> "GPL-3.0-or-later WITH GCC-exception-3.1"
+  LicenseGPL2OrLaterWithGCCException20 -> "GPL-2.0-or-later WITH GCC-exception-2.0"
+  LicenseLGPL21OrLaterWithGCCException20 -> "LGPL-2.1-or-later WITH GCC-exception-2.0"
+  LicenseRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
+  LicenseRefMITSIPB -> "LicenseRef-MIT-SIPB"
+  LicenseRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
   LicenseISC -> "ISC"
   LicenseLGPL2Only -> "LGPL-2.0-only"
   LicenseLGPL2OrLater -> "LGPL-2.0-or-later"
@@ -199,6 +228,17 @@ licenseObligations = \case
   LicenseGPL2OrLater -> asksBoth
   LicenseGPL3Only -> asksBoth
   LicenseGPL3OrLater -> asksBoth
+  -- The exceptions let a program that combines this code carry it under any
+  -- terms; licensure takes that to cover the runtime libraries shipped beside
+  -- a program as well as those compiled into it, as distributions do, and
+  -- asks for the notice anyway, which costs nothing.
+  LicenseGPL3OrLaterWithGCCException31 -> asksNotice
+  LicenseGPL2OrLaterWithGCCException20 -> asksNotice
+  LicenseLGPL21OrLaterWithGCCException20 -> asksNotice
+  -- Each asks that its notice be kept, and nothing more.
+  LicenseRefHPSGISTL -> asksNotice
+  LicenseRefMITSIPB -> asksNotice
+  LicenseRefCostelloPunycode -> asksNotice
   LicenseISC -> asksNotice
   LicenseLGPL2Only -> asksBoth
   LicenseLGPL2OrLater -> asksBoth

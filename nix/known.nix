@@ -2,78 +2,809 @@
 # where nixpkgs gets them wrong or leaves something out, by part name.
 # A user's own entry for a part replaces the one here.
 #
+# Every entry is about the versions someone looked at, and an override of
+# licenses about the outputs its reason holds for, so that a part of another
+# version, or with other outputs in the runtime closure, falls back to what
+# nixpkgs says, and fails until someone looks again.
+# What it says about how a part is used only applies where licensure cannot
+# tell otherwise.
+#
 # Nothing here is about any one user, so no entry of it is ever stale for
 # them, which leaves keeping it in step with nixpkgs to checks.known: it runs
 # both stages over a program that depends on every part named here, with all
 # of it as overrides of its own, which may go stale.
+#
+# What the code of other projects in the C libraries is, and what their
+# sources are built from, someone found reading their sources and their
+# nixpkgs expressions, for the versions named.
+# The notices of contributors to a project itself, under its own license,
+# that its license files do not repeat, are left out.
+let
+  # What is distributed of GCC is its runtime: libgcc and its start files,
+  # compiled into every program it compiles, and its runtime libraries,
+  # libgcc_s and libstdc++, which nixpkgs builds twice, as gcc and as xgcc.
+  # The code of others either of them holds is listed whichever is
+  # distributed, because licensure cannot tell which a program takes.
+  gccParts = {
+    versions = [ "15.3.0" ];
+    onlyOutputs = [ "lib" "libgcc" ];
+    licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
+    reason = "Its runtime is covered by the GCC Runtime Library Exception.";
+    use = {
+      is = "static";
+      reason = "libgcc and its start files are compiled into every program it compiles.";
+    };
+    vendored = {
+      code = [
+        { name = "fast_float"; licenses = [ "MIT" ]; }
+        # Apache-2.0 or BSL-1.0, at the recipient's choice.
+        { name = "Ryu"; licenses = [ "BSL-1.0" ]; }
+        # A permission notice like HPND's, with no SPDX identifier of its own.
+        { name = "The STL of HP and SGI"; licenses = [ "LicenseRef-HP-SGI-STL" ]; }
+        { name = "The tz database"; licenses = [ "publicDomain" ]; }
+        { name = "cp-demangle from libiberty"; licenses = [ "GPL-2.0-or-later WITH GCC-exception-2.0" ]; }
+        { name = "soft-fp from the GNU C Library"; licenses = [ "LGPL-2.1-or-later WITH GCC-exception-2.0" ]; }
+      ];
+      reason = "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.";
+    };
+  };
+  gccFulfilments = {
+    licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
+    excludedLicenseFiles = [ "COPYING" "COPYING.LIB" "COPYING3.LIB" ];
+    reason = "COPYING and COPYING.LIB are the notices of the code of others its runtime libraries hold, and COPYING3.LIB is about none of them.";
+    vendored = {
+      fast_float.noticeFiles = [ "libstdc++-v3/src/c++17/fast_float/fast_float.h" ];
+      "The STL of HP and SGI".noticeFiles = [
+        "libstdc++-v3/src/c++98/tree.cc"
+        "libstdc++-v3/src/c++98/list.cc"
+        "libstdc++-v3/src/c++98/strstream.cc"
+      ];
+      "cp-demangle from libiberty" = {
+        licenseFiles = [ "COPYING" ];
+        noticeFiles = [ "libiberty/cp-demangle.c" ];
+      };
+      "soft-fp from the GNU C Library" = {
+        licenseFiles = [ "COPYING.LIB" ];
+        noticeFiles = [ "libgcc/soft-fp/addtf3.c" ];
+      };
+    };
+  };
+  srcAlone.reason = "nixpkgs builds it from its src and patches alone.";
+  noneOfOthers = version: reason: {
+    versions = [ version ];
+    vendored = { code = [ ]; inherit reason; };
+  };
+in
 {
   parts = {
-    # The runtime library is covered by the GCC Runtime Library Exception.
-    gcc = {
-      licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
-      reason = "Its runtime library is covered by the GCC Runtime Library Exception.";
-    };
-    xgcc = {
-      licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
-      reason = "Its runtime library is covered by the GCC Runtime Library Exception.";
-    };
+    gcc = gccParts;
+    xgcc = gccParts;
     gmp-with-cxx = {
+      versions = [ "6.3.0" ];
       licenses = [ "LGPL-3.0-or-later" ];
       reason = "GMP is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice.";
+      vendored = { code = [ ]; reason = "Its source holds no code of other projects."; };
     };
     elfutils = {
+      versions = [ "0.194" ];
+      onlyOutputs = [ "out" ];
       licenses = [ "LGPL-3.0-or-later" ];
-      reason = "Its libraries are GPL-2.0-or-later or LGPL-3.0-or-later, at the recipient's choice, and its programs, which a program that links its libraries does not run, are GPL.";
-    };
-    numactl = {
-      licenses = [ "LGPL-2.1-only" ];
-      reason = "Its library is LGPL, and its programs, which a program that links its library does not run, are GPL.";
+      reason = "Its libraries, in its out output, are GPL-2.0-or-later or LGPL-3.0-or-later, at the recipient's choice; its programs, under GPL-3.0-or-later, are in its bin output.";
+      vendored = {
+        code = [{ name = "elf.h and dl-hash.h from the GNU C Library"; licenses = [ "LGPL-2.1-or-later" ]; }];
+        reason = "libelf compiles in these two headers of glibc, and nothing else of other projects.";
+      };
     };
     keyutils = {
+      versions = [ "1.6.3" ];
+      onlyOutputs = [ "lib" ];
       licenses = [ "LGPL-2.1-or-later" ];
-      reason = "Its library is LGPL, and its programs, which a program that links its library does not run, are GPL.";
+      reason = "Its library, in its lib output, is LGPL; its programs, under the GPL, are in its out output.";
+      vendored = { code = [ ]; reason = "Its source holds no code of other projects."; };
     };
     xz = {
+      versions = [ "5.8.4" ];
+      onlyOutputs = [ "out" ];
       licenses = [ "0BSD" ];
-      reason = "liblzma is 0BSD, and so are its programs, but for scripts that a program that links liblzma does not run.";
+      reason = "liblzma, in its out output, is 0BSD; its GPL scripts are in its bin output.";
+      vendored = { code = [ ]; reason = "liblzma holds no code of other projects."; };
+    };
+    libidn2 = {
+      versions = [ "2.3.8" ];
+      onlyOutputs = [ "out" ];
+      licenses = [ "LGPL-3.0-or-later" ];
+      reason = "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.";
+      vendored = {
+        code = [
+          # A permission notice with no SPDX identifier.
+          { name = "Punycode by Adam M. Costello"; licenses = [ "LicenseRef-Costello-Punycode" ]; }
+          { name = "Gnulib"; licenses = [ "LGPL-2.1-or-later" ]; }
+        ];
+        reason = "Its library compiles in Costello's Punycode sample code and parts of Gnulib.";
+      };
+    };
+    zstd = {
+      versions = [ "1.5.7" ];
+      licenses = [ "BSD-3-Clause" ];
+      reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.";
+      vendored = {
+        code = [{ name = "libdivsufsort"; licenses = [ "MIT" ]; }];
+        reason = "Its dictionary builder compiles in libdivsufsort, and nothing else of other projects.";
+      };
     };
 
+    glibc = {
+      versions = [ "2.42" ];
+      vendored = {
+        code = [{ name = "The resolver of BIND"; licenses = [ "ISC" ]; }];
+        reason = "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver.";
+      };
+    };
+    curl = {
+      versions = [ "8.23.0" ];
+      vendored = {
+        code = [
+          { name = "inet_ntop and inet_pton from BIND"; licenses = [ "ISC" ]; }
+          # Tagged "curl AND ISC", with no ISC copyright holder named.
+          { name = "The SSH path parsing of curl"; licenses = [ "ISC" ]; }
+        ];
+        reason = "It compiles in BIND's address conversion and ISC-licensed path parsing, and nothing else of other projects.";
+      };
+    };
+    krb5 = {
+      versions = [ "1.22.2" ];
+      vendored = {
+        code = [
+          { name = "com_err of MIT's SIPB"; licenses = [ "LicenseRef-MIT-SIPB" ]; }
+          { name = "Code of Cloudera"; licenses = [ "BSD-2-Clause" ]; }
+          { name = "One-time passwords of NORDUnet and Red Hat"; licenses = [ "BSD-2-Clause" ]; }
+          # Its copyright is Rensselaer Polytechnic Institute's, and it states
+          # no license.
+          { name = "RC4 of Rensselaer Polytechnic Institute"; licenses = [ "LicenseRef-RPI-RC4" ]; }
+        ];
+        reason = "Its NOTICE carries the notices of the code of others it holds, but for these, which nixpkgs' build, with its builtin crypto and its own com_err, compiles in.";
+      };
+    };
+    libffi = {
+      versions = [ "3.8.0" ];
+      vendored = {
+        code = [{ name = "dlmalloc"; licenses = [ "CC0-1.0" ]; }];
+        reason = "It compiles in dlmalloc, and nothing else of other projects.";
+      };
+    };
+    json-c = {
+      versions = [ "0.18" ];
+      vendored = {
+        code = [{ name = "lookup3 by Bob Jenkins"; licenses = [ "publicDomain" ]; }];
+        reason = "It compiles in lookup3, and nothing else of other projects.";
+      };
+    };
+    libpq = {
+      versions = [ "18.6" ];
+      vendored = {
+        code = [
+          { name = "snprintf from BSD"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "inet_net_ntop from BIND"; licenses = [ "ISC" ]; }
+          { name = "timingsafe_bcmp from OpenBSD"; licenses = [ "ISC" ]; }
+          { name = "wcwidth by Markus Kuhn"; licenses = [ "publicDomain" ]; }
+        ];
+        reason = "Its COPYRIGHT does not carry the notices of these, which it compiles in.";
+      };
+    };
+    libpsl = {
+      versions = [ "0.21.5" ];
+      vendored = {
+        code = [
+          { name = "The DAFSA lookup of Chromium"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "The Public Suffix List"; licenses = [ "MPL-2.0" ]; }
+        ];
+        reason = "It compiles in Chromium's lookup, and the Public Suffix List as nixpkgs' publicsuffix-list package holds it.";
+      };
+    };
+    libssh2 = {
+      versions = [ "1.11.1" ];
+      vendored = {
+        code = [
+          { name = "bcrypt_pbkdf by Ted Unangst"; licenses = [ "ISC" ]; }
+          { name = "Blowfish by Niels Provos"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "chacha20-poly1305 by Damien Miller"; licenses = [ "ISC" ]; }
+          { name = "ChaCha by D. J. Bernstein"; licenses = [ "publicDomain" ]; }
+          { name = "Poly1305 by Andrew Moon"; licenses = [ "publicDomain" ]; }
+        ];
+        reason = "It compiles in these, and nothing else of other projects.";
+      };
+    };
+    nghttp2 = {
+      versions = [ "1.69.0" ];
+      vendored = {
+        code = [{ name = "sfparse, with the UTF-8 decoder of Björn Höhrmann"; licenses = [ "MIT" ]; }];
+        reason = "Its library compiles in sfparse, and nothing else of other projects.";
+      };
+    };
+    nghttp3 = {
+      versions = [ "1.15.0" ];
+      vendored = {
+        code = [{ name = "sfparse, with the UTF-8 decoder of Björn Höhrmann"; licenses = [ "MIT" ]; }];
+        reason = "It compiles in sfparse, and nothing else of other projects.";
+      };
+    };
+    ngtcp2 = {
+      versions = [ "1.22.1" ];
+      vendored = {
+        code = [
+          # Apache-2.0 or MIT, at the recipient's choice.
+          { name = "PCG by Melissa O'Neill"; licenses = [ "MIT" ]; }
+          { name = "The windowed filter of Chromium"; licenses = [ "BSD-3-Clause" ]; }
+        ];
+        reason = "It compiles in these, and nothing else of other projects.";
+      };
+    };
+    openssl = {
+      versions = [ "3.6.5" ];
+      vendored = {
+        code = [{ name = "SEED of KISA"; licenses = [ "BSD-2-Clause" ]; }];
+        reason = "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.";
+      };
+    };
+    publicsuffix-list = {
+      versions = [ "0-unstable-2026-05-13" ];
+      vendored = {
+        code = [{ name = "Its test data"; licenses = [ "CC0-1.0" ]; }];
+        reason = "It installs its test data, which is CC0-1.0, beside the list.";
+      };
+    };
+    brotli = noneOfOthers "1.2.1" "Its source holds no code of other projects.";
+    bzip2 = noneOfOthers "1.0.8" "Its source holds no code of other projects.";
+    libunistring = noneOfOthers "1.4.2" "Its source holds no code of other projects.";
+    ncurses = noneOfOthers "6.6" "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
+    numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects.";
+    # Both the C library and the Haskell library are named zlib: what is said
+    # about each holds for only one of them.
+    zlib = noneOfOthers "1.3.2" "Its source holds no code of other projects." // {
+      versions = [ "1.3.2" "0.7.1.1" ];
+      cSources.own = [ "cbits-extra/hs-zlib.c" "cbits-extra/hs-zlib.h" ];
+    };
+
+    # [tag:GhcRuntime] Its runtime system, and the boot libraries of a
+    # program, are compiled into every program it builds.
+    ghc = {
+      versions = [ "9.10.3" ];
+      use = {
+        is = "static";
+        reason = "Its runtime system and boot libraries are compiled into every program it builds.";
+      };
+      vendored = {
+        reason = "Every boot library is listed, because licensure cannot tell which of them a program links; its runtime system compiles in xxHash, and text compiles in simdutf, which holds code of cpuinfo.";
+        code = [
+          { name = "array"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "base"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "binary"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "bytestring"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "Cabal"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "containers"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "deepseq"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "directory"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "exceptions"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "filepath"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-bignum"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-boot"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-boot-th"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-compact"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-experimental"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-heap"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghci"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-internal"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-platform"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "ghc-prim"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "haskeline"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "hpc"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "integer-gmp"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "mtl"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "os-string"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "parsec"; licenses = [ "BSD-2-Clause" ]; }
+          { name = "pretty"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "process"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "semaphore-compat"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "stm"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "template-haskell"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "terminfo"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "text"; licenses = [ "BSD-2-Clause" ]; }
+          { name = "time"; licenses = [ "BSD-2-Clause" ]; }
+          { name = "transformers"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "unix"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "xhtml"; licenses = [ "BSD-3-Clause" ]; }
+          { name = "xxHash in its runtime system"; licenses = [ "BSD-2-Clause" ]; }
+          { name = "simdutf in text"; licenses = [ "MIT" ]; }
+          { name = "cpuinfo in simdutf"; licenses = [ "BSD-3-Clause" ]; }
+        ];
+      };
+    };
+
+    # Tools that put nothing of their own into what they build.
+    remove-references-to.use = { is = "none"; reason = "It only removes references to store paths from what is built."; };
+    pkg-config-wrapper.use = { is = "none"; reason = "It only tells the compiler where libraries are."; };
+    hspec-discover.use = { is = "none"; reason = "It only generates the drivers of test suites."; };
+    cabal-doctest.use = { is = "none"; reason = "It is only a dependency of Setup.hs, for running doctests."; };
+
+    # The foreign files of Haskell libraries, by path, which are their own
+    # unless they say otherwise.
+    ansi-terminal.cSources = {
+      own = [
+        "win/c-source/HsWin32.c"
+        "win/c-source/errors.c"
+        "win/include/HsWin32.h"
+        "win/include/errors.h"
+        "win/include/winternl_compat.h"
+      ];
+    };
+    atomic-primops.cSources = {
+      own = [
+        "cbits/RtsDup.c"
+        "cbits/atomics.cmm"
+      ];
+    };
+    basement.cSources = {
+      own = [
+        "cbits/foundation_mem.c"
+        "cbits/foundation_prim.h"
+        "cbits/foundation_system.h"
+      ];
+    };
+    bitvec.cSources = {
+      own = [
+        "cbits/bitvec_simd.c"
+      ];
+    };
+    clock.cSources = {
+      own = [
+        "cbits/hs_clock_win32.c"
+      ];
+    };
+    cmark.cSources = {
+      vendored = [
+        { name = "libcmark"; licenses = [ "BSD-2-Clause" "MIT" ]; files = [ "cbits/" ]; }
+      ];
+    };
+    conduit.cSources = {
+      own = [
+        "fusion-macros.h"
+      ];
+    };
+    crypto-api.cSources = {
+      own = [
+        "cbits/misc.c"
+        "cbits/misc.h"
+      ];
+    };
+    crypton.cSources = {
+      own = [
+        "cbits/aes/block128.h"
+        "cbits/aes/generic.c"
+        "cbits/aes/generic.h"
+        "cbits/aes/gf.c"
+        "cbits/aes/gf.h"
+        "cbits/aes/x86ni.c"
+        "cbits/aes/x86ni.h"
+        "cbits/aes/x86ni_impl.c"
+        "cbits/crypton_aes.c"
+        "cbits/crypton_aes.h"
+        "cbits/crypton_align.h"
+        "cbits/crypton_bitfn.h"
+        "cbits/crypton_blake2b.c"
+        "cbits/crypton_blake2b.h"
+        "cbits/crypton_blake2bp.c"
+        "cbits/crypton_blake2bp.h"
+        "cbits/crypton_blake2s.c"
+        "cbits/crypton_blake2s.h"
+        "cbits/crypton_blake2sp.c"
+        "cbits/crypton_blake2sp.h"
+        "cbits/crypton_chacha.c"
+        "cbits/crypton_chacha.h"
+        "cbits/crypton_cpu.c"
+        "cbits/crypton_cpu.h"
+        "cbits/crypton_curve25519.h"
+        "cbits/crypton_md2.c"
+        "cbits/crypton_md2.h"
+        "cbits/crypton_md4.c"
+        "cbits/crypton_md4.h"
+        "cbits/crypton_md5.c"
+        "cbits/crypton_md5.h"
+        "cbits/crypton_poly1305.c"
+        "cbits/crypton_poly1305.h"
+        "cbits/crypton_rc4.c"
+        "cbits/crypton_rc4.h"
+        "cbits/crypton_ripemd.c"
+        "cbits/crypton_ripemd.h"
+        "cbits/crypton_salsa.c"
+        "cbits/crypton_salsa.h"
+        "cbits/crypton_scrypt.c"
+        "cbits/crypton_sha1.c"
+        "cbits/crypton_sha1.h"
+        "cbits/crypton_sha256.c"
+        "cbits/crypton_sha256.h"
+        "cbits/crypton_sha3.c"
+        "cbits/crypton_sha3.h"
+        "cbits/crypton_sha512.c"
+        "cbits/crypton_sha512.h"
+        "cbits/crypton_skein.h"
+        "cbits/crypton_skein256.c"
+        "cbits/crypton_skein256.h"
+        "cbits/crypton_skein512.c"
+        "cbits/crypton_skein512.h"
+        "cbits/crypton_tiger.c"
+        "cbits/crypton_tiger.h"
+      ];
+      vendored = [
+        { name = "Argon2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/argon2/" ]; }
+        { name = "BLAKE2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/blake2/" ]; }
+        { name = "curve25519-donna"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/curve25519/" ]; }
+        { name = "ed25519-donna"; licenses = [ "publicDomain" ]; files = [ "cbits/ed25519/" ]; }
+        { name = "Ed448-Goldilocks"; licenses = [ "MIT" ]; files = [ "cbits/decaf/" ]; }
+        { name = "fast-pbkdf2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/crypton_pbkdf2.c" "cbits/crypton_pbkdf2.h" ]; }
+        { name = "P-256 from the Android Open Source Project"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/p256/" "cbits/include32/p256/" "cbits/include64/p256/" ]; }
+        { name = "Whirlpool"; licenses = [ "publicDomain" ]; files = [ "cbits/crypton_whirlpool.c" "cbits/crypton_whirlpool.h" ]; }
+        { name = "XSalsa by Brandon Hamilton"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/crypton_xsalsa.c" "cbits/crypton_xsalsa.h" ]; }
+        { name = "Hash prefixes by Olivier Chéron"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/crypton_hash_prefix.c" "cbits/crypton_hash_prefix.h" ]; }
+        { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/crypton_rdrand.c" ]; }
+      ];
+    };
+    digest.cSources = {
+      vendored = [
+        { name = "CRC32C"; licenses = [ "BSD-3-Clause" ]; files = [ "external/crc32c/" "include/crc32c/" ]; }
+      ];
+    };
+    encoding.cSources = {
+      own = [
+        "system_encoding.c"
+        "system_encoding.h"
+      ];
+    };
+    entropy.cSources = {
+      own = [
+        "cbits/getrandom.c"
+        "cbits/random_initialized.c"
+        "cbits/rdrand.c"
+        "cbits/rdrand.h"
+      ];
+    };
+    half.cSources = {
+      own = [
+        "cbits/half.c"
+      ];
+    };
+    hashable.cSources = {
+      own = [
+        "cbits-unix/init.c"
+        "cbits-win/init.c"
+        "include/HsHashable.h"
+        "include/HsXXHash.h"
+      ];
+      vendored = [
+        { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash-0.8.3/" ]; }
+      ];
+    };
+    hourglass.cSources = {
+      own = [
+        "cbits/unix.c"
+      ];
+    };
+    libyaml-clib.obligations = {
+      notice = false;
+      reason = "It is LibYAML packaged for Haskell, and its one license file is LibYAML's, whose notice is shown as that of the code it vendors.";
+    };
+    libyaml-clib.cSources = {
+      vendored = [
+        { name = "LibYAML"; licenses = [ "MIT" ]; files = [ "cbits/" ]; }
+      ];
+    };
+    libyaml.cSources = {
+      own = [
+        "c/helper.c"
+        "include/helper.h"
+      ];
+    };
+    network-info.cSources = {
+      own = [
+        "cbits/common.h"
+        "cbits/common.inc"
+        "cbits/network-unix.c"
+        "cbits/network-windows.c"
+        "cbits/network.h"
+      ];
+    };
+    network.cSources = {
+      own = [
+        "cbits/HsNet.c"
+        "cbits/asyncAccept.c"
+        "cbits/cmsg.c"
+        "cbits/initWinSock.c"
+        "cbits/winSockErr.c"
+        "include/HsNet.h"
+        "include/HsNetDef.h"
+        "include/afunix_compat.h"
+        "include/alignment.h"
+        "include/win32defs.h"
+      ];
+    };
+    old-time.cSources = {
+      own = [
+        "cbits/timeUtils.c"
+        "include/HsTime.h"
+      ];
+    };
+    posix-pty.cSources = {
+      own = [
+        "cbits/fork_exec_with_pty.c"
+        "cbits/fork_exec_with_pty.h"
+        "cbits/pty_size.c"
+        "cbits/pty_size.h"
+      ];
+    };
+    postgresql-libpq.cSources = {
+      own = [
+        "cbits/hs-libpq.h"
+        "cbits/noticehandlers.c"
+      ];
+    };
+    prettyprinter-ansi-terminal.cSources = {
+      own = [
+        "misc/version-compatibility-macros.h"
+      ];
+    };
+    prettyprinter.cSources = {
+      own = [
+        "misc/version-compatibility-macros.h"
+      ];
+    };
+    primitive.cSources = {
+      own = [
+        "cbits/primitive-memops.c"
+        "cbits/primitive-memops.h"
+      ];
+    };
+    regex-posix.cSources = {
+      own = [
+        "cbits/myfree.c"
+        "cbits/myfree.h"
+      ];
+    };
+    skein.cSources = {
+      vendored = [
+        { name = "Skein"; licenses = [ "publicDomain" ]; files = [ "c_impl/reference/" "c_impl/optimized/skein.c" "c_impl/optimized/skein.h" "c_impl/optimized/skein_block.c" "c_impl/optimized/skein_debug.c" "c_impl/optimized/skein_debug.h" "c_impl/optimized/skein_iv.h" "c_impl/optimized/skein_port.h" ]; }
+        { name = "brg_endian.h"; licenses = [ "Brian-Gladman-3-Clause" ]; files = [ "c_impl/optimized/brg_endian.h" ]; }
+      ];
+    };
+    splitmix.cSources = {
+      own = [
+        "cbits-apple/init.c"
+        "cbits-unix/init.c"
+        "cbits-win/init.c"
+      ];
+    };
+    streaming-commons.cSources = {
+      own = [
+        "cbits/zlib-helper.c"
+      ];
+      vendored = [
+        { name = "The UTF-8 decoder of text"; licenses = [ "BSD-2-Clause" "MIT" ]; files = [ "cbits/text-helper.c" "include/text_cbits.h" ]; }
+      ];
+    };
+    systemd.cSources = {
+      own = [
+        "System/Systemd/socket_info.c"
+      ];
+    };
+    text-short.cSources = {
+      own = [
+        "cbits/cbits.c"
+      ];
+    };
+    unix-compat.cSources = {
+      own = [
+        "cbits/HsUname.c"
+        "cbits/HsUnixCompat.c"
+        "include/HsUnixCompat.h"
+      ];
+      vendored = [
+        { name = "mktemp from FreeBSD"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/mktemp.c" ]; }
+      ];
+    };
+    unix-time.cSources = {
+      own = [
+        "cbits/win_patch.c"
+        "cbits/win_patch.h"
+      ];
+      vendored = [
+        { name = "strftime from FreeBSD"; licenses = [ "BSD-4-Clause-UC" ]; files = [ "cbits/strftime.c" ]; }
+        { name = "strptime from FreeBSD"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/strptime.c" ]; }
+        { name = "timegm from Heimdal"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/conv.c" ]; }
+      ];
+    };
+    unliftio.cSources = {
+      own = [
+        "cbits/file-posix.c"
+        "cbits/time-osx.c"
+        "cbits/time-posix.c"
+        "cbits/time-windows.c"
+      ];
+    };
+    vector-algorithms.cSources = {
+      own = [
+        "include/vector.h"
+      ];
+    };
+    vector.cSources = {
+      own = [
+        "include/vector.h"
+      ];
+    };
+    websockets.cSources = {
+      own = [
+        "cbits/cbits.c"
+      ];
+    };
   };
 
   fulfilments = {
-    # Which of the license files at the root of its source make its notice.
-    # With the notices of the parts of it under other licenses.
-    glibc.licenseFiles = [ "COPYING.LIB" "LICENSES" ];
-    # The library is under the LGPL-3 or the GPL-2, its programs are under
-    # the GPL-3, and it holds tables of Unicode data.
-    libidn2.licenseFiles = [ "COPYING.LESSERv3" "COPYINGv2" "COPYING" "COPYING.unicode" ];
-    libunistring.licenseFiles = [ "COPYING.LIB" "COPYING" ];
-    # Each with the GCC Runtime Library Exception.
-    gcc.licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
-    xgcc.licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
-    # The library, as its licenses say.
-    elfutils.licenseFiles = [ "COPYING-LGPLV3" ];
-    # The LGPL 3 is a set of permissions on top of the GPL 3, so both.
-    gmp-with-cxx.licenseFiles = [ "COPYING.LESSERv3" "COPYINGv3" ];
-    numactl.licenseFiles = [ "LICENSE.LGPL2.1" ];
-    keyutils.licenseFiles = [ "LICENCE.LGPL" ];
-    # The other is for the scripts it is built with.
-    libffi.licenseFiles = [ "LICENSE" ];
-    # BSD-3-Clause or GPL-2.0-only, at the recipient's choice.
-    zstd.licenseFiles = [ "LICENSE" ];
+    gcc = gccFulfilments;
+    xgcc = gccFulfilments;
+    glibc = {
+      licenseFiles = [ "COPYING.LIB" "LICENSES" ];
+      excludedLicenseFiles = [ "COPYING" ];
+      reason = "COPYING is the license of its programs, in its bin output.";
+      sources.reason = "nixpkgs builds it from its src and patches alone, against the headers of the Linux kernel.";
+      vendored."The resolver of BIND".noticeFiles = [ "resolv/ns_name_skip.c" ];
+    };
+    libidn2 = {
+      licenseFiles = [ "COPYING.LESSERv3" "COPYING" "COPYING.unicode" ];
+      excludedLicenseFiles = [ "COPYINGv2" ];
+      reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both, with the terms of the Unicode data it holds; the GPL 2 is the other choice.";
+      sources = srcAlone;
+      vendored."Punycode by Adam M. Costello".noticeFiles = [ "lib/punycode.c" ];
+      vendored.Gnulib.noticeFiles = [ "unistring/unictype/categ_none.c" ];
+    };
+    libunistring = {
+      licenseFiles = [ "COPYING.LIB" "COPYING" ];
+      reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both.";
+      sources = srcAlone;
+    };
+    elfutils = {
+      licenseFiles = [ "COPYING-LGPLV3" "COPYING" ];
+      excludedLicenseFiles = [ "COPYING-GPLV2" ];
+      reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both; the GPL 2 is the other choice.";
+      sources = srcAlone;
+      vendored."elf.h and dl-hash.h from the GNU C Library" = {
+        noticeFiles = [ "libelf/elf.h" "libelf/dl-hash.h" ];
+        spdxTexts = [ "LGPL-2.1-or-later" ];
+      };
+    };
+    gmp-with-cxx = {
+      licenseFiles = [ "COPYING.LESSERv3" "COPYINGv3" ];
+      excludedLicenseFiles = [ "COPYINGv2" "COPYING" ];
+      reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both; the GPL 2 is the other choice, and COPYING is the GPL 3 again.";
+      sources = srcAlone;
+    };
+    numactl = {
+      licenseFiles = [ "LICENSE.LGPL2.1" "LICENSE.GPL2" ];
+      reason = "Its library is LGPL-2.1, and its programs, in the same output, GPL-2.0.";
+      sources = srcAlone;
+    };
+    keyutils = {
+      licenseFiles = [ "LICENCE.LGPL" ];
+      excludedLicenseFiles = [ "LICENCE.GPL" ];
+      reason = "LICENCE.GPL is the license of its programs, in its out output.";
+      sources = srcAlone;
+    };
+    zstd = {
+      licenseFiles = [ "LICENSE" ];
+      excludedLicenseFiles = [ "COPYING" ];
+      reason = "COPYING is the GPL 2, the other choice.";
+      vendored.libdivsufsort.noticeFiles = [ "lib/dictBuilder/divsufsort.c" ];
+    };
+    libffi = {
+      excludedLicenseFiles = [ "LICENSE-BUILDTOOLS" ];
+      reason = "LICENSE-BUILDTOOLS is the license of tools of its build and tests.";
+    };
+    curl.vendored = {
+      "inet_ntop and inet_pton from BIND".noticeFiles = [ "lib/curlx/inet_ntop.c" "lib/curlx/inet_pton.c" ];
+      "The SSH path parsing of curl" = {
+        noticeFiles = [ "lib/vssh/vssh.c" ];
+        spdxTexts = [ "ISC" ];
+      };
+    };
+    krb5.vendored = {
+      "com_err of MIT's SIPB".noticeFiles = [ "src/util/et/mit-sipb-copyright.h" ];
+      "Code of Cloudera".noticeFiles = [ "src/lib/krb5/krb/get_etype_info.c" ];
+      "One-time passwords of NORDUnet and Red Hat".noticeFiles = [ "src/lib/krb5/krb/preauth_otp.c" ];
+      "RC4 of Rensselaer Polytechnic Institute".noticeFiles = [ "src/lib/crypto/builtin/enc_provider/rc4.c" ];
+    };
+    libpq.vendored = {
+      "snprintf from BSD".noticeFiles = [ "src/port/snprintf.c" ];
+      "inet_net_ntop from BIND".noticeFiles = [ "src/port/inet_net_ntop.c" ];
+      "timingsafe_bcmp from OpenBSD".noticeFiles = [ "src/port/timingsafe_bcmp.c" ];
+    };
+    libpsl.vendored = {
+      "The DAFSA lookup of Chromium".licenseFiles = [ "src/LICENSE.chromium" ];
+      # Its header names its license, and no holder of its copyright.
+      "The Public Suffix List".spdxTexts = [ "MPL-2.0" ];
+    };
+    libssh2.vendored = {
+      "bcrypt_pbkdf by Ted Unangst".noticeFiles = [ "src/bcrypt_pbkdf.c" ];
+      "Blowfish by Niels Provos".noticeFiles = [ "src/blowfish.c" ];
+      "chacha20-poly1305 by Damien Miller".noticeFiles = [ "src/cipher-chachapoly.c" ];
+    };
+    nghttp2.vendored."sfparse, with the UTF-8 decoder of Björn Höhrmann".noticeFiles = [ "lib/sfparse.c" ];
+    nghttp3.vendored."sfparse, with the UTF-8 decoder of Björn Höhrmann" = {
+      licenseFiles = [ "lib/sfparse/COPYING" ];
+      noticeFiles = [ "lib/sfparse/sfparse.c" ];
+    };
+    ngtcp2.vendored = {
+      "PCG by Melissa O'Neill" = {
+        noticeFiles = [ "lib/ngtcp2_pcg.c" ];
+        spdxTexts = [ "MIT" ];
+      };
+      # The license it refers to is not in its source.
+      "The windowed filter of Chromium" = {
+        noticeFiles = [ "lib/ngtcp2_window_filter.c" ];
+        spdxTexts = [ "BSD-3-Clause" ];
+      };
+    };
+    openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
+    publicsuffix-list.sources = srcAlone;
+
+    # [ref:GhcRuntime]
+    ghc.vendored = {
+      array.licenseFiles = [ "libraries/array/LICENSE" ];
+      base.licenseFiles = [ "libraries/base/LICENSE" ];
+      binary.licenseFiles = [ "libraries/binary/LICENSE" ];
+      bytestring.licenseFiles = [ "libraries/bytestring/LICENSE" ];
+      Cabal.licenseFiles = [ "libraries/Cabal/LICENSE" ];
+      containers.licenseFiles = [ "libraries/containers/containers/LICENSE" ];
+      deepseq.licenseFiles = [ "libraries/deepseq/LICENSE" ];
+      directory.licenseFiles = [ "libraries/directory/LICENSE" ];
+      exceptions.licenseFiles = [ "libraries/exceptions/LICENSE" ];
+      filepath.licenseFiles = [ "libraries/filepath/LICENSE" ];
+      ghc-bignum.licenseFiles = [ "libraries/ghc-bignum/LICENSE" ];
+      ghc-boot.licenseFiles = [ "libraries/ghc-boot/LICENSE" ];
+      ghc-boot-th.licenseFiles = [ "libraries/ghc-boot-th/LICENSE" ];
+      ghc-compact.licenseFiles = [ "libraries/ghc-compact/LICENSE" ];
+      ghc-experimental.licenseFiles = [ "libraries/ghc-experimental/LICENSE" ];
+      ghc-heap.licenseFiles = [ "libraries/ghc-heap/LICENSE" ];
+      ghci.licenseFiles = [ "libraries/ghci/LICENSE" ];
+      ghc-internal.licenseFiles = [ "libraries/ghc-internal/LICENSE" ];
+      ghc-platform.licenseFiles = [ "libraries/ghc-platform/LICENSE" ];
+      ghc-prim.licenseFiles = [ "libraries/ghc-prim/LICENSE" ];
+      haskeline.licenseFiles = [ "libraries/haskeline/LICENSE" ];
+      hpc.licenseFiles = [ "libraries/hpc/LICENSE" ];
+      integer-gmp.licenseFiles = [ "libraries/integer-gmp/LICENSE" ];
+      mtl.licenseFiles = [ "libraries/mtl/LICENSE" ];
+      os-string.licenseFiles = [ "libraries/os-string/LICENSE" ];
+      parsec.licenseFiles = [ "libraries/parsec/LICENSE" ];
+      pretty.licenseFiles = [ "libraries/pretty/LICENSE" ];
+      process.licenseFiles = [ "libraries/process/LICENSE" ];
+      semaphore-compat.licenseFiles = [ "libraries/semaphore-compat/LICENSE" ];
+      stm.licenseFiles = [ "libraries/stm/LICENSE" ];
+      template-haskell.licenseFiles = [ "libraries/template-haskell/LICENSE" ];
+      terminfo.licenseFiles = [ "libraries/terminfo/LICENSE" ];
+      text.licenseFiles = [ "libraries/text/LICENSE" ];
+      time.licenseFiles = [ "libraries/time/LICENSE" ];
+      transformers.licenseFiles = [ "libraries/transformers/LICENSE" ];
+      unix.licenseFiles = [ "libraries/unix/LICENSE" ];
+      xhtml.licenseFiles = [ "libraries/xhtml/LICENSE" ];
+      "xxHash in its runtime system".noticeFiles = [ "rts/xxhash.h" ];
+      "simdutf in text".licenseFiles = [ "libraries/text/simdutf/LICENSE-MIT" ];
+      "cpuinfo in simdutf".noticeFiles = [ "libraries/text/simdutf/simdutf.h" ];
+    };
 
     # It vendors tagstream-conduit, whose license comes along with it.
     html-conduit.licenseFiles = [ "LICENSE" "LICENSE-tagstream-conduit" ];
 
-    # Its own license file holds the notices of all it vendors.
-    cmark.vendored.libcmark.inPartLicenseFiles = true;
-
     # Where the notices of the code that Haskell libraries vendor are.
+    cmark.vendored.libcmark.inPartLicenseFiles = true;
     crypton.vendored = {
       Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
       BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
       curve25519-donna.noticeFiles = [ "cbits/curve25519/curve25519-donna.c" ];
-      ed25519-donna.noticeFiles = [ "cbits/ed25519/ed25519.c" ];
       # Its notice refers to a license file that crypton leaves out.
       Ed448-Goldilocks = {
         noticeFiles = [ "cbits/decaf/ed448goldilocks/decaf.c" ];
@@ -81,6 +812,9 @@
       };
       fast-pbkdf2.noticeFiles = [ "cbits/crypton_pbkdf2.c" ];
       "P-256 from the Android Open Source Project".noticeFiles = [ "cbits/p256/p256.c" ];
+      "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/crypton_xsalsa.c" ];
+      "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/crypton_hash_prefix.c" ];
+      "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/crypton_rdrand.c" ];
     };
     digest.vendored.CRC32C.licenseFiles = [ "external/crc32c/LICENSE" ];
     hashable.vendored.xxHash.noticeFiles = [ "xxHash-0.8.3/xxhash.h" ];

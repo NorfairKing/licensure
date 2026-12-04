@@ -18,14 +18,36 @@
       "PostgreSQL"
       "publicDomain"
       "Zlib"
+      # The runtime of GCC, its start files and libgcc, which it compiles into
+      # every program, with the code of others in it and in its runtime
+      # libraries, each under a license or an exception that permits linking
+      # it into anything.
+      "BSL-1.0"
+      "GPL-3.0-or-later WITH GCC-exception-3.1"
+      "GPL-2.0-or-later WITH GCC-exception-2.0"
+      "LGPL-2.1-or-later WITH GCC-exception-2.0"
+      "LicenseRef-HP-SGI-STL"
     ];
     allowedDynamicLicenses = [
-      "GPL-3.0-or-later WITH GCC-exception-3.1"
       "LGPL-2.0-or-later"
       "LGPL-2.1-only"
       "LGPL-2.1-or-later"
       "LGPL-3.0-or-later"
       "MPL-2.0"
+      # curl's own permissive license.
+      "curl"
+      # numactl's library is LGPL-2.1, under the identifier nixpkgs uses for
+      # it, and its programs, which are in the same output, so shipped, but
+      # never loaded, are GPL-2.0-only.
+      "LGPL-2.1"
+      "GPL-2.0-only"
+      # Permission notices without SPDX identifiers: the com_err of MIT's SIPB
+      # in krb5, and Costello's Punycode code in libidn2.
+      "LicenseRef-MIT-SIPB"
+      "LicenseRef-Costello-Punycode"
+      # The RC4 of Rensselaer Polytechnic Institute in krb5 states no
+      # license; krb5 distributes it as part of itself.
+      "LicenseRef-RPI-RC4"
     ];
   };
 }

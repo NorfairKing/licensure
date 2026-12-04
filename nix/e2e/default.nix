@@ -48,7 +48,7 @@ let
   mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, postFixup ? "" }: stdenv.mkDerivation {
     inherit name postFixup;
     src = ./fixtures/app;
-    buildInputs = [ libstatic libdynamic tool ] ++ extraBuildInputs;
+    buildInputs = [ libstatic libdynamic ] ++ extraBuildInputs;
     buildPhase = ''
       $CC app.c -o app -DTOOL='"${spliced}/bin/tool"' \
         ${libstatic}/lib/libstatic.a -L${libdynamic}/lib -ldynamic \
@@ -70,9 +70,26 @@ let
 
   wrapper = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
+  # What any C program on glibc carries, beside the fixtures' own: the
+  # runtime of GCC, compiled in and loaded, and what glibc loads with dlopen.
   policy = {
-    allowedStaticLicenses = [ "MIT" ];
-    allowedDynamicLicenses = [ "LGPL-2.0-or-later" "LGPL-2.1-only" ];
+    allowedStaticLicenses = [
+      "MIT"
+      "BSL-1.0"
+      "publicDomain"
+      "GPL-3.0-or-later WITH GCC-exception-3.1"
+      "GPL-2.0-or-later WITH GCC-exception-2.0"
+      "LGPL-2.1-or-later WITH GCC-exception-2.0"
+      "LicenseRef-HP-SGI-STL"
+    ];
+    allowedDynamicLicenses = [
+      "ISC"
+      "LGPL-2.0-or-later"
+      "LGPL-2.1-only"
+      "LGPL-2.1-or-later"
+      "LGPL-3.0-or-later"
+      "LicenseRef-Costello-Punycode"
+    ];
   };
 
   isOurs = name: builtins.elem name [ "app" "app-splicing" "app-with-system-library" "wrapper" ];
@@ -90,7 +107,8 @@ let
 
   # The obligations of the e2e programs, with what is said about the fixtures
   # beside what a test says.
-  obligationsOf = args: pkgs.licensure.obligations ({ inherit isOurs policy; } // args // {
+  # The tool is spliced into the app, which runs it, so no input leads to it.
+  obligationsOf = args: pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
     parts = fixtureParts // (args.parts or { });
   });
 
@@ -142,7 +160,7 @@ in
       packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
     });
 
-  stale-override = failsWith "stale-override" "nothing-like-it: it is overridden, but is not part of what is distributed any more, so the override can go."
+  stale-override = failsWith "stale-override" "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."
     (obligationsOf {
       packages = [ app ];
       parts.nothing-like-it.licenses = [ "MIT" ];
@@ -163,7 +181,9 @@ in
   # Unless what it runs is distributed too.
   accounted-wrapper = obligationsOf {
     packages = [ app wrapper ];
-    extraRoots = [ pkgs.runtimeShellPackage ];
+    extraRoots = [ tool pkgs.runtimeShellPackage ];
+    # Not looked through: this is only about wrappers.
+    parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
     wrappers."bin/wrapper" = "It runs app, which is distributed too.";
   };
 

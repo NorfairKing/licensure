@@ -206,10 +206,11 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
                   }
         (problems, _) -> Left problems
 
--- | The first comment of a C source that is about its copyright: a block
--- comment, or else a run of line comments.
--- Not simply the first comment, because some sources start with another one
--- and put their notice further down.
+-- | Every comment of a C source that is about its copyright, block comments
+-- first and then runs of line comments, a line apart.
+-- Every one rather than the first, because a source can hold the code of
+-- several holders, each with its notice, such as the HP and SGI notices
+-- after the FSF's in libstdc++.
 noticeComment :: Text -> Maybe Text
 noticeComment contents =
   let isAboutCopyright :: Text -> Bool
@@ -232,8 +233,8 @@ noticeComment contents =
           isLineComment (NE.head run)
         ]
    in case filter isAboutCopyright (blockComments contents ++ lineCommentRuns (map Text.stripStart (Text.lines contents))) of
-        comment : _ -> Just comment
         [] -> Nothing
+        comments -> Just (Text.intercalate "\n" comments)
 
 -- | Whether which license files make a part's notice must be chosen even
 -- where its source holds only one.

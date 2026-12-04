@@ -39,8 +39,8 @@ spec = do
         parseLicense (renderLicense license) `shouldBe` license
 
     it "reads a license it does not know as an other one" $
-      parseLicense "GPL-3.0-or-later WITH GCC-exception-3.1"
-        `shouldBe` LicenseOther "GPL-3.0-or-later WITH GCC-exception-3.1"
+      parseLicense "LicenseRef-RPI-RC4"
+        `shouldBe` LicenseOther "LicenseRef-RPI-RC4"
 
     it "spells every known license differently" $
       map (parseLicense . renderLicense) knownLicenses `shouldBe` knownLicenses

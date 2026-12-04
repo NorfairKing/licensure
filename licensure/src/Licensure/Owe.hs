@@ -506,7 +506,7 @@ unneededOverrideProblems manifest derived theirs =
         let named = [package | package <- theirs, packageName package == name, maybe True (packageVersion package `elem`) (partOverrideVersions override)],
         not (null named),
         Just useOverride <- [partOverrideUse override],
-        all ((== DerivedUse (useOverrideUse useOverride)) . derived) named
+        all (\package -> derived package == DerivedUse (useOverrideUse useOverride) && not (useOverrideUse useOverride == UseNone && packageDirect package)) named
       ],
       [ OweProblemOpaqueUnneeded name
       | (name, override) <- Map.toList (manifestParts manifest),

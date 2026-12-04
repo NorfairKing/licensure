@@ -37,6 +37,10 @@ spec = do
       noticeComment "// one\nint x;\n// Copyright 2017 Someone\n"
         `shouldBe` Just "// Copyright 2017 Someone\n"
 
+    it "finds every comment about the copyright, a line apart" $
+      noticeComment "/* Copyright 2001 FSF */\nint x;\n/* other */\n/* Copyright 1994 HP */\n// Copyright 1996 SGI\n"
+        `shouldBe` Just "/* Copyright 2001 FSF */\n/* Copyright 1994 HP */\n// Copyright 1996 SGI\n"
+
     it "finds nothing without a comment about the copyright" $
       noticeComment "/* config */\n// nothing\nint x;" `shouldBe` Nothing
 

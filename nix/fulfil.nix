@@ -2,7 +2,12 @@
 # so what a licences page lists, as licenses.json.
 # The build fails on any obligation nothing fulfils, and on any fulfilment
 # that fulfils nothing.
-{ runCommand
+{ lib
+, runCommand
+, jq
+, zstd
+, lzip
+, unzip
 , spdx-license-list-data
 , licensure
 }:
@@ -10,8 +15,9 @@
   # What the first stage built.
   obligations
   # How an obligation is fulfilled where licensure cannot tell, by part name:
-  # which licence files make its notice, its notice outright, its sources
-  # outright, and where the notices of the code it vendors are.
+  # which licence files make its notice and which are about nothing
+  # distributed, its notice outright, that its sources are all of it, and
+  # where the notices of the code it vendors are.
 , fulfilments ? { }
   # How licensure knows the obligations of parts many users distribute are
   # fulfilled, for those that fulfilments does not name. [ref:Known]
@@ -27,6 +33,55 @@ let
     parts = withTextPaths fulfilments;
     known = withTextPaths knownFulfilments;
   };
+
+  # The first stage unpacks only the top of the source of a part that is not
+  # compiled in, so the files a fulfilment names deeper in it are extracted
+  # here, from the source of every package of that name.
+  namedFilesOf = fulfilment: lib.concatMap
+    (vendored: (vendored.licenseFiles or [ ]) ++ (vendored.noticeFiles or [ ]))
+    (builtins.attrValues (fulfilment.vendored or { }));
+  extractions = lib.concatLists (lib.mapAttrsToList
+    (name: fulfilment:
+      map (src: { inherit src; files = namedFilesOf fulfilment; })
+        (lib.unique (map (package: package.src)
+          (builtins.filter (package: package.name == name && package.src != null) obligations.packages))))
+    (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) (knownFulfilments // fulfilments)));
+  sources = runCommand "licensure-sources-with-named-files"
+    {
+      nativeBuildInputs = [ jq zstd lzip unzip ];
+      passAsFile = [ "extractions" ];
+      extractions = builtins.toJSON extractions;
+    } ''
+    mkdir $out
+    cp -as ${obligations.sources}/. $out/
+    chmod -R u+w $out
+    # A file that is not there is left out here and reported by licensure.
+    jq -c '.[]' "$extractionsPath" | while read -r extraction
+    do
+      src=$(jq -r '.src' <<< "$extraction")
+      dest="$out/$(basename "$src")"
+      mkdir -p "$dest"
+      mapfile -t files < <(jq -r '.files[]' <<< "$extraction")
+      if [ -d "$src" ]
+      then
+        for file in "''${files[@]}"
+        do
+          if [ -e "$src/$file" ] && [ ! -e "$dest/$file" ]
+          then
+            mkdir -p "$dest/$(dirname "$file")"
+            cp -L "$src/$file" "$dest/$file"
+          fi
+        done
+      elif [[ "$src" == *.zip ]]
+      then
+        unzip -q -n "$src" "''${files[@]}" -d "$dest" || true
+      else
+        patterns=()
+        for file in "''${files[@]}"; do patterns+=("*/$file"); done
+        tar -xf "$src" -C "$dest" --skip-old-files --wildcards "''${patterns[@]}" || true
+      fi
+    done
+  '';
 in
 runCommand "licenses.json"
 {
@@ -37,6 +92,6 @@ runCommand "licenses.json"
   licensure fulfil \
     --obligations-file ${obligations} \
     --fulfilments-file "$fulfilmentsPath" \
-    --sources-dir ${obligations.sources} \
+    --sources-dir ${sources} \
     --out-file "$out"
 ''

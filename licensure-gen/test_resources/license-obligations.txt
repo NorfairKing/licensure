@@ -16,6 +16,12 @@ GPL-2.0-only: notice source
 GPL-2.0-or-later: notice source
 GPL-3.0-only: notice source
 GPL-3.0-or-later: notice source
+GPL-3.0-or-later WITH GCC-exception-3.1: notice no-source
+GPL-2.0-or-later WITH GCC-exception-2.0: notice no-source
+LGPL-2.1-or-later WITH GCC-exception-2.0: notice no-source
+LicenseRef-HP-SGI-STL: notice no-source
+LicenseRef-MIT-SIPB: notice no-source
+LicenseRef-Costello-Punycode: notice no-source
 ISC: notice no-source
 LGPL-2.0-only: notice source
 LGPL-2.0-or-later: notice source
