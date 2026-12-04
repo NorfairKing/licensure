@@ -34,10 +34,16 @@
       }
     },
     "libfoo": {
+      "excludedLicenseFiles": [
+        "COPYING"
+      ],
       "reason": "nixpkgs names none.",
-      "sources": [
-        "/nix/store/h-libfoo-src"
-      ]
+      "sources": {
+        "paths": [
+          "/nix/store/h-libfoo-src"
+        ],
+        "reason": "nixpkgs names none."
+      }
     },
     "zstd": {
       "licenseFiles": [

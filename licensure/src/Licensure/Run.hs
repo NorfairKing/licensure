@@ -27,8 +27,8 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import qualified Data.Text.Encoding as TE
 import Licensure
+import Licensure.Cabal
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Manifest
@@ -36,7 +36,8 @@ import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Path
-import Path.IO (doesDirExist, doesFileExist, listDir)
+import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
+import qualified System.FilePath as FilePath
 
 runLicensure :: IO ()
 runLicensure =
@@ -57,7 +58,8 @@ runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
   linked <- Set.fromList <$> readStorePaths (obligationsSettingsLinkedFile settings)
-  inputs <- gatherOweInputs manifest (obligationsSettingsSourcesDir settings) closure linked
+  shared <- Set.fromList <$> readStorePaths (obligationsSettingsSharedFile settings)
+  inputs <- gatherOweInputs manifest (obligationsSettingsSourcesDir settings) closure linked shared
   case obligationsOf manifest inputs of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
@@ -81,25 +83,71 @@ readJSONFile what file = do
 readStorePaths :: Path Abs File -> IO [StorePath]
 readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
 
--- | The cabal file at the root of every unpacked source that has exactly one.
-gatherOweInputs :: Manifest -> Path Abs Dir -> [StorePath] -> Set StorePath -> IO OweInputs
-gatherOweInputs manifest sourcesDir closure linked = do
-  let sources = Set.fromList [source | package <- manifestPackages manifest, Just source <- [packageSource package]]
-  cabalFiles <- fmap catMaybes $ forM (Set.toList sources) $ \source -> do
+-- | What the source of every Haskell library that was unpacked says it
+-- compiles besides Haskell.
+gatherOweInputs :: Manifest -> Path Abs Dir -> [StorePath] -> Set StorePath -> Set StorePath -> IO OweInputs
+gatherOweInputs manifest sourcesDir closure linked shared = do
+  let sources = Set.fromList [source | package <- manifestPackages manifest, packageHaskell package, Just source <- [packageSource package]]
+  haskellSources <- fmap catMaybes $ forM (Set.toList sources) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
-    case mRoot of
-      Nothing -> pure Nothing
-      Just root -> do
-        rootFiles <- readRootFiles root
-        pure $ case [contents | (file, contents) <- rootFiles, ".cabal" `Text.isSuffixOf` file] of
-          [cabalFile] -> Just (source, cabalFile)
-          _ -> Nothing
+    forM mRoot $ \root -> (,) source <$> readHaskellSource root
   pure
     OweInputs
       { oweInputsClosure = closure,
         oweInputsLinked = linked,
-        oweInputsCabalFiles = Map.fromList cabalFiles
+        oweInputsShared = shared,
+        oweInputsHaskellSources = Map.fromList haskellSources
       }
+
+-- | The foreign files of the Haskell library whose source is at the given
+-- root, from its one cabal file: what it compiles, every file of a kind C
+-- includes beside those and under its include directories, and the headers
+-- it names.
+-- Beside them as well, because a source includes the headers next to it
+-- without any include directory.
+readHaskellSource :: Path Abs Dir -> IO HaskellSource
+readHaskellSource root = do
+  (_, rootFiles) <- listDir root
+  case sortOn filename [file | file <- rootFiles, fileExtension file == Just ".cabal"] of
+    [] -> pure HaskellSourceNoCabalFile
+    [cabalFile] -> do
+      contents <- SB.readFile (fromAbsFile cabalFile)
+      case cabalForeign contents of
+        Nothing -> pure HaskellSourceUnparseable
+        Just foreignCode -> HaskellSourceForeign <$> foreignFiles root foreignCode
+    several -> pure (HaskellSourceSeveralCabalFiles [Text.pack (toFilePath (filename file)) | file <- several])
+
+foreignFiles :: Path Abs Dir -> CabalForeign -> IO [Text]
+foreignFiles root foreignCode = do
+  let relative :: FilePath -> FilePath
+      relative = FilePath.normalise
+  let filesIn :: Bool -> FilePath -> IO [FilePath]
+      filesIn recursive dir = case parseRelDir (relative dir) of
+        Nothing -> pure []
+        Just relDir -> do
+          let absDir = root </> relDir
+          exists <- doesDirExist absDir
+          if not exists
+            then pure []
+            else do
+              (_, files) <- if recursive then listDirRecur absDir else listDir absDir
+              pure [fromRelFile relFile | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
+  let existing :: FilePath -> IO [FilePath]
+      existing file = case parseRelFile (relative file) of
+        Nothing -> pure []
+        Just relFile -> do
+          exists <- doesFileExist (root </> relFile)
+          pure [fromRelFile relFile | exists]
+  let sources = map relative (cabalForeignSources foreignCode)
+  beside <- concat <$> mapM (filesIn False . FilePath.takeDirectory) sources
+  underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
+  headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
+  pure (map Text.pack (Set.toAscList (Set.fromList (concat [sources, beside, underIncludeDirs, headers]))))
+
+-- | Whether a file is of a kind that foreign code is compiled from or
+-- includes.
+isForeign :: Path Abs File -> Bool
+isForeign file = maybe False (`elem` [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".S", ".s", ".asm", ".cmm", ".inc", ".def"]) (fileExtension file)
 
 -- | The root files of the source of every part, the files the fulfilments of
 -- the code it vendors name, the standard texts those ask for, and the
@@ -168,9 +216,9 @@ readRootFiles root = do
   forM (sortOn filename files) $ \file ->
     (,) (Text.pack (toFilePath (filename file))) <$> SB.readFile (fromAbsFile file)
 
-readFileIfExists :: Path Abs File -> IO (Maybe Text)
+readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)
 readFileIfExists file = do
   exists <- doesFileExist file
   if exists
-    then Just . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile file)
+    then Just <$> SB.readFile (fromAbsFile file)
     else pure Nothing

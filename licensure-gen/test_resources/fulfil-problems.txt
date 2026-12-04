@@ -12,3 +12,10 @@ a: its fulfilment says where the notice of v is, but it vendors no such code any
 a: its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its fulfilment, or override its obligations if none is owed.
 a: the licenses of v ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
 a: the notice of v is said to be among its license files, but it has none.
+a: LICENSE is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its fulfilment.
+a: it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its fulfilment's licenseFiles: LICENSE
+a: its source holds the license file COPYING which its fulfilment neither chooses nor excludes, so do one or the other.
+a: its fulfilment excludes the license file COPYING which the root of its source does not hold any more, so that can go.
+a: it is a dynamic part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.
+a: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.
+a: its fulfilment gives its sources, but it does not owe them, so they can go.

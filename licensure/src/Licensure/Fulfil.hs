@@ -9,8 +9,9 @@
 -- Only the files at the root of a source count as its license files: one
 -- further down is one the source vendors along with something else, whose
 -- notice a fulfilment of the vendored code points at.
--- A source with several different ones at its root needs a fulfilment to
--- choose which apply, because no rule here could tell.
+-- A fulfilment must choose which of them make the notice wherever one file
+-- cannot be assumed to: where there are several different ones, and where
+-- the part is under several licenses, or under licenses someone overrode.
 module Licensure.Fulfil
   ( FulfilInputs (..),
     Source (..),
@@ -19,6 +20,7 @@ module Licensure.Fulfil
     FulfilProblem (..),
     renderFulfilProblem,
     noticeComment,
+    LicenseFilesChoice (..),
     licenseText,
     isLicenseFile,
   )
@@ -28,7 +30,7 @@ import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.Either (lefts, partitionEithers)
-import Data.List (isPrefixOf, isSuffixOf, sortOn)
+import Data.List (isInfixOf, isSuffixOf, sortOn)
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -48,9 +50,9 @@ data FulfilInputs = FulfilInputs
   { -- | By the store path of each source.
     fulfilInputsSources :: !(Map StorePath Source),
     -- | The standard license texts that vendored code asks for and exist.
-    fulfilInputsSpdxTexts :: !(Map License Text),
+    fulfilInputsSpdxTexts :: !(Map License SB.ByteString),
     -- | The notices given outright, by their store path.
-    fulfilInputsTexts :: !(Map StorePath Text)
+    fulfilInputsTexts :: !(Map StorePath SB.ByteString)
   }
   deriving (Show, Eq)
 
@@ -58,7 +60,7 @@ data Source = Source
   { sourceRootFiles :: ![(Text, SB.ByteString)],
     -- | The files that vendored code's fulfilments name and exist, by their
     -- path inside the source.
-    sourceNamedFiles :: !(Map (Path Rel File) Text)
+    sourceNamedFiles :: !(Map (Path Rel File) SB.ByteString)
   }
   deriving (Show, Eq)
 
@@ -97,40 +99,65 @@ fulfilmentFor fulfilments name =
     Just fulfilment -> (fulfilment, OriginUser)
     Nothing -> (Map.findWithDefault emptyFulfilment name (fulfilmentsKnown fulfilments), OriginKnown)
 
+-- | Text from a file, which must be UTF-8, because a notice garbled in the
+-- decoding would misname whoever holds the copyright.
+decodeFile :: Text -> Text -> SB.ByteString -> Either FulfilProblem Text
+decodeFile name file contents =
+  case TE.decodeUtf8' contents of
+    Left _ -> Left (FulfilProblemNotUtf8 name file)
+    Right text -> Right text
+
 fulfilPart :: FulfilInputs -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] Part
 fulfilPart inputs (fulfilment, origin) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
+      choice =
+        if length (owedPartLicenses part) > 1 || any ((== "licenses") . overriddenWhat) (owedPartOverridden part)
+          then ChooseAlways
+          else ChooseIfSeveral
+      excluded = fulfilmentExcludedLicenseFiles fulfilment
+      foundText = case fulfilmentText fulfilment of
+        Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
+          Nothing -> Left [FulfilProblemTextMissing name file]
+          Just contents -> either (Left . pure) (Right . Just) (decodeFile name (unStorePath file) contents)
+        Nothing ->
+          let chosen = licenseText name choice (fulfilmentLicenseFiles fulfilment) excluded (sourceRootFiles source)
+           in case origin of
+                OriginUser -> chosen
+                -- What licensure knows may be about another version of the
+                -- part, which needed a choice where this one needs none.
+                OriginKnown -> case chosen of
+                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name choice Nothing excluded (sourceRootFiles source)
+                  _ -> chosen
+      excludedProblems =
+        [ FulfilProblemExcludedMissing name file
+        | OriginUser <- [origin],
+          file <- excluded,
+          file `notElem` map fst (sourceRootFiles source)
+        ]
       textResult = case foundText of
-        Right Nothing | owedNotice (owedPartOwed part) -> Left (FulfilProblemNoNotice name)
+        Right Nothing | owedNotice (owedPartOwed part) -> Left [FulfilProblemNoNotice name]
         _ -> foundText
       -- Where finding it already failed, that is the problem to report, and
       -- not that the vendored code's notice is not in it.
       hasText = case textResult of
         Left _ -> True
         Right text -> isJust text
-      foundText = case fulfilmentText fulfilment of
-        Just file -> maybe (Left (FulfilProblemTextMissing name file)) (Right . Just) (Map.lookup file (fulfilInputsTexts inputs))
-        Nothing ->
-          let chosen = licenseText name (fulfilmentLicenseFiles fulfilment) (sourceRootFiles source)
-           in case origin of
-                OriginUser -> chosen
-                -- What licensure knows may be about another version of the
-                -- part, which needed a choice where this one needs none.
-                OriginKnown -> case chosen of
-                  Left (FulfilProblemChoiceUnneeded _) -> licenseText name Nothing (sourceRootFiles source)
-                  _ -> chosen
-      sourcesResult
-        | owedSource (owedPartOwed part) = case fromMaybe (owedPartSources part) (fulfilmentSources fulfilment) of
-            [] -> Left (FulfilProblemNoSource (owedPartUse part) name)
-            sources -> Right (map unStorePath sources)
-        | otherwise = Right []
+      sourcesResult = case (owedSource (owedPartOwed part), fulfilmentSources fulfilment) of
+        (False, Nothing) -> Right []
+        (False, Just _) -> case origin of
+          OriginUser -> Left [FulfilProblemSourcesUnneeded name]
+          OriginKnown -> Right []
+        (True, Nothing) -> Left [FulfilProblemSourcesUnconfirmed (owedPartUse part) name]
+        (True, Just sources) -> case fromMaybe (owedPartSources part) (sourcesFulfilmentPaths sources) of
+          [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          paths -> Right (map unStorePath paths)
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source hasText (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
           | code <- owedPartVendored part
           ]
-   in case (textResult, sourcesResult, concat vendoredProblems) of
+   in case (textResult, sourcesResult, concat vendoredProblems ++ excludedProblems) of
         (Right text, Right sources, []) ->
           Right
             Part
@@ -141,7 +168,7 @@ fulfilPart inputs (fulfilment, origin) part =
                 partVendored = vendored,
                 partSources = sources
               }
-        (text, sources, others) -> Left (concat [lefts [text], lefts [sources], others])
+        (text, sources, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), others])
 
 -- | The notice of code a part vendors, which the part's must hold where no
 -- file of its own is given.
@@ -149,14 +176,18 @@ vendoredPart :: FulfilInputs -> Text -> Source -> Bool -> VendoredFulfilment -> 
 vendoredPart inputs name source partHasText vendoredFulfilment code =
   let part = owedVendoredName code
       fileContents :: Path Rel File -> Either FulfilProblem Text
-      fileContents file = maybe (Left (FulfilProblemVendoredFileMissing name part file)) Right (Map.lookup file (sourceNamedFiles source))
+      fileContents file = case Map.lookup file (sourceNamedFiles source) of
+        Nothing -> Left (FulfilProblemVendoredFileMissing name part file)
+        Just contents -> decodeFile name (Text.pack (fromRelFile file)) contents
       licenseTexts = map fileContents (vendoredFulfilmentLicenseFiles vendoredFulfilment)
       noticeTexts =
         [ fileContents file >>= maybe (Left (FulfilProblemNoNoticeComment name part file)) Right . noticeComment
         | file <- vendoredFulfilmentNoticeFiles vendoredFulfilment
         ]
       spdxTexts =
-        [ maybe (Left (FulfilProblemUnknownSpdxText name part license)) Right (Map.lookup license (fulfilInputsSpdxTexts inputs))
+        [ case Map.lookup license (fulfilInputsSpdxTexts inputs) of
+            Nothing -> Left (FulfilProblemUnknownSpdxText name part license)
+            Just contents -> decodeFile name (renderLicense license) contents
         | license <- vendoredFulfilmentSpdxTexts vendoredFulfilment
         ]
       inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment
@@ -204,43 +235,68 @@ noticeComment contents =
         comment : _ -> Just comment
         [] -> Nothing
 
+-- | Whether which license files make a part's notice must be chosen even
+-- where its source holds only one.
+data LicenseFilesChoice
+  = -- | Its licenses are several, or were overridden, so one file cannot be
+    -- assumed to be the notice of all of them.
+    ChooseAlways
+  | ChooseIfSeveral
+  deriving (Show, Eq)
+
 -- | The notice in the license files at the root of a source, given which of
--- them a fulfilment chose, if it chose.
+-- them a fulfilment chose, if it chose, and which it excluded.
 -- Several files are shown one after the other, a blank line apart.
 -- Files that differ only in their whitespace and digits, such as one license
 -- twice with different copyright years, count as one.
-licenseText :: Text -> Maybe [Text] -> [(Text, SB.ByteString)] -> Either FulfilProblem (Maybe Text)
-licenseText name choice rootFiles =
-  let candidates = [file | (file, _) <- rootFiles, isLicenseFile file]
+-- Every other license file must be chosen or excluded, so that one that
+-- appears in a later version is not left out unseen.
+licenseText :: Text -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
+licenseText name choice chosenFiles excluded rootFiles =
+  let candidates = [file | (file, _) <- rootFiles, isLicenseFile file, file `notElem` excluded]
       contentsOf :: Text -> Maybe SB.ByteString
       contentsOf file = lookup file rootFiles
       distinct = nubOrdOn (fmap essence . contentsOf) candidates
-      textOf :: [SB.ByteString] -> Maybe Text
-      textOf = \case
-        [] -> Nothing
-        contents -> Just (TE.decodeUtf8Lenient (SB.intercalate "\n" contents))
-   in case choice of
-        Nothing -> case distinct of
-          [] -> Right Nothing
-          [file] -> Right (textOf (maybe [] pure (contentsOf file)))
-          _ -> Left (FulfilProblemAmbiguous name candidates)
+      textOf :: [Text] -> Either [FulfilProblem] (Maybe Text)
+      textOf files =
+        case partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (decodeFile name file) (contentsOf file) | file <- files] of
+          ([], []) -> Right Nothing
+          ([], texts) -> Right (Just (Text.intercalate "\n" texts))
+          (problems, _) -> Left problems
+   in case chosenFiles of
+        Nothing -> case (choice, distinct) of
+          (_, []) -> Right Nothing
+          (ChooseAlways, _ : _) -> Left [FulfilProblemChoiceNeeded name candidates]
+          (ChooseIfSeveral, [file]) -> textOf [file]
+          (ChooseIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | length distinct <= 1 -> Left (FulfilProblemChoiceUnneeded name)
+          | choice == ChooseIfSeveral && length distinct <= 1 && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
-              textOf
-                <$> traverse
-                  (\file -> maybe (Left (FulfilProblemChoiceMissing name file candidates)) Right (contentsOf file))
-                  chosen
+              let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
+                  unchosen =
+                    [ FulfilProblemUnchosen name file
+                    | file <- candidates,
+                      file `notElem` chosen,
+                      maybe True ((`Set.notMember` chosenEssences) . essence) (contentsOf file)
+                    ]
+               in case unchosen of
+                    [] -> textOf chosen
+                    _ -> Left unchosen
 
 -- | What is left of a license file without its whitespace and digits.
 essence :: SB.ByteString -> Text
 essence = Text.filter (\c -> not (isSpace c || isDigit c)) . TE.decodeUtf8Lenient
 
+-- | Whether a file at the root of a source is a license file: any whose name
+-- speaks of a license, a copyright or a notice, but for sources and scripts
+-- named like one.
+-- It errs towards counting a file, because one counted in vain makes the
+-- build fail until it is excluded, and one missed is left out unseen.
 isLicenseFile :: Text -> Bool
 isLicenseFile file =
   let upper = map toUpper (Text.unpack file)
-   in any (`isPrefixOf` upper) ["LICENSE", "LICENCE", "COPYING", "COPYRIGHT", "NOTICE"]
-        && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM"])
+   in any (`isInfixOf` upper) ["LICEN", "COPYING", "COPYRIGHT", "NOTICE"]
+        && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM", ".NIX", ".PY", ".JS", ".TS", ".RS", ".GO", ".HS", ".RB", ".JAVA", ".CABAL"])
 
 owesAnything :: OwedPart -> Bool
 owesAnything part =
@@ -274,6 +330,12 @@ data FulfilProblem
   | FulfilProblemNoNotice !Text
   | FulfilProblemNoVendoredNotice !Text !Text
   | FulfilProblemNoPartTextForVendored !Text !Text
+  | FulfilProblemNotUtf8 !Text !Text
+  | FulfilProblemChoiceNeeded !Text ![Text]
+  | FulfilProblemUnchosen !Text !Text
+  | FulfilProblemExcludedMissing !Text !Text
+  | FulfilProblemSourcesUnconfirmed !Section !Text
+  | FulfilProblemSourcesUnneeded !Text
   deriving (Show, Eq)
 
 renderFulfilProblem :: FulfilProblem -> String
@@ -304,3 +366,15 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
   FulfilProblemNoPartTextForVendored name part ->
     unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be among its license files, but it has none."]
+  FulfilProblemNotUtf8 name file ->
+    unwords [concat [Text.unpack name, ":"], Text.unpack file, "is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its fulfilment."]
+  FulfilProblemChoiceNeeded name candidates ->
+    unwords [concat [Text.unpack name, ":"], "it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its fulfilment's licenseFiles:", unwords (map Text.unpack candidates)]
+  FulfilProblemUnchosen name file ->
+    unwords [concat [Text.unpack name, ":"], "its source holds the license file", Text.unpack file, "which its fulfilment neither chooses nor excludes, so do one or the other."]
+  FulfilProblemExcludedMissing name file ->
+    unwords [concat [Text.unpack name, ":"], "its fulfilment excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
+  FulfilProblemSourcesUnconfirmed use name ->
+    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why."]
+  FulfilProblemSourcesUnneeded name ->
+    unwords [concat [Text.unpack name, ":"], "its fulfilment gives its sources, but it does not owe them, so they can go."]

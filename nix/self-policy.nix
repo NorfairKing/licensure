@@ -2,7 +2,7 @@
 {
   # Its author holds the copyright of these, so their licenses do not bind
   # licensure's release.
-  isOurs = name: builtins.elem name [ "opt-env-conf" ];
+  isOurs = name: builtins.elem name [ "licensure" "licensure-known-check" "opt-env-conf" ];
   policy = {
     allowedStaticLicenses = [
       "0BSD"

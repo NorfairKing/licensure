@@ -5,6 +5,14 @@ write what a licenses page needs to list.
 
 **Status: not ready yet.**
 
+**It is no guarantee.**
+If the check fails, you are most likely in violation of a license.
+If the check passes, there is still no guarantee that you are not.
+licensure fails loudly wherever it cannot tell, and asks you to decide,
+saying why, but it only knows what nixpkgs says and what it can see in the
+built closure, and what you and it decide can be wrong.
+Have someone who knows the licenses involved read what it writes.
+
 licensure works in two stages, each with its own builder, output and
 overrides, because in either one you may know better than the tool:
 
@@ -23,48 +31,82 @@ closure, not from any language's package metadata:
 
 - What the distributed packages link against: their `buildInputs` and
   `propagatedBuildInputs`, and from there only `propagatedBuildInputs`.
-- What else can be in their runtime closure: what those are built with, the
+- What they are built with directly: those, the `buildInputs` of those, which
+  a static build compiles in, what builds them (`nativeBuildInputs`), the
   compiler's runtime libraries and libc, and what the tools that build them
   hand on to whatever they build (`depsTargetTarget` and
   `depsTargetTargetPropagated`, such as the libraries GHC links into every
   program).
-- How each part is used, from the runtime closure and `readelf`:
-  - **dynamic**: in the closure, and loaded by the dynamic loader;
-  - **shipped**: in the closure, and not loaded;
+  The Haskell libraries among the `buildInputs` of a Haskell library are left
+  out, because nixpkgs propagates every one the library itself needs, so those
+  are only its tests'.
+- What else can be in their runtime closure: whatever those depend on.
+- How each part is used, from the runtime closure and the dynamic loader's own
+  search rules (`DT_RPATH`, `DT_RUNPATH`, `$ORIGIN`, the program interpreter),
+  followed through every ELF file the distributed packages hold:
+  - **dynamic**: in the closure, and loaded by the dynamic loader, or holding
+    a shared library that a program can load with `dlopen`;
+  - **shipped**: in the closure, and neither;
   - **static**: linked against, but not in the closure, so compiled in;
   - **embedded**: declared by you, because no walk finds it.
 
-  This needs every file in the `bin` directories of the distributed packages
-  to be an ELF executable, because a wrapper script would hide what the
-  program it runs loads, unless you say in `scripts` why that is accounted
-  for.
   Packages of the same name and version used the same way are one part, so
   that a package which only copies another's outputs adds nothing.
 
-  Where that is wrong, say so with a part's `use`: a library that only a test
-  suite takes is not used at all, and one loaded with `dlopen` is dynamic.
+Wherever this cannot tell, licensure fails and asks you to decide, saying why,
+rather than guess:
+
+- a package what is distributed is built with directly that ends up in none
+  of it, such as a compiler whose runtime is compiled in, or a build tool that
+  puts nothing there: say so with its `use`;
+- a package linked against and in the closure without being loaded, which may
+  be compiled in or loaded with `dlopen`: say which with its `use`;
+- an executable that is not an ELF file, such as a wrapper script, or one that
+  names `LD_LIBRARY_PATH` or `LD_PRELOAD`, as a binary wrapper can: say in
+  `wrappers` why what it runs is accounted for;
+- a library needed from outside the loader's search path: say in
+  `systemLibraries` that the system provides it;
+- a distributed package that `isOurs` does not claim.
+
+Where licensure's derivation is wrong, say so with a part's `use` too: a
+library that only a test suite takes is not used at all.
+
 - Licenses come from `meta.license`.
+  One that is only a string, or does not say whether it is free, is not known
+  to be free.
 - What each license obliges us to is something licensure knows, per license.
   A license it does not know is taken to oblige us to everything.
 
-The one thing that needs a build system's knowledge is which files of a
-source are compiled in, so that code vendored from other projects is
-accounted for.
-For a Haskell library, licensure reads that from its cabal file.
+licensure cannot see what code of other projects a part holds.
+For a Haskell library, it reads from its cabal file which foreign files it
+compiles or includes: its C, C++, assembly and Cmm sources, the files beside
+them, and everything under its include directories.
+Its `cSources` must then say whose each of those files is, by path, a path
+ending in a slash standing for everything under it, so that a file a later
+version adds is noticed.
+For anything else, its `vendored` must say what someone found looking
+through its source, and how.
 
-Rust, Go and Node packages vendor their dependencies in one fixed-output
-derivation, which licensure cannot see into, so it refuses them until you say
-with a part's `opaque` how those are accounted for, such as by listing them in
-`extraParts`.
+Rust, Go, Node, Java, PHP, Dart and .NET packages vendor their dependencies
+in one fixed-output derivation, which licensure cannot see into, so it refuses
+any that is used until you say with a part's `opaque` how those are accounted
+for, such as by listing them in `extraParts`.
 
 ## What licensure knows
 
 Some of what nixpkgs says is wrong or incomplete for the same parts in every
 program that has them: GMP's license is a choice that nixpkgs lists as if
-both applied, glibc's source holds several license files, and many Haskell
-libraries compile C.
+both applied, glibc's source holds several license files, many Haskell
+libraries compile C, GHC compiles its runtime into every program, and some
+build tools put nothing into what they build.
 licensure ships what it knows about those in
 [`nix/known.nix`](nix/known.nix), so you need not repeat it.
+Each entry is about the versions someone looked at, and about the outputs
+its reason holds for, so a part of another version, or with other outputs in
+the closure, falls back to what nixpkgs says and fails until someone looks
+again.
+What licensure knows about how a part is used only applies where it cannot
+tell otherwise.
 Your own entry for a part, in `parts` or in `fulfilments`, replaces the one
 licensure knows whole.
 To do without it altogether, pass `knownParts = { }` to `obligations` and
@@ -79,15 +121,15 @@ both builders attached.
 
 ```nix
 obligations = pkgs.licensure.obligations {
-  # What is distributed. Always ours.
+  # What is distributed, which isOurs must claim.
   packages = [ pkgs.myapp ];
 
   # Packages whose store paths end up in the runtime closure only by being
   # spliced into a script, which no metadata leads to.
   extraRoots = [ pkgs.coreutils ];                          # default [ ]
 
-  # Dependencies we hold the copyright of, by package name.
-  isOurs = name: lib.hasPrefix "myapp-" name;               # default: none
+  # Packages we hold the copyright of, by package name.
+  isOurs = name: lib.hasPrefix "myapp" name;                # default: none
 
   policy = {
     # Licenses accepted for what is compiled in. None may ask for the source,
@@ -105,11 +147,17 @@ obligations = pkgs.licensure.obligations {
       licenses = [ "LGPL-2.1-or-later" ];
       reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
     };
-    # Whose the C is that a Haskell library compiles.
-    my-c-binding.cSources.own = true;
+    # Whose each foreign file is that a Haskell library compiles or
+    # includes, by path; one ending in a slash is everything under it.
+    my-c-binding.cSources.own = [ "cbits/binding.c" "include/binding.h" ];
     another-binding.cSources = {
-      own = true;
-      vendored = [ { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; } ];
+      own = [ "cbits/hash.c" ];
+      vendored = [ { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; } ];
+    };
+    # What code of other projects anything else holds, and how that was found.
+    some-c-library.vendored = {
+      code = [ { name = "zlib"; licenses = [ "Zlib" ]; } ];
+      reason = "Its third_party holds a copy of zlib, and nothing else of others.";
     };
     # An obligation licensure derives that does not apply, or one it misses.
     some-library.obligations = { source = false; reason = "..."; };
@@ -120,12 +168,12 @@ obligations = pkgs.licensure.obligations {
     a-rust-tool.opaque = "Its crates are in extraParts.";
   };                                                        # default { }
 
-  # Files in bin that are not ELF executables, by name, and why what they run
-  # is accounted for.
-  scripts.myapp = "It runs .myapp-wrapped, which is an ELF executable there too.";  # default { }
+  # Files that hide what they make the dynamic loader load, by path inside
+  # their package, and why what they run is accounted for.
+  wrappers."bin/myapp" = "It runs bin/.myapp-wrapped, which is distributed too.";  # default { }
 
-  # Libraries that executables need from outside their RUNPATH, by soname,
-  # and why.
+  # Libraries needed from outside the dynamic loader's search path, by
+  # soname, and why.
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
 
   # Parts no walk finds, such as a web asset fetched with fetchurl.
@@ -138,8 +186,18 @@ licenses = pkgs.licensure.fulfil {
   inherit obligations;
   # How an obligation is fulfilled where licensure cannot tell, by part name.
   fulfilments = {
-    # Which license files at the root of its source make its notice.
-    some-c-library.licenseFiles = [ "COPYING.LIB" ];
+    # Which license files at the root of its source make its notice, and which
+    # are about nothing distributed.
+    # Every license file must be one or the other wherever there is a choice:
+    # where there are several, or the part is under several licenses, or
+    # licenses someone overrode.
+    # And that the source of a part that owes it is all of it, or what is.
+    some-c-library = {
+      licenseFiles = [ "COPYING.LIB" ];
+      excludedLicenseFiles = [ "COPYING" ];
+      sources.reason = "nixpkgs builds it from its src and patches alone.";
+      reason = "COPYING is the license of its programs, which are not shipped.";
+    };
     # Where the notice of code a library vendors is, or that it is among the
     # library's own license files.
     another-binding.vendored.xxHash.noticeFiles = [ "xxhash.h" ];
@@ -151,11 +209,14 @@ licenses = pkgs.licensure.fulfil {
 ```
 
 Both stages report every problem at once, including any override,
-fulfilment, script or system library of yours that no longer changes
+fulfilment, wrapper or system library of yours that no longer changes
 anything, so that none of them go stale.
 Every notice a license asks for must be found or given: a part or vendored
 code that owes one and has none is refused, unless you override its
 obligations, saying why.
+Every part whose source must come along needs someone to say that what
+nixpkgs builds it from is all of it.
+A license file that is not UTF-8 is refused rather than shown garbled.
 
 ## Outputs
 

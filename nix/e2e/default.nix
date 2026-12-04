@@ -75,14 +75,36 @@ let
     allowedDynamicLicenses = [ "LGPL-2.0-or-later" "LGPL-2.1-only" ];
   };
 
+  isOurs = name: builtins.elem name [ "app" "app-splicing" "app-with-system-library" "wrapper" ];
+
+  # Each fixture is built here from files of its own, which hold no code of
+  # any other project.
+  fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] (_: {
+    vendored = { code = [ ]; reason = "It is built from fixtures of its own."; };
+  });
+
+  # Its fixture is all it is built from.
+  fixtureFulfilments = lib.genAttrs [ "libdynamic" "tool" ] (_: {
+    sources.reason = "It is built from its fixture alone.";
+  });
+
+  # The obligations of the e2e programs, with what is said about the fixtures
+  # beside what a test says.
+  obligationsOf = args: pkgs.licensure.obligations ({ inherit isOurs policy; } // args // {
+    parts = fixtureParts // (args.parts or { });
+  });
+
+  fulfilOf = args: pkgs.licensure.fulfil (args // {
+    fulfilments = fixtureFulfilments // (args.fulfilments or { });
+  });
+
   # What the C toolchain and its libc ship with every program, licensure
   # knows, so this says nothing about them.
-  obligations = pkgs.licensure.obligations {
+  obligations = obligationsOf {
     packages = [ app ];
-    inherit policy;
   };
 
-  licenses = pkgs.licensure.fulfil {
+  licenses = fulfilOf {
     inherit obligations;
   };
 
@@ -110,85 +132,75 @@ in
   '';
 
   not-allowed-static = failsWith "not-allowed-static" "libstatic: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MIT"
-    (pkgs.licensure.obligations {
+    (obligationsOf {
       packages = [ app ];
       policy = policy // { allowedStaticLicenses = [ "BSD-3-Clause" ]; };
     });
 
   unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots."
-    (pkgs.licensure.obligations {
+    (obligationsOf {
       packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
-      inherit policy;
     });
 
   stale-override = failsWith "stale-override" "nothing-like-it: it is overridden, but is not part of what is distributed any more, so the override can go."
-    (pkgs.licensure.obligations {
+    (obligationsOf {
       packages = [ app ];
-      inherit policy;
       parts.nothing-like-it.licenses = [ "MIT" ];
     });
 
   stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: it has a fulfilment, but owes nothing any more, so the fulfilment can go."
-    (pkgs.licensure.fulfil {
+    (fulfilOf {
       inherit obligations;
       fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
     });
 
   # A wrapper script would hide what the program it runs links.
-  not-elf = failsWith "not-elf" "is not an ELF executable, so what it links cannot be found."
-    (pkgs.licensure.obligations {
+  not-elf = failsWith "not-elf" "is not an ELF file, so what it makes the dynamic loader load cannot be found."
+    (obligationsOf {
       packages = [ wrapper ];
-      inherit policy;
     });
 
   # Unless what it runs is distributed too.
-  script = pkgs.licensure.obligations {
+  accounted-wrapper = obligationsOf {
     packages = [ app wrapper ];
     extraRoots = [ pkgs.runtimeShellPackage ];
-    inherit policy;
-    scripts.wrapper = "It runs app, which is distributed too.";
+    wrappers."bin/wrapper" = "It runs app, which is distributed too.";
   };
 
-  stale-script = failsWith "stale-script" "scripts.nothing-like-it: no distributed package has a bin/nothing-like-it that is not an ELF executable any more, so it can go."
-    (pkgs.licensure.obligations {
+  stale-wrapper = failsWith "stale-wrapper" "wrappers.\"bin/nothing-like-it\": no distributed package has such a file that hides what it makes the dynamic loader load any more, so it can go."
+    (obligationsOf {
       packages = [ app ];
-      inherit policy;
-      scripts.nothing-like-it = "It used to be a wrapper.";
+      wrappers."bin/nothing-like-it" = "It used to be a wrapper.";
     });
 
   missing-library = failsWith "missing-library" "needs libGL.so.1, which is in none of:"
-    (pkgs.licensure.obligations {
+    (obligationsOf {
       packages = [ appWithSystemLibrary ];
-      inherit policy;
     });
 
-  system-library = pkgs.licensure.obligations {
+  system-library = obligationsOf {
     packages = [ appWithSystemLibrary ];
-    inherit policy;
     systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
   };
 
-  stale-system-library = failsWith "stale-system-library" "systemLibraries.\"libGL.so.1\": no executable needs it from outside its RUNPATH any more, so it can go."
-    (pkgs.licensure.obligations {
+  stale-system-library = failsWith "stale-system-library" "systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."
+    (obligationsOf {
       packages = [ app ];
-      inherit policy;
       systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
     });
 
   # The tool is in the runtime closure, but say the app never runs it.
   use = pkgs.runCommand "e2e-use" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '[.parts[] | select(.name == "tool")] == []' ${pkgs.licensure.obligations {
+    jq --exit-status '[.parts[] | select(.name == "tool")] == []' ${obligationsOf {
       packages = [ app ];
-      inherit policy;
       parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     }}
     touch $out
   '';
 
   stale-use = failsWith "stale-use" "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."
-    (pkgs.licensure.obligations {
+    (obligationsOf {
       packages = [ app ];
-      inherit policy;
       parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
     });
 }

@@ -22,12 +22,15 @@ spec = do
   genValidSpec @Policy
   genValidSpec @StorePath
   genValidSpec @Package
+  genValidSpec @Output
   genValidSpec @PackageLicense
   genValidSpec @PartOverride
   genValidSpec @UseOverride
   genValidSpec @Use
   genValidSpec @CSources
   genValidSpec @VendoredCode
+  genValidSpec @VendoredSources
+  genValidSpec @VendoredDeclaration
   genValidSpec @ObligationsOverride
   genValidSpec @ExtraPart
 
@@ -46,9 +49,12 @@ spec = do
                       packageLicenses = [PackageLicense LicenseLGPL21OrLater True],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
-                      packageOutputs = [StorePath "/nix/store/h-glibc-2.42", StorePath "/nix/store/h-glibc-2.42-bin"],
+                      packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
-                      packageOurs = False
+                      packageOurs = False,
+                      packageDistributed = False,
+                      packageHaskell = False,
+                      packageDirect = True
                     },
                   Package
                     { packageName = "hashable",
@@ -56,9 +62,12 @@ spec = do
                       packageLicenses = [PackageLicense LicenseBSD3Clause True, PackageLicense (LicenseOther "unfree") False],
                       packageSource = Nothing,
                       packageSources = [],
-                      packageOutputs = [StorePath "/nix/store/h-hashable-1.5"],
+                      packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
-                      packageOurs = False
+                      packageOurs = False,
+                      packageDistributed = False,
+                      packageHaskell = True,
+                      packageDirect = True
                     }
                 ],
               manifestParts =
@@ -69,12 +78,13 @@ spec = do
                           partOverrideReason = Just "liblzma is 0BSD."
                         }
                     ),
-                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources True [VendoredCode "xxHash" [LicenseBSD2Clause]])}),
+                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources (VendoredCode "xxHash" [LicenseBSD2Clause]) ["xxHash-0.8.3/"]])}),
+                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Its LICENSES file carries every notice of others it holds.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],
-              manifestKnown = Map.fromList [("numactl", emptyPartOverride {partOverrideLicenses = Just [LicenseLGPL21Only]})],
+              manifestKnown = Map.fromList [("xz", emptyPartOverride {partOverrideVersions = Just ["5.8.4"], partOverrideOnlyOutputs = Just ["out"], partOverrideLicenses = Just [License0BSD]})],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
               manifestOpaque = ["a-rust-program"]
             }

@@ -37,6 +37,7 @@ library:
   - autodocodec
   - bytestring
   - containers
+  - filepath
   - opt-env-conf
   - path
   - path-io

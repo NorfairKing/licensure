@@ -26,16 +26,26 @@ spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $
-      it "reads the one cabal file at the root of every unpacked source" $ \tmp -> do
+      it "reads the foreign files of every unpacked Haskell library from its one cabal file, and why it cannot where it cannot" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
-        let haskellRoot = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
-        ensureDir haskellRoot
-        writeFile (fromAbsFile (haskellRoot </> [relfile|a.cabal|])) "cabal file"
-        writeFile (fromAbsFile (haskellRoot </> [relfile|LICENSE|])) "a license"
-        let twoCabalFiles = sourcesDir </> [reldir|h-b-src|]
-        ensureDir twoCabalFiles
-        writeFile (fromAbsFile (twoCabalFiles </> [relfile|b.cabal|])) "one"
-        writeFile (fromAbsFile (twoCabalFiles </> [relfile|c.cabal|])) "two"
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        let aRoot = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
+        write (aRoot </> [relfile|a.cabal|]) "cabal-version: 2.4\nname: a\nversion: 1\nlibrary\n  exposed-modules: A\n  c-sources: cbits/a.c\n  include-dirs: include\n  install-includes: top.h\n"
+        write (aRoot </> [relfile|cbits/a.c|]) ""
+        write (aRoot </> [relfile|cbits/a.h|]) ""
+        write (aRoot </> [relfile|cbits/README|]) ""
+        write (aRoot </> [relfile|include/x/y.h|]) ""
+        write (aRoot </> [relfile|include/LICENSE|]) ""
+        write (aRoot </> [relfile|top.h|]) ""
+        write (aRoot </> [relfile|other/z.c|]) ""
+        write (sourcesDir </> [relfile|h-b-src/b.cabal|]) "one"
+        write (sourcesDir </> [relfile|h-b-src/c.cabal|]) "two"
+        write (sourcesDir </> [relfile|h-n-src/README|]) "read me"
+        write (sourcesDir </> [relfile|h-u-src/u.cabal|]) "\255"
+        write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
         let package name src =
               Package
                 { packageName = name,
@@ -45,22 +55,35 @@ spec =
                   packageSources = [],
                   packageOutputs = [],
                   packageLinkedIn = True,
-                  packageOurs = False
+                  packageOurs = False,
+                  packageDistributed = False,
+                  packageHaskell = True,
+                  packageDirect = False
                 }
         let manifest =
               emptyManifest
                 { manifestPackages =
                     [ package "a" "/nix/store/h-a-1.tar.gz",
                       package "b" "/nix/store/h-b-src",
+                      package "n" "/nix/store/h-n-src",
+                      package "u" "/nix/store/h-u-src",
+                      (package "c" "/nix/store/h-c-src") {packageHaskell = False},
                       package "unpacked-nowhere" "/nix/store/h-gone"
                     ]
                 }
-        inputs <- gatherOweInputs manifest sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x"))
+        inputs <- gatherOweInputs manifest sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y"))
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
               oweInputsLinked = Set.singleton (StorePath "/nix/store/h-x"),
-              oweInputsCabalFiles = Map.fromList [(StorePath "/nix/store/h-a-1.tar.gz", "cabal file")]
+              oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
+              oweInputsHaskellSources =
+                Map.fromList
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", HaskellSourceForeign ["cbits/a.c", "cbits/a.h", "include/x/y.h", "top.h"]),
+                    (StorePath "/nix/store/h-b-src", HaskellSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
+                    (StorePath "/nix/store/h-n-src", HaskellSourceNoCabalFile),
+                    (StorePath "/nix/store/h-u-src", HaskellSourceUnparseable)
+                  ]
             }
 
     describe "gatherFulfilInputs" $
@@ -176,9 +199,12 @@ spec =
                         packageLicenses = [PackageLicense LicenseMIT True],
                         packageSource = Nothing,
                         packageSources = [],
-                        packageOutputs = [StorePath "/nix/store/h-s-1"],
+                        packageOutputs = [Output "out" (StorePath "/nix/store/h-s-1")],
                         packageLinkedIn = False,
-                        packageOurs = False
+                        packageOurs = False,
+                        packageDistributed = False,
+                        packageHaskell = False,
+                        packageDirect = False
                       },
                     Package
                       { packageName = "l",
@@ -186,11 +212,19 @@ spec =
                         packageLicenses = [PackageLicense LicenseMIT True],
                         packageSource = Nothing,
                         packageSources = [],
-                        packageOutputs = [StorePath "/nix/store/h-l-1"],
+                        packageOutputs = [Output "out" (StorePath "/nix/store/h-l-1")],
                         packageLinkedIn = False,
-                        packageOurs = False
+                        packageOurs = False,
+                        packageDistributed = False,
+                        packageHaskell = False,
+                        packageDirect = False
                       }
-                  ]
+                  ],
+                manifestKnown =
+                  Map.fromList
+                    [ ("s", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "s holds nothing else.")}),
+                      ("l", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "l holds nothing else.")})
+                    ]
               }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) "/nix/store/h-s-1\n/nix/store/h-l-1\n"
@@ -202,6 +236,7 @@ spec =
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = linkedFile,
+              obligationsSettingsSharedFile = linkedFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
@@ -209,8 +244,8 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "l" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [],
-                  OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing [] (Owed True False) [] []
+                [ OwedPart "l" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "l holds nothing else.")],
+                  OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing [] (Owed True False) [] [Overridden "vendored" (Just "s holds nothing else.")]
                 ]
             )
 
@@ -222,6 +257,7 @@ spec =
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = manifestFile,
               obligationsSettingsLinkedFile = manifestFile,
+              obligationsSettingsSharedFile = manifestFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
@@ -237,6 +273,7 @@ spec =
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = closureFile,
+              obligationsSettingsSharedFile = closureFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
@@ -276,4 +313,4 @@ spec =
               fulfilSettingsSourcesDir = tmp,
               fulfilSettingsOutFile = tmp </> [relfile|licenses.json|]
             }
-          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment.\n")
+          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.\n")

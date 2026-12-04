@@ -8,6 +8,7 @@
 module Licensure.Fulfilments
   ( Fulfilments (..),
     Fulfilment (..),
+    SourcesFulfilment (..),
     emptyFulfilment,
     VendoredFulfilment (..),
     emptyVendoredFulfilment,
@@ -60,12 +61,18 @@ relFileCodec = bimapCodec (\s -> maybe (Left (unwords ["Not a relative file:", s
 
 data Fulfilment = Fulfilment
   { -- | Which of the license files at the root of its source make its notice,
-    -- where it holds several different ones.
+    -- where it holds several different ones, or where its licenses are
+    -- several or were overridden, so that no one file can be assumed to be
+    -- the notice of all of them.
     fulfilmentLicenseFiles :: !(Maybe [Text]),
+    -- | Which of the license files at the root of its source are not about
+    -- what is distributed, such as those of its programs where only its
+    -- library is, with why in its reason.
+    fulfilmentExcludedLicenseFiles :: ![Text],
     -- | Its notice, given outright, as a file.
     fulfilmentText :: !(Maybe StorePath),
-    -- | Its source, given outright.
-    fulfilmentSources :: !(Maybe [StorePath]),
+    -- | Its source, where that must come along.
+    fulfilmentSources :: !(Maybe SourcesFulfilment),
     -- | Where the notices of the code it vendors are, by the name of each.
     fulfilmentVendored :: !(Map Text VendoredFulfilment),
     fulfilmentReason :: !(Maybe Text)
@@ -78,6 +85,7 @@ emptyFulfilment :: Fulfilment
 emptyFulfilment =
   Fulfilment
     { fulfilmentLicenseFiles = Nothing,
+      fulfilmentExcludedLicenseFiles = [],
       fulfilmentText = Nothing,
       fulfilmentSources = Nothing,
       fulfilmentVendored = mempty,
@@ -89,10 +97,29 @@ instance HasCodec Fulfilment where
     object "Fulfilment" $
       Fulfilment
         <$> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
+        <*> optionalFieldWithOmittedDefault "excludedLicenseFiles" [] "Which license files at the root of its source are not about what is distributed" .= fulfilmentExcludedLicenseFiles
         <*> optionalField "text" "Its notice, as a file" .= fulfilmentText
         <*> optionalField "sources" "Its source" .= fulfilmentSources
         <*> optionalFieldWithOmittedDefault "vendored" mempty "Where the notices of the code it vendors are" .= fulfilmentVendored
         <*> optionalField "reason" "Why" .= fulfilmentReason
+
+-- | That the source of a part is complete, as someone who looked judged, so
+-- it says why: licensure only knows what nixpkgs builds it from.
+data SourcesFulfilment = SourcesFulfilment
+  { -- | Its source, where nixpkgs' src and patches are not all of it.
+    sourcesFulfilmentPaths :: !(Maybe [StorePath]),
+    sourcesFulfilmentReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity SourcesFulfilment
+
+instance HasCodec SourcesFulfilment where
+  codec =
+    object "SourcesFulfilment" $
+      SourcesFulfilment
+        <$> optionalField "paths" "Its source, where nixpkgs' src and patches are not all of it" .= sourcesFulfilmentPaths
+        <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
 -- | Where the notice of code of another project is, inside the source of the
 -- library that vendors it: whole files, the first comment about its copyright

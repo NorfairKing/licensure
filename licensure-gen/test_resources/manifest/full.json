@@ -10,9 +10,15 @@
     }
   ],
   "known": {
-    "numactl": {
+    "xz": {
       "licenses": [
-        "LGPL-2.1-only"
+        "0BSD"
+      ],
+      "onlyOutputs": [
+        "out"
+      ],
+      "versions": [
+        "5.8.4"
       ]
     }
   },
@@ -21,6 +27,9 @@
   ],
   "packages": [
     {
+      "direct": true,
+      "distributed": false,
+      "haskell": false,
       "licenses": [
         {
           "free": true,
@@ -31,8 +40,14 @@
       "name": "glibc",
       "ours": false,
       "outputs": [
-        "/nix/store/h-glibc-2.42",
-        "/nix/store/h-glibc-2.42-bin"
+        {
+          "name": "out",
+          "path": "/nix/store/h-glibc-2.42"
+        },
+        {
+          "name": "bin",
+          "path": "/nix/store/h-glibc-2.42-bin"
+        }
       ],
       "sources": [
         "/nix/store/h-glibc-2.42.tar.xz",
@@ -42,6 +57,9 @@
       "version": "2.42"
     },
     {
+      "direct": true,
+      "distributed": false,
+      "haskell": true,
       "licenses": [
         {
           "free": true,
@@ -56,7 +74,10 @@
       "name": "hashable",
       "ours": false,
       "outputs": [
-        "/nix/store/h-hashable-1.5"
+        {
+          "name": "out",
+          "path": "/nix/store/h-hashable-1.5"
+        }
       ],
       "version": "1.5"
     }
@@ -71,11 +92,22 @@
     "a-rust-program": {
       "opaque": "Its crates are extra parts."
     },
+    "glibc": {
+      "vendored": {
+        "code": [],
+        "reason": "Its LICENSES file carries every notice of others it holds."
+      }
+    },
     "hashable": {
       "cSources": {
-        "own": true,
+        "own": [
+          "cbits/"
+        ],
         "vendored": [
           {
+            "files": [
+              "xxHash-0.8.3/"
+            ],
             "licenses": [
               "BSD-2-Clause"
             ],

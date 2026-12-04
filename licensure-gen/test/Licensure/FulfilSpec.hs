@@ -51,40 +51,70 @@ spec = do
 
   describe "isLicenseFile" $ do
     it "knows every name of a license file, whatever its case" $
-      map isLicenseFile ["LICENSE", "LICENCE.md", "COPYING.LIB", "copyright", "NOTICE", "License"]
-        `shouldBe` [True, True, True, True, True, True]
+      map isLicenseFile ["LICENSE", "LICENCE.md", "COPYING.LIB", "copyright", "NOTICE", "License", "MIT-LICENSE", "UNLICENSE", "LICENSE-APACHE", "COPYRIGHT.txt"]
+        `shouldBe` [True, True, True, True, True, True, True, True, True, True]
 
     it "leaves out sources and build files named like one" $
-      map isLicenseFile ["README", "license.c", "LICENSE.h", "Copyright.pl", "Copyright.pm", "copying.sh", "LICENSE.in", "COPYING.am"]
-        `shouldBe` [False, False, False, False, False, False, False, False]
+      map isLicenseFile ["README", "license.c", "LICENSE.h", "Copyright.pl", "Copyright.pm", "copying.sh", "LICENSE.in", "COPYING.am", "licenses.nix", "license-check.py", "check-license.js", "license.ts", "license.rs", "license.go", "License.hs", "license.rb", "License.java", "licensure.cabal"]
+        `shouldBe` replicate 18 False
 
   describe "licenseText" $ do
     it "finds no text in a source without a license file" $
-      licenseText "a" Nothing [("README", "read me")] `shouldBe` Right Nothing
+      licenseText "a" ChooseIfSeveral Nothing [] [("README", "read me")] `shouldBe` Right Nothing
 
     it "takes the one license file" $
-      licenseText "a" Nothing [("README", "read me"), ("LICENSE", "the license")]
+      licenseText "a" ChooseIfSeveral Nothing [] [("README", "read me"), ("LICENSE", "the license")]
         `shouldBe` Right (Just "the license")
 
     it "asks for a choice between several different license files" $
-      licenseText "a" Nothing [("LICENSE", "one"), ("COPYING", "two")]
-        `shouldBe` Left (FulfilProblemAmbiguous "a" ["LICENSE", "COPYING"])
+      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "one"), ("COPYING", "two")]
+        `shouldBe` Left [FulfilProblemAmbiguous "a" ["LICENSE", "COPYING"]]
+
+    it "asks for a choice of even one license file where it must" $
+      licenseText "a" ChooseAlways Nothing [] [("LICENSE", "one")]
+        `shouldBe` Left [FulfilProblemChoiceNeeded "a" ["LICENSE"]]
+
+    it "needs no choice where it must but there is no license file" $
+      licenseText "a" ChooseAlways Nothing [] [("README", "read me")]
+        `shouldBe` Right Nothing
 
     it "takes the first of license files that differ only in their copyright years and whitespace" $
-      licenseText "a" Nothing [("LICENSE", "Copyright 2020 A\nthe license"), ("COPYING", "Copyright  2021 A the license")]
+      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "Copyright 2020 A\nthe license"), ("COPYING", "Copyright  2021 A the license")]
         `shouldBe` Right (Just "Copyright 2020 A\nthe license")
 
     it "takes the chosen license files, a line apart" $
-      licenseText "a" (Just ["COPYING", "LICENSE"]) [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" ChooseIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "two\none")
 
-    it "says when a choice is no longer needed" $
-      licenseText "a" (Just ["LICENSE"]) [("LICENSE", "one"), ("COPYING", "one")]
-        `shouldBe` Left (FulfilProblemChoiceUnneeded "a")
+    it "takes the one license file that is not excluded, and a choice of it where it must" $ do
+      licenseText "a" ChooseIfSeveral Nothing ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
+        `shouldBe` Right (Just "one")
+      licenseText "a" ChooseAlways (Just ["LICENSE"]) [] [("LICENSE", "one")]
+        `shouldBe` Right (Just "one")
 
-    it "says when a chosen license file is missing" $
-      licenseText "a" (Just ["NOTICE"]) [("LICENSE", "one"), ("COPYING", "two")]
-        `shouldBe` Left (FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE", "COPYING"])
+    it "takes a choice beside an exclusion, though one file is left" $
+      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
+        `shouldBe` Right (Just "one")
+
+    it "says when a license file is neither chosen nor excluded, unless it is the same as a chosen one" $
+      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two"), ("NOTICE", "three"), ("LICENCE", "one")]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "COPYING", FulfilProblemUnchosen "a" "NOTICE"]
+
+    it "says when a choice is no longer needed" $
+      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
+        `shouldBe` Left [FulfilProblemChoiceUnneeded "a"]
+
+    it "says a license file is neither chosen nor excluded before it says a chosen one is missing" $
+      licenseText "a" ChooseIfSeveral (Just ["NOTICE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two"), ("README", "three")]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE"]
+
+    it "says when a chosen file is not there, though every license file is chosen" $
+      licenseText "a" ChooseIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
+        `shouldBe` Left [FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE", "COPYING"]]
+
+    it "refuses a license file that is not UTF-8" $
+      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
+        `shouldBe` Left [FulfilProblemNotUtf8 "a" "LICENSE"]
 
   describe "fulfil" $ do
     let noInputs =
@@ -111,6 +141,7 @@ spec = do
             { sourceRootFiles = rootFiles,
               sourceNamedFiles = Map.fromList namedFiles
             }
+    let confirmed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
     let noLicenses = Licenses [] [] [] []
 
     it "lists nothing for nothing owed" $
@@ -132,7 +163,15 @@ spec = do
                 }
             ]
         )
-        emptyFulfilments {fulfilmentsParts = Map.fromList [("e", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")})]}
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ("e", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")}),
+                  ("l", confirmed),
+                  ("s", confirmed),
+                  ("source-only", confirmed)
+                ]
+          }
         noInputs
           { fulfilInputsSources =
               Map.fromList
@@ -153,6 +192,28 @@ spec = do
                 ],
               licensesEmbedded = [Part "e" "1" [LicenseMIT] (Just "e license") [] []]
             }
+
+    it "asks which license files make the notice of a part under several licenses, or licenses that were overridden" $
+      fulfil
+        ( Obligations
+            [ owing "several" SectionStatic [LicenseMIT, LicenseISC] True False,
+              (owing "overridden" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
+              (owing "chosen" SectionStatic [LicenseMIT, LicenseISC] True False)
+            ]
+        )
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
+        noInputs
+          { fulfilInputsSources =
+              Map.fromList
+                [ (StorePath "/src/several", source [("LICENSE", "one")] []),
+                  (StorePath "/src/overridden", source [("LICENSE", "one")] []),
+                  (StorePath "/src/chosen", source [("LICENSE", "one")] [])
+                ]
+          }
+        `shouldBe` Left
+          [ FulfilProblemChoiceNeeded "several" ["LICENSE"],
+            FulfilProblemChoiceNeeded "overridden" ["LICENSE"]
+          ]
 
     it "lists the code a part vendors, with its notices, or with the part's" $
       fulfil
@@ -191,7 +252,7 @@ spec = do
                 ]
             }
 
-    it "takes chosen license files and sources given outright" $
+    it "takes chosen license files, excluded ones, and sources given outright" $
       fulfil
         (Obligations [(owing "s" SectionShipped [LicenseGPL3Only] True True) {owedPartSources = []}])
         emptyFulfilments
@@ -200,7 +261,8 @@ spec = do
                 [ ( "s",
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["COPYING"],
-                        fulfilmentSources = Just [StorePath "/nix/store/h-s-src"]
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"],
+                        fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/nix/store/h-s-src"]) "nixpkgs names none.")
                       }
                   )
                 ]
@@ -212,10 +274,10 @@ spec = do
       fulfil
         (Obligations [owing "k" SectionStatic [LicenseMIT] True False, owing "u" SectionStatic [LicenseMIT] True False])
         emptyFulfilments
-          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]})],
+          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]})],
             fulfilmentsKnown =
               Map.fromList
-                [ ("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]}),
+                [ ("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]}),
                   ( "u",
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["LICENSE"],
@@ -240,7 +302,7 @@ spec = do
                 ]
             }
 
-    it "never reports what licensure knows as stale, nor a choice of license files it knows as unneeded" $
+    it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded" $
       fulfil
         (Obligations [owing "one" SectionStatic [LicenseMIT] True False])
         emptyFulfilments
@@ -249,6 +311,7 @@ spec = do
                 [ ( "one",
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"],
+                        fulfilmentExcludedLicenseFiles = ["gone"],
                         fulfilmentVendored = Map.fromList [("gone", emptyVendoredFulfilment)]
                       }
                   ),
@@ -271,19 +334,23 @@ spec = do
     it "reports a license file licensure knows to choose that is not there" $
       fulfil
         (Obligations [owing "k" SectionStatic [LicenseMIT] True False])
-        emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB"]})]}
+        emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
-        `shouldBe` Left [FulfilProblemChoiceMissing "k" "COPYING.LIB" ["LICENSE", "COPYING"]]
+        `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE"]
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
         ( Obligations
             [ (owing "nosource" SectionDynamic [LicenseLGPL21Only] False True) {owedPartSources = []},
               (owing "shipped-nosource" SectionShipped [LicenseGPL3Only] False True) {owedPartSources = []},
+              owing "unconfirmed" SectionShipped [LicenseGPL3Only] False True,
+              owing "unowed-sources" SectionStatic [LicenseMIT] True False,
               (owing "ambiguous" SectionStatic [LicenseMIT] True False) {owedPartVendored = [OwedVendored "q" [LicenseMIT] True]},
               owing "missing-text" SectionEmbedded [LicenseMIT] True False,
+              owing "garbled-text" SectionEmbedded [LicenseMIT] True False,
               owing "unnoticed" SectionStatic [LicenseMIT] True False,
-              (owing "v" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseMIT] True, OwedVendored "y" [LicenseMIT] True]},
+              owing "excluding" SectionStatic [LicenseMIT] True False,
+              (owing "v" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseMIT] True, OwedVendored "y" [LicenseMIT] True, OwedVendored "z" [LicenseMIT] True]},
               (owing "vendoring" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "z" [LicenseMIT] True]},
               owing "free" SectionStatic [LicenseCC0] False False
             ]
@@ -291,13 +358,19 @@ spec = do
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
-                [ ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]}),
+                [ ("nosource", confirmed),
+                  ("shipped-nosource", confirmed),
+                  ("unowed-sources", confirmed),
+                  ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]}),
                   ("missing-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-gone")}),
+                  ("garbled-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-garbled")}),
+                  ("excluding", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["COPYING"]}),
                   ( "v",
                     emptyFulfilment
                       { fulfilmentVendored =
                           Map.fromList
                             [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseOther "NOT-SPDX"] False),
+                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseMIT] False),
                               ("gone", emptyVendoredFulfilment)
                             ]
                       }
@@ -310,21 +383,31 @@ spec = do
         noInputs
           { fulfilInputsSources =
               Map.fromList
-                [ (StorePath "/src/ambiguous", source [("LICENSE", "one"), ("COPYING", "two")] []),
+                [ (StorePath "/src/unowed-sources", source [("LICENSE", "one")] []),
+                  (StorePath "/src/ambiguous", source [("LICENSE", "one"), ("COPYING", "two")] []),
                   (StorePath "/src/unnoticed", source [("README", "read me")] []),
-                  (StorePath "/src/v", source [] [([relfile|x.c|], "/* no notice */")])
-                ]
+                  (StorePath "/src/excluding", source [("LICENSE", "one")] []),
+                  (StorePath "/src/v", source [] [([relfile|x.c|], "/* no notice */"), ([relfile|z.c|], "\xff")])
+                ],
+            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-garbled", "\xfe")],
+            fulfilInputsSpdxTexts = Map.fromList [(LicenseMIT, "\xfd")]
           }
         `shouldBe` Left
           [ FulfilProblemNoSource SectionDynamic "nosource",
             FulfilProblemNoSource SectionShipped "shipped-nosource",
+            FulfilProblemSourcesUnconfirmed SectionShipped "unconfirmed",
+            FulfilProblemSourcesUnneeded "unowed-sources",
             FulfilProblemAmbiguous "ambiguous" ["LICENSE", "COPYING"],
             FulfilProblemTextMissing "missing-text" (StorePath "/nix/store/h-gone"),
+            FulfilProblemNotUtf8 "garbled-text" "/nix/store/h-garbled",
             FulfilProblemNoNotice "unnoticed",
+            FulfilProblemExcludedMissing "excluding" "COPYING",
             FulfilProblemVendoredFileMissing "v" "x" [relfile|missing|],
             FulfilProblemNoNoticeComment "v" "x" [relfile|x.c|],
             FulfilProblemUnknownSpdxText "v" "x" (LicenseOther "NOT-SPDX"),
             FulfilProblemNoVendoredNotice "v" "y",
+            FulfilProblemNotUtf8 "v" "z.c",
+            FulfilProblemNotUtf8 "v" "MIT",
             FulfilProblemNoPartTextForVendored "vendoring" "z",
             FulfilProblemStale "free",
             FulfilProblemStale "nowhere",
@@ -350,5 +433,12 @@ spec = do
               FulfilProblemStaleVendored "a" "v",
               FulfilProblemNoNotice "a",
               FulfilProblemNoVendoredNotice "a" "v",
-              FulfilProblemNoPartTextForVendored "a" "v"
+              FulfilProblemNoPartTextForVendored "a" "v",
+              FulfilProblemNotUtf8 "a" "LICENSE",
+              FulfilProblemChoiceNeeded "a" ["LICENSE"],
+              FulfilProblemUnchosen "a" "COPYING",
+              FulfilProblemExcludedMissing "a" "COPYING",
+              FulfilProblemSourcesUnconfirmed SectionDynamic "a",
+              FulfilProblemSourcesUnconfirmed SectionShipped "a",
+              FulfilProblemSourcesUnneeded "a"
             ]

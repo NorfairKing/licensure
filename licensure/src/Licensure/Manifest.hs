@@ -10,6 +10,7 @@ module Licensure.Manifest
     Policy (..),
     StorePath (..),
     Package (..),
+    Output (..),
     PackageLicense (..),
     PartOverride (..),
     emptyPartOverride,
@@ -17,6 +18,8 @@ module Licensure.Manifest
     Use (..),
     Origin (..),
     CSources (..),
+    VendoredSources (..),
+    VendoredDeclaration (..),
     VendoredCode (..),
     ObligationsOverride (..),
     ExtraPart (..),
@@ -103,11 +106,21 @@ data Package = Package
     packageSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
     packageSources :: ![StorePath],
-    packageOutputs :: ![StorePath],
+    packageOutputs :: ![Output],
     -- | Whether the distributed packages link against it.
     packageLinkedIn :: !Bool,
-    -- | Whether we hold its copyright, so its licenses do not bind us.
-    packageOurs :: !Bool
+    -- | Whether isOurs says we hold its copyright, so its licenses do not
+    -- bind us.
+    packageOurs :: !Bool,
+    -- | Whether it is one of the packages that are distributed.
+    packageDistributed :: !Bool,
+    -- | Whether it is a Haskell library, whose cabal file says which foreign
+    -- sources it compiles.
+    packageHaskell :: !Bool,
+    -- | Whether what is distributed is built with it directly, rather than it
+    -- being found only as a dependency of what is, so that licensure must
+    -- know how it is used.
+    packageDirect :: !Bool
   }
   deriving (Show, Eq, Generic)
 
@@ -122,9 +135,27 @@ instance HasCodec Package where
         <*> requiredField "licenses" "Licenses" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
-        <*> requiredField "outputs" "The store paths of its outputs" .= packageOutputs
+        <*> requiredField "outputs" "Its outputs" .= packageOutputs
         <*> requiredField "linkedIn" "Whether the distributed packages link against it" .= packageLinkedIn
-        <*> requiredField "ours" "Whether we hold its copyright" .= packageOurs
+        <*> requiredField "ours" "Whether isOurs says we hold its copyright" .= packageOurs
+        <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
+        <*> requiredField "haskell" "Whether it is a Haskell library" .= packageHaskell
+        <*> requiredField "direct" "Whether what is distributed is built with it directly" .= packageDirect
+
+data Output = Output
+  { outputName :: !Text,
+    outputPath :: !StorePath
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity Output
+
+instance HasCodec Output where
+  codec =
+    object "Output" $
+      Output
+        <$> requiredField "name" "Name, such as out or bin" .= outputName
+        <*> requiredField "path" "Store path" .= outputPath
 
 -- | A license as nixpkgs knows it.
 data PackageLicense = PackageLicense
@@ -144,11 +175,23 @@ instance HasCodec PackageLicense where
         <*> requiredField "free" "Whether it is free" .= packageLicenseFree
 
 data PartOverride = PartOverride
-  { -- | The licenses it is used under, where nixpkgs is wrong or lists a
+  { -- | The versions of the part it is about, if not all.
+    -- What licensure knows is about the versions someone looked at, because
+    -- what a part holds and how it is licensed can change with any of them.
+    partOverrideVersions :: !(Maybe [Text]),
+    -- | The outputs of the part it is about, by name, if not all: it applies
+    -- only where no other output of the part is in the runtime closure, such
+    -- as a choice of license that holds for a library but not for the
+    -- programs beside it.
+    partOverrideOnlyOutputs :: !(Maybe [Text]),
+    -- | The licenses it is used under, where nixpkgs is wrong or lists a
     -- choice as if all of it applied.
     partOverrideLicenses :: !(Maybe [License]),
     -- | Whose the foreign sources are that a Haskell library compiles.
     partOverrideCSources :: !(Maybe CSources),
+    -- | The code of other projects that a part that is no Haskell library
+    -- holds.
+    partOverrideVendored :: !(Maybe VendoredDeclaration),
     partOverrideObligations :: !(Maybe ObligationsOverride),
     partOverrideUse :: !(Maybe UseOverride),
     -- | How the dependencies it vendors where no walk can see are accounted
@@ -164,8 +207,11 @@ instance Validity PartOverride
 emptyPartOverride :: PartOverride
 emptyPartOverride =
   PartOverride
-    { partOverrideLicenses = Nothing,
+    { partOverrideVersions = Nothing,
+      partOverrideOnlyOutputs = Nothing,
+      partOverrideLicenses = Nothing,
       partOverrideCSources = Nothing,
+      partOverrideVendored = Nothing,
       partOverrideObligations = Nothing,
       partOverrideUse = Nothing,
       partOverrideOpaque = Nothing,
@@ -176,8 +222,11 @@ instance HasCodec PartOverride where
   codec =
     object "PartOverride" $
       PartOverride
-        <$> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
+        <$> optionalField "versions" "The versions it is about" .= partOverrideVersions
+        <*> optionalField "onlyOutputs" "The outputs it is about" .= partOverrideOnlyOutputs
+        <*> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
         <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
+        <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
         <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
         <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
         <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
@@ -231,11 +280,13 @@ data Origin
   | -- | licensure, which knows it about a part many users distribute.
     OriginKnown
 
+-- | Whose each foreign source of a Haskell library is, by path inside its
+-- source: a path ending in a slash stands for everything under it.
 data CSources = CSources
-  { -- | Whether some of them are the library's own, under its own licenses.
-    cSourcesOwn :: !Bool,
-    -- | The code of other projects among them.
-    cSourcesVendored :: ![VendoredCode]
+  { -- | Those that are the library's own, under its own licenses.
+    cSourcesOwn :: ![Text],
+    -- | Those that are the code of other projects.
+    cSourcesVendored :: ![VendoredSources]
   }
   deriving (Show, Eq, Generic)
 
@@ -245,10 +296,48 @@ instance HasCodec CSources where
   codec =
     object "CSources" $
       CSources
-        <$> optionalFieldWithOmittedDefault "own" False "Whether some are its own" .= cSourcesOwn
+        <$> optionalFieldWithOmittedDefault "own" [] "Its own, by path" .= cSourcesOwn
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
 
--- | Code of another project, compiled into a library.
+-- | Code of another project among the foreign sources of a Haskell library.
+data VendoredSources = VendoredSources
+  { vendoredSourcesCode :: !VendoredCode,
+    -- | Its foreign sources, by path, as in 'CSources'.
+    vendoredSourcesFiles :: ![Text]
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity VendoredSources
+
+instance HasCodec VendoredSources where
+  codec =
+    object "VendoredSources" $
+      VendoredSources
+        <$> ( VendoredCode
+                <$> requiredField "name" "Name" .= vendoredCodeName
+                <*> requiredField "licenses" "Licenses" .= vendoredCodeLicenses
+            )
+          .= vendoredSourcesCode
+        <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
+
+-- | What someone found looking through the source of a part that is no
+-- Haskell library, which licensure cannot look into, so it says why.
+data VendoredDeclaration = VendoredDeclaration
+  { vendoredDeclarationCode :: ![VendoredCode],
+    vendoredDeclarationReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity VendoredDeclaration
+
+instance HasCodec VendoredDeclaration where
+  codec =
+    object "VendoredDeclaration" $
+      VendoredDeclaration
+        <$> requiredField "code" "The code of other projects it holds" .= vendoredDeclarationCode
+        <*> requiredField "reason" "How that was found" .= vendoredDeclarationReason
+
+-- | Code of another project that a part holds.
 data VendoredCode = VendoredCode
   { vendoredCodeName :: !Text,
     vendoredCodeLicenses :: ![License]

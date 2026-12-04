@@ -22,6 +22,7 @@ spec = do
   genValidSpec @Fulfilments
   genValidSpec @Fulfilment
   genValidSpec @VendoredFulfilment
+  genValidSpec @SourcesFulfilment
 
   describe "Fulfilments" $ do
     it "reads back any value it writes" $
@@ -36,7 +37,8 @@ spec = do
                     ("bulma", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-bulma-LICENSE")}),
                     ( "libfoo",
                       emptyFulfilment
-                        { fulfilmentSources = Just [StorePath "/nix/store/h-libfoo-src"],
+                        { fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/nix/store/h-libfoo-src"]) "nixpkgs names none."),
+                          fulfilmentExcludedLicenseFiles = ["COPYING"],
                           fulfilmentReason = Just "nixpkgs names none."
                         }
                     ),

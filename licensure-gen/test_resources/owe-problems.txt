@@ -1,16 +1,16 @@
 LGPL-2.1-only: it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it never does for what is compiled in.
-a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into yet.
-a: it is loaded into what is distributed as it runs, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
-a: it is loaded into what is distributed as it runs, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
+a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
+a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
+a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
 a: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: LGPL-2.1-only
 a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots.
 a: its cabal file could not be parsed, so what it compiles is unknown.
-a: it compiles foreign sources, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
+a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
 a: its cSources are classified, but it compiles no foreign sources, so they can go.
-a: it vendors v into what is distributed, under licenses not in allowedStaticLicenses: GPL-3.0-only
-a: it is overridden, but is not part of what is distributed any more, so the override can go.
-a: its cSources are classified, but it is not compiled into what is distributed any more, so they can go.
+a: it holds v under licenses not accepted for how it is used: GPL-3.0-only
+a: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go.
+a: its cSources are classified, but it is no Haskell library that is used any more, so they can go.
 a: more than one static part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
 a: more than one dynamic part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
 a: more than one shipped part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
@@ -20,3 +20,14 @@ a: its use is overridden as dynamic, which is how licensure finds it used, so th
 a: its use is overridden as shipped, which is how licensure finds it used, so the override can go.
 a: its use is overridden as none, which is how licensure finds it used, so the override can go.
 a: it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go.
+a: it is distributed, but isOurs does not say we hold its copyright, so licensure would list nothing for it; say so in isOurs if we do, and otherwise distribute what depends on it instead.
+a: what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why.
+a: what is distributed links against it, and it is in the runtime closure without being loaded, so it may be compiled in, or loaded with dlopen, or both; say in its use which, saying why.
+a: more than one package of version 1 is found, under different licenses, so say in its licenses which apply.
+a: it is a Haskell library whose source could not be read, so what it compiles besides Haskell is unknown.
+a: it is a Haskell library, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown.
+a: it is a Haskell library, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown: a.cabal b.cabal
+a: its cSources classify cbits/a.c more than once, so whose it is is unclear.
+a: its cSources classify cbits/ but it compiles or includes no such file, so that can go.
+a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
+a: its vendored code is declared, but it is no part used any more, or a Haskell library, whose cSources say that, so it can go.

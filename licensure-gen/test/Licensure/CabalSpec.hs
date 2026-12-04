@@ -10,9 +10,9 @@ import Test.Syd
 
 spec :: Spec
 spec =
-  describe "compiledForeignSources" $ do
-    it "finds nothing in a library without foreign sources" $
-      compiledForeignSources
+  describe "cabalForeign" $ do
+    it "finds nothing in a library without foreign code" $
+      cabalForeign
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 2.4",
               "name: a",
@@ -22,10 +22,10 @@ spec =
               "  build-depends: base"
             ]
         )
-        `shouldBe` Just []
+        `shouldBe` Just (CabalForeign [] [] [])
 
-    it "finds the C, C++, assembly and Cmm sources of its libraries, under every flag" $
-      compiledForeignSources
+    it "finds the C, C++, assembly and Cmm sources, include directories and headers of its libraries, under every flag" $
+      cabalForeign
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 3.0",
               "name: a",
@@ -38,16 +38,25 @@ spec =
               "  cxx-sources: cbits/b.cc",
               "  asm-sources: cbits/c.S",
               "  cmm-sources: cbits/d.cmm",
+              "  include-dirs: include",
+              "  includes: a.h",
+              "  install-includes: b.h",
               "  if flag(fast)",
               "    c-sources: cbits/fast.c",
               "library internal",
-              "  c-sources: cbits/internal.c"
+              "  c-sources: cbits/internal.c",
+              "  include-dirs: internal"
             ]
         )
-        `shouldBe` Just ["cbits/a.c", "cbits/fast.c", "cbits/b.cc", "cbits/c.S", "cbits/d.cmm", "cbits/internal.c"]
+        `shouldBe` Just
+          CabalForeign
+            { cabalForeignSources = ["cbits/a.c", "cbits/fast.c", "cbits/b.cc", "cbits/c.S", "cbits/d.cmm", "cbits/internal.c"],
+              cabalForeignIncludeDirs = ["include", "internal"],
+              cabalForeignHeaders = ["a.h", "b.h"]
+            }
 
     it "leaves out what only its executables, tests and benchmarks compile" $
-      compiledForeignSources
+      cabalForeign
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 2.4",
               "name: a",
@@ -57,6 +66,7 @@ spec =
               "executable a",
               "  main-is: Main.hs",
               "  c-sources: exe.c",
+              "  include-dirs: exe",
               "test-suite t",
               "  type: exitcode-stdio-1.0",
               "  main-is: Spec.hs",
@@ -67,21 +77,25 @@ spec =
               "  c-sources: bench.c"
             ]
         )
-        `shouldBe` Just []
+        `shouldBe` Just (CabalForeign [] [] [])
 
-    it "lists a source that more than one library compiles once" $
-      compiledForeignSources
+    it "lists what more than one library compiles once" $
+      cabalForeign
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 3.0",
               "name: a",
               "version: 1",
               "library",
               "  c-sources: cbits/shared.c",
+              "  include-dirs: include",
+              "  includes: a.h",
               "library internal",
-              "  c-sources: cbits/shared.c"
+              "  c-sources: cbits/shared.c",
+              "  include-dirs: include",
+              "  includes: a.h"
             ]
         )
-        `shouldBe` Just ["cbits/shared.c"]
+        `shouldBe` Just (CabalForeign ["cbits/shared.c"] ["include"] ["a.h"])
 
     it "cannot read what is not a cabal file" $
-      compiledForeignSources (SB.pack [0xff, 0xfe]) `shouldBe` Nothing
+      cabalForeign (SB.pack [0xff, 0xfe]) `shouldBe` Nothing

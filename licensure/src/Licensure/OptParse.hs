@@ -33,6 +33,7 @@ data ObligationsSettings = ObligationsSettings
   { obligationsSettingsManifestFile :: !(Path Abs File),
     obligationsSettingsClosureFile :: !(Path Abs File),
     obligationsSettingsLinkedFile :: !(Path Abs File),
+    obligationsSettingsSharedFile :: !(Path Abs File),
     obligationsSettingsSourcesDir :: !(Path Abs Dir),
     obligationsSettingsOutFile :: !(Path Abs File)
   }
@@ -54,6 +55,11 @@ parseObligationsSettings = do
       [ help "The store paths that are loaded into the distributed executables, one per line",
         name "linked-file"
       ]
+  sharedFile <-
+    filePathSetting
+      [ help "The store paths of the runtime closure that hold a shared library, one per line",
+        name "shared-file"
+      ]
   sourcesDir <- sourcesDirSetting
   outFile <-
     filePathSetting
@@ -65,6 +71,7 @@ parseObligationsSettings = do
       { obligationsSettingsManifestFile = manifestFile,
         obligationsSettingsClosureFile = closureFile,
         obligationsSettingsLinkedFile = linkedFile,
+        obligationsSettingsSharedFile = sharedFile,
         obligationsSettingsSourcesDir = sourcesDir,
         obligationsSettingsOutFile = outFile
       }
