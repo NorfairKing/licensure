@@ -157,7 +157,7 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemUnused "compiler"]
 
-    it "takes what licensure knows about the use of a package it cannot decide, but not over what it derives" $
+    it "takes what licensure knows about the use of a package it cannot decide, but not over what it derives, nor for what nothing distributed is built with" $
       run
         emptyManifest
           { manifestPackages =
@@ -166,7 +166,8 @@ spec = do
                 static "both",
                 static "both-loaded",
                 package "shipped" "1" [PackageLicense LicenseMIT True],
-                package "loaded" "1" [PackageLicense LicenseMIT True]
+                package "loaded" "1" [PackageLicense LicenseMIT True],
+                cLibrary "built-with-elsewhere"
               ],
             manifestKnown =
               Map.fromList
@@ -175,7 +176,8 @@ spec = do
                   ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is only shipped.")}),
                   ("both-loaded", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded with dlopen.")}),
                   ("shipped", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Not wrong either.")}),
-                  ("loaded", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Not wrong.")})
+                  ("loaded", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Not wrong.")}),
+                  ("built-with-elsewhere", declaredNone {partOverrideUse = Just (UseOverride UseStatic "What it generates holds its skeleton.")})
                 ]
           }
         noInputs
@@ -1347,7 +1349,7 @@ spec = do
                      ("unrelated", False, False)
                    ]
 
-    it "takes what a shipped package of others links against for linked in, but leaves how it is built to it" $
+    it "leaves what a shipped package of others links against and is built with to it" $
       flags
         ( resolveGraph
             (Set.fromList [StorePath "/nix/store/h-tool"])
@@ -1360,7 +1362,7 @@ spec = do
             ]
         )
         `shouldBe` [ ("tool", False, False),
-                     ("its-lib", True, False),
+                     ("its-lib", False, False),
                      ("its-compiler", False, False)
                    ]
 

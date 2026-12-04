@@ -374,17 +374,20 @@ in
       versions = [ "3.8.2" ];
       licenses = [ "GPL-3.0-or-later WITH Bison-exception-2.2" ];
       reason = "What it puts into a program is its skeleton, under the Bison exception, which every parser it generates carries.";
+      vendored = { code = [ ]; reason = "What it puts into a program is its skeleton, which is its own."; };
       use = { is = "static"; reason = "The parsers it generates hold its skeleton."; };
     };
     happy = {
       versions = [ "2.1.7" ];
       use = { is = "static"; reason = "The parsers it generates hold its template, which is under its own license."; };
+      vendored = { code = [ ]; reason = "What it puts into a program is its template, which is its own."; };
     };
     alex = {
       versions = [ "3.5.4.2" ];
       licenses = [ "publicDomain" ];
       reason = "What it puts into a program is its template, which is in the public domain.";
       use = { is = "static"; reason = "The lexers it generates hold its template."; };
+      vendored = { code = [ ]; reason = "What it puts into a program is its template, which is its own."; };
     };
 
     mtl-compat = {
@@ -820,6 +823,22 @@ in
         spdxTexts = [ "ISC" ];
       };
     };
+    bash.sources = srcAlone;
+    bison.licenseFiles = [ "COPYING" ];
+    hello = {
+      sources = srcAlone;
+      vendored.gnulib = {
+        licenseFiles = [ "COPYING" ];
+        noticeFiles = [ "lib/getopt.c" "lib/xmalloc.c" "lib/version-etc.c" "lib/_Noreturn.h" ];
+        # Their headers name these, which its source does not hold.
+        spdxTexts = [ "LGPL-3.0-or-later" "LGPL-2.1-or-later" "LGPL-2.0-or-later" ];
+      };
+    };
+    jq.vendored = {
+      "decNumber of IBM".inPartLicenseFiles = true;
+      "dtoa of David M. Gay".inPartLicenseFiles = true;
+    };
+    krb5.sources = srcAlone;
     krb5.vendored = {
       "com_err of MIT's SIPB".noticeFiles = [ "src/util/et/mit-sipb-copyright.h" ];
       "Code of Cloudera".noticeFiles = [ "src/lib/krb5/krb/get_etype_info.c" ];
@@ -831,6 +850,7 @@ in
       "inet_net_ntop from BIND".noticeFiles = [ "src/port/inet_net_ntop.c" ];
       "timingsafe_bcmp from OpenBSD".noticeFiles = [ "src/port/timingsafe_bcmp.c" ];
     };
+    libpsl.sources.reason = "nixpkgs builds it from its src and patches, and the Public Suffix List of publicsuffix-list, a part of its own whose source comes along.";
     libpsl.vendored = {
       "The DAFSA lookup of Chromium".licenseFiles = [ "src/LICENSE.chromium" ];
       # Its header names its license, and no holder of its copyright.
@@ -856,6 +876,12 @@ in
         noticeFiles = [ "lib/ngtcp2_window_filter.c" ];
         spdxTexts = [ "BSD-3-Clause" ];
       };
+    };
+    pcre2 = {
+      licenseFiles = [ "LICENCE.md" ];
+      excludedLicenseFiles = [ "COPYING" ];
+      reason = "COPYING only points to its licence.";
+      vendored.sljit.licenseFiles = [ "deps/sljit/LICENSE" ];
     };
     openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
     publicsuffix-list.sources = srcAlone;

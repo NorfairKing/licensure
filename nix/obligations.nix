@@ -73,8 +73,10 @@ let
 
   # The source of every package that can be a part, unpacked once for both
   # stages: that of a Haskell library in whole, because what it compiles is
-  # found throughout, and only the top-level files of anything else, because
-  # that is where licence files are and some sources are large.
+  # found throughout, and only the top-level files of the rest, because that
+  # is where licence files are and some sources are large.
+  # What can be a part is what can be linked against, what is in the runtime
+  # closure, and what an override says is used.
   sources = runCommand "licensure-sources"
     {
       nativeBuildInputs = [ jq zstd lzip unzip ];
@@ -106,7 +108,7 @@ let
     do
       unpack "$src" "$out/$(basename "$src")" full
     done
-    for src in $(jq -r --argjson codeKeys "$codeKeys" --argjson used "$usedByOverride" '.packages[] | select((.key as $key | $codeKeys | index($key)) or (.name as $name | $used | index($name))) | .src // empty' "$manifestPath" | sort -u)
+    for src in $(jq -r --argjson codeKeys "$codeKeys" --argjson used "$usedByOverride" --rawfile closure ${closure}/store-paths '($closure | split("\n")) as $inClosure | .packages[] | select((.key as $key | $codeKeys | index($key)) or any(.outputs[]; .path as $path | $inClosure | index($path)) or (.name as $name | $used | index($name))) | .src // empty' "$manifestPath" | sort -u)
     do
       if [ ! -e "$out/$(basename "$src")" ]
       then

@@ -70,6 +70,11 @@ let
 
   wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
+  # Built with the library it links against as a tool as well.
+  appAlsoBuiltWithLibrary = (mkApp { name = "app-also-built-with-library"; }).overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ libdynamic ];
+  });
+
   # What any C program on glibc carries, beside the fixtures' own: the
   # runtime of GCC, compiled in and loaded, and what glibc loads with dlopen.
   policy = {
@@ -92,7 +97,7 @@ let
     ];
   };
 
-  isOurs = name: builtins.elem name [ "app" "app-splicing" "app-with-system-library" "wrapper" ];
+  isOurs = name: builtins.elem name [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" ];
 
   # Each fixture is built here from files of its own, which hold no code of
   # any other project.
@@ -185,6 +190,15 @@ in
   wrapper = pkgs.runCommand "e2e-wrapper" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq --exit-status 'any(.parts[]; .name == "libdynamic" and .use == "dynamic")' ${wrapped}
     jq --exit-status 'any(.parts[]; .name == "libstatic" and .use == "static")' ${wrapped}
+    touch $out
+  '';
+
+  # A package found both as what is linked against and as a tool is taken
+  # for what is linked against, whose license files are looked for.
+  linked-and-tool = pkgs.runCommand "e2e-linked-and-tool" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status '.dynamic[] | select(.name == "libdynamic") | .text | startswith("libdynamic is free software")' ${fulfilOf {
+      obligations = obligationsOf { packages = [ appAlsoBuiltWithLibrary ]; };
+    }}
     touch $out
   '';
 

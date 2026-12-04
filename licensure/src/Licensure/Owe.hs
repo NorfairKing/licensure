@@ -132,45 +132,42 @@ obligationsOf manifest inputs =
         [] -> Right (Obligations parts)
         unique -> Left unique
 
--- | Which packages what is shipped links against, and which what is shipped
--- is built with directly, given the runtime closure: the code of every
--- package in it is shipped, as is that of the distributed ones, and with it
--- what is compiled into that.
+-- | Which packages what is distributed links against, and which it is built
+-- with directly, given the runtime closure.
+-- What is distributed is the distributed packages and what of ours is in
+-- the runtime closure, which nothing but this vouches for.
+-- The rest of the runtime closure is handed on as nixpkgs builds it, so what
+-- that is built from is left to its licenses as nixpkgs knows them, and what
+-- of it is loaded the dynamic loader finds.
 --
--- * Linked in: what any of that links against, and from there what those hand
---   on to whatever links against them.
--- * Built with directly: what the distributed packages, and what of ours is
---   shipped, link against, what a static build of that compiles in besides
---   it, and what builds any of it, or those.
---   The rest of what is shipped is handed on as it is, so how it is built is
---   left to its licenses as nixpkgs knows them.
+-- * Linked in: what any of what is distributed links against, and from there
+--   what those hand on to whatever links against them.
+-- * Built with directly: that, what a static build of it compiles in besides
+--   it, and what builds any of it, or what is distributed.
 resolveGraph :: Set StorePath -> [Package] -> [Package]
 resolveGraph inClosure packages =
   let byKey = Map.fromList [(packageKey package, package) | package <- packages]
       named :: [Text] -> [Package]
       named = mapMaybe (`Map.lookup` byKey)
-      shipped = [package | package <- packages, packageDistributed package || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)]
-      reach :: (Package -> [Text]) -> [Package] -> Set Text
-      reach next start =
+      inRuntimeClosure :: Package -> Bool
+      inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) . packageOutputs
+      distributed = [package | package <- packages, packageDistributed package || (packageOurs package && inRuntimeClosure package)]
+      reach :: [Package] -> Set Text
+      reach =
         let go :: Set Text -> [Package] -> Set Text
             go seen = \case
               [] -> seen
               package : rest
                 | Set.member (packageKey package) seen -> go seen rest
-                | otherwise -> go (Set.insert (packageKey package) seen) (named (next package) ++ rest)
-         in go Set.empty start
-      -- What is distributed, and what of ours is shipped, which nothing but
-      -- this vouches for.
-      roots = filter (\package -> packageDistributed package || packageOurs package) shipped
-      linked = reach packagePropagates (named (concatMap packageLinksAgainst shipped))
-      -- What those link against, of which licensure must know how each is
-      -- used.
-      linkedByDistributed = named (Set.toList (reach packagePropagates (named (concatMap packageLinksAgainst roots))))
+                | otherwise -> go (Set.insert (packageKey package) seen) (named (packagePropagates package) ++ rest)
+         in go Set.empty
+      linked = reach (named (concatMap packageLinksAgainst distributed))
+      linkedPackages = named (Set.toList linked)
       direct =
         Set.unions
-          [ Set.fromList (map packageKey linkedByDistributed),
-            Set.fromList (concatMap packageCompiledInWith linkedByDistributed),
-            Set.fromList (concatMap packageBuiltWith (roots ++ linkedByDistributed))
+          [ linked,
+            Set.fromList (concatMap packageCompiledInWith linkedPackages),
+            Set.fromList (concatMap packageBuiltWith (distributed ++ linkedPackages))
           ]
    in [ package
           { packageLinkedIn = Set.member (packageKey package) linked,
@@ -276,7 +273,8 @@ derivedUse inClosure linked shared static packages package =
         (False, False, _, False, _) -> DerivedUse UseNone
 
 -- | How a package is used: as the user's override says, or else as derived,
--- or else, where that leaves it undecided or unused, as licensure knows.
+-- or else, where that leaves it undecided, or unused though what is
+-- distributed is built with it directly, as licensure knows.
 -- A package that what is distributed is built with directly must not end up
 -- unused without anyone saying so, because licensure cannot tell what a
 -- build tool or a compiler puts into what it builds.
@@ -290,7 +288,9 @@ decideUse (override, origin) package derived =
           | otherwise -> Right UseNone
         (_, Nothing, DerivedUse use) -> Right use
         (_, Nothing, DerivedUndecided) -> Left (OweProblemUndecided (packageName package))
-        (OriginKnown, Just use, DerivedUse UseNone) -> Right use
+        (OriginKnown, Just use, DerivedUse UseNone)
+          | packageDirect package -> Right use
+          | otherwise -> Right UseNone
         (OriginKnown, Just use, DerivedUndecided) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
 

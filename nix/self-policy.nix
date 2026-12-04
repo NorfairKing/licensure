@@ -27,6 +27,9 @@
       "GPL-2.0-or-later WITH GCC-exception-2.0"
       "LGPL-2.1-or-later WITH GCC-exception-2.0"
       "LicenseRef-HP-SGI-STL"
+      # The skeleton of Bison, which the parsers it generates carry, under an
+      # exception that permits that.
+      "GPL-3.0-or-later WITH Bison-exception-2.2"
     ];
     allowedDynamicLicenses = [
       "LGPL-2.0-or-later"

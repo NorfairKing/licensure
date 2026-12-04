@@ -55,8 +55,9 @@ let
       then map (item "code") (linksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
       else map (item "tool") (linksAgainst it.pkg);
   };
-  # Each package once, as code where it is found as both.
-  byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind > b.kind) found));
+  # Each package once, as code where it is found as both, which sorts first
+  # for listToAttrs to keep.
+  byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind < b.kind) found));
   isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);
 
   # A licence as an SPDX expression, for the compound ones nixpkgs builds with

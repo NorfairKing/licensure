@@ -105,7 +105,7 @@ let
 in
 pkgs.licensure.fulfil {
   obligations = pkgs.licensure.obligations {
-    packages = [ program pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.bash ];
+    packages = [ program pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
     inherit (selfPolicy) isOurs policy;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.
