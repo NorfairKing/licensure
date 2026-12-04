@@ -24,6 +24,8 @@ spec = do
   genValidSpec @Package
   genValidSpec @PackageLicense
   genValidSpec @PartOverride
+  genValidSpec @UseOverride
+  genValidSpec @Use
   genValidSpec @CSources
   genValidSpec @VendoredCode
   genValidSpec @ObligationsOverride

@@ -122,7 +122,7 @@ derivedUse inClosure linked packages package =
 -- need not have the same licenses.
 partOf :: Policy -> Map StorePath SB.ByteString -> (PartOverride, Origin) -> Use -> NonEmpty Package -> Either [OweProblem] (Maybe OwedPart)
 partOf policy cabalFiles (override, origin) use (first :| rest) =
-  let package = foldl mergePackages first rest
+  let package = foldl' mergePackages first rest
       runtime :: Section -> [OweProblem] -> Either [OweProblem] (Maybe OwedPart)
       runtime section = \case
         [] -> Right (Just (runtimePart override package section))
@@ -342,9 +342,9 @@ unneededOverrideProblems manifest derived theirs =
   concat
     [ [ OweProblemUseUnneeded name (useOverrideUse useOverride)
       | (name, override) <- Map.toList (manifestParts manifest),
-        Just useOverride <- [partOverrideUse override],
         let named = filter ((== name) . packageName) theirs,
         not (null named),
+        Just useOverride <- [partOverrideUse override],
         all ((== useOverrideUse useOverride) . derived) named
       ],
       [ OweProblemOpaqueUnneeded name

@@ -106,7 +106,9 @@ fulfilPart inputs (fulfilment, origin) part =
         _ -> foundText
       -- Where finding it already failed, that is the problem to report, and
       -- not that the vendored code's notice is not in it.
-      hasText = either (const True) isJust textResult
+      hasText = case textResult of
+        Left _ -> True
+        Right text -> isJust text
       foundText = case fulfilmentText fulfilment of
         Just file -> maybe (Left (FulfilProblemTextMissing name file)) (Right . Just) (Map.lookup file (fulfilInputsTexts inputs))
         Nothing ->
