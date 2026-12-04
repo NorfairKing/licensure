@@ -62,6 +62,15 @@
     }
   ],
   "parts": {
+    "QuickCheck": {
+      "use": {
+        "is": "none",
+        "reason": "Only the tests of aeson take it."
+      }
+    },
+    "a-rust-program": {
+      "opaque": "Its crates are extra parts."
+    },
     "hashable": {
       "cSources": {
         "own": true,

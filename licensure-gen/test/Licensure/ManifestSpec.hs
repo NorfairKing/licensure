@@ -68,7 +68,9 @@ spec = do
                         }
                     ),
                     ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources True [VendoredCode "xxHash" [LicenseBSD2Clause]])}),
-                    ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")})
+                    ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")}),
+                    ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
+                    ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],
               manifestKnown = Map.fromList [("numactl", emptyPartOverride {partOverrideLicenses = Just [LicenseLGPL21Only]})],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],

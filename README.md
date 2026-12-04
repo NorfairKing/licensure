@@ -36,7 +36,13 @@ closure, not from any language's package metadata:
 
   This needs every file in the `bin` directories of the distributed packages
   to be an ELF executable, because a wrapper script would hide what the
-  program it runs loads.
+  program it runs loads, unless you say in `scripts` why that is accounted
+  for.
+  Packages of the same name and version used the same way are one part, so
+  that a package which only copies another's outputs adds nothing.
+
+  Where that is wrong, say so with a part's `use`: a library that only a test
+  suite takes is not used at all, and one loaded with `dlopen` is dynamic.
 - Licenses come from `meta.license`.
 - What each license obliges us to is something licensure knows, per license.
   A license it does not know is taken to oblige us to everything.
@@ -47,7 +53,9 @@ accounted for.
 For a Haskell library, licensure reads that from its cabal file.
 
 Rust, Go and Node packages vendor their dependencies in one fixed-output
-derivation, which licensure cannot see into, so it refuses them for now.
+derivation, which licensure cannot see into, so it refuses them until you say
+with a part's `opaque` how those are accounted for, such as by listing them in
+`extraParts`.
 
 ## What licensure knows
 
@@ -105,7 +113,20 @@ obligations = pkgs.licensure.obligations {
     };
     # An obligation licensure derives that does not apply, or one it misses.
     some-library.obligations = { source = false; reason = "..."; };
+    # How it is used, where the walk and the dynamic loader cannot tell:
+    # static, dynamic, shipped, or none.
+    QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
+    # How the dependencies it vendors where no walk can see are accounted for.
+    a-rust-tool.opaque = "Its crates are in extraParts.";
   };                                                        # default { }
+
+  # Files in bin that are not ELF executables, by name, and why what they run
+  # is accounted for.
+  scripts.myapp = "It runs .myapp-wrapped, which is an ELF executable there too.";  # default { }
+
+  # Libraries that executables need from outside their RUNPATH, by soname,
+  # and why.
+  systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
 
   # Parts no walk finds, such as a web asset fetched with fetchurl.
   extraParts = [
@@ -119,17 +140,22 @@ licenses = pkgs.licensure.fulfil {
   fulfilments = {
     # Which license files at the root of its source make its notice.
     some-c-library.licenseFiles = [ "COPYING.LIB" ];
-    # Where the notice of code a library vendors is.
+    # Where the notice of code a library vendors is, or that it is among the
+    # library's own license files.
     another-binding.vendored.xxHash.noticeFiles = [ "xxhash.h" ];
+    yet-another-binding.vendored.libfoo.inPartLicenseFiles = true;
     # A notice given outright.
     bulma.text = ./bulma-LICENSE;
   };                                                        # default { }
 };
 ```
 
-Both stages report every problem at once, including any override or
-fulfilment of yours that no longer matches anything, so that none of them go
-stale.
+Both stages report every problem at once, including any override,
+fulfilment, script or system library of yours that no longer changes
+anything, so that none of them go stale.
+Every notice a license asks for must be found or given: a part or vendored
+code that owes one and has none is refused, unless you override its
+obligations, saying why.
 
 ## Outputs
 
@@ -143,16 +169,20 @@ read:
 
 ```json
 {
-  "static":   { "<name>": <part> },
-  "dynamic":  { "<name>": <part> },
-  "shipped":  { "<name>": <part> },
-  "embedded": { "<name>": <part> }
+  "static":   [<part>],
+  "dynamic":  [<part>],
+  "shipped":  [<part>],
+  "embedded": [<part>]
 }
 ```
 
 with `<part>` being
-`{ "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources" }`.
+`{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources" }`,
+by name and then version.
+A section can hold one name more than once, with different versions.
 A part appears only when it owes something.
+A vendored part has no `text` when its notice is among its part's license
+files, or when it owes none.
 `sources` are the store paths of its source and patches where its license
 asks for them, so referring to this file brings them along.
 

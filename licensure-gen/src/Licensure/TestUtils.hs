@@ -20,71 +20,78 @@ exampleLicenses :: Licenses
 exampleLicenses =
   Licenses
     { licensesStatic =
-        Map.fromList
-          [ ( "aeson",
-              Part
-                { partVersion = "2.2.3.0",
-                  partLicenses = [LicenseBSD3Clause],
-                  partText = Just "Copyright (c) 2011, MailRank, Inc.",
-                  partVendored = [],
-                  partSources = []
-                }
-            ),
-            ( "libyaml-clib",
-              Part
-                { partVersion = "0.2.5",
-                  partLicenses = [LicenseMIT],
-                  partText = Nothing,
-                  partVendored =
-                    [ VendoredPart
-                        { vendoredPartName = "libyaml",
-                          vendoredPartLicenses = [LicenseMIT],
-                          vendoredPartText = Just "Copyright (c) 2006-2016 Kirill Simonov"
-                        }
-                    ],
-                  partSources = []
-                }
-            )
-          ],
+        [ Part
+            { partName = "aeson",
+              partVersion = "2.2.3.0",
+              partLicenses = [LicenseBSD3Clause],
+              partText = Just "Copyright (c) 2011, MailRank, Inc.",
+              partVendored = [],
+              partSources = []
+            },
+          Part
+            { partName = "libyaml-clib",
+              partVersion = "0.2.5",
+              partLicenses = [LicenseMIT],
+              partText = Just "Copyright (c) 2015 Kazu Yamamoto",
+              partVendored =
+                [ VendoredPart
+                    { vendoredPartName = "libyaml",
+                      vendoredPartLicenses = [LicenseMIT],
+                      vendoredPartText = Just "Copyright (c) 2006-2016 Kirill Simonov"
+                    }
+                ],
+              partSources = []
+            }
+        ],
       licensesDynamic =
-        Map.fromList
-          [ ( "glibc",
-              Part
-                { partVersion = "2.42",
-                  partLicenses = [LicenseLGPL21OrLater],
-                  partText = Nothing,
-                  partVendored = [],
-                  partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
-                }
-            )
-          ],
+        [ Part
+            { partName = "glibc",
+              partVersion = "2.42",
+              partLicenses = [LicenseLGPL21OrLater],
+              partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
+              partVendored = [],
+              partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
+            }
+        ],
       licensesShipped =
-        Map.fromList
-          [ ( "bash",
-              Part
-                { partVersion = "5.3p9",
-                  partLicenses = [LicenseGPL3OrLater],
-                  partText = Nothing,
-                  partVendored = [],
-                  partSources =
-                    [ "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
-                      "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
-                    ]
-                }
-            )
-          ],
+        [ Part
+            { partName = "bash",
+              partVersion = "5.3p9",
+              partLicenses = [LicenseGPL3OrLater],
+              partText = Just "GNU GENERAL PUBLIC LICENSE",
+              partVendored = [],
+              partSources =
+                [ "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
+                  "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
+                ]
+            },
+          Part
+            { partName = "zlib",
+              partVersion = "1.3.1",
+              partLicenses = [LicenseZlib],
+              partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
+              partVendored = [],
+              partSources = []
+            },
+          Part
+            { partName = "zlib",
+              partVersion = "1.3.2",
+              partLicenses = [LicenseZlib],
+              partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
+              partVendored = [],
+              partSources = []
+            }
+        ],
       licensesEmbedded =
-        Map.fromList
-          [ ( "bulma",
-              Part
-                { partVersion = "1.0.4",
-                  partLicenses = [LicenseMIT],
-                  partText = Just "Copyright (c) 2023 Jeremy Thomas",
-                  partVendored = [],
-                  partSources = []
-                }
-            )
-          ]
+        [ Part
+            { partName = "bulma",
+              partVersion = "1.0.4",
+              partLicenses = [LicenseMIT],
+              partText = Just "Copyright (c) 2023 Jeremy Thomas",
+              partVendored = [],
+              partSources = []
+            }
+        ]
     }
 
 -- | A manifest whose policy accepts MIT and CC0-1.0 for what is compiled in,

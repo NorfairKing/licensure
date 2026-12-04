@@ -11,7 +11,12 @@ a: its cSources are classified, but it compiles no foreign sources, so they can 
 a: it vendors v into what is distributed, under licenses not in allowedStaticLicenses: GPL-3.0-only
 a: it is overridden, but is not part of what is distributed any more, so the override can go.
 a: its cSources are classified, but it is not compiled into what is distributed any more, so they can go.
-a: more than one static part has this name, so a licenses page could not tell them apart.
-a: more than one dynamic part has this name, so a licenses page could not tell them apart.
-a: more than one shipped part has this name, so a licenses page could not tell them apart.
-a: more than one embedded part has this name, so a licenses page could not tell them apart.
+a: more than one static part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+a: more than one dynamic part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+a: more than one shipped part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+a: more than one embedded part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+a: its use is overridden as static, which is how licensure finds it used, so the override can go.
+a: its use is overridden as dynamic, which is how licensure finds it used, so the override can go.
+a: its use is overridden as shipped, which is how licensure finds it used, so the override can go.
+a: its use is overridden as none, which is how licensure finds it used, so the override can go.
+a: it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go.

@@ -9,3 +9,6 @@ a: license files are chosen, but its source holds at most one, so the choice can
 a: the chosen license file NOTICE is not at the root of its source, which holds: LICENSE COPYING
 a: it has a fulfilment, but owes nothing any more, so the fulfilment can go.
 a: its fulfilment says where the notice of v is, but it vendors no such code any more, so that can go.
+a: its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its fulfilment, or override its obligations if none is owed.
+a: the licenses of v ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
+a: the notice of v is said to be among its license files, but it has none.

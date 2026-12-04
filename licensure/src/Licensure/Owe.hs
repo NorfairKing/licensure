@@ -19,9 +19,11 @@ import Control.Applicative ((<|>))
 import qualified Data.ByteString as SB
 import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.Either (partitionEithers)
+import Data.List (sortOn)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (catMaybes, fromMaybe, isJust, isNothing)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -52,54 +54,84 @@ obligationsOf manifest inputs =
       byOutput = Map.fromList [(output, package) | package <- packages, output <- packageOutputs package]
       ourPaths = Set.fromList [output | package <- packages, packageOurs package, output <- packageOutputs package]
       closure = filter (not . (`Set.member` ourPaths)) (oweInputsClosure inputs)
-      inClosure = Set.fromList (oweInputsClosure inputs)
-      linked = oweInputsLinked inputs
-      staticPackages =
-        [ package
-        | package <- packages,
-          packageLinkedIn package,
-          not (packageOurs package),
-          not (any (`Set.member` inClosure) (packageOutputs package))
+      theirs = filter (not . packageOurs) packages
+      derived :: Package -> Use
+      derived = derivedUse (Set.fromList (oweInputsClosure inputs)) (oweInputsLinked inputs) theirs
+      useOf :: Package -> Use
+      useOf package = maybe (derived package) useOverrideUse (partOverrideUse (overrideOf (packageName package)))
+      -- Packages of the same name and version, used the same way, are one
+      -- part, because one of them may only copy the other's outputs.
+      grouped :: [(Use, NonEmpty Package)]
+      grouped =
+        [ (use, members)
+        | ((_, _, use), members) <-
+            Map.toList $
+              Map.fromListWith
+                -- Map.fromListWith hands the later one first, and the earlier
+                -- one comes first in what is listed.
+                (flip (<>))
+                [((packageName package, packageVersion package, useOf package), package :| []) | package <- theirs]
         ]
-      runtimePackages =
-        Map.elems $
-          Map.fromListWith
-            -- Map.fromListWith hands the later one first, and the earlier
-            -- one comes first in what is listed.
-            (\(later, linkedLater) (earlier, linkedEarlier) -> (mergePackages earlier later, linkedEarlier || linkedLater))
-            [ (Text.unwords [packageName package, packageVersion package], (package, Set.member path linked))
-            | path <- closure,
-              Just package <- [Map.lookup path byOutput]
-            ]
-      staticResults = [staticPart policy (overrideFor manifest (packageName package)) (oweInputsCabalFiles inputs) package | package <- staticPackages]
-      runtimeParts = [runtimePart (overrideOf (packageName package)) package (if isLinked then SectionDynamic else SectionShipped) | (package, isLinked) <- runtimePackages]
+      results = [partOf policy (oweInputsCabalFiles inputs) (overrideFor manifest (packageName package)) use members | (use, members@(package :| _)) <- grouped]
+      (partProblems, foundParts) = partitionResults results
       extraParts = map extraPart (manifestExtraParts manifest)
-      -- Every output on its own, because two packages of the same name and
-      -- version need not have the same licenses.
-      runtimeLicenseProblems =
-        [ problem
-        | path <- closure,
-          Just package <- [Map.lookup path byOutput],
-          problem <- runtimeProblems policy package (Set.member path linked)
-        ]
       extraProblems = concatMap (extraPartProblems policy) (manifestExtraParts manifest)
-      (staticProblems, staticParts) = partitionResults staticResults
       unknownPaths = [OweProblemUnknownPath path | path <- closure, not (Map.member path byOutput)]
-      parts = map (applyObligationsOverride overrideOf) (staticParts ++ runtimeParts ++ extraParts)
+      staticNames = Set.fromList [packageName package | (UseStatic, package :| _) <- grouped]
+      parts =
+        sortOn
+          (\part -> (owedPartUse part, owedPartName part, owedPartVersion part))
+          (map (applyObligationsOverride overrideOf) (catMaybes foundParts ++ extraParts))
       problems =
         concat
           [ [OweProblemStaticAsksForSource license | license <- policyAllowedStaticLicenses policy, needsSource [license]],
-            map OweProblemOpaque (manifestOpaque manifest),
-            staticProblems,
-            runtimeLicenseProblems,
+            [OweProblemOpaque name | name <- manifestOpaque manifest, isNothing (partOverrideOpaque (overrideOf name))],
+            partProblems,
             extraProblems,
             unknownPaths,
-            staleOverrideProblems manifest packages staticPackages,
+            staleOverrideProblems manifest packages staticNames,
+            unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts
           ]
    in case nubOrdOn renderOweProblem problems of
         [] -> Right (Obligations parts)
         unique -> Left unique
+
+-- | How the walk and the dynamic loader say a package is used: loaded if the
+-- dynamic loader loads an output of it, or of a package of the same name and
+-- version, into a distributed executable, shipped if any of its outputs is in
+-- the runtime closure, compiled in if something distributed links against
+-- it, and otherwise not used at all.
+-- Loaded by name and version, because one package may only copy the outputs
+-- of another, and so be loaded where the other is.
+derivedUse :: Set StorePath -> Set StorePath -> [Package] -> Package -> Use
+derivedUse inClosure linked packages package =
+  let key :: Package -> (Text, Text)
+      key other = (packageName other, packageVersion other)
+      loaded = Set.fromList [key other | other <- packages, any (`Set.member` linked) (packageOutputs other)]
+      inRuntimeClosure = any (`Set.member` inClosure) (packageOutputs package)
+   in case (inRuntimeClosure, Set.member (key package) loaded, packageLinkedIn package) of
+        (True, True, _) -> UseDynamic
+        (True, False, _) -> UseShipped
+        (False, _, True) -> UseStatic
+        (False, _, False) -> UseNone
+
+-- | The part that packages of one name and version make, used the given way,
+-- held to the policy for that.
+-- Each of them on its own, because two packages of the same name and version
+-- need not have the same licenses.
+partOf :: Policy -> Map StorePath SB.ByteString -> (PartOverride, Origin) -> Use -> NonEmpty Package -> Either [OweProblem] (Maybe OwedPart)
+partOf policy cabalFiles (override, origin) use (first :| rest) =
+  let package = foldl mergePackages first rest
+      runtime :: Section -> [OweProblem] -> Either [OweProblem] (Maybe OwedPart)
+      runtime section = \case
+        [] -> Right (Just (runtimePart override package section))
+        problems -> Left problems
+   in case use of
+        UseStatic -> Just <$> staticPart policy (override, origin) cabalFiles package
+        UseDynamic -> runtime SectionDynamic (concatMap (loadedProblems policy) (first : rest))
+        UseShipped -> runtime SectionShipped (concatMap shippedProblems (first : rest))
+        UseNone -> Right Nothing
 
 -- | The user's override of a part, or else what licensure knows about it.
 -- The user's replaces licensure's whole, so that what they wrote is all
@@ -161,7 +193,11 @@ staticPart policy (override, origin) cabalFiles package =
         Nothing -> Right []
         Just cabalFile -> maybe (Left (OweProblemUnparseableCabalFile name)) Right (compiledForeignSources cabalFile)
       cProblems = case (foreignSources, classification) of
-        (Left problem, _) -> [problem]
+        (Left problem, Nothing) -> [problem]
+        -- What the user says it compiles is all there is to go on.
+        (Left problem, Just _) -> case origin of
+          OriginUser -> []
+          OriginKnown -> [problem]
         (Right [], Just _) -> case origin of
           OriginUser -> [OweProblemCSourcesWithoutC name]
           OriginKnown -> []
@@ -197,7 +233,7 @@ staticPart policy (override, origin) cabalFiles package =
                       }
                   | code <- vendored
                   ],
-                owedPartOverridden = licensesOverridden override ++ cSourcesOverridden override
+                owedPartOverridden = concat [licensesOverridden override, cSourcesOverridden override, useOverridden override, opaqueOverridden override]
               }
         _ -> Left problems
 
@@ -213,7 +249,7 @@ runtimePart override package use =
           owedPartSources = packageSources package,
           owedPartOwed = owedFor licenses,
           owedPartVendored = [],
-          owedPartOverridden = licensesOverridden override
+          owedPartOverridden = concat [licensesOverridden override, useOverridden override, opaqueOverridden override]
         }
 
 licensesOverridden :: PartOverride -> [Overridden]
@@ -223,6 +259,14 @@ licensesOverridden override =
 cSourcesOverridden :: PartOverride -> [Overridden]
 cSourcesOverridden override =
   [Overridden "cSources" (partOverrideReason override) | isJust (partOverrideCSources override)]
+
+useOverridden :: PartOverride -> [Overridden]
+useOverridden override =
+  [Overridden "use" (Just (useOverrideReason useOverride)) | Just useOverride <- [partOverrideUse override]]
+
+opaqueOverridden :: PartOverride -> [Overridden]
+opaqueOverridden override =
+  [Overridden "opaque" (Just reason) | Just reason <- [partOverrideOpaque override]]
 
 extraPart :: ExtraPart -> OwedPart
 extraPart part =
@@ -238,16 +282,17 @@ extraPart part =
       owedPartOverridden = []
     }
 
--- | A loaded package must be under licenses accepted for that, and any other
--- must be free.
-runtimeProblems :: Policy -> Package -> Bool -> [OweProblem]
-runtimeProblems policy package isLinked =
-  let name = packageName package
-      licenses = packageLicenses package
-      names = map packageLicense licenses
-   in if isLinked
-        then [OweProblemNotAllowed name names | not (isAllowedIn (allowedDynamic policy) names)]
-        else [OweProblemUnfree name names | null licenses || not (all packageLicenseFree licenses)]
+-- | A loaded package must be under licenses accepted for that.
+loadedProblems :: Policy -> Package -> [OweProblem]
+loadedProblems policy package =
+  let names = map packageLicense (packageLicenses package)
+   in [OweProblemNotAllowed (packageName package) names | not (isAllowedIn (allowedDynamic policy) names)]
+
+-- | A shipped package must be free.
+shippedProblems :: Package -> [OweProblem]
+shippedProblems package =
+  let licenses = packageLicenses package
+   in [OweProblemUnfree (packageName package) (map packageLicense licenses) | null licenses || not (all packageLicenseFree licenses)]
 
 -- | A part someone declared is held to the policy for how they say it is
 -- used, and its licenses count as free because they named them.
@@ -283,18 +328,36 @@ applyObligationsOverride overrideOf part =
                      ]
             }
 
--- | A part's name is how it is found on a licenses page, so it must be unique
--- within how it is used.
+-- | A part's name and version are how it is found on a licenses page, so
+-- they must be unique within how it is used.
+-- Packages found are merged by them, so only an extra part can collide.
 duplicateProblems :: [OwedPart] -> [OweProblem]
 duplicateProblems parts =
-  let counts = Map.fromListWith (+) [((owedPartUse part, owedPartName part), 1 :: Int) | part <- parts]
-   in [OweProblemDuplicateName use name | ((use, name), count) <- Map.toList counts, count > 1]
+  let counts = Map.fromListWith (+) [((owedPartUse part, owedPartName part, owedPartVersion part), 1 :: Int) | part <- parts]
+   in [OweProblemDuplicateName use name version | ((use, name, version), count) <- Map.toList counts, count > 1]
+
+-- | The user's overrides that change nothing licensure derives.
+unneededOverrideProblems :: Manifest -> (Package -> Use) -> [Package] -> [OweProblem]
+unneededOverrideProblems manifest derived theirs =
+  concat
+    [ [ OweProblemUseUnneeded name (useOverrideUse useOverride)
+      | (name, override) <- Map.toList (manifestParts manifest),
+        Just useOverride <- [partOverrideUse override],
+        let named = filter ((== name) . packageName) theirs,
+        not (null named),
+        all ((== useOverrideUse useOverride) . derived) named
+      ],
+      [ OweProblemOpaqueUnneeded name
+      | (name, override) <- Map.toList (manifestParts manifest),
+        isJust (partOverrideOpaque override),
+        name `notElem` manifestOpaque manifest
+      ]
+    ]
 
 -- | The overrides that match nothing distributed any more.
-staleOverrideProblems :: Manifest -> [Package] -> [Package] -> [OweProblem]
-staleOverrideProblems manifest packages staticPackages =
+staleOverrideProblems :: Manifest -> [Package] -> Set Text -> [OweProblem]
+staleOverrideProblems manifest packages staticNames =
   let allNames = Set.fromList (map packageName packages ++ map extraPartName (manifestExtraParts manifest))
-      staticNames = Set.fromList (map packageName staticPackages)
    in concat
         [ [OweProblemStale name | name <- Map.keys (manifestParts manifest), not (Set.member name allNames)],
           [ OweProblemStaleCSources name
@@ -318,7 +381,9 @@ data OweProblem
   | OweProblemVendoredNotAllowed !Text !Text ![License]
   | OweProblemStale !Text
   | OweProblemStaleCSources !Text
-  | OweProblemDuplicateName !Section !Text
+  | OweProblemDuplicateName !Section !Text !Text
+  | OweProblemUseUnneeded !Text !Use
+  | OweProblemOpaqueUnneeded !Text
   deriving (Show, Eq)
 
 renderOweProblem :: OweProblem -> String
@@ -347,8 +412,19 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "it is overridden, but is not part of what is distributed any more, so the override can go."]
   OweProblemStaleCSources name ->
     unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it is not compiled into what is distributed any more, so they can go."]
-  OweProblemDuplicateName use name ->
-    unwords [concat [Text.unpack name, ":"], "more than one", Text.unpack (renderSection use), "part has this name, so a licenses page could not tell them apart."]
+  OweProblemDuplicateName use name version ->
+    unwords [concat [Text.unpack name, ":"], "more than one", Text.unpack (renderSection use), "part has this name and version", concat [Text.unpack version, ","], "which a licenses page could not tell apart, so rename the extra part among them."]
+  OweProblemUseUnneeded name use ->
+    unwords [concat [Text.unpack name, ":"], "its use is overridden as", concat [renderUse use, ","], "which is how licensure finds it used, so the override can go."]
+  OweProblemOpaqueUnneeded name ->
+    unwords [concat [Text.unpack name, ":"], "it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go."]
+
+renderUse :: Use -> String
+renderUse = \case
+  UseStatic -> "static"
+  UseDynamic -> "dynamic"
+  UseShipped -> "shipped"
+  UseNone -> "none"
 
 renderLicenses :: [License] -> String
 renderLicenses = \case

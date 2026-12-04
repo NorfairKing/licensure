@@ -116,15 +116,15 @@ spec =
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsParts =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"])]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"] False)]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ],
                   fulfilmentsKnown =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC])]}),
-                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [])]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC] False)]}),
+                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] False)]}),
                         ("absent", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ]
                 }
@@ -261,12 +261,12 @@ spec =
               fulfilSettingsOutFile = outFile
             }
         readLicenses outFile
-          `shouldReturn` Right (Licenses Map.empty Map.empty (Map.fromList [("s", Part "1" [LicenseMIT] (Just "s license") [] [])]) Map.empty)
+          `shouldReturn` Right (Licenses [] [] [Part "s" "1" [LicenseMIT] (Just "s license") [] []] [])
 
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing [] (Owed True True) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing [] (Owed False True) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

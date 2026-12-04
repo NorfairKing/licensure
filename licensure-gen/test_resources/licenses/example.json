@@ -1,52 +1,78 @@
 {
-  "dynamic": {
-    "glibc": {
+  "dynamic": [
+    {
       "licenses": [
         "LGPL-2.1-or-later"
       ],
+      "name": "glibc",
       "sources": [
         "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"
       ],
+      "text": "GNU LESSER GENERAL PUBLIC LICENSE",
       "vendored": [],
       "version": "2.42"
     }
-  },
-  "embedded": {
-    "bulma": {
+  ],
+  "embedded": [
+    {
       "licenses": [
         "MIT"
       ],
+      "name": "bulma",
       "text": "Copyright (c) 2023 Jeremy Thomas",
       "vendored": [],
       "version": "1.0.4"
     }
-  },
-  "shipped": {
-    "bash": {
+  ],
+  "shipped": [
+    {
       "licenses": [
         "GPL-3.0-or-later"
       ],
+      "name": "bash",
       "sources": [
         "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
         "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
       ],
+      "text": "GNU GENERAL PUBLIC LICENSE",
       "vendored": [],
       "version": "5.3p9"
+    },
+    {
+      "licenses": [
+        "Zlib"
+      ],
+      "name": "zlib",
+      "text": "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
+      "vendored": [],
+      "version": "1.3.1"
+    },
+    {
+      "licenses": [
+        "Zlib"
+      ],
+      "name": "zlib",
+      "text": "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
+      "vendored": [],
+      "version": "1.3.2"
     }
-  },
-  "static": {
-    "aeson": {
+  ],
+  "static": [
+    {
       "licenses": [
         "BSD-3-Clause"
       ],
+      "name": "aeson",
       "text": "Copyright (c) 2011, MailRank, Inc.",
       "vendored": [],
       "version": "2.2.3.0"
     },
-    "libyaml-clib": {
+    {
       "licenses": [
         "MIT"
       ],
+      "name": "libyaml-clib",
+      "text": "Copyright (c) 2015 Kazu Yamamoto",
       "vendored": [
         {
           "licenses": [
@@ -58,5 +84,5 @@
       ],
       "version": "0.2.5"
     }
-  }
+  ]
 }

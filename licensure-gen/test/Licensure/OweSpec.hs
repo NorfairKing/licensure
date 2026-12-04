@@ -254,8 +254,8 @@ spec = do
                 ]
           }
         `shouldBe` Left
-          [ OweProblemNotAllowedStatic "gpl" [LicenseGPL3Only],
-            OweProblemUnclassifiedCSources "c" ["cbits/c.c"],
+          [ OweProblemUnclassifiedCSources "c" ["cbits/c.c"],
+            OweProblemNotAllowedStatic "gpl" [LicenseGPL3Only],
             OweProblemCSourcesWithoutC "own",
             OweProblemUnclassifiedCSources "unclassified" ["cbits/u.c"],
             OweProblemUnparseableCabalFile "unparseable",
@@ -269,22 +269,19 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ package "gpl" "1" [PackageLicense LicenseGPL3Only True],
-                package "unfree" "1" [PackageLicense (LicenseOther "unfree") False],
-                package "twice" "1" [PackageLicense LicenseMIT True],
-                package "twice" "2" [PackageLicense LicenseMIT True]
+                package "unfree" "1" [PackageLicense (LicenseOther "unfree") False]
               ],
             manifestParts = Map.fromList [("gpl", emptyPartOverride {partOverrideCSources = Just (CSources True [])})]
           }
         noInputs
-          { oweInputsClosure = [StorePath "/nix/store/h-gpl-1", StorePath "/nix/store/h-unfree-1", StorePath "/nix/store/h-twice-1", StorePath "/nix/store/h-twice-2", StorePath "/nix/store/h-unknown-1"],
-            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-gpl-1", StorePath "/nix/store/h-twice-1", StorePath "/nix/store/h-twice-2"]
+          { oweInputsClosure = [StorePath "/nix/store/h-gpl-1", StorePath "/nix/store/h-unfree-1", StorePath "/nix/store/h-unknown-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-gpl-1"]
           }
         `shouldBe` Left
           [ OweProblemNotAllowed "gpl" [LicenseGPL3Only],
             OweProblemUnfree "unfree" [LicenseOther "unfree"],
             OweProblemUnknownPath (StorePath "/nix/store/h-unknown-1"),
-            OweProblemStaleCSources "gpl",
-            OweProblemDuplicateName SectionDynamic "twice"
+            OweProblemStaleCSources "gpl"
           ]
 
     it "reports a policy that accepts a license asking for its source for what is compiled in, and opaque dependencies" $
@@ -393,19 +390,175 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemNotAllowedStatic "a" []]
 
-    it "reports a name more than one static part has" $
+    it "lists every version of a part on its own" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ (package "a" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
+                static "a",
+                package "l" "2" [PackageLicense LicenseMIT True],
+                package "l" "1" [PackageLicense LicenseMIT True]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-l-1", StorePath "/nix/store/h-l-2"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1", StorePath "/nix/store/h-l-2"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ owed "a" "1" SectionStatic [LicenseMIT] True False,
+                owed "a" "2" SectionStatic [LicenseMIT] True False,
+                owed "l" "1" SectionDynamic [LicenseMIT] True False,
+                owed "l" "2" SectionDynamic [LicenseMIT] True False
+              ]
+          )
+
+    it "merges packages of the same name and version that are compiled in" $
       obligationsOf
         emptyManifest
           { manifestPackages =
               [ static "a",
                 (static "a")
-                  { packageVersion = "2",
-                    packageOutputs = [StorePath "/nix/store/h-a-2"]
+                  { packageSource = Nothing,
+                    packageSources = [StorePath "/patch/a"],
+                    packageOutputs = [StorePath "/nix/store/h-a-1-static"]
                   }
               ]
           }
         noInputs
-        `shouldBe` Left [OweProblemDuplicateName SectionStatic "a"]
+        `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseMIT] True False) {owedPartSources = [StorePath "/src/a", StorePath "/patch/a"]}])
+
+    it "reports an extra part of the same name, version and use as a part found" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages = [static "a"],
+            manifestExtraParts = [ExtraPart "a" "1" [LicenseMIT] SectionStatic]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemDuplicateName SectionStatic "a" "1"]
+
+    it "uses a part as its override of its use says, held to the policy for that, saying why" $
+      obligationsOf
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            manifestPackages =
+              [ (static "test-only") {packageLicenses = [PackageLicense LicenseGPL3Only True]},
+                package "dlopened" "1" [PackageLicense LicenseLGPL21Only True],
+                package "loaded" "1" [PackageLicense LicenseLGPL21Only True],
+                package "compiled" "1" [PackageLicense LicenseMIT True]
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("test-only", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only its tests take it.")}),
+                  ("dlopened", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "The app loads it with dlopen.")}),
+                  ("loaded", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "Only a test loads it.")}),
+                  ("compiled", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "It is linked in statically.")})
+                ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-dlopened-1", StorePath "/nix/store/h-loaded-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "compiled" "1" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is linked in statically.")]},
+                (owed "dlopened" "1" SectionDynamic [LicenseLGPL21Only] True True) {owedPartOverridden = [Overridden "use" (Just "The app loads it with dlopen.")]},
+                (owed "loaded" "1" SectionShipped [LicenseLGPL21Only] True True) {owedPartOverridden = [Overridden "use" (Just "Only a test loads it.")]}
+              ]
+          )
+
+    it "holds a part to the policy for the use its override says" $
+      obligationsOf
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [],
+            manifestPackages =
+              [ package "dlopened" "1" [PackageLicense LicenseLGPL21Only True],
+                package "shipped" "1" [PackageLicense (LicenseOther "unfree") False],
+                package "compiled" "1" [PackageLicense LicenseLGPL21Only True]
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("dlopened", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "The app loads it with dlopen.")}),
+                  ("shipped", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is in the closure some other way.")}),
+                  ("compiled", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "It is linked in statically.")})
+                ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-dlopened-1"]}
+        `shouldBe` Left
+          [ OweProblemNotAllowedStatic "compiled" [LicenseLGPL21Only],
+            OweProblemNotAllowed "dlopened" [LicenseLGPL21Only],
+            OweProblemUnfree "shipped" [LicenseOther "unfree"]
+          ]
+
+    it "reports an override of the use of a part that is how licensure finds it used" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ static "a",
+                package "l" "1" [PackageLicense LicenseMIT True],
+                package "s" "1" [PackageLicense LicenseMIT True],
+                package "n" "1" [PackageLicense LicenseMIT True],
+                package "both" "1" [PackageLicense LicenseMIT True],
+                (package "both" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True}
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "a")}),
+                  ("l", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "l")}),
+                  ("s", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "s")}),
+                  ("n", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "n")}),
+                  ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "both")})
+                ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-l-1", StorePath "/nix/store/h-s-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemUseUnneeded "a" UseStatic,
+            OweProblemUseUnneeded "l" UseDynamic,
+            OweProblemUseUnneeded "n" UseNone,
+            OweProblemUseUnneeded "s" UseShipped
+          ]
+
+    it "accepts opaque dependencies said to be accounted for, and reports a package said to be opaque that is not" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ (package "rusty" "1" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
+                (package "ours" "1" []) {packageOurs = True},
+                (package "plain" "1" [PackageLicense LicenseMIT True]) {packageLinkedIn = True}
+              ],
+            manifestOpaque = ["rusty", "ours"],
+            manifestParts =
+              Map.fromList
+                [ ("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}),
+                  ("ours", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}),
+                  ("plain", emptyPartOverride {partOverrideOpaque = Just "Nothing to account for."})
+                ]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemOpaqueUnneeded "plain"]
+
+    it "records an override of opaque dependencies" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages = [package "rusty" "1" [PackageLicense LicenseMIT True]],
+            manifestOpaque = ["rusty"],
+            manifestParts = Map.fromList [("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-rusty-1"]}
+        `shouldBe` Right (Obligations [(owed "rusty" "1" SectionShipped [LicenseMIT] True False) {owedPartOverridden = [Overridden "opaque" (Just "Its crates are extra parts.")]}])
+
+    it "takes the user's classification of foreign sources over a cabal file it cannot parse, but not what licensure knows" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages = [static "user", static "known"],
+            manifestParts = Map.fromList [("user", emptyPartOverride {partOverrideCSources = Just (CSources True [])})],
+            manifestKnown = Map.fromList [("known", emptyPartOverride {partOverrideCSources = Just (CSources True [])})]
+          }
+        noInputs {oweInputsCabalFiles = Map.fromList [(StorePath "/src/user", "\255"), (StorePath "/src/known", "\255")]}
+        `shouldBe` Left [OweProblemUnparseableCabalFile "known"]
 
     it "keeps an override of an extra part, and reports one of nothing once" $
       obligationsOf
@@ -460,8 +613,13 @@ spec = do
               OweProblemVendoredNotAllowed "a" "v" [LicenseGPL3Only],
               OweProblemStale "a",
               OweProblemStaleCSources "a",
-              OweProblemDuplicateName SectionStatic "a",
-              OweProblemDuplicateName SectionDynamic "a",
-              OweProblemDuplicateName SectionShipped "a",
-              OweProblemDuplicateName SectionEmbedded "a"
+              OweProblemDuplicateName SectionStatic "a" "1",
+              OweProblemDuplicateName SectionDynamic "a" "1",
+              OweProblemDuplicateName SectionShipped "a" "1",
+              OweProblemDuplicateName SectionEmbedded "a" "1",
+              OweProblemUseUnneeded "a" UseStatic,
+              OweProblemUseUnneeded "a" UseDynamic,
+              OweProblemUseUnneeded "a" UseShipped,
+              OweProblemUseUnneeded "a" UseNone,
+              OweProblemOpaqueUnneeded "a"
             ]

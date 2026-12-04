@@ -13,6 +13,8 @@ module Licensure.Manifest
     PackageLicense (..),
     PartOverride (..),
     emptyPartOverride,
+    UseOverride (..),
+    Use (..),
     Origin (..),
     CSources (..),
     VendoredCode (..),
@@ -22,6 +24,7 @@ module Licensure.Manifest
 where
 
 import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import Data.Text (Text)
 import Data.Validity
@@ -147,6 +150,10 @@ data PartOverride = PartOverride
     -- | Whose the foreign sources are that a Haskell library compiles.
     partOverrideCSources :: !(Maybe CSources),
     partOverrideObligations :: !(Maybe ObligationsOverride),
+    partOverrideUse :: !(Maybe UseOverride),
+    -- | How the dependencies it vendors where no walk can see are accounted
+    -- for, such as by extraParts.
+    partOverrideOpaque :: !(Maybe Text),
     -- | Why its licenses or foreign sources are as it says.
     partOverrideReason :: !(Maybe Text)
   }
@@ -160,6 +167,8 @@ emptyPartOverride =
     { partOverrideLicenses = Nothing,
       partOverrideCSources = Nothing,
       partOverrideObligations = Nothing,
+      partOverrideUse = Nothing,
+      partOverrideOpaque = Nothing,
       partOverrideReason = Nothing
     }
 
@@ -170,7 +179,50 @@ instance HasCodec PartOverride where
         <$> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
         <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
         <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
+        <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
+        <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
         <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
+
+-- | A judgement about how a part is used, where the walk and the dynamic
+-- loader cannot tell, such as a library only a test suite takes, or one
+-- loaded with dlopen, so it says why.
+data UseOverride = UseOverride
+  { useOverrideUse :: !Use,
+    useOverrideReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity UseOverride
+
+instance HasCodec UseOverride where
+  codec =
+    object "UseOverride" $
+      UseOverride
+        <$> requiredField "is" "How it is used" .= useOverrideUse
+        <*> requiredField "reason" "Why" .= useOverrideReason
+
+-- | How a package licensure found is used: in one section of what is
+-- distributed, or not at all.
+-- A package can only be embedded as an extra part, because a Nix package is
+-- not embedded without some build step that no walk sees.
+data Use
+  = UseStatic
+  | UseDynamic
+  | UseShipped
+  | UseNone
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Use
+
+instance HasCodec Use where
+  codec =
+    stringConstCodec
+      ( (UseStatic, "static")
+          :| [ (UseDynamic, "dynamic"),
+               (UseShipped, "shipped"),
+               (UseNone, "none")
+             ]
+      )
 
 -- | Who said what an override or a fulfilment says.
 data Origin

@@ -21,7 +21,6 @@ where
 
 import Autodocodec
 import qualified Data.ByteString.Lazy as LB
-import Data.Map.Strict (Map)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
@@ -31,12 +30,14 @@ import GHC.Generics (Generic)
 import Licensure.License
 import Path
 
--- | Each part by its name, which is unique within its section.
+-- | The parts of each section, by their name and then their version.
+-- A name can be in a section more than once, with different versions, such
+-- as two versions of one library that different programs load.
 data Licenses = Licenses
-  { licensesStatic :: !(Map Text Part),
-    licensesDynamic :: !(Map Text Part),
-    licensesShipped :: !(Map Text Part),
-    licensesEmbedded :: !(Map Text Part)
+  { licensesStatic :: ![Part],
+    licensesDynamic :: ![Part],
+    licensesShipped :: ![Part],
+    licensesEmbedded :: ![Part]
   }
   deriving (Show, Eq, Generic)
 
@@ -54,7 +55,7 @@ instance HasCodec Licenses where
         <*> requiredField "shipped" "Shipped alongside what is distributed" .= licensesShipped
         <*> requiredField "embedded" "Compiled in without being a Nix package" .= licensesEmbedded
 
-licensesSection :: Section -> Licenses -> Map Text Part
+licensesSection :: Section -> Licenses -> [Part]
 licensesSection = \case
   SectionStatic -> licensesStatic
   SectionDynamic -> licensesDynamic
@@ -96,7 +97,8 @@ parseSection = \case
   _ -> Nothing
 
 data Part = Part
-  { partVersion :: !Text,
+  { partName :: !Text,
+    partVersion :: !Text,
     partLicenses :: ![License],
     -- | The license files in its own source, if it ships any.
     partText :: !(Maybe Text),
@@ -114,7 +116,8 @@ instance HasCodec Part where
   codec =
     object "Part" $
       Part
-        <$> requiredField "version" "Version" .= partVersion
+        <$> requiredField "name" "Name" .= partName
+        <*> requiredField "version" "Version" .= partVersion
         <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
         <*> optionalFieldOrNull "text" "Its license files" .= partText
         <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
@@ -123,8 +126,8 @@ instance HasCodec Part where
 data VendoredPart = VendoredPart
   { vendoredPartName :: !Text,
     vendoredPartLicenses :: ![License],
-    -- | None when its notice is part of the license files of the part that
-    -- vendors it.
+    -- | None when its notice is among the license files of the part that
+    -- vendors it, or when it owes none.
     vendoredPartText :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)

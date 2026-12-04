@@ -11,6 +11,13 @@
     "bulma": {
       "text": "/nix/store/h-bulma-LICENSE"
     },
+    "cmark": {
+      "vendored": {
+        "libcmark": {
+          "inPartLicenseFiles": true
+        }
+      }
+    },
     "hashable": {
       "vendored": {
         "xxHash": {

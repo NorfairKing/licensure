@@ -45,8 +45,8 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
-  mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool }: stdenv.mkDerivation {
-    inherit name;
+  mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, postFixup ? "" }: stdenv.mkDerivation {
+    inherit name postFixup;
     src = ./fixtures/app;
     buildInputs = [ libstatic libdynamic tool ] ++ extraBuildInputs;
     buildPhase = ''
@@ -60,6 +60,15 @@ let
   };
 
   app = mkApp { };
+
+  # Needs a library from the system it runs on, as one that draws with OpenGL
+  # does.
+  appWithSystemLibrary = mkApp {
+    name = "app-with-system-library";
+    postFixup = "patchelf --add-needed libGL.so.1 $out/bin/app";
+  };
+
+  wrapper = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   policy = {
     allowedStaticLicenses = [ "MIT" ];
@@ -90,11 +99,11 @@ in
 
   # Each part lands in the section of how it is used.
   sections = pkgs.runCommand "e2e-sections" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.static | has("libstatic")' ${licenses}
-    jq --exit-status '.dynamic | has("libdynamic")' ${licenses}
-    jq --exit-status '.shipped | has("tool")' ${licenses}
-    jq --exit-status '.shipped.tool.sources | length > 0' ${licenses}
-    jq --exit-status '.static.libstatic.text | startswith("Copyright (c) 2026 Static Author")' ${licenses}
+    jq --exit-status 'any(.static[]; .name == "libstatic")' ${licenses}
+    jq --exit-status 'any(.dynamic[]; .name == "libdynamic")' ${licenses}
+    jq --exit-status 'any(.shipped[]; .name == "tool")' ${licenses}
+    jq --exit-status '.shipped[] | select(.name == "tool") | .sources | length > 0' ${licenses}
+    jq --exit-status '.static[] | select(.name == "libstatic") | .text | startswith("Copyright (c) 2026 Static Author")' ${licenses}
     jq --exit-status '[.. | objects | select(has("name")) | .name] | index("app") == null' ${obligations}
     jq --exit-status 'any(.parts[]; .name == "xgcc" and .overridden[0].what == "licenses")' ${obligations}
     touch $out
@@ -128,7 +137,58 @@ in
   # A wrapper script would hide what the program it runs links.
   not-elf = failsWith "not-elf" "is not an ELF executable, so what it links cannot be found."
     (pkgs.licensure.obligations {
-      packages = [ (pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app") ];
+      packages = [ wrapper ];
       inherit policy;
+    });
+
+  # Unless what it runs is distributed too.
+  script = pkgs.licensure.obligations {
+    packages = [ app wrapper ];
+    extraRoots = [ pkgs.runtimeShellPackage ];
+    inherit policy;
+    scripts.wrapper = "It runs app, which is distributed too.";
+  };
+
+  stale-script = failsWith "stale-script" "scripts.nothing-like-it: no distributed package has a bin/nothing-like-it that is not an ELF executable any more, so it can go."
+    (pkgs.licensure.obligations {
+      packages = [ app ];
+      inherit policy;
+      scripts.nothing-like-it = "It used to be a wrapper.";
+    });
+
+  missing-library = failsWith "missing-library" "needs libGL.so.1, which is in none of:"
+    (pkgs.licensure.obligations {
+      packages = [ appWithSystemLibrary ];
+      inherit policy;
+    });
+
+  system-library = pkgs.licensure.obligations {
+    packages = [ appWithSystemLibrary ];
+    inherit policy;
+    systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
+  };
+
+  stale-system-library = failsWith "stale-system-library" "systemLibraries.\"libGL.so.1\": no executable needs it from outside its RUNPATH any more, so it can go."
+    (pkgs.licensure.obligations {
+      packages = [ app ];
+      inherit policy;
+      systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
+    });
+
+  # The tool is in the runtime closure, but say the app never runs it.
+  use = pkgs.runCommand "e2e-use" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status '[.parts[] | select(.name == "tool")] == []' ${pkgs.licensure.obligations {
+      packages = [ app ];
+      inherit policy;
+      parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
+    }}
+    touch $out
+  '';
+
+  stale-use = failsWith "stale-use" "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."
+    (pkgs.licensure.obligations {
+      packages = [ app ];
+      inherit policy;
+      parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
     });
 }

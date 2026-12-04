@@ -10,6 +10,7 @@ module Licensure.Fulfilments
     Fulfilment (..),
     emptyFulfilment,
     VendoredFulfilment (..),
+    emptyVendoredFulfilment,
   )
 where
 
@@ -96,14 +97,25 @@ instance HasCodec Fulfilment where
 -- | Where the notice of code of another project is, inside the source of the
 -- library that vendors it: whole files, the first comment about its copyright
 -- of source files, and the standard texts of licenses a notice only names.
+-- Or else among the license files of the part that vendors it.
 data VendoredFulfilment = VendoredFulfilment
   { vendoredFulfilmentLicenseFiles :: ![Path Rel File],
     vendoredFulfilmentNoticeFiles :: ![Path Rel File],
-    vendoredFulfilmentSpdxTexts :: ![License]
+    vendoredFulfilmentSpdxTexts :: ![License],
+    vendoredFulfilmentInPartLicenseFiles :: !Bool
   }
   deriving (Show, Eq, Generic)
 
 instance Validity VendoredFulfilment
+
+emptyVendoredFulfilment :: VendoredFulfilment
+emptyVendoredFulfilment =
+  VendoredFulfilment
+    { vendoredFulfilmentLicenseFiles = [],
+      vendoredFulfilmentNoticeFiles = [],
+      vendoredFulfilmentSpdxTexts = [],
+      vendoredFulfilmentInPartLicenseFiles = False
+    }
 
 instance HasCodec VendoredFulfilment where
   codec =
@@ -112,3 +124,4 @@ instance HasCodec VendoredFulfilment where
         <$> optionalFieldWithOmittedDefaultWith "licenseFiles" (listCodec relFileCodec) [] "License files" .= vendoredFulfilmentLicenseFiles
         <*> optionalFieldWithOmittedDefaultWith "noticeFiles" (listCodec relFileCodec) [] "Source files with the notice" .= vendoredFulfilmentNoticeFiles
         <*> optionalFieldWithOmittedDefault "spdxTexts" [] "Standard license texts" .= vendoredFulfilmentSpdxTexts
+        <*> optionalFieldWithOmittedDefault "inPartLicenseFiles" False "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles

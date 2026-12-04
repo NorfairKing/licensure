@@ -75,7 +75,13 @@
     };
     hourglass.cSources.own = true;
     libyaml.cSources.own = true;
-    libyaml-clib.cSources.vendored = [{ name = "LibYAML"; licenses = [ "MIT" ]; }];
+    libyaml-clib = {
+      cSources.vendored = [{ name = "LibYAML"; licenses = [ "MIT" ]; }];
+      obligations = {
+        notice = false;
+        reason = "It is LibYAML packaged for Haskell, and its one license file is LibYAML's, whose notice is shown as that of the code it vendors.";
+      };
+    };
     network.cSources.own = true;
     network-info.cSources.own = true;
     old-time.cSources.own = true;
@@ -137,6 +143,9 @@
 
     # It vendors tagstream-conduit, whose license comes along with it.
     html-conduit.licenseFiles = [ "LICENSE" "LICENSE-tagstream-conduit" ];
+
+    # Its own license file holds the notices of all it vendors.
+    cmark.vendored.libcmark.inPartLicenseFiles = true;
 
     # Where the notices of the code that Haskell libraries vendor are.
     crypton.vendored = {

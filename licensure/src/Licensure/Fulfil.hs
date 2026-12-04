@@ -28,11 +28,11 @@ import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.Either (lefts, partitionEithers)
-import Data.List (isPrefixOf, isSuffixOf)
+import Data.List (isPrefixOf, isSuffixOf, sortOn)
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe)
+import Data.Maybe (fromMaybe, isJust)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -74,8 +74,8 @@ fulfil obligations fulfilments inputs =
   let owing = filter owesAnything (unObligations obligations)
       results = [(owedPartUse part, fulfilPart inputs (fulfilmentFor fulfilments (owedPartName part)) part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
-      inSection :: Section -> Map Text Part
-      inSection section = Map.fromList [named | (use, Right named) <- results, use == section]
+      inSection :: Section -> [Part]
+      inSection section = sortOn (\part -> (partName part, partVersion part)) [part | (use, Right part) <- results, use == section]
    in case problems of
         [] ->
           Right
@@ -97,11 +97,17 @@ fulfilmentFor fulfilments name =
     Just fulfilment -> (fulfilment, OriginUser)
     Nothing -> (Map.findWithDefault emptyFulfilment name (fulfilmentsKnown fulfilments), OriginKnown)
 
-fulfilPart :: FulfilInputs -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] (Text, Part)
+fulfilPart :: FulfilInputs -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] Part
 fulfilPart inputs (fulfilment, origin) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
-      textResult = case fulfilmentText fulfilment of
+      textResult = case foundText of
+        Right Nothing | owedNotice (owedPartOwed part) -> Left (FulfilProblemNoNotice name)
+        _ -> foundText
+      -- Where finding it already failed, that is the problem to report, and
+      -- not that the vendored code's notice is not in it.
+      hasText = either (const True) isJust textResult
+      foundText = case fulfilmentText fulfilment of
         Just file -> maybe (Left (FulfilProblemTextMissing name file)) (Right . Just) (Map.lookup file (fulfilInputsTexts inputs))
         Nothing ->
           let chosen = licenseText name (fulfilmentLicenseFiles fulfilment) (sourceRootFiles source)
@@ -119,25 +125,26 @@ fulfilPart inputs (fulfilment, origin) part =
         | otherwise = Right []
       (vendoredProblems, vendored) =
         partitionEithers
-          [ vendoredPart inputs name source (Map.findWithDefault (VendoredFulfilment [] [] []) (owedVendoredName code) (fulfilmentVendored fulfilment)) code
+          [ vendoredPart inputs name source hasText (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
           | code <- owedPartVendored part
           ]
    in case (textResult, sourcesResult, concat vendoredProblems) of
         (Right text, Right sources, []) ->
           Right
-            ( name,
-              Part
-                { partVersion = owedPartVersion part,
-                  partLicenses = owedPartLicenses part,
-                  partText = text,
-                  partVendored = vendored,
-                  partSources = sources
-                }
-            )
+            Part
+              { partName = name,
+                partVersion = owedPartVersion part,
+                partLicenses = owedPartLicenses part,
+                partText = text,
+                partVendored = vendored,
+                partSources = sources
+              }
         (text, sources, others) -> Left (concat [lefts [text], lefts [sources], others])
 
-vendoredPart :: FulfilInputs -> Text -> Source -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
-vendoredPart inputs name source vendoredFulfilment code =
+-- | The notice of code a part vendors, which the part's must hold where no
+-- file of its own is given.
+vendoredPart :: FulfilInputs -> Text -> Source -> Bool -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
+vendoredPart inputs name source partHasText vendoredFulfilment code =
   let part = owedVendoredName code
       fileContents :: Path Rel File -> Either FulfilProblem Text
       fileContents file = maybe (Left (FulfilProblemVendoredFileMissing name part file)) Right (Map.lookup file (sourceNamedFiles source))
@@ -150,16 +157,20 @@ vendoredPart inputs name source vendoredFulfilment code =
         [ maybe (Left (FulfilProblemUnknownSpdxText name part license)) Right (Map.lookup license (fulfilInputsSpdxTexts inputs))
         | license <- vendoredFulfilmentSpdxTexts vendoredFulfilment
         ]
+      inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment
    in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts]) of
-        ([], texts) ->
-          Right
-            VendoredPart
-              { vendoredPartName = part,
-                vendoredPartLicenses = owedVendoredLicenses code,
-                vendoredPartText = case texts of
-                  [] -> Nothing
-                  _ -> Just (Text.intercalate "\n" texts)
-              }
+        ([], texts)
+          | inPart && not partHasText -> Left [FulfilProblemNoPartTextForVendored name part]
+          | null texts && not inPart && owedVendoredNotice code -> Left [FulfilProblemNoVendoredNotice name part]
+          | otherwise ->
+              Right
+                VendoredPart
+                  { vendoredPartName = part,
+                    vendoredPartLicenses = owedVendoredLicenses code,
+                    vendoredPartText = case texts of
+                      [] -> Nothing
+                      _ -> Just (Text.intercalate "\n" texts)
+                  }
         (problems, _) -> Left problems
 
 -- | The first comment of a C source that is about its copyright: a block
@@ -258,6 +269,9 @@ data FulfilProblem
   | FulfilProblemChoiceMissing !Text !Text ![Text]
   | FulfilProblemStale !Text
   | FulfilProblemStaleVendored !Text !Text
+  | FulfilProblemNoNotice !Text
+  | FulfilProblemNoVendoredNotice !Text !Text
+  | FulfilProblemNoPartTextForVendored !Text !Text
   deriving (Show, Eq)
 
 renderFulfilProblem :: FulfilProblem -> String
@@ -282,3 +296,9 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "it has a fulfilment, but owes nothing any more, so the fulfilment can go."]
   FulfilProblemStaleVendored name part ->
     unwords [concat [Text.unpack name, ":"], "its fulfilment says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
+  FulfilProblemNoNotice name ->
+    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its fulfilment, or override its obligations if none is owed."]
+  FulfilProblemNoVendoredNotice name part ->
+    unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
+  FulfilProblemNoPartTextForVendored name part ->
+    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be among its license files, but it has none."]

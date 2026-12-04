@@ -31,19 +31,25 @@ extra-source-files:
     test_resources/fulfilments/full.json
     test_resources/license-obligations.txt
     test_resources/licenses-invalid-error/no-embedded.txt
-    test_resources/licenses-invalid-error/sections-as-lists.txt
+    test_resources/licenses-invalid-error/part-without-name.txt
+    test_resources/licenses-invalid-error/sections-as-maps.txt
     test_resources/licenses-invalid-error/text-not-a-string.txt
     test_resources/licenses-invalid/no-embedded.json
-    test_resources/licenses-invalid/sections-as-lists.json
+    test_resources/licenses-invalid/part-without-name.json
+    test_resources/licenses-invalid/sections-as-maps.json
     test_resources/licenses-invalid/text-not-a-string.json
     test_resources/licenses/empty.json
     test_resources/licenses/example.json
     test_resources/manifest-invalid-error/override-without-reason.txt
     test_resources/manifest-invalid-error/package-without-outputs.txt
     test_resources/manifest-invalid-error/unknown-use.txt
+    test_resources/manifest-invalid-error/use-embedded.txt
+    test_resources/manifest-invalid-error/use-without-reason.txt
     test_resources/manifest-invalid/override-without-reason.json
     test_resources/manifest-invalid/package-without-outputs.json
     test_resources/manifest-invalid/unknown-use.json
+    test_resources/manifest-invalid/use-embedded.json
+    test_resources/manifest-invalid/use-without-reason.json
     test_resources/manifest/full.json
     test_resources/obligations/example.json
     test_resources/owe-problems.txt

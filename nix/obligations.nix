@@ -1,8 +1,11 @@
 # The first stage: what is distributed, how, under which licences, and so what
 # we owe for it, as obligations.json.
 # The build fails on any part whose licence the policy does not accept for how
-# it is used, on any store path in the runtime closure it cannot account for,
-# and on any Haskell library compiling C that its cSources do not classify.
+# it is used, on anything in the runtime closure or loaded into an executable
+# it cannot account for, and on any Haskell library compiling C that its
+# cSources do not classify, reporting every problem of each kind at once.
+# Each failure says what would resolve it, and an override, script or system
+# library that no longer changes anything is a failure too.
 { lib
 , runCommand
 , closureInfo
@@ -26,8 +29,18 @@
 , isOurs ? _: false
 , policy
   # What licensure cannot know, or knows wrong, about a part, by its name:
-  # its licenses, whose the C is that it compiles, and what it obliges us to.
+  # its licenses, whose the C is that it compiles, how it is used, how the
+  # dependencies it vendors where no walk can see are accounted for, and what
+  # it obliges us to.
 , parts ? { }
+  # Files in the bin directory of what is distributed that are not ELF
+  # executables, such as wrapper scripts, by their name, each with why what
+  # it runs is accounted for, such as being an ELF executable there too.
+, scripts ? { }
+  # Libraries that executables need from outside their RUNPATH, because the
+  # system they run on provides them, such as a graphics driver, by soname,
+  # each with why.
+, systemLibraries ? { }
   # Parts no walk finds, such as a web asset fetched with fetchurl.
 , extraParts ? [ ]
   # What licensure knows about parts many users distribute, for those that
@@ -107,6 +120,10 @@ runCommand "obligations.json"
   # A NEEDED entry of an object without a RUNPATH is one the loader resolves
   # from what it has loaded already, such as glibc's own.
   declare -A seen
+  declare -A scripts=(${lib.concatMapStrings (name: " [${lib.escapeShellArg name}]=1") (builtins.attrNames scripts)} )
+  declare -A systemLibraries=(${lib.concatMapStrings (name: " [${lib.escapeShellArg name}]=1") (builtins.attrNames systemLibraries)} )
+  declare -A used
+  problems=()
   queue=()
   for package in ${lib.escapeShellArgs packages}
   do
@@ -117,8 +134,14 @@ runCommand "obligations.json"
       # it runs links, and so would let that pass as only shipped.
       if ! readelf --file-header "$file" > /dev/null 2>&1
       then
-        echo "$file is not an ELF executable, so what it links cannot be found."
-        exit 1
+        name=$(basename "$file")
+        if [ -n "''${scripts[$name]:-}" ]
+        then
+          used[scripts.$name]=1
+        else
+          problems+=("$file is not an ELF executable, so what it links cannot be found. If what it runs is accounted for otherwise, say why in scripts.$name.")
+        fi
+        continue
       fi
       queue+=("$(realpath "$file")")
     done
@@ -147,11 +170,34 @@ runCommand "obligations.json"
         queue+=("$found")
       elif [ -n "$runpath" ]
       then
-        echo "$file needs $needed, which is in none of: $runpath"
-        exit 1
+        if [ -n "''${systemLibraries[$needed]:-}" ]
+        then
+          used[systemLibraries.$needed]=1
+        else
+          problems+=("$file needs $needed, which is in none of: $runpath. If the system it runs on provides it, say why in systemLibraries.\"$needed\".")
+        fi
       fi
     done
   done
+  for name in "''${!scripts[@]}"
+  do
+    if [ -z "''${used[scripts.$name]:-}" ]
+    then
+      problems+=("scripts.$name: no distributed package has a bin/$name that is not an ELF executable any more, so it can go.")
+    fi
+  done
+  for name in "''${!systemLibraries[@]}"
+  do
+    if [ -z "''${used[systemLibraries.$name]:-}" ]
+    then
+      problems+=("systemLibraries.\"$name\": no executable needs it from outside its RUNPATH any more, so it can go.")
+    fi
+  done
+  if [ ''${#problems[@]} -gt 0 ]
+  then
+    printf '%s\n' "''${problems[@]}"
+    exit 1
+  fi
   for file in "''${!seen[@]}"
   do
     cut -d/ -f1-4 <<< "$file"
