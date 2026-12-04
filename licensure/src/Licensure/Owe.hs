@@ -13,6 +13,7 @@ module Licensure.Owe
   ( OweInputs (..),
     HaskellSource (..),
     obligationsOf,
+    resolveGraph,
     OweProblem (..),
     renderOweProblem,
   )
@@ -26,7 +27,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes, fromMaybe, isJust, isNothing)
+import Data.Maybe (catMaybes, fromMaybe, isJust, isNothing, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -44,6 +45,9 @@ data OweInputs = OweInputs
     -- | The store paths of the closure that hold a shared library, which a
     -- program can load with dlopen without the dynamic loader showing it.
     oweInputsShared :: !(Set StorePath),
+    -- | The outputs of what is linked against that hold a static archive,
+    -- which is all that can be compiled in.
+    oweInputsStatic :: !(Set StorePath),
     -- | What the source of each Haskell library says it compiles besides
     -- Haskell, by the store path of the source, for the sources that were
     -- unpacked.
@@ -70,11 +74,9 @@ obligationsOf manifest inputs =
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
       packages = map (\package -> overrideLicenses (fst (overrideOf package)) package) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
-      isOursOrDistributed :: Package -> Bool
-      isOursOrDistributed package = packageOurs package || packageDistributed package
-      theirs = filter (not . isOursOrDistributed) packages
+      theirs = filter (not . packageOurs) packages
       derived :: Package -> Derived
-      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) theirs
+      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
       decided :: [(Package, Either OweProblem Use)]
       decided = [(package, decideUse (overrideOf package) package (derived package)) | package <- theirs]
       -- Packages of the same name and version, used the same way, are one
@@ -95,7 +97,7 @@ obligationsOf manifest inputs =
       oursResults =
         [ oursPart haskellSources (overrideOf package) package
         | package <- packages,
-          isOursOrDistributed package,
+          packageOurs package,
           packageHaskell package,
           packageLinkedIn package || packageDistributed package
         ]
@@ -113,10 +115,9 @@ obligationsOf manifest inputs =
       problems =
         concat
           [ [OweProblemStaticAsksForSource license | license <- policyAllowedStaticLicenses policy, needsSource [license]],
-            [OweProblemDistributedNotOurs (packageName package) | package <- packages, packageDistributed package, not (packageOurs package)],
             [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
-              Set.member name usedNames || any (\package -> packageName package == name && isOursOrDistributed package) packages,
+              Set.member name usedNames || any (\package -> packageName package == name && packageOurs package) packages,
               isNothing (partOverrideOpaque (overrideByName manifest name))
             ],
             [problem | (_, Left problem) <- decided],
@@ -130,6 +131,53 @@ obligationsOf manifest inputs =
    in case nubOrdOn renderOweProblem problems of
         [] -> Right (Obligations parts)
         unique -> Left unique
+
+-- | Which packages what is shipped links against, and which what is shipped
+-- is built with directly, given the runtime closure: the code of every
+-- package in it is shipped, as is that of the distributed ones, and with it
+-- what is compiled into that.
+--
+-- * Linked in: what any of that links against, and from there what those hand
+--   on to whatever links against them.
+-- * Built with directly: what the distributed packages, and what of ours is
+--   shipped, link against, what a static build of that compiles in besides
+--   it, and what builds any of it, or those.
+--   The rest of what is shipped is handed on as it is, so how it is built is
+--   left to its licenses as nixpkgs knows them.
+resolveGraph :: Set StorePath -> [Package] -> [Package]
+resolveGraph inClosure packages =
+  let byKey = Map.fromList [(packageKey package, package) | package <- packages]
+      named :: [Text] -> [Package]
+      named = mapMaybe (`Map.lookup` byKey)
+      shipped = [package | package <- packages, packageDistributed package || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)]
+      reach :: (Package -> [Text]) -> [Package] -> Set Text
+      reach next start =
+        let go :: Set Text -> [Package] -> Set Text
+            go seen = \case
+              [] -> seen
+              package : rest
+                | Set.member (packageKey package) seen -> go seen rest
+                | otherwise -> go (Set.insert (packageKey package) seen) (named (next package) ++ rest)
+         in go Set.empty start
+      -- What is distributed, and what of ours is shipped, which nothing but
+      -- this vouches for.
+      roots = filter (\package -> packageDistributed package || packageOurs package) shipped
+      linked = reach packagePropagates (named (concatMap packageLinksAgainst shipped))
+      -- What those link against, of which licensure must know how each is
+      -- used.
+      linkedByDistributed = named (Set.toList (reach packagePropagates (named (concatMap packageLinksAgainst roots))))
+      direct =
+        Set.unions
+          [ Set.fromList (map packageKey linkedByDistributed),
+            Set.fromList (concatMap packageCompiledInWith linkedByDistributed),
+            Set.fromList (concatMap packageBuiltWith (roots ++ linkedByDistributed))
+          ]
+   in [ package
+          { packageLinkedIn = Set.member (packageKey package) linked,
+            packageDirect = Set.member (packageKey package) direct
+          }
+      | package <- packages
+      ]
 
 -- | The names of the outputs of a package that are in the runtime closure.
 closureOutputs :: Set StorePath -> Package -> [Text]
@@ -185,32 +233,47 @@ data Derived
 
 -- | How the walk and the dynamic loader say a package is used:
 --
+-- * shipped, if it is distributed, and so not ours, because it is handed on
+--   as it is;
 -- * loaded, if the dynamic loader loads an output of it, or of a package of
 --   the same name and version, into a distributed executable, or if it is in
 --   the runtime closure and holds a shared library, which a program can load
 --   with dlopen;
--- * undecided, if it is linked against and in the runtime closure otherwise;
+-- * undecided, if it is linked against and in the runtime closure otherwise,
+--   and holds a static archive, so that it may be compiled in as well;
 -- * shipped, if it is in the runtime closure otherwise;
--- * compiled in, if something distributed links against it;
+-- * compiled in, if something distributed links against it, and it holds a
+--   static archive, without which it cannot be;
 -- * and otherwise not used at all.
 --
 -- By name and version, because one package may only copy the outputs of
 -- another, and so be loaded where the other is.
-derivedUse :: Set StorePath -> Set StorePath -> Set StorePath -> [Package] -> Package -> Derived
-derivedUse inClosure linked shared packages package =
+derivedUse :: Set StorePath -> Set StorePath -> Set StorePath -> Set StorePath -> [Package] -> Package -> Derived
+derivedUse inClosure linked shared static packages package =
   let holding :: Set StorePath -> Set (Text, Text)
       holding paths = Set.fromList [nameAndVersion other | other <- packages, any ((`Set.member` paths) . outputPath) (packageOutputs other)]
       loaded = holding linked
       sharing = holding shared
+      archived = any ((`Set.member` static) . outputPath) (packageOutputs package)
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
       key = nameAndVersion package
-   in case (inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
-        (True, True, _, _) -> DerivedUse UseDynamic
-        (True, False, True, _) -> DerivedUndecided
-        (True, False, False, True) -> DerivedUse UseDynamic
-        (True, False, False, False) -> DerivedUse UseShipped
-        (False, _, True, _) -> DerivedUse UseStatic
-        (False, _, False, _) -> DerivedUse UseNone
+   in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
+        -- What is distributed but not ours is shipped as it is, whatever
+        -- loads what of it.
+        (True, _, _, _, _) -> DerivedUse UseShipped
+        (False, True, True, _, _) -> DerivedUse UseDynamic
+        (False, True, False, True, True)
+          | archived -> DerivedUndecided
+          | otherwise -> DerivedUse UseDynamic
+        (False, True, False, True, False)
+          | archived -> DerivedUndecided
+          | otherwise -> DerivedUse UseShipped
+        (False, True, False, False, True) -> DerivedUse UseDynamic
+        (False, True, False, False, False) -> DerivedUse UseShipped
+        (False, False, _, True, _)
+          | archived -> DerivedUse UseStatic
+          | otherwise -> DerivedUse UseNone
+        (False, False, _, False, _) -> DerivedUse UseNone
 
 -- | How a package is used: as the user's override says, or else as derived,
 -- or else, where that leaves it undecided or unused, as licensure knows.
@@ -522,7 +585,7 @@ staleOverrideProblems manifest inClosure packages grouped =
       usedAs :: Text -> [Package]
       usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone]
       oursHaskell :: Text -> Bool
-      oursHaskell name = any (\package -> packageName package == name && packageHaskell package && (packageOurs package || packageDistributed package)) packages
+      oursHaskell name = any (\package -> packageName package == name && packageHaskell package && packageOurs package) packages
    in concat
         [ [OweProblemStale name | (name, override) <- Map.toList (manifestParts manifest), not (applies name override)],
           [ OweProblemStaleCSources name
@@ -556,7 +619,6 @@ data OweProblem
   | OweProblemDuplicateName !Section !Text !Text
   | OweProblemUseUnneeded !Text !Use
   | OweProblemOpaqueUnneeded !Text
-  | OweProblemDistributedNotOurs !Text
   | OweProblemUnused !Text
   | OweProblemUndecided !Text
   | OweProblemMembersDiffer !Text !Text
@@ -601,8 +663,6 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its use is overridden as", concat [renderUse use, ","], "which is how licensure finds it used, so the override can go."]
   OweProblemOpaqueUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go."]
-  OweProblemDistributedNotOurs name ->
-    unwords [concat [Text.unpack name, ":"], "it is distributed, but isOurs does not say we hold its copyright, so licensure would list nothing for it; say so in isOurs if we do, and otherwise distribute what depends on it instead."]
   OweProblemUnused name ->
     unwords [concat [Text.unpack name, ":"], "what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why."]
   OweProblemUndecided name ->

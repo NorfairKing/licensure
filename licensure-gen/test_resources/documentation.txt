@@ -38,6 +38,13 @@
       [37mshared-file[m: # [32mor null[m
         [33m<string>[m
     
+    [34mThe store paths of what is linked against that hold a static archive, one per line[m
+    option: [37m--static-file[m [33mFILE_PATH[m
+    env: [37mSTATIC_FILE[m [33mFILE_PATH[m
+    config:
+      [37mstatic-file[m: # [32mor null[m
+        [33m<string>[m
+    
     [34mThe unpacked sources, each in a directory named for its store path[m
     option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
     env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
@@ -93,6 +100,7 @@
       [37m--closure-file[m  [34mThe store paths of the runtime closure of what is distributed, one per line[m         
       [37m--linked-file[m   [34mThe store paths that are loaded into the distributed executables, one per line[m      
       [37m--shared-file[m   [34mThe store paths of the runtime closure that hold a shared library, one per line[m     
+      [37m--static-file[m   [34mThe store paths of what is linked against that hold a static archive, one per line[m  
       [37m--sources-dir[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
       [37m--out-file[m      [34mWhere to write what we owe[m                                                          
   [35mfulfil[m [34mFind what fulfils every obligation, and write what a licenses page lists.[m
@@ -106,6 +114,7 @@
   [37mCLOSURE_FILE[m [33mFILE_PATH[m       [34mThe store paths of the runtime closure of what is distributed, one per line[m         
   [37mLINKED_FILE[m [33mFILE_PATH[m        [34mThe store paths that are loaded into the distributed executables, one per line[m      
   [37mSHARED_FILE[m [33mFILE_PATH[m        [34mThe store paths of the runtime closure that hold a shared library, one per line[m     
+  [37mSTATIC_FILE[m [33mFILE_PATH[m        [34mThe store paths of what is linked against that hold a static archive, one per line[m  
   [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
   [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what we owe[m                                                          
   [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m   [34mWhat we owe, as the obligations command wrote it[m                                    
@@ -128,6 +137,10 @@
     [33m<string>[m
   [34mThe store paths of the runtime closure that hold a shared library, one per line[m
   [37mshared-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe store paths of what is linked against that hold a static archive, one per line[m
+  [37mstatic-file[m:
     # [32mor null[m
     [33m<string>[m
   [34mThe unpacked sources, each in a directory named for its store path[m

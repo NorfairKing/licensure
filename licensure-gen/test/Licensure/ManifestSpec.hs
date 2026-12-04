@@ -44,7 +44,12 @@ spec = do
             { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
               manifestPackages =
                 [ Package
-                    { packageName = "glibc",
+                    { packageKey = "/nix/store/h-glibc.drv",
+                      packageName = "glibc",
+                      packageLinksAgainst = [],
+                      packagePropagates = [],
+                      packageCompiledInWith = [],
+                      packageBuiltWith = [],
                       packageVersion = "2.42",
                       packageLicenses = [PackageLicense LicenseLGPL21OrLater True],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
@@ -57,7 +62,12 @@ spec = do
                       packageDirect = True
                     },
                   Package
-                    { packageName = "hashable",
+                    { packageKey = "/nix/store/h-hashable.drv",
+                      packageName = "hashable",
+                      packageLinksAgainst = [],
+                      packagePropagates = [],
+                      packageCompiledInWith = [],
+                      packageBuiltWith = [],
                       packageVersion = "1.5",
                       packageLicenses = [PackageLicense LicenseBSD3Clause True, PackageLicense (LicenseOther "unfree") False],
                       packageSource = Nothing,

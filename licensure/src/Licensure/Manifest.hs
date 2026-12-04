@@ -99,7 +99,9 @@ instance HasCodec StorePath where
   codec = dimapCodec StorePath unStorePath codec
 
 data Package = Package
-  { packageName :: !Text,
+  { -- | Its derivation, by which other packages name it.
+    packageKey :: !Text,
+    packageName :: !Text,
     packageVersion :: !Text,
     packageLicenses :: ![PackageLicense],
     -- | Where its license files are.
@@ -107,7 +109,17 @@ data Package = Package
     -- | Everything it is built from, with the patches applied to it.
     packageSources :: ![StorePath],
     packageOutputs :: ![Output],
-    -- | Whether the distributed packages link against it.
+    -- | What it links against, by key.
+    packageLinksAgainst :: ![Text],
+    -- | What of that it hands on to whatever links against it, by key.
+    packagePropagates :: ![Text],
+    -- | What a static build of whatever links against it compiles in besides
+    -- it, by key.
+    packageCompiledInWith :: ![Text],
+    -- | What builds it, if its code can be shipped, by key.
+    packageBuiltWith :: ![Text],
+    -- | Whether what is shipped links against it, which licensure decides once
+    -- it knows the runtime closure, see 'Licensure.Owe.resolveGraph'.
     packageLinkedIn :: !Bool,
     -- | Whether isOurs says we hold its copyright, so its licenses do not
     -- bind us.
@@ -117,9 +129,10 @@ data Package = Package
     -- | Whether it is a Haskell library, whose cabal file says which foreign
     -- sources it compiles.
     packageHaskell :: !Bool,
-    -- | Whether what is distributed is built with it directly, rather than it
+    -- | Whether what is shipped is built with it directly, rather than it
     -- being found only as a dependency of what is, so that licensure must
-    -- know how it is used.
+    -- know how it is used, which licensure decides once it knows the runtime
+    -- closure.
     packageDirect :: !Bool
   }
   deriving (Show, Eq, Generic)
@@ -130,17 +143,22 @@ instance HasCodec Package where
   codec =
     object "Package" $
       Package
-        <$> requiredField "name" "Name" .= packageName
+        <$> requiredField "key" "Its derivation" .= packageKey
+        <*> requiredField "name" "Name" .= packageName
         <*> requiredField "version" "Version" .= packageVersion
         <*> requiredField "licenses" "Licenses" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
         <*> requiredField "outputs" "Its outputs" .= packageOutputs
-        <*> requiredField "linkedIn" "Whether the distributed packages link against it" .= packageLinkedIn
+        <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
+        <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
+        <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
+        <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
+        <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
         <*> requiredField "ours" "Whether isOurs says we hold its copyright" .= packageOurs
         <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
         <*> requiredField "haskell" "Whether it is a Haskell library" .= packageHaskell
-        <*> requiredField "direct" "Whether what is distributed is built with it directly" .= packageDirect
+        <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
 
 data Output = Output
   { outputName :: !Text,

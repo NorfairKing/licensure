@@ -34,6 +34,7 @@ data ObligationsSettings = ObligationsSettings
     obligationsSettingsClosureFile :: !(Path Abs File),
     obligationsSettingsLinkedFile :: !(Path Abs File),
     obligationsSettingsSharedFile :: !(Path Abs File),
+    obligationsSettingsStaticFile :: !(Path Abs File),
     obligationsSettingsSourcesDir :: !(Path Abs Dir),
     obligationsSettingsOutFile :: !(Path Abs File)
   }
@@ -60,6 +61,11 @@ parseObligationsSettings = do
       [ help "The store paths of the runtime closure that hold a shared library, one per line",
         name "shared-file"
       ]
+  staticFile <-
+    filePathSetting
+      [ help "The store paths of what is linked against that hold a static archive, one per line",
+        name "static-file"
+      ]
   sourcesDir <- sourcesDirSetting
   outFile <-
     filePathSetting
@@ -72,6 +78,7 @@ parseObligationsSettings = do
         obligationsSettingsClosureFile = closureFile,
         obligationsSettingsLinkedFile = linkedFile,
         obligationsSettingsSharedFile = sharedFile,
+        obligationsSettingsStaticFile = staticFile,
         obligationsSettingsSourcesDir = sourcesDir,
         obligationsSettingsOutFile = outFile
       }

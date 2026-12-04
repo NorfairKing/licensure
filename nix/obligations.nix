@@ -20,7 +20,8 @@
 , licensure
 }:
 {
-  # What is distributed, which isOurs must say we hold the copyright of.
+  # What is distributed: what isOurs claims, and anything else, which is
+  # listed as shipped, as it is handed on.
   packages
   # Packages whose store paths end up in the runtime closure without any
   # walked package taking them as an input, such as one spliced into a script.
@@ -35,12 +36,6 @@
   # how the dependencies it vendors where no walk can see are accounted for,
   # and what it obliges us to.
 , parts ? { }
-  # Files in what is distributed that hide what they make the dynamic loader
-  # load: executables that are not ELF files, such as wrapper scripts, and ELF
-  # files that set LD_LIBRARY_PATH or LD_PRELOAD, as binary wrappers can, by
-  # their path inside their package, each with why what they run is accounted
-  # for, such as being distributed too.
-, wrappers ? { }
   # Libraries that are needed from outside the search path of the dynamic
   # loader, because the system it runs on provides them, such as a graphics
   # driver, by soname, each with why.
@@ -57,7 +52,8 @@ let
     # nixpkgs' glibc refers to these by store path from libc.so, which no
     # metadata leads to, so everything that links against glibc has them in
     # its runtime closure.
-    extraRoots = extraRoots ++ [ libidn2 libunistring ];
+    inherit extraRoots;
+    closureRoots = [ libidn2 libunistring ];
   };
 
   # [check:ref ManifestFormat]
@@ -69,22 +65,23 @@ let
 
   closure = closureInfo { rootPaths = packages; };
 
-  # The parts that an override says are compiled in, which no walk finds so,
-  # such as a compiler whose runtime is.
-  compiledInByOverride = builtins.attrNames (lib.filterAttrs
-    (_: part: (part.use.is or null) == "static")
+  # The parts that an override says are used, which a tool can be, such as a
+  # compiler whose runtime is compiled in.
+  usedByOverride = builtins.attrNames (lib.filterAttrs
+    (_: part: (part.use.is or "none") != "none")
     (knownParts // parts));
 
-  # The source of every part, unpacked once for both stages: a part that can
-  # be compiled in whole, because what it compiles is found throughout, and
-  # only the top-level files of anything else, because that is where licence
-  # files are and some sources are large.
+  # The source of every package that can be a part, unpacked once for both
+  # stages: that of a Haskell library in whole, because what it compiles is
+  # found throughout, and only the top-level files of anything else, because
+  # that is where licence files are and some sources are large.
   sources = runCommand "licensure-sources"
     {
       nativeBuildInputs = [ jq zstd lzip unzip ];
       passAsFile = [ "manifest" ];
       inherit manifest;
-      compiledIn = builtins.toJSON compiledInByOverride;
+      usedByOverride = builtins.toJSON usedByOverride;
+      codeKeys = builtins.toJSON walk.codeKeys;
     } ''
     unpack() {
       mkdir -p "$2"
@@ -105,14 +102,13 @@ let
       fi
     }
     mkdir $out
-    for src in $(jq -r --argjson compiledIn "$compiledIn" '.packages[] | select(.linkedIn or .haskell or (.name as $name | $compiledIn | index($name))) | .src // empty' "$manifestPath" | sort -u)
+    for src in $(jq -r '.packages[] | select(.haskell) | .src // empty' "$manifestPath" | sort -u)
     do
       unpack "$src" "$out/$(basename "$src")" full
     done
-    for path in $(cat ${closure}/store-paths)
+    for src in $(jq -r --argjson codeKeys "$codeKeys" --argjson used "$usedByOverride" '.packages[] | select((.key as $key | $codeKeys | index($key)) or (.name as $name | $used | index($name))) | .src // empty' "$manifestPath" | sort -u)
     do
-      src=$(jq -r --arg path "$path" 'first(.packages[] | select(.outputs | map(.path) | index($path)) | .src // empty) // empty' "$manifestPath")
-      if [ -n "$src" ] && [ ! -e "$out/$(basename "$src")" ]
+      if [ ! -e "$out/$(basename "$src")" ]
       then
         unpack "$src" "$out/$(basename "$src")" top
       fi
@@ -128,63 +124,49 @@ runCommand "obligations.json"
   inherit manifest;
   passthru = { inherit sources; inherit (walk) packages; };
 } ''
-  declare -A wrappers=(${shellSet wrappers} )
   declare -A systemLibraries=(${shellSet systemLibraries} )
   declare -A used
   problems=()
 
-  # Every ELF file of what is distributed is traced, and every other
-  # executable must be a wrapper someone accounted for, because it would hide
-  # what the program it runs loads, and so let that pass as only shipped.
-  # So must an ELF file that sets what the dynamic loader loads.
+  # Every ELF file of the runtime closure is traced, because the code of
+  # every package in it is shipped, and with it what that loads: what a
+  # shared library needs is loaded wherever it is, and every shared library
+  # is taken to be loadable.
+  # An executable that is no ELF file, such as a script, and an ELF file that
+  # sets LD_LIBRARY_PATH or LD_PRELOAD, can hide what the program it runs
+  # loads, but that is in the runtime closure, where every shared library is
+  # held to what is accepted for what is loaded unless someone says it is not.
+  # A shared library traced on its own can need one that only the RPATH of
+  # what loads it finds, so every one of the closure is known by its file
+  # name, to find such a one where the loader's search finds none.
   queue=()
-  for package in ${lib.escapeShellArgs packages}
+  declare -A inClosure
+  for path in $(cat ${closure}/store-paths)
   do
     while IFS= read -r -d $'\0' file
     do
-      name=''${file#"$package"/}
       if ! header=$(readelf --wide --file-header "$file" 2> /dev/null)
       then
-        if [ -x "$file" ]
-        then
-          if [ -n "''${wrappers[$name]:-}" ]
-          then
-            used[wrappers.$name]=1
-          else
-            problems+=("$file is not an ELF file, so what it makes the dynamic loader load cannot be found. If what it runs is accounted for otherwise, say why in wrappers.\"$name\".")
-          fi
-        fi
         continue
       fi
       case "$(sed -n 's/^ *Type: *\([A-Z]*\).*/\1/p' <<< "$header")" in
-        EXEC|DYN) ;;
-        *) continue ;;
+        EXEC|DYN) queue+=("$(realpath "$file")"'||') ;;
       esac
-      if grep --quiet --text --fixed-strings --regexp=LD_LIBRARY_PATH --regexp=LD_PRELOAD "$file"
-      then
-        if [ -n "''${wrappers[$name]:-}" ]
-        then
-          used[wrappers.$name]=1
-        else
-          problems+=("$file names LD_LIBRARY_PATH or LD_PRELOAD, as a binary wrapper that sets them does, so what it makes the dynamic loader load cannot be found. If that is accounted for otherwise, say why in wrappers.\"$name\".")
-        fi
-      fi
-      queue+=("$(realpath "$file")"'||')
-    done < <(find -L "$package" -type f -print0)
+      case "$file" in
+        *.so|*.so.*) inClosure[$(basename "$file")]=$(realpath "$file") ;;
+      esac
+    done < <(find -L "$path" -type f -print0)
   done
-  if [ ''${#queue[@]} -eq 0 ] && [ ''${#wrappers[@]} -eq 0 ]
-  then
-    problems+=("No ELF file is distributed, so nothing it makes the dynamic loader load can be found.")
-  fi
 
-  # Every shared object that the dynamic loader loads into what is
-  # distributed, by its store path, searching as the loader does: an object
-  # already loaded by its soname, then the DT_RPATH of an object without a
+  # Every shared object that the dynamic loader loads into what is shipped,
+  # by its store path, searching as the loader does: an object already
+  # loaded by its soname, then the DT_RPATH of an object without a
   # DT_RUNPATH and of those that loaded it, then its DT_RUNPATH, then the
   # directory of the program interpreter.
   # Each entry of the queue is a file, the DT_RPATH it inherits and the
   # directory of its interpreter, separated by bars.
   declare -A seen
+  declare -A loaded
   declare -A sonames
   unresolved=()
   while [ ''${#queue[@]} -gt 0 ]
@@ -202,6 +184,7 @@ runCommand "obligations.json"
     if [ -n "$interpreter" ]
     then
       defaults=$(dirname "$interpreter")
+      loaded[$(realpath "$interpreter")]=1
       queue+=("$(realpath "$interpreter")"'||'"$defaults")
     fi
     origin=$(dirname "$file")
@@ -241,17 +224,24 @@ runCommand "obligations.json"
       fi
       if [ -n "$found" ]
       then
+        loaded[$found]=1
         queue+=("$found"'|'"$passed"'|'"$defaults")
       else
         unresolved+=("$file"'|'"$needed"'|'"$search")
       fi
     done
   done
-  # One loaded later, by its soname, is what the loader finds first.
+  # One loaded later, by its soname, is what the loader finds first, and
+  # failing that, one of the closure by that name.
   for entry in "''${unresolved[@]}"
   do
     IFS='|' read -r file needed search <<< "$entry"
     if [ -n "''${sonames[$needed]:-}" ]; then continue; fi
+    if [ -n "''${inClosure[$needed]:-}" ]
+    then
+      loaded[''${inClosure[$needed]}]=1
+      continue
+    fi
     if [ -n "''${systemLibraries[$needed]:-}" ]
     then
       used[systemLibraries.$needed]=1
@@ -260,13 +250,6 @@ runCommand "obligations.json"
     fi
   done
 
-  for name in "''${!wrappers[@]}"
-  do
-    if [ -z "''${used[wrappers.$name]:-}" ]
-    then
-      problems+=("wrappers.\"$name\": no distributed package has such a file that hides what it makes the dynamic loader load any more, so it can go.")
-    fi
-  done
   for name in "''${!systemLibraries[@]}"
   do
     if [ -z "''${used[systemLibraries.$name]:-}" ]
@@ -280,7 +263,7 @@ runCommand "obligations.json"
     exit 1
   fi
 
-  for file in "''${!seen[@]}"
+  for file in "''${!loaded[@]}"
   do
     cut -d/ -f1-4 <<< "$file"
   done | sort -u > linked-paths
@@ -296,11 +279,22 @@ runCommand "obligations.json"
     fi
   done > shared-paths
 
+  # Every output of a package found that holds a static archive, so that only
+  # what can be is taken for compiled in.
+  for path in ${lib.escapeShellArgs walk.packageOutputs}
+  do
+    if [ -n "$(find -L "$path" -type f -name '*.a' -print -quit 2> /dev/null)" ]
+    then
+      echo "$path"
+    fi
+  done > static-paths
+
   licensure obligations \
     --manifest-file "$manifestPath" \
     --closure-file ${closure}/store-paths \
     --linked-file "$PWD/linked-paths" \
     --shared-file "$PWD/shared-paths" \
+    --static-file "$PWD/static-paths" \
     --sources-dir ${sources} \
     --out-file "$out"
 ''

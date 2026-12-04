@@ -68,7 +68,7 @@ let
     postFixup = "patchelf --add-needed libGL.so.1 $out/bin/app";
   };
 
-  wrapper = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
+  wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   # What any C program on glibc carries, beside the fixtures' own: the
   # runtime of GCC, compiled in and loaded, and what glibc loads with dlopen.
@@ -122,6 +122,14 @@ let
     packages = [ app ];
   };
 
+  # Only a script that runs the app is distributed.
+  wrapped = obligationsOf {
+    packages = [ wrapperScript ];
+    extraRoots = [ tool app pkgs.runtimeShellPackage ];
+    # Not looked through: this is only about what a wrapper runs.
+    parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
+  };
+
   licenses = fulfilOf {
     inherit obligations;
   };
@@ -172,26 +180,13 @@ in
       fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
     });
 
-  # A wrapper script would hide what the program it runs links.
-  not-elf = failsWith "not-elf" "is not an ELF file, so what it makes the dynamic loader load cannot be found."
-    (obligationsOf {
-      packages = [ wrapper ];
-    });
-
-  # Unless what it runs is distributed too.
-  accounted-wrapper = obligationsOf {
-    packages = [ app wrapper ];
-    extraRoots = [ tool pkgs.runtimeShellPackage ];
-    # Not looked through: this is only about wrappers.
-    parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
-    wrappers."bin/wrapper" = "It runs app, which is distributed too.";
-  };
-
-  stale-wrapper = failsWith "stale-wrapper" "wrappers.\"bin/nothing-like-it\": no distributed package has such a file that hides what it makes the dynamic loader load any more, so it can go."
-    (obligationsOf {
-      packages = [ app ];
-      wrappers."bin/nothing-like-it" = "It used to be a wrapper.";
-    });
+  # What the program a wrapper script runs loads and compiles in is found as
+  # though that program were distributed, because it is shipped, and is ours.
+  wrapper = pkgs.runCommand "e2e-wrapper" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status 'any(.parts[]; .name == "libdynamic" and .use == "dynamic")' ${wrapped}
+    jq --exit-status 'any(.parts[]; .name == "libstatic" and .use == "static")' ${wrapped}
+    touch $out
+  '';
 
   missing-library = failsWith "missing-library" "needs libGL.so.1, which is in none of:"
     (obligationsOf {

@@ -52,7 +52,12 @@ spec =
         write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
         let package name src =
               Package
-                { packageName = name,
+                { packageKey = name,
+                  packageName = name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
                   packageVersion = "1",
                   packageLicenses = [],
                   packageSource = Just (StorePath src),
@@ -75,12 +80,13 @@ spec =
                       package "unpacked-nowhere" "/nix/store/h-gone"
                     ]
                 }
-        inputs <- gatherOweInputs manifest sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y"))
+        inputs <- gatherOweInputs manifest sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y")) (Set.singleton (StorePath "/nix/store/h-z"))
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
               oweInputsLinked = Set.singleton (StorePath "/nix/store/h-x"),
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
+              oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsHaskellSources =
                 Map.fromList
                   [ (StorePath "/nix/store/h-a-1.tar.gz", HaskellSourceForeign (["cbits/a.c", "cbits/a.h", "cbits/odd.x"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "top.h"])),
@@ -198,7 +204,12 @@ spec =
             emptyManifest
               { manifestPackages =
                   [ Package
-                      { packageName = "s",
+                      { packageKey = "s",
+                        packageName = "s",
+                        packageLinksAgainst = [],
+                        packagePropagates = [],
+                        packageCompiledInWith = [],
+                        packageBuiltWith = [],
                         packageVersion = "1",
                         packageLicenses = [PackageLicense LicenseMIT True],
                         packageSource = Nothing,
@@ -211,7 +222,12 @@ spec =
                         packageDirect = False
                       },
                     Package
-                      { packageName = "l",
+                      { packageKey = "l",
+                        packageName = "l",
+                        packageLinksAgainst = [],
+                        packagePropagates = [],
+                        packageCompiledInWith = [],
+                        packageBuiltWith = [],
                         packageVersion = "1",
                         packageLicenses = [PackageLicense LicenseMIT True],
                         packageSource = Nothing,
@@ -243,6 +259,7 @@ spec =
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = linkedFile,
               obligationsSettingsSharedFile = sharedFile,
+              obligationsSettingsStaticFile = sharedFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
@@ -264,6 +281,7 @@ spec =
               obligationsSettingsClosureFile = manifestFile,
               obligationsSettingsLinkedFile = manifestFile,
               obligationsSettingsSharedFile = manifestFile,
+              obligationsSettingsStaticFile = manifestFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
@@ -280,6 +298,7 @@ spec =
               obligationsSettingsClosureFile = closureFile,
               obligationsSettingsLinkedFile = closureFile,
               obligationsSettingsSharedFile = closureFile,
+              obligationsSettingsStaticFile = closureFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }

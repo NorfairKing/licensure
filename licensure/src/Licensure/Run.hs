@@ -58,8 +58,9 @@ runObligations settings = do
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
   linked <- Set.fromList <$> readStorePaths (obligationsSettingsLinkedFile settings)
   shared <- Set.fromList <$> readStorePaths (obligationsSettingsSharedFile settings)
-  inputs <- gatherOweInputs manifest (obligationsSettingsSourcesDir settings) closure linked shared
-  case obligationsOf manifest inputs of
+  static <- Set.fromList <$> readStorePaths (obligationsSettingsStaticFile settings)
+  inputs <- gatherOweInputs manifest (obligationsSettingsSourcesDir settings) closure linked shared static
+  case obligationsOf manifest {manifestPackages = resolveGraph (Set.fromList closure) (manifestPackages manifest)} inputs of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
 
@@ -84,8 +85,8 @@ readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsF
 
 -- | What the source of every Haskell library that was unpacked says it
 -- compiles besides Haskell.
-gatherOweInputs :: Manifest -> Path Abs Dir -> [StorePath] -> Set StorePath -> Set StorePath -> IO OweInputs
-gatherOweInputs manifest sourcesDir closure linked shared = do
+gatherOweInputs :: Manifest -> Path Abs Dir -> [StorePath] -> Set StorePath -> Set StorePath -> Set StorePath -> IO OweInputs
+gatherOweInputs manifest sourcesDir closure linked shared static = do
   let sources = Set.fromList [source | package <- manifestPackages manifest, packageHaskell package, Just source <- [packageSource package]]
   haskellSources <- fmap catMaybes $ forM (Set.toList sources) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
@@ -95,6 +96,7 @@ gatherOweInputs manifest sourcesDir closure linked shared = do
       { oweInputsClosure = closure,
         oweInputsLinked = linked,
         oweInputsShared = shared,
+        oweInputsStatic = static,
         oweInputsHaskellSources = Map.fromList haskellSources
       }
 

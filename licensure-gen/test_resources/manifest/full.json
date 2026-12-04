@@ -30,13 +30,13 @@
       "direct": true,
       "distributed": false,
       "haskell": false,
+      "key": "/nix/store/h-glibc.drv",
       "licenses": [
         {
           "free": true,
           "name": "LGPL-2.1-or-later"
         }
       ],
-      "linkedIn": false,
       "name": "glibc",
       "ours": false,
       "outputs": [
@@ -60,6 +60,7 @@
       "direct": true,
       "distributed": false,
       "haskell": true,
+      "key": "/nix/store/h-hashable.drv",
       "licenses": [
         {
           "free": true,

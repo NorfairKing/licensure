@@ -1,43 +1,33 @@
-# [tag:Walk] Every package the given ones are built with that can end up in
-# what they distribute, with what nixpkgs says about its licence, by the
-# conventions of nixpkgs alone.
+# [tag:Walk] Every package that the given ones, or what they ship, can be
+# built from, with what nixpkgs says about its licence, and how each is built
+# from others, by the conventions of nixpkgs alone.
 #
-# What they link against: their buildInputs and propagatedBuildInputs, and
-# from there only propagatedBuildInputs, which is what nixpkgs hands on to
-# whatever links against a package.
+# Which of them are compiled in, and which what is shipped is built with
+# directly, licensure decides once it knows the runtime closure, because the
+# code of every package in it is shipped, and with it what is compiled into
+# that.
+# So this only records, for each package, what it links against (its
+# buildInputs and propagatedBuildInputs), what of that it hands on to whatever
+# links against it (its propagatedBuildInputs), what a static build of what
+# links against it compiles in besides it, and what builds it: its
+# nativeBuildInputs, what those hand on to whatever they build (their
+# depsTargetTarget and depsTargetTargetPropagated, such as the runtime
+# libraries GHC links into every program), and its compiler's runtime
+# libraries and libc.
 #
-# What they are built with directly, so that licensure must know how each is
-# used: the packages themselves and what they link against, the buildInputs of
-# that, which a static build compiles in, their compiler's runtime libraries
-# and libc, what builds them (their nativeBuildInputs), and what those hand on
-# to whatever they build (their depsTargetTarget and
-# depsTargetTargetPropagated, such as the runtime libraries GHC links into
-# every program), together with extraRoots.
-#
-# What can be in their runtime closure: everything reached from those through
-# buildInputs and propagatedBuildInputs.
+# Packages that can be in the runtime closure are found from the given ones,
+# extraRoots and closureRoots, through what they link against and what builds
+# them; a tool is not followed into what builds it in turn.
 # A store path that ends up in the runtime closure some other way, such as one
 # spliced into a script, is not found here, so the check fails on it until it
 # is added to extraRoots.
 { lib }:
-{ packages, extraRoots, isOurs }:
+{ packages, extraRoots, closureRoots, isOurs }:
 let
   derivationsIn = list: builtins.filter (dep: dep != null && lib.isDerivation dep) (lib.flatten list);
   keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
-  item = pkg: { key = keyOf pkg; inherit pkg; };
   linksAgainst = pkg: derivationsIn [ (pkg.buildInputs or [ ]) (pkg.propagatedBuildInputs or [ ]) ];
-  toolchainOf = pkg:
-    let cc = pkg.stdenv.cc or null;
-    in derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
-  builtWith = pkg: derivationsIn [ (pkg.nativeBuildInputs or [ ]) ];
-  handedOnBy = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
-  setOf = pkgs: builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) pkgs);
-
-  linkedIn = map (it: it.pkg) (builtins.genericClosure {
-    startSet = map item (lib.concatMap linksAgainst packages);
-    operator = it: map item (derivationsIn [ (it.pkg.propagatedBuildInputs or [ ]) ]);
-  });
-  builtFrom = packages ++ linkedIn;
+  propagates = pkg: derivationsIn [ (pkg.propagatedBuildInputs or [ ]) ];
   isHaskellLibrary = pkg: pkg.isHaskellLibrary or false;
   # What a static build of what links against a package compiles in besides
   # it: its buildInputs, but for the Haskell libraries among those of a
@@ -47,19 +37,27 @@ let
   compiledInWith = pkg: builtins.filter
     (dep: !(isHaskellLibrary pkg && isHaskellLibrary dep))
     (derivationsIn [ (pkg.buildInputs or [ ]) ]);
-  direct = packages ++ extraRoots ++ linkedIn
-    ++ lib.concatMap compiledInWith linkedIn
-    ++ lib.concatMap toolchainOf builtFrom
-    ++ lib.concatMap builtWith builtFrom
-    ++ lib.concatMap handedOnBy (lib.concatMap builtWith builtFrom);
-  isLinkedIn = setOf linkedIn;
-  isDistributed = setOf packages;
-  isDirect = setOf direct;
+  builtWith = pkg:
+    let
+      cc = pkg.stdenv.cc or null;
+      native = derivationsIn [ (pkg.nativeBuildInputs or [ ]) ];
+      handedOn = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
+    in
+    native ++ lib.concatMap handedOn native
+    ++ derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
 
+  # Code, whose code can be shipped, and tools, which only build it.
+  item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
   found = builtins.genericClosure {
-    startSet = map item direct;
-    operator = it: map item (linksAgainst it.pkg);
+    startSet = map (item "code") (packages ++ extraRoots ++ closureRoots);
+    operator = it:
+      if it.kind == "code"
+      then map (item "code") (linksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
+      else map (item "tool") (linksAgainst it.pkg);
   };
+  # Each package once, as code where it is found as both.
+  byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind > b.kind) found));
+  isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);
 
   # A licence as an SPDX expression, for the compound ones nixpkgs builds with
   # its OR, AND and WITH.
@@ -93,6 +91,9 @@ let
   # Java, PHP, Dart and .NET packages.
   isOpaque = pkg: builtins.any (attr: pkg ? ${attr}) [
     "cargoDeps"
+    # What crane builds with.
+    "cargoVendorDir"
+    "cargoArtifacts"
     "goModules"
     "npmDeps"
     "pnpmDeps"
@@ -116,6 +117,7 @@ let
       srcs = map (src: "${src}") (srcsOf pkg);
     in
     {
+      key = keyOf pkg;
       inherit name;
       version = pkg.version or parsed.version;
       licenses = map
@@ -128,14 +130,22 @@ let
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);
-      linkedIn = isLinkedIn ? ${it.key};
+      linksAgainst = map keyOf (linksAgainst pkg);
+      propagates = map keyOf (propagates pkg);
+      compiledInWith = map keyOf (compiledInWith pkg);
+      builtWith = map keyOf (if it.kind == "code" then builtWith pkg else [ ]);
       ours = isOurs name;
-      distributed = isDistributed ? ${it.key};
-      haskell = pkg.isHaskellLibrary or false;
-      direct = isDirect ? ${it.key};
+      distributed = isDistributed ? ${keyOf pkg};
+      haskell = isHaskellLibrary pkg;
     };
+  code = builtins.filter (it: it.kind == "code") (builtins.attrValues byKey);
 in
 {
-  packages = map packageOf found;
-  opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) found));
+  packages = map packageOf (builtins.attrValues byKey);
+  opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey)));
+  # Every output of every package found, built, to look in for static
+  # archives, because one found only as a dependency of a tool can still be
+  # linked against.
+  codeKeys = map (it: keyOf it.pkg) code;
+  packageOutputs = lib.concatMap (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ])) (builtins.attrValues byKey);
 }

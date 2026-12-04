@@ -20,13 +20,19 @@ spec = do
             { oweInputsClosure = [],
               oweInputsLinked = Set.empty,
               oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
               oweInputsHaskellSources = Map.empty
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
     let package name version licenses =
           Package
-            { packageName = name,
+            { packageKey = Text.concat ["/drv/", name, "-", version],
+              packageName = name,
+              packageLinksAgainst = [],
+              packagePropagates = [],
+              packageCompiledInWith = [],
+              packageBuiltWith = [],
               packageVersion = version,
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
@@ -43,13 +49,15 @@ spec = do
     let cLibrary name = (package name "1" [PackageLicense LicenseMIT True]) {packageHaskell = False}
     let declaredNone = emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}
     -- Inputs in which every Haskell library of the manifest compiles nothing
-    -- but Haskell, unless the inputs say otherwise.
+    -- but Haskell, and every package holds a static archive, unless the inputs
+    -- say otherwise.
     let withSources manifest inputs =
           inputs
             { oweInputsHaskellSources =
                 Map.union
                   (oweInputsHaskellSources inputs)
-                  (Map.fromList [(source, HaskellSourceForeign []) | p <- manifestPackages manifest, packageHaskell p, Just source <- [packageSource p]])
+                  (Map.fromList [(source, HaskellSourceForeign []) | p <- manifestPackages manifest, packageHaskell p, Just source <- [packageSource p]]),
+              oweInputsStatic = Set.union (oweInputsStatic inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p])
             }
     let run manifest inputs = obligationsOf manifest (withSources manifest inputs)
     -- What licensure owes for a part found by the walk, used the given way,
@@ -66,6 +74,17 @@ spec = do
               owedPartVendored = [],
               owedPartOverridden = []
             }
+
+    it "takes nothing for compiled in that holds no static archive, though it is linked against" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ (static "shared-only") {packageDirect = True},
+                static "also-shared-only"
+              ]
+          }
+        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/shared-only", HaskellSourceForeign []), (StorePath "/src/also-shared-only", HaskellSourceForeign [])]}
+        `shouldBe` Left [OweProblemUnused "shared-only"]
 
     it "owes nothing for nothing" $
       run emptyManifest noInputs `shouldBe` Right (Obligations [])
@@ -384,18 +403,21 @@ spec = do
               ]
           )
 
-    it "reports a distributed package that isOurs does not say is ours" $
+    it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run
         emptyManifest
           { manifestPackages =
-              [ (package "git" "1" [])
+              [ (package "git" "1" [PackageLicense LicenseGPL3Only True])
                   { packageDistributed = True,
                     packageLinkedIn = True
                   }
               ]
           }
         noInputs
-        `shouldBe` Left [OweProblemDistributedNotOurs "git"]
+          { oweInputsClosure = [StorePath "/nix/store/h-git-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-git-1"]
+          }
+        `shouldBe` Right (Obligations [owed "git" "1" SectionShipped [LicenseGPL3Only] True True])
 
     it "finds the code a Haskell library vendors, and records the overrides of its licenses" $
       run
@@ -1168,7 +1190,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "claimed-not" "1" []) {packageDistributed = True},
+              [ (package "claimed-not" "1" [PackageLicense LicenseMIT True]) {packageDistributed = True},
                 (static "mine") {packageOurs = True},
                 cLibrary "c"
               ],
@@ -1180,8 +1202,7 @@ spec = do
           }
         noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/claimed-not", HaskellSourceForeign ["a.c"])]}
         `shouldBe` Left
-          [ OweProblemDistributedNotOurs "claimed-not",
-            OweProblemStaleCSources "c",
+          [ OweProblemStaleCSources "c",
             OweProblemStaleVendored "c"
           ]
 
@@ -1208,6 +1229,101 @@ spec = do
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-library-1", StorePath "/nix/store/h-library-1-bin"]}
         `shouldBe` Left [OweProblemStale "library"]
+
+  describe "resolveGraph" $ do
+    let node key =
+          Package
+            { packageKey = key,
+              packageName = key,
+              packageVersion = "1",
+              packageLicenses = [],
+              packageSource = Nothing,
+              packageSources = [],
+              packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
+              packageLinksAgainst = [],
+              packagePropagates = [],
+              packageCompiledInWith = [],
+              packageBuiltWith = [],
+              packageLinkedIn = False,
+              packageOurs = False,
+              packageDistributed = False,
+              packageHaskell = False,
+              packageDirect = False
+            }
+    let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
+
+    it "takes what what is distributed links against, and what that hands on, for linked in and built with directly, with what builds and is compiled in with those" $
+      flags
+        ( resolveGraph
+            Set.empty
+            [ (node "app")
+                { packageDistributed = True,
+                  packageOurs = True,
+                  packageLinksAgainst = ["lib"],
+                  packageBuiltWith = ["compiler"]
+                },
+              (node "lib")
+                { packagePropagates = ["handed-on"],
+                  packageCompiledInWith = ["static-dep"],
+                  packageBuiltWith = ["generator"]
+                },
+              node "handed-on",
+              node "static-dep",
+              node "generator",
+              node "compiler",
+              node "unrelated"
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("lib", True, True),
+                     ("handed-on", True, True),
+                     ("static-dep", False, True),
+                     ("generator", False, True),
+                     ("compiler", False, True),
+                     ("unrelated", False, False)
+                   ]
+
+    it "takes what a shipped package of others links against for linked in, but leaves how it is built to it" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-tool"])
+            [ (node "tool")
+                { packageLinksAgainst = ["its-lib"],
+                  packageBuiltWith = ["its-compiler"]
+                },
+              node "its-lib",
+              node "its-compiler"
+            ]
+        )
+        `shouldBe` [ ("tool", False, False),
+                     ("its-lib", True, False),
+                     ("its-compiler", False, False)
+                   ]
+
+    it "treats a shipped package of ours as what is distributed" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-wrapped"])
+            [ (node "wrapped")
+                { packageOurs = True,
+                  packageLinksAgainst = ["lib"],
+                  packageBuiltWith = ["compiler"]
+                },
+              node "lib",
+              node "compiler",
+              (node "not-shipped")
+                { packageOurs = True,
+                  packageBuiltWith = ["other-compiler"]
+                },
+              node "other-compiler"
+            ]
+        )
+        `shouldBe` [ ("wrapped", False, False),
+                     ("lib", True, True),
+                     ("compiler", False, True),
+                     ("not-shipped", False, False),
+                     ("other-compiler", False, False)
+                   ]
 
   describe "renderOweProblem" $
     it "says what to do about every problem" $
@@ -1237,7 +1353,6 @@ spec = do
               OweProblemUseUnneeded "a" UseShipped,
               OweProblemUseUnneeded "a" UseNone,
               OweProblemOpaqueUnneeded "a",
-              OweProblemDistributedNotOurs "a",
               OweProblemUnused "a",
               OweProblemUndecided "a",
               OweProblemMembersDiffer "a" "1",
