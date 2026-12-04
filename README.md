@@ -92,6 +92,24 @@ in one fixed-output derivation, which licensure cannot see into, so it refuses
 any that is used until you say with a part's `opaque` how those are accounted
 for, such as by listing them in `extraParts`.
 
+## What it cannot tell, and takes as given
+
+- That a part's own license files carry the notices of every contributor to
+  it: a copyright line of a contributor in one of its files, under its own
+  license, is not looked for.
+  Code of other projects is, wherever someone declared it.
+- Which of GHC's boot libraries a program links, so every one is listed; and
+  which of GCC's runtime libraries, so the code of others in either is listed.
+- That the GCC Runtime Library Exception and the linking exceptions in
+  libiberty and glibc's soft-fp cover the runtime libraries shipped beside a
+  program as well as those compiled into it, so they ask for a notice and not
+  for the source.
+- A shared object loaded with `dlopen` whose file name has no `.so` in it,
+  which is taken for no shared library, so its package is held only to being
+  free if nothing else of it is loaded.
+- Anything about a part beyond what nixpkgs says of it and what someone wrote
+  in `parts`, `fulfilments` or [`nix/known.nix`](nix/known.nix).
+
 ## What licensure knows
 
 Some of what nixpkgs says is wrong or incomplete for the same parts in every
