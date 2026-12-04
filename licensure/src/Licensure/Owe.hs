@@ -52,8 +52,6 @@ obligationsOf manifest inputs =
       overrideOf = fst . overrideFor manifest
       packages = map (overrideLicenses overrideOf) (manifestPackages manifest)
       byOutput = Map.fromList [(output, package) | package <- packages, output <- packageOutputs package]
-      ourPaths = Set.fromList [output | package <- packages, packageOurs package, output <- packageOutputs package]
-      closure = filter (not . (`Set.member` ourPaths)) (oweInputsClosure inputs)
       theirs = filter (not . packageOurs) packages
       derived :: Package -> Use
       derived = derivedUse (Set.fromList (oweInputsClosure inputs)) (oweInputsLinked inputs) theirs
@@ -64,19 +62,19 @@ obligationsOf manifest inputs =
       grouped :: [(Use, NonEmpty Package)]
       grouped =
         [ (use, members)
-        | ((_, _, use), members) <-
+        | ((_, use), members) <-
             Map.toList $
               Map.fromListWith
                 -- Map.fromListWith hands the later one first, and the earlier
                 -- one comes first in what is listed.
                 (flip (<>))
-                [((packageName package, packageVersion package, useOf package), package :| []) | package <- theirs]
+                [((nameAndVersion package, useOf package), package :| []) | package <- theirs]
         ]
       results = [partOf policy (oweInputsCabalFiles inputs) (overrideFor manifest (packageName package)) use members | (use, members@(package :| _)) <- grouped]
       (partProblems, foundParts) = partitionResults results
       extraParts = map extraPart (manifestExtraParts manifest)
       extraProblems = concatMap (extraPartProblems policy) (manifestExtraParts manifest)
-      unknownPaths = [OweProblemUnknownPath path | path <- closure, not (Map.member path byOutput)]
+      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput)]
       staticNames = Set.fromList [packageName package | (UseStatic, package :| _) <- grouped]
       parts =
         sortOn
@@ -106,15 +104,18 @@ obligationsOf manifest inputs =
 -- of another, and so be loaded where the other is.
 derivedUse :: Set StorePath -> Set StorePath -> [Package] -> Package -> Use
 derivedUse inClosure linked packages package =
-  let key :: Package -> (Text, Text)
-      key other = (packageName other, packageVersion other)
-      loaded = Set.fromList [key other | other <- packages, any (`Set.member` linked) (packageOutputs other)]
+  let loaded = Set.fromList [nameAndVersion other | other <- packages, any (`Set.member` linked) (packageOutputs other)]
       inRuntimeClosure = any (`Set.member` inClosure) (packageOutputs package)
-   in case (inRuntimeClosure, Set.member (key package) loaded, packageLinkedIn package) of
+   in case (inRuntimeClosure, Set.member (nameAndVersion package) loaded, packageLinkedIn package) of
         (True, True, _) -> UseDynamic
         (True, False, _) -> UseShipped
         (False, _, True) -> UseStatic
         (False, _, False) -> UseNone
+
+-- | How a part is told apart from others used the same way, and so how it is
+-- listed.
+nameAndVersion :: Package -> (Text, Text)
+nameAndVersion package = (packageName package, packageVersion package)
 
 -- | The part that packages of one name and version make, used the given way,
 -- held to the policy for that.

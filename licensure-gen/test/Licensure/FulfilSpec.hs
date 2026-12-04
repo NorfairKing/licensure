@@ -156,7 +156,7 @@ spec = do
 
     it "lists the code a part vendors, with its notices, or with the part's" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseMIT] True, OwedVendored "w" [LicenseMIT] True]}])
+        (Obligations [(owing "a" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseMIT] True, OwedVendored "w" [LicenseMIT] True, OwedVendored "x" [LicenseCC0] False]}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -184,7 +184,8 @@ spec = do
                     [LicenseCC0]
                     (Just "a and w license")
                     [ VendoredPart "v" [LicenseMIT] (Just "license\n/* Copyright v */\nMIT text\nISC text"),
-                      VendoredPart "w" [LicenseMIT] Nothing
+                      VendoredPart "w" [LicenseMIT] Nothing,
+                      VendoredPart "x" [LicenseCC0] Nothing
                     ]
                     []
                 ]

@@ -395,6 +395,7 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (package "a" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
+                static "b",
                 static "a",
                 package "l" "2" [PackageLicense LicenseMIT True],
                 package "l" "1" [PackageLicense LicenseMIT True]
@@ -408,6 +409,7 @@ spec = do
           ( Obligations
               [ owed "a" "1" SectionStatic [LicenseMIT] True False,
                 owed "a" "2" SectionStatic [LicenseMIT] True False,
+                owed "b" "1" SectionStatic [LicenseMIT] True False,
                 owed "l" "1" SectionDynamic [LicenseMIT] True False,
                 owed "l" "2" SectionDynamic [LicenseMIT] True False
               ]
@@ -428,14 +430,24 @@ spec = do
         noInputs
         `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseMIT] True False) {owedPartSources = [StorePath "/src/a", StorePath "/patch/a"]}])
 
-    it "reports an extra part of the same name, version and use as a part found" $
+    it "reports an extra part of the same name, version and use as a part found, but not of another use" $
       obligationsOf
         emptyManifest
-          { manifestPackages = [static "a"],
-            manifestExtraParts = [ExtraPart "a" "1" [LicenseMIT] SectionStatic]
+          { manifestPackages =
+              [ static "a",
+                package "s" "1" [PackageLicense LicenseMIT True]
+              ],
+            manifestExtraParts =
+              [ ExtraPart "a" "1" [LicenseMIT] SectionStatic,
+                ExtraPart "s" "1" [LicenseMIT] SectionShipped,
+                ExtraPart "s" "1" [LicenseMIT] SectionEmbedded
+              ]
           }
-        noInputs
-        `shouldBe` Left [OweProblemDuplicateName SectionStatic "a" "1"]
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
+        `shouldBe` Left
+          [ OweProblemDuplicateName SectionStatic "a" "1",
+            OweProblemDuplicateName SectionShipped "s" "1"
+          ]
 
     it "uses a part as its override of its use says, held to the policy for that, saying why" $
       obligationsOf
@@ -507,7 +519,8 @@ spec = do
                   ("l", emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "l")}),
                   ("s", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "s")}),
                   ("n", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "n")}),
-                  ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "both")})
+                  ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "both")}),
+                  ("gone", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "gone")})
                 ]
           }
         noInputs
@@ -515,7 +528,8 @@ spec = do
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1"]
           }
         `shouldBe` Left
-          [ OweProblemUseUnneeded "a" UseStatic,
+          [ OweProblemStale "gone",
+            OweProblemUseUnneeded "a" UseStatic,
             OweProblemUseUnneeded "l" UseDynamic,
             OweProblemUseUnneeded "n" UseNone,
             OweProblemUseUnneeded "s" UseShipped
@@ -543,12 +557,21 @@ spec = do
     it "records an override of opaque dependencies" $
       obligationsOf
         emptyManifest
-          { manifestPackages = [package "rusty" "1" [PackageLicense LicenseMIT True]],
-            manifestOpaque = ["rusty"],
-            manifestParts = Map.fromList [("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})]
+          { manifestPackages = [package "rusty" "1" [PackageLicense LicenseMIT True], static "rusty-lib"],
+            manifestOpaque = ["rusty", "rusty-lib"],
+            manifestParts =
+              Map.fromList
+                [ ("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}),
+                  ("rusty-lib", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts too."})
+                ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-rusty-1"]}
-        `shouldBe` Right (Obligations [(owed "rusty" "1" SectionShipped [LicenseMIT] True False) {owedPartOverridden = [Overridden "opaque" (Just "Its crates are extra parts.")]}])
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "rusty-lib" "1" SectionStatic [LicenseMIT] True False) {owedPartOverridden = [Overridden "opaque" (Just "Its crates are extra parts too.")]},
+                (owed "rusty" "1" SectionShipped [LicenseMIT] True False) {owedPartOverridden = [Overridden "opaque" (Just "Its crates are extra parts.")]}
+              ]
+          )
 
     it "takes the user's classification of foreign sources over a cabal file it cannot parse, but not what licensure knows" $
       obligationsOf
@@ -588,11 +611,39 @@ spec = do
           }
         `shouldBe` Left [OweProblemNotAllowedStatic "c" [LicenseLGPL21Only]]
 
-    it "reports a problem once however many outputs share it" $
+    it "holds every package of a part to the policy, and reports a problem once however many share it" $
       obligationsOf
-        emptyManifest {manifestPackages = [(package "u" "1" [PackageLicense (LicenseOther "unfree") False]) {packageOutputs = [StorePath "/nix/store/h-u-1", StorePath "/nix/store/h-u-1-bin"]}]}
-        noInputs {oweInputsClosure = [StorePath "/nix/store/h-u-1", StorePath "/nix/store/h-u-1-bin"]}
-        `shouldBe` Left [OweProblemUnfree "u" [LicenseOther "unfree"]]
+        emptyManifest
+          { manifestPackages =
+              [ package "d" "1" [PackageLicense LicenseMIT True],
+                (package "d" "1" [PackageLicense LicenseGPL3Only True]) {packageOutputs = [StorePath "/nix/store/h-d-1-lib"]},
+                package "u" "1" [PackageLicense LicenseMIT True],
+                (package "u" "1" [PackageLicense (LicenseOther "unfree") False]) {packageOutputs = [StorePath "/nix/store/h-u-1-bin"]},
+                (package "u" "1" [PackageLicense (LicenseOther "unfree") False]) {packageOutputs = [StorePath "/nix/store/h-u-1-doc"]}
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-d-1", StorePath "/nix/store/h-d-1-lib", StorePath "/nix/store/h-u-1", StorePath "/nix/store/h-u-1-bin", StorePath "/nix/store/h-u-1-doc"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-d-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemNotAllowed "d" [LicenseGPL3Only],
+            OweProblemUnfree "u" [LicenseOther "unfree"]
+          ]
+
+    it "reports the problems of parts by name and then version" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ (package "b" "1" [PackageLicense LicenseGPL3Only True]) {packageLinkedIn = True},
+                (package "a" "2" [PackageLicense LicenseGPL3Only True]) {packageLinkedIn = True}
+              ]
+          }
+        noInputs
+        `shouldBe` Left
+          [ OweProblemNotAllowedStatic "a" [LicenseGPL3Only],
+            OweProblemNotAllowedStatic "b" [LicenseGPL3Only]
+          ]
 
   describe "renderOweProblem" $
     it "says what to do about every problem" $
