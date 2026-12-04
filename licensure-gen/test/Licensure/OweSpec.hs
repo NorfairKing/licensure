@@ -221,6 +221,47 @@ spec = do
             OweProblemVendoredUndeclared "undeclared"
           ]
 
+    it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            manifestPackages = [cLibrary "loaded"],
+            manifestParts =
+              Map.fromList
+                [("loaded", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "l" [LicenseLGPL21Only]] "Its lib holds l.")})]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-loaded-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "loaded" "1" SectionDynamic [LicenseMIT] True True)
+                  { owedPartVendored = [OwedVendored "l" [LicenseLGPL21Only] True],
+                    owedPartOverridden = [Overridden "vendored" (Just "Its lib holds l.")]
+                  }
+              ]
+          )
+
+    it "hands on the code of others a shipped part holds as it is, whatever its licenses, and owes its source if they ask for it" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            manifestPackages = [cLibrary "shipped"],
+            manifestParts =
+              Map.fromList
+                [("shipped", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "g" [LicenseGPL3Only]] "Its lib holds g.")})]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-shipped-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "shipped" "1" SectionShipped [LicenseMIT] True True)
+                  { owedPartVendored = [OwedVendored "g" [LicenseGPL3Only] True],
+                    owedPartOverridden = [Overridden "vendored" (Just "Its lib holds g.")]
+                  }
+              ]
+          )
+
     it "lists the code of other projects that is declared, with what each owes" $
       run
         emptyManifest
@@ -402,6 +443,29 @@ spec = do
                   }
               ]
           )
+
+    it "holds the code of other projects a library of ours compiles to what is accepted for what is compiled in" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [],
+            manifestPackages =
+              [ (static "ours") {packageOurs = True},
+                (static "also-ours") {packageOurs = True}
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseMIT] ["m.c"]])}),
+                  ("also-ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "g" [LicenseGPL3Only] ["g.c"]])})
+                ]
+          }
+        noInputs
+          { oweInputsHaskellSources =
+              Map.fromList
+                [ (StorePath "/src/ours", HaskellSourceForeign ["m.c"]),
+                  (StorePath "/src/also-ours", HaskellSourceForeign ["g.c"])
+                ]
+          }
+        `shouldBe` Left [OweProblemVendoredNotAllowed "also-ours" "g" [LicenseGPL3Only]]
 
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run

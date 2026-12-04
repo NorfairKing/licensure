@@ -27,6 +27,11 @@ let
     "html-conduit"
     "libyaml"
     "libyaml-clib"
+    "lifted-base"
+    "ghc-lib-parser"
+    "ghc-lib-parser-ex"
+    "persistent-sqlite"
+    "mtl-compat"
     "network"
     "network-info"
     "old-time"
@@ -67,14 +72,44 @@ let
     executableHaskellDepends = [ haskellPackages.base ] ++ map (name: haskellPackages.${name}) libraries;
     license = lib.licenses.mit;
   }) { });
+  # Built with every tool nix/known.nix names, and holding nothing.
+  tools = pkgs.stdenv.mkDerivation {
+    name = "licensure-known-tools";
+    nativeBuildInputs = [
+      pkgs.cmake
+      pkgs.cargo
+      pkgs.cargo-auditable-cargo-wrapper
+      pkgs.docbook_xml_dtd_45
+      pkgs.docbook-xsl-nons
+      pkgs.gtk-doc
+      pkgs.lzip
+      pkgs.unzip
+      pkgs.tcl
+      pkgs.bison
+      haskellPackages.happy
+      haskellPackages.alex
+      pkgs.autoreconfHook
+      pkgs.updateAutotoolsGnuConfigScriptsHook
+      pkgs.versionCheckHook
+      pkgs.writableTmpDirAsHomeHook
+      pkgs.installShellFiles
+      pkgs.rustPlatform.cargoBuildHook
+      pkgs.rustPlatform.cargoCheckHook
+      pkgs.rustPlatform.cargoInstallHook
+      pkgs.rustPlatform.cargoSetupHook
+    ];
+    phases = [ "installPhase" ];
+    installPhase = "mkdir $out";
+    meta.license = lib.licenses.mit;
+  };
 in
 pkgs.licensure.fulfil {
   obligations = pkgs.licensure.obligations {
-    packages = [ program pkgs.licensure ];
+    packages = [ program pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.bash ];
     inherit (selfPolicy) isOurs policy;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.
-    parts = known.parts // lib.genAttrs [ "bash" "c-ares" "find-xml-catalogs-hook" "libedit" "libev" "libxml2" "libxslt" ] (_: {
+    parts = known.parts // lib.genAttrs [ "c-ares" "find-xml-catalogs-hook" "libedit" "libev" "libxml2" "libxslt" ] (_: {
       use = { is = "none"; reason = "It is only in the build environment of postgresql-libpq-pkgconfig, and libpq is loaded as a shared library."; };
     });
     knownParts = { };

@@ -95,7 +95,7 @@ obligationsOf manifest inputs =
       haskellSources = oweInputsHaskellSources inputs
       results = [partOf policy haskellSources (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
       oursResults =
-        [ oursPart haskellSources (overrideOf package) package
+        [ oursPart policy haskellSources (overrideOf package) package
         | package <- packages,
           packageOurs package,
           packageHaskell package,
@@ -311,11 +311,11 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
       vendoredResult = vendoredOf haskellSources (override, origin) package
       -- The code of others a part holds is held to what is accepted for how
-      -- the part is used, but for what is shipped alongside, which may be
-      -- under any license that names itself, so is held to what is accepted
-      -- for what is loaded.
-      listed :: Section -> [OweProblem] -> [License] -> Either [OweProblem] (Maybe OwedPart)
-      listed partSection policyProblems allowedVendored = case vendoredResult of
+      -- the part is used, but for what is shipped alongside, which is handed
+      -- on as it is, so the code of others it holds need only name its
+      -- licenses, as that of a part someone declares does.
+      listed :: Section -> [OweProblem] -> ([License] -> Bool) -> Either [OweProblem] (Maybe OwedPart)
+      listed partSection policyProblems acceptedVendored = case vendoredResult of
         Left problems -> Left (differ ++ policyProblems ++ problems)
         Right vendored ->
           case concat
@@ -323,7 +323,7 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
               policyProblems,
               [ OweProblemVendoredNotAllowed name (vendoredCodeName code) (vendoredCodeLicenses code)
               | code <- vendored,
-                not (isAllowedIn allowedVendored (vendoredCodeLicenses code))
+                not (acceptedVendored (vendoredCodeLicenses code))
               ]
             ] of
             [] ->
@@ -338,7 +338,7 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
                             owedPartLicenses = licenses,
                             owedPartSource = packageSource package,
                             owedPartSources = packageSources package,
-                            owedPartOwed = owedFor licenses,
+                            owedPartOwed = owedFor licenses vendored,
                             owedPartVendored = map owedVendored vendored,
                             owedPartOverridden = overriddenBy override
                           }
@@ -347,32 +347,39 @@ partOf policy haskellSources (override, origin) use members@(first :| rest) =
             problems -> Left problems
    in case use of
         UseNone -> Right Nothing
-        UseStatic -> listed SectionStatic [OweProblemNotAllowedStatic name licenses | not (isAllowedIn (policyAllowedStaticLicenses policy) licenses)] (policyAllowedStaticLicenses policy)
-        UseDynamic -> listed SectionDynamic (concatMap (loadedProblems policy) (NE.toList members)) (allowedDynamic policy)
-        UseShipped -> listed SectionShipped (concatMap shippedProblems (NE.toList members)) (allowedDynamic policy)
+        UseStatic -> listed SectionStatic [OweProblemNotAllowedStatic name licenses | not (isAllowedIn (policyAllowedStaticLicenses policy) licenses)] (isAllowedIn (policyAllowedStaticLicenses policy))
+        UseDynamic -> listed SectionDynamic (concatMap (loadedProblems policy) (NE.toList members)) (isAllowedIn (allowedDynamic policy))
+        UseShipped -> listed SectionShipped (concatMap shippedProblems (NE.toList members)) (not . null)
 
 -- | A library of ours that compiles the code of other projects, which is
--- listed for that code alone.
-oursPart :: Map StorePath HaskellSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] (Maybe OwedPart)
-oursPart haskellSources (override, origin) package =
+-- listed for that code alone, held to what is accepted for what is compiled
+-- in.
+oursPart :: Policy -> Map StorePath HaskellSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] (Maybe OwedPart)
+oursPart policy haskellSources (override, origin) package =
   case vendoredOf haskellSources (override, origin) package of
     Left problems -> Left problems
     Right [] -> Right Nothing
     Right vendored ->
-      Right
-        ( Just
-            OwedPart
-              { owedPartName = packageName package,
-                owedPartVersion = packageVersion package,
-                owedPartUse = SectionStatic,
-                owedPartLicenses = map packageLicense (packageLicenses package),
-                owedPartSource = packageSource package,
-                owedPartSources = packageSources package,
-                owedPartOwed = Owed False False,
-                owedPartVendored = map owedVendored vendored,
-                owedPartOverridden = overriddenBy override
-              }
-        )
+      case [ OweProblemVendoredNotAllowed (packageName package) (vendoredCodeName code) (vendoredCodeLicenses code)
+           | code <- vendored,
+             not (isAllowedIn (policyAllowedStaticLicenses policy) (vendoredCodeLicenses code))
+           ] of
+        [] ->
+          Right
+            ( Just
+                OwedPart
+                  { owedPartName = packageName package,
+                    owedPartVersion = packageVersion package,
+                    owedPartUse = SectionStatic,
+                    owedPartLicenses = map packageLicense (packageLicenses package),
+                    owedPartSource = packageSource package,
+                    owedPartSources = packageSources package,
+                    owedPartOwed = Owed False False,
+                    owedPartVendored = map owedVendored vendored,
+                    owedPartOverridden = overriddenBy override
+                  }
+            )
+        problems -> Left problems
 
 owedVendored :: VendoredCode -> OwedVendored
 owedVendored code =
@@ -469,14 +476,16 @@ isAllowedIn allowed licenses =
 allowedDynamic :: Policy -> [License]
 allowedDynamic policy = policyAllowedStaticLicenses policy ++ policyAllowedDynamicLicenses policy
 
--- | What licensure derives a part owes from its licenses.
+-- | What licensure derives a part owes from its licenses: its notice for its
+-- own, whose notices of the code of others it holds are listed with that, and
+-- its source for those and that code.
 -- What is compiled in never owes its source, but that needs no case here:
 -- the policy accepts no license for it that asks for its source.
-owedFor :: [License] -> Owed
-owedFor licenses =
+owedFor :: [License] -> [VendoredCode] -> Owed
+owedFor licenses vendored =
   Owed
     { owedNotice = needsNotice licenses,
-      owedSource = needsSource licenses
+      owedSource = needsSource (licenses ++ concatMap vendoredCodeLicenses vendored)
     }
 
 overriddenBy :: PartOverride -> [Overridden]
@@ -498,7 +507,7 @@ extraPart part =
       owedPartLicenses = extraPartLicenses part,
       owedPartSource = Nothing,
       owedPartSources = [],
-      owedPartOwed = owedFor (extraPartLicenses part),
+      owedPartOwed = owedFor (extraPartLicenses part) [],
       owedPartVendored = [],
       owedPartOverridden = []
     }

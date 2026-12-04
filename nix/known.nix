@@ -26,7 +26,7 @@ let
   # The code of others either of them holds is listed whichever is
   # distributed, because licensure cannot tell which a program takes.
   gccParts = {
-    versions = [ "15.3.0" ];
+    versions = [ "15.2.0" "15.3.0" ];
     onlyOutputs = [ "lib" "libgcc" ];
     licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
     reason = "Its runtime is covered by the GCC Runtime Library Exception.";
@@ -240,10 +240,42 @@ in
       };
     };
     openssl = {
-      versions = [ "3.6.5" ];
+      versions = [ "3.6.2" "3.6.5" ];
       vendored = {
         code = [{ name = "SEED of KISA"; licenses = [ "BSD-2-Clause" ]; }];
         reason = "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.";
+      };
+    };
+    hello = {
+      versions = [ "2.12.3" ];
+      vendored = {
+        code = [{ name = "gnulib"; licenses = [ "GPL-3.0-or-later" "LGPL-3.0-or-later" "LGPL-2.1-or-later" "LGPL-2.0-or-later" ]; }];
+        reason = "It compiles in modules of gnulib, under these licenses by their headers, and nothing else of other projects.";
+      };
+    };
+    jq = {
+      versions = [ "1.8.2" ];
+      vendored = {
+        code = [
+          { name = "decNumber of IBM"; licenses = [ "ICU" ]; }
+          { name = "dtoa of David M. Gay"; licenses = [ "dtoa" ]; }
+          { name = "MurmurHash3 of Austin Appleby"; licenses = [ "publicDomain" ]; }
+        ];
+        reason = "It compiles in these; what else of others it holds is only compiled for other systems, and nixpkgs links the system's oniguruma rather than the one it vendors.";
+      };
+    };
+    oniguruma = {
+      versions = [ "6.9.10" ];
+      vendored = {
+        code = [{ name = "The hash table of Peter Moore"; licenses = [ "publicDomain" ]; }];
+        reason = "It compiles in st.c, which its author put in the public domain, and nothing else of other projects.";
+      };
+    };
+    pcre2 = {
+      versions = [ "10.49" ];
+      vendored = {
+        code = [{ name = "sljit"; licenses = [ "BSD-2-Clause" ]; }];
+        reason = "nixpkgs builds it with its JIT, which compiles in sljit, and it holds nothing else of other projects.";
       };
     };
     publicsuffix-list = {
@@ -255,6 +287,8 @@ in
     };
     brotli = noneOfOthers "1.2.1" "Its source holds no code of other projects.";
     bzip2 = noneOfOthers "1.0.8" "Its source holds no code of other projects.";
+    bash = noneOfOthers "5.3p9" "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
+    sqlite = noneOfOthers "3.53.3" "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline.";
     libunistring = noneOfOthers "1.4.2" "Its source holds no code of other projects.";
     ncurses = noneOfOthers "6.6" "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
     numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects.";
@@ -325,7 +359,59 @@ in
     pkg-config-wrapper.use = { is = "none"; reason = "It only tells the compiler where libraries are."; };
     hspec-discover.use = { is = "none"; reason = "It only generates the drivers of test suites."; };
     cabal-doctest.use = { is = "none"; reason = "It is only a dependency of Setup.hs, for running doctests."; };
+    cmake.use = { is = "none"; reason = "It only generates the build files of what it builds."; };
+    cargo.use = { is = "none"; reason = "It only runs rustc over the crates of what it builds."; };
+    auditable-cargo.use = { is = "none"; reason = "It only runs cargo, and embeds the names and versions of the crates it builds."; };
+    docbook-xml.use = { is = "none"; reason = "It only holds the DTDs that documentation is checked against."; };
+    docbook-xsl-nons.use = { is = "none"; reason = "It only turns documentation into other formats."; };
+    gtk-doc.use = { is = "none"; reason = "It only generates documentation."; };
+    lzip.use = { is = "none"; reason = "It only unpacks the source."; };
+    unzip.use = { is = "none"; reason = "It only unpacks the source."; };
+    tcl.use = { is = "none"; reason = "It only runs scripts while building."; };
 
+    # Generators of code, whose output holds code of their own.
+    bison = {
+      versions = [ "3.8.2" ];
+      licenses = [ "GPL-3.0-or-later WITH Bison-exception-2.2" ];
+      reason = "What it puts into a program is its skeleton, under the Bison exception, which every parser it generates carries.";
+      use = { is = "static"; reason = "The parsers it generates hold its skeleton."; };
+    };
+    happy = {
+      versions = [ "2.1.7" ];
+      use = { is = "static"; reason = "The parsers it generates hold its template, which is under its own license."; };
+    };
+    alex = {
+      versions = [ "3.5.4.2" ];
+      licenses = [ "publicDomain" ];
+      reason = "What it puts into a program is its template, which is in the public domain.";
+      use = { is = "static"; reason = "The lexers it generates hold its template."; };
+    };
+
+    mtl-compat = {
+      versions = [ "0.2.2" ];
+      use = { is = "none"; reason = "It holds no code for the versions of mtl it is built with."; };
+    };
+    postgresql-libpq-pkgconfig = {
+      versions = [ "0.11" ];
+      use = { is = "none"; reason = "It holds no code: it only makes postgresql-libpq find libpq with pkg-config."; };
+    };
+  }
+  // builtins.listToAttrs (map
+    (name: {
+      inherit name;
+      value.use = { is = "none"; reason = "It is a setup hook, which only runs shell functions while building."; };
+    }) [
+    "autoreconf-hook"
+    "update-autotools-gnu-config-scripts-hook"
+    "version-check-hook"
+    "writable-tmpdir-as-home-hook"
+    "install-shell-files"
+    "cargo-build-hook.sh"
+    "cargo-check-hook.sh"
+    "cargo-install-hook.sh"
+    "cargo-setup-hook.sh"
+  ])
+  // {
     # The foreign files of Haskell libraries, by path, which are their own
     # unless they say otherwise.
     ansi-terminal.cSources = {
@@ -472,6 +558,21 @@ in
         "cbits/half.c"
       ];
     };
+    # The files of GHC itself, and a header of macros of containers, a library
+    # of GHC under the same license and copyright holder.
+    ghc-lib-parser.cSources.own = [
+      "compiler/Bytecodes.h"
+      "compiler/ClosureTypes.h"
+      "compiler/CodeGen.Platform.h"
+      "compiler/FunTypes.h"
+      "compiler/MachRegs.h"
+      "compiler/Unique.h"
+      "compiler/cbits/"
+      "libraries/containers/containers/include/containers.h"
+      "libraries/ghc-heap/cbits/HeapPrim.cmm"
+      "rts/include/"
+    ];
+    ghc-lib-parser-ex.cSources.own = [ "cbits/ghclib_api.h" ];
     hashable.cSources = {
       own = [
         "cbits-unix/init.c"
@@ -503,6 +604,7 @@ in
         "include/helper.h"
       ];
     };
+    lifted-base.cSources.own = [ "include/inlinable.h" ];
     network-info.cSources = {
       own = [
         "cbits/common.h"
@@ -618,6 +720,12 @@ in
         { name = "strftime from FreeBSD"; licenses = [ "BSD-4-Clause-UC" ]; files = [ "cbits/strftime.c" ]; }
         { name = "strptime from FreeBSD"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/strptime.c" ]; }
         { name = "timegm from Heimdal"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/conv.c" ]; }
+      ];
+    };
+    persistent-sqlite.cSources = {
+      own = [ "cbits/config.c" ];
+      vendored = [
+        { name = "SQLite"; licenses = [ "publicDomain" ]; files = [ "cbits/sqlite3.c" "cbits/sqlite3.h" ]; }
       ];
     };
     unliftio.cSources = {

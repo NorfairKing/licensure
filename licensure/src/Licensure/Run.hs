@@ -16,7 +16,7 @@ module Licensure.Run
 where
 
 import Autodocodec
-import Control.Exception (Exception (..), throwIO)
+import Control.Exception (Exception, handle, throwIO)
 import Control.Monad (forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
@@ -37,20 +37,21 @@ import Licensure.OptParse
 import Licensure.Owe
 import Path
 import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
+import System.Exit (die)
 
 runLicensure :: IO ()
 runLicensure =
-  getInstructions >>= \case
-    InstructionsObligations settings -> runObligations settings
-    InstructionsFulfil settings -> runFulfil settings
+  handle (\(LicensureFailure message) -> die message) $
+    getInstructions >>= \case
+      InstructionsObligations settings -> runObligations settings
+      InstructionsFulfil settings -> runFulfil settings
 
--- | Why licensure stops, as it tells the person who ran it, which the
--- top-level handler shows with 'displayException'.
+-- | Why licensure stops, as it tells the person who ran it, which it prints
+-- before it exits with failure, without a backtrace.
 newtype LicensureFailure = LicensureFailure String
   deriving (Show, Eq)
 
-instance Exception LicensureFailure where
-  displayException (LicensureFailure message) = message
+instance Exception LicensureFailure
 
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do

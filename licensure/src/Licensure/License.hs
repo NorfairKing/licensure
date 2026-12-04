@@ -63,6 +63,11 @@ data License
   | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
     -- which has no SPDX identifier.
     LicenseRefCostelloPunycode
+  | -- | The skeleton of Bison, which the parsers it generates carry, and
+    -- which any program may hold under any terms.
+    LicenseGPL3OrLaterWithBisonException22
+  | LicenseICU
+  | LicenseDtoa
   | LicenseISC
   | LicenseLGPL2Only
   | LicenseLGPL2OrLater
@@ -124,6 +129,9 @@ knownLicenses =
     LicenseRefHPSGISTL,
     LicenseRefMITSIPB,
     LicenseRefCostelloPunycode,
+    LicenseGPL3OrLaterWithBisonException22,
+    LicenseICU,
+    LicenseDtoa,
     LicenseISC,
     LicenseLGPL2Only,
     LicenseLGPL2OrLater,
@@ -172,6 +180,9 @@ renderLicense = \case
   LicenseRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
   LicenseRefMITSIPB -> "LicenseRef-MIT-SIPB"
   LicenseRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
+  LicenseGPL3OrLaterWithBisonException22 -> "GPL-3.0-or-later WITH Bison-exception-2.2"
+  LicenseICU -> "ICU"
+  LicenseDtoa -> "dtoa"
   LicenseISC -> "ISC"
   LicenseLGPL2Only -> "LGPL-2.0-only"
   LicenseLGPL2OrLater -> "LGPL-2.0-or-later"
@@ -228,17 +239,21 @@ licenseObligations = \case
   LicenseGPL2OrLater -> asksBoth
   LicenseGPL3Only -> asksBoth
   LicenseGPL3OrLater -> asksBoth
-  -- The exceptions let a program that combines this code carry it under any
-  -- terms; licensure takes that to cover the runtime libraries shipped beside
-  -- a program as well as those compiled into it, as distributions do, and
-  -- asks for the notice anyway, which costs nothing.
+  -- The exceptions let a program that combines this code, or a parser
+  -- generated from it, carry it under any terms; licensure takes that to
+  -- cover the runtime libraries shipped beside a program as well as those
+  -- compiled into it, as distributions do, and asks for the notice anyway,
+  -- which costs nothing.
   LicenseGPL3OrLaterWithGCCException31 -> asksNotice
   LicenseGPL2OrLaterWithGCCException20 -> asksNotice
   LicenseLGPL21OrLaterWithGCCException20 -> asksNotice
+  LicenseGPL3OrLaterWithBisonException22 -> asksNotice
   -- Each asks that its notice be kept, and nothing more.
   LicenseRefHPSGISTL -> asksNotice
   LicenseRefMITSIPB -> asksNotice
   LicenseRefCostelloPunycode -> asksNotice
+  LicenseICU -> asksNotice
+  LicenseDtoa -> asksNotice
   LicenseISC -> asksNotice
   LicenseLGPL2Only -> asksBoth
   LicenseLGPL2OrLater -> asksBoth
