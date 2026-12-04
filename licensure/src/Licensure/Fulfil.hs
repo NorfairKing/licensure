@@ -113,8 +113,8 @@ fulfilPart inputs (fulfilment, origin) part =
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       choice =
         if length (owedPartLicenses part) > 1 || any ((== "licenses") . overriddenWhat) (owedPartOverridden part)
-          then ChooseAlways
-          else ChooseIfSeveral
+          then LicenseFilesChoiceAlways
+          else LicenseFilesChoiceIfSeveral
       excluded = fulfilmentExcludedLicenseFiles fulfilment
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
@@ -243,9 +243,9 @@ noticeComment contents =
 data LicenseFilesChoice
   = -- | Its licenses are several, or were overridden, so one file cannot be
     -- assumed to be the notice of all of them.
-    ChooseAlways
-  | ChooseIfSeveral
-  deriving (Show, Eq)
+    LicenseFilesChoiceAlways
+  | LicenseFilesChoiceIfSeveral
+  deriving (Eq)
 
 -- | The notice in the license files at the root of a source, given which of
 -- them a fulfilment chose, if it chose, and which it excluded.
@@ -269,11 +269,11 @@ licenseText name choice chosenFiles excluded rootFiles =
    in case chosenFiles of
         Nothing -> case (choice, distinct) of
           (_, []) -> Right Nothing
-          (ChooseAlways, _ : _) -> Left [FulfilProblemChoiceNeeded name candidates]
-          (ChooseIfSeveral, [file]) -> textOf [file]
-          (ChooseIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
+          (LicenseFilesChoiceAlways, _ : _) -> Left [FulfilProblemChoiceNeeded name candidates]
+          (LicenseFilesChoiceIfSeveral, [file]) -> textOf [file]
+          (LicenseFilesChoiceIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | choice == ChooseIfSeveral && length distinct <= 1 && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
+          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
               let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
                   unchosen =

@@ -332,7 +332,10 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (static "ours") {packageOurs = True},
-                (package "distributed" "1" []) {packageDistributed = True, packageOurs = True},
+                (package "distributed" "1" [])
+                  { packageDistributed = True,
+                    packageOurs = True
+                  },
                 (static "plain") {packageOurs = True}
               ],
             manifestParts =
@@ -440,8 +443,18 @@ spec = do
               ],
             manifestKnown =
               Map.fromList
-                [ ("versioned", emptyPartOverride {partOverrideVersions = Just ["1"], partOverrideLicenses = Just [LicenseMIT]}),
-                  ("library", emptyPartOverride {partOverrideOnlyOutputs = Just ["out"], partOverrideLicenses = Just [LicenseMIT]})
+                [ ( "versioned",
+                    emptyPartOverride
+                      { partOverrideVersions = Just ["1"],
+                        partOverrideLicenses = Just [LicenseMIT]
+                      }
+                  ),
+                  ( "library",
+                    emptyPartOverride
+                      { partOverrideOnlyOutputs = Just ["out"],
+                        partOverrideLicenses = Just [LicenseMIT]
+                      }
+                  )
                 ]
           }
         noInputs
@@ -464,8 +477,18 @@ spec = do
           { manifestPackages = [package "s" "1" [PackageLicense LicenseMIT True]],
             manifestParts =
               Map.fromList
-                [ ("s", emptyPartOverride {partOverrideVersions = Just ["2"], partOverrideLicenses = Just [LicenseMIT]}),
-                  ("e", emptyPartOverride {partOverrideVersions = Just ["1"], partOverrideLicenses = Just [LicenseMIT]})
+                [ ( "s",
+                    emptyPartOverride
+                      { partOverrideVersions = Just ["2"],
+                        partOverrideLicenses = Just [LicenseMIT]
+                      }
+                  ),
+                  ( "e",
+                    emptyPartOverride
+                      { partOverrideVersions = Just ["1"],
+                        partOverrideLicenses = Just [LicenseMIT]
+                      }
+                  )
                 ],
             manifestExtraParts = [ExtraPart "e" "1" [LicenseMIT] SectionEmbedded]
           }
@@ -691,7 +714,10 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ static "rusty",
-                (package "our-rusty" "1" []) {packageDistributed = True, packageOurs = True},
+                (package "our-rusty" "1" [])
+                  { packageDistributed = True,
+                    packageOurs = True
+                  },
                 package "cargo" "1" [PackageLicense LicenseMIT True],
                 static "accounted",
                 static "plain"
@@ -880,7 +906,12 @@ spec = do
                   ("n", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "n")}),
                   ("tool", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "It only builds.")}),
                   ("both", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "both")}),
-                  ("other-version", emptyPartOverride {partOverrideVersions = Just ["1"], partOverrideUse = Just (UseOverride UseStatic "other")}),
+                  ( "other-version",
+                    emptyPartOverride
+                      { partOverrideVersions = Just ["1"],
+                        partOverrideUse = Just (UseOverride UseStatic "other")
+                      }
+                  ),
                   ("gone", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "gone")})
                 ]
           }

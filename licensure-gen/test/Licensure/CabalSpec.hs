@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.CabalSpec (spec) where
 
@@ -6,6 +7,7 @@ import qualified Data.ByteString as SB
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Cabal
+import Path (reldir, relfile)
 import Test.Syd
 
 spec :: Spec
@@ -50,9 +52,9 @@ spec =
         )
         `shouldBe` Just
           CabalForeign
-            { cabalForeignSources = ["cbits/a.c", "cbits/fast.c", "cbits/b.cc", "cbits/c.S", "cbits/d.cmm", "cbits/internal.c"],
-              cabalForeignIncludeDirs = ["include", "internal"],
-              cabalForeignHeaders = ["a.h", "b.h"]
+            { cabalForeignSources = [[relfile|cbits/a.c|], [relfile|cbits/fast.c|], [relfile|cbits/b.cc|], [relfile|cbits/c.S|], [relfile|cbits/d.cmm|], [relfile|cbits/internal.c|]],
+              cabalForeignIncludeDirs = [[reldir|include|], [reldir|internal|]],
+              cabalForeignHeaders = [[relfile|a.h|], [relfile|b.h|]]
             }
 
     it "leaves out what only its executables, tests and benchmarks compile" $
@@ -95,7 +97,19 @@ spec =
               "  includes: a.h"
             ]
         )
-        `shouldBe` Just (CabalForeign ["cbits/shared.c"] ["include"] ["a.h"])
+        `shouldBe` Just (CabalForeign [[relfile|cbits/shared.c|]] [[reldir|include|]] [[relfile|a.h|]])
 
     it "cannot read what is not a cabal file" $
       cabalForeign (SB.pack [0xff, 0xfe]) `shouldBe` Nothing
+
+    it "cannot tell what a library compiles that names a path outside its source" $
+      cabalForeign
+        ( TE.encodeUtf8 . Text.unlines $
+            [ "cabal-version: 2.4",
+              "name: a",
+              "version: 1",
+              "library",
+              "  c-sources: ../elsewhere.c"
+            ]
+        )
+        `shouldBe` Nothing

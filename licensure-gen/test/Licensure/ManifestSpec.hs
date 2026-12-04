@@ -84,7 +84,16 @@ spec = do
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],
-              manifestKnown = Map.fromList [("xz", emptyPartOverride {partOverrideVersions = Just ["5.8.4"], partOverrideOnlyOutputs = Just ["out"], partOverrideLicenses = Just [License0BSD]})],
+              manifestKnown =
+                Map.fromList
+                  [ ( "xz",
+                      emptyPartOverride
+                        { partOverrideVersions = Just ["5.8.4"],
+                          partOverrideOnlyOutputs = Just ["out"],
+                          partOverrideLicenses = Just [License0BSD]
+                        }
+                    )
+                  ],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
               manifestOpaque = ["a-rust-program"]
             }

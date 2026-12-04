@@ -15,15 +15,16 @@ import Distribution.PackageDescription
   )
 import Distribution.PackageDescription.Configuration (flattenPackageDescription)
 import Distribution.PackageDescription.Parsec (parseGenericPackageDescriptionMaybe)
+import Path
 
--- | What a library's foreign code is made of, by path inside its source.
+-- | What a library's foreign code is made of, inside its source.
 data CabalForeign = CabalForeign
   { -- | The C, C++, assembly and Cmm sources it compiles.
-    cabalForeignSources :: ![FilePath],
+    cabalForeignSources :: ![Path Rel File],
     -- | Where the headers they may include are.
-    cabalForeignIncludeDirs :: ![FilePath],
+    cabalForeignIncludeDirs :: ![Path Rel Dir],
     -- | The headers it names, relative to its include directories.
-    cabalForeignHeaders :: ![FilePath]
+    cabalForeignHeaders :: ![Path Rel File]
   }
   deriving (Show, Eq)
 
@@ -31,24 +32,20 @@ data CabalForeign = CabalForeign
 -- of its cabal file.
 -- What only its executables, tests and benchmarks compile is left out,
 -- because nothing that links against the library gets it.
+-- None where a path it names is not inside its source, because what that
+-- compiles cannot be looked at.
 cabalForeign :: SB.ByteString -> Maybe CabalForeign
 cabalForeign contents = do
   description <- flattenPackageDescription <$> parseGenericPackageDescriptionMaybe contents
   let buildInfos = map libBuildInfo (maybe [] pure (library description) ++ subLibraries description)
-  let collect :: (BuildInfo -> [FilePath]) -> [FilePath]
+  let collect :: (BuildInfo -> [String]) -> [String]
       collect field = nubOrd (concatMap field buildInfos)
+  sources <- traverse parseRelFile (collect (\buildInfo -> concat [cSources buildInfo, cxxSources buildInfo, asmSources buildInfo, cmmSources buildInfo]))
+  dirs <- traverse parseRelDir (collect includeDirs)
+  headers <- traverse parseRelFile (collect (\buildInfo -> includes buildInfo ++ installIncludes buildInfo))
   pure
     CabalForeign
-      { cabalForeignSources =
-          collect
-            ( \buildInfo ->
-                concat
-                  [ cSources buildInfo,
-                    cxxSources buildInfo,
-                    asmSources buildInfo,
-                    cmmSources buildInfo
-                  ]
-            ),
-        cabalForeignIncludeDirs = collect includeDirs,
-        cabalForeignHeaders = collect (\buildInfo -> includes buildInfo ++ installIncludes buildInfo)
+      { cabalForeignSources = sources,
+        cabalForeignIncludeDirs = dirs,
+        cabalForeignHeaders = headers
       }

@@ -64,60 +64,60 @@ spec = do
 
   describe "licenseText" $ do
     it "finds no text in a source without a license file" $
-      licenseText "a" ChooseIfSeveral Nothing [] [("README", "read me")] `shouldBe` Right Nothing
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("README", "read me")] `shouldBe` Right Nothing
 
     it "takes the one license file" $
-      licenseText "a" ChooseIfSeveral Nothing [] [("README", "read me"), ("LICENSE", "the license")]
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("README", "read me"), ("LICENSE", "the license")]
         `shouldBe` Right (Just "the license")
 
     it "asks for a choice between several different license files" $
-      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Left [FulfilProblemAmbiguous "a" ["LICENSE", "COPYING"]]
 
     it "asks for a choice of even one license file where it must" $
-      licenseText "a" ChooseAlways Nothing [] [("LICENSE", "one")]
+      licenseText "a" LicenseFilesChoiceAlways Nothing [] [("LICENSE", "one")]
         `shouldBe` Left [FulfilProblemChoiceNeeded "a" ["LICENSE"]]
 
     it "needs no choice where it must but there is no license file" $
-      licenseText "a" ChooseAlways Nothing [] [("README", "read me")]
+      licenseText "a" LicenseFilesChoiceAlways Nothing [] [("README", "read me")]
         `shouldBe` Right Nothing
 
     it "takes the first of license files that differ only in their copyright years and whitespace" $
-      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "Copyright 2020 A\nthe license"), ("COPYING", "Copyright  2021 A the license")]
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "Copyright 2020 A\nthe license"), ("COPYING", "Copyright  2021 A the license")]
         `shouldBe` Right (Just "Copyright 2020 A\nthe license")
 
     it "takes the chosen license files, a line apart" $
-      licenseText "a" ChooseIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "two\none")
 
     it "takes the one license file that is not excluded, and a choice of it where it must" $ do
-      licenseText "a" ChooseIfSeveral Nothing ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "one")
-      licenseText "a" ChooseAlways (Just ["LICENSE"]) [] [("LICENSE", "one")]
+      licenseText "a" LicenseFilesChoiceAlways (Just ["LICENSE"]) [] [("LICENSE", "one")]
         `shouldBe` Right (Just "one")
 
     it "takes a choice beside an exclusion, though one file is left" $
-      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "one")
 
     it "says when a license file is neither chosen nor excluded, unless it is the same as a chosen one" $
-      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two"), ("NOTICE", "three"), ("LICENCE", "one")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two"), ("NOTICE", "three"), ("LICENCE", "one")]
         `shouldBe` Left [FulfilProblemUnchosen "a" "COPYING", FulfilProblemUnchosen "a" "NOTICE"]
 
     it "says when a choice is no longer needed" $
-      licenseText "a" ChooseIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
         `shouldBe` Left [FulfilProblemChoiceUnneeded "a"]
 
     it "says a license file is neither chosen nor excluded before it says a chosen one is missing" $
-      licenseText "a" ChooseIfSeveral (Just ["NOTICE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two"), ("README", "three")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["NOTICE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two"), ("README", "three")]
         `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE"]
 
     it "says when a chosen file is not there, though every license file is chosen" $
-      licenseText "a" ChooseIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Left [FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE", "COPYING"]]
 
     it "refuses a license file that is not UTF-8" $
-      licenseText "a" ChooseIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
         `shouldBe` Left [FulfilProblemNotUtf8 "a" "LICENSE"]
 
   describe "fulfil" $ do
@@ -278,10 +278,23 @@ spec = do
       fulfil
         (Obligations [owing "k" SectionStatic [LicenseMIT] True False, owing "u" SectionStatic [LicenseMIT] True False])
         emptyFulfilments
-          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]})],
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "u",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING"],
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"]
+                      }
+                  )
+                ],
             fulfilmentsKnown =
               Map.fromList
-                [ ("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]}),
+                [ ( "k",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING"],
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"]
+                      }
+                  ),
                   ( "u",
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["LICENSE"],

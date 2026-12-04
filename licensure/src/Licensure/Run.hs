@@ -37,7 +37,6 @@ import Licensure.OptParse
 import Licensure.Owe
 import Path
 import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
-import qualified System.FilePath as FilePath
 
 runLicensure :: IO ()
 runLicensure =
@@ -119,30 +118,24 @@ readHaskellSource root = do
 
 foreignFiles :: Path Abs Dir -> CabalForeign -> IO [Text]
 foreignFiles root foreignCode = do
-  let relative :: FilePath -> FilePath
-      relative = FilePath.normalise
-  let filesIn :: Bool -> FilePath -> IO [FilePath]
-      filesIn recursive dir = case parseRelDir (relative dir) of
-        Nothing -> pure []
-        Just relDir -> do
-          let absDir = root </> relDir
-          exists <- doesDirExist absDir
-          if not exists
-            then pure []
-            else do
-              (_, files) <- if recursive then listDirRecur absDir else listDir absDir
-              pure [fromRelFile relFile | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
-  let existing :: FilePath -> IO [FilePath]
-      existing file = case parseRelFile (relative file) of
-        Nothing -> pure []
-        Just relFile -> do
-          exists <- doesFileExist (root </> relFile)
-          pure [fromRelFile relFile | exists]
-  let sources = map relative (cabalForeignSources foreignCode)
-  beside <- concat <$> mapM (filesIn False . FilePath.takeDirectory) sources
+  let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
+      filesIn recursive dir = do
+        let absDir = root </> dir
+        exists <- doesDirExist absDir
+        if not exists
+          then pure []
+          else do
+            (_, files) <- if recursive then listDirRecur absDir else listDir absDir
+            pure [relFile | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
+  let existing :: Path Rel File -> IO [Path Rel File]
+      existing file = do
+        exists <- doesFileExist (root </> file)
+        pure [file | exists]
+  let sources = cabalForeignSources foreignCode
+  beside <- concat <$> mapM (filesIn False . parent) sources
   underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
   headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
-  pure (map Text.pack (Set.toAscList (Set.fromList (concat [sources, beside, underIncludeDirs, headers]))))
+  pure (map (Text.pack . fromRelFile) (Set.toAscList (Set.fromList (concat [sources, beside, underIncludeDirs, headers]))))
 
 -- | Whether a file is of a kind that foreign code is compiled from or
 -- includes.
