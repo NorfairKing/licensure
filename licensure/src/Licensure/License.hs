@@ -11,6 +11,7 @@ module Licensure.License
     knownLicenses,
     renderLicense,
     parseLicense,
+    licensesNamedBy,
     LicenseObligations (..),
     licenseObligations,
     needsNotice,
@@ -19,9 +20,12 @@ module Licensure.License
 where
 
 import Autodocodec
+import Data.Char (isAlphaNum, toUpper)
+import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
+import qualified Data.Text as Text
 import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
@@ -32,6 +36,10 @@ data License
   | LicenseAGPL3Only
   | LicenseAGPL3OrLater
   | LicenseApache2
+  | -- | Apache 2.0 with LLVM's exception, which waives the attribution it
+    -- asks for of what is compiled from it; licensure asks for the notice
+    -- anyway, which costs nothing.
+    LicenseApache2WithLLVMException
   | LicenseBeerware
   | LicenseBrianGladman3Clause
   | LicenseBSD2Clause
@@ -51,6 +59,8 @@ data License
   | -- | Code of the FSF that any program may link, such as libiberty's
     -- demangler in libstdc++.
     LicenseGPL2OrLaterWithGCCException20
+  | -- | Code that any program may link, under GPL 2 alone, such as libgit2.
+    LicenseGPL2OnlyWithGCCException20
   | -- | Code of the FSF that any program may link, such as glibc's soft-fp in
     -- libgcc.
     LicenseLGPL21OrLaterWithGCCException20
@@ -68,6 +78,9 @@ data License
     LicenseGPL3OrLaterWithBisonException22
   | LicenseICU
   | LicenseDtoa
+  | -- | The permission notice of Markus Kuhn's wcwidth, which asks for
+    -- nothing.
+    LicenseHPNDMarkusKuhn
   | LicenseISC
   | LicenseLGPL2Only
   | LicenseLGPL2OrLater
@@ -80,11 +93,20 @@ data License
   | LicenseMPL2
   | LicenseNCSA
   | LicenseOFL11
+  | -- | The licenses of OpenSSL and of SSLeay together, which ask for an
+    -- acknowledgement in what advertises what holds their code.
+    LicenseOpenSSL
   | LicensePostgreSQL
   | -- | nixpkgs' name for code dedicated to the public domain, which has no
     -- SPDX identifier.
     LicensePublicDomain
+  | -- | The permission notice of Sun Microsystems on the math library of
+    -- FreeBSD, which musl holds.
+    LicenseSunPro
+  | LicenseUnicode3
+  | LicenseUnicodeDFS2016
   | LicenseUnlicense
+  | LicenseWTFPL
   | LicenseX11
   | LicenseZlib
   | -- | Any other license or SPDX expression, by how nixpkgs or the user
@@ -109,6 +131,7 @@ knownLicenses =
     LicenseAGPL3Only,
     LicenseAGPL3OrLater,
     LicenseApache2,
+    LicenseApache2WithLLVMException,
     LicenseBeerware,
     LicenseBrianGladman3Clause,
     LicenseBSD2Clause,
@@ -125,6 +148,7 @@ knownLicenses =
     LicenseGPL3OrLater,
     LicenseGPL3OrLaterWithGCCException31,
     LicenseGPL2OrLaterWithGCCException20,
+    LicenseGPL2OnlyWithGCCException20,
     LicenseLGPL21OrLaterWithGCCException20,
     LicenseRefHPSGISTL,
     LicenseRefMITSIPB,
@@ -132,6 +156,7 @@ knownLicenses =
     LicenseGPL3OrLaterWithBisonException22,
     LicenseICU,
     LicenseDtoa,
+    LicenseHPNDMarkusKuhn,
     LicenseISC,
     LicenseLGPL2Only,
     LicenseLGPL2OrLater,
@@ -144,9 +169,14 @@ knownLicenses =
     LicenseMPL2,
     LicenseNCSA,
     LicenseOFL11,
+    LicenseOpenSSL,
     LicensePostgreSQL,
     LicensePublicDomain,
+    LicenseSunPro,
+    LicenseUnicode3,
+    LicenseUnicodeDFS2016,
     LicenseUnlicense,
+    LicenseWTFPL,
     LicenseX11,
     LicenseZlib
   ]
@@ -160,6 +190,7 @@ renderLicense = \case
   LicenseAGPL3Only -> "AGPL-3.0-only"
   LicenseAGPL3OrLater -> "AGPL-3.0-or-later"
   LicenseApache2 -> "Apache-2.0"
+  LicenseApache2WithLLVMException -> "Apache-2.0 WITH LLVM-exception"
   LicenseBeerware -> "Beerware"
   LicenseBrianGladman3Clause -> "Brian-Gladman-3-Clause"
   LicenseBSD2Clause -> "BSD-2-Clause"
@@ -176,6 +207,7 @@ renderLicense = \case
   LicenseGPL3OrLater -> "GPL-3.0-or-later"
   LicenseGPL3OrLaterWithGCCException31 -> "GPL-3.0-or-later WITH GCC-exception-3.1"
   LicenseGPL2OrLaterWithGCCException20 -> "GPL-2.0-or-later WITH GCC-exception-2.0"
+  LicenseGPL2OnlyWithGCCException20 -> "GPL-2.0-only WITH GCC-exception-2.0"
   LicenseLGPL21OrLaterWithGCCException20 -> "LGPL-2.1-or-later WITH GCC-exception-2.0"
   LicenseRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
   LicenseRefMITSIPB -> "LicenseRef-MIT-SIPB"
@@ -183,6 +215,7 @@ renderLicense = \case
   LicenseGPL3OrLaterWithBisonException22 -> "GPL-3.0-or-later WITH Bison-exception-2.2"
   LicenseICU -> "ICU"
   LicenseDtoa -> "dtoa"
+  LicenseHPNDMarkusKuhn -> "HPND-Markus-Kuhn"
   LicenseISC -> "ISC"
   LicenseLGPL2Only -> "LGPL-2.0-only"
   LicenseLGPL2OrLater -> "LGPL-2.0-or-later"
@@ -195,9 +228,14 @@ renderLicense = \case
   LicenseMPL2 -> "MPL-2.0"
   LicenseNCSA -> "NCSA"
   LicenseOFL11 -> "OFL-1.1"
+  LicenseOpenSSL -> "OpenSSL"
   LicensePostgreSQL -> "PostgreSQL"
   LicensePublicDomain -> "publicDomain"
+  LicenseSunPro -> "SunPro"
+  LicenseUnicode3 -> "Unicode-3.0"
+  LicenseUnicodeDFS2016 -> "Unicode-DFS-2016"
   LicenseUnlicense -> "Unlicense"
+  LicenseWTFPL -> "WTFPL"
   LicenseX11 -> "X11"
   LicenseZlib -> "Zlib"
   LicenseOther name -> name
@@ -205,6 +243,39 @@ renderLicense = \case
 -- | Total: what licensure does not know is another license.
 parseLicense :: Text -> License
 parseLicense name = Map.findWithDefault (LicenseOther name) name knownByName
+
+-- | The licenses that a license file's name says it is the text of, such as
+-- LICENSE-MIT or UNLICENSE, where a source holds one for each license it
+-- leaves a choice of.
+-- A name like LICENSE or COPYING says none.
+licensesNamedBy :: Text -> [License]
+licensesNamedBy file =
+  let normalise :: String -> String
+      normalise = map (\c -> if isAlphaNum c then toUpper c else '-')
+      withoutExtension :: String -> String
+      withoutExtension name = foldr (\extension rest -> maybe rest reverse (stripPrefix (reverse extension) (reverse name))) name ["-MD", "-TXT"]
+      withoutWord :: String -> String
+      withoutWord name =
+        let stripped =
+              [rest | word <- ["LICENSE-", "LICENCE-", "COPYING-"], Just rest <- [stripPrefix word name]]
+                ++ [reverse rest | word <- ["ESNECIL-", "ECNECIL-"], Just rest <- [stripPrefix word (reverse name)]]
+         in case stripped of
+              rest : _ -> rest
+              [] -> name
+      spelled = withoutWord (withoutExtension (normalise (Text.unpack file)))
+      aliases :: [(String, [License])]
+      aliases =
+        [ ("APACHE", [LicenseApache2]),
+          ("APACHE2", [LicenseApache2]),
+          ("APACHE-2", [LicenseApache2]),
+          ("BOOST", [LicenseBSL1]),
+          ("BSL", [LicenseBSL1]),
+          ("MPL", [LicenseMPL2]),
+          ("UNICODE", [LicenseUnicode3, LicenseUnicodeDFS2016])
+        ]
+   in case lookup spelled aliases of
+        Just licenses -> licenses
+        Nothing -> [license | license <- knownLicenses, normalise (Text.unpack (renderLicense license)) == spelled]
 
 -- | What distributing executables built from what a license covers obliges
 -- us to do.
@@ -225,6 +296,7 @@ licenseObligations = \case
   LicenseAGPL3Only -> asksBoth
   LicenseAGPL3OrLater -> asksBoth
   LicenseApache2 -> asksNotice
+  LicenseApache2WithLLVMException -> asksNotice
   LicenseBeerware -> asksNotice
   LicenseBrianGladman3Clause -> asksNotice
   LicenseBSD2Clause -> asksNotice
@@ -246,6 +318,7 @@ licenseObligations = \case
   -- which costs nothing.
   LicenseGPL3OrLaterWithGCCException31 -> asksNotice
   LicenseGPL2OrLaterWithGCCException20 -> asksNotice
+  LicenseGPL2OnlyWithGCCException20 -> asksNotice
   LicenseLGPL21OrLaterWithGCCException20 -> asksNotice
   LicenseGPL3OrLaterWithBisonException22 -> asksNotice
   -- Each asks that its notice be kept, and nothing more.
@@ -254,6 +327,7 @@ licenseObligations = \case
   LicenseRefCostelloPunycode -> asksNotice
   LicenseICU -> asksNotice
   LicenseDtoa -> asksNotice
+  LicenseHPNDMarkusKuhn -> asksNothing
   LicenseISC -> asksNotice
   LicenseLGPL2Only -> asksBoth
   LicenseLGPL2OrLater -> asksBoth
@@ -266,9 +340,14 @@ licenseObligations = \case
   LicenseMPL2 -> asksBoth
   LicenseNCSA -> asksNotice
   LicenseOFL11 -> asksNotice
+  LicenseOpenSSL -> asksNotice
   LicensePostgreSQL -> asksNotice
   LicensePublicDomain -> asksNothing
+  LicenseSunPro -> asksNotice
+  LicenseUnicode3 -> asksNotice
+  LicenseUnicodeDFS2016 -> asksNotice
   LicenseUnlicense -> asksNothing
+  LicenseWTFPL -> asksNothing
   LicenseX11 -> asksNotice
   -- Its notice may not be removed from a source distribution, and a binary
   -- one needs none.

@@ -1,0 +1,175 @@
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | The crates that Cargo compiles into a Rust package, from what cargo
+-- metadata says of it, filtered to the platform it is built for and resolved
+-- with the features it is built with.
+module Licensure.Cargo
+  ( Metadata (..),
+    MetadataPackage (..),
+    MetadataNode (..),
+    MetadataDep (..),
+    compiledCrates,
+    withCrates,
+  )
+where
+
+import Autodocodec
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
+import Data.Set (Set)
+import qualified Data.Set as Set
+import Data.Text (Text)
+import qualified Data.Text as Text
+import Licensure
+import Licensure.Manifest
+
+-- | What licensure reads of what cargo metadata writes.
+-- [tag:CargoMetadata] licensure's build adds the store path of each
+-- vendored crate's source to it as src, which cargo metadata cannot know.
+data Metadata = Metadata
+  { metadataPackages :: ![MetadataPackage],
+    metadataWorkspaceMembers :: ![Text],
+    metadataNodes :: ![MetadataNode]
+  }
+  deriving (Show, Eq)
+
+instance HasCodec Metadata where
+  codec =
+    object "Metadata" $
+      Metadata
+        <$> requiredField "packages" "Every crate" .= metadataPackages
+        <*> requiredField "workspace_members" "The crates of the workspace" .= metadataWorkspaceMembers
+        <*> requiredFieldWith "resolve" (object "Resolve" (requiredField "nodes" "How the crates depend on each other")) "How the crates depend on each other" .= metadataNodes
+
+data MetadataPackage = MetadataPackage
+  { metadataPackageId :: !Text,
+    metadataPackageName :: !Text,
+    metadataPackageVersion :: !Text,
+    -- | Its SPDX license expression.
+    metadataPackageLicense :: !(Maybe Text),
+    -- | The kinds of each of its targets, such as lib, proc-macro or
+    -- custom-build, which its build script is.
+    metadataPackageTargetKinds :: ![[Text]],
+    -- | The store path of its source, if it is vendored rather than part of
+    -- the source of the Rust package.
+    metadataPackageSource :: !(Maybe StorePath)
+  }
+  deriving (Show, Eq)
+
+instance HasCodec MetadataPackage where
+  codec =
+    object "MetadataPackage" $
+      MetadataPackage
+        <$> requiredField "id" "Its id" .= metadataPackageId
+        <*> requiredField "name" "Name" .= metadataPackageName
+        <*> requiredField "version" "Version" .= metadataPackageVersion
+        <*> optionalFieldOrNull "license" "Its SPDX license expression" .= metadataPackageLicense
+        <*> requiredFieldWith "targets" (listCodec (object "Target" (requiredField "kind" "Its kinds"))) "Its targets" .= metadataPackageTargetKinds
+        <*> optionalFieldOrNull "src" "The store path of its source" .= metadataPackageSource
+
+data MetadataNode = MetadataNode
+  { metadataNodeId :: !Text,
+    metadataNodeDeps :: ![MetadataDep]
+  }
+  deriving (Show, Eq)
+
+instance HasCodec MetadataNode where
+  codec =
+    object "MetadataNode" $
+      MetadataNode
+        <$> requiredField "id" "Its id" .= metadataNodeId
+        <*> requiredField "deps" "What it depends on" .= metadataNodeDeps
+
+data MetadataDep = MetadataDep
+  { metadataDepPackage :: !Text,
+    -- | The kind of each way it is depended on: none for a normal
+    -- dependency, build or dev otherwise.
+    metadataDepKinds :: ![Maybe Text]
+  }
+  deriving (Show, Eq)
+
+instance HasCodec MetadataDep where
+  codec =
+    object "MetadataDep" $
+      MetadataDep
+        <$> requiredField "pkg" "Its id" .= metadataDepPackage
+        <*> requiredFieldWith "dep_kinds" (listCodec (object "DepKind" (requiredFieldWith "kind" (maybeCodec codec) "Its kind"))) "How it is depended on" .= metadataDepKinds
+
+-- | The vendored crates compiled into what the workspace builds: those it
+-- depends on normally, and those they do, but for procedural macros, which
+-- only run while compiling, and what only they depend on.
+-- What only a build script or a test depends on is never compiled in.
+-- A crate in the source of the Rust package, such as one of its workspace,
+-- is part of it rather than vendored.
+compiledCrates :: Metadata -> [MetadataPackage]
+compiledCrates metadata =
+  let packages = Map.fromList [(metadataPackageId package, package) | package <- metadataPackages metadata]
+      nodes :: Map Text [MetadataDep]
+      nodes = Map.fromList [(metadataNodeId node, metadataNodeDeps node) | node <- metadataNodes metadata]
+      isProcMacro :: Text -> Bool
+      isProcMacro crate = maybe False (any ("proc-macro" `elem`) . metadataPackageTargetKinds) (Map.lookup crate packages)
+      normalDeps :: Text -> [Text]
+      normalDeps crate =
+        [ metadataDepPackage dep
+        | dep <- Map.findWithDefault [] crate nodes,
+          Nothing `elem` metadataDepKinds dep,
+          not (isProcMacro (metadataDepPackage dep))
+        ]
+      go :: Set Text -> [Text] -> Set Text
+      go seen = \case
+        [] -> seen
+        crate : rest
+          | Set.member crate seen -> go seen rest
+          | otherwise -> go (Set.insert crate seen) (normalDeps crate ++ rest)
+      reached = go Set.empty (metadataWorkspaceMembers metadata)
+   in [ package
+      | package <- metadataPackages metadata,
+        Set.member (metadataPackageId package) reached,
+        isJust (metadataPackageSource package)
+      ]
+
+-- | The packages found, with the crates compiled into each Rust package, which
+-- it links against.
+withCrates :: [(Text, Metadata)] -> [Package] -> [Package]
+withCrates metadatas packages =
+  let cratesOf :: Map Text [Package]
+      cratesOf = Map.fromList [(key, map (crateOf key) (compiledCrates metadata)) | (key, metadata) <- metadatas]
+      linked :: Package -> Package
+      linked package = case Map.lookup (packageKey package) cratesOf of
+        Nothing -> package
+        Just crates -> package {packageLinksAgainst = packageLinksAgainst package ++ map packageKey crates}
+   in map linked packages ++ concat (Map.elems cratesOf)
+
+crateOf :: Text -> MetadataPackage -> Package
+crateOf rustKey crate =
+  Package
+    { packageKey = Text.concat ["crate:", rustKey, ":", metadataPackageId crate],
+      packageName = metadataPackageName crate,
+      packageVersion = metadataPackageVersion crate,
+      packageLicenses = maybe [] (pure . crateLicenses) (metadataPackageLicense crate),
+      packageSource = metadataPackageSource crate,
+      packageSources = maybe [] pure (metadataPackageSource crate),
+      packageOutputs = [],
+      packageLinksAgainst = [],
+      packagePropagates = [],
+      packageCompiledInWith = [],
+      packageBuiltWith = [],
+      packageLinkedIn = False,
+      packageOurs = False,
+      packageDistributed = False,
+      packageKind = PackageKindCrate,
+      packageDirect = False
+    }
+
+-- | A crate's licenses, of which only those licensure knows count as free,
+-- and an expression that does not parse as one license licensure does not
+-- know.
+crateLicenses :: Text -> Expression PackageLicense
+crateLicenses expression =
+  let leaf :: License -> PackageLicense
+      leaf license = PackageLicense license (license `elem` knownLicenses)
+   in case parseLicenseExpression expression of
+        Left _ -> ExpressionLeaf (leaf (LicenseOther expression))
+        Right parsed -> mapLeaves leaf parsed

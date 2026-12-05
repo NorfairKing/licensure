@@ -5,6 +5,7 @@ module Licensure.ObligationsSpec (spec) where
 
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
+import Data.List.NonEmpty (NonEmpty (..))
 import Licensure
 import Licensure.Gen ()
 import Licensure.Manifest (StorePath (..))
@@ -32,6 +33,7 @@ spec = do
                   owedPartVersion = "1.5",
                   owedPartUse = SectionStatic,
                   owedPartLicenses = [LicenseBSD3Clause],
+                  owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
@@ -43,11 +45,24 @@ spec = do
                   owedPartVersion = "2.42",
                   owedPartUse = SectionDynamic,
                   owedPartLicenses = [LicenseLGPL21OrLater],
+                  owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
                   owedPartOwed = Owed True False,
                   owedPartVendored = [],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
+                },
+              OwedPart
+                { owedPartName = "memchr",
+                  owedPartVersion = "2.8.1",
+                  owedPartUse = SectionStatic,
+                  owedPartLicenses = [LicenseUnlicense],
+                  owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseUnlicense) (ExpressionLeaf LicenseMIT :| [])),
+                  owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
+                  owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
+                  owedPartOwed = Owed False False,
+                  owedPartVendored = [],
+                  owedPartOverridden = []
                 }
             ]
     -- [check:ref ObligationsFormat]

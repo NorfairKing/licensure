@@ -43,7 +43,11 @@ data OwedPart = OwedPart
   { owedPartName :: !Text,
     owedPartVersion :: !Text,
     owedPartUse :: !Section,
+    -- | The licenses it is used under, all of which apply.
     owedPartLicenses :: ![License],
+    -- | The licenses it is under, where they leave a choice, which those it is
+    -- used under are.
+    owedPartChosenFrom :: !(Maybe (Expression License)),
     -- | Where its license files are.
     owedPartSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
@@ -65,6 +69,7 @@ instance HasCodec OwedPart where
         <*> requiredField "version" "Version" .= owedPartVersion
         <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
         <*> requiredField "licenses" "The licenses it is used under" .= owedPartLicenses
+        <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
         <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
         <*> requiredField "obligations" "What it obliges us to" .= owedPartOwed

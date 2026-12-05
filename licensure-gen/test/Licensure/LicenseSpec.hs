@@ -71,3 +71,57 @@ spec = do
 
     it "asks for the source without a license" $
       needsSource [] `shouldBe` True
+
+  describe "licensesNamedBy" $ do
+    it "reads the license a license file is named for, before or after the word license, without its extension" $
+      map
+        licensesNamedBy
+        [ "LICENSE-MIT",
+          "LICENCE-MIT",
+          "COPYING-MIT",
+          "MIT-LICENSE",
+          "MIT-LICENCE",
+          "LICENSE.MIT",
+          "LICENSE-MIT.md",
+          "LICENSE-MIT.txt",
+          "license-mit",
+          "LICENSE-APACHE",
+          "LICENSE-APACHE2",
+          "LICENSE-APACHE-2",
+          "LICENSE-Apache-2.0",
+          "LICENSE-Apache-2.0_WITH_LLVM-exception",
+          "UNLICENSE",
+          "LICENSE-ZLIB",
+          "LICENSE-BOOST",
+          "LICENSE-BSL",
+          "LICENSE-MPL",
+          "LICENSE-0BSD"
+        ]
+        `shouldBe` [ [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseMIT],
+                     [LicenseApache2],
+                     [LicenseApache2],
+                     [LicenseApache2],
+                     [LicenseApache2],
+                     [LicenseApache2WithLLVMException],
+                     [LicenseUnlicense],
+                     [LicenseZlib],
+                     [LicenseBSL1],
+                     [LicenseBSL1],
+                     [LicenseMPL2],
+                     [License0BSD]
+                   ]
+
+    it "reads either Unicode license for a file named for Unicode" $
+      licensesNamedBy "LICENSE-UNICODE" `shouldBe` [LicenseUnicode3, LicenseUnicodeDFS2016]
+
+    it "reads no license of a file named for none" $
+      map licensesNamedBy ["LICENSE", "LICENSE.md", "COPYING", "COPYRIGHT", "NOTICE", "LICENSE-THIRD-PARTY", "README.md"]
+        `shouldBe` [[], [], [], [], [], [], []]

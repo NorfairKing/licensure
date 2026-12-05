@@ -67,6 +67,10 @@
         filter = path: type:
           type == "directory" || pkgs.lib.hasSuffix ".hs" (baseNameOf path);
       };
+      e2ePrograms = import ./nix/e2e/programs {
+        inherit pkgs;
+        overlay = self.overlays.default;
+      };
     in
     {
       overlays.default = import ./nix/overlay.nix;
@@ -74,7 +78,7 @@
         default = pkgs.licensure;
         # What licensure makes of each program of nix/e2e/programs, which
         # licensure-e2e-golden compares with its golden files.
-        e2e-programs = (import ./nix/e2e/programs { inherit pkgs; }).results;
+        e2e-programs = e2ePrograms.results;
         # Uploads exactly those packages whose version is not on Hackage yet,
         # so a push that bumps no version releases nothing.
         # Nothing runs it yet: the packages are not ready to be released.
@@ -89,6 +93,7 @@
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs; });
         self = import ./nix/self.nix { inherit pkgs; };
         known = import ./nix/known-check { inherit pkgs; };
+        e2e-programs-known = e2ePrograms.knownChecks;
         e2e-programs = pkgs.runCommand "e2e-programs"
           {
             nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
@@ -107,10 +112,6 @@
         weeder-check = pkgs.weeder-nix.makeWeederCheck {
           weederToml = ./weeder.toml;
           packages = builtins.attrNames pkgs.haskellPackages.licensurePackages;
-          # The test suites count as users, so an export that only the tests
-          # reach for is still an export something uses, and the exception
-          # list stays about things nothing uses at all.
-          includeTests = true;
         };
         hopinion = pkgs.hopinion.makeHopinionCheck {
           src = ./.;

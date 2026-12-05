@@ -1,0 +1,155 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+module Licensure.CargoSpec (spec) where
+
+import Autodocodec
+import qualified Data.ByteString.Lazy as LB
+import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.Text as Text
+import Licensure
+import Licensure.Cargo
+import Licensure.Manifest
+import Test.Syd
+
+spec :: Spec
+spec = do
+  let crate crateId name license kinds source =
+        MetadataPackage
+          { metadataPackageId = crateId,
+            metadataPackageName = name,
+            metadataPackageVersion = "1",
+            metadataPackageLicense = license,
+            metadataPackageTargetKinds = kinds,
+            metadataPackageSource = source
+          }
+  let vendored crateId = crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))
+  let node crateId deps = MetadataNode crateId [MetadataDep dep kinds | (dep, kinds) <- deps]
+
+  describe "Metadata" $ do
+    let written =
+          Metadata
+            { metadataPackages =
+                [ (crate "path+file:///build/app#0.1.0" "app" Nothing [["bin"]] Nothing)
+                    { metadataPackageVersion = "0.1.0"
+                    },
+                  (crate "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1" "memchr" (Just "Unlicense OR MIT") [["lib"]] (Just (StorePath "/nix/store/h-memchr-2.8.1")))
+                    { metadataPackageVersion = "2.8.1"
+                    }
+                ],
+              metadataWorkspaceMembers = ["path+file:///build/app#0.1.0"],
+              metadataNodes =
+                [ node "path+file:///build/app#0.1.0" [("registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1", [Nothing, Just "dev"])],
+                  node "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1" []
+                ]
+            }
+    it "reads what cargo metadata writes, with the source licensure's build adds" $ do
+      contents <- LB.readFile "test_resources/cargo/metadata.json"
+      eitherDecodeJSONViaCodec contents `shouldBe` Right written
+
+    it "reads back what it writes" $
+      eitherDecodeJSONViaCodec (encodeJSONViaCodec written) `shouldBe` Right written
+
+  describe "compiledCrates" $
+    it "takes the vendored crates the workspace depends on normally, through normal dependencies, also of a crate it has no package of, but not through procedural macros, build scripts or tests" $
+      compiledCrates
+        Metadata
+          { metadataPackages =
+              [ crate "app" "app" Nothing [["bin"]] Nothing,
+                crate "local" "local" Nothing [["lib"]] Nothing,
+                vendored "normal",
+                vendored "transitive",
+                vendored "both",
+                vendored "beyond",
+                vendored "dev",
+                vendored "build",
+                vendored "behind-build",
+                crate "macro" "macro" (Just "MIT") [["proc-macro"]] (Just (StorePath "/nix/store/h-macro")),
+                vendored "behind-macro",
+                vendored "unused"
+              ],
+            metadataWorkspaceMembers = ["app"],
+            metadataNodes =
+              [ node "app" [("local", [Nothing]), ("ghost", [Nothing]), ("normal", [Nothing]), ("both", [Just "build", Nothing]), ("dev", [Just "dev"]), ("build", [Just "build"]), ("macro", [Nothing])],
+                node "local" [("transitive", [Nothing])],
+                node "ghost" [("beyond", [Nothing])],
+                node "normal" [("app", [Nothing]), ("transitive", [Nothing])],
+                node "build" [("behind-build", [Nothing])],
+                node "macro" [("behind-macro", [Nothing])]
+              ]
+          }
+        `shouldBe` [vendored "normal", vendored "transitive", vendored "both", vendored "beyond"]
+
+  describe "withCrates" $ do
+    let rust =
+          Package
+            { packageKey = "/drv/rust",
+              packageName = "rust",
+              packageVersion = "1",
+              packageLicenses = [],
+              packageSource = Nothing,
+              packageSources = [],
+              packageOutputs = [],
+              packageLinksAgainst = ["/drv/other"],
+              packagePropagates = [],
+              packageCompiledInWith = [],
+              packageBuiltWith = [],
+              packageLinkedIn = False,
+              packageOurs = True,
+              packageDistributed = True,
+              packageKind = PackageKindNix,
+              packageDirect = False
+            }
+    let other =
+          rust
+            { packageKey = "/drv/other",
+              packageName = "other",
+              packageLinksAgainst = []
+            }
+    let metadata =
+          Metadata
+            { metadataPackages =
+                [ crate "app" "app" Nothing [["bin"]] Nothing,
+                  crate "dual" "dual" (Just "MIT OR Apache-2.0") [["lib"]] (Just (StorePath "/nix/store/h-dual")),
+                  crate "odd" "odd" (Just "MIT OR") [["lib"]] (Just (StorePath "/nix/store/h-odd")),
+                  crate "unknown" "unknown" (Just "Some-License") [["lib"]] (Just (StorePath "/nix/store/h-unknown")),
+                  crate "unlicensed" "unlicensed" Nothing [["lib"]] Nothing
+                ],
+              metadataWorkspaceMembers = ["app"],
+              metadataNodes = [node "app" [("dual", [Nothing]), ("odd", [Nothing]), ("unknown", [Nothing])]]
+            }
+    let crateOf crateId licenses =
+          Package
+            { packageKey = Text.concat ["crate:/drv/rust:", crateId],
+              packageName = crateId,
+              packageVersion = "1",
+              packageLicenses = licenses,
+              packageSource = Just (StorePath (Text.concat ["/nix/store/h-", crateId])),
+              packageSources = [StorePath (Text.concat ["/nix/store/h-", crateId])],
+              packageOutputs = [],
+              packageLinksAgainst = [],
+              packagePropagates = [],
+              packageCompiledInWith = [],
+              packageBuiltWith = [],
+              packageLinkedIn = False,
+              packageOurs = False,
+              packageDistributed = False,
+              packageKind = PackageKindCrate,
+              packageDirect = False
+            }
+    it "adds the crates compiled into each Rust package, which it links against, under their licenses, of which only those licensure knows are free" $
+      withCrates [("/drv/rust", metadata)] [rust, other]
+        `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:odd", "crate:/drv/rust:unknown"]},
+                     other,
+                     crateOf "dual" [ExpressionOr (ExpressionLeaf (PackageLicense LicenseMIT True)) (ExpressionLeaf (PackageLicense LicenseApache2 True) :| [])],
+                     crateOf "odd" [ExpressionLeaf (PackageLicense (LicenseOther "MIT OR") False)],
+                     crateOf "unknown" [ExpressionLeaf (PackageLicense (LicenseOther "Some-License") False)]
+                   ]
+
+    it "adds a crate without a license under none" $
+      let bare =
+            metadata
+              { metadataNodes = [node "app" [("bare", [Nothing])]],
+                metadataPackages = [crate "bare" "bare" Nothing [["lib"]] (Just (StorePath "/nix/store/h-bare"))]
+              }
+       in withCrates [("/drv/rust", bare)] [rust]
+            `shouldBe` [rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:bare"]}, crateOf "bare" []]

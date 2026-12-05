@@ -7,6 +7,7 @@ module Licensure.ManifestSpec (spec) where
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.ByteString.Lazy as LB
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
@@ -28,6 +29,9 @@ spec = do
   genValidSpec @UseOverride
   genValidSpec @Use
   genValidSpec @CSources
+  genValidSpec @PackageKind
+  genValidSpec @CargoMetadata
+  genValidSpec @ChoiceOverride
   genValidSpec @VendoredCode
   genValidSpec @VendoredSources
   genValidSpec @VendoredDeclaration
@@ -51,14 +55,14 @@ spec = do
                       packageCompiledInWith = ["/nix/store/h-libunistring.drv"],
                       packageBuiltWith = ["/nix/store/h-gcc.drv"],
                       packageVersion = "2.42",
-                      packageLicenses = [PackageLicense LicenseLGPL21OrLater True],
+                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL21OrLater True)],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
                       packageOurs = False,
                       packageDistributed = False,
-                      packageHaskell = False,
+                      packageKind = PackageKindNix,
                       packageDirect = True
                     },
                   Package
@@ -69,15 +73,33 @@ spec = do
                       packageCompiledInWith = [],
                       packageBuiltWith = [],
                       packageVersion = "1.5",
-                      packageLicenses = [PackageLicense LicenseBSD3Clause True, PackageLicense (LicenseOther "unfree") False],
+                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
                       packageSource = Nothing,
                       packageSources = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
                       packageOurs = False,
                       packageDistributed = False,
-                      packageHaskell = True,
+                      packageKind = PackageKindHaskell,
                       packageDirect = True
+                    },
+                  Package
+                    { packageKey = "crate:/nix/store/h-a-rust-program.drv:memchr",
+                      packageName = "memchr",
+                      packageLinksAgainst = [],
+                      packagePropagates = [],
+                      packageCompiledInWith = [],
+                      packageBuiltWith = [],
+                      packageVersion = "2.8.1",
+                      packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseUnlicense True)) (ExpressionLeaf (PackageLicense LicenseMIT True) :| [])],
+                      packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
+                      packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
+                      packageOutputs = [],
+                      packageLinkedIn = False,
+                      packageOurs = False,
+                      packageDistributed = False,
+                      packageKind = PackageKindCrate,
+                      packageDirect = False
                     }
                 ],
               manifestParts =
@@ -88,7 +110,8 @@ spec = do
                           partOverrideReason = Just "liblzma is 0BSD."
                         }
                     ),
-                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseBSD2Clause] ["xxHash-0.8.3/"]])}),
+                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
+                    ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseMIT] "Its other users take it under MIT.")}),
                     ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
@@ -105,7 +128,9 @@ spec = do
                     )
                   ],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
-              manifestOpaque = ["a-rust-program"]
+              manifestOpaque = ["a-rust-program"],
+              manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
+              manifestOurPaths = [StorePath "/nix/store/h-app.desktop"]
             }
     -- [check:ref ManifestFormat]
     it "writes a manifest as nix/obligations.nix does" $

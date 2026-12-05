@@ -12,6 +12,9 @@ module Licensure.Manifest
     Package (..),
     Output (..),
     PackageLicense (..),
+    PackageKind (..),
+    CargoMetadata (..),
+    ChoiceOverride (..),
     PartOverride (..),
     emptyPartOverride,
     UseOverride (..),
@@ -52,7 +55,13 @@ data Manifest = Manifest
     manifestExtraParts :: ![ExtraPart],
     -- | The names of packages whose dependencies are vendored in a way no walk
     -- of nixpkgs can see into.
-    manifestOpaque :: ![Text]
+    manifestOpaque :: ![Text],
+    -- | What Cargo says of the crates of each Rust package found.
+    manifestCargoMetadata :: ![CargoMetadata],
+    -- | Store paths of the runtime closure that are files of our own, such as
+    -- one of our sources that a package links to rather than copies, which
+    -- no package outputs.
+    manifestOurPaths :: ![StorePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -70,6 +79,8 @@ instance HasCodec Manifest where
         <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
         <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
         <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
+        <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
+        <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
 
 data Policy = Policy
   { -- | Licenses accepted for what is compiled in.
@@ -103,7 +114,8 @@ data Package = Package
     packageKey :: !Text,
     packageName :: !Text,
     packageVersion :: !Text,
-    packageLicenses :: ![PackageLicense],
+    -- | Expressions of its licenses, all of which apply.
+    packageLicenses :: ![Expression PackageLicense],
     -- | Where its license files are.
     packageSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
@@ -126,9 +138,7 @@ data Package = Package
     packageOurs :: !Bool,
     -- | Whether it is one of the packages that are distributed.
     packageDistributed :: !Bool,
-    -- | Whether it is a Haskell library, whose cabal file says which foreign
-    -- sources it compiles.
-    packageHaskell :: !Bool,
+    packageKind :: !PackageKind,
     -- | Whether what is shipped is built with it directly, rather than it
     -- being found only as a dependency of what is, so that licensure must
     -- know how it is used, which licensure decides once it knows the runtime
@@ -146,7 +156,7 @@ instance HasCodec Package where
         <$> requiredField "key" "Its derivation" .= packageKey
         <*> requiredField "name" "Name" .= packageName
         <*> requiredField "version" "Version" .= packageVersion
-        <*> requiredField "licenses" "Licenses" .= packageLicenses
+        <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
         <*> requiredField "outputs" "Its outputs" .= packageOutputs
@@ -157,8 +167,51 @@ instance HasCodec Package where
         <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
         <*> requiredField "ours" "Whether isOurs says we hold its copyright" .= packageOurs
         <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
-        <*> requiredField "haskell" "Whether it is a Haskell library" .= packageHaskell
+        <*> requiredField "kind" "What kind of code it is" .= packageKind
         <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
+
+-- | What kind of code a package is, which says how licensure finds the code
+-- of other projects it compiles in.
+data PackageKind
+  = -- | Anything else, whose code of other projects someone must declare.
+    PackageKindNix
+  | -- | A Haskell library, whose cabal file says which foreign sources it
+    -- compiles.
+    PackageKindHaskell
+  | -- | A Rust crate that a Rust package vendors, whose build script may
+    -- compile any foreign file of its source.
+    PackageKindCrate
+  deriving (Show, Eq, Generic)
+
+instance Validity PackageKind
+
+instance HasCodec PackageKind where
+  codec =
+    stringConstCodec
+      ( (PackageKindNix, "nix")
+          :| [ (PackageKindHaskell, "haskell"),
+               (PackageKindCrate, "crate")
+             ]
+      )
+
+-- | Where what Cargo says of the crates of a Rust package is.
+data CargoMetadata = CargoMetadata
+  { -- | The key of the Rust package.
+    cargoMetadataKey :: !Text,
+    -- | What cargo metadata wrote, with the store path of each crate's
+    -- source.
+    cargoMetadataFile :: !StorePath
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity CargoMetadata
+
+instance HasCodec CargoMetadata where
+  codec =
+    object "CargoMetadata" $
+      CargoMetadata
+        <$> requiredField "key" "The key of the Rust package" .= cargoMetadataKey
+        <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
 
 data Output = Output
   { outputName :: !Text,
@@ -205,6 +258,9 @@ data PartOverride = PartOverride
     -- | The licenses it is used under, where nixpkgs is wrong or lists a
     -- choice as if all of it applied.
     partOverrideLicenses :: !(Maybe [License]),
+    -- | Which choice its licenses leave it is used under, where it is not the
+    -- one licensure would take.
+    partOverrideChoice :: !(Maybe ChoiceOverride),
     -- | Whose the foreign sources are that a Haskell library compiles.
     partOverrideCSources :: !(Maybe CSources),
     -- | The code of other projects that a part that is no Haskell library
@@ -228,6 +284,7 @@ emptyPartOverride =
     { partOverrideVersions = Nothing,
       partOverrideOnlyOutputs = Nothing,
       partOverrideLicenses = Nothing,
+      partOverrideChoice = Nothing,
       partOverrideCSources = Nothing,
       partOverrideVendored = Nothing,
       partOverrideObligations = Nothing,
@@ -243,12 +300,31 @@ instance HasCodec PartOverride where
         <$> optionalField "versions" "The versions it is about" .= partOverrideVersions
         <*> optionalField "onlyOutputs" "The outputs it is about" .= partOverrideOnlyOutputs
         <*> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
+        <*> optionalField "choice" "Which choice its licenses leave it is used under" .= partOverrideChoice
         <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
         <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
         <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
         <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
         <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
         <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
+
+-- | A choice among the licenses of a part, which is the recipient's to make,
+-- where licensure would take another, so it says why.
+data ChoiceOverride = ChoiceOverride
+  { -- | The licenses of the choice, all of which then apply.
+    choiceOverrideLicenses :: ![License],
+    choiceOverrideReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity ChoiceOverride
+
+instance HasCodec ChoiceOverride where
+  codec =
+    object "ChoiceOverride" $
+      ChoiceOverride
+        <$> requiredField "licenses" "The licenses of the choice" .= choiceOverrideLicenses
+        <*> requiredField "reason" "Why" .= choiceOverrideReason
 
 -- | A judgement about how a part is used, where the walk and the dynamic
 -- loader cannot tell, such as a library only a test suite takes, or one
@@ -304,7 +380,10 @@ data CSources = CSources
   { -- | Those that are the library's own, under its own licenses.
     cSourcesOwn :: ![Text],
     -- | Those that are the code of other projects.
-    cSourcesVendored :: ![VendoredSources]
+    cSourcesVendored :: ![VendoredSources],
+    -- | Those that a crate's build script never compiles, such as those of
+    -- another platform, whatever they are.
+    cSourcesUnused :: ![Text]
   }
   deriving (Show, Eq, Generic)
 
@@ -316,6 +395,7 @@ instance HasCodec CSources where
       CSources
         <$> optionalFieldWithOmittedDefault "own" [] "Its own, by path" .= cSourcesOwn
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
+        <*> optionalFieldWithOmittedDefault "unused" [] "Those its build never compiles, by path" .= cSourcesUnused
 
 -- | Code of another project among the foreign sources of a Haskell library.
 data VendoredSources = VendoredSources

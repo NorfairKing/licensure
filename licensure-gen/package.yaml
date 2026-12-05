@@ -36,6 +36,7 @@ library:
   dependencies:
   - containers
   - genvalidity
+  - QuickCheck
   - genvalidity-containers
   - genvalidity-path
   - genvalidity-text
@@ -77,6 +78,7 @@ tests:
     - -Wcpp-undef
     - -Wunused-packages
     dependencies:
+    - QuickCheck
     - aeson-pretty
     - autodocodec
     - bytestring

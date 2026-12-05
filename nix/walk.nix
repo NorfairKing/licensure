@@ -60,15 +60,25 @@ let
   byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind < b.kind) found));
   isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);
 
-  # A licence as an SPDX expression, for the compound ones nixpkgs builds with
-  # its OR, AND and WITH.
+  # A licence by its SPDX identifier, with nixpkgs' WITH and + spelled as
+  # SPDX spells them.
   licenseName = license:
     if builtins.isString license then license
-    else if (license.licenseType or null) == "compound"
-    then "(" + lib.concatMapStringsSep " ${license.operator} " licenseName license.licenses + ")"
     else if (license.licenseType or null) == "exception"
     then "${licenseName license.license} WITH ${licenseName license.exception}"
+    else if (license.licenseType or null) == "plus"
+    then "${licenseName license.license}+"
     else license.spdxId or license.shortName or (toString license);
+  # A licence as an expression, for the compound ones nixpkgs builds with its
+  # OR and AND, of which licensure chooses where there is a choice.
+  # [check:ref ManifestFormat]
+  licenseExpression = license:
+    if (license.licenseType or null) == "compound"
+    then
+      (if builtins.length license.licenses == 1
+      then licenseExpression (builtins.head license.licenses)
+      else { ${lib.toLower license.operator} = map licenseExpression license.licenses; })
+    else { name = licenseName license; free = isFree license; };
   # Whether everything a licence is made of is free, even where a compound
   # one leaves a choice.
   # One that is only a string, or that does not say, is not known to be.
@@ -88,13 +98,12 @@ let
     else if pkg ? out && pkg.out != pkg then srcsOf pkg.out
     else [ ];
   # Dependencies vendored in one fixed-output derivation, without their
-  # licences, which no walk of nixpkgs can see into: those of Rust, Go, Node,
-  # Java, PHP, Dart and .NET packages.
+  # licences, which no walk of nixpkgs can see into: those of Go, Node, Java,
+  # PHP, Dart and .NET packages.
+  # Those of Rust packages, of nixpkgs and of crane, licensure reads from
+  # Cargo instead.
+  isRust = pkg: pkg ? cargoDeps || pkg ? cargoVendorDir;
   isOpaque = pkg: builtins.any (attr: pkg ? ${attr}) [
-    "cargoDeps"
-    # What crane builds with.
-    "cargoVendorDir"
-    "cargoArtifacts"
     "goModules"
     "npmDeps"
     "pnpmDeps"
@@ -121,9 +130,7 @@ let
       key = keyOf pkg;
       inherit name;
       version = pkg.version or parsed.version;
-      licenses = map
-        (license: { name = licenseName license; free = isFree license; })
-        (lib.toList (pkg.meta.license or [ ]));
+      licenses = map licenseExpression (lib.toList (pkg.meta.license or [ ]));
       src = if srcs == [ ] then null else builtins.head srcs;
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
@@ -137,7 +144,7 @@ let
       builtWith = map keyOf (if it.kind == "code" then builtWith pkg else [ ]);
       ours = isOurs name;
       distributed = isDistributed ? ${keyOf pkg};
-      haskell = isHaskellLibrary pkg;
+      kind = if isHaskellLibrary pkg then "haskell" else "nix";
     };
   code = builtins.filter (it: it.kind == "code") (builtins.attrValues byKey);
 in
@@ -148,5 +155,9 @@ in
   # archives, because one found only as a dependency of a tool can still be
   # linked against.
   codeKeys = map (it: keyOf it.pkg) code;
+  # The Rust packages that are distributed or ours, whose crates are compiled
+  # into what is distributed; those of others are handed on as nixpkgs builds
+  # them.
+  rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
   packageOutputs = lib.concatMap (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ])) (builtins.attrValues byKey);
 }

@@ -48,6 +48,28 @@
       ],
       "use": "dynamic",
       "version": "2.42"
+    },
+    {
+      "chosenFrom": {
+        "or": [
+          "Unlicense",
+          "MIT"
+        ]
+      },
+      "licenses": [
+        "Unlicense"
+      ],
+      "name": "memchr",
+      "obligations": {
+        "notice": false,
+        "source": false
+      },
+      "source": "/nix/store/h-memchr-2.8.1",
+      "sources": [
+        "/nix/store/h-memchr-2.8.1"
+      ],
+      "use": "static",
+      "version": "2.8.1"
     }
   ]
 }

@@ -29,6 +29,10 @@
 , extraRoots ? [ ]
   # Packages we hold the copyright of, by package name.
 , isOurs ? _: false
+  # Store paths in the runtime closure that are files of our own, which no
+  # package outputs, such as one of our sources that a package links to
+  # rather than copies.
+, ourPaths ? [ ]
 , policy
   # What licensure cannot know, or knows wrong, about a part, by its name:
   # its licenses, whose the foreign sources are that a Haskell library
@@ -56,11 +60,83 @@ let
     closureRoots = [ libidn2 libunistring ];
   };
 
+  nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
+  keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
+
+  # A Rust package whose crates the user accounts for some other way, with
+  # its opaque, is one licensure does not ask Cargo about.
+  accountedFor = pkg: (parts.${nameOf pkg} or { }) ? opaque;
+  rustPackages = builtins.filter (pkg: !(accountedFor pkg)) walk.rust;
+
+  # What cargo metadata says of the crates of a Rust package, asked in the
+  # environment its own build sets up, so with the crates it vendors, for the
+  # platform it is built for and with the features it is built with, and with
+  # the store path of each vendored crate's source.
+  # [ref:CargoMetadata]
+  cargoMetadataOf = pkg:
+    let
+      target = (pkg.stdenv or { inherit (lib.systems.elaborate "x86_64-linux") hostPlatform; }).hostPlatform.rust.rustcTarget;
+    in
+    pkg.overrideAttrs (old: {
+      name = "${nameOf pkg}-cargo-metadata.json";
+      outputs = [ "out" ];
+      separateDebugInfo = false;
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ jq ];
+      buildPhase = ''
+        if [ -n "''${buildAndTestSubdir:-}" ]; then cd "$buildAndTestSubdir"; fi
+        flags=()
+        # nixpkgs' buildRustPackage
+        if [ -n "''${cargoBuildFeatures:-}" ]; then flags+=("--features=''${cargoBuildFeatures// /,}"); fi
+        if [ -n "''${cargoBuildNoDefaultFeatures:-}" ]; then flags+=(--no-default-features); fi
+        # crane
+        set -- ''${cargoExtraArgs:-}
+        while [ $# -gt 0 ]
+        do
+          case "$1" in
+            --features|-F) flags+=(--features "$2"); shift ;;
+            --features=*|--all-features|--no-default-features) flags+=("$1") ;;
+          esac
+          shift
+        done
+        cargo metadata --format-version 1 --offline --filter-platform ${target} "''${flags[@]}" > metadata.json
+        # Each vendored crate is a store path of its own, which the vendor
+        # directory links to, or which nixpkgs copies out of it.
+        jq -r '.packages[].manifest_path' metadata.json | while IFS= read -r manifest
+        do
+          dir=$(dirname "$manifest")
+          src=$(realpath "$dir")
+          for vendor in "''${cargoDeps:-}" "''${cargoVendorDir:-}"
+          do
+            if [[ "$src" != /nix/store/* ]] && [ -n "$vendor" ] && [ -e "$vendor/$(basename "$dir")" ]
+            then
+              src=$(realpath "$vendor/$(basename "$dir")")
+            fi
+          done
+          if [[ "$src" == /nix/store/* ]]
+          then
+            printf '%s\t%s\n' "$manifest" "$src"
+          fi
+        done > sources.tsv
+        jq --rawfile sources sources.tsv \
+          '($sources | split("\n") | map(select(. != "") | split("\t") | {key: .[0], value: .[1]}) | from_entries) as $src | .packages |= map(. + {src: $src[.manifest_path]})' \
+          metadata.json > $out
+      '';
+      doCheck = false;
+      doInstallCheck = false;
+      dontInstall = true;
+      dontFixup = true;
+      # crane
+      doInstallCargoArtifacts = false;
+    });
+
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
     inherit policy parts extraParts;
     known = knownParts;
-    inherit (walk) packages opaque;
+    inherit (walk) packages;
+    opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
+    cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
+    ourPaths = map (path: "${path}") ourPaths;
   };
 
   closure = closureInfo { rootPaths = packages; };
@@ -104,7 +180,7 @@ let
       fi
     }
     mkdir $out
-    for src in $(jq -r '.packages[] | select(.haskell) | .src // empty' "$manifestPath" | sort -u)
+    for src in $(jq -r '.packages[] | select(.kind == "haskell") | .src // empty' "$manifestPath" | sort -u)
     do
       unpack "$src" "$out/$(basename "$src")" full
     done

@@ -168,7 +168,7 @@ in
       policy = policy // { allowedStaticLicenses = [ "BSD-3-Clause" ]; };
     });
 
-  unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots."
+  unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths."
     (obligationsOf {
       packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
     });
@@ -177,6 +177,13 @@ in
     (obligationsOf {
       packages = [ app ];
       parts.nothing-like-it.licenses = [ "MIT" ];
+    });
+
+  # A build has no locale, and a problem can name what is not ASCII.
+  non-ascii-problem = failsWith "non-ascii-problem" "naïve-part: it is overridden, but is not part of what is distributed any more"
+    (obligationsOf {
+      packages = [ app ];
+      parts."naïve-part".licenses = [ "MIT" ];
     });
 
   stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: it has a fulfilment, but owes nothing any more, so the fulfilment can go."

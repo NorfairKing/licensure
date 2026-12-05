@@ -3,6 +3,7 @@
 
 module Licensure.FulfilSpec (spec) where
 
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
 import Licensure
@@ -138,6 +139,7 @@ spec = do
               owedPartVersion = "1",
               owedPartUse = use,
               owedPartLicenses = licenses,
+              owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
               owedPartSources = [StorePath (Text.concat ["/src/", name])],
               owedPartOwed = Owed notice source,
@@ -151,6 +153,81 @@ spec = do
             }
     let confirmed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
     let noLicenses = Licenses [] [] [] []
+
+    it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
+      let mitOrApache = ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseApache2 :| [])
+          chosen name = (owing name SectionStatic [LicenseMIT] True False) {owedPartChosenFrom = Just mitOrApache}
+       in fulfil
+            (Obligations [chosen "named", chosen "beside", chosen "unnamed"])
+            emptyFulfilments
+            noInputs
+              { fulfilInputsSources =
+                  Map.fromList
+                    [ (StorePath "/src/named", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] []),
+                      (StorePath "/src/beside", source [("COPYRIGHT", "who"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
+                      (StorePath "/src/unnamed", source [("LICENSE", "one"), ("COPYING", "two")] [])
+                    ]
+              }
+            `shouldBe` Left
+              [ FulfilProblemAmbiguous "named" ["LICENSE-MIT", "LICENSE-UNICODE"],
+                FulfilProblemAmbiguous "beside" ["COPYRIGHT", "LICENSE-MIT"],
+                FulfilProblemAmbiguous "unnamed" ["LICENSE", "COPYING"]
+              ]
+
+    it "lists a part whose licenses left a choice with the license files named for its choice, or the one license file left" $
+      let mitOrApache = ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseApache2 :| [])
+          chosen name = (owing name SectionStatic [LicenseMIT] True False) {owedPartChosenFrom = Just mitOrApache}
+       in fulfil
+            (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone"])
+            emptyFulfilments
+              { fulfilmentsParts =
+                  Map.fromList
+                    [ ("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYRIGHT", "LICENSE-MIT"]}),
+                      ("alone", emptyFulfilment {fulfilmentReason = Just "It is ours to say something of."})
+                    ]
+              }
+            noInputs
+              { fulfilInputsSources =
+                  Map.fromList
+                    [ (StorePath "/src/named", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("README", "read me")] []),
+                      (StorePath "/src/generic", source [("LICENSE", "mit"), ("LICENSE-APACHE", "apache")] []),
+                      (StorePath "/src/chosen", source [("COPYRIGHT", "who"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
+                      (StorePath "/src/alone", source [("LICENSE-MIT", "mit")] [])
+                    ]
+              }
+            `shouldBe` Right
+              noLicenses
+                { licensesStatic =
+                    [ Part "alone" "1" [LicenseMIT] (Just "mit") [] [],
+                      Part "chosen" "1" [LicenseMIT] (Just "who\nmit") [] [],
+                      Part "generic" "1" [LicenseMIT] (Just "mit") [] [],
+                      Part "named" "1" [LicenseMIT] (Just "mit") [] []
+                    ]
+                }
+
+    it "takes every license file named for a license a part is used under, where its licenses left a choice" $
+      fulfil
+        ( Obligations
+            [ (owing "a" SectionStatic [LicenseMIT, LicenseUnicodeDFS2016] True False)
+                { owedPartChosenFrom =
+                    Just
+                      ( ExpressionAnd
+                          (ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseApache2 :| []))
+                          (ExpressionLeaf LicenseUnicodeDFS2016 :| [])
+                      )
+                }
+            ]
+        )
+        emptyFulfilments
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] [])]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseMIT, LicenseUnicodeDFS2016] (Just "mit\nunicode") [] []]}
+
+    it "asks which license files make the notice of a part under several licenses that left no choice, though each is named for one" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseMIT, LicenseISC] True False])
+        emptyFulfilments
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-ISC", "isc"), ("LICENSE-MIT", "mit")] [])]}
+        `shouldBe` Left [FulfilProblemChoiceNeeded "a" ["LICENSE-ISC", "LICENSE-MIT"]]
 
     it "lists nothing for nothing owed" $
       fulfil (Obligations []) emptyFulfilments noInputs `shouldBe` Right noLicenses

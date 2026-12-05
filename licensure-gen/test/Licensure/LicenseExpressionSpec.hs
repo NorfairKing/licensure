@@ -1,0 +1,125 @@
+{-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
+
+module Licensure.LicenseExpressionSpec (spec) where
+
+import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
+import Licensure
+import Licensure.Gen ()
+import Licensure.Obligations
+import Test.QuickCheck (forAll)
+import Test.Syd
+import Test.Syd.Validity
+
+spec :: Spec
+spec = do
+  genValidSpec @(Expression License)
+
+  let leaf = ExpressionLeaf
+  let mit = leaf LicenseMIT
+  let apache = leaf LicenseApache2
+
+  describe "expressionCodec" $
+    it "refuses an AND of fewer than two operands" $
+      -- [allow:HsNoStringError] autodocodec reports why JSON does not decode as
+      -- a String.
+      (eitherDecodeJSONViaCodec "{\"parts\": [{\"name\": \"a\", \"version\": \"1\", \"use\": \"static\", \"licenses\": [\"MIT\"], \"chosenFrom\": {\"and\": [\"MIT\"]}, \"obligations\": {\"notice\": true, \"source\": false}}]}" :: Either String Obligations)
+        `shouldBe` Left "Error in $.parts[0].chosenFrom: \n  Previous branch failure: Error in $.and: An AND or an OR needs at least two operands.\n  Previous branch failure: Error in $: key \"or\" not found\nparsing Text failed, expected String, but encountered Object"
+
+  describe "alternatives" $ do
+    it "leaves one choice of a license" $
+      alternatives mit `shouldBe` [LicenseMIT] :| []
+
+    it "leaves a choice of each of an OR's operands, in order" $
+      alternatives (ExpressionOr mit (apache :| [leaf LicenseCC0]))
+        `shouldBe` [LicenseMIT] :| [[LicenseApache2], [LicenseCC0]]
+
+    it "leaves every combination of the choices an AND's operands leave" $
+      alternatives (ExpressionAnd (ExpressionOr mit (apache :| [])) (ExpressionOr (leaf LicenseISC) (leaf LicenseCC0 :| []) :| [leaf LicenseZlib]))
+        `shouldBe` [LicenseMIT, LicenseISC, LicenseZlib]
+          :| [ [LicenseMIT, LicenseCC0, LicenseZlib],
+               [LicenseApache2, LicenseISC, LicenseZlib],
+               [LicenseApache2, LicenseCC0, LicenseZlib]
+             ]
+
+  describe "alternativesOfAll" $ do
+    it "leaves one choice of no licenses of nothing" $
+      alternativesOfAll ([] :: [Expression License]) `shouldBe` [] :| []
+
+    it "leaves every combination of the choices each leaves" $
+      alternativesOfAll [mit, ExpressionOr apache (leaf LicenseCC0 :| [])]
+        `shouldBe` [LicenseMIT, LicenseApache2] :| [[LicenseMIT, LicenseCC0]]
+
+  describe "allOf" $ do
+    it "is nothing of nothing" $
+      allOf ([] :: [Expression License]) `shouldBe` Nothing
+
+    it "is the one expression of one" $
+      allOf [mit] `shouldBe` Just mit
+
+    it "joins several with AND" $
+      allOf [mit, apache, leaf LicenseCC0] `shouldBe` Just (ExpressionAnd mit (apache :| [leaf LicenseCC0]))
+
+  describe "mapLeaves" $
+    it "maps every leaf, and keeps the operators" $
+      mapLeaves (const LicenseCC0) (ExpressionAnd mit (ExpressionOr apache (mit :| []) :| []))
+        `shouldBe` ExpressionAnd (leaf LicenseCC0) (ExpressionOr (leaf LicenseCC0) (leaf LicenseCC0 :| []) :| [])
+
+  describe "expressionLeaves" $
+    it "lists every leaf in order" $
+      expressionLeaves (ExpressionAnd mit (ExpressionOr apache (leaf LicenseCC0 :| []) :| []))
+        `shouldBe` [LicenseMIT, LicenseApache2, LicenseCC0]
+
+  describe "renderExpression" $
+    it "puts every operand that is itself joined in parentheses" $
+      renderExpression renderLicense (ExpressionOr (ExpressionAnd mit (apache :| [])) (leaf LicenseCC0 :| []))
+        `shouldBe` "(MIT AND Apache-2.0) OR CC0-1.0"
+
+  describe "parseLicenseExpression" $ do
+    -- Leaves that each spell as one SPDX identifier, with an exception or not.
+    let knownOnly :: Expression License -> Expression License
+        knownOnly = mapLeaves (\license -> if license `elem` knownLicenses then license else LicenseMIT)
+    it "reads back every expression of known licenses renderExpression writes" $
+      forAll (knownOnly <$> genValid) $ \expression ->
+        parseLicenseExpression (renderExpression renderLicense expression) `shouldBe` Right expression
+
+    it "reads a license" $
+      parseLicenseExpression "MIT" `shouldBe` Right mit
+
+    it "reads a license it does not know as an other one" $
+      parseLicenseExpression "GPL-2.0+" `shouldBe` Right (leaf (LicenseOther "GPL-2.0+"))
+
+    it "reads a license with an exception as one license" $
+      parseLicenseExpression "Apache-2.0 WITH LLVM-exception OR MIT"
+        `shouldBe` Right (ExpressionOr (leaf LicenseApache2WithLLVMException) (mit :| []))
+
+    it "binds AND tighter than OR" $
+      parseLicenseExpression "MIT AND ISC OR Apache-2.0 AND CC0-1.0"
+        `shouldBe` Right (ExpressionOr (ExpressionAnd mit (leaf LicenseISC :| [])) (ExpressionAnd apache (leaf LicenseCC0 :| []) :| []))
+
+    it "reads a run of one operator as one operation" $
+      parseLicenseExpression "MIT OR Apache-2.0 OR CC0-1.0"
+        `shouldBe` Right (ExpressionOr mit (apache :| [leaf LicenseCC0]))
+
+    it "reads parentheses" $
+      parseLicenseExpression "(MIT OR Apache-2.0) AND Unicode-DFS-2016"
+        `shouldBe` Right (ExpressionAnd (ExpressionOr mit (apache :| [])) (leaf LicenseUnicodeDFS2016 :| []))
+
+    it "reads a slash as OR, as Cargo once did, with or without spaces" $
+      parseLicenseExpression "MIT/Apache-2.0 / CC0-1.0"
+        `shouldBe` Right (ExpressionOr mit (apache :| [leaf LicenseCC0]))
+
+    it "reads tabs and newlines as spaces" $
+      parseLicenseExpression "MIT\tOR\nApache-2.0" `shouldBe` Right (ExpressionOr mit (apache :| []))
+
+    it "refuses what is not a license expression" $
+      map parseLicenseExpression ["", "MIT OR", "(MIT", "MIT)", "MIT %", "OR MIT", "(MIT OR Apache-2.0"]
+        `shouldBe` [ Left LicenseExpressionErrorMissingLicense,
+                     Left LicenseExpressionErrorMissingLicense,
+                     Left LicenseExpressionErrorUnclosed,
+                     Left LicenseExpressionErrorTrailing,
+                     Left (LicenseExpressionErrorCharacter '%'),
+                     Left LicenseExpressionErrorMissingLicense,
+                     Left LicenseExpressionErrorUnclosed
+                   ]

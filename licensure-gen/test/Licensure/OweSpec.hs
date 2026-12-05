@@ -2,6 +2,7 @@
 
 module Licensure.OweSpec (spec) where
 
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -21,7 +22,8 @@ spec = do
               oweInputsLinked = Set.empty,
               oweInputsShared = Set.empty,
               oweInputsStatic = Set.empty,
-              oweInputsHaskellSources = Map.empty
+              oweInputsForeignSources = Map.empty,
+              oweInputsRootFiles = Map.empty
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
@@ -41,22 +43,22 @@ spec = do
               packageLinkedIn = False,
               packageOurs = False,
               packageDistributed = False,
-              packageHaskell = True,
+              packageKind = PackageKindHaskell,
               packageDirect = False
             }
-    let static name = (package name "1" [PackageLicense LicenseMIT True]) {packageLinkedIn = True}
+    let static name = (package name "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageLinkedIn = True}
     -- A library that is no Haskell library, with what it holds declared.
-    let cLibrary name = (package name "1" [PackageLicense LicenseMIT True]) {packageHaskell = False}
+    let cLibrary name = (package name "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageKind = PackageKindNix}
     let declaredNone = emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}
     -- Inputs in which every Haskell library of the manifest compiles nothing
     -- but Haskell, and every package holds a static archive, unless the inputs
     -- say otherwise.
     let withSources manifest inputs =
           inputs
-            { oweInputsHaskellSources =
+            { oweInputsForeignSources =
                 Map.union
-                  (oweInputsHaskellSources inputs)
-                  (Map.fromList [(source, HaskellSourceForeign []) | p <- manifestPackages manifest, packageHaskell p, Just source <- [packageSource p]]),
+                  (oweInputsForeignSources inputs)
+                  (Map.fromList [(source, ForeignSourceFiles []) | p <- manifestPackages manifest, packageKind p == PackageKindHaskell, Just source <- [packageSource p]]),
               oweInputsStatic = Set.union (oweInputsStatic inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p])
             }
     let run manifest inputs = obligationsOf manifest (withSources manifest inputs)
@@ -68,6 +70,7 @@ spec = do
               owedPartVersion = version,
               owedPartUse = use,
               owedPartLicenses = licenses,
+              owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
               owedPartSources = [StorePath (Text.concat ["/src/", name])],
               owedPartOwed = Owed notice source,
@@ -83,7 +86,7 @@ spec = do
                 static "also-shared-only"
               ]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/shared-only", HaskellSourceForeign []), (StorePath "/src/also-shared-only", HaskellSourceForeign [])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/shared-only", ForeignSourceFiles []), (StorePath "/src/also-shared-only", ForeignSourceFiles [])]}
         `shouldBe` Left [OweProblemUnused "shared-only"]
 
     it "owes nothing for nothing" $
@@ -95,9 +98,9 @@ spec = do
           { manifestPolicy = Policy [LicenseMIT, LicenseCC0] [LicenseLGPL21Only],
             manifestPackages =
               [ static "a",
-                (static "free") {packageLicenses = [PackageLicense LicenseCC0 True]},
-                package "l" "1" [PackageLicense LicenseLGPL21Only True],
-                package "s" "2" [PackageLicense LicenseGPL3Only True],
+                (static "free") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseCC0 True)]},
+                package "l" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                package "s" "2" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)],
                 (package "ours" "1" []) {packageOurs = True}
               ],
             manifestExtraParts = [ExtraPart "e" "3" [LicenseMIT] SectionEmbedded]
@@ -112,7 +115,7 @@ spec = do
                 owed "free" "1" SectionStatic [LicenseCC0] False False,
                 owed "l" "1" SectionDynamic [LicenseLGPL21Only] True True,
                 owed "s" "2" SectionShipped [LicenseGPL3Only] True True,
-                OwedPart "e" "3" SectionEmbedded [LicenseMIT] Nothing [] (Owed True False) [] []
+                OwedPart "e" "3" SectionEmbedded [LicenseMIT] Nothing Nothing [] (Owed True False) [] []
               ]
           )
 
@@ -121,8 +124,8 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
             manifestPackages =
-              [ package "dlopened" "1" [PackageLicense LicenseLGPL21Only True],
-                package "gpl" "1" [PackageLicense LicenseGPL3Only True]
+              [ package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                package "gpl" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]
               ]
           }
         noInputs
@@ -143,7 +146,7 @@ spec = do
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-shipped-1", StorePath "/nix/store/h-shared-1"],
             oweInputsShared = Set.fromList [StorePath "/nix/store/h-shared-1"],
-            oweInputsHaskellSources = Map.fromList [(StorePath "/src/shipped", HaskellSourceForeign []), (StorePath "/src/shared", HaskellSourceForeign [])]
+            oweInputsForeignSources = Map.fromList [(StorePath "/src/shipped", ForeignSourceFiles []), (StorePath "/src/shared", ForeignSourceFiles [])]
           }
         `shouldBe` Right
           ( Obligations
@@ -165,8 +168,8 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "compiler" "1" [PackageLicense LicenseMIT True]) {packageDirect = True},
-                package "dependency-of-a-tool" "1" [PackageLicense LicenseMIT True]
+              [ (package "compiler" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDirect = True},
+                package "dependency-of-a-tool" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]
               ]
           }
         noInputs
@@ -177,11 +180,11 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (cLibrary "compiler") {packageDirect = True},
-                (package "tool" "1" [PackageLicense LicenseMIT True]) {packageDirect = True},
+                (package "tool" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDirect = True},
                 static "both",
                 static "both-loaded",
-                package "shipped" "1" [PackageLicense LicenseMIT True],
-                package "loaded" "1" [PackageLicense LicenseMIT True],
+                package "shipped" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                package "loaded" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
                 cLibrary "built-with-elsewhere"
               ],
             manifestKnown =
@@ -306,7 +309,7 @@ spec = do
               ]
           )
 
-    it "classifies every foreign file of a Haskell library, and lists the code of other projects among them" $
+    it "classifies every foreign file of a Haskell library by the most specific path, and lists the code of other projects among them, but not what is never compiled" $
       run
         emptyManifest
           { manifestPackages = [static "a"],
@@ -317,17 +320,18 @@ spec = do
                       { partOverrideCSources =
                           Just
                             ( CSources
-                                ["cbits/own.c", "include/"]
+                                ["cbits/", "include/", "include/"]
                                 [ VendoredSources "v" [LicenseMIT] ["cbits/v/"],
                                   VendoredSources "w" [LicenseCC0] ["cbits/w.c"]
                                 ]
+                                ["win32/"]
                             ),
                         partOverrideReason = Just "Some of its C is vendored."
                       }
                   )
                 ]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/a", HaskellSourceForeign ["cbits/own.c", "cbits/v/v.c", "cbits/v/v.h", "cbits/w.c", "include/a.h"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/a", ForeignSourceFiles ["cbits/own.c", "cbits/v/v.c", "cbits/v/v.h", "cbits/w.c", "include/a.h", "win32/x.c"])]}
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseMIT] True False)
@@ -337,7 +341,7 @@ spec = do
               ]
           )
 
-    it "reports every foreign file classified never or twice, every path of the user's that classifies nothing, and every source it cannot read" $
+    it "reports every foreign file classified never or twice as specifically, every path of the user's that classifies nothing, and every source it cannot read" $
       run
         emptyManifest
           { manifestPackages =
@@ -355,31 +359,33 @@ spec = do
                       { partOverrideCSources =
                           Just
                             ( CSources
-                                ["cbits/", "gone.c"]
-                                [VendoredSources "v" [LicenseMIT] ["cbits/v.c"]]
+                                ["cbits/", "cbits/x/", "gone.c", "twice.c"]
+                                [VendoredSources "v" [LicenseMIT] ["cbits/v.c", "cbits/x/x.c", "twice.c"]]
+                                []
                             )
                       }
                   ),
-                  ("unparseable", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [])})
+                  ("unparseable", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})
                 ],
-            manifestKnown = Map.fromList [("unparseable-known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [])})]
+            manifestKnown = Map.fromList [("unparseable-known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})]
           }
         noInputs
-          { oweInputsHaskellSources =
+          { oweInputsForeignSources =
               Map.fromList
-                [ (StorePath "/src/a", HaskellSourceForeign ["cbits/own.c", "cbits/v.c", "other.c"]),
-                  (StorePath "/src/no-cabal", HaskellSourceNoCabalFile),
-                  (StorePath "/src/several", HaskellSourceSeveralCabalFiles ["a.cabal", "b.cabal"]),
-                  (StorePath "/src/unparseable", HaskellSourceUnparseable),
-                  (StorePath "/src/unparseable-known", HaskellSourceUnparseable)
+                [ (StorePath "/src/a", ForeignSourceFiles ["cbits/own.c", "cbits/v.c", "cbits/x/x.c", "other.c", "twice.c"]),
+                  (StorePath "/src/no-cabal", ForeignSourceNoCabalFile),
+                  (StorePath "/src/several", ForeignSourceSeveralCabalFiles ["a.cabal", "b.cabal"]),
+                  (StorePath "/src/unparseable", ForeignSourceUnparseableCabalFile),
+                  (StorePath "/src/unparseable-known", ForeignSourceUnparseableCabalFile)
                 ]
           }
         `shouldBe` Left
           [ OweProblemUnclassifiedCSources "a" ["other.c"],
-            OweProblemCSourcesOverlap "a" "cbits/v.c",
+            OweProblemCSourcesOverlap "a" "twice.c",
+            OweProblemCSourcesUnmatched "a" "cbits/x/",
             OweProblemCSourcesUnmatched "a" "gone.c",
             OweProblemNoCabalFile "no-cabal",
-            OweProblemNoHaskellSource "no-source",
+            OweProblemNoForeignSource "no-source",
             OweProblemSeveralCabalFiles "several" ["a.cabal", "b.cabal"],
             OweProblemUnparseableCabalFile "unparseable-known"
           ]
@@ -388,8 +394,8 @@ spec = do
       run
         emptyManifest
           { manifestPackages = [static "user", static "known"],
-            manifestParts = Map.fromList [("user", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [])})],
-            manifestKnown = Map.fromList [("known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [VendoredSources "v" [LicenseMIT] ["v/"]])})]
+            manifestParts = Map.fromList [("user", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})],
+            manifestKnown = Map.fromList [("known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [VendoredSources "v" [LicenseMIT] ["v/"]] [])})]
           }
         noInputs
         `shouldBe` Left [OweProblemCSourcesWithoutC "user"]
@@ -409,12 +415,13 @@ spec = do
                                 [ VendoredSources "v" [LicenseMIT] ["v/"],
                                   VendoredSources "gone" [LicenseMIT] ["gone/"]
                                 ]
+                                []
                             )
                       }
                   )
                 ]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/known", HaskellSourceForeign ["own.c", "v/v.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/known", ForeignSourceFiles ["own.c", "v/v.c"])]}
         `shouldBe` Right
           ( Obligations
               [ (owed "known" "1" SectionStatic [LicenseMIT] True False)
@@ -430,7 +437,7 @@ spec = do
           { manifestPackages =
               [ (static "ours")
                   { packageOurs = True,
-                    packageLicenses = [PackageLicense LicenseBSD3Clause True]
+                    packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True)]
                   },
                 (package "distributed" "1" [])
                   { packageDistributed = True,
@@ -449,18 +456,18 @@ spec = do
               ],
             manifestParts =
               Map.fromList
-                [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [VendoredSources "v" [LicenseMIT] ["v.c"]])}),
-                  ("distributed", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [])}),
-                  ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "u" [LicenseMIT] ["u.c"]])})
+                [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [VendoredSources "v" [LicenseMIT] ["v.c"]] [])}),
+                  ("distributed", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [] [])}),
+                  ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "u" [LicenseMIT] ["u.c"]] [])})
                 ],
-            manifestKnown = Map.fromList [("distributed-known", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [])})]
+            manifestKnown = Map.fromList [("distributed-known", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [] [])})]
           }
         noInputs
-          { oweInputsHaskellSources =
+          { oweInputsForeignSources =
               Map.fromList
-                [ (StorePath "/src/ours", HaskellSourceForeign ["own.c", "v.c"]),
-                  (StorePath "/src/distributed", HaskellSourceForeign ["own.c"]),
-                  (StorePath "/src/unused", HaskellSourceForeign ["u.c"])
+                [ (StorePath "/src/ours", ForeignSourceFiles ["own.c", "v.c"]),
+                  (StorePath "/src/distributed", ForeignSourceFiles ["own.c"]),
+                  (StorePath "/src/unused", ForeignSourceFiles ["u.c"])
                 ]
           }
         `shouldBe` Right
@@ -482,15 +489,15 @@ spec = do
               ],
             manifestParts =
               Map.fromList
-                [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseMIT] ["m.c"]])}),
-                  ("also-ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "g" [LicenseGPL3Only] ["g.c"]])})
+                [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseMIT] ["m.c"]] [])}),
+                  ("also-ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "g" [LicenseGPL3Only] ["g.c"]] [])})
                 ]
           }
         noInputs
-          { oweInputsHaskellSources =
+          { oweInputsForeignSources =
               Map.fromList
-                [ (StorePath "/src/ours", HaskellSourceForeign ["m.c"]),
-                  (StorePath "/src/also-ours", HaskellSourceForeign ["g.c"])
+                [ (StorePath "/src/ours", ForeignSourceFiles ["m.c"]),
+                  (StorePath "/src/also-ours", ForeignSourceFiles ["g.c"])
                 ]
           }
         `shouldBe` Left [OweProblemVendoredNotAllowed "also-ours" "g" [LicenseGPL3Only]]
@@ -499,7 +506,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "git" "1" [PackageLicense LicenseGPL3Only True])
+              [ (package "git" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)])
                   { packageDistributed = True,
                     packageLinkedIn = True
                   }
@@ -520,13 +527,13 @@ spec = do
                 [ ( "a",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseMIT],
-                        partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseMIT] ["v/"], VendoredSources "w" [LicenseCC0] ["w/"]]),
+                        partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseMIT] ["v/"], VendoredSources "w" [LicenseCC0] ["w/"]] []),
                         partOverrideReason = Just "Its C is all vendored."
                       }
                   )
                 ]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/a", HaskellSourceForeign ["v/v.c", "w/w.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/a", ForeignSourceFiles ["v/v.c", "w/w.c"])]}
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseMIT] True False)
@@ -542,7 +549,7 @@ spec = do
     it "applies an override of the licenses, which count as free, and of the obligations, saying why" $
       run
         emptyManifest
-          { manifestPackages = [package "s" "1" [PackageLicense (LicenseOther "unfree") False]],
+          { manifestPackages = [package "s" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)]],
             manifestParts =
               Map.fromList
                 [ ( "s",
@@ -571,15 +578,15 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [],
             manifestPackages =
-              [ package "versioned" "1" [PackageLicense (LicenseOther "unfree-v1") False],
-                package "versioned" "2" [PackageLicense (LicenseOther "unfree-v2") False],
-                (package "library" "1" [PackageLicense (LicenseOther "unfree-l1") False])
+              [ package "versioned" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree-v1") False)],
+                package "versioned" "2" [ExpressionLeaf (PackageLicense (LicenseOther "unfree-v2") False)],
+                (package "library" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree-l1") False)])
                   { packageOutputs =
                       [ Output "out" (StorePath "/nix/store/h-library-1"),
                         Output "bin" (StorePath "/nix/store/h-library-1-bin")
                       ]
                   },
-                (package "library" "2" [PackageLicense (LicenseOther "unfree-l2") False])
+                (package "library" "2" [ExpressionLeaf (PackageLicense (LicenseOther "unfree-l2") False)])
                   { packageOutputs =
                       [ Output "out" (StorePath "/nix/store/h-library-2"),
                         Output "bin" (StorePath "/nix/store/h-library-2-bin")
@@ -619,7 +626,7 @@ spec = do
     it "reports an override of the user's that is about no version or output found" $
       run
         emptyManifest
-          { manifestPackages = [package "s" "1" [PackageLicense (LicenseOther "unfree") False]],
+          { manifestPackages = [package "s" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)]],
             manifestParts =
               Map.fromList
                 [ ( "s",
@@ -646,8 +653,8 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [],
             manifestPackages =
-              [ package "k" "1" [PackageLicense (LicenseOther "unfree") False],
-                package "u" "1" [PackageLicense (LicenseOther "unfree") False]
+              [ package "k" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
+                package "u" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)]
               ],
             manifestParts = Map.fromList [("u", emptyPartOverride {partOverrideLicenses = Just [LicenseGPL3Only]})],
             manifestKnown =
@@ -677,11 +684,11 @@ spec = do
     it "never reports what licensure knows as stale" $
       run
         emptyManifest
-          { manifestPackages = [package "runtime" "1" [PackageLicense LicenseMIT True]],
+          { manifestPackages = [package "runtime" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]],
             manifestKnown =
               Map.fromList
                 [ ("absent", emptyPartOverride {partOverrideLicenses = Just [LicenseMIT]}),
-                  ("runtime", emptyPartOverride {partOverrideCSources = Just (CSources [] [])})
+                  ("runtime", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-runtime-1"]}
@@ -691,12 +698,12 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "s" "1" [PackageLicense LicenseGPL3Only True]) {packageSources = [StorePath "/src/s", StorePath "/patch/s"]},
-                (package "s" "1" [PackageLicense LicenseGPL3Only True])
+              [ (package "s" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]) {packageSources = [StorePath "/src/s", StorePath "/patch/s"]},
+                (package "s" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)])
                   { packageSource = Nothing,
                     packageSources = [],
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-more-s-1")],
-                    packageHaskell = False
+                    packageKind = PackageKindNix
                   }
               ]
           }
@@ -708,8 +715,8 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
             manifestPackages =
-              [ (package "l" "1" [PackageLicense LicenseLGPL21Only True]) {packageSources = [StorePath "/src/l"]},
-                (package "l" "1" [PackageLicense LicenseLGPL21Only True])
+              [ (package "l" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)]) {packageSources = [StorePath "/src/l"]},
+                (package "l" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)])
                   { packageSource = Nothing,
                     packageSources = [StorePath "/patch/l"],
                     packageOutputs = [Output "lib" (StorePath "/nix/store/h-l-1-lib")]
@@ -743,7 +750,7 @@ spec = do
           { manifestPackages =
               [ static "a",
                 (static "a")
-                  { packageLicenses = [PackageLicense LicenseCC0 True],
+                  { packageLicenses = [ExpressionLeaf (PackageLicense LicenseCC0 True)],
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-a-1-static")]
                   }
               ]
@@ -755,16 +762,17 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ package "d" "1" [PackageLicense LicenseMIT True],
-                (package "d" "1" [PackageLicense LicenseMIT True]) {packageOutputs = [Output "lib" (StorePath "/nix/store/h-d-1-lib")]},
-                package "u" "1" [PackageLicense (LicenseOther "unfree") False],
-                (package "u" "1" [PackageLicense (LicenseOther "unfree") False]) {packageOutputs = [Output "bin" (StorePath "/nix/store/h-u-1-bin")]}
+              [ package "d" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                (package "d" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageOutputs = [Output "lib" (StorePath "/nix/store/h-d-1-lib")]},
+                package "d" "2" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                package "u" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
+                (package "u" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)]) {packageOutputs = [Output "bin" (StorePath "/nix/store/h-u-1-bin")]}
               ],
             manifestPolicy = Policy [LicenseCC0] []
           }
         noInputs
-          { oweInputsClosure = [StorePath "/nix/store/h-d-1", StorePath "/nix/store/h-d-1-lib", StorePath "/nix/store/h-u-1", StorePath "/nix/store/h-u-1-bin"],
-            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-d-1"]
+          { oweInputsClosure = [StorePath "/nix/store/h-d-1", StorePath "/nix/store/h-d-1-lib", StorePath "/nix/store/h-d-2", StorePath "/nix/store/h-u-1", StorePath "/nix/store/h-u-1-bin"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-d-1", StorePath "/nix/store/h-d-2"]
           }
         `shouldBe` Left
           [ OweProblemNotAllowed "d" [LicenseMIT],
@@ -775,11 +783,11 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "a" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
+              [ (package "a" "2" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageLinkedIn = True},
                 static "b",
                 static "a",
-                package "l" "2" [PackageLicense LicenseMIT True],
-                package "l" "1" [PackageLicense LicenseMIT True]
+                package "l" "2" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                package "l" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]
               ]
           }
         noInputs
@@ -800,8 +808,8 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "b" "1" [PackageLicense LicenseGPL3Only True]) {packageLinkedIn = True},
-                (package "a" "2" [PackageLicense LicenseGPL3Only True]) {packageLinkedIn = True}
+              [ (package "b" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]) {packageLinkedIn = True},
+                (package "a" "2" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]) {packageLinkedIn = True}
               ]
           }
         noInputs
@@ -810,14 +818,34 @@ spec = do
             OweProblemNotAllowedStatic "b" [LicenseGPL3Only]
           ]
 
+    it "takes a path of the runtime closure that is the source of a package found for part of that package" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (cLibrary "scripts")
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageSources = [StorePath "/nix/store/h-scripts-src"]
+                  }
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-scripts-1", StorePath "/nix/store/h-scripts-src"]}
+        `shouldBe` Right (Obligations [])
+
+    it "takes a path of the runtime closure that is among ourPaths for ours, and reports one that is not in it" $
+      run
+        emptyManifest {manifestOurPaths = [StorePath "/nix/store/h-ours.desktop", StorePath "/nix/store/h-gone.desktop"]}
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours.desktop"]}
+        `shouldBe` Left [OweProblemOurPathUnneeded (StorePath "/nix/store/h-gone.desktop")]
+
     it "reports every problem with the runtime closure" $
       run
         emptyManifest
           { manifestPackages =
-              [ package "gpl" "1" [PackageLicense LicenseGPL3Only True],
-                package "unfree" "1" [PackageLicense (LicenseOther "unfree") False]
+              [ package "gpl" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)],
+                package "unfree" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)]
               ],
-            manifestParts = Map.fromList [("c-library", emptyPartOverride {partOverrideCSources = Just (CSources [] [])})]
+            manifestParts = Map.fromList [("c-library", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})]
           }
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-gpl-1", StorePath "/nix/store/h-unfree-1", StorePath "/nix/store/h-unknown-1"],
@@ -839,7 +867,7 @@ spec = do
               ],
             manifestParts =
               Map.fromList
-                [ ("c", declaredNone {partOverrideCSources = Just (CSources [] [])}),
+                [ ("c", declaredNone {partOverrideCSources = Just (CSources [] [] [])}),
                   ("haskell", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")})
                 ]
           }
@@ -864,7 +892,7 @@ spec = do
                   { packageDistributed = True,
                     packageOurs = True
                   },
-                package "cargo" "1" [PackageLicense LicenseMIT True],
+                package "cargo" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
                 static "accounted",
                 static "plain"
               ],
@@ -885,7 +913,7 @@ spec = do
     it "records an override of opaque dependencies" $
       run
         emptyManifest
-          { manifestPackages = [package "rusty" "1" [PackageLicense LicenseMIT True], static "rusty-lib"],
+          { manifestPackages = [package "rusty" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)], static "rusty-lib"],
             manifestOpaque = ["rusty", "rusty-lib"],
             manifestParts =
               Map.fromList
@@ -905,7 +933,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ package "build-tool" "1" [PackageLicense LicenseGPL3Only True],
+              [ package "build-tool" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)],
                 (static "our-library")
                   { packageOurs = True,
                     packageLicenses = []
@@ -930,10 +958,10 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart "s" "1" SectionStatic [LicenseMIT] Nothing [] (Owed False False) [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic [LicenseLGPL21Only] Nothing [] (Owed True True) [] [],
-                OwedPart "sh" "1" SectionShipped [LicenseGPL3Only] Nothing [] (Owed True True) [] [],
-                OwedPart "e" "1" SectionEmbedded [LicenseMIT] Nothing [] (Owed True False) [] []
+              [ OwedPart "s" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed False False) [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
+                OwedPart "d" "1" SectionDynamic [LicenseLGPL21Only] Nothing Nothing [] (Owed True True) [] [],
+                OwedPart "sh" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed True True) [] [],
+                OwedPart "e" "1" SectionEmbedded [LicenseMIT] Nothing Nothing [] (Owed True False) [] []
               ]
           )
       run
@@ -964,7 +992,7 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ static "a",
-                package "s" "1" [PackageLicense LicenseMIT True]
+                package "s" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]
               ],
             manifestExtraParts =
               [ ExtraPart "a" "1" [LicenseMIT] SectionStatic,
@@ -983,10 +1011,10 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
             manifestPackages =
-              [ (static "test-only") {packageLicenses = [PackageLicense LicenseGPL3Only True]},
-                package "dlopened" "1" [PackageLicense LicenseLGPL21Only True],
-                package "loaded" "1" [PackageLicense LicenseLGPL21Only True],
-                package "compiled" "1" [PackageLicense LicenseMIT True]
+              [ (static "test-only") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]},
+                package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                package "loaded" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                package "compiled" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]
               ],
             manifestParts =
               Map.fromList
@@ -1013,9 +1041,9 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [],
             manifestPackages =
-              [ package "dlopened" "1" [PackageLicense LicenseLGPL21Only True],
-                package "shipped" "1" [PackageLicense (LicenseOther "unfree") False],
-                package "compiled" "1" [PackageLicense LicenseLGPL21Only True]
+              [ package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                package "shipped" "1" [ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
+                package "compiled" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)]
               ],
             manifestParts =
               Map.fromList
@@ -1036,13 +1064,13 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ static "a",
-                package "l" "1" [PackageLicense LicenseMIT True],
-                package "s" "1" [PackageLicense LicenseMIT True],
-                package "n" "1" [PackageLicense LicenseMIT True],
-                (package "tool" "1" [PackageLicense LicenseMIT True]) {packageDirect = True},
-                package "both" "1" [PackageLicense LicenseMIT True],
-                (package "both" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True},
-                (package "other-version" "2" [PackageLicense LicenseMIT True]) {packageLinkedIn = True}
+                package "l" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                package "s" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                package "n" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                (package "tool" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDirect = True},
+                package "both" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                (package "both" "2" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageLinkedIn = True},
+                (package "other-version" "2" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageLinkedIn = True}
               ],
             manifestParts =
               Map.fromList
@@ -1081,7 +1109,7 @@ spec = do
             manifestParts =
               Map.fromList
                 [ ("e", emptyPartOverride {partOverrideLicenses = Just [LicenseMIT]}),
-                  ("nothing", emptyPartOverride {partOverrideCSources = Just (CSources [] [])})
+                  ("nothing", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
         noInputs
@@ -1092,8 +1120,8 @@ spec = do
         emptyManifest
           { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
             manifestPackages =
-              [ package "l" "1" [PackageLicense LicenseLGPL21Only True],
-                (static "c") {packageLicenses = [PackageLicense LicenseLGPL21Only True]}
+              [ package "l" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
+                (static "c") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)]}
               ]
           }
         noInputs
@@ -1125,11 +1153,11 @@ spec = do
           { manifestPackages =
               [ (cLibrary "x")
                   { packageLinkedIn = True,
-                    packageLicenses = [PackageLicense LicenseGPL3Only True]
+                    packageLicenses = [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]
                   },
                 (cLibrary "x")
                   { packageLinkedIn = True,
-                    packageLicenses = [PackageLicense LicenseMIT True],
+                    packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-x-1-static")]
                   }
               ]
@@ -1145,9 +1173,9 @@ spec = do
       run
         emptyManifest
           { manifestPackages = [static "a"],
-            manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [VendoredSources "v" [LicenseMIT] ["v/"]])})]
+            manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [VendoredSources "v" [LicenseMIT] ["v/"]] [])})]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/a", HaskellSourceUnparseable)]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/a", ForeignSourceUnparseableCabalFile)]}
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseMIT] True False)
@@ -1161,9 +1189,9 @@ spec = do
       run
         emptyManifest
           { manifestPackages = [static "a"],
-            manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [])})]
+            manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])})]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/a", HaskellSourceForeign ["a.c", "a.cc"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/a", ForeignSourceFiles ["a.c", "a.cc"])]}
         `shouldBe` Left [OweProblemUnclassifiedCSources "a" ["a.cc"]]
 
     it "takes what licensure knows of how opaque dependencies are accounted for" $
@@ -1204,13 +1232,13 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ package "unused" "1" [PackageLicense LicenseMIT True],
+              [ package "unused" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)],
                 (cLibrary "ours-c") {packageOurs = True}
               ],
             manifestParts =
               Map.fromList
-                [ ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [])}),
-                  ("ours-c", emptyPartOverride {partOverrideCSources = Just (CSources [] [])})
+                [ ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])}),
+                  ("ours-c", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
         noInputs
@@ -1249,9 +1277,9 @@ spec = do
                     packageOurs = True
                   }
               ],
-            manifestParts = Map.fromList [("without-c", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [])})]
+            manifestParts = Map.fromList [("without-c", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/unclassified", HaskellSourceForeign ["a.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/unclassified", ForeignSourceFiles ["a.c"])]}
         `shouldBe` Left
           [ OweProblemUnclassifiedCSources "unclassified" ["a.c"],
             OweProblemCSourcesWithoutC "without-c"
@@ -1263,12 +1291,12 @@ spec = do
           { manifestPackages =
               [ (static "ours")
                   { packageOurs = True,
-                    packageLicenses = [PackageLicense LicenseISC True]
+                    packageLicenses = [ExpressionLeaf (PackageLicense LicenseISC True)]
                   }
               ],
-            manifestParts = Map.fromList [("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseMIT] ["v.c"]])})]
+            manifestParts = Map.fromList [("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseMIT] ["v.c"]] [])})]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/ours", HaskellSourceForeign ["v.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/ours", ForeignSourceFiles ["v.c"])]}
         `shouldBe` Right
           ( Obligations
               [ (owed "ours" "1" SectionStatic [LicenseISC] False False)
@@ -1282,17 +1310,17 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "claimed-not" "1" [PackageLicense LicenseMIT True]) {packageDistributed = True},
+              [ (package "claimed-not" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDistributed = True},
                 (static "mine") {packageOurs = True},
                 cLibrary "c"
               ],
             manifestParts =
               Map.fromList
-                [ ("claimed-not", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [])}),
-                  ("c", declaredNone {partOverrideCSources = Just (CSources [] [])})
+                [ ("claimed-not", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])}),
+                  ("c", declaredNone {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
-        noInputs {oweInputsHaskellSources = Map.fromList [(StorePath "/src/claimed-not", HaskellSourceForeign ["a.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/claimed-not", ForeignSourceFiles ["a.c"])]}
         `shouldBe` Left
           [ OweProblemStaleCSources "c",
             OweProblemStaleVendored "c"
@@ -1302,7 +1330,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "library" "1" [PackageLicense LicenseMIT True])
+              [ (package "library" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)])
                   { packageOutputs =
                       [ Output "out" (StorePath "/nix/store/h-library-1"),
                         Output "bin" (StorePath "/nix/store/h-library-1-bin")
@@ -1322,6 +1350,206 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-library-1", StorePath "/nix/store/h-library-1-bin"]}
         `shouldBe` Left [OweProblemStale "library"]
 
+    let leaf license = ExpressionLeaf (PackageLicense license True)
+    let eitherOf first rest = ExpressionOr (leaf first) (fmap leaf rest)
+    let chosen name use licenses notice source from =
+          (owed name "1" use licenses notice source) {owedPartChosenFrom = Just from}
+
+    it "takes the choice of a part's licenses that asks least of us, and records what it chose from" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a") {packageLicenses = [eitherOf LicenseMIT (LicenseCC0 :| [])]},
+                (static "b") {packageLicenses = [leaf LicenseMIT, eitherOf LicenseCC0 (LicenseMIT :| [])]}
+              ]
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ chosen "a" SectionStatic [LicenseCC0] False False (ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseCC0 :| [])),
+                chosen "b" SectionStatic [LicenseMIT, LicenseCC0] True False (ExpressionAnd (ExpressionLeaf LicenseMIT) (ExpressionOr (ExpressionLeaf LicenseCC0) (ExpressionLeaf LicenseMIT :| []) :| []))
+              ]
+          )
+
+    it "takes a choice the policy accepts over one that asks less, and one that asks for no source over one that does" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            manifestPackages =
+              [ (static "a") {packageLicenses = [eitherOf LicenseUnlicense (LicenseMIT :| [])]},
+                package "l" "1" [eitherOf LicenseLGPL21Only (LicenseMIT :| [])]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-l-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ chosen "a" SectionStatic [LicenseMIT] True False (ExpressionOr (ExpressionLeaf LicenseUnlicense) (ExpressionLeaf LicenseMIT :| [])),
+                chosen "l" SectionDynamic [LicenseMIT] True False (ExpressionOr (ExpressionLeaf LicenseLGPL21Only) (ExpressionLeaf LicenseMIT :| []))
+              ]
+          )
+
+    it "prefers a choice whose notices the root of its source holds a license file named for, and otherwise the one listed first" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT, LicenseApache2] [],
+            manifestPackages =
+              [ (static "named") {packageLicenses = [eitherOf LicenseApache2 (LicenseMIT :| [])]},
+                (static "unnamed") {packageLicenses = [eitherOf LicenseApache2 (LicenseMIT :| [])]}
+              ]
+          }
+        noInputs {oweInputsRootFiles = Map.fromList [(StorePath "/src/named", ["LICENSE-MIT", "README"]), (StorePath "/src/unnamed", ["LICENSE"])]}
+        `shouldBe` Right
+          ( Obligations
+              [ chosen "named" SectionStatic [LicenseMIT] True False (ExpressionOr (ExpressionLeaf LicenseApache2) (ExpressionLeaf LicenseMIT :| [])),
+                chosen "unnamed" SectionStatic [LicenseApache2] True False (ExpressionOr (ExpressionLeaf LicenseApache2) (ExpressionLeaf LicenseMIT :| []))
+              ]
+          )
+
+    it "refuses what is shipped under no license at all" $
+      run
+        emptyManifest {manifestPackages = [(package "s" "1" []) {packageDistributed = True}]}
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
+        `shouldBe` Left [OweProblemUnfree "s" []]
+
+    it "prefers a choice that asks for nothing over one whose notice a license file is named for, and one that asks for no source over one whose notices it holds" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT, LicenseCC0] [LicenseLGPL21Only],
+            manifestPackages =
+              [ (static "a") {packageLicenses = [eitherOf LicenseMIT (LicenseCC0 :| [])]},
+                package "l" "1" [eitherOf LicenseLGPL21Only (LicenseMIT :| [])]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-l-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1"],
+            oweInputsRootFiles =
+              Map.fromList
+                [ (StorePath "/src/a", ["LICENSE-MIT"]),
+                  (StorePath "/src/l", ["LICENSE-LGPL-2.1-only"])
+                ]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ chosen "a" SectionStatic [LicenseCC0] False False (ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseCC0 :| [])),
+                chosen "l" SectionDynamic [LicenseMIT] True False (ExpressionOr (ExpressionLeaf LicenseLGPL21Only) (ExpressionLeaf LicenseMIT :| []))
+              ]
+          )
+
+    it "reports a part whose licenses leave no choice accepted for how it is used, with every choice" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            manifestPackages =
+              [ (static "compiled") {packageLicenses = [eitherOf LicenseGPL3Only (LicenseMPL2 :| [])]},
+                package "loaded" "1" [eitherOf LicenseGPL3Only (LicenseMPL2 :| [])],
+                (package "shipped" "1" [ExpressionOr (ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)) (ExpressionLeaf (PackageLicense LicenseMIT False) :| [])]) {packageDistributed = True},
+                (package "free" "1" [ExpressionOr (ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)) (leaf LicenseGPL3Only :| [])]) {packageDistributed = True}
+              ]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-loaded-1", "/nix/store/h-shipped-1", "/nix/store/h-free-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemNoChoiceAccepted "compiled" SectionStatic [[LicenseGPL3Only], [LicenseMPL2]],
+            OweProblemNoChoiceAccepted "loaded" SectionDynamic [[LicenseGPL3Only], [LicenseMPL2]],
+            OweProblemNoChoiceAccepted "shipped" SectionShipped [[LicenseOther "unfree"], [LicenseMIT]]
+          ]
+
+    it "takes the choice someone made, saying why, and reports one that is no choice, is not accepted, or is the one licensure takes" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT, LicenseApache2, LicenseISC] [],
+            manifestPackages =
+              [ (static "made") {packageLicenses = [eitherOf LicenseMIT (LicenseApache2 :| [])]},
+                (static "unordered") {packageLicenses = [leaf LicenseMIT, eitherOf LicenseApache2 (LicenseISC :| [])]},
+                (static "none") {packageLicenses = [eitherOf LicenseMIT (LicenseApache2 :| [])]},
+                (static "refused") {packageLicenses = [eitherOf LicenseGPL3Only (LicenseMIT :| [])]},
+                (static "taken") {packageLicenses = [eitherOf LicenseMIT (LicenseApache2 :| [])]},
+                (static "known") {packageLicenses = [eitherOf LicenseMIT (LicenseApache2 :| [])]}
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("made", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseApache2] "Its other users take it under Apache.")}),
+                  ("unordered", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseISC, LicenseMIT] "ISC.")}),
+                  ("none", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseISC] "ISC.")}),
+                  ("refused", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseGPL3Only] "GPL.")}),
+                  ("taken", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseMIT] "MIT.")})
+                ],
+            manifestKnown = Map.fromList [("known", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseMIT] "MIT.")})]
+          }
+        noInputs
+        `shouldBe` Left
+          [ OweProblemNotAChoice "none" [LicenseISC] [[LicenseMIT], [LicenseApache2]],
+            OweProblemNotAllowedStatic "refused" [LicenseGPL3Only],
+            OweProblemChoiceUnneeded "taken"
+          ]
+
+    it "lists a part under the choice someone made, with why" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT, LicenseApache2] [],
+            manifestPackages = [(static "made") {packageLicenses = [eitherOf LicenseMIT (LicenseApache2 :| [])]}],
+            manifestParts = Map.fromList [("made", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseApache2] "Its other users take it under Apache.")})]
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ (chosen "made" SectionStatic [LicenseApache2] True False (ExpressionOr (ExpressionLeaf LicenseMIT) (ExpressionLeaf LicenseApache2 :| [])))
+                  { owedPartOverridden = [Overridden "choice" (Just "Its other users take it under Apache.")]
+                  }
+              ]
+          )
+
+    it "compiles in a crate that what is distributed links against, without any static archive, and asks whose the foreign files of its source are" $
+      let crate name =
+            (static name)
+              { packageKind = PackageKindCrate,
+                packageOutputs = []
+              }
+       in obligationsOf
+            emptyManifest {manifestPackages = [crate "plain", crate "foreign", crate "unread"]}
+            noInputs
+              { oweInputsForeignSources =
+                  Map.fromList
+                    [ (StorePath "/src/plain", ForeignSourceFiles []),
+                      (StorePath "/src/foreign", ForeignSourceFiles ["c/k.c"])
+                    ]
+              }
+            `shouldBe` Left
+              [ OweProblemUnclassifiedCSources "foreign" ["c/k.c"],
+                OweProblemNoForeignSource "unread"
+              ]
+
+    it "compiles in a crate whose source compiles nothing foreign" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ (static "plain")
+                  { packageKind = PackageKindCrate,
+                    packageOutputs = []
+                  }
+              ]
+          }
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/plain", ForeignSourceFiles [])]}
+        `shouldBe` Right (Obligations [owed "plain" "1" SectionStatic [LicenseMIT] True False])
+
+  describe "bestChoice" $ do
+    let free license = PackageLicense license True
+    it "takes nothing where nothing is accepted" $
+      bestChoice (const False) (const True) ([free LicenseMIT] :| []) `shouldBe` Nothing
+
+    it "takes, of those accepted, the one that asks least, preferring notices it can find, and else the first" $
+      bestChoice
+        (notElem (free LicenseCC0))
+        (== LicenseApache2)
+        ([free LicenseGPL3Only] :| [[free LicenseMIT], [free LicenseApache2], [free LicenseCC0]])
+        `shouldBe` Just [free LicenseApache2]
+
   describe "resolveGraph" $ do
     let node key =
           Package
@@ -1339,7 +1567,7 @@ spec = do
               packageLinkedIn = False,
               packageOurs = False,
               packageDistributed = False,
-              packageHaskell = False,
+              packageKind = PackageKindNix,
               packageDirect = False
             }
     let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
@@ -1489,11 +1717,18 @@ spec = do
               OweProblemUnused "a",
               OweProblemUndecided "a",
               OweProblemMembersDiffer "a" "1",
-              OweProblemNoHaskellSource "a",
+              OweProblemNoForeignSource "a",
               OweProblemNoCabalFile "a",
               OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
               OweProblemCSourcesOverlap "a" "cbits/a.c",
               OweProblemCSourcesUnmatched "a" "cbits/",
               OweProblemVendoredUndeclared "a",
-              OweProblemStaleVendored "a"
+              OweProblemStaleVendored "a",
+              OweProblemNoChoiceAccepted "a" SectionStatic [[LicenseGPL3Only], [LicenseMPL2, LicenseMIT]],
+              OweProblemNoChoiceAccepted "a" SectionDynamic [[LicenseGPL3Only], [LicenseMPL2]],
+              OweProblemNoChoiceAccepted "a" SectionShipped [[LicenseOther "unfree"], [LicenseOther "other-unfree"]],
+              OweProblemNoChoiceAccepted "a" SectionEmbedded [[LicenseGPL3Only], [LicenseMPL2]],
+              OweProblemNotAChoice "a" [LicenseISC] [[LicenseMIT], [LicenseApache2]],
+              OweProblemChoiceUnneeded "a",
+              OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop")
             ]

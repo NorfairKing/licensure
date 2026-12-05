@@ -9,6 +9,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure
+import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Manifest
@@ -26,7 +27,7 @@ spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $
-      it "reads the foreign files of every unpacked Haskell library from its one cabal file, and why it cannot where it cannot" $ \tmp -> do
+      it "reads the foreign files of every unpacked Haskell library from its one cabal file, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
             write file contents = do
@@ -50,6 +51,17 @@ spec =
         write (sourcesDir </> [relfile|h-n-src/README|]) "read me"
         write (sourcesDir </> [relfile|h-u-src/u.cabal|]) "\255"
         write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
+        let crateWithBuildScript = tmp </> [reldir|store/h-k|]
+        write (crateWithBuildScript </> [relfile|Cargo.toml|]) ""
+        write (crateWithBuildScript </> [relfile|LICENSE-MIT|]) ""
+        write (crateWithBuildScript </> [relfile|src/lib.rs|]) ""
+        write (crateWithBuildScript </> [relfile|csrc/k.c|]) ""
+        write (crateWithBuildScript </> [relfile|vendor/v.h|]) ""
+        let crateWithout = tmp </> [reldir|store/h-l|]
+        write (crateWithout </> [relfile|Cargo.toml|]) ""
+        write (crateWithout </> [relfile|l.c|]) ""
+        let storePathOf :: Path Abs Dir -> Text.Text
+            storePathOf = Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         let package name src =
               Package
                 { packageKey = name,
@@ -66,7 +78,7 @@ spec =
                   packageLinkedIn = True,
                   packageOurs = False,
                   packageDistributed = False,
-                  packageHaskell = True,
+                  packageKind = PackageKindHaskell,
                   packageDirect = False
                 }
         let manifest =
@@ -76,23 +88,37 @@ spec =
                       package "b" "/nix/store/h-b-src",
                       package "n" "/nix/store/h-n-src",
                       package "u" "/nix/store/h-u-src",
-                      (package "c" "/nix/store/h-c-src") {packageHaskell = False},
-                      package "unpacked-nowhere" "/nix/store/h-gone"
+                      (package "c" "/nix/store/h-c-src") {packageKind = PackageKindNix},
+                      package "unpacked-nowhere" "/nix/store/h-gone",
+                      (package "k" (storePathOf crateWithBuildScript)) {packageKind = PackageKindCrate},
+                      (package "l" (storePathOf crateWithout)) {packageKind = PackageKindCrate}
                     ]
                 }
-        inputs <- gatherOweInputs manifest sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y")) (Set.singleton (StorePath "/nix/store/h-z"))
+        inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y")) (Set.singleton (StorePath "/nix/store/h-z"))
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
               oweInputsLinked = Set.singleton (StorePath "/nix/store/h-x"),
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
-              oweInputsHaskellSources =
+              oweInputsForeignSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", HaskellSourceForeign (["cbits/a.c", "cbits/a.h", "cbits/odd.x"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "top.h"])),
-                    (StorePath "/nix/store/h-b-src", HaskellSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
-                    (StorePath "/nix/store/h-n-src", HaskellSourceNoCabalFile),
-                    (StorePath "/nix/store/h-u-src", HaskellSourceUnparseable)
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "top.h"])),
+                    (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
+                    (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
+                    (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),
+                    (StorePath (storePathOf crateWithBuildScript), ForeignSourceFiles ["csrc/k.c", "vendor/v.h"]),
+                    (StorePath (storePathOf crateWithout), ForeignSourceFiles [])
+                  ],
+              oweInputsRootFiles =
+                Map.fromList
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ["a.cabal", "top.h"]),
+                    (StorePath "/nix/store/h-b-src", ["b.cabal", "c.cabal"]),
+                    (StorePath "/nix/store/h-c-src", ["c.cabal"]),
+                    (StorePath "/nix/store/h-n-src", ["README"]),
+                    (StorePath "/nix/store/h-u-src", ["u.cabal"]),
+                    (StorePath (storePathOf crateWithBuildScript), ["Cargo.toml", "LICENSE-MIT"]),
+                    (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
                   ]
             }
 
@@ -128,6 +154,7 @@ spec =
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
                   owedPartLicenses = [LicenseMIT],
+                  owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath src),
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
@@ -208,14 +235,14 @@ spec =
                   packageCompiledInWith = [],
                   packageBuiltWith = [],
                   packageVersion = "1",
-                  packageLicenses = [PackageLicense LicenseMIT True],
+                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
                   packageLinkedIn = False,
                   packageOurs = False,
                   packageDistributed = False,
-                  packageHaskell = False,
+                  packageKind = PackageKindNix,
                   packageDirect = False
                 }
         LB.writeFile (fromAbsFile manifestFile) $
@@ -262,11 +289,106 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing [] (Owed True False) [] overridden,
-                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] overridden,
-                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing [] (Owed True False) [] overridden
+                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden
                 ]
             )
+
+      it "compiles in the crates cargo metadata says a distributed Rust package compiles in, and asks whose the foreign files of those with a build script are" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        let scripted = tmp </> [reldir|store/h-scripted|]
+        write (scripted </> [relfile|LICENSE|]) "scripted license"
+        write (scripted </> [relfile|c/x.c|]) ""
+        let plain = tmp </> [reldir|store/h-plain|]
+        write (plain </> [relfile|LICENSE-MIT|]) "plain license"
+        write (plain </> [relfile|x.c|]) ""
+        let storePathOf :: Path Abs Dir -> StorePath
+            storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let crate crateId license kinds dir =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just license,
+                  metadataPackageTargetKinds = kinds,
+                  metadataPackageSource = Just (storePathOf dir)
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "scripted" "MIT" [["lib"], ["custom-build"]] scripted,
+                    crate "plain" "MIT OR Apache-2.0" [["lib"]] plain
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes = [MetadataNode "app" [MetadataDep "scripted" [Nothing], MetadataDep "plain" [Nothing]]]
+              }
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec
+            emptyManifest
+              { manifestPackages =
+                  [ Package
+                      { packageKey = "app",
+                        packageName = "app",
+                        packageLinksAgainst = [],
+                        packagePropagates = [],
+                        packageCompiledInWith = [],
+                        packageBuiltWith = [],
+                        packageVersion = "1",
+                        packageLicenses = [],
+                        packageSource = Nothing,
+                        packageSources = [],
+                        packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                        packageLinkedIn = False,
+                        packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix,
+                        packageDirect = False
+                      }
+                  ],
+                manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+              }
+        let closureFile = tmp </> [relfile|closure|]
+        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        runObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = closureFile,
+              obligationsSettingsLinkedFile = emptyFile,
+              obligationsSettingsSharedFile = emptyFile,
+              obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsSourcesDir = sourcesDir,
+              obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
+            }
+          `shouldThrow` (== LicensureFailure "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n")
+
+      it "fails on cargo metadata that is not at an absolute path" $ \tmp -> do
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec emptyManifest {manifestCargoMetadata = [CargoMetadata "app" (StorePath "relative")]}
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        runObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = emptyFile,
+              obligationsSettingsLinkedFile = emptyFile,
+              obligationsSettingsSharedFile = emptyFile,
+              obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsSourcesDir = tmp,
+              obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
+            }
+          `shouldThrow` (== LicensureFailure "Not a file: relative")
 
       it "fails on a manifest it cannot read" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
@@ -298,7 +420,7 @@ spec =
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
-          `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots.\n")
+          `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.\n")
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
@@ -307,7 +429,7 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseMIT] (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -324,7 +446,7 @@ spec =
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing [] (Owed False True) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed False True) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

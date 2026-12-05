@@ -13,6 +13,7 @@ module Licensure
     Part (..),
     VendoredPart (..),
     module Licensure.License,
+    module Licensure.LicenseExpression,
     ReadLicensesError (..),
     renderReadLicensesError,
     readLicenses,
@@ -28,6 +29,7 @@ import Data.Validity.Containers ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.License
+import Licensure.LicenseExpression
 import Path
 
 -- | The parts of each section, by their name and then their version.

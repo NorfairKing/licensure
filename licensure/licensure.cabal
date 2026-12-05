@@ -31,9 +31,11 @@ library
   exposed-modules:
       Licensure
       Licensure.Cabal
+      Licensure.Cargo
       Licensure.Fulfil
       Licensure.Fulfilments
       Licensure.License
+      Licensure.LicenseExpression
       Licensure.Manifest
       Licensure.Obligations
       Licensure.OptParse

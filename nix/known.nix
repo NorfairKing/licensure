@@ -26,7 +26,7 @@ let
   # The code of others either of them holds is listed whichever is
   # distributed, because licensure cannot tell which a program takes.
   gccParts = {
-    versions = [ "15.2.0" "15.3.0" ];
+    versions = [ "15.3.0" ];
     onlyOutputs = [ "lib" "libgcc" ];
     licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
     reason = "Its runtime is covered by the GCC Runtime Library Exception.";
@@ -240,7 +240,7 @@ in
       };
     };
     openssl = {
-      versions = [ "3.6.2" "3.6.5" ];
+      versions = [ "3.6.5" ];
       vendored = {
         code = [{ name = "SEED of KISA"; licenses = [ "BSD-2-Clause" ]; }];
         reason = "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.";
@@ -297,6 +297,39 @@ in
     zlib = noneOfOthers "1.3.2" "Its source holds no code of other projects." // {
       versions = [ "1.3.2" "0.7.1.1" ];
       cSources.own = [ "cbits-extra/hs-zlib.c" "cbits-extra/hs-zlib.h" ];
+    };
+
+    # [tag:RustStd] Its standard library, and the crates std compiles in, are
+    # compiled into every program it builds.
+    rustc = {
+      versions = [ "1.95.0" ];
+      use = {
+        is = "static";
+        reason = "Its standard library is compiled into every program it builds.";
+      };
+      licenses = [ "MIT" ];
+      reason = "Rust is MIT or Apache-2.0, at the recipient's choice, which nixpkgs lists as if both applied.";
+      vendored = {
+        reason = "cargo metadata over library/ of its source, for x86_64-unknown-linux-gnu with std's default features, finds that std compiles in these crates beside its own; std also compiles in backtrace-rs, stdarch and portable-simd, and compiler_builtins the math of libm, by path. Of the licenses each leaves a choice of, the one listed is the one that asks least.";
+        code = [
+          { name = "backtrace-rs"; licenses = [ "MIT" ]; }
+          { name = "stdarch"; licenses = [ "MIT" ]; }
+          { name = "portable-simd"; licenses = [ "MIT" ]; }
+          { name = "compiler-builtins"; licenses = [ "MIT" "Apache-2.0 WITH LLVM-exception" ]; }
+          { name = "libm"; licenses = [ "MIT" ]; }
+          { name = "addr2line"; licenses = [ "MIT" ]; }
+          { name = "adler2"; licenses = [ "0BSD" ]; }
+          { name = "cfg-if"; licenses = [ "MIT" ]; }
+          { name = "foldhash"; licenses = [ "Zlib" ]; }
+          { name = "gimli"; licenses = [ "MIT" ]; }
+          { name = "hashbrown"; licenses = [ "MIT" ]; }
+          { name = "libc"; licenses = [ "MIT" ]; }
+          { name = "memchr"; licenses = [ "Unlicense" ]; }
+          { name = "miniz_oxide"; licenses = [ "Zlib" ]; }
+          { name = "object"; licenses = [ "MIT" ]; }
+          { name = "rustc-demangle"; licenses = [ "MIT" ]; }
+        ];
+      };
     };
 
     # [tag:GhcRuntime] Its runtime system, and the boot libraries of a
@@ -368,6 +401,11 @@ in
     lzip.use = { is = "none"; reason = "It only unpacks the source."; };
     unzip.use = { is = "none"; reason = "It only unpacks the source."; };
     tcl.use = { is = "none"; reason = "It only runs scripts while building."; };
+    autoexporter.use = { is = "none"; reason = "It only generates modules that re-export others."; };
+    sydtest-discover.use = { is = "none"; reason = "It only generates the drivers of test suites."; };
+    hspec-meta.use = { is = "none"; reason = "It only runs the test suites of hspec's own libraries."; };
+    markdown-unlit.use = { is = "none"; reason = "It only turns documentation into test suites."; };
+    clippy.use = { is = "none"; reason = "It only lints the crates of what it builds."; };
 
     # Generators of code, whose output holds code of their own.
     bison = {
@@ -390,6 +428,14 @@ in
       vendored = { code = [ ]; reason = "What it puts into a program is its template, which is its own."; };
     };
 
+    fail = {
+      versions = [ "4.9.0.0" ];
+      use = { is = "none"; reason = "It holds no code for the versions of GHC that nixpkgs has."; };
+    };
+    persistent-template = {
+      versions = [ "2.12.0.0" ];
+      use = { is = "none"; reason = "It holds no code: its library exposes no modules."; };
+    };
     mtl-compat = {
       versions = [ "0.2.2" ];
       use = { is = "none"; reason = "It holds no code for the versions of mtl it is built with."; };
@@ -409,6 +455,8 @@ in
     "version-check-hook"
     "writable-tmpdir-as-home-hook"
     "install-shell-files"
+    "make-shell-wrapper-hook"
+    "postgresql-test-hook"
     "cargo-build-hook.sh"
     "cargo-check-hook.sh"
     "cargo-install-hook.sh"
@@ -439,11 +487,18 @@ in
         "cbits/foundation_system.h"
       ];
     };
+    bcrypt.cSources = {
+      vendored = [
+        { name = "crypt_blowfish by Solar Designer"; licenses = [ "publicDomain" ]; files = [ "csrc/" ]; }
+      ];
+    };
     bitvec.cSources = {
       own = [
         "cbits/bitvec_simd.c"
       ];
     };
+    bytes.cSources.own = [ "cbits/i2d.c" ];
+    cborg.cSources.own = [ "src/cbits/cbor.h" ];
     clock.cSources = {
       own = [
         "cbits/hs_clock_win32.c"
@@ -454,11 +509,28 @@ in
         { name = "libcmark"; licenses = [ "BSD-2-Clause" "MIT" ]; files = [ "cbits/" ]; }
       ];
     };
+    cmark-gfm.cSources = {
+      vendored = [
+        { name = "libcmark-gfm"; licenses = [ "BSD-2-Clause" "MIT" ]; files = [ "cbits/" ]; }
+      ];
+    };
+    code-page.cSources.own = [ "include/windows_cconv.h" ];
     conduit.cSources = {
       own = [
         "fusion-macros.h"
       ];
     };
+    criterion-measurement.cSources.own = [
+      "cbits/cycles.c"
+      "cbits/time-osx.c"
+      "cbits/time-posix.c"
+      "cbits/time-windows.c"
+    ];
+    # Their code comes from cryptohash, by the same authors, under their own
+    # license.
+    cryptohash-md5.cSources.own = [ "cbits/md5.h" ];
+    cryptohash-sha1.cSources.own = [ "cbits/sha1.h" ];
+    cryptohash-sha256.cSources.own = [ "cbits/hs_sha256.h" ];
     crypto-api.cSources = {
       own = [
         "cbits/misc.c"
@@ -537,11 +609,84 @@ in
         { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/crypton_rdrand.c" ]; }
       ];
     };
+    cryptonite.cSources = {
+      own = [
+        "cbits/aes/block128.h"
+        "cbits/aes/generic.c"
+        "cbits/aes/generic.h"
+        "cbits/aes/gf.c"
+        "cbits/aes/gf.h"
+        "cbits/aes/x86ni.c"
+        "cbits/aes/x86ni.h"
+        "cbits/aes/x86ni_impl.c"
+        "cbits/cryptonite_aes.c"
+        "cbits/cryptonite_aes.h"
+        "cbits/cryptonite_align.h"
+        "cbits/cryptonite_bitfn.h"
+        "cbits/cryptonite_blake2b.c"
+        "cbits/cryptonite_blake2b.h"
+        "cbits/cryptonite_blake2bp.c"
+        "cbits/cryptonite_blake2bp.h"
+        "cbits/cryptonite_blake2s.c"
+        "cbits/cryptonite_blake2s.h"
+        "cbits/cryptonite_blake2sp.c"
+        "cbits/cryptonite_blake2sp.h"
+        "cbits/cryptonite_chacha.c"
+        "cbits/cryptonite_chacha.h"
+        "cbits/cryptonite_cpu.c"
+        "cbits/cryptonite_cpu.h"
+        "cbits/cryptonite_curve25519.h"
+        "cbits/cryptonite_md2.c"
+        "cbits/cryptonite_md2.h"
+        "cbits/cryptonite_md4.c"
+        "cbits/cryptonite_md4.h"
+        "cbits/cryptonite_md5.c"
+        "cbits/cryptonite_md5.h"
+        "cbits/cryptonite_poly1305.c"
+        "cbits/cryptonite_poly1305.h"
+        "cbits/cryptonite_rc4.c"
+        "cbits/cryptonite_rc4.h"
+        "cbits/cryptonite_ripemd.c"
+        "cbits/cryptonite_ripemd.h"
+        "cbits/cryptonite_salsa.c"
+        "cbits/cryptonite_salsa.h"
+        "cbits/cryptonite_scrypt.c"
+        "cbits/cryptonite_sha1.c"
+        "cbits/cryptonite_sha1.h"
+        "cbits/cryptonite_sha256.c"
+        "cbits/cryptonite_sha256.h"
+        "cbits/cryptonite_sha3.c"
+        "cbits/cryptonite_sha3.h"
+        "cbits/cryptonite_sha512.c"
+        "cbits/cryptonite_sha512.h"
+        "cbits/cryptonite_skein.h"
+        "cbits/cryptonite_skein256.c"
+        "cbits/cryptonite_skein256.h"
+        "cbits/cryptonite_skein512.c"
+        "cbits/cryptonite_skein512.h"
+        "cbits/cryptonite_tiger.c"
+        "cbits/cryptonite_tiger.h"
+      ];
+      vendored = [
+        { name = "Argon2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/argon2/" ]; }
+        { name = "BLAKE2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/blake2/" ]; }
+        { name = "curve25519-donna"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/curve25519/" ]; }
+        { name = "ed25519-donna"; licenses = [ "publicDomain" ]; files = [ "cbits/ed25519/" ]; }
+        { name = "Ed448-Goldilocks"; licenses = [ "MIT" ]; files = [ "cbits/decaf/" ]; }
+        { name = "fast-pbkdf2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/cryptonite_pbkdf2.c" "cbits/cryptonite_pbkdf2.h" ]; }
+        { name = "P-256 from the Android Open Source Project"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/p256/" "cbits/include32/p256/" "cbits/include64/p256/" ]; }
+        { name = "Whirlpool"; licenses = [ "publicDomain" ]; files = [ "cbits/cryptonite_whirlpool.c" "cbits/cryptonite_whirlpool.h" ]; }
+        { name = "XSalsa by Brandon Hamilton"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/cryptonite_xsalsa.c" "cbits/cryptonite_xsalsa.h" ]; }
+        { name = "Hash prefixes by Olivier Chéron"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/cryptonite_hash_prefix.c" "cbits/cryptonite_hash_prefix.h" ]; }
+        { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/cryptonite_rdrand.c" ]; }
+      ];
+    };
     digest.cSources = {
       vendored = [
         { name = "CRC32C"; licenses = [ "BSD-3-Clause" ]; files = [ "external/crc32c/" "include/crc32c/" ]; }
       ];
     };
+    dns.cSources.own = [ "cbits/dns.c" ];
     encoding.cSources = {
       own = [
         "system_encoding.c"
@@ -601,6 +746,8 @@ in
         { name = "LibYAML"; licenses = [ "MIT" ]; files = [ "cbits/" ]; }
       ];
     };
+    JuicyPixels.cSources.own = [ "src/Codec/Picture/ConvGraph.hs" ];
+    lens.cSources.own = [ "include/lens-common.h" ];
     libyaml.cSources = {
       own = [
         "c/helper.c"
@@ -749,6 +896,16 @@ in
         "include/vector.h"
       ];
     };
+    vty.cSources = {
+      vendored = [
+        { name = "wcwidth by Markus Kuhn"; licenses = [ "HPND-Markus-Kuhn" ]; files = [ "cbits/mk_wcwidth.c" ]; }
+      ];
+    };
+    vty-unix.cSources.own = [
+      "cbits/gwinsz.c"
+      "cbits/gwinsz.h"
+      "cbits/set_term_timing.c"
+    ];
     websockets.cSources = {
       own = [
         "cbits/cbits.c"
@@ -886,6 +1043,27 @@ in
     openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
     publicsuffix-list.sources = srcAlone;
 
+    # [ref:RustStd]
+    rustc = {
+      licenseFiles = [ "COPYRIGHT" "LICENSE-MIT" ];
+      excludedLicenseFiles = [ "LICENSE-APACHE" "license-metadata.json" ];
+      reason = "Rust is used under the MIT license; license-metadata.json only says which licenses its files are under.";
+      vendored = {
+        backtrace-rs.licenseFiles = [ "library/backtrace/LICENSE-MIT" ];
+        stdarch.licenseFiles = [ "library/stdarch/LICENSE-MIT" ];
+        portable-simd.licenseFiles = [ "library/portable-simd/LICENSE-MIT" ];
+        compiler-builtins.licenseFiles = [ "library/compiler-builtins/LICENSE.txt" ];
+        libm.licenseFiles = [ "library/compiler-builtins/libm/LICENSE.txt" ];
+        addr2line.licenseFiles = [ "vendor/addr2line-0.25.1/LICENSE-MIT" ];
+        cfg-if.licenseFiles = [ "vendor/cfg-if-1.0.4/LICENSE-MIT" ];
+        gimli.licenseFiles = [ "vendor/gimli-0.32.3/LICENSE-MIT" ];
+        hashbrown.licenseFiles = [ "vendor/hashbrown-0.16.1/LICENSE-MIT" ];
+        libc.licenseFiles = [ "vendor/libc-0.2.178/LICENSE-MIT" ];
+        object.licenseFiles = [ "vendor/object-0.37.3/LICENSE-MIT" ];
+        rustc-demangle.licenseFiles = [ "vendor/rustc-demangle-0.1.27/LICENSE-MIT" ];
+      };
+    };
+
     # [ref:GhcRuntime]
     ghc.vendored = {
       array.licenseFiles = [ "libraries/array/LICENSE" ];
@@ -935,6 +1113,7 @@ in
 
     # Where the notices of the code that Haskell libraries vendor are.
     cmark.vendored.libcmark.inPartLicenseFiles = true;
+    cmark-gfm.vendored.libcmark-gfm.inPartLicenseFiles = true;
     crypton.vendored = {
       Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
       BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
@@ -949,6 +1128,21 @@ in
       "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/crypton_xsalsa.c" ];
       "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/crypton_hash_prefix.c" ];
       "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/crypton_rdrand.c" ];
+    };
+    cryptonite.vendored = {
+      Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
+      BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
+      curve25519-donna.noticeFiles = [ "cbits/curve25519/curve25519-donna.c" ];
+      # Its notice refers to a license file that cryptonite leaves out.
+      Ed448-Goldilocks = {
+        noticeFiles = [ "cbits/decaf/ed448goldilocks/decaf.c" ];
+        spdxTexts = [ "MIT" ];
+      };
+      fast-pbkdf2.noticeFiles = [ "cbits/cryptonite_pbkdf2.c" ];
+      "P-256 from the Android Open Source Project".noticeFiles = [ "cbits/p256/p256.c" ];
+      "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/cryptonite_xsalsa.c" ];
+      "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/cryptonite_hash_prefix.c" ];
+      "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/cryptonite_rdrand.c" ];
     };
     digest.vendored.CRC32C.licenseFiles = [ "external/crc32c/LICENSE" ];
     hashable.vendored.xxHash.noticeFiles = [ "xxHash-0.8.3/xxhash.h" ];

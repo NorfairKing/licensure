@@ -22,6 +22,7 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/cargo/metadata.json
     test_resources/documentation.txt
     test_resources/fulfil-problems.txt
     test_resources/fulfilments-invalid-error/notice-file-absolute.txt
@@ -69,7 +70,8 @@ library
       src/
   ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages
   build-depends:
-      aeson
+      QuickCheck
+    , aeson
     , aeson-pretty
     , base >=4.7 && <5
     , bytestring
@@ -101,8 +103,10 @@ test-suite licensure-test
   main-is: Spec.hs
   other-modules:
       Licensure.CabalSpec
+      Licensure.CargoSpec
       Licensure.FulfilmentsSpec
       Licensure.FulfilSpec
+      Licensure.LicenseExpressionSpec
       Licensure.LicenseSpec
       Licensure.ManifestSpec
       Licensure.ObligationsSpec
@@ -117,7 +121,8 @@ test-suite licensure-test
   build-tool-depends:
       sydtest-discover:sydtest-discover
   build-depends:
-      aeson-pretty
+      QuickCheck
+    , aeson-pretty
     , autodocodec
     , base >=4.7 && <5
     , bytestring

@@ -115,7 +115,26 @@ fulfilPart inputs (fulfilment, origin) part =
         if length (owedPartLicenses part) > 1 || any ((== "licenses") . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
           else LicenseFilesChoiceIfSeveral
-      excluded = fulfilmentExcludedLicenseFiles fulfilment
+      -- Where its licenses left a choice, a license file named only for
+      -- licenses it is not used under is the text of another choice.
+      otherChoices =
+        [ file
+        | Just chosenFrom <- [owedPartChosenFrom part],
+          (file, _) <- sourceRootFiles source,
+          let namedFor = licensesNamedBy file,
+          any (`elem` expressionLeaves chosenFrom) namedFor,
+          not (any (`elem` owedPartLicenses part) namedFor)
+        ]
+      -- Those left that are all named for licenses it is used under are its
+      -- notice, without anyone choosing them.
+      namedForChosen =
+        case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` otherChoices] of
+          files@(_ : _)
+            | isJust (owedPartChosenFrom part),
+              all (any (`elem` owedPartLicenses part) . licensesNamedBy) files ->
+                Just files
+          _ -> Nothing
+      excluded = fulfilmentExcludedLicenseFiles fulfilment ++ otherChoices
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
           Nothing -> Left [FulfilProblemTextMissing name file]
@@ -123,7 +142,9 @@ fulfilPart inputs (fulfilment, origin) part =
             Left problem -> Left [problem]
             Right text -> Right (Just text)
         Nothing ->
-          let chosen = licenseText name choice (fulfilmentLicenseFiles fulfilment) excluded (sourceRootFiles source)
+          let chosen = case (fulfilmentLicenseFiles fulfilment, namedForChosen) of
+                (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded (sourceRootFiles source)
+                (files, _) -> licenseText name choice files excluded (sourceRootFiles source)
            in case origin of
                 OriginUser -> chosen
                 -- What licensure knows may be about another version of the

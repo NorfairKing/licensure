@@ -13,18 +13,32 @@ let
     "ansi-terminal"
     "atomic-primops"
     "basement"
+    "bcrypt"
     "bitvec"
+    "bytes"
+    "cborg"
     "clock"
     "cmark"
+    "cmark-gfm"
+    "code-page"
+    "criterion-measurement"
     "crypto-api"
+    "cryptohash-md5"
+    "cryptohash-sha1"
+    "cryptohash-sha256"
     "crypton"
+    "cryptonite"
     "digest"
+    "dns"
     "encoding"
     "entropy"
+    "fail"
     "half"
     "hashable"
     "hourglass"
     "html-conduit"
+    "JuicyPixels"
+    "lens"
     "libyaml"
     "libyaml-clib"
     "lifted-base"
@@ -35,6 +49,7 @@ let
     "network"
     "network-info"
     "old-time"
+    "persistent-template"
     "posix-pty"
     "postgresql-libpq"
     "primitive"
@@ -47,31 +62,43 @@ let
     "unix-compat"
     "unix-time"
     "unliftio"
+    "vty"
+    "vty-unix"
     "websockets"
     "zlib"
   ];
 
-  program = pkgs.haskell.lib.justStaticExecutables (haskellPackages.callPackage ({ mkDerivation }: mkDerivation {
-    pname = "licensure-known-check";
-    version = "0";
-    src = pkgs.runCommand "licensure-known-check-src" { } ''
-      mkdir $out
-      cp ${./program/Main.hs} $out/Main.hs
-      cat > $out/licensure-known-check.cabal <<CABAL
-      cabal-version: 2.4
-      name: licensure-known-check
-      version: 0
-      executable licensure-known-check
-        main-is: Main.hs
-        default-language: Haskell2010
-        build-depends: base, ${lib.concatStringsSep ", " libraries}
-      CABAL
-    '';
-    isLibrary = false;
-    isExecutable = true;
-    executableHaskellDepends = [ haskellPackages.base ] ++ map (name: haskellPackages.${name}) libraries;
-    license = lib.licenses.mit;
-  }) { });
+  program = pkgs.haskell.lib.justStaticExecutables (haskellPackages.callPackage
+    ({ mkDerivation }: mkDerivation {
+      pname = "licensure-known-check";
+      version = "0";
+      src = pkgs.runCommand "licensure-known-check-src" { } ''
+        mkdir $out
+        cp ${./program/Main.hs} $out/Main.hs
+        cat > $out/licensure-known-check.cabal <<CABAL
+        cabal-version: 2.4
+        name: licensure-known-check
+        version: 0
+        executable licensure-known-check
+          main-is: Main.hs
+          default-language: Haskell2010
+          build-depends: base, ${lib.concatStringsSep ", " libraries}
+        CABAL
+      '';
+      isLibrary = false;
+      isExecutable = true;
+      executableHaskellDepends = [ haskellPackages.base ] ++ map (name: haskellPackages.${name}) libraries;
+      license = lib.licenses.mit;
+    })
+    { });
+  # A Rust program, into which rustc compiles its standard library.
+  rustProgram = pkgs.rustPlatform.buildRustPackage {
+    pname = "licensure-known-rust";
+    version = "0.0.0";
+    src = ./rust;
+    cargoLock.lockFile = ./rust/Cargo.lock;
+    meta.license = lib.licenses.mit;
+  };
   # Built with every tool nix/known.nix names, and holding nothing.
   tools = pkgs.stdenv.mkDerivation {
     name = "licensure-known-tools";
@@ -88,6 +115,13 @@ let
       pkgs.bison
       haskellPackages.happy
       haskellPackages.alex
+      haskellPackages.autoexporter
+      haskellPackages.sydtest-discover
+      haskellPackages.hspec-meta
+      haskellPackages.markdown-unlit
+      pkgs.clippy
+      pkgs.makeShellWrapper
+      pkgs.postgresqlTestHook
       pkgs.autoreconfHook
       pkgs.updateAutotoolsGnuConfigScriptsHook
       pkgs.versionCheckHook
@@ -105,7 +139,7 @@ let
 in
 pkgs.licensure.fulfil {
   obligations = pkgs.licensure.obligations {
-    packages = [ program pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
+    packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
     inherit (selfPolicy) isOurs policy;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.

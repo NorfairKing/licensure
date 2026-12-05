@@ -108,7 +108,9 @@ emptyManifest =
       manifestParts = Map.empty,
       manifestKnown = Map.empty,
       manifestExtraParts = [],
-      manifestOpaque = []
+      manifestOpaque = [],
+      manifestCargoMetadata = [],
+      manifestOurPaths = []
     }
 
 -- | Fulfilments that say nothing, for a test to add what it is about to.

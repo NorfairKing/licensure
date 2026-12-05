@@ -2,6 +2,7 @@
 
 module Licensure.Gen () where
 
+import Data.Bits (shiftR)
 import Data.GenValidity
 import Data.GenValidity.Containers ()
 import Data.GenValidity.Path ()
@@ -10,6 +11,7 @@ import Licensure
 import Licensure.Fulfilments
 import Licensure.Manifest
 import Licensure.Obligations
+import Test.QuickCheck (oneof, scale, sized)
 
 instance GenValid Licenses where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -124,5 +126,30 @@ instance GenValid VendoredSources where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid SourcesFulfilment where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+-- | Smaller operands the deeper they are, so that an expression is finite.
+instance (GenValid a) => GenValid (Expression a) where
+  genValid = sized $ \size ->
+    if size <= 1
+      then ExpressionLeaf <$> genValid
+      else
+        oneof
+          [ ExpressionLeaf <$> genValid,
+            scale (`shiftR` 2) (ExpressionAnd <$> genValid <*> genValid),
+            scale (`shiftR` 2) (ExpressionOr <$> genValid <*> genValid)
+          ]
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid PackageKind where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid CargoMetadata where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid ChoiceOverride where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

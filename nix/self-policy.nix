@@ -2,7 +2,7 @@
 {
   # Its author holds the copyright of these, so their licenses do not bind
   # licensure's release.
-  isOurs = name: builtins.elem name [ "licensure" "licensure-known-check" "licensure-known-tools" "opt-env-conf" ];
+  isOurs = name: builtins.elem name [ "licensure" "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "opt-env-conf" ];
   policy = {
     allowedStaticLicenses = [
       "0BSD"
@@ -18,6 +18,16 @@
       "PostgreSQL"
       "publicDomain"
       "Zlib"
+      "HPND-Markus-Kuhn"
+      "Unlicense"
+      "Unicode-3.0"
+      "Unicode-DFS-2016"
+      "WTFPL"
+      # LLVM's exception, under which Rust's compiler_builtins holds code of
+      # compiler-rt, waives what Apache-2.0 asks of compiled code.
+      "Apache-2.0 WITH LLVM-exception"
+      # The math library of FreeBSD in musl.
+      "SunPro"
       # The runtime of GCC, its start files and libgcc, which it compiles into
       # every program, with the code of others in it and in its runtime
       # libraries, each under a license or an exception that permits linking
@@ -25,6 +35,8 @@
       "BSL-1.0"
       "GPL-3.0-or-later WITH GCC-exception-3.1"
       "GPL-2.0-or-later WITH GCC-exception-2.0"
+      # libgit2, which any program may link.
+      "GPL-2.0-only WITH GCC-exception-2.0"
       "LGPL-2.1-or-later WITH GCC-exception-2.0"
       "LicenseRef-HP-SGI-STL"
       # The skeleton of Bison, which the parsers it generates carry, under an

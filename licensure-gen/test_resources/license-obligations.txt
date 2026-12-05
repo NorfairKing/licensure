@@ -2,6 +2,7 @@
 AGPL-3.0-only: notice source
 AGPL-3.0-or-later: notice source
 Apache-2.0: notice no-source
+Apache-2.0 WITH LLVM-exception: notice no-source
 Beerware: notice no-source
 Brian-Gladman-3-Clause: notice no-source
 BSD-2-Clause: notice no-source
@@ -18,6 +19,7 @@ GPL-3.0-only: notice source
 GPL-3.0-or-later: notice source
 GPL-3.0-or-later WITH GCC-exception-3.1: notice no-source
 GPL-2.0-or-later WITH GCC-exception-2.0: notice no-source
+GPL-2.0-only WITH GCC-exception-2.0: notice no-source
 LGPL-2.1-or-later WITH GCC-exception-2.0: notice no-source
 LicenseRef-HP-SGI-STL: notice no-source
 LicenseRef-MIT-SIPB: notice no-source
@@ -25,6 +27,7 @@ LicenseRef-Costello-Punycode: notice no-source
 GPL-3.0-or-later WITH Bison-exception-2.2: notice no-source
 ICU: notice no-source
 dtoa: notice no-source
+HPND-Markus-Kuhn: no-notice no-source
 ISC: notice no-source
 LGPL-2.0-only: notice source
 LGPL-2.0-or-later: notice source
@@ -37,8 +40,13 @@ MIT-0: no-notice no-source
 MPL-2.0: notice source
 NCSA: notice no-source
 OFL-1.1: notice no-source
+OpenSSL: notice no-source
 PostgreSQL: notice no-source
 publicDomain: no-notice no-source
+SunPro: notice no-source
+Unicode-3.0: notice no-source
+Unicode-DFS-2016: notice no-source
 Unlicense: no-notice no-source
+WTFPL: no-notice no-source
 X11: notice no-source
 Zlib: no-notice no-source

@@ -78,9 +78,19 @@ what is loaded.
 Where licensure's derivation is wrong, say so with a part's `use` too: a
 library that only a test suite takes is not used at all.
 
-- Licenses come from `meta.license`.
+- Licenses come from `meta.license`, all of which apply, and from a crate's
+  `license`, an SPDX expression.
   One that is only a string, or does not say whether it is free, is not known
   to be free.
+- Where licenses leave a choice, with OR, licensure takes, of the choices
+  accepted for how the part is used, the one that asks least of us,
+  preferring one whose notice a license file at the root of its source is
+  named for, such as LICENSE-MIT, and of those that ask as much the one listed
+  first.
+  `obligations.json` says what it chose from.
+  A part's `choice` makes another choice, saying why.
+  nixpkgs lists the choice of some packages as if all of it applied; say which
+  apply with the part's `licenses` then.
 - What each license obliges us to is something licensure knows, per license.
   A license it does not know is taken to oblige us to everything.
 
@@ -88,9 +98,15 @@ licensure cannot see what code of other projects a part holds.
 For a Haskell library, it reads from its cabal file which foreign files it
 compiles or includes: its C, C++, assembly and Cmm sources, the files beside
 them, and everything under its include directories.
+For a Rust crate with a build script, which can compile anything, those are
+every file of its source of a kind that is compiled or included.
 Its `cSources` must then say whose each of those files is, by path, a path
 ending in a slash standing for everything under it, so that a file a later
 version adds is noticed.
+The most specific path that classifies a file decides whose it is, so that
+code another project vendors inside a vendored directory can be told apart.
+Its `unused` are files a crate's build never compiles, such as those of another
+platform, which its `reason` must explain.
 For anything else, its `vendored` must say what someone found looking
 through its source, and how.
 That code is held to what is accepted for how its part is used, and that of a
@@ -99,10 +115,25 @@ shipped part is handed on with it, so it need only name its licenses.
 A part owes its source for the code of others it holds whose licenses ask
 for it.
 
-Rust, Go, Node, Java, PHP, Dart and .NET packages vendor their dependencies
-in one fixed-output derivation, which licensure cannot see into, so it refuses
-any that is used until you say with a part's `opaque` how those are accounted
-for, such as by listing them in `extraParts`.
+The crates a Rust package that is distributed or ours compiles in, nixpkgs'
+or crane's, licensure asks Cargo for, with `cargo metadata` in the
+environment the package's own build sets up, so for the platform and the
+features it is built with.
+Each crate it depends on normally, but for procedural macros and what only
+they, build scripts or tests depend on, is a part compiled in, under the
+license its Cargo manifest names, with the license files of its vendored
+source.
+A crate in the source of the Rust package itself, such as one of its
+workspace, is part of that package.
+rustc compiles its standard library, and the crates std holds, into every
+program, which [`nix/known.nix`](nix/known.nix) says for the versions someone
+looked at.
+
+Go, Node, Java, PHP, Dart and .NET packages vendor their dependencies in one
+fixed-output derivation, which licensure cannot see into, so it refuses any
+that is used until you say with a part's `opaque` how those are accounted
+for, such as by listing them in `extraParts`; so does a Rust package's
+`opaque`, for one Cargo cannot be asked about.
 
 ## What it cannot tell, and takes as given
 
@@ -161,6 +192,10 @@ obligations = pkgs.licensure.obligations {
   # Packages we hold the copyright of, by package name.
   isOurs = name: lib.hasPrefix "myapp" name;                # default: none
 
+  # Store paths in the runtime closure that are files of our own, which no
+  # package outputs, such as one of our sources a package links to.
+  ourPaths = [ ./desktop/myapp.desktop ];                    # default [ ]
+
   policy = {
     # Licenses accepted for what is compiled in. None may ask for the source,
     # because the source of what is compiled in is never shipped.
@@ -196,6 +231,17 @@ obligations = pkgs.licensure.obligations {
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # How the dependencies it vendors where no walk can see are accounted for.
     a-rust-tool.opaque = "Its crates are in extraParts.";
+    # Which choice its licenses leave it is used under, where licensure would
+    # take another.
+    some-crate.choice = { licenses = [ "Apache-2.0" ]; reason = "..."; };
+    # Foreign files a crate's build script never compiles.
+    some-sys-crate = {
+      cSources = {
+        vendored = [ { name = "libfoo"; licenses = [ "MIT" ]; files = [ "libfoo/" ]; } ];
+        unused = [ "libfoo/win32/" ];
+      };
+      reason = "Its build script compiles libfoo, but its Windows port only on Windows.";
+    };
   };                                                        # default { }
 
   # Libraries needed from outside the dynamic loader's search path, by
@@ -286,9 +332,14 @@ A Haskell program reads it with the `licensure` library's `Licensure` module:
 5. `nix build .#checks.x86_64-linux.self .#checks.x86_64-linux.known`: both
    stages over licensure's own release, and over a program with every part
    [`nix/known.nix`](nix/known.nix) names.
-6. `nix build .#checks.x86_64-linux.e2e-programs`: both stages over real
-   programs, from nixpkgs and from their own repositories, compared with
+6. `nix build .#checks.x86_64-linux.e2e-programs .#checks.x86_64-linux.e2e-programs-known`:
+   both stages over real programs, from nixpkgs and from their own flakes,
+   each as a check of that flake would run it, with its nixpkgs, compared with
    golden files under [`nix/e2e/programs/golden`](nix/e2e/programs/golden).
+   What licensure needs to know about the parts of a program on another
+   nixpkgs than its own is in that program's file under
+   [`nix/e2e/programs/known`](nix/e2e/programs/known), and the second check
+   fails on any entry of one that no longer applies.
    licensure only runs inside the nix build; to write the golden files from
    what it built, run:
 

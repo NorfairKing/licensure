@@ -220,9 +220,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/pxxcpa7f7b08hwx3f3rcykrpid60z4zx-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
+            "source": "/nix/store/yhv3b7w72c8cv95wkagqkfs3rhz4k9ps-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
             "sources": [
-                "/nix/store/pxxcpa7f7b08hwx3f3rcykrpid60z4zx-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
+                "/nix/store/yhv3b7w72c8cv95wkagqkfs3rhz4k9ps-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
             ],
             "use": "static",
             "version": "0.7.0.0"
@@ -236,12 +236,12 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/xig9h24hhb4pv5p4yn8qk8748kc0cyav-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz",
+            "source": "/nix/store/8q1aaw4qqs9j477cr7ivc7nm0i3z8xwb-autodocodec-nix-source-0.1.1.0/autodocodec-nix-0.1.1.0.tar.gz",
             "sources": [
-                "/nix/store/xig9h24hhb4pv5p4yn8qk8748kc0cyav-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz"
+                "/nix/store/8q1aaw4qqs9j477cr7ivc7nm0i3z8xwb-autodocodec-nix-source-0.1.1.0/autodocodec-nix-0.1.1.0.tar.gz"
             ],
             "use": "static",
-            "version": "0.3.0.0"
+            "version": "0.1.1.0"
         },
         {
             "licenses": [
@@ -252,9 +252,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/0nqh1fvsk4819zna54l7hckd085skw8i-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
+            "source": "/nix/store/71fi2s3kwqcqc80hjb87bp9h16cq7xg4-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
             "sources": [
-                "/nix/store/0nqh1fvsk4819zna54l7hckd085skw8i-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
+                "/nix/store/71fi2s3kwqcqc80hjb87bp9h16cq7xg4-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.2"
@@ -268,9 +268,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/mc538xbblzrcfg62mll996pc0j7rcd4n-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
+            "source": "/nix/store/3zzp0jnhk2dq514qnikj27r0bwvjs8hw-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
             "sources": [
-                "/nix/store/mc538xbblzrcfg62mll996pc0j7rcd4n-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
+                "/nix/store/3zzp0jnhk2dq514qnikj27r0bwvjs8hw-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
             ],
             "use": "static",
             "version": "0.4.0.3"
@@ -741,9 +741,9 @@
                     "what": "use"
                 }
             ],
-            "source": "/nix/store/4z9wv1xkw52ywfavxhzy6nybrwam27dc-ghc-9.10.3-source",
+            "source": "/nix/store/fnjja6kcyrplzcfjpli04sqg3zskpnc1-ghc-9.10.3-source",
             "sources": [
-                "/nix/store/4z9wv1xkw52ywfavxhzy6nybrwam27dc-ghc-9.10.3-source"
+                "/nix/store/fnjja6kcyrplzcfjpli04sqg3zskpnc1-ghc-9.10.3-source"
             ],
             "use": "static",
             "vendored": [
@@ -1766,9 +1766,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/cr77flz56np84bf056h5xsrdrcvariy1-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
+            "source": "/nix/store/5dha1nr9567gvk5hf2cd07k1y58r15if-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
             "sources": [
-                "/nix/store/cr77flz56np84bf056h5xsrdrcvariy1-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
+                "/nix/store/5dha1nr9567gvk5hf2cd07k1y58r15if-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
             ],
             "use": "static",
             "version": "0.6.0.0"
@@ -1782,9 +1782,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/4h9j5zd25drvzdyyyrwz3azhwrqsxhn1-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
+            "source": "/nix/store/4r8jimjyqfglbym5k5yinicrdigi7fw9-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
             "sources": [
-                "/nix/store/4h9j5zd25drvzdyyyrwz3azhwrqsxhn1-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
+                "/nix/store/4r8jimjyqfglbym5k5yinicrdigi7fw9-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.2"
@@ -1798,9 +1798,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/8600xhmkvl22zj28afhmkv98552ixbva-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
+            "source": "/nix/store/18p1ic380n7zifzvfgk71wbx0mmgcr3j-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
             "sources": [
-                "/nix/store/8600xhmkvl22zj28afhmkv98552ixbva-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
+                "/nix/store/18p1ic380n7zifzvfgk71wbx0mmgcr3j-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
             ],
             "use": "static",
             "version": "0.3.0.0"
@@ -2414,12 +2414,12 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/23h0jy5y8mmkz7wwg4qa51f6p6i7r0yb-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
+            "source": "/nix/store/rxmrdjhhzqyk4nd7797ilmf20g56v7bw-validity-source-0.12.1.0/validity-0.12.1.0.tar.gz",
             "sources": [
-                "/nix/store/23h0jy5y8mmkz7wwg4qa51f6p6i7r0yb-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz"
+                "/nix/store/rxmrdjhhzqyk4nd7797ilmf20g56v7bw-validity-source-0.12.1.0/validity-0.12.1.0.tar.gz"
             ],
             "use": "static",
-            "version": "0.12.2.0"
+            "version": "0.12.1.0"
         },
         {
             "licenses": [
@@ -2430,9 +2430,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/p8n3lah103n6pd1h2ilqxpvy4i5pk6h7-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
+            "source": "/nix/store/m2ia29dp8r72pza4izq6ndj20rihp46z-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
             "sources": [
-                "/nix/store/p8n3lah103n6pd1h2ilqxpvy4i5pk6h7-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz"
+                "/nix/store/m2ia29dp8r72pza4izq6ndj20rihp46z-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.5"
@@ -2446,9 +2446,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/6afa4krsqj4zgims85q0qkjsijyn5yfg-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
+            "source": "/nix/store/iwzqwaq8ncx2ihd206p5d7n73q2rv7vz-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
             "sources": [
-                "/nix/store/6afa4krsqj4zgims85q0qkjsijyn5yfg-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz"
+                "/nix/store/iwzqwaq8ncx2ihd206p5d7n73q2rv7vz-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz"
             ],
             "use": "static",
             "version": "0.4.1.1"
@@ -2462,9 +2462,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/jw8k5azl11kf0bkm13fnhr2fa17w5axa-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
+            "source": "/nix/store/ahb16qjxkfkmzyjxlcimhlcsbdzw6qkj-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
             "sources": [
-                "/nix/store/jw8k5azl11kf0bkm13fnhr2fa17w5axa-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz"
+                "/nix/store/ahb16qjxkfkmzyjxlcimhlcsbdzw6qkj-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz"
             ],
             "use": "static",
             "version": "0.5.0.5"
@@ -2478,9 +2478,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/8140hsd22pikbiilx0bnrqs8waf9b9gm-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz",
+            "source": "/nix/store/npgz08m85b4pc0i4cc07jrni1mpajm6m-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz",
             "sources": [
-                "/nix/store/8140hsd22pikbiilx0bnrqs8waf9b9gm-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz"
+                "/nix/store/npgz08m85b4pc0i4cc07jrni1mpajm6m-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz"
             ],
             "use": "static",
             "version": "0.4.0.1"
@@ -2494,9 +2494,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/fcswxyzbd09iygmamnmd9paqg7iw89b2-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
+            "source": "/nix/store/qpl0bqyi60la3wphxrxs4f82vjdmrp1p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/fcswxyzbd09iygmamnmd9paqg7iw89b2-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz"
+                "/nix/store/qpl0bqyi60la3wphxrxs4f82vjdmrp1p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.3"
@@ -2510,9 +2510,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/hvfgbvfh85qmgyps2zhnh603v2lg18i0-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
+            "source": "/nix/store/7jvxkvsd7shfn3fs6fcf01m2v5higw9z-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
             "sources": [
-                "/nix/store/hvfgbvfh85qmgyps2zhnh603v2lg18i0-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz"
+                "/nix/store/7jvxkvsd7shfn3fs6fcf01m2v5higw9z-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz"
             ],
             "use": "static",
             "version": "0.3.1.3"
@@ -2526,9 +2526,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/hy819j78gwb65014bhscyrlnl7vnwmac-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
+            "source": "/nix/store/rmgicscj6a7w69kz5rij4sb3q2rcywqk-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/hy819j78gwb65014bhscyrlnl7vnwmac-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz"
+                "/nix/store/rmgicscj6a7w69kz5rij4sb3q2rcywqk-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.3"
@@ -2542,9 +2542,9 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/bdwniqb3gj4wzg4fnmjhm4m2pr89wy09-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
+            "source": "/nix/store/7ac4dqckslzlzzz943xnkwwzmcrzm7dl-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/bdwniqb3gj4wzg4fnmjhm4m2pr89wy09-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz"
+                "/nix/store/7ac4dqckslzlzzz943xnkwwzmcrzm7dl-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz"
             ],
             "use": "static",
             "version": "0.2.0.3"

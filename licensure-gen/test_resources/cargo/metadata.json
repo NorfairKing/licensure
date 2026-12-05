@@ -1,0 +1,52 @@
+{
+  "packages": [
+    {
+      "name": "app",
+      "version": "0.1.0",
+      "id": "path+file:///build/app#0.1.0",
+      "license": null,
+      "license_file": null,
+      "source": null,
+      "manifest_path": "/build/app/Cargo.toml",
+      "targets": [{ "kind": ["bin"], "name": "app" }],
+      "features": {}
+    },
+    {
+      "name": "memchr",
+      "version": "2.8.1",
+      "id": "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1",
+      "license": "Unlicense OR MIT",
+      "license_file": null,
+      "source": "registry+https://github.com/rust-lang/crates.io-index",
+      "manifest_path": "/build/cargo-vendor-dir/memchr-2.8.1/Cargo.toml",
+      "targets": [{ "kind": ["lib"], "name": "memchr" }],
+      "src": "/nix/store/h-memchr-2.8.1"
+    }
+  ],
+  "workspace_members": ["path+file:///build/app#0.1.0"],
+  "resolve": {
+    "nodes": [
+      {
+        "id": "path+file:///build/app#0.1.0",
+        "dependencies": ["registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1"],
+        "deps": [
+          {
+            "name": "memchr",
+            "pkg": "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1",
+            "dep_kinds": [{ "kind": null, "target": null }, { "kind": "dev", "target": null }]
+          }
+        ],
+        "features": []
+      },
+      {
+        "id": "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1",
+        "dependencies": [],
+        "deps": [],
+        "features": ["std"]
+      }
+    ],
+    "root": "path+file:///build/app#0.1.0"
+  },
+  "target_directory": "/build/app/target",
+  "version": 1
+}

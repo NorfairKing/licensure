@@ -1,4 +1,10 @@
 {
+  "cargoMetadata": [
+    {
+      "file": "/nix/store/h-other-rust-program-cargo-metadata.json",
+      "key": "/nix/store/h-other-rust-program.drv"
+    }
+  ],
   "extraParts": [
     {
       "licenses": [
@@ -25,6 +31,9 @@
   "opaque": [
     "a-rust-program"
   ],
+  "ourPaths": [
+    "/nix/store/h-app.desktop"
+  ],
   "packages": [
     {
       "builtWith": [
@@ -35,8 +44,8 @@
       ],
       "direct": true,
       "distributed": false,
-      "haskell": false,
       "key": "/nix/store/h-glibc.drv",
+      "kind": "nix",
       "licenses": [
         {
           "free": true,
@@ -71,8 +80,8 @@
     {
       "direct": true,
       "distributed": false,
-      "haskell": true,
       "key": "/nix/store/h-hashable.drv",
+      "kind": "haskell",
       "licenses": [
         {
           "free": true,
@@ -93,6 +102,33 @@
         }
       ],
       "version": "1.5"
+    },
+    {
+      "distributed": false,
+      "key": "crate:/nix/store/h-a-rust-program.drv:memchr",
+      "kind": "crate",
+      "licenses": [
+        {
+          "or": [
+            {
+              "free": true,
+              "name": "Unlicense"
+            },
+            {
+              "free": true,
+              "name": "MIT"
+            }
+          ]
+        }
+      ],
+      "name": "memchr",
+      "ours": false,
+      "outputs": [],
+      "sources": [
+        "/nix/store/h-memchr-2.8.1"
+      ],
+      "src": "/nix/store/h-memchr-2.8.1",
+      "version": "2.8.1"
     }
   ],
   "parts": {
@@ -123,6 +159,9 @@
         "own": [
           "cbits/"
         ],
+        "unused": [
+          "cbits/win32/"
+        ],
         "vendored": [
           {
             "files": [
@@ -141,6 +180,14 @@
         "notice": true,
         "reason": "We ship it as object files.",
         "source": false
+      }
+    },
+    "memchr": {
+      "choice": {
+        "licenses": [
+          "MIT"
+        ],
+        "reason": "Its other users take it under MIT."
       }
     },
     "xz": {

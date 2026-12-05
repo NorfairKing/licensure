@@ -1,0 +1,3 @@
+polyparse: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: LGPL
+skylighting: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: GPL-2.0-only
+
