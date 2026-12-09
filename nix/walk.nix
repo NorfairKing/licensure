@@ -158,7 +158,10 @@ let
       builtWith = map keyOf (if it.kind == "code" then builtWith pkg else [ ]);
       ours = isOurs name;
       distributed = isDistributed ? ${keyOf pkg};
-      kind = if isHaskellLibrary pkg then "haskell" else "nix";
+      # Any package that nixpkgs' Haskell builder builds has a cabal file that
+      # says what it compiles besides Haskell, an executable as much as a
+      # library.
+      kind = if isHaskellLibrary pkg || isHaskell pkg then "haskell" else "nix";
     };
   code = builtins.filter (it: it.kind == "code") (builtins.attrValues byKey);
 in

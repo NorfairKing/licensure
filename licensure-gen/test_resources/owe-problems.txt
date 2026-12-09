@@ -1,4 +1,4 @@
-LGPL-2.1-only: it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it never does for what is compiled in.
+LGPL-2.1-only: it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it does for what is compiled in only if distributedWithSource says that what is distributed comes with its own source.
 a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
 a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
 a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
@@ -10,7 +10,7 @@ a: it compiles or includes foreign files, so say in its cSources which are its o
 a: its cSources are classified, but it compiles no foreign sources, so they can go.
 a: it holds v under licenses not accepted for how it is used: GPL-3.0-only
 a: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go.
-a: its cSources are classified, but it is no Haskell library or crate that is used any more, so they can go.
+a: its cSources are classified, but it is no Haskell package or crate that is used any more, so they can go.
 a: more than one static part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
 a: more than one dynamic part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
 a: more than one shipped part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
@@ -24,12 +24,12 @@ a: what is distributed is built with it, but licensure finds none of it in what 
 a: what is distributed links against it, and it is in the runtime closure without being loaded, so it may be compiled in, or loaded with dlopen, or both; say in its use which, saying why.
 a: more than one package of version 1 is found, under different licenses, so say in its licenses which apply.
 a: its source could not be read, so what it compiles besides Haskell or Rust is unknown.
-a: it is a Haskell library, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown.
-a: it is a Haskell library, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown: a.cabal b.cabal
+a: it is a Haskell package, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown.
+a: it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown: a.cabal b.cabal
 a: its cSources classify cbits/a.c as specifically more than once, so whose it is is unclear.
 a: its cSources classify cbits/ but no file it compiles or includes falls to that path rather than a more specific one, so that can go.
 a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
-a: its vendored code is declared, but it is no part used any more, or a Haskell library or crate, whose cSources say that, so it can go.
+a: its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go.
 a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT
 a: it is loaded into what is distributed as it runs, or holds a shared library that can be, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
 a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree
@@ -37,3 +37,4 @@ a: it is embedded in what is distributed, and its licenses leave choices none of
 a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0
 a: its choice is the one licensure takes, so it can go.
 /nix/store/h-a.desktop is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go.
+a: its copyright is said to be held, but no package of that name is found any more, so that can go.

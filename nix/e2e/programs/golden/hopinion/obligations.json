@@ -95,10 +95,6 @@
                     "what": "licenses"
                 },
                 {
-                    "reason": "What it puts into a program is its template, which is its own.",
-                    "what": "vendored"
-                },
-                {
                     "reason": "The lexers it generates hold its template.",
                     "what": "use"
                 }
@@ -1128,10 +1124,6 @@
             },
             "overridden": [
                 {
-                    "reason": "What it puts into a program is its template, which is its own.",
-                    "what": "vendored"
-                },
-                {
                     "reason": "The parsers it generates hold its template, which is under its own license.",
                     "what": "use"
                 }
@@ -1579,6 +1571,22 @@
             ],
             "use": "static",
             "version": "1.1.1.0"
+        },
+        {
+            "licenses": [
+                "LGPL-3.0-only"
+            ],
+            "name": "opt-env-conf",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/7534k98bpb6j8x5c9h9ja4ckicshpkdi-opt-env-conf-source-0.15.0.3/opt-env-conf-0.15.0.3.tar.gz",
+            "sources": [
+                "/nix/store/7534k98bpb6j8x5c9h9ja4ckicshpkdi-opt-env-conf-source-0.15.0.3/opt-env-conf-0.15.0.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.15.0.3"
         },
         {
             "licenses": [

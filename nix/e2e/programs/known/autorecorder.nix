@@ -8,6 +8,9 @@ in
     inherit (shared.parts) brotli bzip2 c-ares curl gcc glibc hashable krb5 libffi libunistring nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list xgcc xz;
     # It has the C library alone.
     zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.3.1" ]; };
+    # Its author wrote it, as its history shows, and it holds no notice of
+    # anyone else.
+    autorecorder.cSources.own = [ "cbits/window_size.c" ];
   };
   fulfilments = { inherit (shared.fulfilments) bzip2 curl hashable c-ares; };
 }

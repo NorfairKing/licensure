@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the first stage is handed: the packages the nix build found, their
@@ -8,6 +9,7 @@
 module Licensure.Manifest
   ( Manifest (..),
     Policy (..),
+    OwnSource (..),
     StorePath (..),
     Package (..),
     Output (..),
@@ -69,7 +71,12 @@ data Manifest = Manifest
     -- distributed or ours depend on, as Cabal says.
     manifestHaskellUnits :: ![HaskellUnits],
     -- | The GHCs that build Haskell code that can be shipped.
-    manifestGhcs :: ![Ghc]
+    manifestGhcs :: ![Ghc],
+    -- | The names of packages whose whole copyright we hold, each with how we
+    -- know, so that their own licenses do not bind us.
+    -- Nothing is by default, because others usually contribute to free
+    -- software under its license.
+    manifestCopyrightHeld :: !(Map Text Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -91,13 +98,15 @@ instance HasCodec Manifest where
         <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
         <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
         <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
+        <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
 
 data Policy = Policy
   { -- | Licenses accepted for what is compiled in.
     policyAllowedStaticLicenses :: ![License],
     -- | Licenses accepted, beyond the static ones, for what is loaded at run
     -- time or shipped alongside.
-    policyAllowedDynamicLicenses :: ![License]
+    policyAllowedDynamicLicenses :: ![License],
+    policyOwnSource :: !OwnSource
   }
   deriving (Show, Eq, Generic)
 
@@ -109,6 +118,30 @@ instance HasCodec Policy where
       Policy
         <$> requiredField "allowedStaticLicenses" "Licenses accepted for what is compiled in" .= policyAllowedStaticLicenses
         <*> optionalFieldWithOmittedDefault "allowedDynamicLicenses" [] "Licenses accepted, beyond those, for what is loaded or shipped" .= policyAllowedDynamicLicenses
+        <*> optionalFieldWithOmittedDefault "distributedWithSource" OwnSourceWithheld "Whether what is distributed comes with its own source" .= policyOwnSource
+
+-- | Whether what is distributed comes with its own source, so that what is
+-- compiled into it may be under licenses that ask for their source, which
+-- comes along too, as can that of what is distributed, to relink it with.
+data OwnSource
+  = OwnSourceShipped
+  | OwnSourceWithheld
+  deriving (Show, Eq, Generic)
+
+instance Validity OwnSource
+
+instance HasCodec OwnSource where
+  codec =
+    dimapCodec
+      ( \case
+          True -> OwnSourceShipped
+          False -> OwnSourceWithheld
+      )
+      ( \case
+          OwnSourceShipped -> True
+          OwnSourceWithheld -> False
+      )
+      codec
 
 -- | A store path, by which a package is known here rather than a file to open.
 newtype StorePath = StorePath {unStorePath :: Text}
@@ -143,8 +176,8 @@ data Package = Package
     -- | Whether what is shipped links against it, which licensure decides once
     -- it knows the runtime closure, see 'Licensure.Owe.resolveGraph'.
     packageLinkedIn :: !Bool,
-    -- | Whether isOurs says we hold its copyright, so its licenses do not
-    -- bind us.
+    -- | Whether isOurs says it is of ours, so that what it is built with is
+    -- ours to account for.
     packageOurs :: !Bool,
     -- | Whether it is one of the packages that are distributed.
     packageDistributed :: !Bool,
@@ -175,7 +208,7 @@ instance HasCodec Package where
         <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
         <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
         <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
-        <*> requiredField "ours" "Whether isOurs says we hold its copyright" .= packageOurs
+        <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
         <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
         <*> requiredField "kind" "What kind of code it is" .= packageKind
         <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
@@ -185,7 +218,7 @@ instance HasCodec Package where
 data PackageKind
   = -- | Anything else, whose code of other projects someone must declare.
     PackageKindNix
-  | -- | A Haskell library, whose cabal file says which foreign sources it
+  | -- | A Haskell package, whose cabal file says which foreign sources it
     -- compiles.
     PackageKindHaskell
   | -- | A Rust crate that a Rust package vendors, whose build script may
@@ -332,9 +365,9 @@ data PartOverride = PartOverride
     -- | Which choice its licenses leave it is used under, where it is not the
     -- one licensure would take.
     partOverrideChoice :: !(Maybe ChoiceOverride),
-    -- | Whose the foreign sources are that a Haskell library compiles.
+    -- | Whose the foreign sources are that a Haskell package compiles.
     partOverrideCSources :: !(Maybe CSources),
-    -- | The code of other projects that a part that is no Haskell library
+    -- | The code of other projects that a part that is no Haskell package
     -- holds.
     partOverrideVendored :: !(Maybe VendoredDeclaration),
     partOverrideObligations :: !(Maybe ObligationsOverride),
@@ -445,7 +478,7 @@ data Origin
   | -- | licensure, which knows it about a part many users distribute.
     OriginKnown
 
--- | Whose each foreign source of a Haskell library is, by path inside its
+-- | Whose each foreign source of a Haskell package is, by path inside its
 -- source: a path ending in a slash stands for everything under it.
 data CSources = CSources
   { -- | Those that are the library's own, under its own licenses.
@@ -468,7 +501,7 @@ instance HasCodec CSources where
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
         <*> optionalFieldWithOmittedDefault "unused" [] "Those its build never compiles, by path" .= cSourcesUnused
 
--- | Code of another project among the foreign sources of a Haskell library.
+-- | Code of another project among the foreign sources of a Haskell package.
 data VendoredSources = VendoredSources
   { vendoredSourcesName :: !Text,
     vendoredSourcesLicenses :: ![License],
@@ -488,7 +521,7 @@ instance HasCodec VendoredSources where
         <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
 
 -- | What someone found looking through the source of a part that is no
--- Haskell library, which licensure cannot look into, so it says why.
+-- Haskell package, which licensure cannot look into, so it says why.
 data VendoredDeclaration = VendoredDeclaration
   { vendoredDeclarationCode :: ![VendoredCode],
     vendoredDeclarationReason :: !Text

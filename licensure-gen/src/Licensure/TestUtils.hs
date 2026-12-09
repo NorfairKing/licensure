@@ -102,7 +102,8 @@ emptyManifest =
     { manifestPolicy =
         Policy
           { policyAllowedStaticLicenses = [LicenseMIT, LicenseCC0],
-            policyAllowedDynamicLicenses = []
+            policyAllowedDynamicLicenses = [],
+            policyOwnSource = OwnSourceWithheld
           },
       manifestPackages = [],
       manifestParts = Map.empty,
@@ -112,7 +113,8 @@ emptyManifest =
       manifestCargoMetadata = [],
       manifestOurPaths = [],
       manifestHaskellUnits = [],
-      manifestGhcs = []
+      manifestGhcs = [],
+      manifestCopyrightHeld = Map.empty
     }
 
 -- | Fulfilments that say nothing, for a test to add what it is about to.

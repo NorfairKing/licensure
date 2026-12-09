@@ -363,14 +363,12 @@ in
     happy = {
       versions = [ "2.1.7" ];
       use = { is = "static"; reason = "The parsers it generates hold its template, which is under its own license."; };
-      vendored = { code = [ ]; reason = "What it puts into a program is its template, which is its own."; };
     };
     alex = {
       versions = [ "3.5.4.2" ];
       licenses = [ "publicDomain" ];
       reason = "What it puts into a program is its template, which is in the public domain.";
       use = { is = "static"; reason = "The lexers it generates hold its template."; };
-      vendored = { code = [ ]; reason = "What it puts into a program is its template, which is its own."; };
     };
 
     fail = {
@@ -408,7 +406,7 @@ in
     "cargo-setup-hook.sh"
   ])
   // {
-    # The foreign files of Haskell libraries, by path, which are their own
+    # The foreign files of Haskell packages, by path, which are their own
     # unless they say otherwise.
     ansi-terminal.cSources = {
       own = [

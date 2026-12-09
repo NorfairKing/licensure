@@ -55,8 +55,7 @@ closure, not from any language's package metadata:
   followed through every ELF file of the runtime closure:
   - **dynamic**: in the closure, and loaded by the dynamic loader, or holding
     a shared library that a program can load with `dlopen`;
-  - **shipped**: in the closure, and neither, or distributed but not claimed
-    by `isOurs`;
+  - **shipped**: in the closure, and neither, or distributed;
   - **static**: linked against by what is distributed, holding a static
     archive, but not in the closure, so compiled in;
   - **embedded**: declared by you, because no walk finds it.
@@ -68,6 +67,10 @@ closure, not from any language's package metadata:
   the runtime closure.
   The rest of the closure is handed on as nixpkgs builds it, so what that is
   built from, and the code of others it holds, are left to its licenses.
+  A package of ours owes what its own licenses ask, as any other does,
+  because others usually contribute to free software under its license.
+  One whose whole copyright you hold you can name in `copyrightHeld`, saying
+  how you know, and it is then listed only for the code of others it holds.
 
 Wherever this cannot tell, licensure fails and asks you to decide, saying why,
 rather than guess:
@@ -104,7 +107,7 @@ library that only a test suite takes is not used at all.
   A license it does not know is taken to oblige us to everything.
 
 licensure cannot see what code of other projects a part holds.
-For a Haskell library, it reads from its cabal file which foreign files it
+For a Haskell package, it reads from its cabal file which foreign files it
 compiles or includes: its C, C++, assembly and Cmm sources, the files beside
 them, everything under its include directories, and every file of its source
 that any of those includes in quotes relative to itself, and so on.
@@ -120,7 +123,7 @@ platform, which its `reason` must explain.
 For anything else, its `vendored` must say what someone found looking
 through its source, and how.
 That code is held to what is accepted for how its part is used, and that of a
-library of ours to what is accepted for what is compiled in; that of a
+library whose copyright is held to what is accepted for what is compiled in; that of a
 shipped part is handed on with it, so it need only name its licenses.
 A part owes its source for the code of others it holds whose licenses ask
 for it.
@@ -192,15 +195,20 @@ both builders attached.
 
 ```nix
 obligations = pkgs.licensure.obligations {
-  # What is distributed, which isOurs must claim.
+  # What is distributed.
   packages = [ pkgs.myapp ];
 
   # Packages whose store paths end up in the runtime closure only by being
   # spliced into a script, which no metadata leads to.
   extraRoots = [ pkgs.coreutils ];                          # default [ ]
 
-  # Packages we hold the copyright of, by package name.
+  # Packages of ours, by package name, which we build, so that what they are
+  # built with and compile in is ours to account for.
   isOurs = name: lib.hasPrefix "myapp" name;                # default: none
+
+  # Packages whose whole copyright we hold, by package name, with how we
+  # know, so that their own licenses do not bind us.
+  copyrightHeld = { myapp = "No one else has contributed to it."; };  # default { }
 
   # Store paths in the runtime closure that are files of our own, which no
   # package outputs, such as one of our sources a package links to.
@@ -208,10 +216,17 @@ obligations = pkgs.licensure.obligations {
 
   policy = {
     # Licenses accepted for what is compiled in. None may ask for the source,
-    # because the source of what is compiled in is never shipped.
+    # unless distributedWithSource says that what is distributed comes with
+    # its own source.
     allowedStaticLicenses = [ "MIT" "BSD-3-Clause" ];
     # Licenses accepted, beyond those, for what is loaded or shipped.
     allowedDynamicLicenses = [ "LGPL-2.1-only" ];           # default [ ]
+    # Whether what is distributed comes with its own source, such as a
+    # program whose source is published, so that what is compiled into it may
+    # be under licenses that ask for their source, such as the LGPL, which
+    # asks that it can be relinked. Every part of ours then owes its source
+    # too.
+    distributedWithSource = true;                            # default false
   };
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
@@ -222,7 +237,7 @@ obligations = pkgs.licensure.obligations {
       licenses = [ "LGPL-2.1-or-later" ];
       reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
     };
-    # Whose each foreign file is that a Haskell library compiles or
+    # Whose each foreign file is that a Haskell package compiles or
     # includes, by path; one ending in a slash is everything under it, and
     # ./ every file.
     my-c-binding.cSources.own = [ "cbits/binding.c" "include/binding.h" ];

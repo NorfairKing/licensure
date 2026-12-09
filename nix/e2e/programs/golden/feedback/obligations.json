@@ -785,10 +785,6 @@
             },
             "overridden": [
                 {
-                    "reason": "What it puts into a program is its template, which is its own.",
-                    "what": "vendored"
-                },
-                {
                     "reason": "The parsers it generates hold its template, which is under its own license.",
                     "what": "use"
                 }
@@ -3522,6 +3518,22 @@
                 }
             ],
             "version": "1.5.7"
+        },
+        {
+            "licenses": [
+                "GPL-3.0-only"
+            ],
+            "name": "feedback",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/yhbvm09g147fchpazkk0kp3159if72gb-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz",
+            "sources": [
+                "/nix/store/yhbvm09g147fchpazkk0kp3159if72gb-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz"
+            ],
+            "use": "shipped",
+            "version": "0.2.0.0"
         },
         {
             "licenses": [

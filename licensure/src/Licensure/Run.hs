@@ -186,7 +186,7 @@ readDirectUnits manifest = do
     pure (packageKey package, Set.fromList (concatMap unitDepends units))
   pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
 
--- | What the source of every Haskell library that was unpacked says it
+-- | What the source of every Haskell package that was unpacked says it
 -- compiles besides Haskell, the foreign files of every crate with a build
 -- script, given the sources of those, and the names of the files at the root
 -- of every source.
@@ -226,7 +226,7 @@ allForeignFiles root = do
   (_, files) <- listDirRecur root
   pure (Set.toAscList (Set.fromList [Text.pack (fromRelFile relFile) | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]))
 
--- | The foreign files of the Haskell library whose source is at the given
+-- | The foreign files of the Haskell package whose source is at the given
 -- root, from its one cabal file: what it compiles, every file of a kind C
 -- includes beside those and under its include directories, and the headers
 -- it names.

@@ -1,5 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE ScopedTypeVariables #-}
 {-# LANGUAGE TypeApplications #-}
 
 module Licensure.ManifestSpec (spec) where
@@ -21,6 +22,11 @@ spec :: Spec
 spec = do
   genValidSpec @Manifest
   genValidSpec @Policy
+  genValidSpec @OwnSource
+  describe "OwnSource" $
+    it "roundtrips through its JSON" $
+      forAllValid $ \(ownSource :: OwnSource) ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec ownSource) `shouldBe` Right ownSource
   genValidSpec @StorePath
   genValidSpec @Package
   genValidSpec @Output
@@ -47,7 +53,7 @@ spec = do
 
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only],
+            { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only] OwnSourceShipped,
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",
@@ -134,7 +140,8 @@ spec = do
               manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
               manifestOurPaths = [StorePath "/nix/store/h-app.desktop"],
               manifestHaskellUnits = [HaskellUnits "/nix/store/h-app.drv" (StorePath "/nix/store/h-app-haskell-units")],
-              manifestGhcs = [Ghc "/nix/store/h-ghc.drv" (StorePath "/nix/store/h-ghc-boot") ["/nix/store/h-libffi.drv"] [StorePath "/nix/store/h-ghc-9.10.3-source"]]
+              manifestGhcs = [Ghc "/nix/store/h-ghc.drv" (StorePath "/nix/store/h-ghc-boot") ["/nix/store/h-libffi.drv"] [StorePath "/nix/store/h-ghc-9.10.3-source"]],
+              manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")]
             }
     -- [check:ref ManifestFormat]
     it "writes a manifest as nix/obligations.nix does" $

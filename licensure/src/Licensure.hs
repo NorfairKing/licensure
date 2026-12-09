@@ -2,7 +2,8 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What is distributed that is not ours, with the licenses it is used under:
+-- | What is distributed, but for what we hold the whole copyright of, with the
+-- licenses it is used under:
 -- what the check writes, and what a licenses page reads.
 module Licensure
   ( Licenses (..),

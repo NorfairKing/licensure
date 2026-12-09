@@ -2442,6 +2442,22 @@
         },
         {
             "licenses": [
+                "LGPL-3.0-only"
+            ],
+            "name": "opt-env-conf",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/cfa5vaf5bfp1lic5xrwqamw3cphyzzg2-opt-env-conf-source-0.15.0.2/opt-env-conf-0.15.0.2.tar.gz",
+            "sources": [
+                "/nix/store/cfa5vaf5bfp1lic5xrwqamw3cphyzzg2-opt-env-conf-source-0.15.0.2/opt-env-conf-0.15.0.2.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.15.0.2"
+        },
+        {
+            "licenses": [
                 "BSD-3-Clause"
             ],
             "name": "optparse-applicative",
@@ -3969,6 +3985,166 @@
             ],
             "use": "static",
             "version": "1.0.6.1"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/xds4clp9q64z2k3lbp3d0xj22dzjky2m-validity-0.12.1.0.tar.gz",
+            "sources": [
+                "/nix/store/xds4clp9q64z2k3lbp3d0xj22dzjky2m-validity-0.12.1.0.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.12.1.0"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-aeson",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/2rj57pcby9wnby3dr8qhlc10l2v5kv65-validity-aeson-0.2.0.5.tar.gz",
+            "sources": [
+                "/nix/store/2rj57pcby9wnby3dr8qhlc10l2v5kv65-validity-aeson-0.2.0.5.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.2.0.5"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-bytestring",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/c7fn7394445kbd52vvsfhwaanf43k3yr-validity-bytestring-0.4.1.1.tar.gz",
+            "sources": [
+                "/nix/store/c7fn7394445kbd52vvsfhwaanf43k3yr-validity-bytestring-0.4.1.1.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.4.1.1"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-containers",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/kby5vkcd3vrzlgsqyjdnj14mdwx0fnbh-validity-containers-0.5.0.5.tar.gz",
+            "sources": [
+                "/nix/store/kby5vkcd3vrzlgsqyjdnj14mdwx0fnbh-validity-containers-0.5.0.5.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.5.0.5"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-scientific",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/8pp9wznlm6l70j68prcddf0338f6r627-validity-scientific-0.2.0.3.tar.gz",
+            "sources": [
+                "/nix/store/8pp9wznlm6l70j68prcddf0338f6r627-validity-scientific-0.2.0.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.2.0.3"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-text",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/5nqm133c2ljwlq0k31qf7kjwpnh72scb-validity-text-0.3.1.3.tar.gz",
+            "sources": [
+                "/nix/store/5nqm133c2ljwlq0k31qf7kjwpnh72scb-validity-text-0.3.1.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.3.1.3"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-time",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/mfq1w25xmrs5d9v5l8z5b3adx61dnal4-validity-time-0.5.0.0.tar.gz",
+            "sources": [
+                "/nix/store/mfq1w25xmrs5d9v5l8z5b3adx61dnal4-validity-time-0.5.0.0.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.5.0.0"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-unordered-containers",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/9l3y63wl11c9kn7470lkrrgkc39nwa8j-validity-unordered-containers-0.2.0.3.tar.gz",
+            "sources": [
+                "/nix/store/9l3y63wl11c9kn7470lkrrgkc39nwa8j-validity-unordered-containers-0.2.0.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.2.0.3"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-uuid",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/8zmxwdxbcc8ryr53pva669mbidjjzzwd-validity-uuid-0.1.0.3.tar.gz",
+            "sources": [
+                "/nix/store/8zmxwdxbcc8ryr53pva669mbidjjzzwd-validity-uuid-0.1.0.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.1.0.3"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "validity-vector",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "source": "/nix/store/4fjm4rp165h6n63dyb3p53q260pi1acs-validity-vector-0.2.0.3.tar.gz",
+            "sources": [
+                "/nix/store/4fjm4rp165h6n63dyb3p53q260pi1acs-validity-vector-0.2.0.3.tar.gz"
+            ],
+            "use": "static",
+            "version": "0.2.0.3"
         },
         {
             "licenses": [

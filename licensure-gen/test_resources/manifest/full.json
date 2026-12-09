@@ -5,6 +5,9 @@
       "key": "/nix/store/h-other-rust-program.drv"
     }
   ],
+  "copyrightHeld": {
+    "app": "Its author wrote all of it."
+  },
   "extraParts": [
     {
       "licenses": [
@@ -221,6 +224,7 @@
     ],
     "allowedStaticLicenses": [
       "MIT"
-    ]
+    ],
+    "distributedWithSource": true
   }
 }

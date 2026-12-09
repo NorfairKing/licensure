@@ -155,9 +155,21 @@ pkgs.licensure.fulfil {
     # program that loads libpq as a shared library compiles none of.
     parts = known.parts // lib.genAttrs [ "c-ares" "find-xml-catalogs-hook" "libedit" "libev" "libxml2" "libxslt" ] (_: {
       use = { is = "none"; reason = "It is only in the build environment of postgresql-libpq-pkgconfig, and libpq is loaded as a shared library."; };
-    });
+    }) // {
+      licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };
+      licensure-known-tools.vendored = { code = [ ]; reason = "It holds nothing."; };
+    };
     knownParts = { };
   };
-  fulfilments = known.fulfilments;
+  # Written for this check, under licensure's own license.
+  fulfilments = known.fulfilments // selfPolicy.fulfilments // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" ] (_: {
+    text = ../../LICENSE;
+    sources.reason = "It is built here, from nothing but what is given to it here.";
+  }) // {
+    licensure-known-tools = {
+      text = ../../LICENSE;
+      sources = { paths = [ ./default.nix ]; reason = "It is built from this expression alone."; };
+    };
+  };
   knownFulfilments = { };
 }

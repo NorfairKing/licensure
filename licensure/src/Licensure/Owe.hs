@@ -51,7 +51,7 @@ data OweInputs = OweInputs
     -- | The outputs of what is linked against that hold a static archive,
     -- which is all that can be compiled in.
     oweInputsStatic :: !(Set StorePath),
-    -- | The foreign files of each Haskell library and crate, by the store path
+    -- | The foreign files of each Haskell package and crate, by the store path
     -- of its source, for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
     -- | The names of the files at the root of each source that could be read,
@@ -60,11 +60,11 @@ data OweInputs = OweInputs
   }
   deriving (Show, Eq)
 
--- | The foreign files of the source of a Haskell library or a crate, or why
+-- | The foreign files of the source of a Haskell package or a crate, or why
 -- they are not known.
 data ForeignSource
   = -- | Every file it compiles besides Haskell or Rust, or includes, by path
-    -- inside its source: what a Haskell library's cabal file names, and for a
+    -- inside its source: what a Haskell package's cabal file names, and for a
     -- crate with a build script, which can compile anything, every file of a
     -- kind that is compiled or included.
     ForeignSourceFiles ![Text]
@@ -81,7 +81,9 @@ obligationsOf manifest inputs =
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
       packages = map (\package -> overrideLicenses (fst (overrideOf package)) package) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
-      theirs = filter (not . packageOurs) packages
+      held :: Package -> Bool
+      held package = Map.member (packageName package) (manifestCopyrightHeld manifest)
+      theirs = filter (not . held) packages
       derived :: Package -> Derived
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
       decided :: [(Package, Either OweProblem Use)]
@@ -104,7 +106,7 @@ obligationsOf manifest inputs =
       oursResults =
         [ oursPart policy foreignSources (overrideOf package) package
         | package <- packages,
-          packageOurs package,
+          held package,
           packageKind package == PackageKindHaskell,
           packageLinkedIn package || packageDistributed package
         ]
@@ -119,6 +121,7 @@ obligationsOf manifest inputs =
       ourPaths = Set.fromList (manifestOurPaths manifest)
       unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths)]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
+      unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
       parts =
         sortOn
@@ -126,7 +129,7 @@ obligationsOf manifest inputs =
           (catMaybes foundParts ++ extraParts)
       problems =
         concat
-          [ [OweProblemStaticAsksForSource license | license <- policyAllowedStaticLicenses policy, needsSource [license]],
+          [ [OweProblemStaticAsksForSource license | OwnSourceWithheld <- [policyOwnSource policy], license <- policyAllowedStaticLicenses policy, needsSource [license]],
             [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
               Set.member name usedNames || any (\package -> packageName package == name && packageOurs package) packages,
@@ -137,6 +140,7 @@ obligationsOf manifest inputs =
             extraProblems,
             unknownPaths,
             unneededOurPaths,
+            unneededCopyrightHeld,
             staleOverrideProblems manifest inClosure packages grouped,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts
@@ -245,8 +249,7 @@ data Derived
 
 -- | How the walk and the dynamic loader say a package is used:
 --
--- * shipped, if it is distributed, and so not ours, because it is handed on
---   as it is;
+-- * shipped, if it is distributed, because it is handed on as it is;
 -- * loaded, if the dynamic loader loads an output of it, or of a package of
 --   the same name and version, into a distributed executable, or if it is in
 --   the runtime closure and holds a shared library, which a program can load
@@ -272,8 +275,7 @@ derivedUse inClosure linked shared static packages package =
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
       key = nameAndVersion package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
-        -- What is distributed but not ours is shipped as it is, whatever
-        -- loads what of it.
+        -- What is distributed is shipped as it is, whatever loads what of it.
         (True, _, _, _, _) -> DerivedUse UseShipped
         (False, True, True, _, _) -> DerivedUse UseDynamic
         (False, True, False, True, True)
@@ -362,7 +364,7 @@ partOf policy inputs (override, origin) use (first :| rest) =
                               owedPartChosenFrom = chosenFrom,
                               owedPartSource = packageSource package,
                               owedPartSources = packageSources package,
-                              owedPartOwed = owedFor licenses vendored,
+                              owedPartOwed = withOwnSource (policyOwnSource policy) package (owedFor licenses vendored),
                               owedPartVendored = map owedVendored vendored,
                               owedPartOverridden = overriddenBy override
                             }
@@ -457,8 +459,8 @@ data NoticeCost
   | NoticeCostUnnamed
   deriving (Eq, Ord)
 
--- | A library of ours that compiles the code of other projects, which is
--- listed for that code alone, held to what is accepted for what is compiled
+-- | A library whose whole copyright we hold that compiles the code of other
+-- projects, which is listed for that code alone, held to what is accepted for what is compiled
 -- in.
 oursPart :: Policy -> Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] (Maybe OwedPart)
 oursPart policy foreignSources (override, origin) package =
@@ -496,7 +498,7 @@ owedVendored code =
       owedVendoredNotice = needsNotice (vendoredCodeLicenses code)
     }
 
--- | The code of other projects that a part holds: for a Haskell library, as
+-- | The code of other projects that a part holds: for a Haskell package, as
 -- the classification of every foreign file of its source says, and for
 -- anything else, as someone who looked through its source declared.
 vendoredOf :: Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] [VendoredCode]
@@ -510,7 +512,7 @@ vendoredOf foreignSources (override, origin) package =
           Nothing -> Left [OweProblemVendoredUndeclared name]
           Just declaration -> Right (vendoredDeclarationCode declaration)
 
--- | Whose each foreign file of a Haskell library or a crate is, as its
+-- | Whose each foreign file of a Haskell package or a crate is, as its
 -- classification says: every file must be classified, by the path that
 -- classifies it most specifically, so that code another project vendors
 -- inside it can be told apart; no two classes may classify a file as
@@ -613,6 +615,15 @@ allowedDynamic policy = policyAllowedStaticLicenses policy ++ policyAllowedDynam
 -- its source for those and that code.
 -- What is compiled in never owes its source, but that needs no case here:
 -- the policy accepts no license for it that asks for its source.
+-- | What a part owes, given whether what is distributed comes with its own
+-- source: if it does, a part of ours owes its source too, so that what is
+-- compiled in with it can be relinked.
+withOwnSource :: OwnSource -> Package -> Owed -> Owed
+withOwnSource ownSource package owed =
+  case ownSource of
+    OwnSourceShipped -> owed {owedSource = owedSource owed || packageOurs package}
+    OwnSourceWithheld -> owed
+
 owedFor :: [License] -> [VendoredCode] -> Owed
 owedFor licenses vendored =
   Owed
@@ -764,12 +775,13 @@ data OweProblem
   | OweProblemNotAChoice !Text ![License] ![[License]]
   | OweProblemChoiceUnneeded !Text
   | OweProblemOurPathUnneeded !StorePath
+  | OweProblemCopyrightHeldUnneeded !Text
   deriving (Show, Eq)
 
 renderOweProblem :: OweProblem -> String
 renderOweProblem = \case
   OweProblemStaticAsksForSource license ->
-    unwords [concat [Text.unpack (renderLicense license), ":"], "it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it never does for what is compiled in."]
+    unwords [concat [Text.unpack (renderLicense license), ":"], "it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it does for what is compiled in only if distributedWithSource says that what is distributed comes with its own source."]
   OweProblemOpaque name ->
     unwords [concat [Text.unpack name, ":"], "its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts."]
   OweProblemNotAllowed name licenses ->
@@ -791,7 +803,7 @@ renderOweProblem = \case
   OweProblemStale name ->
     unwords [concat [Text.unpack name, ":"], "it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."]
   OweProblemStaleCSources name ->
-    unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it is no Haskell library or crate that is used any more, so they can go."]
+    unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it is no Haskell package or crate that is used any more, so they can go."]
   OweProblemDuplicateName use name version ->
     unwords [concat [Text.unpack name, ":"], "more than one", Text.unpack (renderSection use), "part has this name and version", concat [Text.unpack version, ","], "which a licenses page could not tell apart, so rename the extra part among them."]
   OweProblemUseUnneeded name use ->
@@ -807,9 +819,9 @@ renderOweProblem = \case
   OweProblemNoForeignSource name ->
     unwords [concat [Text.unpack name, ":"], "its source could not be read, so what it compiles besides Haskell or Rust is unknown."]
   OweProblemNoCabalFile name ->
-    unwords [concat [Text.unpack name, ":"], "it is a Haskell library, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown."]
+    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown."]
   OweProblemSeveralCabalFiles name files ->
-    unwords [concat [Text.unpack name, ":"], "it is a Haskell library, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
+    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
   OweProblemCSourcesOverlap name file ->
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack file, "as specifically more than once, so whose it is is unclear."]
   OweProblemCSourcesUnmatched name path ->
@@ -817,7 +829,7 @@ renderOweProblem = \case
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemStaleVendored name ->
-    unwords [concat [Text.unpack name, ":"], "its vendored code is declared, but it is no part used any more, or a Haskell library or crate, whose cSources say that, so it can go."]
+    unwords [concat [Text.unpack name, ":"], "its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go."]
   OweProblemNoChoiceAccepted name use choices ->
     unwords [concat [Text.unpack name, ":"], "it is", renderUsedAs use, "and its licenses leave choices none of which is accepted for that:", intercalateChoices choices]
   OweProblemNotAChoice name wanted choices ->
@@ -826,6 +838,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its choice is the one licensure takes, so it can go."]
   OweProblemOurPathUnneeded path ->
     unwords [Text.unpack (unStorePath path), "is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go."]
+  OweProblemCopyrightHeldUnneeded name ->
+    unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
 
 renderUsedAs :: Section -> String
 renderUsedAs = \case

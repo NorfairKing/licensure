@@ -39,9 +39,9 @@ let
   # licensure knows and what its known file adds to that, and the check that
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, packages, isOurs ? _: false, extraRoots ? [ ], ourPaths ? [ ], parts ? { }, fulfilments ? { }, known ? noKnown }: rec {
+  run = { checkPkgs ? pkgs, packages, isOurs ? _: false, copyrightHeld ? { }, extraRoots ? [ ], ourPaths ? [ ], parts ? { }, fulfilments ? { }, known ? noKnown }: rec {
     obligations = checkPkgs.licensure.obligations {
-      inherit packages isOurs extraRoots ourPaths parts policy;
+      inherit packages isOurs copyrightHeld extraRoots ourPaths parts policy;
       knownParts = mainKnown.parts // known.parts;
     };
     licenses = checkPkgs.licensure.fulfil {
@@ -49,7 +49,7 @@ let
       knownFulfilments = mainKnown.fulfilments // known.fulfilments;
     };
     knownObligations = checkPkgs.licensure.obligations {
-      inherit packages isOurs extraRoots ourPaths policy;
+      inherit packages isOurs copyrightHeld extraRoots ourPaths policy;
       parts = parts // known.parts;
       knownParts = mainKnown.parts;
     };
@@ -96,8 +96,21 @@ let
 
   none = reason: { use = { is = "none"; inherit reason; }; };
 
+  # The source of a part of the author of these, which comes along with what
+  # is distributed, as the policy says, is what nixpkgs builds it from.
+  ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
+
+  # The libraries of validity that most programs here compile in.
+  validity = [ "validity" "validity-aeson" "validity-bytestring" "validity-containers" "validity-scientific" "validity-text" "validity-unordered-containers" "validity-vector" ];
+
+  # Only its author has committed to it.
+  soleAuthor = names: pkgs.lib.genAttrs names (_: "Only its author has committed to it.");
+
+  # Its author holds the whole copyright of it, as they say.
+  authorHolds = names: pkgs.lib.genAttrs names (_: "Its author holds the whole copyright of it.");
+
   # The packages of a program of the author of these, and the libraries of
-  # theirs it is built with, which they license as they wish.
+  # theirs it is built with, which their own builds build.
   ofAuthor = program: name: builtins.any (prefix: pkgs.lib.hasPrefix prefix name) [ program "dirforest" "opt-env-conf" "sydtest" "ical" "really-safe-money" "mergeless" "validity" ];
 
   programs = {
@@ -115,21 +128,31 @@ let
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       isOurs = name: name == "feedback";
+      # Its source holds no license file of its own, but that of its
+      # repository.
+      fulfilments.feedback = {
+        text = sources.feedback + "/LICENSE";
+        sources.reason = "It is built from its src alone, which its author publishes.";
+      };
     };
     hopinion = accepted {
       checkPkgs = pkgsOf sources.hopinion;
       packages = [ (default sources.hopinion) ];
       isOurs = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
+      # They declare no license, and only their author has committed to them.
+      copyrightHeld = soleAuthor [ "hopinion" "hopinion-rules" "hopinion-hie" ];
+      fulfilments = ownSources [ "opt-env-conf" ];
       parts.postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
     };
-    # It compiles in amazonka and semver, under the MPL 2.0, which asks for the
-    # source of what it covers, which a program it is compiled into does not
-    # ship.
+    # It compiles in amazonka and semver, under the MPL 2.0, which the policy
+    # does not accept for what is compiled in.
     smos = rejected {
       checkPkgs = pkgsOf sources.smos;
       known = import ./known/smos.nix;
       packages = released sources.smos;
       isOurs = ofAuthor "smos";
+      # They declare no license nixpkgs knows.
+      copyrightHeld = authorHolds [ "smos-cursor" "smos-cursor-gen" "smos-stripe-client" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ];
       # Its release links to these files of its source rather than copying
       # them.
       ourPaths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
@@ -139,14 +162,21 @@ let
       known = import ./known/intray.nix;
       packages = released sources.intray;
       isOurs = ofAuthor "intray";
+      # They declare no license nixpkgs knows, or hold no license file to give
+      # their notice with, and their author holds the whole copyright of them.
+      copyrightHeld = authorHolds [ "intray-api" "intray-api-gen" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
+        // soleAuthor [ "mergeless" "mergeless-persistent" ];
+      fulfilments = ownSources ([ "opt-env-conf" "validity-time" "validity-uuid" ] ++ validity);
     };
     # It compiles in skylighting, under the GPL 2.0, and polyparse, under the
-    # LGPL, which both ask for its source.
+    # LGPL, which the policy does not accept for what is compiled in.
     centjes = rejected {
       checkPkgs = pkgsOf sources.centjes;
       known = import ./known/centjes.nix;
       packages = released sources.centjes;
       isOurs = ofAuthor "centjes";
+      # They declare no license nixpkgs knows, or an unfree one.
+      copyrightHeld = authorHolds [ "centjes" "centjes-chart" "centjes-cryptocurrencies" "centjes-gen" "centjes-import-cornercard" "centjes-import-neon" "centjes-import-revolut" "centjes-stocks" "centjes-stripe" "centjes-switzerland" "centjes-vim" "opt-env-conf-test" "really-safe-money" "really-safe-money-gen" "sydtest" "sydtest-aeson" "sydtest-mutation-runtime" ];
       # centjes-switzerland runs typst, whose store path is spliced into its
       # wrapper.
       extraRoots = [ (pkgsOf sources.centjes).typst ];
@@ -156,32 +186,49 @@ let
       known = import ./known/autorecorder.nix;
       packages = [ (default sources.autorecorder) ];
       isOurs = ofAuthor "autorecorder";
+      # They declare MIT, but hold no license file to give its notice with.
+      copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
+      fulfilments = ownSources (validity ++ [ "validity-path" ]);
     };
     dnscheck = accepted {
       checkPkgs = pkgsOf sources.dnscheck;
       known = import ./known/dnscheck.nix;
       packages = [ (default sources.dnscheck) ];
       isOurs = ofAuthor "dnscheck";
+      # They declare no license, or one of their own, and their author holds
+      # the whole copyright of them.
+      copyrightHeld = authorHolds [ "dnscheck" "sydtest" ];
+      fulfilments = ownSources ([ "opt-env-conf" ] ++ validity);
     };
     linkcheck = accepted {
       checkPkgs = pkgsOf sources.linkcheck;
       known = import ./known/linkcheck.nix;
       packages = [ (default sources.linkcheck) ];
       isOurs = ofAuthor "linkcheck";
+      # It declares MIT, but its release holds no license file to give its
+      # notice with.
+      copyrightHeld = soleAuthor [ "validity-network-uri" ];
+      fulfilments = ownSources ([ "opt-env-conf" "linkcheck" ] ++ validity);
     };
     upcheck = accepted {
       checkPkgs = pkgsOf sources.upcheck;
       known = import ./known/upcheck.nix;
       packages = [ (default sources.upcheck) ];
       isOurs = ofAuthor "upcheck";
+      # They declare no license, or one of their own, and their author holds
+      # the whole copyright of them.
+      copyrightHeld = authorHolds [ "upcheck" "sydtest" ];
+      fulfilments = ownSources ([ "opt-env-conf" ] ++ validity);
     };
-    # It compiles in nucleo-matcher, under the MPL 2.0, which asks for its
-    # source.
+    # It compiles in nucleo-matcher, under the MPL 2.0, which the policy does
+    # not accept for what is compiled in.
     bevel = rejected {
       checkPkgs = pkgsOf sources.bevel;
       known = import ./known/bevel.nix;
       packages = released sources.bevel;
       isOurs = ofAuthor "bevel";
+      # They declare no license nixpkgs knows, or an unfree one.
+      copyrightHeld = authorHolds [ "bevel-api" "bevel-api-gen" "bevel-api-server" "bevel-api-server-data" "bevel-api-server-data-gen" "bevel-api-server-gen" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-client-data-gen" "bevel-data" "bevel-data-gen" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ];
       parts.x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
     };
     ripgrep = accepted {
@@ -202,6 +249,8 @@ let
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
       isOurs = name: name == "marginalia";
+      # It declares no license.
+      copyrightHeld = authorHolds [ "marginalia" ];
       parts = {
         libgit2 = none "marginalia compiles in its own copy of libgit2 from the crate libgit2-sys, with none of nixpkgs'.";
         llhttp = none "Only libgit2 of nixpkgs links it, which marginalia does not use.";

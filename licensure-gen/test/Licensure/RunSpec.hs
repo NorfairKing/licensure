@@ -251,7 +251,8 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestPolicy = Policy [LicenseMIT] [],
+              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPolicy = Policy [LicenseMIT] [] OwnSourceWithheld,
                 manifestPackages =
                   [ (cPackage "app")
                       { packageLinksAgainst = ["loaded", "compiled"],
@@ -337,7 +338,8 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestPackages =
+              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
                   [ Package
                       { packageKey = "app",
                         packageName = "app",
@@ -448,7 +450,8 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestPolicy = Policy [LicenseMIT, LicenseBSD3Clause] [],
+              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPolicy = Policy [LicenseMIT, LicenseBSD3Clause] [] OwnSourceWithheld,
                 manifestPackages =
                   [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
                       { packageLinksAgainst = ["lib", "notlib"],

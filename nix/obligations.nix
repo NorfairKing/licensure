@@ -20,22 +20,25 @@
 , licensure
 }:
 {
-  # What is distributed: what isOurs claims, and anything else, which is
-  # listed as shipped, as it is handed on.
+  # What is distributed, which is listed as shipped, as it is handed on.
   packages
   # Packages whose store paths end up in the runtime closure without any
   # walked package taking them as an input, such as one spliced into a script.
   # [ref:Walk]
 , extraRoots ? [ ]
-  # Packages we hold the copyright of, by package name.
+  # Packages of ours, by package name, which we build, so that what they are
+  # built with and compile in is ours to account for.
 , isOurs ? _: false
+  # Packages whose whole copyright we hold, by package name, each with how we
+  # know, so that their own licenses do not bind us.
+, copyrightHeld ? { }
   # Store paths in the runtime closure that are files of our own, which no
   # package outputs, such as one of our sources that a package links to
   # rather than copies.
 , ourPaths ? [ ]
 , policy
   # What licensure cannot know, or knows wrong, about a part, by its name:
-  # its licenses, whose the foreign sources are that a Haskell library
+  # its licenses, whose the foreign sources are that a Haskell package
   # compiles, what code of other projects anything else holds, how it is used,
   # how the dependencies it vendors where no walk can see are accounted for,
   # and what it obliges us to.
@@ -196,7 +199,7 @@ let
 
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
-    inherit policy parts extraParts;
+    inherit policy parts extraParts copyrightHeld;
     known = knownParts;
     inherit (walk) packages;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
@@ -215,7 +218,7 @@ let
     (knownParts // parts));
 
   # The source of every package that can be a part, unpacked once for both
-  # stages: that of a Haskell library in whole, because what it compiles is
+  # stages: that of a Haskell package in whole, because what it compiles is
   # found throughout, and only the top-level files of the rest, because that
   # is where licence files are and some sources are large.
   # What can be a part is what can be linked against, what is in the runtime

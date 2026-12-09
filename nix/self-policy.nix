@@ -1,9 +1,15 @@
 # What licensure's own release, and checks.known, accept.
 {
-  # Its author holds the copyright of these, so their licenses do not bind
-  # licensure's release.
+  # Built from this repository and its author's own libraries, so what they
+  # are built with is licensure's release to account for.
   isOurs = name: builtins.elem name [ "licensure" "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "opt-env-conf" ];
+  # Built from their src alone, beside the other parts they are built with.
+  fulfilments = builtins.listToAttrs (map
+    (name: { inherit name; value.sources.reason = "Its src is all it is built from, beside the other parts it is built with."; })
+    [ "licensure" "opt-env-conf" ]);
   policy = {
+    # licensure's source is published with every release of it.
+    distributedWithSource = true;
     allowedStaticLicenses = [
       "0BSD"
       "Apache-2.0"
@@ -30,6 +36,9 @@
       "SunPro"
       # The tables of ELF relocations of LLVM in GHC's runtime system.
       "NCSA"
+      # opt-env-conf, whose source comes along, as licensure's own does, to
+      # relink it with.
+      "LGPL-3.0-only"
       # The runtime of GCC, its start files and libgcc, which it compiles into
       # every program, with the code of others in it and in its runtime
       # libraries, each under a license or an exception that permits linking

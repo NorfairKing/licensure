@@ -82,6 +82,13 @@ let
     })
     { });
 
+  # A Haskell program of ours, which owes what its own license asks.
+  haskellObligations = pkgs.licensure.obligations {
+    packages = [ haskellApp ];
+    inherit (import ../self-policy.nix) policy;
+    isOurs = name: name == "haskell-app";
+  };
+
   wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   # Built with the library it links against as a tool as well.
@@ -111,7 +118,13 @@ let
     ];
   };
 
-  isOurs = name: builtins.elem name [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" ];
+  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" ];
+  isOurs = name: builtins.elem name ours;
+  # The fixtures of these checks are written for them alone, by no one else,
+  # each of those distributed.
+  copyrightHeldOf = packages: lib.genAttrs
+    (builtins.filter (name: builtins.elem name ours) (map (pkg: (builtins.parseDrvName pkg.name).name) packages))
+    (_: "It is a fixture of licensure's own checks.");
 
   # Each fixture is built here from files of its own, which hold no code of
   # any other project.
@@ -128,6 +141,7 @@ let
   # beside what a test says.
   # The tool is spliced into the app, which runs it, so no input leads to it.
   obligationsOf = args: pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
+    copyrightHeld = copyrightHeldOf args.packages // (args.copyrightHeld or { });
     parts = fixtureParts // (args.parts or { });
   });
 
@@ -145,6 +159,7 @@ let
   wrapped = obligationsOf {
     packages = [ wrapperScript ];
     extraRoots = [ tool app pkgs.runtimeShellPackage ];
+    copyrightHeld = copyrightHeldOf [ app ];
     # Not looked through: this is only about what a wrapper runs.
     parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
   };
@@ -251,17 +266,17 @@ in
   # Exactly the boot libraries of GHC that a Haskell program links are
   # listed, each as a part of its own, and GHC itself is not.
   haskell-boot-libraries =
-    let
-      selfPolicy = import ../self-policy.nix;
-      haskellObligations = pkgs.licensure.obligations {
-        packages = [ haskellApp ];
-        inherit (selfPolicy) policy;
-        isOurs = name: name == "haskell-app";
-      };
-    in
     pkgs.runCommand "e2e-haskell-boot-libraries" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq --exit-status 'any(.parts[]; .name == "containers" and .use == "static")' ${haskellObligations}
       jq --exit-status '[.parts[] | select(.name == "haskeline" or .name == "ghc")] == []' ${haskellObligations}
+      touch $out
+    '';
+
+  # A program of ours owes what its own license asks, as any other does,
+  # without anyone saying it holds its whole copyright.
+  ours-owes =
+    pkgs.runCommand "e2e-ours-owes" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq --exit-status 'any(.parts[]; .name == "haskell-app" and .use == "shipped" and .licenses == ["MIT"] and .obligations.notice)' ${haskellObligations}
       touch $out
     '';
 

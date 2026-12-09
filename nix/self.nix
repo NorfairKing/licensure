@@ -9,4 +9,5 @@ pkgs.licensure.fulfil {
     packages = [ pkgs.licensure ];
     inherit (policy) isOurs policy;
   };
+  inherit (policy) fulfilments;
 }
