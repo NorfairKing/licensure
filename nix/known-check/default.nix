@@ -8,8 +8,18 @@ let
   known = import ../known.nix;
   selfPolicy = import ../self-policy.nix;
 
-  # Every Haskell library nix/known.nix names.
+  # Every Haskell library nix/known.nix names, boot libraries of GHC among
+  # them.
   libraries = [
+    "bytestring"
+    "containers"
+    "directory"
+    "ghc"
+    "ghc-heap"
+    "process"
+    "text"
+    "time"
+    "unix"
     "ansi-terminal"
     "atomic-primops"
     "basement"

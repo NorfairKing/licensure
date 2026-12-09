@@ -22,7 +22,6 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import Licensure
 import Licensure.Manifest
 
 -- | What licensure reads of what cargo metadata writes.
@@ -148,7 +147,7 @@ crateOf rustKey crate =
     { packageKey = Text.concat ["crate:", rustKey, ":", metadataPackageId crate],
       packageName = metadataPackageName crate,
       packageVersion = metadataPackageVersion crate,
-      packageLicenses = maybe [] (pure . crateLicenses) (metadataPackageLicense crate),
+      packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),
       packageSource = metadataPackageSource crate,
       packageSources = maybe [] pure (metadataPackageSource crate),
       packageOutputs = [],
@@ -162,14 +161,3 @@ crateOf rustKey crate =
       packageKind = PackageKindCrate,
       packageDirect = False
     }
-
--- | A crate's licenses, of which only those licensure knows count as free,
--- and an expression that does not parse as one license licensure does not
--- know.
-crateLicenses :: Text -> Expression PackageLicense
-crateLicenses expression =
-  let leaf :: License -> PackageLicense
-      leaf license = PackageLicense license (license `elem` knownLicenses)
-   in case parseLicenseExpression expression of
-        Left _ -> ExpressionLeaf (leaf (LicenseOther expression))
-        Right parsed -> mapLeaves leaf parsed

@@ -28,6 +28,8 @@
       "Apache-2.0 WITH LLVM-exception"
       # The math library of FreeBSD in musl.
       "SunPro"
+      # The tables of ELF relocations of LLVM in GHC's runtime system.
+      "NCSA"
       # The runtime of GCC, its start files and libgcc, which it compiles into
       # every program, with the code of others in it and in its runtime
       # libraries, each under a license or an exception that permits linking

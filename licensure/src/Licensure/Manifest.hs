@@ -14,6 +14,9 @@ module Licensure.Manifest
     PackageLicense (..),
     PackageKind (..),
     CargoMetadata (..),
+    HaskellUnits (..),
+    Ghc (..),
+    spdxPackageLicenses,
     ChoiceOverride (..),
     PartOverride (..),
     emptyPartOverride,
@@ -61,7 +64,12 @@ data Manifest = Manifest
     -- | Store paths of the runtime closure that are files of our own, such as
     -- one of our sources that a package links to rather than copies, which
     -- no package outputs.
-    manifestOurPaths :: ![StorePath]
+    manifestOurPaths :: ![StorePath],
+    -- | Which units the components of each Haskell package that is
+    -- distributed or ours depend on, as Cabal says.
+    manifestHaskellUnits :: ![HaskellUnits],
+    -- | The GHCs that build Haskell code that can be shipped.
+    manifestGhcs :: ![Ghc]
   }
   deriving (Show, Eq, Generic)
 
@@ -81,6 +89,8 @@ instance HasCodec Manifest where
         <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
         <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
         <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
+        <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
+        <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
 
 data Policy = Policy
   { -- | Licenses accepted for what is compiled in.
@@ -181,6 +191,10 @@ data PackageKind
   | -- | A Rust crate that a Rust package vendors, whose build script may
     -- compile any foreign file of its source.
     PackageKindCrate
+  | -- | A boot library of GHC, which GHC compiles into whatever links against
+    -- it from archives of its own, and whose cabal file says which foreign
+    -- sources it compiles.
+    PackageKindBoot
   deriving (Show, Eq, Generic)
 
 instance Validity PackageKind
@@ -190,7 +204,8 @@ instance HasCodec PackageKind where
     stringConstCodec
       ( (PackageKindNix, "nix")
           :| [ (PackageKindHaskell, "haskell"),
-               (PackageKindCrate, "crate")
+               (PackageKindCrate, "crate"),
+               (PackageKindBoot, "boot")
              ]
       )
 
@@ -212,6 +227,51 @@ instance HasCodec CargoMetadata where
       CargoMetadata
         <$> requiredField "key" "The key of the Rust package" .= cargoMetadataKey
         <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
+
+-- | Where Cabal says which units the components of a Haskell package depend
+-- on, but for its test suites and benchmarks.
+data HaskellUnits = HaskellUnits
+  { -- | The key of the Haskell package.
+    haskellUnitsKey :: !Text,
+    -- | The ids of the units, one per line.
+    haskellUnitsFile :: !StorePath
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity HaskellUnits
+
+instance HasCodec HaskellUnits where
+  codec =
+    object "HaskellUnits" $
+      HaskellUnits
+        <$> requiredField "key" "The key of the Haskell package" .= haskellUnitsKey
+        <*> requiredField "file" "The ids of the units, one per line" .= haskellUnitsFile
+
+-- | A GHC that builds Haskell code that can be shipped.
+data Ghc = Ghc
+  { -- | Its key.
+    ghcKey :: !Text,
+    -- | Its package database, in package.conf.d, and the source of each of
+    -- its boot libraries that holds code, in sources, by name.
+    ghcBoot :: !StorePath,
+    -- | What it hands on to what it builds, by key, which is what its boot
+    -- libraries link against.
+    ghcHandsOn :: ![Text],
+    -- | What it is built from, which its boot libraries are too.
+    ghcSources :: ![StorePath]
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity Ghc
+
+instance HasCodec Ghc where
+  codec =
+    object "Ghc" $
+      Ghc
+        <$> requiredField "key" "Its key" .= ghcKey
+        <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
+        <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
+        <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
 
 data Output = Output
   { outputName :: !Text,
@@ -244,6 +304,17 @@ instance HasCodec PackageLicense where
       PackageLicense
         <$> requiredField "name" "SPDX expression" .= packageLicense
         <*> requiredField "free" "Whether it is free" .= packageLicenseFree
+
+-- | The licenses of an SPDX expression that a package states itself, rather
+-- than nixpkgs, of which only those licensure knows count as free, and an
+-- expression that does not parse as one license licensure does not know.
+spdxPackageLicenses :: Text -> Expression PackageLicense
+spdxPackageLicenses expression =
+  let leaf :: License -> PackageLicense
+      leaf license = PackageLicense license (license `elem` knownLicenses)
+   in case parseLicenseExpression expression of
+        Left _ -> ExpressionLeaf (leaf (LicenseOther expression))
+        Right parsed -> mapLeaves leaf parsed
 
 data PartOverride = PartOverride
   { -- | The versions of the part it is about, if not all.

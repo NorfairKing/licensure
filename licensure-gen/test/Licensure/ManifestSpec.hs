@@ -31,6 +31,8 @@ spec = do
   genValidSpec @CSources
   genValidSpec @PackageKind
   genValidSpec @CargoMetadata
+  genValidSpec @HaskellUnits
+  genValidSpec @Ghc
   genValidSpec @ChoiceOverride
   genValidSpec @VendoredCode
   genValidSpec @VendoredSources
@@ -130,7 +132,9 @@ spec = do
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
               manifestOpaque = ["a-rust-program"],
               manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
-              manifestOurPaths = [StorePath "/nix/store/h-app.desktop"]
+              manifestOurPaths = [StorePath "/nix/store/h-app.desktop"],
+              manifestHaskellUnits = [HaskellUnits "/nix/store/h-app.drv" (StorePath "/nix/store/h-app-haskell-units")],
+              manifestGhcs = [Ghc "/nix/store/h-ghc.drv" (StorePath "/nix/store/h-ghc-boot") ["/nix/store/h-libffi.drv"] [StorePath "/nix/store/h-ghc-9.10.3-source"]]
             }
     -- [check:ref ManifestFormat]
     it "writes a manifest as nix/obligations.nix does" $

@@ -256,7 +256,8 @@ data Derived
 -- * shipped, if it is in the runtime closure otherwise;
 -- * compiled in, if something distributed links against it, and it holds a
 --   static archive, without which it cannot be, or is a crate, which Cargo
---   compiles in from source;
+--   compiles in from source, or a boot library, which GHC compiles in from
+--   archives of its own;
 -- * and otherwise not used at all.
 --
 -- By name and version, because one package may only copy the outputs of
@@ -267,7 +268,7 @@ derivedUse inClosure linked shared static packages package =
       holding paths = Set.fromList [nameAndVersion other | other <- packages, any ((`Set.member` paths) . outputPath) (packageOutputs other)]
       loaded = holding linked
       sharing = holding shared
-      archived = packageKind package == PackageKindCrate || any ((`Set.member` static) . outputPath) (packageOutputs package)
+      archived = packageKind package `elem` [PackageKindCrate, PackageKindBoot] || any ((`Set.member` static) . outputPath) (packageOutputs package)
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
       key = nameAndVersion package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
@@ -544,9 +545,9 @@ classifyForeign name (override, origin) source =
               winnersOf :: Text -> [(Int, Text)]
               winnersOf file =
                 let matching = [(index, path) | (index, _, paths) <- classes, path <- paths, path `matchesPath` file]
-                 in case sortOn (Down . Text.length . snd) matching of
+                 in case sortOn (Down . pathSpecificity . snd) matching of
                       [] -> []
-                      (_, best) : _ -> [(index, path) | (index, path) <- matching, Text.length path == Text.length best]
+                      (_, best) : _ -> [(index, path) | (index, path) <- matching, pathSpecificity path == pathSpecificity best]
               winners = map (\file -> (file, winnersOf file)) files
               unclassified = [file | (file, []) <- winners]
               overlapping = [OweProblemCSourcesOverlap name file | (file, found) <- winners, length (nubOrd (map fst found)) > 1]
@@ -571,17 +572,24 @@ codeOf classified =
       vendoredCodeLicenses = vendoredSourcesLicenses classified
     }
 
--- | Whether a path in a classification stands for a file: a path ending in a
--- slash for everything under it, and any other for itself.
+-- | Whether a path in a classification stands for a file: ./ for every file of
+-- the source, a path ending in a slash for everything under it, and any other
+-- for itself.
 matchesPath :: Text -> Text -> Bool
-matchesPath path file =
-  if "/" `Text.isSuffixOf` path
-    then path `Text.isPrefixOf` file
-    else path == file
+matchesPath path file
+  | path == "./" = True
+  | "/" `Text.isSuffixOf` path = path `Text.isPrefixOf` file
+  | otherwise = path == file
+
+-- | How specifically a path in a classification classifies the files it
+-- stands for: the longer, the more, and ./, which stands for every file, the
+-- least.
+pathSpecificity :: Text -> Int
+pathSpecificity path = if path == "./" then 0 else Text.length path
 
 -- | Whether licensure finds the foreign files it compiles in its source.
 compilesForeign :: Package -> Bool
-compilesForeign package = packageKind package `elem` [PackageKindHaskell, PackageKindCrate]
+compilesForeign package = packageKind package `elem` [PackageKindHaskell, PackageKindCrate, PackageKindBoot]
 
 -- | Two packages of the same name and version as one part, built from what
 -- either is built from, because one of them may only copy the other's outputs

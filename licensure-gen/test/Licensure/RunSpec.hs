@@ -27,7 +27,7 @@ spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $
-      it "reads the foreign files of every unpacked Haskell library from its one cabal file, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
+      it "reads the foreign files of every unpacked Haskell library from its one cabal file, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
             write file contents = do
@@ -37,7 +37,10 @@ spec =
         write (aRoot </> [relfile|a.cabal|]) "cabal-version: 2.4\nname: a\nversion: 1\nlibrary\n  exposed-modules: A\n  c-sources: cbits/a.c cbits/odd.x\n  include-dirs: include missing\n  install-includes: top.h absent.h\n"
         write (aRoot </> [relfile|cbits/odd.x|]) ""
         write (aRoot </> [relfile|cbits/sub/z.c|]) ""
-        write (aRoot </> [relfile|cbits/a.c|]) ""
+        write (aRoot </> [relfile|cbits/a.c|]) "#include <stdio.h>\n  #  include \"sub/rel.def\"\n#include \"../other/w.inc\"\n#include \"missing.h\"\n#include \"../../outside.h\"\n#include \"../other/z.c\n"
+        write (aRoot </> [relfile|other/w.inc|]) ""
+        write (aRoot </> [relfile|cbits/sub/rel.def|]) "#include \"deeper.txt\"\n"
+        write (aRoot </> [relfile|cbits/sub/deeper.txt|]) "#include \"../a.c\"\n"
         write (aRoot </> [relfile|cbits/a.h|]) ""
         write (aRoot </> [relfile|cbits/README|]) ""
         write (aRoot </> [relfile|include/x/y.h|]) ""
@@ -103,7 +106,7 @@ spec =
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsForeignSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "top.h"])),
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
                     (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),
@@ -371,6 +374,177 @@ spec =
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
           `shouldThrow` (== LicensureFailure "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n")
+
+      it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        let storePathOf :: Path Abs Dir -> StorePath
+            storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let conf :: String -> String -> [String] -> [String] -> String
+            conf name license depends extra =
+              unlines
+                [ concat ["name: ", name],
+                  "version: 1",
+                  concat ["id: ", name, "-1"],
+                  concat ["key: ", name, "-1"],
+                  concat ["license: ", license],
+                  concat ["hs-libraries: HS", name, "-1"],
+                  concat ["depends: ", unwords depends],
+                  concat ["extra-libraries: ", unwords extra]
+                ]
+        let boot = tmp </> [reldir|store/h-ghc-boot|]
+        write (boot </> [relfile|package.conf.d/rts.conf|]) (conf "rts" "BSD-3-Clause" [] ["c", "ffi"])
+        write (boot </> [relfile|package.conf.d/base.conf|]) (conf "base" "BSD-3-Clause" ["rts-1"] [])
+        write (boot </> [relfile|package.conf.d/terminfo.conf|]) (conf "terminfo" "BSD-3-Clause" ["base-1"] ["tinfo"])
+        write (boot </> [relfile|package.conf.d/unused.conf|]) (conf "unused" "GPL-3.0-only" ["base-1"] [])
+        write (boot </> [relfile|package.conf.d/exeonly.conf|]) (conf "exeonly" "BSD-3-Clause" ["base-1"] [])
+        write (boot </> [relfile|package.conf.d/README|]) "version: not a version\n"
+        write (boot </> [relfile|package.conf.d/rts.conf.copy|]) "version: not a version\n"
+        mapM_
+          ( \name -> do
+              dir <- parseRelDir name
+              write (boot </> [reldir|sources|] </> dir </> [relfile|LICENSE|]) "BSD-3-Clause"
+              cabalFile <- parseRelFile (concat [name, ".cabal"])
+              write (boot </> [reldir|sources|] </> dir </> cabalFile) (concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nlibrary\n"])
+          )
+          ["rts", "base", "terminfo", "unused", "exeonly"]
+        let libffi = tmp </> [reldir|store/h-libffi-1|]
+        write (libffi </> [relfile|lib/libffi.so.8|]) ""
+        write (libffi </> [relfile|lib/libffi.la|]) ""
+        let ncurses = tmp </> [reldir|store/h-ncurses-1|]
+        write (ncurses </> [relfile|lib/libtinfo.a|]) ""
+        let lib = tmp </> [reldir|store/h-lib-1|]
+        write (lib </> [relfile|lib/ghc-9.10.3/lib/package.conf.d/lib-1.conf|]) (conf "lib" "MIT" ["terminfo-1", "elsewhere-1"] [])
+        write (sourcesDir </> [relfile|h-lib-src/lib.cabal|]) "cabal-version: 2.4\nname: lib\nversion: 1\nlibrary\n"
+        let notlib = tmp </> [reldir|store/h-notlib-1|]
+        write (notlib </> [relfile|lib/ghc-9.10.3/lib/package.conf.d/notlib-1.conf|]) (conf "notlib" "MIT" ["unused-1"] [])
+        let unitsFile = tmp </> [relfile|store/h-app-units|]
+        write unitsFile "lib-1\n\n"
+        let libUnitsFile = tmp </> [relfile|store/h-lib-units|]
+        write libUnitsFile "exeonly-1\n"
+        let package name kind outputs =
+              Package
+                { packageKey = name,
+                  packageName = name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                  packageSource = Nothing,
+                  packageSources = [],
+                  packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
+                  packageLinkedIn = False,
+                  packageOurs = False,
+                  packageDistributed = False,
+                  packageKind = kind,
+                  packageDirect = False
+                }
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec
+            emptyManifest
+              { manifestPolicy = Policy [LicenseMIT, LicenseBSD3Clause] [],
+                manifestPackages =
+                  [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
+                      { packageLinksAgainst = ["lib", "notlib"],
+                        packageOurs = True,
+                        packageDistributed = True
+                      },
+                    (package "lib" PackageKindHaskell [lib]) {packageSource = Just (StorePath "/nix/store/h-lib-src")},
+                    package "notlib" PackageKindNix [notlib],
+                    package "libffi" PackageKindNix [libffi],
+                    package "ncurses" PackageKindNix [ncurses]
+                  ],
+                manifestKnown =
+                  Map.fromList
+                    [ (name, emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})
+                    | name <- ["libffi", "ncurses", "notlib"]
+                    ],
+                manifestHaskellUnits =
+                  [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
+                    HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
+                  ],
+                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"]]
+              }
+        let closureFile = tmp </> [relfile|closure|]
+        writeFile (fromAbsFile closureFile) (Text.unpack (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
+        let staticFile = tmp </> [relfile|static|]
+        writeFile (fromAbsFile staticFile) (unlines (map (Text.unpack . unStorePath . storePathOf) [lib, libffi, ncurses, notlib]))
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        let outFile = tmp </> [relfile|obligations.json|]
+        runObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = closureFile,
+              obligationsSettingsLinkedFile = emptyFile,
+              obligationsSettingsSharedFile = emptyFile,
+              obligationsSettingsStaticFile = staticFile,
+              obligationsSettingsSourcesDir = sourcesDir,
+              obligationsSettingsOutFile = outFile
+            }
+        written <- LB.readFile (fromAbsFile outFile)
+        let bootPart name dir =
+              OwedPart name "1" SectionStatic [LicenseBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Owed True False) [] []
+        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
+        eitherDecodeJSONViaCodec written
+          `shouldBe` Right
+            ( Obligations
+                [ bootPart "base" [reldir|base|],
+                  bootPart "exeonly" [reldir|exeonly|],
+                  OwedPart "lib" "1" SectionStatic [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Owed True False) [] [],
+                  OwedPart "libffi" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  OwedPart "ncurses" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  OwedPart "notlib" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  bootPart "rts" [reldir|rts|],
+                  bootPart "terminfo" [reldir|terminfo|]
+                ]
+            )
+
+      it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        runObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = emptyFile,
+              obligationsSettingsLinkedFile = emptyFile,
+              obligationsSettingsSharedFile = emptyFile,
+              obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsSourcesDir = tmp,
+              obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
+            }
+          `shouldThrow` (== LicensureFailure "Not a directory: relative")
+
+      it "fails on a unit of GHC's package database it cannot read" $ \tmp -> do
+        let boot = tmp </> [reldir|store/h-ghc-boot|]
+        let confFile = boot </> [relfile|package.conf.d/broken.conf|]
+        ensureDir (parent confFile)
+        writeFile (fromAbsFile confFile) "version: not a version\n"
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        runObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = emptyFile,
+              obligationsSettingsLinkedFile = emptyFile,
+              obligationsSettingsSharedFile = emptyFile,
+              obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsSourcesDir = tmp,
+              obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
+            }
+          `shouldThrow` (== LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile confFile, ":"], ".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n\n"]))
 
       it "fails on cargo metadata that is not at an absolute path" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]

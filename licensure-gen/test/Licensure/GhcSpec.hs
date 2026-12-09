@@ -1,0 +1,176 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+module Licensure.GhcSpec (spec) where
+
+import qualified Data.ByteString as SB
+import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
+import Licensure
+import Licensure.Ghc
+import Licensure.Manifest
+import Test.Syd
+
+spec :: Spec
+spec = do
+  describe "parseUnit" $ do
+    it "reads a boot library of GHC's package database" $ do
+      contents <- SB.readFile "test_resources/ghc/terminfo.conf"
+      parseUnit contents
+        `shouldBe` Right
+          Unit
+            { unitId = "terminfo-0.4.1.7-1f37",
+              unitName = "terminfo",
+              unitVersion = "0.4.1.7",
+              unitLicense = "BSD-3-Clause",
+              unitDepends = ["base-4.20.2.0-f887"],
+              unitExtraLibraries = ["tinfo"],
+              unitHasCode = True
+            }
+
+    it "says why it cannot read what is no unit" $
+      parseUnit "version: not a version\n" `shouldBe` Left (UnitErrorUnparseable (".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n" :| []))
+
+    it "reads a license of the names Cabal had before SPDX" $
+      parseUnit "name: a\nversion: 1\nid: a-1\nlicense: GPL\n"
+        `shouldBe` Right
+          Unit
+            { unitId = "a-1",
+              unitName = "a",
+              unitVersion = "1",
+              unitLicense = "GPL",
+              unitDepends = [],
+              unitExtraLibraries = [],
+              unitHasCode = False
+            }
+
+    it "reads a virtual unit, without code" $ do
+      contents <- SB.readFile "test_resources/ghc/system-cxx-std-lib.conf"
+      parseUnit contents
+        `shouldBe` Right
+          Unit
+            { unitId = "system-cxx-std-lib-1.0",
+              unitName = "system-cxx-std-lib",
+              unitVersion = "1.0",
+              unitLicense = "BSD-3-Clause",
+              unitDepends = [],
+              unitExtraLibraries = ["stdc++"],
+              unitHasCode = False
+            }
+
+  describe "bootKey" $
+    it "names a boot library by its GHC and its unit" $
+      bootKey "/drv/ghc" "rts-1" `shouldBe` "boot:/drv/ghc:rts-1"
+
+  describe "withBootLibraries" $
+    it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead" $ do
+      let unit uid depends extra hasCode =
+            Unit
+              { unitId = uid,
+                unitName = uid,
+                unitVersion = "1",
+                unitLicense = "BSD-3-Clause",
+                unitDepends = depends,
+                unitExtraLibraries = extra,
+                unitHasCode = hasCode
+              }
+      let package key =
+            Package
+              { packageKey = key,
+                packageName = key,
+                packageVersion = "1",
+                packageLicenses = [],
+                packageSource = Nothing,
+                packageSources = [],
+                packageOutputs = [],
+                packageLinksAgainst = ["/drv/aeson"],
+                packagePropagates = ["/drv/aeson"],
+                packageCompiledInWith = [],
+                packageBuiltWith = ["/drv/ghc"],
+                packageLinkedIn = False,
+                packageOurs = False,
+                packageDistributed = False,
+                packageKind = PackageKindHaskell,
+                packageDirect = False
+              }
+      let bootPackage uid links =
+            Package
+              { packageKey = bootKey "/drv/ghc" uid,
+                packageName = uid,
+                packageVersion = "1",
+                packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True)],
+                packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
+                packageSources = [StorePath "/nix/store/h-ghc-src"],
+                packageOutputs = [],
+                packageLinksAgainst = links,
+                packagePropagates = links,
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageLinkedIn = False,
+                packageOurs = False,
+                packageDistributed = False,
+                packageKind = PackageKindBoot,
+                packageDirect = False
+              }
+      let boot =
+            Boot
+              { bootGhc = "/drv/ghc",
+                bootSources = [StorePath "/nix/store/h-ghc-src"],
+                bootUnits =
+                  [ unit "ghc" ["base"] [] True,
+                    unit "rts" [] ["c", "ffi"] True,
+                    unit "base" ["rts"] [] True,
+                    unit "system-cxx-std-lib" ["base"] ["stdc++", "gmp"] False,
+                    unit "text" ["base", "system-cxx-std-lib"] [] True,
+                    unit "terminfo" ["base"] ["tinfo"] True
+                  ],
+                bootSourceOf = Map.fromList [(uid, StorePath (mconcat ["/nix/store/h-boot/sources/", uid])) | uid <- ["rts", "base", "text", "terminfo", "ghc"]],
+                bootLibraryPackages = Map.fromList [("ffi", "/drv/libffi"), ("gmp", "/drv/gmp"), ("tinfo", "/drv/ncurses")]
+              }
+      let virtualGhc =
+            Boot
+              { bootGhc = "/drv/other-ghc",
+                bootSources = [],
+                bootUnits = [unit "ghc" [] [] False],
+                bootSourceOf = Map.empty,
+                bootLibraryPackages = Map.empty
+              }
+      withBootLibraries
+        [boot, virtualGhc]
+        (Map.fromList [("/drv/app", Set.fromList ["text", "base", "system-cxx-std-lib", "aeson-2.2"])])
+        [ package "/drv/app",
+          package "/drv/other",
+          (package "/drv/uses-ghc")
+            { packageLinksAgainst = ["/drv/ghc", "/drv/aeson", "/drv/other-ghc"],
+              packagePropagates = ["/drv/ghc"]
+            }
+        ]
+        `shouldBe` [ (package "/drv/app")
+                       { packageLinksAgainst = ["/drv/aeson", bootKey "/drv/ghc" "base", "/drv/gmp", bootKey "/drv/ghc" "text"],
+                         packagePropagates = ["/drv/aeson", bootKey "/drv/ghc" "base", "/drv/gmp", bootKey "/drv/ghc" "text"]
+                       },
+                     package "/drv/other",
+                     (package "/drv/uses-ghc")
+                       { packageLinksAgainst = [bootKey "/drv/ghc" "ghc", "/drv/aeson", "/drv/other-ghc"],
+                         packagePropagates = [bootKey "/drv/ghc" "ghc"]
+                       },
+                     bootPackage "ghc" [bootKey "/drv/ghc" "base"],
+                     bootPackage "rts" ["/drv/libffi"],
+                     bootPackage "base" [bootKey "/drv/ghc" "rts"],
+                     bootPackage "text" [bootKey "/drv/ghc" "base", "/drv/gmp"],
+                     bootPackage "terminfo" [bootKey "/drv/ghc" "base", "/drv/ncurses"]
+                   ]
+
+  describe "linkerName" $ do
+    it "takes the name of a static archive" $
+      linkerName "libffi.a" `shouldBe` Just "ffi"
+    it "takes the name of a shared library" $
+      linkerName "libtinfo.so" `shouldBe` Just "tinfo"
+    it "takes the name of a versioned shared library" $
+      linkerName "libgmp.so.10.5.0" `shouldBe` Just "gmp"
+    it "takes no name of a file that is neither" $
+      linkerName "libffi.la" `shouldBe` Nothing
+    it "takes no name of a file not named for a library" $
+      linkerName "ffi.a" `shouldBe` Nothing
+    it "takes no name of a library without one" $
+      linkerName "lib.so" `shouldBe` Nothing

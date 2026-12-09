@@ -11,9 +11,12 @@
 # links against it (its propagatedBuildInputs), what a static build of what
 # links against it compiles in besides it, and what builds it: its
 # nativeBuildInputs, what those hand on to whatever they build (their
-# depsTargetTarget and depsTargetTargetPropagated, such as the runtime
-# libraries GHC links into every program), and its compiler's runtime
+# depsTargetTarget and depsTargetTargetPropagated), and its compiler's runtime
 # libraries and libc.
+# GHC is the exception for a Haskell package: what it puts into one is its
+# boot libraries, which licensure finds from GHC's package database with what
+# they link against of what GHC hands on, because only those a program links
+# bring that in.
 #
 # Packages that can be in the runtime closure are found from the given ones,
 # extraRoots and closureRoots, through what they link against and what builds
@@ -37,14 +40,25 @@ let
   compiledInWith = pkg: builtins.filter
     (dep: !(isHaskellLibrary pkg && isHaskellLibrary dep))
     (derivationsIn [ (pkg.buildInputs or [ ]) ]);
+  handedOn = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
+  # The GHC that nixpkgs' Haskell builder builds a package with, if it does:
+  # by the phase that builder alone has, and the GHC among what builds it,
+  # rather than its passthru, which a flake can replace.
+  compilerOf = pkg:
+    if pkg ? setupCompilerEnvironmentPhase
+    then lib.findFirst (tool: tool ? haskellCompilerName) null (derivationsIn [ (pkg.nativeBuildInputs or [ ]) ])
+    else null;
+  isHaskell = pkg: compilerOf pkg != null;
+  isCompilerOf = pkg: tool: isHaskell pkg && keyOf tool == keyOf (compilerOf pkg);
   builtWith = pkg:
     let
       cc = pkg.stdenv.cc or null;
       native = derivationsIn [ (pkg.nativeBuildInputs or [ ]) ];
-      handedOn = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
+      tools = builtins.filter (tool: !(isCompilerOf pkg tool)) native;
     in
-    native ++ lib.concatMap handedOn native
+    tools ++ lib.concatMap handedOn tools
     ++ derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
+  bootLinksAgainst = pkg: if isHaskell pkg then handedOn (compilerOf pkg) else [ ];
 
   # Code, whose code can be shipped, and tools, which only build it.
   item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
@@ -52,7 +66,7 @@ let
     startSet = map (item "code") (packages ++ extraRoots ++ closureRoots);
     operator = it:
       if it.kind == "code"
-      then map (item "code") (linksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
+      then map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
       else map (item "tool") (linksAgainst it.pkg);
   };
   # Each package once, as code where it is found as both, which sorts first
@@ -159,5 +173,18 @@ in
   # into what is distributed; those of others are handed on as nixpkgs builds
   # them.
   rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
+  # The Haskell packages that are distributed or ours, whose boot libraries
+  # Cabal says which of their components link, rather than the package
+  # databases of their outputs, which only libraries have.
+  haskell = map (it: it.pkg) (builtins.filter (it: isHaskell it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
+  # The GHCs that build Haskell code that can be shipped, with what each
+  # hands on to what it builds, by key, and what each is built from.
+  compilers = map
+    (compiler: {
+      pkg = compiler;
+      handsOn = map keyOf (handedOn compiler);
+      sources = map (src: "${src}") (srcsOf compiler) ++ map (patch: "${patch}") (lib.toList (compiler.patches or [ ]));
+    })
+    (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
   packageOutputs = lib.concatMap (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ])) (builtins.attrValues byKey);
 }

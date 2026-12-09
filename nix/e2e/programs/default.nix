@@ -120,11 +120,7 @@ let
       checkPkgs = pkgsOf sources.hopinion;
       packages = [ (default sources.hopinion) ];
       isOurs = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
-      # hopinion-hie links the ghc library, so GHC is built with these.
-      parts = pkgs.lib.genAttrs [ "bash-interactive" "hadrian" "ghc-settings-edit" "hscolour" "perl" "python3" "sphinx" ]
-        (_: none "GHC only builds itself and its documentation with it, and the code of its runtime and libraries is its own.") // {
-        postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
-      };
+      parts.postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
     };
     # It compiles in amazonka and semver, under the MPL 2.0, which asks for the
     # source of what it covers, which a program it is compiled into does not
@@ -160,7 +156,6 @@ let
       known = import ./known/autorecorder.nix;
       packages = [ (default sources.autorecorder) ];
       isOurs = ofAuthor "autorecorder";
-      parts.ncurses = none "Only GHC is built with it, for its own interactive use, and autorecorder links none of it.";
     };
     dnscheck = accepted {
       checkPkgs = pkgsOf sources.dnscheck;

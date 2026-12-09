@@ -129,6 +129,71 @@ let
       doInstallCargoArtifacts = false;
     });
 
+  # The units of GHC's boot libraries, among others, that the components of a
+  # Haskell package that can be shipped depend on, as Cabal resolved them
+  # when it configured the package in its own build environment.
+  haskellUnitsOf = pkg: pkg.overrideAttrs (_: {
+    name = "${nameOf pkg}-haskell-units";
+    outputs = [ "out" ];
+    separateDebugInfo = false;
+    buildPhase = ''
+      ghc $setupCompileFlags -o licensure-haskell-units -odir "$TMPDIR" -hidir "$TMPDIR" ${./HaskellUnits.hs}
+      ./licensure-haskell-units | sort -u > $out
+    '';
+    haddockPhase = "true";
+    doCheck = false;
+    doInstallCheck = false;
+    dontInstall = true;
+    dontFixup = true;
+  });
+
+  # GHC's package database, and the source of each of its boot libraries by
+  # name, where its cabal file is, so that licensure reads it as that of any
+  # other Haskell library.
+  # GHC's build generates some of those cabal files from templates with
+  # versions left to it, which only matter to Cabal; licensure takes the
+  # versions from the package database.
+  # GHC's own license covers the boot libraries without one of their own,
+  # such as its runtime system.
+  bootOf = ghc: runCommand "${ghc.name}-boot"
+    {
+      inherit (ghc) src;
+    } ''
+    if [ -d "$src" ]
+    then
+      root=$src
+    else
+      mkdir unpacked
+      tar -xf "$src" -C unpacked
+      root=$(echo unpacked/*)
+    fi
+    mkdir -p $out/package.conf.d $out/sources
+    for conf in ${ghc}/lib/ghc-*/lib/package.conf.d/*.conf
+    do
+      cp "$conf" $out/package.conf.d/
+      name=$(sed -n 's/^name: *//p' "$conf")
+      # A unit without Haskell libraries, such as system-cxx-std-lib, holds no
+      # code, and only stands for what it links against.
+      if ! grep -q "^hs-libraries:" "$conf"; then continue; fi
+      mapfile -t found < <(find "$root" \( -name "*testsuite" -o -name "*tests" -o -path "$root/nofib" -o -path "$root/hadrian" -o -path "$root/linters" -o -path "$root/.gitlab" \) -prune -o \( -name "$name.cabal" -o -name "$name.cabal.in" \) -print)
+      if [ ''${#found[@]} -ne 1 ]
+      then
+        echo "The boot library $name of ${ghc.name} should have one cabal file in GHC's source, but has ''${#found[@]}: ''${found[*]}"
+        exit 1
+      fi
+      cp -r --no-preserve=mode "$(dirname "''${found[0]}")" "$out/sources/$name"
+      if [[ "''${found[0]}" == *.in ]]
+      then
+        rm "$out/sources/$name/$name.cabal.in"
+        sed 's/@ProjectVersion[A-Za-z]*@/0/g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
+      fi
+      if [ -z "$(find "$out/sources/$name" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print -quit)" ]
+      then
+        cp "$root/LICENSE" "$out/sources/$name/LICENSE"
+      fi
+    done
+  '';
+
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
     inherit policy parts extraParts;
@@ -137,6 +202,8 @@ let
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;
+    haskellUnits = map (pkg: { key = keyOf pkg; file = "${haskellUnitsOf pkg}"; }) walk.haskell;
+    ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler.pkg}"; inherit (compiler) handsOn sources; }) walk.compilers;
   };
 
   closure = closureInfo { rootPaths = packages; };

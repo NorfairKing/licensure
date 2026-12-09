@@ -110,7 +110,9 @@ emptyManifest =
       manifestExtraParts = [],
       manifestOpaque = [],
       manifestCargoMetadata = [],
-      manifestOurPaths = []
+      manifestOurPaths = [],
+      manifestHaskellUnits = [],
+      manifestGhcs = []
     }
 
 -- | Fulfilments that say nothing, for a test to add what it is about to.

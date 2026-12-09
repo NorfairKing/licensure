@@ -332,61 +332,6 @@ in
       };
     };
 
-    # [tag:GhcRuntime] Its runtime system, and the boot libraries of a
-    # program, are compiled into every program it builds.
-    ghc = {
-      versions = [ "9.10.3" ];
-      use = {
-        is = "static";
-        reason = "Its runtime system and boot libraries are compiled into every program it builds.";
-      };
-      vendored = {
-        reason = "Every boot library is listed, because licensure cannot tell which of them a program links; its runtime system compiles in xxHash, and text compiles in simdutf, which holds code of cpuinfo.";
-        code = [
-          { name = "array"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "base"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "binary"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "bytestring"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "Cabal"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "containers"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "deepseq"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "directory"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "exceptions"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "filepath"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-bignum"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-boot"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-boot-th"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-compact"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-experimental"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-heap"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghci"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-internal"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-platform"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "ghc-prim"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "haskeline"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "hpc"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "integer-gmp"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "mtl"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "os-string"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "parsec"; licenses = [ "BSD-2-Clause" ]; }
-          { name = "pretty"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "process"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "semaphore-compat"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "stm"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "template-haskell"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "terminfo"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "text"; licenses = [ "BSD-2-Clause" ]; }
-          { name = "time"; licenses = [ "BSD-2-Clause" ]; }
-          { name = "transformers"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "unix"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "xhtml"; licenses = [ "BSD-3-Clause" ]; }
-          { name = "xxHash in its runtime system"; licenses = [ "BSD-2-Clause" ]; }
-          { name = "simdutf in text"; licenses = [ "MIT" ]; }
-          { name = "cpuinfo in simdutf"; licenses = [ "BSD-3-Clause" ]; }
-        ];
-      };
-    };
-
     # Tools that put nothing of their own into what they build.
     remove-references-to.use = { is = "none"; reason = "It only removes references to store paths from what is built."; };
     pkg-config-wrapper.use = { is = "none"; reason = "It only tells the compiler where libraries are."; };
@@ -498,6 +443,40 @@ in
       ];
     };
     bytes.cSources.own = [ "cbits/i2d.c" ];
+    # Boot libraries of GHC.
+    bytestring.cSources.own = [ "cbits/" "include/" ];
+    containers.cSources.own = [ "include/containers.h" ];
+    directory.cSources.own = [ "System/Directory/Internal/" ];
+    # The ghc library, which nixpkgs builds as GHC itself.
+    ghc.cSources.own = [ "./" ];
+    ghc-heap.cSources.own = [ "cbits/" ];
+    process.cSources.own = [ "cbits/" "include/" ];
+    text.cSources = {
+      own = [ "cbits/" ];
+      vendored = [
+        { name = "simdutf, with code of PyTorch"; licenses = [ "MIT" "BSD-3-Clause" ]; files = [ "simdutf/" ]; }
+      ];
+    };
+    time.cSources.own = [ "lib/cbits/" "lib/include/" ];
+    unix = {
+      cSources.own = [ "cbits/" "include/" ];
+      reason = "Its execvpe.c compiles its derivative of BSD's execvp only where the C library has no execvpe, which glibc and musl have.";
+    };
+    ghc-bignum.cSources.own = [ "cbits/" "include/" ];
+    ghc-internal.cSources = {
+      own = [ "cbits/" "include/" ];
+      vendored = [
+        { name = "MD5 by Colin Plumb"; licenses = [ "publicDomain" ]; files = [ "cbits/md5.c" "include/md5.h" ]; }
+      ];
+    };
+    ghc-prim.cSources.own = [ "cbits/" ];
+    rts.cSources = {
+      own = [ "./" ];
+      vendored = [
+        { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxhash.h" ]; }
+        { name = "Tables of ELF relocations of LLVM"; licenses = [ "NCSA" ]; files = [ "linker/ELFRelocs/" ]; }
+      ];
+    };
     cborg.cSources.own = [ "src/cbits/cbor.h" ];
     clock.cSources = {
       own = [
@@ -1064,55 +1043,19 @@ in
       };
     };
 
-    # [ref:GhcRuntime]
-    ghc.vendored = {
-      array.licenseFiles = [ "libraries/array/LICENSE" ];
-      base.licenseFiles = [ "libraries/base/LICENSE" ];
-      binary.licenseFiles = [ "libraries/binary/LICENSE" ];
-      bytestring.licenseFiles = [ "libraries/bytestring/LICENSE" ];
-      Cabal.licenseFiles = [ "libraries/Cabal/LICENSE" ];
-      containers.licenseFiles = [ "libraries/containers/containers/LICENSE" ];
-      deepseq.licenseFiles = [ "libraries/deepseq/LICENSE" ];
-      directory.licenseFiles = [ "libraries/directory/LICENSE" ];
-      exceptions.licenseFiles = [ "libraries/exceptions/LICENSE" ];
-      filepath.licenseFiles = [ "libraries/filepath/LICENSE" ];
-      ghc-bignum.licenseFiles = [ "libraries/ghc-bignum/LICENSE" ];
-      ghc-boot.licenseFiles = [ "libraries/ghc-boot/LICENSE" ];
-      ghc-boot-th.licenseFiles = [ "libraries/ghc-boot-th/LICENSE" ];
-      ghc-compact.licenseFiles = [ "libraries/ghc-compact/LICENSE" ];
-      ghc-experimental.licenseFiles = [ "libraries/ghc-experimental/LICENSE" ];
-      ghc-heap.licenseFiles = [ "libraries/ghc-heap/LICENSE" ];
-      ghci.licenseFiles = [ "libraries/ghci/LICENSE" ];
-      ghc-internal.licenseFiles = [ "libraries/ghc-internal/LICENSE" ];
-      ghc-platform.licenseFiles = [ "libraries/ghc-platform/LICENSE" ];
-      ghc-prim.licenseFiles = [ "libraries/ghc-prim/LICENSE" ];
-      haskeline.licenseFiles = [ "libraries/haskeline/LICENSE" ];
-      hpc.licenseFiles = [ "libraries/hpc/LICENSE" ];
-      integer-gmp.licenseFiles = [ "libraries/integer-gmp/LICENSE" ];
-      mtl.licenseFiles = [ "libraries/mtl/LICENSE" ];
-      os-string.licenseFiles = [ "libraries/os-string/LICENSE" ];
-      parsec.licenseFiles = [ "libraries/parsec/LICENSE" ];
-      pretty.licenseFiles = [ "libraries/pretty/LICENSE" ];
-      process.licenseFiles = [ "libraries/process/LICENSE" ];
-      semaphore-compat.licenseFiles = [ "libraries/semaphore-compat/LICENSE" ];
-      stm.licenseFiles = [ "libraries/stm/LICENSE" ];
-      template-haskell.licenseFiles = [ "libraries/template-haskell/LICENSE" ];
-      terminfo.licenseFiles = [ "libraries/terminfo/LICENSE" ];
-      text.licenseFiles = [ "libraries/text/LICENSE" ];
-      time.licenseFiles = [ "libraries/time/LICENSE" ];
-      transformers.licenseFiles = [ "libraries/transformers/LICENSE" ];
-      unix.licenseFiles = [ "libraries/unix/LICENSE" ];
-      xhtml.licenseFiles = [ "libraries/xhtml/LICENSE" ];
-      "xxHash in its runtime system".noticeFiles = [ "rts/xxhash.h" ];
-      "simdutf in text".licenseFiles = [ "libraries/text/simdutf/LICENSE-MIT" ];
-      "cpuinfo in simdutf".noticeFiles = [ "libraries/text/simdutf/simdutf.h" ];
-    };
-
     # It vendors tagstream-conduit, whose license comes along with it.
     html-conduit.licenseFiles = [ "LICENSE" "LICENSE-tagstream-conduit" ];
 
     # Where the notices of the code that Haskell libraries vendor are.
     cmark.vendored.libcmark.inPartLicenseFiles = true;
+    rts.vendored = {
+      xxHash.noticeFiles = [ "xxhash.h" ];
+      "Tables of ELF relocations of LLVM".licenseFiles = [ "linker/ELFRelocs/LICENSE-LLVM.TXT" ];
+    };
+    text.vendored."simdutf, with code of PyTorch" = {
+      licenseFiles = [ "simdutf/LICENSE-MIT" ];
+      noticeFiles = [ "simdutf/simdutf.h" ];
+    };
     cmark-gfm.vendored.libcmark-gfm.inPartLicenseFiles = true;
     crypton.vendored = {
       Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];

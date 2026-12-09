@@ -11,7 +11,7 @@ import Path (reldir, relfile)
 import Test.Syd
 
 spec :: Spec
-spec =
+spec = do
   describe "cabalForeign" $ do
     it "finds nothing in a library without foreign code" $
       cabalForeign
@@ -113,3 +113,30 @@ spec =
             ]
         )
         `shouldBe` Nothing
+
+  describe "quotedIncludes" $
+    it "takes the paths included in quotes, however spaced, but not those in angle brackets, empty or unterminated ones" $
+      quotedIncludes
+        ( TE.encodeUtf8 . Text.unlines $
+            [ "#include \"a.h\"",
+              "  #  include   \"sub/b.def\" // why",
+              "#include <stdio.h>",
+              "#include \"\"",
+              "#include \"unterminated.h",
+              "#define include \"c.h\"",
+              "int x; #include \"d.h\""
+            ]
+        )
+        `shouldBe` ["a.h", "sub/b.def"]
+
+  describe "resolveInclude" $ do
+    it "resolves a path beside the including source" $
+      resolveInclude [reldir|cbits|] "sub/a.def" `shouldBe` Just [relfile|cbits/sub/a.def|]
+    it "resolves a path beside a source at the root" $
+      resolveInclude [reldir|./|] "a.h" `shouldBe` Just [relfile|a.h|]
+    it "resolves . and .. inside the source" $
+      resolveInclude [reldir|cbits/sub|] "./../../include/./a.h" `shouldBe` Just [relfile|include/a.h|]
+    it "resolves nothing outside the source" $
+      resolveInclude [reldir|cbits|] "../../a.h" `shouldBe` Nothing
+    it "resolves nothing that is no file" $
+      resolveInclude [reldir|cbits|] ".." `shouldBe` Nothing

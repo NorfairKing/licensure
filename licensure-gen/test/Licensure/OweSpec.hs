@@ -341,6 +341,30 @@ spec = do
               ]
           )
 
+    it "classifies every foreign file of a source by ./, less specifically than by any other path, even of one letter" $
+      run
+        emptyManifest
+          { manifestPackages = [static "a"],
+            manifestParts =
+              Map.fromList
+                [ ( "a",
+                    emptyPartOverride
+                      { partOverrideCSources = Just (CSources ["./"] [VendoredSources "v" [LicenseMIT] ["v"]] []),
+                        partOverrideReason = Just "All of its C is its own, but v."
+                      }
+                  )
+                ]
+          }
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/a", ForeignSourceFiles ["a.c", "sub/b.h", "v"])]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseMIT] True False)
+                  { owedPartVendored = [OwedVendored "v" [LicenseMIT] True],
+                    owedPartOverridden = [Overridden "cSources" (Just "All of its C is its own, but v.")]
+                  }
+              ]
+          )
+
     it "reports every foreign file classified never or twice as specifically, every path of the user's that classifies nothing, and every source it cannot read" $
       run
         emptyManifest

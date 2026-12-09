@@ -153,6 +153,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "array",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/array",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.5.8.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "assoc",
             "obligations": {
                 "notice": true,
@@ -279,6 +295,22 @@
         },
         {
             "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "base",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/base",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "4.20.2.0"
+        },
+        {
+            "licenses": [
                 "MIT"
             ],
             "name": "base-orphans",
@@ -369,6 +401,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "binary",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/binary",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.8.9.3"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "bitvec",
             "obligations": {
                 "notice": true,
@@ -417,6 +465,27 @@
             ],
             "use": "static",
             "version": "1.0.4"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "bytestring",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/bytestring",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.12.2.0"
         },
         {
             "licenses": [
@@ -519,6 +588,27 @@
             ],
             "use": "static",
             "version": "1.3.6.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "containers",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/containers",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.7"
         },
         {
             "licenses": [
@@ -656,6 +746,43 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "deepseq",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/deepseq",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.5.0.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "directory",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/directory",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.3.8.5"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "distributive",
             "obligations": {
                 "notice": true,
@@ -707,6 +834,22 @@
         },
         {
             "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "exceptions",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/exceptions",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.10.9"
+        },
+        {
+            "licenses": [
                 "MIT"
             ],
             "name": "fast-myers-diff",
@@ -720,6 +863,22 @@
             ],
             "use": "static",
             "version": "0.0.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "filepath",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/filepath",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.5.4.0"
         },
         {
             "licenses": [
@@ -805,22 +964,54 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
-            "name": "ghc",
+            "name": "ghc-bignum",
             "obligations": {
                 "notice": true,
                 "source": false
             },
             "overridden": [
                 {
-                    "reason": "Every boot library is listed, because licensure cannot tell which of them a program links; its runtime system compiles in xxHash, and text compiles in simdutf, which holds code of cpuinfo.",
-                    "what": "vendored"
-                },
-                {
-                    "reason": "Its runtime system and boot libraries are compiled into every program it builds.",
-                    "what": "use"
+                    "what": "cSources"
                 }
             ],
-            "source": "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source",
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-bignum",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.3"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "ghc-boot-th",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-boot-th",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "9.10.3"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "ghc-internal",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-internal",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -828,286 +1019,34 @@
             "vendored": [
                 {
                     "licenses": [
-                        "BSD-3-Clause"
+                        "publicDomain"
                     ],
-                    "name": "array",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "base",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "binary",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "bytestring",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "Cabal",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "containers",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "deepseq",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "directory",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "exceptions",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "filepath",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-bignum",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-boot",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-boot-th",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-compact",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-experimental",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-heap",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghci",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-internal",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-platform",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "ghc-prim",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "haskeline",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "hpc",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "integer-gmp",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "mtl",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "os-string",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "parsec",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "pretty",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "process",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "semaphore-compat",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "stm",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "template-haskell",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "terminfo",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "text",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "time",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "transformers",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "unix",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "xhtml",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "xxHash in its runtime system",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "simdutf in text",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "cpuinfo in simdutf",
-                    "notice": true
+                    "name": "MD5 by Colin Plumb",
+                    "notice": false
                 }
             ],
-            "version": "9.10.3"
+            "version": "9.1003.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "ghc-prim",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-prim",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.12.0"
         },
         {
             "licenses": [
@@ -1253,6 +1192,22 @@
         },
         {
             "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "integer-gmp",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/integer-gmp",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.1"
+        },
+        {
+            "licenses": [
                 "MIT"
             ],
             "name": "integer-logarithms",
@@ -1375,6 +1330,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "mtl",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/mtl",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "2.3.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "network",
             "obligations": {
                 "notice": true,
@@ -1429,6 +1400,38 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "os-string",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/os-string",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "2.0.7"
+        },
+        {
+            "licenses": [
+                "BSD-2-Clause"
+            ],
+            "name": "parsec",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/parsec",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "3.1.18.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "path",
             "obligations": {
                 "notice": true,
@@ -1456,6 +1459,22 @@
             ],
             "use": "static",
             "version": "1.8.2"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "pretty",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/pretty",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.1.3.6"
         },
         {
             "licenses": [
@@ -1535,6 +1554,27 @@
             ],
             "use": "static",
             "version": "0.9.1.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "process",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/process",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.6.26.1"
         },
         {
             "licenses": [
@@ -1631,6 +1671,43 @@
             ],
             "use": "static",
             "version": "0.9.3.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "rts",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/rts",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "xxHash",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "NCSA"
+                    ],
+                    "name": "Tables of ELF relocations of LLVM",
+                    "notice": true
+                }
+            ],
+            "version": "1.0.2"
         },
         {
             "licenses": [
@@ -1801,6 +1878,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "stm",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/stm",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "2.5.3.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "strict",
             "obligations": {
                 "notice": true,
@@ -1865,6 +1958,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "template-haskell",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/template-haskell",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "2.22.0.0"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "temporary",
             "obligations": {
                 "notice": true,
@@ -1876,6 +1985,53 @@
             ],
             "use": "static",
             "version": "1.3"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "terminfo",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/terminfo",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.4.1.7"
+        },
+        {
+            "licenses": [
+                "BSD-2-Clause"
+            ],
+            "name": "text",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/text",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT",
+                        "BSD-3-Clause"
+                    ],
+                    "name": "simdutf, with code of PyTorch",
+                    "notice": true
+                }
+            ],
+            "version": "2.1.3"
         },
         {
             "licenses": [
@@ -1964,6 +2120,27 @@
         },
         {
             "licenses": [
+                "BSD-2-Clause"
+            ],
+            "name": "time",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/time",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "1.12.2"
+        },
+        {
+            "licenses": [
                 "BSD-3-Clause"
             ],
             "name": "time-compat",
@@ -1982,6 +2159,22 @@
             "licenses": [
                 "BSD-3-Clause"
             ],
+            "name": "transformers",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/transformers",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "0.6.1.1"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
             "name": "transformers-compat",
             "obligations": {
                 "notice": true,
@@ -1993,6 +2186,28 @@
             ],
             "use": "static",
             "version": "0.7.2"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "unix",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "Its execvpe.c compiles its derivative of BSD's execvp only where the C library has no execvpe, which glibc and musl have.",
+                    "what": "cSources"
+                }
+            ],
+            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/unix",
+            "sources": [
+                "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
+            ],
+            "use": "static",
+            "version": "2.8.7.0"
         },
         {
             "licenses": [

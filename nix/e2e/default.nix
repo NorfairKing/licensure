@@ -68,6 +68,20 @@ let
     postFixup = "patchelf --add-needed libGL.so.1 $out/bin/app";
   };
 
+  # Depends on a boot library of GHC that no Haskell library it links
+  # against does.
+  haskellApp = pkgs.haskell.lib.justStaticExecutables (pkgs.haskellPackages.callPackage
+    ({ mkDerivation, base, containers }: mkDerivation {
+      pname = "haskell-app";
+      version = "0";
+      src = ./fixtures/haskell-app;
+      isLibrary = false;
+      isExecutable = true;
+      executableHaskellDepends = [ base containers ];
+      license = lib.licenses.mit;
+    })
+    { });
+
   wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   # Built with the library it links against as a tool as well.
@@ -233,6 +247,23 @@ in
     }}
     touch $out
   '';
+
+  # Exactly the boot libraries of GHC that a Haskell program links are
+  # listed, each as a part of its own, and GHC itself is not.
+  haskell-boot-libraries =
+    let
+      selfPolicy = import ../self-policy.nix;
+      haskellObligations = pkgs.licensure.obligations {
+        packages = [ haskellApp ];
+        inherit (selfPolicy) policy;
+        isOurs = name: name == "haskell-app";
+      };
+    in
+    pkgs.runCommand "e2e-haskell-boot-libraries" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq --exit-status 'any(.parts[]; .name == "containers" and .use == "static")' ${haskellObligations}
+      jq --exit-status '[.parts[] | select(.name == "haskeline" or .name == "ghc")] == []' ${haskellObligations}
+      touch $out
+    '';
 
   stale-use = failsWith "stale-use" "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."
     (obligationsOf {

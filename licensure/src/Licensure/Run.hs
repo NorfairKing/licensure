@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 -- | Reads its instructions from the command line and what each stage needs
 -- from the disk, and exits with what it found.
@@ -17,12 +18,13 @@ where
 
 import Autodocodec
 import Control.Exception (Exception, handle, throwIO)
-import Control.Monad (forM)
+import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
+import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes)
+import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -33,6 +35,7 @@ import Licensure.Cabal
 import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.Ghc
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
@@ -70,7 +73,9 @@ runObligations settings = do
   metadatas <- forM (manifestCargoMetadata readManifest) $ \cargo -> do
     file <- storePathFile (cargoMetadataFile cargo)
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
-  let manifest = readManifest {manifestPackages = withCrates metadatas (manifestPackages readManifest)}
+  boots <- mapM (readBoot (manifestPackages readManifest)) (manifestGhcs readManifest)
+  directUnits <- readDirectUnits readManifest
+  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates metadatas (manifestPackages readManifest))}
   let buildScripts =
         Set.fromList
           [ source
@@ -104,6 +109,11 @@ readJSONFile what file = do
     Left err -> throwIO (LicensureFailure (unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]))
     Right value -> pure value
 
+storePathDir :: StorePath -> IO (Path Abs Dir)
+storePathDir path = case parseAbsDir (Text.unpack (unStorePath path)) of
+  Nothing -> throwIO (LicensureFailure (unwords ["Not a directory:", Text.unpack (unStorePath path)]))
+  Just dir -> pure dir
+
 storePathFile :: StorePath -> IO (Path Abs File)
 storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
   Nothing -> throwIO (LicensureFailure (unwords ["Not a file:", Text.unpack (unStorePath path)]))
@@ -111,6 +121,70 @@ storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
 
 readStorePaths :: Path Abs File -> IO [StorePath]
 readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
+
+-- | What licensure knows of the boot libraries of a GHC, from its package
+-- database and the sources its build lays out, and from the outputs of what it
+-- hands on to what it builds.
+readBoot :: [Package] -> Ghc -> IO Boot
+readBoot packages ghc = do
+  boot <- storePathDir (ghcBoot ghc)
+  units <- readUnits (boot </> [reldir|package.conf.d|])
+  let sourcesDir = boot </> [reldir|sources|]
+  sources <-
+    doesDirExist sourcesDir >>= \case
+      False -> pure []
+      True -> fst <$> listDir sourcesDir
+  let byKey = Map.fromList [(packageKey package, package) | package <- packages]
+  libraries <- forM (ghcHandsOn ghc) $ \key -> do
+    names <- forM (maybe [] packageOutputs (Map.lookup key byKey)) $ \output -> do
+      dir <- storePathDir (outputPath output)
+      let libDir = dir </> [reldir|lib|]
+      doesDirExist libDir >>= \case
+        False -> pure []
+        True -> mapMaybe (linkerName . Text.pack . toFilePath . filename) . snd <$> listDir libDir
+    pure [(name, key) | name <- concat names]
+  pure
+    Boot
+      { bootGhc = ghcKey ghc,
+        bootSources = ghcSources ghc,
+        bootUnits = units,
+        bootSourceOf = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- sources],
+        bootLibraryPackages = Map.fromList (concat libraries)
+      }
+
+-- | The units of a package database.
+readUnits :: Path Abs Dir -> IO [Unit]
+readUnits dir =
+  doesDirExist dir >>= \case
+    False -> pure []
+    True -> do
+      (_, files) <- listDir dir
+      forM [file | file <- files, fileExtension file == Just ".conf"] $ \file -> do
+        contents <- SB.readFile (fromAbsFile file)
+        case parseUnit contents of
+          Left (UnitErrorUnparseable errors) -> throwIO (LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]))
+          Right unit -> pure unit
+
+-- | The units each Haskell package depends on directly: of a package that is
+-- distributed or ours, those Cabal says any of its components does, and of
+-- any other, those its libraries do, as their package databases say.
+readDirectUnits :: Manifest -> IO (Map.Map Text (Set Text))
+readDirectUnits manifest = do
+  fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
+    file <- storePathFile (haskellUnitsFile units)
+    ids <- Text.lines . Text.pack <$> readFile (fromAbsFile file)
+    pure (haskellUnitsKey units, Set.fromList ids)
+  fromDatabases <- forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
+    units <- fmap concat $ forM (packageOutputs package) $ \output -> do
+      dir <- storePathDir (outputPath output)
+      let ghcDir = dir </> [reldir|lib|]
+      ghcDirs <-
+        doesDirExist ghcDir >>= \case
+          False -> pure []
+          True -> fst <$> listDir ghcDir
+      concat <$> mapM (\versionDir -> readUnits (versionDir </> [reldir|lib/package.conf.d|])) ghcDirs
+    pure (packageKey package, Set.fromList (concatMap unitDepends units))
+  pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
 
 -- | What the source of every Haskell library that was unpacked says it
 -- compiles besides Haskell, the foreign files of every crate with a build
@@ -120,7 +194,7 @@ gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> S
 gatherOweInputs manifest buildScripts sourcesDir closure linked shared static = do
   let sourcesOf :: PackageKind -> Set StorePath
       sourcesOf kind = Set.fromList [source | package <- manifestPackages manifest, packageKind package == kind, Just source <- [packageSource package]]
-  haskellSources <- fmap catMaybes $ forM (Set.toList (sourcesOf PackageKindHaskell)) $ \source -> do
+  haskellSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindHaskell) (sourcesOf PackageKindBoot))) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> (,) source <$> readForeignSource root
   crateSources <- fmap catMaybes $ forM (Set.toList (sourcesOf PackageKindCrate)) $ \source -> do
@@ -189,7 +263,24 @@ foreignFiles root foreignCode = do
   beside <- concat <$> mapM (filesIn False . parent) sources
   underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
   headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
-  pure (map (Text.pack . fromRelFile) (Set.toAscList (Set.fromList (concat [sources, beside, underIncludeDirs, headers]))))
+  found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
+  pure (map (Text.pack . fromRelFile) (Set.toAscList found))
+
+-- | The given files of a source, with every file of it that any of them
+-- includes by a quoted path beside itself, as a C compiler looks first, and
+-- those include in turn, whatever kind of file it is.
+includedClosure :: Path Abs Dir -> [Path Rel File] -> IO (Set (Path Rel File))
+includedClosure root =
+  let go :: Set (Path Rel File) -> [Path Rel File] -> IO (Set (Path Rel File))
+      go seen = \case
+        [] -> pure seen
+        file : rest
+          | Set.member file seen -> go seen rest
+          | otherwise -> do
+              contents <- fromMaybe SB.empty <$> readFileIfExists (root </> file)
+              included <- filterM (doesFileExist . (root </>)) (mapMaybe (resolveInclude (parent file)) (quotedIncludes contents))
+              go (Set.insert file seen) (included ++ rest)
+   in go Set.empty
 
 -- | Whether a file is of a kind that foreign code is compiled from or
 -- includes.

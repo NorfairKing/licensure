@@ -1,0 +1,181 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | The boot libraries of GHC, which it compiles into whatever links against
+-- them, as parts of their own, from GHC's package database.
+-- nixpkgs names none of them, so only the package databases of what it
+-- builds, and Cabal, can tell which of them a program links.
+module Licensure.Ghc
+  ( Unit (..),
+    parseUnit,
+    UnitError (..),
+    Boot (..),
+    withBootLibraries,
+    bootKey,
+    linkerName,
+  )
+where
+
+import qualified Data.ByteString as SB
+import Data.Containers.ListUtils (nubOrd)
+import Data.List.NonEmpty (NonEmpty)
+import qualified Data.Map.Lazy as LazyMap
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
+import Data.Set (Set)
+import qualified Data.Set as Set
+import Data.Text (Text)
+import qualified Data.Text as Text
+import Distribution.InstalledPackageInfo (InstalledPackageInfo (..), parseInstalledPackageInfo)
+import Distribution.Pretty (prettyShow)
+import Distribution.Types.PackageId (PackageIdentifier (..))
+import Distribution.Types.PackageName (unPackageName)
+import Distribution.Types.UnitId (unUnitId)
+import Licensure.Manifest
+
+-- | What licensure reads of a unit of a package database.
+data Unit = Unit
+  { unitId :: !Text,
+    unitName :: !Text,
+    unitVersion :: !Text,
+    -- | Its SPDX license expression.
+    unitLicense :: !Text,
+    -- | The units it depends on.
+    unitDepends :: ![Text],
+    -- | The C libraries it links against, by the name the linker takes.
+    unitExtraLibraries :: ![Text],
+    -- | Whether it holds Haskell code, which a virtual unit, such as
+    -- system-cxx-std-lib, does not: that only stands for what it links
+    -- against.
+    unitHasCode :: !Bool
+  }
+  deriving (Show, Eq)
+
+-- | Why a unit of a package database cannot be read.
+newtype UnitError
+  = -- | Cabal cannot parse it, for the reasons it gives.
+    UnitErrorUnparseable (NonEmpty String)
+  deriving (Show, Eq)
+
+-- | A unit from what a package database holds of it, or why it cannot be
+-- read.
+parseUnit :: SB.ByteString -> Either UnitError Unit
+parseUnit contents = case parseInstalledPackageInfo contents of
+  Left errors -> Left (UnitErrorUnparseable errors)
+  Right (_, info) ->
+    Right
+      Unit
+        { unitId = Text.pack (unUnitId (installedUnitId info)),
+          unitName = Text.pack (unPackageName (pkgName (sourcePackageId info))),
+          unitVersion = Text.pack (prettyShow (pkgVersion (sourcePackageId info))),
+          unitLicense = Text.pack $ case license info of
+            Left spdx -> prettyShow spdx
+            Right legacy -> prettyShow legacy,
+          unitDepends = map (Text.pack . unUnitId) (depends info),
+          unitExtraLibraries = map Text.pack (extraLibraries info),
+          unitHasCode = not (null (hsLibraries info))
+        }
+
+-- | What licensure knows of the boot libraries of one GHC.
+data Boot = Boot
+  { -- | The key of GHC.
+    bootGhc :: !Text,
+    -- | What GHC is built from, which its boot libraries are too.
+    bootSources :: ![StorePath],
+    -- | The units of its package database.
+    bootUnits :: ![Unit],
+    -- | Where the source of each boot library is, by its name.
+    bootSourceOf :: !(Map Text StorePath),
+    -- | The key of the package GHC hands on to what it builds that holds
+    -- each C library, by the name the linker takes.
+    bootLibraryPackages :: !(Map Text Text)
+  }
+
+-- | The key of a boot library of a GHC.
+bootKey :: Text -> Text -> Text
+bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
+
+-- | The packages found, with every boot library that holds code as a
+-- package that links against the boot libraries it depends on, and the C
+-- libraries it does, and with each Haskell package linking against the
+-- boot libraries it depends on directly, by the units given for its key.
+-- Each hands on what it links against, as nixpkgs' Haskell builder does.
+-- A unit without code is left out, and what depends on it links against
+-- what it does instead.
+-- A C library that GHC does not hand on, such as libc, comes with the
+-- compiler of whatever links it, as for any other package.
+-- nixpkgs hands GHC itself to what depends on its ghc library, so linking
+-- against GHC is linking against that boot library.
+withBootLibraries :: [Boot] -> Map Text (Set Text) -> [Package] -> [Package]
+withBootLibraries boots directUnits packages =
+  let -- What depending on a unit amounts to, by its id: linking against it,
+      -- or for one without code, against what it links against.
+      linksOf :: Map Text [Text]
+      -- Lazily, because what depending on a unit without code amounts to is
+      -- what depending on its own dependencies does.
+      linksOf =
+        LazyMap.fromList
+          [ (unitId unit, if unitHasCode unit then [bootKey (bootGhc boot) (unitId unit)] else unitLinks boot unit)
+          | boot <- boots,
+            unit <- bootUnits boot
+          ]
+      unitLinks :: Boot -> Unit -> [Text]
+      unitLinks boot unit =
+        concat
+          [ concatMap (\dependency -> Map.findWithDefault [] dependency linksOf) (unitDepends unit),
+            [key | library <- unitExtraLibraries unit, Just key <- [Map.lookup library (bootLibraryPackages boot)]]
+          ]
+      bootPackage :: Boot -> Unit -> Package
+      bootPackage boot unit =
+        let links = nubOrd (unitLinks boot unit)
+         in Package
+              { packageKey = bootKey (bootGhc boot) (unitId unit),
+                packageName = unitName unit,
+                packageVersion = unitVersion unit,
+                packageLicenses = [spdxPackageLicenses (unitLicense unit)],
+                packageSource = Map.lookup (unitName unit) (bootSourceOf boot),
+                packageSources = bootSources boot,
+                packageOutputs = [],
+                packageLinksAgainst = links,
+                packagePropagates = links,
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageLinkedIn = False,
+                packageOurs = False,
+                packageDistributed = False,
+                packageKind = PackageKindBoot,
+                packageDirect = False
+              }
+      ghcLibraries :: Map Text Text
+      ghcLibraries =
+        Map.fromList
+          [ (bootGhc boot, bootKey (bootGhc boot) (unitId unit))
+          | boot <- boots,
+            unit <- bootUnits boot,
+            unitName unit == "ghc",
+            unitHasCode unit
+          ]
+      instead :: [Text] -> [Text]
+      instead = map (\key -> Map.findWithDefault key key ghcLibraries)
+      linked :: Package -> Package
+      linked package =
+        let units = maybe [] Set.toList (Map.lookup (packageKey package) directUnits)
+            links = concatMap (\unit -> Map.findWithDefault [] unit linksOf) units
+         in package
+              { packageLinksAgainst = nubOrd (instead (packageLinksAgainst package) ++ links),
+                packagePropagates = nubOrd (instead (packagePropagates package) ++ links)
+              }
+   in map linked packages ++ [bootPackage boot unit | boot <- boots, unit <- bootUnits boot, unitHasCode unit]
+
+-- | The name the linker takes a library by, from the name of a file of it: a
+-- static archive or a shared library.
+linkerName :: Text -> Maybe Text
+linkerName file = do
+  rest <- Text.stripPrefix "lib" file
+  case Text.stripSuffix ".a" rest of
+    Just name -> Just name
+    Nothing -> case Text.breakOn ".so" rest of
+      (name, suffix)
+        | not (Text.null name),
+          suffix == ".so" || ".so." `Text.isPrefixOf` suffix ->
+            Just name
+      _ -> Nothing

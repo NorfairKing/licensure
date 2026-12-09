@@ -30,6 +30,8 @@ extra-source-files:
     test_resources/fulfilments-invalid/notice-file-absolute.json
     test_resources/fulfilments-invalid/spdx-dir-relative.json
     test_resources/fulfilments/full.json
+    test_resources/ghc/system-cxx-std-lib.conf
+    test_resources/ghc/terminfo.conf
     test_resources/license-obligations.txt
     test_resources/licenses-invalid-error/no-embedded.txt
     test_resources/licenses-invalid-error/part-without-name.txt
@@ -106,6 +108,7 @@ test-suite licensure-test
       Licensure.CargoSpec
       Licensure.FulfilmentsSpec
       Licensure.FulfilSpec
+      Licensure.GhcSpec
       Licensure.LicenseExpressionSpec
       Licensure.LicenseSpec
       Licensure.ManifestSpec

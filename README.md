@@ -35,11 +35,20 @@ closure, not from any language's package metadata:
   a static build compiles in, what builds them (`nativeBuildInputs`), the
   compiler's runtime libraries and libc, and what the tools that build them
   hand on to whatever they build (`depsTargetTarget` and
-  `depsTargetTargetPropagated`, such as the libraries GHC links into every
-  program).
+  `depsTargetTargetPropagated`).
   The Haskell libraries among the `buildInputs` of a Haskell library are left
   out, because nixpkgs propagates every one the library itself needs, so those
   are only its tests'.
+- The boot libraries of GHC that a Haskell package links, which nixpkgs leaves
+  out of the package set: GHC's package database says what each is, its
+  license and what it depends on, the package databases of Haskell libraries
+  which of them those depend on, and Cabal, configured in a distributed
+  package's own build environment, which of them its libraries and programs
+  depend on, but not its tests and benchmarks.
+  Each is a part of its own, read from GHC's source as any other Haskell
+  library is, and it links against what GHC hands on to what it builds only
+  where GHC's package database says so, such as the runtime system against
+  libffi.
 - What else can be in their runtime closure: whatever those depend on.
 - How each part is used, from the runtime closure and the dynamic loader's own
   search rules (`DT_RPATH`, `DT_RUNPATH`, `$ORIGIN`, the program interpreter),
@@ -97,12 +106,13 @@ library that only a test suite takes is not used at all.
 licensure cannot see what code of other projects a part holds.
 For a Haskell library, it reads from its cabal file which foreign files it
 compiles or includes: its C, C++, assembly and Cmm sources, the files beside
-them, and everything under its include directories.
+them, everything under its include directories, and every file of its source
+that any of those includes in quotes relative to itself, and so on.
 For a Rust crate with a build script, which can compile anything, those are
 every file of its source of a kind that is compiled or included.
 Its `cSources` must then say whose each of those files is, by path, a path
-ending in a slash standing for everything under it, so that a file a later
-version adds is noticed.
+ending in a slash standing for everything under it, and `./` for every file of
+its source, so that a file a later version adds is noticed.
 The most specific path that classifies a file decides whose it is, so that
 code another project vendors inside a vendored directory can be told apart.
 Its `unused` are files a crate's build never compiles, such as those of another
@@ -141,8 +151,8 @@ for, such as by listing them in `extraParts`; so does a Rust package's
   it: a copyright line of a contributor in one of its files, under its own
   license, is not looked for.
   Code of other projects is, wherever someone declared it.
-- Which of GHC's boot libraries a program links, so every one is listed; and
-  which of GCC's runtime libraries, so the code of others in either is listed.
+- Which of GCC's runtime libraries a program links, so the code of others in
+  any of them is listed.
 - That the GCC Runtime Library Exception and the linking exceptions in
   libiberty and glibc's soft-fp cover the runtime libraries shipped beside a
   program as well as those compiled into it, so they ask for a notice and not
@@ -158,8 +168,8 @@ for, such as by listing them in `extraParts`; so does a Rust package's
 Some of what nixpkgs says is wrong or incomplete for the same parts in every
 program that has them: GMP's license is a choice that nixpkgs lists as if
 both applied, glibc's source holds several license files, many Haskell
-libraries compile C, GHC compiles its runtime into every program, and some
-build tools put nothing into what they build.
+libraries compile C, among them GHC's boot libraries and runtime system, and
+some build tools put nothing into what they build.
 licensure ships what it knows about those in
 [`nix/known.nix`](nix/known.nix), so you need not repeat it.
 Each entry is about the versions someone looked at, and about the outputs
@@ -213,7 +223,8 @@ obligations = pkgs.licensure.obligations {
       reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
     };
     # Whose each foreign file is that a Haskell library compiles or
-    # includes, by path; one ending in a slash is everything under it.
+    # includes, by path; one ending in a slash is everything under it, and
+    # ./ every file.
     my-c-binding.cSources.own = [ "cbits/binding.c" "include/binding.h" ];
     another-binding.cSources = {
       own = [ "cbits/hash.c" ];

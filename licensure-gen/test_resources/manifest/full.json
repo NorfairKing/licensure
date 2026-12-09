@@ -15,6 +15,24 @@
       "version": "1.0.4"
     }
   ],
+  "ghcs": [
+    {
+      "boot": "/nix/store/h-ghc-boot",
+      "handsOn": [
+        "/nix/store/h-libffi.drv"
+      ],
+      "key": "/nix/store/h-ghc.drv",
+      "sources": [
+        "/nix/store/h-ghc-9.10.3-source"
+      ]
+    }
+  ],
+  "haskellUnits": [
+    {
+      "file": "/nix/store/h-app-haskell-units",
+      "key": "/nix/store/h-app.drv"
+    }
+  ],
   "known": {
     "xz": {
       "licenses": [
