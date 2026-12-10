@@ -97,8 +97,11 @@ obligations = pkgs.licensure.obligations {
       code = [ { name = "zlib"; licenses = [ "Zlib" ]; } ];
       reason = "Its third_party holds a copy of zlib, and nothing else of others.";
     };
-    # An obligation licensure derives that does not apply, or one it misses.
+    # An obligation licensure derives that does not apply, or one it misses:
+    # notice, source, or networkSource, the source owed to those who use what
+    # is distributed over a network, where they never interact with it.
     some-library.obligations = { source = false; reason = "..."; };
+    some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
