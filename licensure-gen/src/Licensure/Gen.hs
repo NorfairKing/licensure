@@ -43,7 +43,6 @@ instance GenValid Manifest where
 -- | With at least one audience, as every policy has.
 instance GenValid Policy where
   genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid
-  shrinkValid = shrinkValidStructurally
 
 instance GenValid Audience where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -77,8 +76,9 @@ instance GenValid Modified where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
--- | Checked, because the license an obligation names is.
-instance GenValid Obligation
+instance GenValid Obligation where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid StorePath where
   genValid = genValidStructurallyWithoutExtraChecking

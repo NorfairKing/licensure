@@ -85,8 +85,8 @@ parseObligation = \case
 -- | Whether a part was changed from what its authors released, such as by the
 -- patches nixpkgs applies.
 data Modified
-  = Modified
-  | Unmodified
+  = ModifiedPatched
+  | ModifiedUnpatched
   deriving (Show, Eq, Generic)
 
 instance Validity Modified
@@ -97,7 +97,6 @@ data Conditions = Conditions
     conditionsModified :: !Modified,
     conditionsAudience :: !Audience
   }
-  deriving (Show, Eq)
 
 -- | What a license obliges us to towards one audience, under the conditions
 -- its part is used in.
@@ -126,16 +125,16 @@ licenseObligations license conditions =
       usedOverNetwork = case (audienceNetwork audience, use) of
         (NetworkInteraction, SectionShipped) -> False
         (NetworkInteraction, _) -> True
-        (NoNetworkInteraction, _) -> False
+        (NetworkNone, _) -> False
       modified = case conditionsModified conditions of
-        Modified -> True
-        Unmodified -> False
+        ModifiedPatched -> True
+        ModifiedUnpatched -> False
       advertised = case audienceAdvertising audience of
-        Advertised -> True
-        NotAdvertised -> False
+        AdvertisingDone -> True
+        AdvertisingNone -> False
       userProduct = case audienceUserProduct audience of
-        InUserProduct -> True
-        NotInUserProduct -> False
+        UserProductIncluded -> True
+        UserProductNone -> False
       when :: Bool -> [Obligation] -> [Obligation]
       when condition obligations = if condition then obligations else []
       nothing :: [Obligation]
@@ -241,7 +240,6 @@ licenseObligations license conditions =
 data OurWork
   = OurWorkLicensed !(NonEmpty (NonEmpty [License]))
   | OurWorkProprietary
-  deriving (Show, Eq)
 
 -- | Whether what is ours may be offered under a license, as the whole of what
 -- something under that license is compiled or loaded into: whether each part
@@ -336,14 +334,14 @@ data Unmet
   | -- | No licenses page can meet it, and the policy does not declare how we
     -- do.
     UnmetUndeclared !Declaration
-  deriving (Show, Eq, Ord)
+  deriving (Show, Eq)
 
 -- | An obligation no licenses page can meet, which the policy declares how we
 -- meet.
 data Declaration
   = DeclarationAdvertisingAcknowledgement
   | DeclarationInstallationInformation
-  deriving (Show, Eq, Ord)
+  deriving (Show, Eq)
 
 renderDeclaration :: Declaration -> Text
 renderDeclaration = \case

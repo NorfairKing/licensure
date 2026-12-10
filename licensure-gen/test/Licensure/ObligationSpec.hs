@@ -48,11 +48,21 @@ spec = do
               ]
           | license <- knownLicenses ++ [LicenseOther "Some-License"],
             use <- [minBound .. maxBound],
-            (modifiedName, modified) <- [("unmodified", Unmodified), ("modified", Modified)],
+            (modifiedName, modified) <- [("unmodified", ModifiedUnpatched), ("modified", ModifiedPatched)],
             (audienceName, audience) <-
               [ ("receiving", recipients),
-                ("receiving in an advertised consumer product", recipients {audienceAdvertising = Advertised, audienceUserProduct = InUserProduct}),
-                ("over a network", recipients {audienceBinaries = BinariesWithheld, audienceNetwork = NetworkInteraction}),
+                ( "receiving in an advertised consumer product",
+                  recipients
+                    { audienceAdvertising = AdvertisingDone,
+                      audienceUserProduct = UserProductIncluded
+                    }
+                ),
+                ( "over a network",
+                  recipients
+                    { audienceBinaries = BinariesWithheld,
+                      audienceNetwork = NetworkInteraction
+                    }
+                ),
                 ("neither", recipients {audienceBinaries = BinariesWithheld})
               ]
           ]
@@ -64,7 +74,7 @@ spec = do
             licenseObligations license (Conditions use modified recipients {audienceBinaries = BinariesWithheld}) `shouldBe` []
 
     it "owes everything it could under a license it does not know" $
-      licenseObligations (LicenseOther "Some-License") (Conditions SectionStatic Modified recipients {audienceNetwork = NetworkInteraction})
+      licenseObligations (LicenseOther "Some-License") (Conditions SectionStatic ModifiedPatched recipients {audienceNetwork = NetworkInteraction})
         `shouldBe` [ObligationNotice, ObligationSource, ObligationChangesStated, ObligationCombinedUnder (LicenseOther "Some-License"), ObligationNetworkSource]
 
   describe "mayBeCombinedUnder" $ do

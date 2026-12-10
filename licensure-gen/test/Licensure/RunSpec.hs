@@ -80,7 +80,7 @@ spec =
                   packageLicenses = [],
                   packageSource = Just (StorePath src),
                   packageSources = [],
-                  packageModified = Unmodified,
+                  packageModified = ModifiedUnpatched,
                   packageOutputs = [],
                   packageLinkedIn = True,
                   packageOurs = False,
@@ -256,7 +256,7 @@ spec =
                   packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
-                  packageModified = Unmodified,
+                  packageModified = ModifiedUnpatched,
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -368,7 +368,7 @@ spec =
                         packageLicenses = [],
                         packageSource = Nothing,
                         packageSources = [],
-                        packageModified = Unmodified,
+                        packageModified = ModifiedUnpatched,
                         packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
                         packageLinkedIn = False,
                         packageOurs = True,
@@ -459,7 +459,7 @@ spec =
                   packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
-                  packageModified = Unmodified,
+                  packageModified = ModifiedUnpatched,
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -493,7 +493,7 @@ spec =
                   [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
                     HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
                   ],
-                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"] Unmodified]
+                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"] ModifiedUnpatched]
               }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) (Text.unpack (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
@@ -533,7 +533,7 @@ spec =
       it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] [] Unmodified]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] [] ModifiedUnpatched]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations
@@ -555,7 +555,7 @@ spec =
         writeFile (fromAbsFile confFile) "version: not a version\n"
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] [] Unmodified]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] [] ModifiedUnpatched]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations

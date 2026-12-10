@@ -359,7 +359,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                     ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (owedOf . owedUnder) (namedByAny rootFiles) choices
             vendoredOwed :: VendoredCode -> Map Text [Obligation]
-            vendoredOwed code = owedTo policy partSection Unmodified (vendoredCodeLicenses code)
+            vendoredOwed code = owedTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -477,7 +477,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
     Right [] -> Right Nothing
     Right vendored ->
       let vendoredOwed :: VendoredCode -> Map Text [Obligation]
-          vendoredOwed code = owedTo policy SectionStatic Unmodified (vendoredCodeLicenses code)
+          vendoredOwed code = owedTo policy SectionStatic ModifiedUnpatched (vendoredCodeLicenses code)
        in case concat [vendoredCodeProblems policy ourWork (packageName package) code (vendoredOwed code) | code <- vendored] of
             [] ->
               Right
@@ -685,7 +685,7 @@ ourWorkOf packages =
   let licensedOf :: Package -> Maybe (NonEmpty [License])
       licensedOf package
         | null (packageLicenses package) = Nothing
-        | not (all packageLicenseFree (concatMap expressionLeaves (packageLicenses package))) = Nothing
+        | not (all (all packageLicenseFree . expressionLeaves) (packageLicenses package)) = Nothing
         | otherwise = Just (NE.map (map packageLicense) (alternativesOfAll (packageLicenses package)))
    in case traverse licensedOf packages >>= NE.nonEmpty of
         Just licensed -> OurWorkLicensed licensed
@@ -704,7 +704,7 @@ overriddenBy override =
 
 extraPart :: Policy -> ExtraPart -> OwedPart
 extraPart policy part =
-  let owed = owedTo policy (extraPartUse part) Unmodified (extraPartLicenses part)
+  let owed = owedTo policy (extraPartUse part) ModifiedUnpatched (extraPartLicenses part)
    in OwedPart
         { owedPartName = extraPartName part,
           owedPartVersion = extraPartVersion part,
@@ -727,7 +727,7 @@ extraPartProblems policy ourWork part =
       licenses = extraPartLicenses part
    in concat
         [ [OweProblemUnfree name [] | null licenses],
-          unmetProblems policy ourWork name Nothing (owedTo policy (extraPartUse part) Unmodified licenses)
+          unmetProblems policy ourWork name Nothing (owedTo policy (extraPartUse part) ModifiedUnpatched licenses)
         ]
 
 applyObligationsOverride :: PartOverride -> OwedPart -> OwedPart

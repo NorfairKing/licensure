@@ -157,7 +157,7 @@ crateOf rustKey crate =
       packageSource = metadataPackageSource crate,
       packageSources = maybe [] pure (metadataPackageSource crate),
       -- What Cargo compiles is the crate as it was published.
-      packageModified = Unmodified,
+      packageModified = ModifiedUnpatched,
       packageOutputs = [],
       packageLinksAgainst = [],
       packagePropagates = [],

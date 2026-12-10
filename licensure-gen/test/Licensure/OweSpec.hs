@@ -41,7 +41,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
               packageSources = [StorePath (Text.concat ["/src/", name])],
-              packageModified = Unmodified,
+              packageModified = ModifiedUnpatched,
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-", version]))],
               packageLinkedIn = False,
               packageOurs = False,
@@ -734,7 +734,7 @@ spec = do
                 (package "s" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)])
                   { packageSource = Nothing,
                     packageSources = [],
-                    packageModified = Unmodified,
+                    packageModified = ModifiedUnpatched,
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-more-s-1")],
                     packageKind = PackageKindNix
                   }
@@ -751,7 +751,7 @@ spec = do
                 (package "l" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)])
                   { packageSource = Nothing,
                     packageSources = [StorePath "/patch/l"],
-                    packageModified = Unmodified,
+                    packageModified = ModifiedUnpatched,
                     packageOutputs = [Output "lib" (StorePath "/nix/store/h-l-1-lib")]
                   }
               ]
@@ -770,7 +770,7 @@ spec = do
                 (static "a")
                   { packageSource = Nothing,
                     packageSources = [StorePath "/patch/a"],
-                    packageModified = Unmodified,
+                    packageModified = ModifiedUnpatched,
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-a-1-static")]
                   }
               ]
@@ -1735,7 +1735,7 @@ spec = do
               packageLicenses = [],
               packageSource = Nothing,
               packageSources = [],
-              packageModified = Unmodified,
+              packageModified = ModifiedUnpatched,
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
               packageLinksAgainst = [],
               packagePropagates = [],

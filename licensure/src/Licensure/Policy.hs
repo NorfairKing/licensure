@@ -73,9 +73,9 @@ instance HasCodec Audience where
       Audience
         <$> optionalFieldWithOmittedDefaultWith "binaries" (flag BinariesReceived BinariesWithheld) BinariesWithheld "Whether they receive what is distributed" .= audienceBinaries
         <*> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
-        <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NoNetworkInteraction) NoNetworkInteraction "Whether they interact with what is distributed over a network, without receiving it" .= audienceNetwork
-        <*> optionalFieldWithOmittedDefaultWith "advertising" (flag Advertised NotAdvertised) NotAdvertised "Whether we advertise what is distributed to them" .= audienceAdvertising
-        <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag InUserProduct NotInUserProduct) NotInUserProduct "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
+        <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they interact with what is distributed over a network, without receiving it" .= audienceNetwork
+        <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
+        <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
 
 -- | A codec of a two-constructor type as a boolean.
 flag :: (Eq a) => a -> a -> JSONCodec a
@@ -100,21 +100,21 @@ instance Validity OwnSource
 
 data Network
   = NetworkInteraction
-  | NoNetworkInteraction
+  | NetworkNone
   deriving (Show, Eq, Generic)
 
 instance Validity Network
 
 data Advertising
-  = Advertised
-  | NotAdvertised
+  = AdvertisingDone
+  | AdvertisingNone
   deriving (Show, Eq, Generic)
 
 instance Validity Advertising
 
 data UserProduct
-  = InUserProduct
-  | NotInUserProduct
+  = UserProductIncluded
+  | UserProductNone
   deriving (Show, Eq, Generic)
 
 instance Validity UserProduct

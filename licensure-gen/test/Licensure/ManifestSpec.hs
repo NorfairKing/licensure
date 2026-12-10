@@ -62,7 +62,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL21OrLater True)],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
-                      packageModified = Unmodified,
+                      packageModified = ModifiedUnpatched,
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -82,7 +82,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
                       packageSource = Nothing,
                       packageSources = [],
-                      packageModified = Unmodified,
+                      packageModified = ModifiedUnpatched,
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
                       packageOurs = False,
@@ -102,7 +102,7 @@ spec = do
                       packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseUnlicense True)) (ExpressionLeaf (PackageLicense LicenseMIT True) :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
-                      packageModified = Unmodified,
+                      packageModified = ModifiedUnpatched,
                       packageOutputs = [],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -148,7 +148,7 @@ spec = do
                     (StorePath "/nix/store/h-ghc-boot")
                     ["/nix/store/h-libffi.drv"]
                     [StorePath "/nix/store/h-ghc-9.10.3-source"]
-                    Modified
+                    ModifiedPatched
                 ],
               manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")]
             }

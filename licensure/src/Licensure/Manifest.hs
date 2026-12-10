@@ -1,5 +1,4 @@
 {-# LANGUAGE DeriveGeneric #-}
-{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the first stage is handed: the packages the nix build found, their
@@ -164,7 +163,7 @@ instance HasCodec Package where
         <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
-        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec Unmodified "Whether it is patched" .= packageModified
+        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec ModifiedUnpatched "Whether it is patched" .= packageModified
         <*> requiredField "outputs" "Its outputs" .= packageOutputs
         <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
         <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
@@ -271,7 +270,7 @@ instance HasCodec Ghc where
         <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
         <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
         <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
-        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec Unmodified "Whether it is patched" .= ghcModified
+        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec ModifiedUnpatched "Whether it is patched" .= ghcModified
 
 data Output = Output
   { outputName :: !Text,
@@ -559,4 +558,4 @@ instance HasCodec ExtraPart where
 
 -- | Whether something is patched, as a boolean.
 modifiedCodec :: JSONCodec Modified
-modifiedCodec = dimapCodec (\patched -> if patched then Modified else Unmodified) (== Modified) codec
+modifiedCodec = dimapCodec (\patched -> if patched then ModifiedPatched else ModifiedUnpatched) (== ModifiedPatched) codec

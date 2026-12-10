@@ -135,7 +135,7 @@ recipients =
   Audience
     { audienceBinaries = BinariesReceived,
       audienceOwnSource = OwnSourceWithheld,
-      audienceNetwork = NoNetworkInteraction,
-      audienceAdvertising = NotAdvertised,
-      audienceUserProduct = NotInUserProduct
+      audienceNetwork = NetworkNone,
+      audienceAdvertising = AdvertisingNone,
+      audienceUserProduct = UserProductNone
     }

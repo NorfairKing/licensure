@@ -83,7 +83,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
-                packageModified = Unmodified,
+                packageModified = ModifiedUnpatched,
                 packageOutputs = [],
                 packageLinksAgainst = ["/drv/aeson"],
                 packagePropagates = ["/drv/aeson"],
@@ -104,7 +104,7 @@ spec = do
                 packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True)],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
                 packageSources = [StorePath "/nix/store/h-ghc-src"],
-                packageModified = Unmodified,
+                packageModified = ModifiedUnpatched,
                 packageOutputs = [],
                 packageLinksAgainst = links,
                 packagePropagates = links,
@@ -121,7 +121,7 @@ spec = do
             Boot
               { bootGhc = "/drv/ghc",
                 bootSources = [StorePath "/nix/store/h-ghc-src"],
-                bootModified = Unmodified,
+                bootModified = ModifiedUnpatched,
                 bootUnits =
                   [ unit "ghc" ["base"] [] True,
                     unit "rts" [] ["c", "ffi"] True,
@@ -137,7 +137,7 @@ spec = do
             Boot
               { bootGhc = "/drv/other-ghc",
                 bootSources = [],
-                bootModified = Unmodified,
+                bootModified = ModifiedUnpatched,
                 bootUnits = [unit "ghc" [] [] False],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -183,7 +183,7 @@ spec = do
             Boot
               { bootGhc = ghc,
                 bootSources = [],
-                bootModified = Unmodified,
+                bootModified = ModifiedUnpatched,
                 bootUnits = [unit "rts" [], unit "base" ["rts"]],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -196,7 +196,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
-                packageModified = Unmodified,
+                packageModified = ModifiedUnpatched,
                 packageOutputs = [],
                 packageLinksAgainst = [],
                 packagePropagates = [],

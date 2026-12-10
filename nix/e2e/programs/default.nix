@@ -147,8 +147,11 @@ let
       known = import ./known/smos.nix;
       packages = released sources.smos;
       isOurs = ofAuthor "smos";
-      # They declare no license nixpkgs knows.
-      copyrightHeld = authorHolds [ "smos-cursor" "smos-cursor-gen" "smos-stripe-client" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ];
+      # They declare no license nixpkgs knows, or MIT, but hold no license file
+      # to give its notice with.
+      copyrightHeld = authorHolds [ "smos" "smos-api" "smos-api-gen" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-cursor-gen" "smos-data" "smos-data-gen" "smos-directory" "smos-directory-gen" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-report-cursor-gen" "smos-report-gen" "smos-scheduler" "smos-server" "smos-server-gen" "smos-single" "smos-stripe-client" "smos-sync" "smos-sync-gen" "smos-web-assets" "smos-web-server" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ]
+        // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "cursor-dirforest-gen" "dirforest" "genvalidity-dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
+      fulfilments = ownSources [ "opt-env-conf" ];
       # Its release links to these files of its source rather than copying
       # them.
       ourPaths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
@@ -221,8 +224,11 @@ let
       known = import ./known/bevel.nix;
       packages = released sources.bevel;
       isOurs = ofAuthor "bevel";
-      # They declare no license nixpkgs knows, or an unfree one.
-      copyrightHeld = authorHolds [ "bevel-api" "bevel-api-gen" "bevel-api-server" "bevel-api-server-data" "bevel-api-server-data-gen" "bevel-api-server-gen" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-client-data-gen" "bevel-data" "bevel-data-gen" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ];
+      # They declare no license nixpkgs knows, or an unfree one, or MIT, but
+      # hold no license file to give its notice with.
+      copyrightHeld = authorHolds [ "bevel-api" "bevel-api-gen" "bevel-api-server" "bevel-api-server-data" "bevel-api-server-data-gen" "bevel-api-server-gen" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-client-data-gen" "bevel-data" "bevel-data-gen" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ]
+        // soleAuthor [ "appendful" "appendful-persistent" "genvalidity-appendful" "prometheus-ghc-stats" "prometheus-wai" ];
+      fulfilments = ownSources [ "opt-env-conf" ];
       parts = {
         x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
         bevel-gather.vendored = { code = [ ]; reason = "Its source is one C file of its own, which only includes the headers of libc and sqlite."; };

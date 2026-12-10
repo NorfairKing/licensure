@@ -40,7 +40,13 @@ spec = do
       eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"network\":true}}}"
         `shouldBe` Right
           ( Policy
-              { policyAudiences = Map.singleton "users" recipients {audienceBinaries = BinariesWithheld, audienceNetwork = NetworkInteraction},
+              { policyAudiences =
+                  Map.singleton
+                    "users"
+                    recipients
+                      { audienceBinaries = BinariesWithheld,
+                        audienceNetwork = NetworkInteraction
+                      },
                 policyDeclared = Declared Nothing Nothing
               }
           )
@@ -57,8 +63,19 @@ spec = do
               Policy
                 { policyAudiences =
                     Map.fromList
-                      [ ("self-hosters", recipients {audienceOwnSource = OwnSourceReceived, audienceAdvertising = Advertised, audienceUserProduct = InUserProduct}),
-                        ("users", recipients {audienceBinaries = BinariesWithheld, audienceNetwork = NetworkInteraction})
+                      [ ( "self-hosters",
+                          recipients
+                            { audienceOwnSource = OwnSourceReceived,
+                              audienceAdvertising = AdvertisingDone,
+                              audienceUserProduct = UserProductIncluded
+                            }
+                        ),
+                        ( "users",
+                          recipients
+                            { audienceBinaries = BinariesWithheld,
+                              audienceNetwork = NetworkInteraction
+                            }
+                        )
                       ],
                   policyDeclared = Declared (Just "Our advertising acknowledges what it mentions.") (Just "We publish how to install a modified version.")
                 }

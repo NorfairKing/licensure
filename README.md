@@ -10,8 +10,11 @@ both of its builders attached:
 
 1. `obligations` builds `obligations.json`: every part of what you distribute,
    how it is used, under which licenses, and what those licenses oblige you to
-   do. It fails on anything your policy does not accept, and on anything it
-   cannot tell, saying what to declare.
+   do towards each audience of your policy. It fails on any obligation that
+   cannot be met for an audience, and on anything it cannot tell, saying what
+   to declare. The licenses of your own work, which decide whether something
+   under a copyleft license may be compiled into it, are those of what you
+   distribute and of what you hold the copyright of.
 2. `fulfil` builds `licenses.json`, which a licenses page reads: for each
    obligation, the notice text and the store paths of the source. It fails on
    any obligation nothing fulfils.
@@ -40,19 +43,31 @@ obligations = pkgs.licensure.obligations {
   # package outputs, such as one of our sources a package links to.
   ourPaths = [ ./desktop/myapp.desktop ];                    # default [ ]
 
+  # What we do with what is distributed, and for whom. A part is accepted
+  # exactly when every obligation its licenses make towards every audience
+  # can be met: a notice or a source always can, relinking or offering the
+  # whole under a copyleft license only when the audience receives our
+  # source (and, for the latter, our own licenses allow it), and what no
+  # licenses page can only when declared.
   policy = {
-    # Licenses accepted for what is compiled in. None may ask for the source,
-    # unless distributedWithSource says that what is distributed comes with
-    # its own source.
-    allowedStaticLicenses = [ "MIT" "BSD-3-Clause" ];
-    # Licenses accepted, beyond those, for what is loaded or shipped.
-    allowedDynamicLicenses = [ "LGPL-2.1-only" ];           # default [ ]
-    # Whether what is distributed comes with its own source, such as a
-    # program whose source is published, so that what is compiled into it may
-    # be under licenses that ask for their source, such as the LGPL, which
-    # asks that it can be relinked. Every part of ours then owes its source
-    # too.
-    distributedWithSource = true;                            # default false
+    audiences = {
+      # Each says what it receives and how it uses what is distributed; all
+      # default to false.
+      customers = {
+        binaries = true;     # receives what is distributed
+        ourSource = true;    # receives the source of what is ours
+        advertising = false; # we advertise what is distributed to them
+        userProduct = false; # receives it in a consumer device (GPL 3)
+      };
+      # Uses it over a network without receiving it (AGPL), and receives
+      # what is embedded in web pages.
+      visitors.network = true;
+    };
+    # How we meet what no licenses page can, where an audience asks for it.
+    declared = {
+      advertisingAcknowledgement = "Our advertising acknowledges it.";
+      installationInformation = "We publish how to install a modified version.";
+    };                                                      # default { }
   };
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
