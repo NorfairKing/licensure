@@ -116,6 +116,7 @@ spec = do
               packageOurs = True,
               packageDistributed = True,
               packageKind = PackageKindNix,
+              packageCompiler = Nothing,
               packageDirect = False
             }
     let other =
@@ -153,6 +154,7 @@ spec = do
               packageOurs = False,
               packageDistributed = False,
               packageKind = PackageKindCrate,
+              packageCompiler = Nothing,
               packageDirect = False
             }
     it "adds the crates compiled into each Rust package, which it links against, under their licenses, of which only those licensure knows are free" $

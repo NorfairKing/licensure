@@ -99,6 +99,7 @@
       "version": "2.42"
     },
     {
+      "compiler": "/nix/store/h-ghc.drv",
       "direct": true,
       "distributed": false,
       "key": "/nix/store/h-hashable.drv",

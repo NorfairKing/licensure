@@ -62,7 +62,7 @@ spec = do
     it "names a boot library by its GHC and its unit" $
       bootKey "/drv/ghc" "rts-1" `shouldBe` "boot:/drv/ghc:rts-1"
 
-  describe "withBootLibraries" $
+  describe "withBootLibraries" $ do
     it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead" $ do
       let unit uid depends extra hasCode =
             Unit
@@ -91,6 +91,7 @@ spec = do
                 packageOurs = False,
                 packageDistributed = False,
                 packageKind = PackageKindHaskell,
+                packageCompiler = Nothing,
                 packageDirect = False
               }
       let bootPackage uid links =
@@ -110,6 +111,7 @@ spec = do
                 packageOurs = False,
                 packageDistributed = False,
                 packageKind = PackageKindBoot,
+                packageCompiler = Nothing,
                 packageDirect = False
               }
       let boot =
@@ -159,6 +161,55 @@ spec = do
                      bootPackage "base" [bootKey "/drv/ghc" "rts"],
                      bootPackage "text" [bootKey "/drv/ghc" "base", "/drv/gmp"],
                      bootPackage "terminfo" [bootKey "/drv/ghc" "base", "/drv/ncurses"]
+                   ]
+
+    it "links each Haskell package against the boot libraries of the GHC that builds it, where GHCs share the ids of their units" $ do
+      let unit uid depends =
+            Unit
+              { unitId = uid,
+                unitName = uid,
+                unitVersion = "1",
+                unitLicense = "BSD-3-Clause",
+                unitDepends = depends,
+                unitExtraLibraries = [],
+                unitHasCode = True
+              }
+      let bootOf ghc =
+            Boot
+              { bootGhc = ghc,
+                bootSources = [],
+                bootUnits = [unit "rts" [], unit "base" ["rts"]],
+                bootSourceOf = Map.empty,
+                bootLibraryPackages = Map.empty
+              }
+      let package key ghc =
+            Package
+              { packageKey = key,
+                packageName = key,
+                packageVersion = "1",
+                packageLicenses = [],
+                packageSource = Nothing,
+                packageSources = [],
+                packageOutputs = [],
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageLinkedIn = False,
+                packageOurs = False,
+                packageDistributed = False,
+                packageKind = PackageKindHaskell,
+                packageCompiler = Just ghc,
+                packageDirect = False
+              }
+      let linked = withBootLibraries [bootOf "/drv/ghc-a", bootOf "/drv/ghc-b"] (Map.fromList [("/drv/a", Set.singleton "base"), ("/drv/b", Set.singleton "base")]) [package "/drv/a" "/drv/ghc-a", package "/drv/b" "/drv/ghc-b"]
+      [(packageKey package, packageLinksAgainst package) | package <- linked]
+        `shouldBe` [ ("/drv/a", [bootKey "/drv/ghc-a" "base"]),
+                     ("/drv/b", [bootKey "/drv/ghc-b" "base"]),
+                     (bootKey "/drv/ghc-a" "rts", []),
+                     (bootKey "/drv/ghc-a" "base", [bootKey "/drv/ghc-a" "rts"]),
+                     (bootKey "/drv/ghc-b" "rts", []),
+                     (bootKey "/drv/ghc-b" "base", [bootKey "/drv/ghc-b" "rts"])
                    ]
 
   describe "linkerName" $ do

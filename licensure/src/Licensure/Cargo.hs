@@ -164,5 +164,6 @@ crateOf rustKey crate =
       packageOurs = False,
       packageDistributed = False,
       packageKind = PackageKindCrate,
+      packageCompiler = Nothing,
       packageDirect = False
     }

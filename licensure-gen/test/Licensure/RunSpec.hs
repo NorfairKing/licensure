@@ -84,6 +84,7 @@ spec =
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
                   packageDirect = False
                 }
         let manifest =
@@ -257,6 +258,7 @@ spec =
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = PackageKindNix,
+                  packageCompiler = Nothing,
                   packageDirect = False
                 }
         LB.writeFile (fromAbsFile manifestFile) $
@@ -368,6 +370,7 @@ spec =
                         packageOurs = True,
                         packageDistributed = True,
                         packageKind = PackageKindNix,
+                        packageCompiler = Nothing,
                         packageDirect = False
                       }
                   ],
@@ -457,6 +460,7 @@ spec =
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = kind,
+                  packageCompiler = Nothing,
                   packageDirect = False
                 }
         let manifestFile = tmp </> [relfile|manifest.json|]

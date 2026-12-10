@@ -97,7 +97,8 @@ bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
 -- | The packages found, with every boot library that holds code as a
 -- package that links against the boot libraries it depends on, and the C
 -- libraries it does, and with each Haskell package linking against the
--- boot libraries it depends on directly, by the units given for its key.
+-- boot libraries it depends on directly, by the units given for its key, of
+-- the GHC that builds it, or of every GHC where which one does is not known.
 -- Each hands on what it links against, as nixpkgs' Haskell builder does.
 -- A unit without code is left out, and what depends on it links against
 -- what it does instead.
@@ -107,21 +108,22 @@ bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
 -- against GHC is linking against that boot library.
 withBootLibraries :: [Boot] -> Map Text (Set Text) -> [Package] -> [Package]
 withBootLibraries boots directUnits packages =
-  let -- What depending on a unit amounts to, by its id: linking against it,
+  let -- What depending on a unit amounts to, by its GHC and its id, because
+      -- GHCs can share the ids of their units: linking against it,
       -- or for one without code, against what it links against.
-      linksOf :: Map Text [Text]
+      linksOf :: Map (Text, Text) [Text]
       -- Lazily, because what depending on a unit without code amounts to is
       -- what depending on its own dependencies does.
       linksOf =
         LazyMap.fromList
-          [ (unitId unit, if unitHasCode unit then [bootKey (bootGhc boot) (unitId unit)] else unitLinks boot unit)
+          [ ((bootGhc boot, unitId unit), if unitHasCode unit then [bootKey (bootGhc boot) (unitId unit)] else unitLinks boot unit)
           | boot <- boots,
             unit <- bootUnits boot
           ]
       unitLinks :: Boot -> Unit -> [Text]
       unitLinks boot unit =
         concat
-          [ concatMap (\dependency -> Map.findWithDefault [] dependency linksOf) (unitDepends unit),
+          [ concatMap (\dependency -> Map.findWithDefault [] (bootGhc boot, dependency) linksOf) (unitDepends unit),
             [key | library <- unitExtraLibraries unit, Just key <- [Map.lookup library (bootLibraryPackages boot)]]
           ]
       bootPackage :: Boot -> Unit -> Package
@@ -143,6 +145,7 @@ withBootLibraries boots directUnits packages =
                 packageOurs = False,
                 packageDistributed = False,
                 packageKind = PackageKindBoot,
+                packageCompiler = Nothing,
                 packageDirect = False
               }
       ghcLibraries :: Map Text Text
@@ -159,7 +162,9 @@ withBootLibraries boots directUnits packages =
       linked :: Package -> Package
       linked package =
         let units = maybe [] Set.toList (Map.lookup (packageKey package) directUnits)
-            links = concatMap (\unit -> Map.findWithDefault [] unit linksOf) units
+            ghcs :: [Text]
+            ghcs = maybe (map bootGhc boots) pure (packageCompiler package)
+            links = [link | ghc <- ghcs, unit <- units, link <- Map.findWithDefault [] (ghc, unit) linksOf]
          in package
               { packageLinksAgainst = nubOrd (instead (packageLinksAgainst package) ++ links),
                 packagePropagates = nubOrd (instead (packagePropagates package) ++ links)

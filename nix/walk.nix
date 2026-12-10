@@ -173,6 +173,7 @@ let
       # says what it compiles besides Haskell, an executable as much as a
       # library.
       kind = if isHaskellLibrary pkg || isHaskell pkg then "haskell" else "nix";
+      compiler = if isHaskell pkg then keyOf (compilerOf pkg) else null;
     };
   code = builtins.filter (it: it.kind == "code") (builtins.attrValues byKey);
 in

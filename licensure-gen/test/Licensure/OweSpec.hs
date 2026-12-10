@@ -44,6 +44,7 @@ spec = do
               packageOurs = False,
               packageDistributed = False,
               packageKind = PackageKindHaskell,
+              packageCompiler = Nothing,
               packageDirect = False
             }
     let static name = (package name "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageLinkedIn = True}
@@ -1735,6 +1736,7 @@ spec = do
               packageOurs = False,
               packageDistributed = False,
               packageKind = PackageKindNix,
+              packageCompiler = Nothing,
               packageDirect = False
             }
     let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]

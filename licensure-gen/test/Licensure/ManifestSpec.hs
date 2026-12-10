@@ -71,6 +71,7 @@ spec = do
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindNix,
+                      packageCompiler = Nothing,
                       packageDirect = True
                     },
                   Package
@@ -89,6 +90,7 @@ spec = do
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindHaskell,
+                      packageCompiler = Just "/nix/store/h-ghc.drv",
                       packageDirect = True
                     },
                   Package
@@ -107,6 +109,7 @@ spec = do
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindCrate,
+                      packageCompiler = Nothing,
                       packageDirect = False
                     }
                 ],

@@ -182,6 +182,9 @@ data Package = Package
     -- | Whether it is one of the packages that are distributed.
     packageDistributed :: !Bool,
     packageKind :: !PackageKind,
+    -- | The GHC that builds it, by key, if it is a Haskell package that
+    -- nixpkgs' Haskell builder builds.
+    packageCompiler :: !(Maybe Text),
     -- | Whether what is shipped is built with it directly, rather than it
     -- being found only as a dependency of what is, so that licensure must
     -- know how it is used, which licensure decides once it knows the runtime
@@ -211,6 +214,7 @@ instance HasCodec Package where
         <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
         <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
         <*> requiredField "kind" "What kind of code it is" .= packageKind
+        <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
         <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
 
 -- | What kind of code a package is, which says how licensure finds the code
