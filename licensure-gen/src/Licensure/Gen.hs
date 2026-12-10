@@ -44,9 +44,9 @@ instance GenValid Manifest where
 instance GenValid Policy where
   genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid <*> genValid
 
-instance GenValid Audience where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+-- | Checked, because an audience must receive, use or be advertised
+-- something.
+instance GenValid Audience
 
 instance GenValid Binaries where
   genValid = genValidStructurallyWithoutExtraChecking

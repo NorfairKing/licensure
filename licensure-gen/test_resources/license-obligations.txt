@@ -52,7 +52,7 @@ AGPL-3.0-only, shipped, unmodified, over a network: nothing
 AGPL-3.0-only, shipped, unmodified, neither: nothing
 AGPL-3.0-only, shipped, modified, receiving: notice source changes-stated
 AGPL-3.0-only, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
-AGPL-3.0-only, shipped, modified, over a network: nothing
+AGPL-3.0-only, shipped, modified, over a network: network-source
 AGPL-3.0-only, shipped, modified, neither: nothing
 AGPL-3.0-only, embedded, unmodified, receiving: notice source combined-under AGPL-3.0-only
 AGPL-3.0-only, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under AGPL-3.0-only installation-information
@@ -84,7 +84,7 @@ AGPL-3.0-or-later, shipped, unmodified, over a network: nothing
 AGPL-3.0-or-later, shipped, unmodified, neither: nothing
 AGPL-3.0-or-later, shipped, modified, receiving: notice source changes-stated
 AGPL-3.0-or-later, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
-AGPL-3.0-or-later, shipped, modified, over a network: nothing
+AGPL-3.0-or-later, shipped, modified, over a network: network-source
 AGPL-3.0-or-later, shipped, modified, neither: nothing
 AGPL-3.0-or-later, embedded, unmodified, receiving: notice source combined-under AGPL-3.0-or-later
 AGPL-3.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under AGPL-3.0-or-later installation-information
@@ -126,37 +126,37 @@ Apache-2.0, embedded, modified, receiving: notice changes-stated
 Apache-2.0, embedded, modified, receiving in an advertised consumer product: notice changes-stated
 Apache-2.0, embedded, modified, over a network: notice changes-stated
 Apache-2.0, embedded, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, static, unmodified, receiving: notice
-Apache-2.0 WITH LLVM-exception, static, unmodified, receiving in an advertised consumer product: notice
+Apache-2.0 WITH LLVM-exception, static, unmodified, receiving: nothing
+Apache-2.0 WITH LLVM-exception, static, unmodified, receiving in an advertised consumer product: nothing
 Apache-2.0 WITH LLVM-exception, static, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, static, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, static, modified, receiving: notice
-Apache-2.0 WITH LLVM-exception, static, modified, receiving in an advertised consumer product: notice
+Apache-2.0 WITH LLVM-exception, static, modified, receiving: nothing
+Apache-2.0 WITH LLVM-exception, static, modified, receiving in an advertised consumer product: nothing
 Apache-2.0 WITH LLVM-exception, static, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, static, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving: notice
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving in an advertised consumer product: notice
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving: notice
-Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving in an advertised consumer product: notice
+Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving: notice changes-stated
+Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving in an advertised consumer product: notice changes-stated
 Apache-2.0 WITH LLVM-exception, dynamic, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, dynamic, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving: notice
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving in an advertised consumer product: notice
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, shipped, modified, receiving: notice
-Apache-2.0 WITH LLVM-exception, shipped, modified, receiving in an advertised consumer product: notice
+Apache-2.0 WITH LLVM-exception, shipped, modified, receiving: notice changes-stated
+Apache-2.0 WITH LLVM-exception, shipped, modified, receiving in an advertised consumer product: notice changes-stated
 Apache-2.0 WITH LLVM-exception, shipped, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, shipped, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, embedded, unmodified, receiving: notice
-Apache-2.0 WITH LLVM-exception, embedded, unmodified, receiving in an advertised consumer product: notice
-Apache-2.0 WITH LLVM-exception, embedded, unmodified, over a network: notice
+Apache-2.0 WITH LLVM-exception, embedded, unmodified, receiving: nothing
+Apache-2.0 WITH LLVM-exception, embedded, unmodified, receiving in an advertised consumer product: nothing
+Apache-2.0 WITH LLVM-exception, embedded, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, embedded, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, embedded, modified, receiving: notice
-Apache-2.0 WITH LLVM-exception, embedded, modified, receiving in an advertised consumer product: notice
-Apache-2.0 WITH LLVM-exception, embedded, modified, over a network: notice
+Apache-2.0 WITH LLVM-exception, embedded, modified, receiving: nothing
+Apache-2.0 WITH LLVM-exception, embedded, modified, receiving in an advertised consumer product: nothing
+Apache-2.0 WITH LLVM-exception, embedded, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, embedded, modified, neither: nothing
 Beerware, static, unmodified, receiving: notice
 Beerware, static, unmodified, receiving in an advertised consumer product: notice
@@ -1078,13 +1078,13 @@ LGPL-2.0-only, shipped, modified, receiving: notice source changes-stated
 LGPL-2.0-only, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
 LGPL-2.0-only, shipped, modified, over a network: nothing
 LGPL-2.0-only, shipped, modified, neither: nothing
-LGPL-2.0-only, embedded, unmodified, receiving: notice source
-LGPL-2.0-only, embedded, unmodified, receiving in an advertised consumer product: notice source
-LGPL-2.0-only, embedded, unmodified, over a network: notice source
+LGPL-2.0-only, embedded, unmodified, receiving: notice source relinkable
+LGPL-2.0-only, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable
+LGPL-2.0-only, embedded, unmodified, over a network: notice source relinkable
 LGPL-2.0-only, embedded, unmodified, neither: nothing
-LGPL-2.0-only, embedded, modified, receiving: notice source changes-stated
-LGPL-2.0-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
-LGPL-2.0-only, embedded, modified, over a network: notice source changes-stated
+LGPL-2.0-only, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-2.0-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable
+LGPL-2.0-only, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-2.0-only, embedded, modified, neither: nothing
 LGPL-2.0-or-later, static, unmodified, receiving: notice source relinkable
 LGPL-2.0-or-later, static, unmodified, receiving in an advertised consumer product: notice source relinkable
@@ -1110,13 +1110,13 @@ LGPL-2.0-or-later, shipped, modified, receiving: notice source changes-stated
 LGPL-2.0-or-later, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
 LGPL-2.0-or-later, shipped, modified, over a network: nothing
 LGPL-2.0-or-later, shipped, modified, neither: nothing
-LGPL-2.0-or-later, embedded, unmodified, receiving: notice source
-LGPL-2.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source
-LGPL-2.0-or-later, embedded, unmodified, over a network: notice source
+LGPL-2.0-or-later, embedded, unmodified, receiving: notice source relinkable
+LGPL-2.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable
+LGPL-2.0-or-later, embedded, unmodified, over a network: notice source relinkable
 LGPL-2.0-or-later, embedded, unmodified, neither: nothing
-LGPL-2.0-or-later, embedded, modified, receiving: notice source changes-stated
-LGPL-2.0-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
-LGPL-2.0-or-later, embedded, modified, over a network: notice source changes-stated
+LGPL-2.0-or-later, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-2.0-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable
+LGPL-2.0-or-later, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-2.0-or-later, embedded, modified, neither: nothing
 LGPL-2.1-only, static, unmodified, receiving: notice source relinkable
 LGPL-2.1-only, static, unmodified, receiving in an advertised consumer product: notice source relinkable
@@ -1142,13 +1142,13 @@ LGPL-2.1-only, shipped, modified, receiving: notice source changes-stated
 LGPL-2.1-only, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
 LGPL-2.1-only, shipped, modified, over a network: nothing
 LGPL-2.1-only, shipped, modified, neither: nothing
-LGPL-2.1-only, embedded, unmodified, receiving: notice source
-LGPL-2.1-only, embedded, unmodified, receiving in an advertised consumer product: notice source
-LGPL-2.1-only, embedded, unmodified, over a network: notice source
+LGPL-2.1-only, embedded, unmodified, receiving: notice source relinkable
+LGPL-2.1-only, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable
+LGPL-2.1-only, embedded, unmodified, over a network: notice source relinkable
 LGPL-2.1-only, embedded, unmodified, neither: nothing
-LGPL-2.1-only, embedded, modified, receiving: notice source changes-stated
-LGPL-2.1-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
-LGPL-2.1-only, embedded, modified, over a network: notice source changes-stated
+LGPL-2.1-only, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-2.1-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable
+LGPL-2.1-only, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-2.1-only, embedded, modified, neither: nothing
 LGPL-2.1-or-later, static, unmodified, receiving: notice source relinkable
 LGPL-2.1-or-later, static, unmodified, receiving in an advertised consumer product: notice source relinkable
@@ -1174,13 +1174,13 @@ LGPL-2.1-or-later, shipped, modified, receiving: notice source changes-stated
 LGPL-2.1-or-later, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
 LGPL-2.1-or-later, shipped, modified, over a network: nothing
 LGPL-2.1-or-later, shipped, modified, neither: nothing
-LGPL-2.1-or-later, embedded, unmodified, receiving: notice source
-LGPL-2.1-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source
-LGPL-2.1-or-later, embedded, unmodified, over a network: notice source
+LGPL-2.1-or-later, embedded, unmodified, receiving: notice source relinkable
+LGPL-2.1-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable
+LGPL-2.1-or-later, embedded, unmodified, over a network: notice source relinkable
 LGPL-2.1-or-later, embedded, unmodified, neither: nothing
-LGPL-2.1-or-later, embedded, modified, receiving: notice source changes-stated
-LGPL-2.1-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
-LGPL-2.1-or-later, embedded, modified, over a network: notice source changes-stated
+LGPL-2.1-or-later, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-2.1-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable
+LGPL-2.1-or-later, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-2.1-or-later, embedded, modified, neither: nothing
 LGPL-3.0-only, static, unmodified, receiving: notice source relinkable
 LGPL-3.0-only, static, unmodified, receiving in an advertised consumer product: notice source relinkable installation-information
@@ -1206,13 +1206,13 @@ LGPL-3.0-only, shipped, modified, receiving: notice source changes-stated
 LGPL-3.0-only, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
 LGPL-3.0-only, shipped, modified, over a network: nothing
 LGPL-3.0-only, shipped, modified, neither: nothing
-LGPL-3.0-only, embedded, unmodified, receiving: notice source
-LGPL-3.0-only, embedded, unmodified, receiving in an advertised consumer product: notice source installation-information
-LGPL-3.0-only, embedded, unmodified, over a network: notice source
+LGPL-3.0-only, embedded, unmodified, receiving: notice source relinkable
+LGPL-3.0-only, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable installation-information
+LGPL-3.0-only, embedded, unmodified, over a network: notice source relinkable
 LGPL-3.0-only, embedded, unmodified, neither: nothing
-LGPL-3.0-only, embedded, modified, receiving: notice source changes-stated
-LGPL-3.0-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
-LGPL-3.0-only, embedded, modified, over a network: notice source changes-stated
+LGPL-3.0-only, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-3.0-only, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable installation-information
+LGPL-3.0-only, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-3.0-only, embedded, modified, neither: nothing
 LGPL-3.0-or-later, static, unmodified, receiving: notice source relinkable
 LGPL-3.0-or-later, static, unmodified, receiving in an advertised consumer product: notice source relinkable installation-information
@@ -1238,13 +1238,13 @@ LGPL-3.0-or-later, shipped, modified, receiving: notice source changes-stated
 LGPL-3.0-or-later, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
 LGPL-3.0-or-later, shipped, modified, over a network: nothing
 LGPL-3.0-or-later, shipped, modified, neither: nothing
-LGPL-3.0-or-later, embedded, unmodified, receiving: notice source
-LGPL-3.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source installation-information
-LGPL-3.0-or-later, embedded, unmodified, over a network: notice source
+LGPL-3.0-or-later, embedded, unmodified, receiving: notice source relinkable
+LGPL-3.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source relinkable installation-information
+LGPL-3.0-or-later, embedded, unmodified, over a network: notice source relinkable
 LGPL-3.0-or-later, embedded, unmodified, neither: nothing
-LGPL-3.0-or-later, embedded, modified, receiving: notice source changes-stated
-LGPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated installation-information
-LGPL-3.0-or-later, embedded, modified, over a network: notice source changes-stated
+LGPL-3.0-or-later, embedded, modified, receiving: notice source changes-stated relinkable
+LGPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated relinkable installation-information
+LGPL-3.0-or-later, embedded, modified, over a network: notice source changes-stated relinkable
 LGPL-3.0-or-later, embedded, modified, neither: nothing
 MIT, static, unmodified, receiving: notice
 MIT, static, unmodified, receiving in an advertised consumer product: notice
@@ -1726,35 +1726,35 @@ Zlib, embedded, modified, receiving: nothing
 Zlib, embedded, modified, receiving in an advertised consumer product: nothing
 Zlib, embedded, modified, over a network: nothing
 Zlib, embedded, modified, neither: nothing
-Some-License, static, unmodified, receiving: notice source combined-under Some-License
-Some-License, static, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License
-Some-License, static, unmodified, over a network: network-source
+Some-License, static, unmodified, receiving: notice source combined-under Some-License relinkable
+Some-License, static, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License relinkable installation-information advertising-acknowledgement
+Some-License, static, unmodified, over a network: network-source combined-under Some-License
 Some-License, static, unmodified, neither: nothing
-Some-License, static, modified, receiving: notice source changes-stated combined-under Some-License
-Some-License, static, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License
-Some-License, static, modified, over a network: network-source
+Some-License, static, modified, receiving: notice source changes-stated combined-under Some-License relinkable
+Some-License, static, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License relinkable installation-information advertising-acknowledgement
+Some-License, static, modified, over a network: network-source combined-under Some-License
 Some-License, static, modified, neither: nothing
 Some-License, dynamic, unmodified, receiving: notice source combined-under Some-License
-Some-License, dynamic, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License
-Some-License, dynamic, unmodified, over a network: network-source
+Some-License, dynamic, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License installation-information advertising-acknowledgement
+Some-License, dynamic, unmodified, over a network: network-source combined-under Some-License
 Some-License, dynamic, unmodified, neither: nothing
 Some-License, dynamic, modified, receiving: notice source changes-stated combined-under Some-License
-Some-License, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License
-Some-License, dynamic, modified, over a network: network-source
+Some-License, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License installation-information advertising-acknowledgement
+Some-License, dynamic, modified, over a network: network-source combined-under Some-License
 Some-License, dynamic, modified, neither: nothing
 Some-License, shipped, unmodified, receiving: notice source
-Some-License, shipped, unmodified, receiving in an advertised consumer product: notice source
-Some-License, shipped, unmodified, over a network: nothing
+Some-License, shipped, unmodified, receiving in an advertised consumer product: notice source installation-information advertising-acknowledgement
+Some-License, shipped, unmodified, over a network: network-source
 Some-License, shipped, unmodified, neither: nothing
 Some-License, shipped, modified, receiving: notice source changes-stated
-Some-License, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
-Some-License, shipped, modified, over a network: nothing
+Some-License, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information advertising-acknowledgement
+Some-License, shipped, modified, over a network: network-source
 Some-License, shipped, modified, neither: nothing
-Some-License, embedded, unmodified, receiving: notice source combined-under Some-License
-Some-License, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License
-Some-License, embedded, unmodified, over a network: notice source combined-under Some-License network-source
+Some-License, embedded, unmodified, receiving: notice source combined-under Some-License relinkable
+Some-License, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License relinkable installation-information advertising-acknowledgement
+Some-License, embedded, unmodified, over a network: notice source combined-under Some-License relinkable network-source
 Some-License, embedded, unmodified, neither: nothing
-Some-License, embedded, modified, receiving: notice source changes-stated combined-under Some-License
-Some-License, embedded, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License
-Some-License, embedded, modified, over a network: notice source changes-stated combined-under Some-License network-source
+Some-License, embedded, modified, receiving: notice source changes-stated combined-under Some-License relinkable
+Some-License, embedded, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Some-License relinkable installation-information advertising-acknowledgement
+Some-License, embedded, modified, over a network: notice source changes-stated combined-under Some-License relinkable network-source
 Some-License, embedded, modified, neither: nothing

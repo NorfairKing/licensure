@@ -38,6 +38,11 @@ spec = do
         Left _ -> pure ()
         Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
 
+    it "is read only with audiences that receive, use or are advertised something, which a misspelling leaves none of" $
+      case eitherDecodeJSONViaCodec "{\"audiences\":{\"customers\":{\"binary\":true}}}" of
+        Left _ -> pure ()
+        Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
+
     it "reads what an audience leaves out as what it does not receive or do" $
       eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"network\":true}}}"
         `shouldBe` Right

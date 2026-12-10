@@ -15,6 +15,7 @@ module Licensure.Obligation
     termsObligations,
     OurWork (..),
     mayBeCombinedUnder,
+    combinesInto,
     Unmet (..),
     Declaration (..),
     renderDeclaration,
@@ -24,6 +25,7 @@ where
 
 import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
@@ -101,8 +103,8 @@ data Conditions = Conditions
 
 -- | What a license obliges us to towards one audience, under the conditions
 -- its part is used in.
--- An audience that neither receives a part nor uses it over a network is
--- owed nothing for it.
+-- An audience that neither receives a part, nor uses it over a network, nor
+-- is advertised to, is owed nothing for it.
 -- A license licensure does not know is taken to oblige us to everything it
 -- could.
 licenseObligations :: License -> Conditions -> [Obligation]
@@ -110,18 +112,24 @@ licenseObligations license conditions =
   let audience = conditionsAudience conditions
       use = conditionsUse conditions
       received = receives conditions
-      -- What is shipped alongside is only handed on, so it is no part of what
-      -- anyone uses over a network, and its license does not reach what it
-      -- is shipped with.
+      -- What is shipped alongside is only handed on, so its license does not
+      -- reach what it is shipped with.
       combined = case use of
         SectionStatic -> True
         SectionDynamic -> True
         SectionEmbedded -> True
         SectionShipped -> False
-      usedOverNetwork = case (audienceNetwork audience, use) of
-        (NetworkInteraction, SectionShipped) -> False
-        (NetworkInteraction, _) -> True
-        (NetworkNone, _) -> False
+      -- What is compiled in, rather than loaded or handed on.
+      compiledIn = case use of
+        SectionStatic -> True
+        SectionEmbedded -> True
+        SectionDynamic -> False
+        SectionShipped -> False
+      -- A program shipped alongside can be what those who use what is
+      -- distributed over a network interact with, so it counts as used too.
+      usedOverNetwork = case audienceNetwork audience of
+        NetworkInteraction -> True
+        NetworkNone -> False
       modified = case conditionsModified conditions of
         ModifiedPatched -> True
         ModifiedUnpatched -> False
@@ -138,27 +146,33 @@ licenseObligations license conditions =
       notice :: [Obligation]
       notice = when received [ObligationNotice]
       -- The advertising clause of the original BSD license and its
-      -- descendants.
+      -- descendants binds all advertising that mentions what it covers,
+      -- whoever sees it.
       advertisingClause :: [Obligation]
-      advertisingClause = when received (ObligationNotice : when advertised [ObligationAdvertisingAcknowledgement])
+      advertisingClause = notice ++ when advertised [ObligationAdvertisingAcknowledgement]
       apache :: [Obligation]
       apache = when received (ObligationNotice : when modified [ObligationChangesStated])
       copyleftOf :: [Obligation] -> [Obligation]
       copyleftOf combination =
         when received (concat [[ObligationNotice, ObligationSource], when modified [ObligationChangesStated], combination])
+      installationInformation :: [Obligation]
+      installationInformation = when (received && userProduct) [ObligationInstallationInformation]
       -- The GPL makes the whole of what it is compiled or loaded into its own.
       gpl :: [Obligation]
       gpl = copyleftOf (when combined [ObligationCombinedUnder license])
       gpl3 :: [Obligation]
-      gpl3 = gpl ++ when (received && userProduct) [ObligationInstallationInformation]
+      gpl3 = gpl ++ installationInformation
+      -- The AGPL asks that a version of it modified, which includes one
+      -- combined with what is ours, offers its source to those who use it
+      -- over a network.
       agpl :: [Obligation]
-      agpl = gpl3 ++ when usedOverNetwork (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
+      agpl = gpl3 ++ when (usedOverNetwork && (modified || combined)) (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
       -- The LGPL lets what loads it stay as it is, but asks that what it is
       -- compiled into can be relinked with a modified version of it.
       lgpl :: [Obligation]
-      lgpl = copyleftOf (when (use == SectionStatic) [ObligationRelinkable])
+      lgpl = copyleftOf (when compiledIn [ObligationRelinkable])
       lgpl3 :: [Obligation]
-      lgpl3 = lgpl ++ when (received && userProduct) [ObligationInstallationInformation]
+      lgpl3 = lgpl ++ installationInformation
       -- The MPL asks for the source of its own files, and nothing of what they
       -- are compiled into.
       mpl :: [Obligation]
@@ -166,17 +180,19 @@ licenseObligations license conditions =
       unknown :: [Obligation]
       unknown =
         concat
-          [ copyleftOf (when combined [ObligationCombinedUnder license]),
-            when usedOverNetwork [ObligationNetworkSource]
+          [ copyleftOf (concat [when combined [ObligationCombinedUnder license], when compiledIn [ObligationRelinkable]]),
+            installationInformation,
+            when advertised [ObligationAdvertisingAcknowledgement],
+            when usedOverNetwork (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
           ]
    in case license of
         License0BSD -> nothing
         LicenseAGPL3Only -> agpl
         LicenseAGPL3OrLater -> agpl
         LicenseApache2 -> apache
-        -- LLVM's exception waives what Apache 2.0 asks of compiled code, but
-        -- not of its source.
-        LicenseApache2WithLLVMException -> notice
+        -- LLVM's exception waives what Apache 2.0 asks of the portions of it
+        -- that compiling embeds in object code, and nothing else.
+        LicenseApache2WithLLVMException -> if compiledIn then nothing else apache
         LicenseBeerware -> notice
         LicenseBrianGladman3Clause -> notice
         LicenseBSD2Clause -> notice
@@ -192,13 +208,18 @@ licenseObligations license conditions =
         LicenseGPL2OrLater -> gpl
         LicenseGPL3Only -> gpl3
         LicenseGPL3OrLater -> gpl3
-        -- Each of these exceptions permits linking into anything, leaving
-        -- only the notice.
+        -- The runtime of GCC, which its exception lets compiled programs
+        -- carry under any terms, and which licensure takes to cover the
+        -- runtime libraries shipped beside them as well.
         LicenseGPL3OrLaterWithGCCException31 -> notice
+        -- Code that its exception lets anything link.
         LicenseGPL2OrLaterWithGCCException20 -> notice
         LicenseGPL2OnlyWithGCCException20 -> notice
         LicenseLGPL21OrLaterWithGCCException20 -> notice
+        -- The skeleton of Bison, which its exception lets the parsers it
+        -- generates carry under any terms.
         LicenseGPL3OrLaterWithBisonException22 -> notice
+        -- Permission notices that ask only to be kept.
         LicenseRefHPSGISTL -> notice
         LicenseRefMITSIPB -> notice
         LicenseRefCostelloPunycode -> notice
@@ -264,12 +285,28 @@ mayBeCombinedUnder ourWork target = case ourWork of
 -- | Whether code under one license may be part of a whole offered under
 -- another.
 combinesInto :: License -> License -> Bool
-combinesInto license target
+combinesInto license target =
+  let -- A whole offered under a version of a license or any later one may be
+      -- offered under any of those versions.
+      laterVersions :: [(License, [License])]
+      laterVersions =
+        [ (LicenseGPL2OrLater, [LicenseGPL2Only, LicenseGPL2OrLater, LicenseGPL3Only, LicenseGPL3OrLater]),
+          (LicenseGPL3OrLater, [LicenseGPL3Only, LicenseGPL3OrLater]),
+          (LicenseAGPL3OrLater, [LicenseAGPL3Only, LicenseAGPL3OrLater])
+        ]
+      versionsOf :: [License]
+      versionsOf = fromMaybe [target] (lookup target laterVersions)
+   in any (combinesIntoVersion license) versionsOf
+
+-- | Whether code under one license may be part of a whole offered under one
+-- version of another.
+combinesIntoVersion :: License -> License -> Bool
+combinesIntoVersion license target
   | license == target = True
   | otherwise =
       let -- What only asks for its notice combines into anything.
           permissive = True
-          gpl2OrLaterTargets = target `elem` (LicenseGPL2OnlyWithGCCException20 : LicenseGPL2Only : LicenseGPL2OrLater : gpl3Family)
+          gpl2Targets = target `elem` (LicenseGPL2Only : LicenseGPL2OrLater : gpl3Targets)
        in case license of
             License0BSD -> permissive
             LicenseApache2WithLLVMException -> permissive
@@ -312,30 +349,35 @@ combinesInto license target
             LicenseOFL11 -> False
             -- Apache 2.0 combines into version 3 of the GPL family, and not
             -- into version 2.
-            LicenseApache2 -> target `elem` gpl3Family
+            LicenseApache2 -> target `elem` gpl3Targets
             LicenseGPL2Only -> False
-            LicenseGPL2OrLater -> gpl2OrLaterTargets
+            LicenseGPL2OrLater -> gpl2Targets
             LicenseGPL2OnlyWithGCCException20 -> target == LicenseGPL2Only
-            LicenseGPL2OrLaterWithGCCException20 -> gpl2OrLaterTargets
-            LicenseGPL3Only -> target `elem` [LicenseGPL3OrLaterWithGCCException31, LicenseAGPL3Only, LicenseAGPL3OrLater]
-            LicenseGPL3OrLater -> target `elem` gpl3Family
-            LicenseGPL3OrLaterWithGCCException31 -> target `elem` gpl3Family
-            LicenseGPL3OrLaterWithBisonException22 -> target `elem` gpl3Family
-            LicenseAGPL3Only -> False
-            LicenseAGPL3OrLater -> target == LicenseAGPL3Only
+            LicenseGPL2OrLaterWithGCCException20 -> gpl2Targets
+            -- Version 3 of the GPL and the AGPL each let their code be
+            -- combined with the other's.
+            LicenseGPL3Only -> target `elem` [LicenseAGPL3Only, LicenseAGPL3OrLater]
+            LicenseGPL3OrLater -> target `elem` gpl3Targets
+            LicenseGPL3OrLaterWithGCCException31 -> target `elem` gpl3Targets
+            LicenseGPL3OrLaterWithBisonException22 -> target `elem` gpl3Targets
+            LicenseAGPL3Only -> target `elem` [LicenseGPL3Only, LicenseGPL3OrLater]
+            LicenseAGPL3OrLater -> target `elem` gpl3Targets
             -- The LGPL lets code under it be offered under the GPL instead.
-            LicenseLGPL2Only -> gpl2OrLaterTargets
-            LicenseLGPL2OrLater -> gpl2OrLaterTargets
-            LicenseLGPL21Only -> gpl2OrLaterTargets
-            LicenseLGPL21OrLater -> gpl2OrLaterTargets
-            LicenseLGPL21OrLaterWithGCCException20 -> gpl2OrLaterTargets
-            LicenseLGPL3Only -> target `elem` gpl3Family
-            LicenseLGPL3OrLater -> target `elem` gpl3Family
-            LicenseMPL2 -> gpl2OrLaterTargets
+            LicenseLGPL2Only -> gpl2Targets
+            LicenseLGPL2OrLater -> gpl2Targets
+            LicenseLGPL21Only -> gpl2Targets
+            LicenseLGPL21OrLater -> gpl2Targets
+            LicenseLGPL21OrLaterWithGCCException20 -> gpl2Targets
+            LicenseLGPL3Only -> target `elem` gpl3Targets
+            LicenseLGPL3OrLater -> target `elem` gpl3Targets
+            -- The MPL lets code under it be combined with code under the GPL,
+            -- which it names as a secondary license.
+            LicenseMPL2 -> gpl2Targets
             LicenseOther _ -> False
 
-gpl3Family :: [License]
-gpl3Family = [LicenseGPL3Only, LicenseGPL3OrLater, LicenseAGPL3Only, LicenseAGPL3OrLater, LicenseLGPL3Only, LicenseLGPL3OrLater]
+-- | The licenses of version 3 of the GPL family that make a whole their own.
+gpl3Targets :: [License]
+gpl3Targets = [LicenseGPL3Only, LicenseGPL3OrLater, LicenseAGPL3Only, LicenseAGPL3OrLater]
 
 -- | Why an obligation cannot be met for an audience.
 data Unmet

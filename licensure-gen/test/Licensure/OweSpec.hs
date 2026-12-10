@@ -598,7 +598,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "s" "1" SectionShipped [LicenseGPL2Only] True False)
-                  { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource],
+                  { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
                     owedPartOverridden =
                       [ Overridden "licenses" (Just "Its library is GPL-2.0-only."),
                         Overridden "obligations.source" (Just "The source is offered in writing.")
@@ -936,7 +936,10 @@ spec = do
               ]
           }
         noInputs
-        `shouldBe` Left [OweProblemUnmet "unknown" Nothing "recipients" (ObligationCombinedUnder (LicenseOther "LicenseRef-Unknown")) UnmetOurWorkIncompatible]
+        `shouldBe` Left
+          [ OweProblemUnmet "unknown" Nothing "recipients" ObligationRelinkable UnmetWithoutOwnSource,
+            OweProblemUnmet "unknown" Nothing "recipients" (ObligationCombinedUnder (LicenseOther "LicenseRef-Unknown")) UnmetOurWorkIncompatible
+          ]
 
     it "lists what is owed under a license the policy declares" $
       run
@@ -964,6 +967,72 @@ spec = do
           }
         noInputs
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Gone", OweProblemLicenseTermsUnneeded "MIT"]
+
+    it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "gpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseGPL2Only True)]},
+                (static "apache") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseApache2 True)]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left [OweProblemCombinationRefused "gpl" LicenseGPL2Only "apache" LicenseApache2]
+
+    it "takes the choice that does not make the whole its own over one that does" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "either") {packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseGPL3Only True)) (ExpressionLeaf (PackageLicense LicenseMPL2 True) :| [])]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "either" "1" SectionStatic [LicenseMPL2] True True)
+                  { owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseGPL3Only) (ExpressionLeaf LicenseMPL2 :| []))
+                  }
+              ]
+          )
+
+    it "takes a part patched where any package of its name and version is" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseApache2 True)]},
+                (static "a")
+                  { packageLicenses = [ExpressionLeaf (PackageLicense LicenseApache2 True)],
+                    packageOutputs = [Output "dev" (StorePath "/nix/store/h-a-1-dev")],
+                    packageModified = ModifiedPatched
+                  }
+              ]
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseApache2] True True)
+                  { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationChangesStated]
+                  }
+              ]
+          )
+
+    it "reports a declaration of how we meet what nothing owed asks for" $
+      run
+        emptyManifest {manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared (Just "Our advertising acknowledges it.") (Just "We publish it.")}}
+        noInputs
+        `shouldBe` Left [OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement, OweProblemDeclarationUnneeded DeclarationInstallationInformation]
 
     it "refuses a library under the LGPL compiled in for an audience that does not receive our source, to relink it with" $
       run
@@ -1060,7 +1129,7 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart "s" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed False False) (Map.singleton "recipients" [ObligationNotice]) [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
+              [ OwedPart "s" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed False False) Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
                 OwedPart "d" "1" SectionDynamic [LicenseLGPL21Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
                 OwedPart "sh" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
                 OwedPart "e" "1" SectionEmbedded [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
@@ -1761,7 +1830,7 @@ spec = do
     let free license = PackageLicense license True
     -- What each choice owes: the GPL its source and notice, MIT and Apache
     -- their notice, and CC0 nothing.
-    let owedBy licenses = Owed (any (`elem` [LicenseGPL3Only, LicenseMIT, LicenseApache2]) licenses) (LicenseGPL3Only `elem` licenses)
+    let owedBy licenses = concat [[ObligationNotice | any (`elem` [LicenseGPL3Only, LicenseMIT, LicenseApache2]) licenses], [ObligationSource | LicenseGPL3Only `elem` licenses]]
     it "takes nothing where nothing is accepted" $
       bestChoice (const False) owedBy (const True) ([free LicenseMIT] :| []) `shouldBe` Nothing
 
@@ -1928,6 +1997,9 @@ spec = do
               OweProblemUnmet "a" Nothing "users" ObligationChangesStated UnmetWithoutOwnSource,
               OweProblemVendoredUnlicensed "a" "v",
               OweProblemLicenseTermsUnneeded "LicenseRef-a",
+              OweProblemCombinationRefused "a" LicenseGPL2Only "b" LicenseApache2,
+              OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement,
+              OweProblemDeclarationUnneeded DeclarationInstallationInformation,
               OweProblemUnfree "a" [LicenseOther "unfree"],
               OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
               OweProblemUnparseableCabalFile "a",

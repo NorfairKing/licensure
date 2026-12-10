@@ -161,7 +161,7 @@ let
       # from, with the patches nixpkgs applies.
       sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ]));
       # Whether it is patched, which some licenses ask to be made known.
-      modified = lib.toList (pkg.patches or [ ]) != [ ];
+      modified = lib.toList (pkg.patches or [ ]) ++ lib.toList (pkg.cargoPatches or [ ]) != [ ];
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);

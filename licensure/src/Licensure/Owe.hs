@@ -145,7 +145,9 @@ obligationsOf manifest inputs =
             unneededTermsProblems manifest packages,
             staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
-            duplicateProblems parts
+            duplicateProblems parts,
+            combinationProblems parts,
+            unneededDeclarationProblems policy parts
           ]
    in case nubOrdOn renderOweProblem problems of
         [] -> Right (Obligations parts)
@@ -358,7 +360,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                     [ [OweProblemUnfree name licenses | null licenses || not (all packageLicenseFree choice)],
                       unmetProblems policy ourWork name Nothing (owedUnder licenses)
                     ]
-            chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (owedOf . owedUnder) (namedByAny rootFiles) choices
+            chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . owedUnder) (namedByAny rootFiles) choices
             vendoredOwed :: VendoredCode -> Map Text [Obligation]
             vendoredOwed code = owedTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
             vendoredProblems = case vendoredResult of
@@ -415,14 +417,14 @@ chooseLicenses ::
   Section ->
   ([PackageLicense] -> Bool) ->
   ([PackageLicense] -> [OweProblem]) ->
-  ([License] -> Owed) ->
+  ([License] -> [Obligation]) ->
   (License -> Bool) ->
   NonEmpty [PackageLicense] ->
   Either [OweProblem] ([License], [OweProblem])
-chooseLicenses (override, origin) name section accepts refusal owedBy hasLicenseFile choices =
+chooseLicenses (override, origin) name section accepts refusal obligationsBy hasLicenseFile choices =
   let licensesOf :: [PackageLicense] -> [License]
       licensesOf = map packageLicense
-      automatic = bestChoice accepts owedBy hasLicenseFile choices
+      automatic = bestChoice accepts obligationsBy hasLicenseFile choices
       refused :: [PackageLicense] -> [OweProblem]
       refused choice = case choices of
         _ :| [] -> refusal choice
@@ -443,19 +445,26 @@ chooseLicenses (override, origin) name section accepts refusal owedBy hasLicense
                   )
 
 -- | The choice licensure takes of those accepted: the one that asks least of
--- us, preferring one whose notices the root of its source holds a license
--- file named for, so that what it asks can be done, and of those that ask
--- as much, the one listed first.
-bestChoice :: ([PackageLicense] -> Bool) -> ([License] -> Owed) -> (License -> Bool) -> NonEmpty [PackageLicense] -> Maybe [PackageLicense]
-bestChoice accepts owedBy hasLicenseFile choices =
-  let rank :: [PackageLicense] -> (Bool, NoticeCost)
+-- us, by what reaches furthest first: the whole of what it is in, then what
+-- is ours, then its own source, then its notice, preferring one whose
+-- notices the root of its source holds a license file named for, so that
+-- what it asks can be done, and of those that ask as much, the one listed
+-- first.
+bestChoice :: ([PackageLicense] -> Bool) -> ([License] -> [Obligation]) -> (License -> Bool) -> NonEmpty [PackageLicense] -> Maybe [PackageLicense]
+bestChoice accepts obligationsBy hasLicenseFile choices =
+  let rank :: [PackageLicense] -> (Bool, Bool, Bool, NoticeCost)
       rank choice =
         let licenses = map packageLicense choice
+            obligations = obligationsBy licenses
             noticeCost
-              | any (\license -> owedNotice (owedBy [license]) && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
-              | owedNotice (owedBy licenses) = NoticeCostNamed
+              | any (\license -> ObligationNotice `elem` obligationsBy [license] && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
+              | ObligationNotice `elem` obligations = NoticeCostNamed
               | otherwise = NoticeCostNone
-         in (owedSource (owedBy licenses), noticeCost)
+         in ( not (null [() | ObligationCombinedUnder _ <- obligations]),
+              any (`elem` [ObligationRelinkable, ObligationNetworkSource]) obligations,
+              any ofSource obligations,
+              noticeCost
+            )
    in case sortOn rank (filter accepts (NE.toList choices)) of
         [] -> Nothing
         best : _ -> Just best
@@ -622,7 +631,9 @@ mergePackages :: Package -> Package -> Package
 mergePackages package other =
   package
     { packageSource = packageSource package <|> packageSource other,
-      packageSources = nubOrd (packageSources package ++ packageSources other)
+      packageSources = nubOrd (packageSources package ++ packageSources other),
+      -- Patching either is patching the part.
+      packageModified = if ModifiedPatched `elem` [packageModified package, packageModified other] then ModifiedPatched else ModifiedUnpatched
     }
 
 -- | What licenses oblige us to towards each audience that is owed anything,
@@ -669,20 +680,70 @@ unneededTermsProblems manifest packages =
 owedOf :: Map Text [Obligation] -> Owed
 owedOf owed =
   let obligations = concat (Map.elems owed)
-      ofSource :: Obligation -> Bool
-      ofSource = \case
-        ObligationNotice -> False
-        ObligationSource -> True
-        ObligationChangesStated -> True
-        ObligationRelinkable -> False
-        ObligationCombinedUnder _ -> False
-        ObligationNetworkSource -> True
-        ObligationAdvertisingAcknowledgement -> False
-        ObligationInstallationInformation -> False
    in Owed
         { owedNotice = ObligationNotice `elem` obligations,
           owedSource = any ofSource obligations
         }
+
+-- | Whether an obligation is met by the source of a part coming along: its
+-- own, which comes with its patches, and which is what is offered to those
+-- who use it over a network.
+ofSource :: Obligation -> Bool
+ofSource = \case
+  ObligationNotice -> False
+  ObligationSource -> True
+  ObligationChangesStated -> True
+  ObligationRelinkable -> False
+  ObligationCombinedUnder _ -> False
+  ObligationNetworkSource -> True
+  ObligationAdvertisingAcknowledgement -> False
+  ObligationInstallationInformation -> False
+
+-- | The parts that ask that the whole of what they are compiled or loaded
+-- into is offered under their license, beside a part in that whole, or code
+-- of others it holds, whose license may not be: licensure takes everything
+-- compiled or loaded into what is distributed as one whole.
+combinationProblems :: [OwedPart] -> [OweProblem]
+combinationProblems parts =
+  let inWhole :: OwedPart -> Bool
+      inWhole part = case owedPartUse part of
+        SectionStatic -> True
+        SectionDynamic -> True
+        SectionEmbedded -> True
+        SectionShipped -> False
+      whole = filter inWhole parts
+      combinedUnder :: Map Text [Obligation] -> [License]
+      combinedUnder owed = [license | obligations <- Map.elems owed, ObligationCombinedUnder license <- obligations]
+      targetsOf :: OwedPart -> [License]
+      targetsOf part = nubOrd (combinedUnder (owedPartOwedTo part) ++ concatMap (combinedUnder . owedVendoredOwedTo) (owedPartVendored part))
+      licensesOf :: OwedPart -> [License]
+      licensesOf part = nubOrd (owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part))
+   in nubOrdOn
+        renderOweProblem
+        [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) license
+        | part <- whole,
+          target <- targetsOf part,
+          other <- whole,
+          license <- licensesOf other,
+          not (combinesInto license target)
+        ]
+
+-- | The declarations of how we meet what no licenses page can that nothing
+-- owed asks for.
+unneededDeclarationProblems :: Policy -> [OwedPart] -> [OweProblem]
+unneededDeclarationProblems policy parts =
+  let owed = concat [obligations | part <- parts, byAudience <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part), obligations <- Map.elems byAudience]
+      declared = policyDeclared policy
+   in concat
+        [ [ OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement
+          | isJust (declaredAdvertisingAcknowledgement declared),
+            ObligationAdvertisingAcknowledgement `notElem` owed
+          ],
+          [ OweProblemDeclarationUnneeded DeclarationInstallationInformation
+          | isJust (declaredInstallationInformation declared),
+            ObligationInstallationInformation `notElem` owed
+          ]
+        ]
 
 -- | The obligations of a part, or of the code of another project it holds,
 -- that cannot be met for the audience they are owed to.
@@ -764,8 +825,14 @@ applyObligationsOverride override part =
     Nothing -> part
     Just obligations ->
       let owed = owedPartOwed part
+          -- An obligation someone overrode is no longer owed to anyone.
+          waived :: Obligation -> Bool
+          waived obligation =
+            (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
+              || (obligationsOverrideSource obligations == Just False && ofSource obligation)
        in part
-            { owedPartOwed =
+            { owedPartOwedTo = Map.filter (not . null) (Map.map (filter (not . waived)) (owedPartOwedTo part)),
+              owedPartOwed =
                 Owed
                   { owedNotice = fromMaybe (owedNotice owed) (obligationsOverrideNotice obligations),
                     owedSource = fromMaybe (owedSource owed) (obligationsOverrideSource obligations)
@@ -860,6 +927,10 @@ data OweProblem
   | OweProblemVendoredUndeclared !Text
   | OweProblemVendoredUnlicensed !Text !Text
   | OweProblemLicenseTermsUnneeded !Text
+  | -- | A part asks that the whole is offered under a license, but another
+    -- part in it is under a license that may not be.
+    OweProblemCombinationRefused !Text !License !Text !License
+  | OweProblemDeclarationUnneeded !Declaration
   | OweProblemStaleVendored !Text
   | OweProblemNoChoiceAccepted !Text !Section ![[License]]
   | OweProblemNotAChoice !Text ![License] ![[License]]
@@ -928,6 +999,10 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack path, "but no file it compiles or includes falls to that path rather than a more specific one, so that can go."]
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
+  OweProblemCombinationRefused name target other license ->
+    unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicense target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicense license), ","], "which may not be."]
+  OweProblemDeclarationUnneeded declaration ->
+    unwords [concat ["policy.declared.", Text.unpack (renderDeclaration declaration), ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
     unwords [concat ["policy.licenses.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->

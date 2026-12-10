@@ -9,6 +9,9 @@ a: it owes users its source, which cannot be met: they do not receive the source
 a: it owes users notice of the changes made to it, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: the code of v it holds names no license, so say under which it is.
 policy.licenses."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
+a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be.
+policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
+policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.
 a: its cabal file could not be parsed, so what it compiles is unknown.

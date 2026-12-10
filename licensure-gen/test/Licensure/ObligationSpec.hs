@@ -75,7 +75,44 @@ spec = do
 
     it "owes everything it could under a license it does not know" $
       licenseObligations (LicenseOther "Some-License") (Conditions SectionStatic ModifiedPatched recipients {audienceNetwork = NetworkInteraction})
-        `shouldBe` [ObligationNotice, ObligationSource, ObligationChangesStated, ObligationCombinedUnder (LicenseOther "Some-License"), ObligationNetworkSource]
+        `shouldBe` [ObligationNotice, ObligationSource, ObligationChangesStated, ObligationCombinedUnder (LicenseOther "Some-License"), ObligationRelinkable, ObligationNetworkSource]
+
+    it "owes the acknowledgement of a license with an advertising clause to an audience it is advertised to, whether or not it receives it" $
+      forAllValid $ \use ->
+        licenseObligations
+          LicenseBSD4Clause
+          ( Conditions
+              use
+              ModifiedUnpatched
+              ( recipients
+                  { audienceBinaries = BinariesWithheld,
+                    audienceAdvertising = AdvertisingDone
+                  }
+              )
+          )
+          `shouldBe` [ObligationAdvertisingAcknowledgement]
+
+    it "asks that what is embedded under the LGPL can be relinked, as what is compiled in" $
+      licenseObligations LicenseLGPL21Only (Conditions SectionEmbedded ModifiedUnpatched recipients)
+        `shouldBe` [ObligationNotice, ObligationSource, ObligationRelinkable]
+
+    it "owes those who use a modified program under the AGPL over a network its source, though it is only shipped" $
+      licenseObligations
+        LicenseAGPL3Only
+        ( Conditions
+            SectionShipped
+            ModifiedPatched
+            ( recipients
+                { audienceBinaries = BinariesWithheld,
+                  audienceNetwork = NetworkInteraction
+                }
+            )
+        )
+        `shouldBe` [ObligationNetworkSource]
+
+    it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled in" $ do
+      licenseObligations LicenseApache2WithLLVMException (Conditions SectionStatic ModifiedPatched recipients) `shouldBe` []
+      licenseObligations LicenseApache2WithLLVMException (Conditions SectionDynamic ModifiedPatched recipients) `shouldBe` [ObligationNotice, ObligationChangesStated]
 
   describe "mayBeCombinedUnder" $ do
     it "knows what every license combines into" $

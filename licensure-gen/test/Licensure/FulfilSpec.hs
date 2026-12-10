@@ -400,6 +400,19 @@ spec = do
               licensesShipped = [Part "a" "2" [LicenseMIT] (Just "four") [] []]
             }
 
+    it "reports a fulfilment of a name that one of a version of every part of that name shadows as stale" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ("a", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-notice")}),
+                  ("a@1", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-notice")})
+                ]
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-notice", "notice")]}
+        `shouldBe` Left [FulfilProblemStale "a"]
+
     it "reports a fulfilment of a version of a part that no part of that name has as stale" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseMIT] True False])

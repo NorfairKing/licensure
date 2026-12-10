@@ -19,9 +19,9 @@ module Licensure.Policy
 where
 
 import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Containers ()
@@ -73,15 +73,31 @@ data Audience = Audience
   }
   deriving (Show, Eq, Generic)
 
-instance Validity Audience
+instance Validity Audience where
+  validate audience =
+    mconcat
+      [ genericValidate audience,
+        declare "It receives, uses or is advertised something" $ owedAnything audience
+      ]
+
+-- | Whether an audience can be owed anything: whether it receives what is
+-- distributed, uses it over a network, or is advertised it.
+owedAnything :: Audience -> Bool
+owedAnything audience =
+  audienceBinaries audience == BinariesReceived
+    || audienceNetwork audience == NetworkInteraction
+    || audienceAdvertising audience == AdvertisingDone
 
 instance HasCodec Audience where
   codec =
-    object "Audience" $
-      Audience
+    bimapCodec
+      (\audience -> if owedAnything audience then Right audience else Left "An audience that receives nothing, uses nothing over a network and is advertised nothing is owed nothing, which is likely a misspelling: say what it receives.")
+      id
+      $ object "Audience"
+      $ Audience
         <$> optionalFieldWithOmittedDefaultWith "binaries" (flag BinariesReceived BinariesWithheld) BinariesWithheld "Whether they receive what is distributed" .= audienceBinaries
         <*> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
-        <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they interact with what is distributed over a network, without receiving it" .= audienceNetwork
+        <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they use what is distributed over a network" .= audienceNetwork
         <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
         <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
 

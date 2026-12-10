@@ -345,23 +345,28 @@ owesAnything part =
 -- | The fulfilments that match nothing owed any more.
 staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]
 staleFulfilmentProblems obligations fulfilments =
-  let -- What every part of a name vendors, because one fulfilment is about
-      -- all of them.
-      -- Every part is found by its name, and by its name and version.
-      vendoredByName :: Map Text (Set.Set Text)
-      vendoredByName =
+  let user = fulfilmentsParts fulfilments
+      -- The user's fulfilment a part takes: that of its name and version,
+      -- or else that of its name.
+      keyOf :: OwedPart -> Text
+      keyOf part =
+        let versioned = versionedKey (owedPartName part) (owedPartVersion part)
+         in if Map.member versioned user then versioned else owedPartName part
+      -- What every part that takes a fulfilment vendors, because one
+      -- fulfilment is about all of them.
+      vendoredByKey :: Map Text (Set.Set Text)
+      vendoredByKey =
         Map.fromListWith
           Set.union
-          [ (key, Set.fromList (map owedVendoredName (owedPartVendored part)))
+          [ (keyOf part, Set.fromList (map owedVendoredName (owedPartVendored part)))
           | part <- unObligations obligations,
-            owesAnything part,
-            key <- [owedPartName part, versionedKey (owedPartName part) (owedPartVersion part)]
+            owesAnything part
           ]
    in concat
-        [ case Map.lookup name vendoredByName of
+        [ case Map.lookup name vendoredByKey of
             Nothing -> [FulfilProblemStale name]
             Just vendoredNames -> [FulfilProblemStaleVendored name vendored | vendored <- Map.keys (fulfilmentVendored fulfilment), not (Set.member vendored vendoredNames)]
-        | (name, fulfilment) <- Map.toList (fulfilmentsParts fulfilments)
+        | (name, fulfilment) <- Map.toList user
         ]
 
 data FulfilProblem
