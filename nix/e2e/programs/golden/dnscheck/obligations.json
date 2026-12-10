@@ -1643,11 +1643,6 @@
                     "what": "obligations.notice"
                 }
             ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
             "source": "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz",
             "sources": [
                 "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz"

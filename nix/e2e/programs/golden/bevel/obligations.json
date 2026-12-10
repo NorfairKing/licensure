@@ -4105,11 +4105,6 @@
                     "what": "obligations.notice"
                 }
             ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
             "source": "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz",
             "sources": [
                 "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz"
@@ -4219,13 +4214,8 @@
             ],
             "name": "linux-raw-sys",
             "obligations": {
-                "notice": true,
+                "notice": false,
                 "source": false
-            },
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
             },
             "source": "/nix/store/a06iq4al6nhlidkmh1ys6kibp50q4j5h-linux-raw-sys-0.12.1",
             "sources": [
@@ -6656,13 +6646,8 @@
             ],
             "name": "rustix",
             "obligations": {
-                "notice": true,
+                "notice": false,
                 "source": false
-            },
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
             },
             "source": "/nix/store/0sk0swpar8s6rxlwfjrqhxvxizyqlj5x-rustix-1.1.4",
             "sources": [
