@@ -181,6 +181,7 @@ let
       # centjes-switzerland runs typst, whose store path is spliced into its
       # wrapper.
       extraRoots = [ (pkgsOf sources.centjes).typst ];
+      parts.centjes-vim.vendored = { code = [ ]; reason = "Its source is the vim syntax and filetype files of its own."; };
     };
     autorecorder = accepted {
       checkPkgs = pkgsOf sources.autorecorder;
@@ -230,7 +231,12 @@ let
       isOurs = ofAuthor "bevel";
       # They declare no license nixpkgs knows, or an unfree one.
       copyrightHeld = authorHolds [ "bevel-api" "bevel-api-gen" "bevel-api-server" "bevel-api-server-data" "bevel-api-server-data-gen" "bevel-api-server-gen" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-client-data-gen" "bevel-data" "bevel-data-gen" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ];
-      parts.x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
+      parts = {
+        x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
+        bevel-gather.vendored = { code = [ ]; reason = "Its source is one C file of its own, which only includes the headers of libc and sqlite."; };
+        bevel-harness.vendored = { code = [ ]; reason = "Its source is the bash and zsh scripts of its own."; };
+        bevel-select.vendored = { code = [ ]; reason = "Its workspace holds only its own crate; those it depends on are crates of their own."; };
+      };
     };
     ripgrep = accepted {
       packages = [ pkgs.ripgrep ];
@@ -272,6 +278,10 @@ let
       # It declares no license.
       copyrightHeld = authorHolds [ "marginalia" ];
       parts = {
+        marginalia.vendored = {
+          code = [{ name = "The comment syntax of tokei's languages.json"; licenses = [ "MIT" ]; }];
+          reason = "Its build script generates its table of comment syntax from the languages.json of tokei, which is under MIT or Apache-2.0, taken here under MIT; the rest of its source is its own.";
+        };
         libgit2 = none "marginalia compiles in its own copy of libgit2 from the crate libgit2-sys, with none of nixpkgs'.";
         llhttp = none "Only libgit2 of nixpkgs links it, which marginalia does not use.";
         pcre2 = none "Only libgit2 of nixpkgs links it, which marginalia does not use.";
