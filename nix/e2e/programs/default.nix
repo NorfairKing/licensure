@@ -100,9 +100,6 @@ let
   # is distributed, as the policy says, is what nixpkgs builds it from.
   ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
 
-  # The libraries of validity that most programs here compile in.
-  validity = [ "validity" "validity-aeson" "validity-bytestring" "validity-containers" "validity-scientific" "validity-text" "validity-unordered-containers" "validity-vector" ];
-
   # Only its author has committed to it.
   soleAuthor = names: pkgs.lib.genAttrs names (_: "Only its author has committed to it.");
 
@@ -145,9 +142,7 @@ let
       fulfilments = ownSources [ "opt-env-conf" ];
       parts.postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
     };
-    # It compiles in amazonka and semver, under the MPL 2.0, which the policy
-    # does not accept for what is compiled in.
-    smos = rejected {
+    smos = accepted {
       checkPkgs = pkgsOf sources.smos;
       known = import ./known/smos.nix;
       packages = released sources.smos;
@@ -167,10 +162,10 @@ let
       # their notice with, and their author holds the whole copyright of them.
       copyrightHeld = authorHolds [ "intray-api" "intray-api-gen" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
         // soleAuthor [ "mergeless" "mergeless-persistent" ];
-      fulfilments = ownSources ([ "opt-env-conf" "validity-time" "validity-uuid" ] ++ validity);
+      fulfilments = ownSources [ "opt-env-conf" ];
     };
-    # It compiles in skylighting, under the GPL 2.0, and polyparse, under the
-    # LGPL, which the policy does not accept for what is compiled in.
+    # It compiles in skylighting, under the GPL 2.0 only, into what is its
+    # author's alone, which the GPL asks to be offered under it.
     centjes = rejected {
       checkPkgs = pkgsOf sources.centjes;
       known = import ./known/centjes.nix;
@@ -190,8 +185,7 @@ let
       isOurs = ofAuthor "autorecorder";
       # They declare MIT, but hold no license file to give its notice with.
       copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
-      fulfilments = ownSources (validity ++ [ "validity-path" ]);
-    };
+          };
     dnscheck = accepted {
       checkPkgs = pkgsOf sources.dnscheck;
       known = import ./known/dnscheck.nix;
@@ -200,7 +194,7 @@ let
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
       copyrightHeld = authorHolds [ "dnscheck" "sydtest" ];
-      fulfilments = ownSources ([ "opt-env-conf" ] ++ validity);
+      fulfilments = ownSources [ "opt-env-conf" ];
     };
     linkcheck = accepted {
       checkPkgs = pkgsOf sources.linkcheck;
@@ -210,7 +204,7 @@ let
       # It declares MIT, but its release holds no license file to give its
       # notice with.
       copyrightHeld = soleAuthor [ "validity-network-uri" ];
-      fulfilments = ownSources ([ "opt-env-conf" "linkcheck" ] ++ validity);
+      fulfilments = ownSources [ "opt-env-conf" ];
     };
     upcheck = accepted {
       checkPkgs = pkgsOf sources.upcheck;
@@ -220,11 +214,9 @@ let
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
       copyrightHeld = authorHolds [ "upcheck" "sydtest" ];
-      fulfilments = ownSources ([ "opt-env-conf" ] ++ validity);
+      fulfilments = ownSources [ "opt-env-conf" ];
     };
-    # It compiles in nucleo-matcher, under the MPL 2.0, which the policy does
-    # not accept for what is compiled in.
-    bevel = rejected {
+    bevel = accepted {
       checkPkgs = pkgsOf sources.bevel;
       known = import ./known/bevel.nix;
       packages = released sources.bevel;
@@ -268,9 +260,7 @@ let
         };
       };
     };
-    # It compiles in LibXDiff, under the LGPL, and portions of the headers of
-    # OpenSSL, under its license, through libgit2-sys.
-    marginalia = rejected {
+    marginalia = accepted {
       checkPkgs = pkgsOf sources.marginalia;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
