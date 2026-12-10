@@ -234,6 +234,25 @@ let
     };
     ripgrep = accepted {
       packages = [ pkgs.ripgrep ];
+      fulfilments = {
+        bstr = {
+          licenseFiles = [ "COPYING" "LICENSE-MIT" ];
+          reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+        };
+        encoding_rs = {
+          licenseFiles = [ "COPYRIGHT" "LICENSE-APACHE" "LICENSE-WHATWG" ];
+          reason = "It is taken under Apache-2.0, with the data of the WHATWG under BSD-3-Clause in LICENSE-WHATWG, as COPYRIGHT says.";
+        };
+        encoding_rs_io = {
+          licenseFiles = [ "COPYING" "LICENSE-MIT" ];
+          reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+        };
+      };
+      parts.pcre2-sys = {
+        versions = [ "0.2.10" ];
+        cSources.unused = [ "upstream/" ];
+        reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.";
+      };
       parts.ripgrep = {
         licenses = [ "Unlicense" ];
         reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";

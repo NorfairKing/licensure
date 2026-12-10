@@ -194,10 +194,10 @@ let
 
   # Each fixture is built here from files of its own, which hold no code of
   # any other project.
-  fixturePart = _: {
+  fixturePart = {
     vendored = { code = [ ]; reason = "It is built from fixtures of its own."; };
   };
-  fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] fixturePart;
+  fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] (_: fixturePart);
 
   # Its fixture is all it is built from.
   fixtureFulfilments = lib.genAttrs [ "libdynamic" "tool" ] (_: {
@@ -213,7 +213,7 @@ let
     in
     pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
       inherit copyrightHeld;
-      parts = fixtureParts // builtins.mapAttrs fixturePart copyrightHeld // (args.parts or { });
+      parts = fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { });
     });
 
   pluginObligations = pkgs.licensure.obligations {
@@ -222,7 +222,7 @@ let
     policy = policy // { allowedDynamicLicenses = policy.allowedDynamicLicenses ++ [ "GPL-3.0-only" ]; };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained libchainedOther ];
-    parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] fixturePart;
+    parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);
   };
 
   fulfilOf = args: pkgs.licensure.fulfil (args // {

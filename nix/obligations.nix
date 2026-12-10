@@ -102,12 +102,21 @@ let
           shift
         done
         cargo metadata --format-version 1 --offline --filter-platform ${target} "''${flags[@]}" > metadata.json
-        # Each vendored crate is a store path of its own, which the vendor
-        # directory links to, or which nixpkgs copies out of it.
+        # Each vendored crate is in a store path: one of its own, which the
+        # vendor directory links to, or the vendor directory that nixpkgs'
+        # cargoSetupHook copies into the top of the build, under its name.
+        # One left in the build is reported, as a crate from a registry or a
+        # git repository whose source licensure does not find.
+        vendorCopy=
+        if [ -d "''${cargoDeps:-}" ]; then vendorCopy=$(realpath -m "$NIX_BUILD_TOP/$(stripHash "$cargoDeps")"); fi
         jq -r '.packages[].manifest_path' metadata.json | while IFS= read -r manifest
         do
           dir=$(dirname "$manifest")
           src=$(realpath "$dir")
+          if [[ "$src" != /nix/store/* ]] && [ -n "$vendorCopy" ] && [[ "$src" == "$vendorCopy"/* ]]
+          then
+            src=$(realpath "$cargoDeps/''${src#"$vendorCopy"/}")
+          fi
           for vendor in "''${cargoDeps:-}" "''${cargoVendorDir:-}"
           do
             if [[ "$src" != /nix/store/* ]] && [ -n "$vendor" ] && [ -e "$vendor/$(basename "$dir")" ]
