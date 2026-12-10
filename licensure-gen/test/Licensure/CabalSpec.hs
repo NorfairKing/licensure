@@ -15,6 +15,7 @@ spec = do
   describe "cabalForeign" $ do
     it "finds nothing in a library without foreign code" $
       cabalForeign
+        ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 2.4",
               "name: a",
@@ -28,6 +29,7 @@ spec = do
 
     it "finds the C, C++, assembly and Cmm sources, include directories and headers of its libraries, under every flag" $
       cabalForeign
+        ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 3.0",
               "name: a",
@@ -57,8 +59,27 @@ spec = do
               cabalForeignHeaders = [[relfile|a.h|], [relfile|b.h|]]
             }
 
-    it "leaves out what only its executables, tests and benchmarks compile" $
+    it "finds what its executables compile, where its programs are shipped, beside what its libraries do" $
       cabalForeign
+        ComponentsLibrariesAndExecutables
+        ( TE.encodeUtf8 . Text.unlines $
+            [ "cabal-version: 2.4",
+              "name: a",
+              "version: 1",
+              "library",
+              "  c-sources: cbits/lib.c",
+              "executable a",
+              "  main-is: Main.hs",
+              "  c-sources: cbits/exe.c",
+              "  include-dirs: exe",
+              "  includes: exe.h"
+            ]
+        )
+        `shouldBe` Just (CabalForeign [[relfile|cbits/lib.c|], [relfile|cbits/exe.c|]] [[reldir|exe|]] [[relfile|exe.h|]])
+
+    it "leaves out what only its executables compile where only its libraries are used" $
+      cabalForeign
+        ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 2.4",
               "name: a",
@@ -68,7 +89,20 @@ spec = do
               "executable a",
               "  main-is: Main.hs",
               "  c-sources: exe.c",
-              "  include-dirs: exe",
+              "  include-dirs: exe"
+            ]
+        )
+        `shouldBe` Just (CabalForeign [] [] [])
+
+    it "leaves out what only its tests and benchmarks compile, whichever components are used" $
+      cabalForeign
+        ComponentsLibrariesAndExecutables
+        ( TE.encodeUtf8 . Text.unlines $
+            [ "cabal-version: 2.4",
+              "name: a",
+              "version: 1",
+              "library",
+              "  exposed-modules: A",
               "test-suite t",
               "  type: exitcode-stdio-1.0",
               "  main-is: Spec.hs",
@@ -83,6 +117,7 @@ spec = do
 
     it "lists what more than one library compiles once" $
       cabalForeign
+        ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 3.0",
               "name: a",
@@ -100,10 +135,11 @@ spec = do
         `shouldBe` Just (CabalForeign [[relfile|cbits/shared.c|]] [[reldir|include|]] [[relfile|a.h|]])
 
     it "cannot read what is not a cabal file" $
-      cabalForeign (SB.pack [0xff, 0xfe]) `shouldBe` Nothing
+      cabalForeign ComponentsLibraries (SB.pack [0xff, 0xfe]) `shouldBe` Nothing
 
     it "cannot tell what a library compiles that names a path outside its source" $
       cabalForeign
+        ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
             [ "cabal-version: 2.4",
               "name: a",

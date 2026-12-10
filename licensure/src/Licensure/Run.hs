@@ -194,9 +194,20 @@ gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> S
 gatherOweInputs manifest buildScripts sourcesDir closure linked shared static = do
   let sourcesOf :: PackageKind -> Set StorePath
       sourcesOf kind = Set.fromList [source | package <- manifestPackages manifest, packageKind package == kind, Just source <- [packageSource package]]
+  let inClosure = Set.fromList closure
+  -- The programs of a package are shipped where it is distributed or in the
+  -- runtime closure, and only its libraries can be compiled in otherwise.
+  let shipsPrograms :: Package -> Bool
+      shipsPrograms package = packageDistributed package || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
+  let programSources = Set.fromList [source | package <- manifestPackages manifest, shipsPrograms package, Just source <- [packageSource package]]
+  let componentsOf :: StorePath -> Components
+      componentsOf source =
+        if Set.member source programSources
+          then ComponentsLibrariesAndExecutables
+          else ComponentsLibraries
   haskellSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindHaskell) (sourcesOf PackageKindBoot))) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
-    forM mRoot $ \root -> (,) source <$> readForeignSource root
+    forM mRoot $ \root -> (,) source <$> readForeignSource (componentsOf source) root
   crateSources <- fmap catMaybes $ forM (Set.toList (sourcesOf PackageKindCrate)) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root ->
@@ -232,14 +243,14 @@ allForeignFiles root = do
 -- it names.
 -- Beside them as well, because a source includes the headers next to it
 -- without any include directory.
-readForeignSource :: Path Abs Dir -> IO ForeignSource
-readForeignSource root = do
+readForeignSource :: Components -> Path Abs Dir -> IO ForeignSource
+readForeignSource components root = do
   (_, rootFiles) <- listDir root
   case sortOn filename [file | file <- rootFiles, fileExtension file == Just ".cabal"] of
     [] -> pure ForeignSourceNoCabalFile
     [cabalFile] -> do
       contents <- SB.readFile (fromAbsFile cabalFile)
-      case cabalForeign contents of
+      case cabalForeign components contents of
         Nothing -> pure ForeignSourceUnparseableCabalFile
         Just foreignCode -> ForeignSourceFiles <$> foreignFiles root foreignCode
     several -> pure (ForeignSourceSeveralCabalFiles [Text.pack (toFilePath (filename file)) | file <- several])

@@ -27,7 +27,7 @@ spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $
-      it "reads the foreign files of every unpacked Haskell library from its one cabal file, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
+      it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
             write file contents = do
@@ -54,6 +54,8 @@ spec =
         write (sourcesDir </> [relfile|h-n-src/README|]) "read me"
         write (sourcesDir </> [relfile|h-u-src/u.cabal|]) "\255"
         write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
+        let programCabal name = concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nexecutable ", name, "\n  main-is: Main.hs\n  c-sources: ", name, ".c\n"]
+        mapM_ (\(dir, name) -> write (sourcesDir </> dir </> [relfile|p.cabal|]) (programCabal name) >> write (sourcesDir </> dir </> [relfile|p.c|]) "") [([reldir|h-p-src|], "p"), ([reldir|h-q-src|], "p"), ([reldir|h-r-src|], "p")]
         let crateWithBuildScript = tmp </> [reldir|store/h-k|]
         write (crateWithBuildScript </> [relfile|Cargo.toml|]) ""
         write (crateWithBuildScript </> [relfile|LICENSE-MIT|]) ""
@@ -93,6 +95,9 @@ spec =
                       package "u" "/nix/store/h-u-src",
                       (package "c" "/nix/store/h-c-src") {packageKind = PackageKindNix},
                       package "unpacked-nowhere" "/nix/store/h-gone",
+                      (package "distributed-program" "/nix/store/h-p-src") {packageDistributed = True},
+                      (package "shipped-program" "/nix/store/h-q-src") {packageOutputs = [Output "out" (StorePath "/nix/store/h-x")]},
+                      package "library-only" "/nix/store/h-r-src",
                       (package "k" (storePathOf crateWithBuildScript)) {packageKind = PackageKindCrate},
                       (package "l" (storePathOf crateWithout)) {packageKind = PackageKindCrate}
                     ]
@@ -110,6 +115,9 @@ spec =
                     (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),
+                    (StorePath "/nix/store/h-p-src", ForeignSourceFiles ["p.c"]),
+                    (StorePath "/nix/store/h-q-src", ForeignSourceFiles ["p.c"]),
+                    (StorePath "/nix/store/h-r-src", ForeignSourceFiles []),
                     (StorePath (storePathOf crateWithBuildScript), ForeignSourceFiles ["csrc/k.c", "vendor/v.h"]),
                     (StorePath (storePathOf crateWithout), ForeignSourceFiles [])
                   ],
@@ -120,6 +128,9 @@ spec =
                     (StorePath "/nix/store/h-c-src", ["c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ["README"]),
                     (StorePath "/nix/store/h-u-src", ["u.cabal"]),
+                    (StorePath "/nix/store/h-p-src", ["p.c", "p.cabal"]),
+                    (StorePath "/nix/store/h-q-src", ["p.c", "p.cabal"]),
+                    (StorePath "/nix/store/h-r-src", ["p.c", "p.cabal"]),
                     (StorePath (storePathOf crateWithBuildScript), ["Cargo.toml", "LICENSE-MIT"]),
                     (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
                   ]

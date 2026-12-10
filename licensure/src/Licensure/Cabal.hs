@@ -3,9 +3,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | The one place licensure knows about a language: which files of a Haskell
--- library's source are compiled into what links against it, besides Haskell.
+-- package's source are compiled into what links against it, or into its
+-- programs, besides Haskell.
 module Licensure.Cabal
   ( CabalForeign (..),
+    Components (..),
     cabalForeign,
     quotedIncludes,
     resolveInclude,
@@ -20,8 +22,9 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Distribution.PackageDescription
   ( BuildInfo (asmSources, cSources, cmmSources, cxxSources, includeDirs, includes, installIncludes),
+    Executable (buildInfo),
     Library (libBuildInfo),
-    PackageDescription (library, subLibraries),
+    PackageDescription (executables, library, subLibraries),
   )
 import Distribution.PackageDescription.Configuration (flattenPackageDescription)
 import Distribution.PackageDescription.Parsec (parseGenericPackageDescriptionMaybe)
@@ -30,7 +33,7 @@ import Distribution.Utils.Path (getSymbolicPath)
 #endif
 import Path
 
--- | What a library's foreign code is made of, inside its source.
+-- | What a package's foreign code is made of, inside its source.
 data CabalForeign = CabalForeign
   { -- | The C, C++, assembly and Cmm sources it compiles.
     cabalForeignSources :: ![Path Rel File],
@@ -41,21 +44,33 @@ data CabalForeign = CabalForeign
   }
   deriving (Show, Eq)
 
--- | The foreign code of its libraries, whatever its flags, from the contents
--- of its cabal file.
--- What only its executables, tests and benchmarks compile is left out,
--- because nothing that links against the library gets it.
+-- | Which components of a package can end up in what is distributed.
+data Components
+  = -- | Its libraries, which are compiled into what links against them.
+    ComponentsLibraries
+  | -- | Its libraries and its executables, for a package whose programs are
+    -- shipped.
+    ComponentsLibrariesAndExecutables
+  deriving (Show, Eq)
+
+-- | The foreign code of the given components of a package, whatever its
+-- flags, from the contents of its cabal file.
+-- What only its tests and benchmarks compile is always left out, because they
+-- are never shipped.
 -- None where a path it names is not inside its source, because what that
 -- compiles cannot be looked at.
-cabalForeign :: SB.ByteString -> Maybe CabalForeign
-cabalForeign contents = do
+cabalForeign :: Components -> SB.ByteString -> Maybe CabalForeign
+cabalForeign components contents = do
   description <- flattenPackageDescription <$> parseGenericPackageDescriptionMaybe contents
-  let buildInfos = map libBuildInfo (maybe [] pure (library description) ++ subLibraries description)
+  let libraries = map libBuildInfo (maybe [] pure (library description) ++ subLibraries description)
+  let buildInfos = case components of
+        ComponentsLibraries -> libraries
+        ComponentsLibrariesAndExecutables -> libraries ++ map buildInfo (executables description)
   let collect :: (BuildInfo -> [String]) -> [String]
       collect field = nubOrd (concatMap field buildInfos)
-  sources <- traverse parseRelFile (collect (\buildInfo -> map getSymbolicPath (concat [cSources buildInfo, cxxSources buildInfo, asmSources buildInfo, cmmSources buildInfo])))
+  sources <- traverse parseRelFile (collect (\info -> map getSymbolicPath (concat [cSources info, cxxSources info, asmSources info, cmmSources info])))
   dirs <- traverse parseRelDir (collect (map getSymbolicPath . includeDirs))
-  headers <- traverse parseRelFile (collect (\buildInfo -> map getSymbolicPath (includes buildInfo) ++ map getSymbolicPath (installIncludes buildInfo)))
+  headers <- traverse parseRelFile (collect (\info -> map getSymbolicPath (includes info) ++ map getSymbolicPath (installIncludes info)))
   pure
     CabalForeign
       { cabalForeignSources = sources,
