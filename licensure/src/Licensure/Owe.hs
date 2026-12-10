@@ -650,10 +650,11 @@ owedTo policy section modified licenses =
 -- | What a license obliges us to: what licensure knows it asks, or else what
 -- the policy declares it asks.
 obligationsUnder :: Policy -> License -> Conditions -> [Obligation]
-obligationsUnder policy license conditions = case license of
-  LicenseOther name
-    | Just terms <- Map.lookup name (policyLicenses policy) -> termsObligations (licenseTermsAsks terms) conditions
-  _ -> licenseObligations license conditions
+obligationsUnder policy license conditions =
+  case Map.lookup (renderLicense license) (policyLicenses policy) of
+    Just terms
+      | license `notElem` knownLicenses -> termsObligations (licenseTermsAsks terms) conditions
+    _ -> licenseObligations license conditions
 
 -- | The declarations of what licenses ask that change nothing: of one that
 -- licensure knows, or that nothing is under.
