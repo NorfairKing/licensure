@@ -203,7 +203,7 @@ spec = do
                 packageDirect = False
               }
       let linked = withBootLibraries [bootOf "/drv/ghc-a", bootOf "/drv/ghc-b"] (Map.fromList [("/drv/a", Set.singleton "base"), ("/drv/b", Set.singleton "base")]) [package "/drv/a" "/drv/ghc-a", package "/drv/b" "/drv/ghc-b"]
-      [(packageKey package, packageLinksAgainst package) | package <- linked]
+      [(packageKey p, packageLinksAgainst p) | p <- linked]
         `shouldBe` [ ("/drv/a", [bootKey "/drv/ghc-a" "base"]),
                      ("/drv/b", [bootKey "/drv/ghc-b" "base"]),
                      (bootKey "/drv/ghc-a" "rts", []),
