@@ -1,7 +1,0 @@
-amazonka: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-amazonka-core: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-amazonka-ses: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-amazonka-sso: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-amazonka-sts: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-semver: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-

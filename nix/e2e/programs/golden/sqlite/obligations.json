@@ -23,6 +23,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -41,7 +46,12 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -55,7 +65,12 @@
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -69,14 +84,24 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "16.2.0"
@@ -96,6 +121,13 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "changes-stated"
+                ]
+            },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
                 "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -118,14 +150,24 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "2.44"
@@ -175,6 +217,12 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source"
+                ]
+            },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
             "sources": [
                 "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
@@ -186,14 +234,25 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source"
+                        ]
+                    }
                 }
             ],
             "version": "2.3.8"
@@ -213,6 +272,12 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source"
+                ]
+            },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
             "sources": [
                 "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
@@ -274,6 +339,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -292,7 +362,12 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -306,7 +381,12 @@
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -320,14 +400,24 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "16.2.0"

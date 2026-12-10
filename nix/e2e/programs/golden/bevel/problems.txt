@@ -1,2 +1,0 @@
-nucleo-matcher: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MPL-2.0
-

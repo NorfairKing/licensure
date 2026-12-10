@@ -1,3 +1,4 @@
-polyparse: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: LGPL
-skylighting: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: GPL-2.0-only
+polyparse: it is in the runtime closure of what is distributed, under licenses that are not free, or none: LGPL
+polyparse: it owes users that the whole of what it is compiled or loaded into is offered under LGPL, which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
+skylighting: it owes users that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
 

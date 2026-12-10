@@ -1,3 +1,0 @@
-libgit2-sys: it holds LibXDiff under licenses not accepted for how it is used: LGPL-2.1-or-later
-libgit2-sys: it holds Portions of the headers of OpenSSL under licenses not accepted for how it is used: OpenSSL
-

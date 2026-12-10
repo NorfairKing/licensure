@@ -37,6 +37,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/anyhow-1.0.103",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/anyhow-1.0.103"
@@ -58,6 +63,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/bstr-1.13.0",
             "sources": [
@@ -81,6 +91,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/cfg-if-1.0.4",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/cfg-if-1.0.4"
@@ -102,6 +117,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-deque-0.8.7",
             "sources": [
@@ -125,6 +145,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-epoch-0.9.20",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-epoch-0.9.20"
@@ -146,6 +171,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-utils-0.8.22",
             "sources": [
@@ -175,6 +205,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs-0.8.35",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs-0.8.35"
@@ -196,6 +231,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs_io-0.1.7",
             "sources": [
@@ -219,6 +259,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/itoa-1.0.18",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/itoa-1.0.18"
@@ -234,6 +279,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/lexopt-0.3.2",
             "sources": [
@@ -257,6 +307,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/libc-0.2.186",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/libc-0.2.186"
@@ -278,6 +333,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/log-0.4.33",
             "sources": [
@@ -322,6 +382,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memmap2-0.9.11",
             "sources": [
@@ -395,6 +460,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-automata-0.4.15",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-automata-0.4.15"
@@ -416,6 +486,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-syntax-0.8.11",
             "sources": [
@@ -447,6 +522,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
             "sources": [
                 "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
@@ -458,21 +538,36 @@
                         "MIT"
                     ],
                     "name": "backtrace-rs",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "stdarch",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "portable-simd",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -480,21 +575,36 @@
                         "Apache-2.0 WITH LLVM-exception"
                     ],
                     "name": "compiler-builtins",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "libm",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "addr2line",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -508,7 +618,12 @@
                         "MIT"
                     ],
                     "name": "cfg-if",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -522,21 +637,36 @@
                         "MIT"
                     ],
                     "name": "gimli",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "hashbrown",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "libc",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -557,14 +687,24 @@
                         "MIT"
                     ],
                     "name": "object",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "rustc-demangle",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "1.99.1"
@@ -606,6 +746,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde-1.0.228",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde-1.0.228"
@@ -628,6 +773,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_core-1.0.228",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_core-1.0.228"
@@ -649,6 +799,11 @@
             "obligations": {
                 "notice": true,
                 "source": false
+            },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
             },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_json-1.0.150",
             "sources": [
@@ -688,6 +843,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/textwrap-0.16.2",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/textwrap-0.16.2"
@@ -726,6 +886,11 @@
                 "notice": true,
                 "source": false
             },
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/zmij-1.0.23",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/zmij-1.0.23"
@@ -756,6 +921,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -774,7 +944,12 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -788,7 +963,12 @@
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -802,14 +982,24 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "16.2.0"
@@ -829,6 +1019,13 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "changes-stated"
+                ]
+            },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
                 "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -851,14 +1048,24 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "2.44"
@@ -878,6 +1085,11 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2",
             "sources": [
                 "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2"
@@ -889,7 +1101,12 @@
                         "BSD-2-Clause"
                     ],
                     "name": "sljit",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "10.49"
@@ -913,6 +1130,12 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source"
+                ]
+            },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
             "sources": [
                 "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
@@ -924,14 +1147,25 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source"
+                        ]
+                    }
                 }
             ],
             "version": "2.3.8"
@@ -951,6 +1185,12 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source"
+                ]
+            },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
             "sources": [
                 "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
@@ -1007,6 +1247,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -1025,7 +1270,12 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -1039,7 +1289,12 @@
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
@@ -1053,14 +1308,24 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true
+                    "notice": true,
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
                 }
             ],
             "version": "16.2.0"
