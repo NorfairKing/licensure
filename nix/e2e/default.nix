@@ -168,6 +168,11 @@ let
     inherit obligations;
   };
 
+  # A program under Perl's own terms, which nixpkgs lists as two licenses.
+  perlTermsTool = tool.overrideAttrs (old: {
+    meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
+  });
+
   # Fails to build, and says why.
   failsWith = name: message: drv:
     pkgs.runCommand "e2e-${name}" { failed = pkgs.testers.testBuildFailure drv; } ''
@@ -226,6 +231,15 @@ in
   wrapper = pkgs.runCommand "e2e-wrapper" { nativeBuildInputs = [ pkgs.jq ]; } ''
     jq --exit-status 'any(.parts[]; .name == "libdynamic" and .use == "dynamic")' ${wrapped}
     jq --exit-status 'any(.parts[]; .name == "libstatic" and .use == "static")' ${wrapped}
+    touch $out
+  '';
+
+  # Perl's own terms let the recipient choose either license.
+  perl-terms = pkgs.runCommand "e2e-perl-terms" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status '.parts[] | select(.name == "tool") | .licenses == ["Artistic-1.0"] and .chosenFrom == { "or": ["Artistic-1.0", "GPL-1.0-or-later"] }' ${obligationsOf {
+      packages = [ (mkApp { spliced = perlTermsTool; }) ];
+      extraRoots = [ perlTermsTool ];
+    }}
     touch $out
   '';
 

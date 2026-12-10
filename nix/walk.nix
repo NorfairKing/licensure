@@ -93,6 +93,17 @@ let
       then licenseExpression (builtins.head license.licenses)
       else { ${lib.toLower license.operator} = map licenseExpression license.licenses; })
     else { name = licenseName license; free = isFree license; };
+  # The terms of Perl itself, under which most Perl distributions are
+  # released, let the recipient choose the Artistic License 1.0 or the GPL
+  # 1.0 or later, but nixpkgs lists them as if both applied.
+  perlTerms = map licenseName (with lib.licenses; [ artistic1 gpl1Plus ]);
+  licensesOf = pkg:
+    let
+      licenses = lib.toList (pkg.meta.license or [ ]);
+    in
+    if map licenseName licenses == perlTerms
+    then [{ or = map licenseExpression licenses; }]
+    else map licenseExpression licenses;
   # Whether everything a licence is made of is free, even where a compound
   # one leaves a choice.
   # One that is only a string, or that does not say, is not known to be.
@@ -144,7 +155,7 @@ let
       key = keyOf pkg;
       inherit name;
       version = pkg.version or parsed.version;
-      licenses = map licenseExpression (lib.toList (pkg.meta.license or [ ]));
+      licenses = licensesOf pkg;
       src = if srcs == [ ] then null else builtins.head srcs;
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
