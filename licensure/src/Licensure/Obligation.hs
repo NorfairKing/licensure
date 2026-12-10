@@ -125,14 +125,16 @@ licenseObligations license conditions =
         SectionEmbedded -> True
         SectionDynamic -> False
         SectionShipped -> False
-      -- A program shipped alongside can be what those who use what is
-      -- distributed over a network interact with, so it counts as used too.
-      usedOverNetwork = case audienceNetwork audience of
-        NetworkInteraction -> True
-        NetworkNone -> False
+      -- What is compiled or loaded into what those who use it over a network
+      -- interact with is used by them, and so, licensure takes it, is a
+      -- program shipped alongside once it is modified, which can be what they
+      -- interact with, where its authors' release is not.
       modified = case conditionsModified conditions of
         ModifiedPatched -> True
         ModifiedUnpatched -> False
+      usedOverNetwork = case audienceNetwork audience of
+        NetworkInteraction -> combined || modified
+        NetworkNone -> False
       advertised = case audienceAdvertising audience of
         AdvertisingDone -> True
         AdvertisingNone -> False
@@ -166,7 +168,7 @@ licenseObligations license conditions =
       -- combined with what is ours, offers its source to those who use it
       -- over a network.
       agpl :: [Obligation]
-      agpl = gpl3 ++ when (usedOverNetwork && (modified || combined)) (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
+      agpl = gpl3 ++ when usedOverNetwork (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
       -- The LGPL lets what loads it stay as it is, but asks that what it is
       -- compiled into can be relinked with a modified version of it.
       lgpl :: [Obligation]
@@ -177,6 +179,14 @@ licenseObligations license conditions =
       -- are compiled into.
       mpl :: [Obligation]
       mpl = when received [ObligationNotice, ObligationSource]
+      -- The Artistic Licenses let what they cover be distributed as programs
+      -- with where to get its source, which comes along with it here.
+      artisticTerms :: [Obligation]
+      artisticTerms = when received (concat [[ObligationNotice, ObligationSource], when modified [ObligationChangesStated]])
+      -- The EUPL counts giving access to what it covers over a network as
+      -- distributing it.
+      eupl :: [Obligation]
+      eupl = gpl ++ when usedOverNetwork (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
       unknown :: [Obligation]
       unknown =
         concat
@@ -249,6 +259,24 @@ licenseObligations license conditions =
         LicenseWTFPL -> nothing
         LicenseX11 -> notice
         LicenseZlib -> nothing
+        LicenseArtistic1 -> artisticTerms
+        LicenseArtistic1Perl -> artisticTerms
+        LicenseArtistic2 -> artisticTerms
+        LicenseBlessing -> nothing
+        LicenseBoehmGC -> notice
+        LicenseBSD2ClauseViews -> notice
+        LicenseBSD43Tahoe -> advertisingClause
+        LicenseEUPL12 -> eupl
+        LicenseGPL1OrLater -> gpl
+        LicenseInfoZIP -> apache
+        LicensePython2 -> notice
+        LicenseRSAMD -> advertisingClause
+        LicenseSleepycat -> gpl
+        LicenseSpencer86 -> notice
+        LicenseSpencer99 -> notice
+        LicenseTCL -> notice
+        LicenseTTWL -> notice
+        LicenseUnicodeDFS2015 -> notice
         LicenseOther _ -> unknown
 
 -- | Whether an audience receives a part: what is distributed, if it receives
@@ -334,6 +362,24 @@ combinesIntoVersion license target
             LicenseWTFPL -> permissive
             LicenseX11 -> permissive
             LicenseZlib -> permissive
+            LicenseArtistic1 -> False
+            LicenseArtistic1Perl -> False
+            LicenseArtistic2 -> gpl2Targets
+            LicenseBlessing -> permissive
+            LicenseBoehmGC -> permissive
+            LicenseBSD2ClauseViews -> permissive
+            LicenseBSD43Tahoe -> False
+            LicenseEUPL12 -> gpl2Targets
+            LicenseGPL1OrLater -> gpl2Targets
+            LicenseInfoZIP -> permissive
+            LicensePython2 -> permissive
+            LicenseRSAMD -> False
+            LicenseSleepycat -> gpl2Targets
+            LicenseSpencer86 -> permissive
+            LicenseSpencer99 -> permissive
+            LicenseTCL -> permissive
+            LicenseTTWL -> permissive
+            LicenseUnicodeDFS2015 -> permissive
             LicenseRefHPSGISTL -> permissive
             LicenseRefMITSIPB -> permissive
             LicenseRefCostelloPunycode -> permissive

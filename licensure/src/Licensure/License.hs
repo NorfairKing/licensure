@@ -18,6 +18,7 @@ import Data.Char (isAlphaNum, toUpper)
 import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
@@ -108,6 +109,24 @@ data License
   | LicenseWTFPL
   | LicenseX11
   | LicenseZlib
+  | LicenseArtistic1
+  | LicenseArtistic1Perl
+  | LicenseArtistic2
+  | LicenseBlessing
+  | LicenseBoehmGC
+  | LicenseBSD2ClauseViews
+  | LicenseBSD43Tahoe
+  | LicenseEUPL12
+  | LicenseGPL1OrLater
+  | LicenseInfoZIP
+  | LicensePython2
+  | LicenseRSAMD
+  | LicenseSleepycat
+  | LicenseSpencer86
+  | LicenseSpencer99
+  | LicenseTCL
+  | LicenseTTWL
+  | LicenseUnicodeDFS2015
   | -- | Any other license or SPDX expression, by how nixpkgs or the user
     -- spells it, which is never how a known one is spelled.
     LicenseOther !Text
@@ -179,7 +198,25 @@ knownLicenses =
     LicenseUnlicense,
     LicenseWTFPL,
     LicenseX11,
-    LicenseZlib
+    LicenseZlib,
+    LicenseArtistic1,
+    LicenseArtistic1Perl,
+    LicenseArtistic2,
+    LicenseBlessing,
+    LicenseBoehmGC,
+    LicenseBSD2ClauseViews,
+    LicenseBSD43Tahoe,
+    LicenseEUPL12,
+    LicenseGPL1OrLater,
+    LicenseInfoZIP,
+    LicensePython2,
+    LicenseRSAMD,
+    LicenseSleepycat,
+    LicenseSpencer86,
+    LicenseSpencer99,
+    LicenseTCL,
+    LicenseTTWL,
+    LicenseUnicodeDFS2015
   ]
 
 knownByName :: Map Text License
@@ -241,11 +278,39 @@ renderLicense = \case
   LicenseWTFPL -> "WTFPL"
   LicenseX11 -> "X11"
   LicenseZlib -> "Zlib"
+  LicenseArtistic1 -> "Artistic-1.0"
+  LicenseArtistic1Perl -> "Artistic-1.0-Perl"
+  LicenseArtistic2 -> "Artistic-2.0"
+  LicenseBlessing -> "blessing"
+  LicenseBoehmGC -> "Boehm-GC"
+  LicenseBSD2ClauseViews -> "BSD-2-Clause-Views"
+  LicenseBSD43Tahoe -> "BSD-4.3TAHOE"
+  LicenseEUPL12 -> "EUPL-1.2"
+  LicenseGPL1OrLater -> "GPL-1.0-or-later"
+  LicenseInfoZIP -> "Info-ZIP"
+  LicensePython2 -> "Python-2.0"
+  LicenseRSAMD -> "RSA-MD"
+  LicenseSleepycat -> "Sleepycat"
+  LicenseSpencer86 -> "Spencer-86"
+  LicenseSpencer99 -> "Spencer-99"
+  LicenseTCL -> "TCL"
+  LicenseTTWL -> "TTWL"
+  LicenseUnicodeDFS2015 -> "Unicode-DFS-2015"
   LicenseOther name -> name
 
 -- | Total: what licensure does not know is another license.
 parseLicense :: Text -> License
-parseLicense name = Map.findWithDefault (LicenseOther name) name knownByName
+parseLicense name =
+  let -- Identifiers SPDX deprecated, for the licenses they meant.
+      deprecated :: [(Text, License)]
+      deprecated =
+        [ ("GPL-2.0", LicenseGPL2Only),
+          ("GPL-3.0", LicenseGPL3Only),
+          ("LGPL-2.0", LicenseLGPL2Only),
+          ("LGPL-2.1", LicenseLGPL21Only),
+          ("LGPL-3.0", LicenseLGPL3Only)
+        ]
+   in Map.findWithDefault (fromMaybe (LicenseOther name) (lookup name deprecated)) name knownByName
 
 -- | The licenses that a license file's name says it is the text of, such as
 -- LICENSE-MIT or UNLICENSE, where a source holds one for each license it

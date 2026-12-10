@@ -28,6 +28,10 @@ spec = do
       parseLicense "LicenseRef-Some-Notice"
         `shouldBe` LicenseOther "LicenseRef-Some-Notice"
 
+    it "reads the identifiers SPDX deprecated as the licenses they meant" $
+      map parseLicense ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0"]
+        `shouldBe` [LicenseGPL2Only, LicenseGPL3Only, LicenseLGPL2Only, LicenseLGPL21Only, LicenseLGPL3Only]
+
     it "spells every known license differently" $
       map (parseLicense . renderLicense) knownLicenses `shouldBe` knownLicenses
 

@@ -1726,6 +1726,582 @@ Zlib, embedded, modified, receiving: nothing
 Zlib, embedded, modified, receiving in an advertised consumer product: nothing
 Zlib, embedded, modified, over a network: nothing
 Zlib, embedded, modified, neither: nothing
+Artistic-1.0, static, unmodified, receiving: notice source
+Artistic-1.0, static, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0, static, unmodified, over a network: nothing
+Artistic-1.0, static, unmodified, neither: nothing
+Artistic-1.0, static, modified, receiving: notice source changes-stated
+Artistic-1.0, static, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0, static, modified, over a network: nothing
+Artistic-1.0, static, modified, neither: nothing
+Artistic-1.0, dynamic, unmodified, receiving: notice source
+Artistic-1.0, dynamic, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0, dynamic, unmodified, over a network: nothing
+Artistic-1.0, dynamic, unmodified, neither: nothing
+Artistic-1.0, dynamic, modified, receiving: notice source changes-stated
+Artistic-1.0, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0, dynamic, modified, over a network: nothing
+Artistic-1.0, dynamic, modified, neither: nothing
+Artistic-1.0, shipped, unmodified, receiving: notice source
+Artistic-1.0, shipped, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0, shipped, unmodified, over a network: nothing
+Artistic-1.0, shipped, unmodified, neither: nothing
+Artistic-1.0, shipped, modified, receiving: notice source changes-stated
+Artistic-1.0, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0, shipped, modified, over a network: nothing
+Artistic-1.0, shipped, modified, neither: nothing
+Artistic-1.0, embedded, unmodified, receiving: notice source
+Artistic-1.0, embedded, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0, embedded, unmodified, over a network: notice source
+Artistic-1.0, embedded, unmodified, neither: nothing
+Artistic-1.0, embedded, modified, receiving: notice source changes-stated
+Artistic-1.0, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0, embedded, modified, over a network: notice source changes-stated
+Artistic-1.0, embedded, modified, neither: nothing
+Artistic-1.0-Perl, static, unmodified, receiving: notice source
+Artistic-1.0-Perl, static, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0-Perl, static, unmodified, over a network: nothing
+Artistic-1.0-Perl, static, unmodified, neither: nothing
+Artistic-1.0-Perl, static, modified, receiving: notice source changes-stated
+Artistic-1.0-Perl, static, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0-Perl, static, modified, over a network: nothing
+Artistic-1.0-Perl, static, modified, neither: nothing
+Artistic-1.0-Perl, dynamic, unmodified, receiving: notice source
+Artistic-1.0-Perl, dynamic, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0-Perl, dynamic, unmodified, over a network: nothing
+Artistic-1.0-Perl, dynamic, unmodified, neither: nothing
+Artistic-1.0-Perl, dynamic, modified, receiving: notice source changes-stated
+Artistic-1.0-Perl, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0-Perl, dynamic, modified, over a network: nothing
+Artistic-1.0-Perl, dynamic, modified, neither: nothing
+Artistic-1.0-Perl, shipped, unmodified, receiving: notice source
+Artistic-1.0-Perl, shipped, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0-Perl, shipped, unmodified, over a network: nothing
+Artistic-1.0-Perl, shipped, unmodified, neither: nothing
+Artistic-1.0-Perl, shipped, modified, receiving: notice source changes-stated
+Artistic-1.0-Perl, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0-Perl, shipped, modified, over a network: nothing
+Artistic-1.0-Perl, shipped, modified, neither: nothing
+Artistic-1.0-Perl, embedded, unmodified, receiving: notice source
+Artistic-1.0-Perl, embedded, unmodified, receiving in an advertised consumer product: notice source
+Artistic-1.0-Perl, embedded, unmodified, over a network: notice source
+Artistic-1.0-Perl, embedded, unmodified, neither: nothing
+Artistic-1.0-Perl, embedded, modified, receiving: notice source changes-stated
+Artistic-1.0-Perl, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-1.0-Perl, embedded, modified, over a network: notice source changes-stated
+Artistic-1.0-Perl, embedded, modified, neither: nothing
+Artistic-2.0, static, unmodified, receiving: notice source
+Artistic-2.0, static, unmodified, receiving in an advertised consumer product: notice source
+Artistic-2.0, static, unmodified, over a network: nothing
+Artistic-2.0, static, unmodified, neither: nothing
+Artistic-2.0, static, modified, receiving: notice source changes-stated
+Artistic-2.0, static, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-2.0, static, modified, over a network: nothing
+Artistic-2.0, static, modified, neither: nothing
+Artistic-2.0, dynamic, unmodified, receiving: notice source
+Artistic-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice source
+Artistic-2.0, dynamic, unmodified, over a network: nothing
+Artistic-2.0, dynamic, unmodified, neither: nothing
+Artistic-2.0, dynamic, modified, receiving: notice source changes-stated
+Artistic-2.0, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-2.0, dynamic, modified, over a network: nothing
+Artistic-2.0, dynamic, modified, neither: nothing
+Artistic-2.0, shipped, unmodified, receiving: notice source
+Artistic-2.0, shipped, unmodified, receiving in an advertised consumer product: notice source
+Artistic-2.0, shipped, unmodified, over a network: nothing
+Artistic-2.0, shipped, unmodified, neither: nothing
+Artistic-2.0, shipped, modified, receiving: notice source changes-stated
+Artistic-2.0, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-2.0, shipped, modified, over a network: nothing
+Artistic-2.0, shipped, modified, neither: nothing
+Artistic-2.0, embedded, unmodified, receiving: notice source
+Artistic-2.0, embedded, unmodified, receiving in an advertised consumer product: notice source
+Artistic-2.0, embedded, unmodified, over a network: notice source
+Artistic-2.0, embedded, unmodified, neither: nothing
+Artistic-2.0, embedded, modified, receiving: notice source changes-stated
+Artistic-2.0, embedded, modified, receiving in an advertised consumer product: notice source changes-stated
+Artistic-2.0, embedded, modified, over a network: notice source changes-stated
+Artistic-2.0, embedded, modified, neither: nothing
+blessing, static, unmodified, receiving: nothing
+blessing, static, unmodified, receiving in an advertised consumer product: nothing
+blessing, static, unmodified, over a network: nothing
+blessing, static, unmodified, neither: nothing
+blessing, static, modified, receiving: nothing
+blessing, static, modified, receiving in an advertised consumer product: nothing
+blessing, static, modified, over a network: nothing
+blessing, static, modified, neither: nothing
+blessing, dynamic, unmodified, receiving: nothing
+blessing, dynamic, unmodified, receiving in an advertised consumer product: nothing
+blessing, dynamic, unmodified, over a network: nothing
+blessing, dynamic, unmodified, neither: nothing
+blessing, dynamic, modified, receiving: nothing
+blessing, dynamic, modified, receiving in an advertised consumer product: nothing
+blessing, dynamic, modified, over a network: nothing
+blessing, dynamic, modified, neither: nothing
+blessing, shipped, unmodified, receiving: nothing
+blessing, shipped, unmodified, receiving in an advertised consumer product: nothing
+blessing, shipped, unmodified, over a network: nothing
+blessing, shipped, unmodified, neither: nothing
+blessing, shipped, modified, receiving: nothing
+blessing, shipped, modified, receiving in an advertised consumer product: nothing
+blessing, shipped, modified, over a network: nothing
+blessing, shipped, modified, neither: nothing
+blessing, embedded, unmodified, receiving: nothing
+blessing, embedded, unmodified, receiving in an advertised consumer product: nothing
+blessing, embedded, unmodified, over a network: nothing
+blessing, embedded, unmodified, neither: nothing
+blessing, embedded, modified, receiving: nothing
+blessing, embedded, modified, receiving in an advertised consumer product: nothing
+blessing, embedded, modified, over a network: nothing
+blessing, embedded, modified, neither: nothing
+Boehm-GC, static, unmodified, receiving: notice
+Boehm-GC, static, unmodified, receiving in an advertised consumer product: notice
+Boehm-GC, static, unmodified, over a network: nothing
+Boehm-GC, static, unmodified, neither: nothing
+Boehm-GC, static, modified, receiving: notice
+Boehm-GC, static, modified, receiving in an advertised consumer product: notice
+Boehm-GC, static, modified, over a network: nothing
+Boehm-GC, static, modified, neither: nothing
+Boehm-GC, dynamic, unmodified, receiving: notice
+Boehm-GC, dynamic, unmodified, receiving in an advertised consumer product: notice
+Boehm-GC, dynamic, unmodified, over a network: nothing
+Boehm-GC, dynamic, unmodified, neither: nothing
+Boehm-GC, dynamic, modified, receiving: notice
+Boehm-GC, dynamic, modified, receiving in an advertised consumer product: notice
+Boehm-GC, dynamic, modified, over a network: nothing
+Boehm-GC, dynamic, modified, neither: nothing
+Boehm-GC, shipped, unmodified, receiving: notice
+Boehm-GC, shipped, unmodified, receiving in an advertised consumer product: notice
+Boehm-GC, shipped, unmodified, over a network: nothing
+Boehm-GC, shipped, unmodified, neither: nothing
+Boehm-GC, shipped, modified, receiving: notice
+Boehm-GC, shipped, modified, receiving in an advertised consumer product: notice
+Boehm-GC, shipped, modified, over a network: nothing
+Boehm-GC, shipped, modified, neither: nothing
+Boehm-GC, embedded, unmodified, receiving: notice
+Boehm-GC, embedded, unmodified, receiving in an advertised consumer product: notice
+Boehm-GC, embedded, unmodified, over a network: notice
+Boehm-GC, embedded, unmodified, neither: nothing
+Boehm-GC, embedded, modified, receiving: notice
+Boehm-GC, embedded, modified, receiving in an advertised consumer product: notice
+Boehm-GC, embedded, modified, over a network: notice
+Boehm-GC, embedded, modified, neither: nothing
+BSD-2-Clause-Views, static, unmodified, receiving: notice
+BSD-2-Clause-Views, static, unmodified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, static, unmodified, over a network: nothing
+BSD-2-Clause-Views, static, unmodified, neither: nothing
+BSD-2-Clause-Views, static, modified, receiving: notice
+BSD-2-Clause-Views, static, modified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, static, modified, over a network: nothing
+BSD-2-Clause-Views, static, modified, neither: nothing
+BSD-2-Clause-Views, dynamic, unmodified, receiving: notice
+BSD-2-Clause-Views, dynamic, unmodified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, dynamic, unmodified, over a network: nothing
+BSD-2-Clause-Views, dynamic, unmodified, neither: nothing
+BSD-2-Clause-Views, dynamic, modified, receiving: notice
+BSD-2-Clause-Views, dynamic, modified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, dynamic, modified, over a network: nothing
+BSD-2-Clause-Views, dynamic, modified, neither: nothing
+BSD-2-Clause-Views, shipped, unmodified, receiving: notice
+BSD-2-Clause-Views, shipped, unmodified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, shipped, unmodified, over a network: nothing
+BSD-2-Clause-Views, shipped, unmodified, neither: nothing
+BSD-2-Clause-Views, shipped, modified, receiving: notice
+BSD-2-Clause-Views, shipped, modified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, shipped, modified, over a network: nothing
+BSD-2-Clause-Views, shipped, modified, neither: nothing
+BSD-2-Clause-Views, embedded, unmodified, receiving: notice
+BSD-2-Clause-Views, embedded, unmodified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, embedded, unmodified, over a network: notice
+BSD-2-Clause-Views, embedded, unmodified, neither: nothing
+BSD-2-Clause-Views, embedded, modified, receiving: notice
+BSD-2-Clause-Views, embedded, modified, receiving in an advertised consumer product: notice
+BSD-2-Clause-Views, embedded, modified, over a network: notice
+BSD-2-Clause-Views, embedded, modified, neither: nothing
+BSD-4.3TAHOE, static, unmodified, receiving: notice
+BSD-4.3TAHOE, static, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, static, unmodified, over a network: nothing
+BSD-4.3TAHOE, static, unmodified, neither: nothing
+BSD-4.3TAHOE, static, modified, receiving: notice
+BSD-4.3TAHOE, static, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, static, modified, over a network: nothing
+BSD-4.3TAHOE, static, modified, neither: nothing
+BSD-4.3TAHOE, dynamic, unmodified, receiving: notice
+BSD-4.3TAHOE, dynamic, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, dynamic, unmodified, over a network: nothing
+BSD-4.3TAHOE, dynamic, unmodified, neither: nothing
+BSD-4.3TAHOE, dynamic, modified, receiving: notice
+BSD-4.3TAHOE, dynamic, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, dynamic, modified, over a network: nothing
+BSD-4.3TAHOE, dynamic, modified, neither: nothing
+BSD-4.3TAHOE, shipped, unmodified, receiving: notice
+BSD-4.3TAHOE, shipped, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, shipped, unmodified, over a network: nothing
+BSD-4.3TAHOE, shipped, unmodified, neither: nothing
+BSD-4.3TAHOE, shipped, modified, receiving: notice
+BSD-4.3TAHOE, shipped, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, shipped, modified, over a network: nothing
+BSD-4.3TAHOE, shipped, modified, neither: nothing
+BSD-4.3TAHOE, embedded, unmodified, receiving: notice
+BSD-4.3TAHOE, embedded, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, embedded, unmodified, over a network: notice
+BSD-4.3TAHOE, embedded, unmodified, neither: nothing
+BSD-4.3TAHOE, embedded, modified, receiving: notice
+BSD-4.3TAHOE, embedded, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+BSD-4.3TAHOE, embedded, modified, over a network: notice
+BSD-4.3TAHOE, embedded, modified, neither: nothing
+EUPL-1.2, static, unmodified, receiving: notice source combined-under EUPL-1.2
+EUPL-1.2, static, unmodified, receiving in an advertised consumer product: notice source combined-under EUPL-1.2
+EUPL-1.2, static, unmodified, over a network: network-source combined-under EUPL-1.2
+EUPL-1.2, static, unmodified, neither: nothing
+EUPL-1.2, static, modified, receiving: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, static, modified, receiving in an advertised consumer product: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, static, modified, over a network: network-source combined-under EUPL-1.2
+EUPL-1.2, static, modified, neither: nothing
+EUPL-1.2, dynamic, unmodified, receiving: notice source combined-under EUPL-1.2
+EUPL-1.2, dynamic, unmodified, receiving in an advertised consumer product: notice source combined-under EUPL-1.2
+EUPL-1.2, dynamic, unmodified, over a network: network-source combined-under EUPL-1.2
+EUPL-1.2, dynamic, unmodified, neither: nothing
+EUPL-1.2, dynamic, modified, receiving: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, dynamic, modified, over a network: network-source combined-under EUPL-1.2
+EUPL-1.2, dynamic, modified, neither: nothing
+EUPL-1.2, shipped, unmodified, receiving: notice source
+EUPL-1.2, shipped, unmodified, receiving in an advertised consumer product: notice source
+EUPL-1.2, shipped, unmodified, over a network: nothing
+EUPL-1.2, shipped, unmodified, neither: nothing
+EUPL-1.2, shipped, modified, receiving: notice source changes-stated
+EUPL-1.2, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+EUPL-1.2, shipped, modified, over a network: network-source
+EUPL-1.2, shipped, modified, neither: nothing
+EUPL-1.2, embedded, unmodified, receiving: notice source combined-under EUPL-1.2
+EUPL-1.2, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under EUPL-1.2
+EUPL-1.2, embedded, unmodified, over a network: notice source combined-under EUPL-1.2 network-source
+EUPL-1.2, embedded, unmodified, neither: nothing
+EUPL-1.2, embedded, modified, receiving: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, embedded, modified, receiving in an advertised consumer product: notice source changes-stated combined-under EUPL-1.2
+EUPL-1.2, embedded, modified, over a network: notice source changes-stated combined-under EUPL-1.2 network-source
+EUPL-1.2, embedded, modified, neither: nothing
+GPL-1.0-or-later, static, unmodified, receiving: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, static, unmodified, receiving in an advertised consumer product: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, static, unmodified, over a network: nothing
+GPL-1.0-or-later, static, unmodified, neither: nothing
+GPL-1.0-or-later, static, modified, receiving: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, static, modified, receiving in an advertised consumer product: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, static, modified, over a network: nothing
+GPL-1.0-or-later, static, modified, neither: nothing
+GPL-1.0-or-later, dynamic, unmodified, receiving: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, dynamic, unmodified, over a network: nothing
+GPL-1.0-or-later, dynamic, unmodified, neither: nothing
+GPL-1.0-or-later, dynamic, modified, receiving: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, dynamic, modified, over a network: nothing
+GPL-1.0-or-later, dynamic, modified, neither: nothing
+GPL-1.0-or-later, shipped, unmodified, receiving: notice source
+GPL-1.0-or-later, shipped, unmodified, receiving in an advertised consumer product: notice source
+GPL-1.0-or-later, shipped, unmodified, over a network: nothing
+GPL-1.0-or-later, shipped, unmodified, neither: nothing
+GPL-1.0-or-later, shipped, modified, receiving: notice source changes-stated
+GPL-1.0-or-later, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+GPL-1.0-or-later, shipped, modified, over a network: nothing
+GPL-1.0-or-later, shipped, modified, neither: nothing
+GPL-1.0-or-later, embedded, unmodified, receiving: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, unmodified, over a network: notice source combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, unmodified, neither: nothing
+GPL-1.0-or-later, embedded, modified, receiving: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, modified, receiving in an advertised consumer product: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, modified, over a network: notice source changes-stated combined-under GPL-1.0-or-later
+GPL-1.0-or-later, embedded, modified, neither: nothing
+Info-ZIP, static, unmodified, receiving: notice
+Info-ZIP, static, unmodified, receiving in an advertised consumer product: notice
+Info-ZIP, static, unmodified, over a network: nothing
+Info-ZIP, static, unmodified, neither: nothing
+Info-ZIP, static, modified, receiving: notice changes-stated
+Info-ZIP, static, modified, receiving in an advertised consumer product: notice changes-stated
+Info-ZIP, static, modified, over a network: nothing
+Info-ZIP, static, modified, neither: nothing
+Info-ZIP, dynamic, unmodified, receiving: notice
+Info-ZIP, dynamic, unmodified, receiving in an advertised consumer product: notice
+Info-ZIP, dynamic, unmodified, over a network: nothing
+Info-ZIP, dynamic, unmodified, neither: nothing
+Info-ZIP, dynamic, modified, receiving: notice changes-stated
+Info-ZIP, dynamic, modified, receiving in an advertised consumer product: notice changes-stated
+Info-ZIP, dynamic, modified, over a network: nothing
+Info-ZIP, dynamic, modified, neither: nothing
+Info-ZIP, shipped, unmodified, receiving: notice
+Info-ZIP, shipped, unmodified, receiving in an advertised consumer product: notice
+Info-ZIP, shipped, unmodified, over a network: nothing
+Info-ZIP, shipped, unmodified, neither: nothing
+Info-ZIP, shipped, modified, receiving: notice changes-stated
+Info-ZIP, shipped, modified, receiving in an advertised consumer product: notice changes-stated
+Info-ZIP, shipped, modified, over a network: nothing
+Info-ZIP, shipped, modified, neither: nothing
+Info-ZIP, embedded, unmodified, receiving: notice
+Info-ZIP, embedded, unmodified, receiving in an advertised consumer product: notice
+Info-ZIP, embedded, unmodified, over a network: notice
+Info-ZIP, embedded, unmodified, neither: nothing
+Info-ZIP, embedded, modified, receiving: notice changes-stated
+Info-ZIP, embedded, modified, receiving in an advertised consumer product: notice changes-stated
+Info-ZIP, embedded, modified, over a network: notice changes-stated
+Info-ZIP, embedded, modified, neither: nothing
+Python-2.0, static, unmodified, receiving: notice
+Python-2.0, static, unmodified, receiving in an advertised consumer product: notice
+Python-2.0, static, unmodified, over a network: nothing
+Python-2.0, static, unmodified, neither: nothing
+Python-2.0, static, modified, receiving: notice
+Python-2.0, static, modified, receiving in an advertised consumer product: notice
+Python-2.0, static, modified, over a network: nothing
+Python-2.0, static, modified, neither: nothing
+Python-2.0, dynamic, unmodified, receiving: notice
+Python-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice
+Python-2.0, dynamic, unmodified, over a network: nothing
+Python-2.0, dynamic, unmodified, neither: nothing
+Python-2.0, dynamic, modified, receiving: notice
+Python-2.0, dynamic, modified, receiving in an advertised consumer product: notice
+Python-2.0, dynamic, modified, over a network: nothing
+Python-2.0, dynamic, modified, neither: nothing
+Python-2.0, shipped, unmodified, receiving: notice
+Python-2.0, shipped, unmodified, receiving in an advertised consumer product: notice
+Python-2.0, shipped, unmodified, over a network: nothing
+Python-2.0, shipped, unmodified, neither: nothing
+Python-2.0, shipped, modified, receiving: notice
+Python-2.0, shipped, modified, receiving in an advertised consumer product: notice
+Python-2.0, shipped, modified, over a network: nothing
+Python-2.0, shipped, modified, neither: nothing
+Python-2.0, embedded, unmodified, receiving: notice
+Python-2.0, embedded, unmodified, receiving in an advertised consumer product: notice
+Python-2.0, embedded, unmodified, over a network: notice
+Python-2.0, embedded, unmodified, neither: nothing
+Python-2.0, embedded, modified, receiving: notice
+Python-2.0, embedded, modified, receiving in an advertised consumer product: notice
+Python-2.0, embedded, modified, over a network: notice
+Python-2.0, embedded, modified, neither: nothing
+RSA-MD, static, unmodified, receiving: notice
+RSA-MD, static, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, static, unmodified, over a network: nothing
+RSA-MD, static, unmodified, neither: nothing
+RSA-MD, static, modified, receiving: notice
+RSA-MD, static, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, static, modified, over a network: nothing
+RSA-MD, static, modified, neither: nothing
+RSA-MD, dynamic, unmodified, receiving: notice
+RSA-MD, dynamic, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, dynamic, unmodified, over a network: nothing
+RSA-MD, dynamic, unmodified, neither: nothing
+RSA-MD, dynamic, modified, receiving: notice
+RSA-MD, dynamic, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, dynamic, modified, over a network: nothing
+RSA-MD, dynamic, modified, neither: nothing
+RSA-MD, shipped, unmodified, receiving: notice
+RSA-MD, shipped, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, shipped, unmodified, over a network: nothing
+RSA-MD, shipped, unmodified, neither: nothing
+RSA-MD, shipped, modified, receiving: notice
+RSA-MD, shipped, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, shipped, modified, over a network: nothing
+RSA-MD, shipped, modified, neither: nothing
+RSA-MD, embedded, unmodified, receiving: notice
+RSA-MD, embedded, unmodified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, embedded, unmodified, over a network: notice
+RSA-MD, embedded, unmodified, neither: nothing
+RSA-MD, embedded, modified, receiving: notice
+RSA-MD, embedded, modified, receiving in an advertised consumer product: notice advertising-acknowledgement
+RSA-MD, embedded, modified, over a network: notice
+RSA-MD, embedded, modified, neither: nothing
+Sleepycat, static, unmodified, receiving: notice source combined-under Sleepycat
+Sleepycat, static, unmodified, receiving in an advertised consumer product: notice source combined-under Sleepycat
+Sleepycat, static, unmodified, over a network: nothing
+Sleepycat, static, unmodified, neither: nothing
+Sleepycat, static, modified, receiving: notice source changes-stated combined-under Sleepycat
+Sleepycat, static, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Sleepycat
+Sleepycat, static, modified, over a network: nothing
+Sleepycat, static, modified, neither: nothing
+Sleepycat, dynamic, unmodified, receiving: notice source combined-under Sleepycat
+Sleepycat, dynamic, unmodified, receiving in an advertised consumer product: notice source combined-under Sleepycat
+Sleepycat, dynamic, unmodified, over a network: nothing
+Sleepycat, dynamic, unmodified, neither: nothing
+Sleepycat, dynamic, modified, receiving: notice source changes-stated combined-under Sleepycat
+Sleepycat, dynamic, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Sleepycat
+Sleepycat, dynamic, modified, over a network: nothing
+Sleepycat, dynamic, modified, neither: nothing
+Sleepycat, shipped, unmodified, receiving: notice source
+Sleepycat, shipped, unmodified, receiving in an advertised consumer product: notice source
+Sleepycat, shipped, unmodified, over a network: nothing
+Sleepycat, shipped, unmodified, neither: nothing
+Sleepycat, shipped, modified, receiving: notice source changes-stated
+Sleepycat, shipped, modified, receiving in an advertised consumer product: notice source changes-stated
+Sleepycat, shipped, modified, over a network: nothing
+Sleepycat, shipped, modified, neither: nothing
+Sleepycat, embedded, unmodified, receiving: notice source combined-under Sleepycat
+Sleepycat, embedded, unmodified, receiving in an advertised consumer product: notice source combined-under Sleepycat
+Sleepycat, embedded, unmodified, over a network: notice source combined-under Sleepycat
+Sleepycat, embedded, unmodified, neither: nothing
+Sleepycat, embedded, modified, receiving: notice source changes-stated combined-under Sleepycat
+Sleepycat, embedded, modified, receiving in an advertised consumer product: notice source changes-stated combined-under Sleepycat
+Sleepycat, embedded, modified, over a network: notice source changes-stated combined-under Sleepycat
+Sleepycat, embedded, modified, neither: nothing
+Spencer-86, static, unmodified, receiving: notice
+Spencer-86, static, unmodified, receiving in an advertised consumer product: notice
+Spencer-86, static, unmodified, over a network: nothing
+Spencer-86, static, unmodified, neither: nothing
+Spencer-86, static, modified, receiving: notice
+Spencer-86, static, modified, receiving in an advertised consumer product: notice
+Spencer-86, static, modified, over a network: nothing
+Spencer-86, static, modified, neither: nothing
+Spencer-86, dynamic, unmodified, receiving: notice
+Spencer-86, dynamic, unmodified, receiving in an advertised consumer product: notice
+Spencer-86, dynamic, unmodified, over a network: nothing
+Spencer-86, dynamic, unmodified, neither: nothing
+Spencer-86, dynamic, modified, receiving: notice
+Spencer-86, dynamic, modified, receiving in an advertised consumer product: notice
+Spencer-86, dynamic, modified, over a network: nothing
+Spencer-86, dynamic, modified, neither: nothing
+Spencer-86, shipped, unmodified, receiving: notice
+Spencer-86, shipped, unmodified, receiving in an advertised consumer product: notice
+Spencer-86, shipped, unmodified, over a network: nothing
+Spencer-86, shipped, unmodified, neither: nothing
+Spencer-86, shipped, modified, receiving: notice
+Spencer-86, shipped, modified, receiving in an advertised consumer product: notice
+Spencer-86, shipped, modified, over a network: nothing
+Spencer-86, shipped, modified, neither: nothing
+Spencer-86, embedded, unmodified, receiving: notice
+Spencer-86, embedded, unmodified, receiving in an advertised consumer product: notice
+Spencer-86, embedded, unmodified, over a network: notice
+Spencer-86, embedded, unmodified, neither: nothing
+Spencer-86, embedded, modified, receiving: notice
+Spencer-86, embedded, modified, receiving in an advertised consumer product: notice
+Spencer-86, embedded, modified, over a network: notice
+Spencer-86, embedded, modified, neither: nothing
+Spencer-99, static, unmodified, receiving: notice
+Spencer-99, static, unmodified, receiving in an advertised consumer product: notice
+Spencer-99, static, unmodified, over a network: nothing
+Spencer-99, static, unmodified, neither: nothing
+Spencer-99, static, modified, receiving: notice
+Spencer-99, static, modified, receiving in an advertised consumer product: notice
+Spencer-99, static, modified, over a network: nothing
+Spencer-99, static, modified, neither: nothing
+Spencer-99, dynamic, unmodified, receiving: notice
+Spencer-99, dynamic, unmodified, receiving in an advertised consumer product: notice
+Spencer-99, dynamic, unmodified, over a network: nothing
+Spencer-99, dynamic, unmodified, neither: nothing
+Spencer-99, dynamic, modified, receiving: notice
+Spencer-99, dynamic, modified, receiving in an advertised consumer product: notice
+Spencer-99, dynamic, modified, over a network: nothing
+Spencer-99, dynamic, modified, neither: nothing
+Spencer-99, shipped, unmodified, receiving: notice
+Spencer-99, shipped, unmodified, receiving in an advertised consumer product: notice
+Spencer-99, shipped, unmodified, over a network: nothing
+Spencer-99, shipped, unmodified, neither: nothing
+Spencer-99, shipped, modified, receiving: notice
+Spencer-99, shipped, modified, receiving in an advertised consumer product: notice
+Spencer-99, shipped, modified, over a network: nothing
+Spencer-99, shipped, modified, neither: nothing
+Spencer-99, embedded, unmodified, receiving: notice
+Spencer-99, embedded, unmodified, receiving in an advertised consumer product: notice
+Spencer-99, embedded, unmodified, over a network: notice
+Spencer-99, embedded, unmodified, neither: nothing
+Spencer-99, embedded, modified, receiving: notice
+Spencer-99, embedded, modified, receiving in an advertised consumer product: notice
+Spencer-99, embedded, modified, over a network: notice
+Spencer-99, embedded, modified, neither: nothing
+TCL, static, unmodified, receiving: notice
+TCL, static, unmodified, receiving in an advertised consumer product: notice
+TCL, static, unmodified, over a network: nothing
+TCL, static, unmodified, neither: nothing
+TCL, static, modified, receiving: notice
+TCL, static, modified, receiving in an advertised consumer product: notice
+TCL, static, modified, over a network: nothing
+TCL, static, modified, neither: nothing
+TCL, dynamic, unmodified, receiving: notice
+TCL, dynamic, unmodified, receiving in an advertised consumer product: notice
+TCL, dynamic, unmodified, over a network: nothing
+TCL, dynamic, unmodified, neither: nothing
+TCL, dynamic, modified, receiving: notice
+TCL, dynamic, modified, receiving in an advertised consumer product: notice
+TCL, dynamic, modified, over a network: nothing
+TCL, dynamic, modified, neither: nothing
+TCL, shipped, unmodified, receiving: notice
+TCL, shipped, unmodified, receiving in an advertised consumer product: notice
+TCL, shipped, unmodified, over a network: nothing
+TCL, shipped, unmodified, neither: nothing
+TCL, shipped, modified, receiving: notice
+TCL, shipped, modified, receiving in an advertised consumer product: notice
+TCL, shipped, modified, over a network: nothing
+TCL, shipped, modified, neither: nothing
+TCL, embedded, unmodified, receiving: notice
+TCL, embedded, unmodified, receiving in an advertised consumer product: notice
+TCL, embedded, unmodified, over a network: notice
+TCL, embedded, unmodified, neither: nothing
+TCL, embedded, modified, receiving: notice
+TCL, embedded, modified, receiving in an advertised consumer product: notice
+TCL, embedded, modified, over a network: notice
+TCL, embedded, modified, neither: nothing
+TTWL, static, unmodified, receiving: notice
+TTWL, static, unmodified, receiving in an advertised consumer product: notice
+TTWL, static, unmodified, over a network: nothing
+TTWL, static, unmodified, neither: nothing
+TTWL, static, modified, receiving: notice
+TTWL, static, modified, receiving in an advertised consumer product: notice
+TTWL, static, modified, over a network: nothing
+TTWL, static, modified, neither: nothing
+TTWL, dynamic, unmodified, receiving: notice
+TTWL, dynamic, unmodified, receiving in an advertised consumer product: notice
+TTWL, dynamic, unmodified, over a network: nothing
+TTWL, dynamic, unmodified, neither: nothing
+TTWL, dynamic, modified, receiving: notice
+TTWL, dynamic, modified, receiving in an advertised consumer product: notice
+TTWL, dynamic, modified, over a network: nothing
+TTWL, dynamic, modified, neither: nothing
+TTWL, shipped, unmodified, receiving: notice
+TTWL, shipped, unmodified, receiving in an advertised consumer product: notice
+TTWL, shipped, unmodified, over a network: nothing
+TTWL, shipped, unmodified, neither: nothing
+TTWL, shipped, modified, receiving: notice
+TTWL, shipped, modified, receiving in an advertised consumer product: notice
+TTWL, shipped, modified, over a network: nothing
+TTWL, shipped, modified, neither: nothing
+TTWL, embedded, unmodified, receiving: notice
+TTWL, embedded, unmodified, receiving in an advertised consumer product: notice
+TTWL, embedded, unmodified, over a network: notice
+TTWL, embedded, unmodified, neither: nothing
+TTWL, embedded, modified, receiving: notice
+TTWL, embedded, modified, receiving in an advertised consumer product: notice
+TTWL, embedded, modified, over a network: notice
+TTWL, embedded, modified, neither: nothing
+Unicode-DFS-2015, static, unmodified, receiving: notice
+Unicode-DFS-2015, static, unmodified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, static, unmodified, over a network: nothing
+Unicode-DFS-2015, static, unmodified, neither: nothing
+Unicode-DFS-2015, static, modified, receiving: notice
+Unicode-DFS-2015, static, modified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, static, modified, over a network: nothing
+Unicode-DFS-2015, static, modified, neither: nothing
+Unicode-DFS-2015, dynamic, unmodified, receiving: notice
+Unicode-DFS-2015, dynamic, unmodified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, dynamic, unmodified, over a network: nothing
+Unicode-DFS-2015, dynamic, unmodified, neither: nothing
+Unicode-DFS-2015, dynamic, modified, receiving: notice
+Unicode-DFS-2015, dynamic, modified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, dynamic, modified, over a network: nothing
+Unicode-DFS-2015, dynamic, modified, neither: nothing
+Unicode-DFS-2015, shipped, unmodified, receiving: notice
+Unicode-DFS-2015, shipped, unmodified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, shipped, unmodified, over a network: nothing
+Unicode-DFS-2015, shipped, unmodified, neither: nothing
+Unicode-DFS-2015, shipped, modified, receiving: notice
+Unicode-DFS-2015, shipped, modified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, shipped, modified, over a network: nothing
+Unicode-DFS-2015, shipped, modified, neither: nothing
+Unicode-DFS-2015, embedded, unmodified, receiving: notice
+Unicode-DFS-2015, embedded, unmodified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, embedded, unmodified, over a network: notice
+Unicode-DFS-2015, embedded, unmodified, neither: nothing
+Unicode-DFS-2015, embedded, modified, receiving: notice
+Unicode-DFS-2015, embedded, modified, receiving in an advertised consumer product: notice
+Unicode-DFS-2015, embedded, modified, over a network: notice
+Unicode-DFS-2015, embedded, modified, neither: nothing
 Some-License, static, unmodified, receiving: notice source combined-under Some-License relinkable
 Some-License, static, unmodified, receiving in an advertised consumer product: notice source combined-under Some-License relinkable installation-information advertising-acknowledgement
 Some-License, static, unmodified, over a network: network-source combined-under Some-License
@@ -1744,7 +2320,7 @@ Some-License, dynamic, modified, over a network: network-source combined-under S
 Some-License, dynamic, modified, neither: nothing
 Some-License, shipped, unmodified, receiving: notice source
 Some-License, shipped, unmodified, receiving in an advertised consumer product: notice source installation-information advertising-acknowledgement
-Some-License, shipped, unmodified, over a network: network-source
+Some-License, shipped, unmodified, over a network: nothing
 Some-License, shipped, unmodified, neither: nothing
 Some-License, shipped, modified, receiving: notice source changes-stated
 Some-License, shipped, modified, receiving in an advertised consumer product: notice source changes-stated installation-information advertising-acknowledgement
