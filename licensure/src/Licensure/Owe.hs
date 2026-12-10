@@ -3,8 +3,8 @@
 
 -- | The first stage: what is distributed, how, under which licenses, and so
 -- what we owe for it, out of the packages the nix build found, the runtime
--- closure, and which store paths of it are loaded into the distributed
--- executables.
+-- closure, which store paths of it are loaded into what is distributed or
+-- ours, and which hold shared libraries or static archives.
 -- It fails on every part the policy does not accept and on everything it
 -- cannot account for, reporting every problem at once: where it cannot tell
 -- how a part is used, what it holds or whose it is, it asks rather than
@@ -43,8 +43,8 @@ import Licensure.Obligations
 -- | What the first stage reads from the disk.
 data OweInputs = OweInputs
   { oweInputsClosure :: ![StorePath],
-    -- | The store paths of the closure that the dynamic loader loads into the
-    -- distributed executables.
+    -- | The store paths of the closure that the dynamic loader loads into what
+    -- is distributed and what of ours is in the runtime closure.
     oweInputsLinked :: !(Set StorePath),
     -- | The store paths of the closure that hold a shared library, which a
     -- program can load with dlopen without the dynamic loader showing it.
@@ -154,7 +154,7 @@ obligationsOf manifest inputs =
 -- the runtime closure, which nothing but this vouches for.
 -- The rest of the runtime closure is handed on as nixpkgs builds it, so what
 -- that is built from is left to its licenses as nixpkgs knows them, and what
--- of it is loaded the dynamic loader finds.
+-- it loads is only shipped.
 --
 -- * Linked in: what any of what is distributed links against, and from there
 --   what those hand on to whatever links against them.
@@ -625,11 +625,6 @@ isAllowedIn allowed licenses =
 allowedDynamic :: Policy -> [License]
 allowedDynamic policy = policyAllowedStaticLicenses policy ++ policyAllowedDynamicLicenses policy
 
--- | What licensure derives a part owes from its licenses: its notice for its
--- own, whose notices of the code of others it holds are listed with that, and
--- its source for those and that code.
--- What is compiled in never owes its source, but that needs no case here:
--- the policy accepts no license for it that asks for its source.
 -- | What a part owes, given whether what is distributed comes with its own
 -- source: if it does, a part of ours owes its source too, so that what is
 -- compiled in with it can be relinked.
@@ -639,6 +634,9 @@ withOwnSource ownSource package owed =
     OwnSourceShipped -> owed {owedSource = owedSource owed || packageOurs package}
     OwnSourceWithheld -> owed
 
+-- | What licensure derives a part owes from its licenses: its notice for its
+-- own, whose notices of the code of others it holds are listed with that, and
+-- its source for those and that code.
 owedFor :: [License] -> [VendoredCode] -> Owed
 owedFor licenses vendored =
   Owed

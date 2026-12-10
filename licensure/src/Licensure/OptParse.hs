@@ -53,7 +53,7 @@ parseObligationsSettings = do
       ]
   linkedFile <-
     filePathSetting
-      [ help "The store paths that are loaded into the distributed executables, one per line",
+      [ help "The store paths that are loaded into what is distributed or ours, one per line",
         name "linked-file"
       ]
   sharedFile <-

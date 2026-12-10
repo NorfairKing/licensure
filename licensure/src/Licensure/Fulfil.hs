@@ -330,13 +330,14 @@ owesAnything part =
 -- | The fulfilments that match nothing owed any more.
 staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]
 staleFulfilmentProblems obligations fulfilments =
-  let parts = Map.fromList [(owedPartName part, part) | part <- unObligations obligations, owesAnything part]
+  let -- What every part of a name vendors, because one fulfilment is about
+      -- all of them.
+      vendoredByName :: Map Text (Set.Set Text)
+      vendoredByName = Map.fromListWith Set.union [(owedPartName part, Set.fromList (map owedVendoredName (owedPartVendored part))) | part <- unObligations obligations, owesAnything part]
    in concat
-        [ case Map.lookup name parts of
+        [ case Map.lookup name vendoredByName of
             Nothing -> [FulfilProblemStale name]
-            Just part ->
-              let vendoredNames = Set.fromList (map owedVendoredName (owedPartVendored part))
-               in [FulfilProblemStaleVendored name vendored | vendored <- Map.keys (fulfilmentVendored fulfilment), not (Set.member vendored vendoredNames)]
+            Just vendoredNames -> [FulfilProblemStaleVendored name vendored | vendored <- Map.keys (fulfilmentVendored fulfilment), not (Set.member vendored vendoredNames)]
         | (name, fulfilment) <- Map.toList (fulfilmentsParts fulfilments)
         ]
 

@@ -104,7 +104,8 @@ data Policy = Policy
   { -- | Licenses accepted for what is compiled in.
     policyAllowedStaticLicenses :: ![License],
     -- | Licenses accepted, beyond the static ones, for what is loaded at run
-    -- time or shipped alongside.
+    -- time.
+    -- What is only shipped alongside need only be free.
     policyAllowedDynamicLicenses :: ![License],
     policyOwnSource :: !OwnSource
   }
@@ -117,7 +118,7 @@ instance HasCodec Policy where
     object "Policy" $
       Policy
         <$> requiredField "allowedStaticLicenses" "Licenses accepted for what is compiled in" .= policyAllowedStaticLicenses
-        <*> optionalFieldWithOmittedDefault "allowedDynamicLicenses" [] "Licenses accepted, beyond those, for what is loaded or shipped" .= policyAllowedDynamicLicenses
+        <*> optionalFieldWithOmittedDefault "allowedDynamicLicenses" [] "Licenses accepted, beyond those, for what is loaded" .= policyAllowedDynamicLicenses
         <*> optionalFieldWithOmittedDefault "distributedWithSource" OwnSourceWithheld "Whether what is distributed comes with its own source" .= policyOwnSource
 
 -- | Whether what is distributed comes with its own source, so that what is

@@ -54,7 +54,7 @@ instance HasCodec Licenses where
     object "Licenses" $
       Licenses
         <$> requiredField "static" "Compiled into what is distributed" .= licensesStatic
-        <*> requiredField "dynamic" "Loaded into what is distributed as it runs" .= licensesDynamic
+        <*> requiredField "dynamic" "Loaded into what is distributed as it runs, or can be with dlopen" .= licensesDynamic
         <*> requiredField "shipped" "Shipped alongside what is distributed" .= licensesShipped
         <*> requiredField "embedded" "Compiled in without being a Nix package" .= licensesEmbedded
 
@@ -70,10 +70,12 @@ data Section
   = -- | Compiled in: found among what the distributed packages link against,
     -- but not in their runtime closure.
     SectionStatic
-  | -- | In the runtime closure, and loaded by the dynamic loader into a
-    -- distributed executable.
+  | -- | In the runtime closure, and loaded by the dynamic loader into what is
+    -- distributed or ours, or linked against by that and holding a shared
+    -- library, which it can load with dlopen.
     SectionDynamic
-  | -- | In the runtime closure, without being loaded into anything.
+  | -- | In the runtime closure, without being loaded into what is distributed
+    -- or ours.
     SectionShipped
   | -- | Compiled in without being a Nix package, such as a fetched web asset.
     SectionEmbedded

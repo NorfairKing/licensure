@@ -122,7 +122,7 @@ instance HasCodec SourcesFulfilment where
         <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
 -- | Where the notice of code of another project is, inside the source of the
--- library that vendors it: whole files, the first comment about its copyright
+-- library that vendors it: whole files, every comment about its copyright
 -- of source files, and the standard texts of licenses a notice only names.
 -- Or else among the license files of the part that vendors it.
 data VendoredFulfilment = VendoredFulfilment

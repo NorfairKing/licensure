@@ -522,6 +522,21 @@ spec = do
             FulfilProblemStaleVendored "v" "gone"
           ]
 
+    it "keeps where the notice of code is that only one of several parts of a name vendors" $
+      fulfil
+        ( Obligations
+            [ (owing "z" SectionStatic [LicenseMIT] True False) {owedPartVendored = [OwedVendored "v" [LicenseMIT] True]},
+              (owing "z" SectionDynamic [LicenseMIT] True False) {owedPartVersion = "2"}
+            ]
+        )
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("z", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/z", source [("LICENSE", "mit")] [])]}
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic = [Part "z" "1" [LicenseMIT] (Just "mit") [VendoredPart "v" [LicenseMIT] Nothing] []],
+              licensesDynamic = [Part "z" "2" [LicenseMIT] (Just "mit") [] []]
+            }
+
   describe "renderFulfilProblem" $
     it "says what to do about every problem" $
       pureGoldenStringFile "test_resources/fulfil-problems.txt" $

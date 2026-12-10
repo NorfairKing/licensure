@@ -180,9 +180,8 @@ in
 {
   packages = map packageOf (builtins.attrValues byKey);
   opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey)));
-  # Every output of every package found, built, to look in for static
-  # archives, because one found only as a dependency of a tool can still be
-  # linked against.
+  # The keys of the packages found as code, whose code can be shipped, rather
+  # than as tools alone.
   codeKeys = map (it: keyOf it.pkg) code;
   # The Rust packages that are distributed or ours, whose crates are compiled
   # into what is distributed; those of others are handed on as nixpkgs builds
@@ -207,5 +206,8 @@ in
   distributedOutputs = lib.concatMap
     (it: map (output: builtins.unsafeDiscardStringContext it.pkg.${output}.outPath) (it.pkg.outputs or [ "out" ]))
     (builtins.filter (it: isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg)) (builtins.attrValues byKey));
+  # Every output of every package found, built, to look in for static
+  # archives, because one found only as a dependency of a tool can still be
+  # linked against.
   packageOutputs = lib.concatMap (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ])) (builtins.attrValues byKey);
 }
