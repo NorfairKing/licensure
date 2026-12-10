@@ -523,6 +523,9 @@ instance HasCodec VendoredCode where
 data ObligationsOverride = ObligationsOverride
   { obligationsOverrideNotice :: !(Maybe Bool),
     obligationsOverrideSource :: !(Maybe Bool),
+    -- | Whether those who use what is distributed over a network are owed its
+    -- source, where they never interact with it.
+    obligationsOverrideNetworkSource :: !(Maybe Bool),
     obligationsOverrideReason :: !Text
   }
   deriving (Show, Eq, Generic)
@@ -535,6 +538,7 @@ instance HasCodec ObligationsOverride where
       ObligationsOverride
         <$> optionalField "notice" "Whether a notice is owed" .= obligationsOverrideNotice
         <*> optionalField "source" "Whether the source is owed" .= obligationsOverrideSource
+        <*> optionalField "networkSource" "Whether its source is owed to those who use what is distributed over a network" .= obligationsOverrideNetworkSource
         <*> requiredField "reason" "Why" .= obligationsOverrideReason
 
 data ExtraPart = ExtraPart

@@ -350,7 +350,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       listed :: Section -> Either [OweProblem] (Maybe OwedPart)
       listed partSection =
         let owedUnder :: [License] -> Map Text [Obligation]
-            owedUnder = owedTo policy partSection modified
+            owedUnder = waiveOverridden override . owedTo policy partSection modified
             -- A choice is accepted where its licenses are free and every
             -- obligation they make towards every audience can be met.
             refusal :: [PackageLicense] -> [OweProblem]
@@ -820,19 +820,28 @@ extraPartProblems policy ourWork part =
           unmetProblems policy ourWork name Nothing (owedTo policy (extraPartUse part) ModifiedUnpatched licenses)
         ]
 
+-- | What is owed to each audience but for what an override says is not, so
+-- that what cannot be met is not refused where it does not apply.
+waiveOverridden :: PartOverride -> Map Text [Obligation] -> Map Text [Obligation]
+waiveOverridden override owed =
+  case partOverrideObligations override of
+    Nothing -> owed
+    Just obligations ->
+      let waived :: Obligation -> Bool
+          waived obligation =
+            (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
+              || (obligationsOverrideSource obligations == Just False && ofSource obligation)
+              || (obligationsOverrideNetworkSource obligations == Just False && obligation == ObligationNetworkSource)
+       in Map.filter (not . null) (Map.map (filter (not . waived)) owed)
+
 applyObligationsOverride :: PartOverride -> OwedPart -> OwedPart
 applyObligationsOverride override part =
   case partOverrideObligations override of
     Nothing -> part
     Just obligations ->
       let owed = owedPartOwed part
-          -- An obligation someone overrode is no longer owed to anyone.
-          waived :: Obligation -> Bool
-          waived obligation =
-            (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
-              || (obligationsOverrideSource obligations == Just False && ofSource obligation)
        in part
-            { owedPartOwedTo = Map.filter (not . null) (Map.map (filter (not . waived)) (owedPartOwedTo part)),
+            { owedPartOwedTo = waiveOverridden override (owedPartOwedTo part),
               owedPartOwed =
                 Owed
                   { owedNotice = fromMaybe (owedNotice owed) (obligationsOverrideNotice obligations),
@@ -843,7 +852,8 @@ applyObligationsOverride override part =
                   ++ [ Overridden what (Just (obligationsOverrideReason obligations))
                      | (what, Just _) <-
                          [ ("obligations.notice", obligationsOverrideNotice obligations),
-                           ("obligations.source", obligationsOverrideSource obligations)
+                           ("obligations.source", obligationsOverrideSource obligations),
+                           ("obligations.networkSource", obligationsOverrideNetworkSource obligations)
                          ]
                      ]
             }

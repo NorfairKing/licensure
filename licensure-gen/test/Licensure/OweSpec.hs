@@ -588,7 +588,7 @@ spec = do
                 [ ( "s",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseGPL2Only],
-                        partOverrideObligations = Just (ObligationsOverride Nothing (Just False) "The source is offered in writing."),
+                        partOverrideObligations = Just (ObligationsOverride Nothing (Just False) Nothing "The source is offered in writing."),
                         partOverrideReason = Just "Its library is GPL-2.0-only."
                       }
                   )
@@ -700,7 +700,7 @@ spec = do
                   ( "u",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseMIT],
-                        partOverrideObligations = Just (ObligationsOverride (Just False) (Just False) "u reason")
+                        partOverrideObligations = Just (ObligationsOverride (Just False) (Just False) Nothing "u reason")
                       }
                   )
                 ]
@@ -968,6 +968,41 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Gone", OweProblemLicenseTermsUnneeded "MIT"]
 
+    it "owes those who use what is distributed over a network the source of a modified program shipped with it, unless an override says they never interact with it" $ do
+      let manifest =
+            emptyManifest
+              { manifestPolicy =
+                  Policy
+                    ( Map.singleton
+                        "users"
+                        ( recipients
+                            { audienceBinaries = BinariesWithheld,
+                              audienceNetwork = NetworkInteraction
+                            }
+                        )
+                    )
+                    (Declared Nothing Nothing)
+                    Map.empty,
+                manifestPackages =
+                  [ (package "tool" "1" [ExpressionLeaf (PackageLicense LicenseEUPL12 True)])
+                      { packageModified = ModifiedPatched
+                      }
+                  ]
+              }
+      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      run manifest inputs
+        `shouldBe` Left [OweProblemUnmet "tool" Nothing "users" ObligationNetworkSource UnmetWithoutOwnSource]
+      run
+        manifest {manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just False) "Nothing that users use over a network runs it.")}}
+        inputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseEUPL12] False False)
+                  { owedPartOverridden = [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")]
+                  }
+              ]
+          )
+
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
@@ -1124,7 +1159,7 @@ spec = do
                 ExtraPart "sh" "1" [LicenseGPL3Only] SectionShipped,
                 ExtraPart "e" "1" [LicenseMIT] SectionEmbedded
               ],
-            manifestParts = Map.fromList [("s", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just False) Nothing "Shown elsewhere.")})]
+            manifestParts = Map.fromList [("s", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just False) Nothing Nothing "Shown elsewhere.")})]
           }
         noInputs
         `shouldBe` Right
