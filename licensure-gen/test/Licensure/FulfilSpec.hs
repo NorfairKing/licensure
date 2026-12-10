@@ -105,6 +105,10 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two"), ("NOTICE", "three"), ("LICENCE", "one")]
         `shouldBe` Left [FulfilProblemUnchosen "a" "COPYING", FulfilProblemUnchosen "a" "NOTICE"]
 
+    it "takes a chosen file that is not named like a license file, where none is" $
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["README"]) [] [("README", "Copyright A, under the MIT license"), ("Makefile", "all:")]
+        `shouldBe` Right (Just "Copyright A, under the MIT license")
+
     it "says when a choice is no longer needed" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
         `shouldBe` Left [FulfilProblemChoiceUnneeded "a"]

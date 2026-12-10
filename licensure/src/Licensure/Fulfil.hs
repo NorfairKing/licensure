@@ -295,7 +295,7 @@ licenseText name choice chosenFiles excluded rootFiles =
           (LicenseFilesChoiceIfSeveral, [file]) -> textOf [file]
           (LicenseFilesChoiceIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
+          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && all (`elem` candidates) (filter (`elem` map fst rootFiles) chosen) && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
               let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
                   unchosen =
