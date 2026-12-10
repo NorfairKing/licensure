@@ -1,7 +1,8 @@
 # What nix/known.nix says about licensure's nixpkgs, said about the versions
 # that the nixpkgs of the programs here have, each for the versions someone
-# compared with those it was found for, and what someone found looking
-# through the source of parts it says nothing about.
+# compared with those it was found for, what it said about versions whose
+# sources differ in what it says, and what someone found looking through the
+# source of parts it says nothing about.
 # Each program takes the entries of the parts it has from here.
 let
   known = import ../../../known.nix;
@@ -12,25 +13,50 @@ let
 in
 {
   parts = {
-    gcc = at "gcc" [ "14.3.0" "15.2.0" ];
-    xgcc = at "xgcc" [ "14.3.0" "15.2.0" ];
-    glibc = at "glibc" [ "2.40" ];
+    gcc = at "gcc" [ "14.3.0" "15.2.0" "15.3.0" ];
+    xgcc = at "xgcc" [ "14.3.0" "15.2.0" "15.3.0" ];
+    # What nix/known.nix said about glibc 2.42, from before glibc compiled in
+    # the binary64 math of CORE-MATH.
+    glibc = {
+      versions = [ "2.40" "2.42" ];
+      vendored = {
+        code = [{ name = "The resolver of BIND"; licenses = [ "ISC" ]; }];
+        reason = "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver.";
+      };
+    };
     xz = at "xz" [ "5.8.1" "5.8.3" ];
     curl = at "curl" [ "8.17.0" "8.18.0" "8.20.0" "8.22.0" ];
-    openssl = at "openssl" [ "3.6.0" "3.6.1" "3.6.2" ];
-    krb5 = at "krb5" [ "1.22.1" ];
-    nghttp2 = at "nghttp2" [ "1.67.1" "1.68.1" ];
-    nghttp3 = at "nghttp3" [ "1.12.0" ];
-    ngtcp2 = at "ngtcp2" [ "1.17.0" ];
-    publicsuffix-list = at "publicsuffix-list" [ "0-unstable-2025-10-08" "0-unstable-2025-12-28" "0-unstable-2026-01-25" "0-unstable-2026-03-26" ];
+    openssl = at "openssl" [ "3.6.0" "3.6.1" "3.6.2" "3.6.5" ];
+    krb5 = at "krb5" [ "1.22.1" "1.22.2" ];
+    nghttp2 = at "nghttp2" [ "1.67.1" "1.68.1" "1.69.0" ];
+    nghttp3 = at "nghttp3" [ "1.12.0" "1.15.0" ];
+    # What nix/known.nix said about ngtcp2 1.22.1, from before ngtcp2 replaced
+    # the windowed filter of Chromium with its own.
+    ngtcp2 = {
+      versions = [ "1.17.0" "1.22.1" ];
+      vendored = {
+        code = [
+          # Apache-2.0 or MIT, at the recipient's choice.
+          { name = "PCG by Melissa O'Neill"; licenses = [ "MIT" ]; }
+          { name = "The windowed filter of Chromium"; licenses = [ "BSD-3-Clause" ]; }
+        ];
+        reason = "It compiles in these, and nothing else of other projects.";
+      };
+    };
+    publicsuffix-list = at "publicsuffix-list" [ "0-unstable-2025-10-08" "0-unstable-2025-12-28" "0-unstable-2026-01-25" "0-unstable-2026-03-26" "0-unstable-2026-05-13" ];
     brotli = at "brotli" [ "1.1.0" "1.2.0" ];
     # The C library, and the Haskell library of the same name that
     # nix/known.nix knows.
-    zlib = at "zlib" [ "1.3.1" "0.7.1.1" ];
-    sqlite = at "sqlite" [ "3.50.4" "3.51.2" ];
+    zlib = at "zlib" [ "1.3.1" "1.3.2" "0.7.1.1" ];
+    # Their nixpkgs call it publicDomain already.
+    sqlite = builtins.removeAttrs (at "sqlite" [ "3.50.4" "3.51.2" "3.53.3" ]) [ "licenses" "reason" ];
     ncurses = at "ncurses" [ "6.5" ];
     libunistring = at "libunistring" [ "1.4.1" ];
-    bash = at "bash" [ "5.3p3" ];
+    bash = at "bash" [ "5.3p3" "5.3p9" ];
+    elfutils = at "elfutils" [ "0.194" ];
+    json-c = at "json-c" [ "0.18" ];
+    libpsl = at "libpsl" [ "0.21.5" ];
+    rustc = at "rustc" [ "1.95.0" ];
     alex = at "alex" [ "3.5.4.0" ];
 
     bzip2 = at "bzip2" [ "1.0.8" ] // {
@@ -94,16 +120,9 @@ in
         reason = "Its COPYRIGHT names the code of others it holds, and the copyright comments of its sources for x86_64 say under which license each is; the memcpy of Bionic and of Arm are only for ARM.";
       };
     };
-    # The C library, which nix/known.nix knows, and the Haskell library of the
-    # same name, which compiles in a copy of it.
-    zstd = known.parts.zstd // {
-      versions = known.parts.zstd.versions ++ [ "0.1.3.0" ];
-      cSources.vendored = [
-        { name = "zstd"; licenses = [ "BSD-3-Clause" ]; files = [ "zstd/" ]; }
-        { name = "libdivsufsort"; licenses = [ "MIT" ]; files = [ "zstd/lib/dictBuilder/divsufsort.c" "zstd/lib/dictBuilder/divsufsort.h" ]; }
-      ];
-      reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice; the Haskell library compiles in a copy of it, with the libdivsufsort of its dictionary builder.";
-    };
+    # The C library alone; withHaskellLibrary.zstd is it and the Haskell
+    # library of the same name.
+    zstd = at "zstd" [ "1.5.7" ];
     typst = {
       versions = [ "0.14.2" ];
       vendored = {
@@ -149,7 +168,46 @@ in
     };
   };
 
+  # Parts of the programs that have both a C library and a Haskell library of
+  # the same name, whose foreign files only the Haskell library has.
+  withHaskellLibrary = {
+    # The C library, which nix/known.nix knows, and the Haskell library of the
+    # same name, which compiles in a copy of it.
+    zstd = at "zstd" [ "1.5.7" "0.1.3.0" ] // {
+      cSources.vendored = [
+        { name = "zstd"; licenses = [ "BSD-3-Clause" ]; files = [ "zstd/" ]; }
+        { name = "libdivsufsort"; licenses = [ "MIT" ]; files = [ "zstd/lib/dictBuilder/divsufsort.c" "zstd/lib/dictBuilder/divsufsort.h" ]; }
+      ];
+      reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice; the Haskell library compiles in a copy of it, with the libdivsufsort of its dictionary builder.";
+    };
+  };
+
   fulfilments = {
+    # Before glibc split COPYING into COPYINGv2 and COPYINGv3.
+    glibc = known.fulfilments.glibc // {
+      excludedLicenseFiles = [ "COPYING" ];
+      reason = "COPYING is the license of its programs, in its bin output.";
+      vendored."The resolver of BIND".noticeFiles = [ "resolv/ns_name_skip.c" ];
+    };
+    ngtcp2.vendored = known.fulfilments.ngtcp2.vendored // {
+      # The license it refers to is not in its source.
+      "The windowed filter of Chromium" = {
+        noticeFiles = [ "lib/ngtcp2_window_filter.c" ];
+        spdxTexts = [ "BSD-3-Clause" ];
+      };
+    };
+    # Before std's crates were vendored apart from the compiler's.
+    rustc = known.fulfilments.rustc // {
+      vendored = known.fulfilments.rustc.vendored // {
+        addr2line.licenseFiles = [ "vendor/addr2line-0.25.1/LICENSE-MIT" ];
+        cfg-if.licenseFiles = [ "vendor/cfg-if-1.0.4/LICENSE-MIT" ];
+        gimli.licenseFiles = [ "vendor/gimli-0.32.3/LICENSE-MIT" ];
+        hashbrown.licenseFiles = [ "vendor/hashbrown-0.16.1/LICENSE-MIT" ];
+        libc.licenseFiles = [ "vendor/libc-0.2.178/LICENSE-MIT" ];
+        object.licenseFiles = [ "vendor/object-0.37.3/LICENSE-MIT" ];
+        rustc-demangle.licenseFiles = [ "vendor/rustc-demangle-0.1.27/LICENSE-MIT" ];
+      };
+    };
     curl = known.fulfilments.curl // {
       vendored = known.fulfilments.curl.vendored // {
         # Where its notice is moves between versions, and that names no

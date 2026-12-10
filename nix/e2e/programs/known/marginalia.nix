@@ -13,7 +13,9 @@ let
 in
 {
   parts = {
-    inherit (shared.parts) gcc openssl xgcc;
+    inherit (shared.parts) gcc glibc openssl rustc xgcc;
+    # It has the C library alone.
+    zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.3.2" ]; };
     libgit2-sys = {
       versions = [ "0.17.0+1.8.1" ];
       cSources = {
@@ -78,5 +80,5 @@ in
     tree-sitter-rust = grammar [ "0.23.3" ] [ "src/" ];
     tree-sitter-typescript = grammar [ "0.23.2" ] [ "common/" "tsx/src/" "typescript/src/" ];
   };
-  fulfilments = { };
+  fulfilments = { inherit (shared.fulfilments) glibc rustc; };
 }

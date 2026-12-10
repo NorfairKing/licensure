@@ -4,6 +4,6 @@ let
   shared = import ./shared.nix;
 in
 {
-  parts = { inherit (shared.parts) alex brotli bzip2 curl gcc glibc hashable krb5 libffi libunistring ncurses nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite tzdata xgcc xz zlib zstd; };
-  fulfilments = { inherit (shared.fulfilments) bzip2 hashable tzdata; };
+  parts = { inherit (shared.parts) alex brotli bzip2 curl elfutils gcc glibc hashable json-c krb5 libffi libpsl libunistring ncurses nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite tzdata xgcc xz zlib; zstd = shared.withHaskellLibrary.zstd; };
+  fulfilments = { inherit (shared.fulfilments) bzip2 glibc hashable ngtcp2 tzdata; };
 }

@@ -5,7 +5,7 @@ let
 in
 {
   parts = {
-    inherit (shared.parts) brotli curl gcc krb5 libffi musl openssl postgresql publicsuffix-list sqlite xgcc xz;
+    inherit (shared.parts) brotli curl elfutils gcc glibc json-c krb5 libffi libpsl musl nghttp2 nghttp3 ngtcp2 openssl postgresql publicsuffix-list rustc sqlite xgcc xz zlib zstd;
     nix = {
       versions = [ "0.29.0" ];
       cSources.unused = [ "test/" ];
@@ -23,6 +23,6 @@ in
     };
   };
   fulfilments = {
-    inherit (shared.fulfilments) musl;
+    inherit (shared.fulfilments) glibc musl ngtcp2 rustc;
   };
 }

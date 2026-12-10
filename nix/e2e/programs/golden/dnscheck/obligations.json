@@ -158,7 +158,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/array",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/array",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -302,7 +302,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/base",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/base",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -406,7 +406,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/binary",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/binary",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -480,7 +480,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/bytestring",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/bytestring",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -603,7 +603,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/containers",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/containers",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -751,7 +751,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/deepseq",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/deepseq",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -772,7 +772,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/directory",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/directory",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -841,7 +841,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/exceptions",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/exceptions",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -873,7 +873,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/filepath",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/filepath",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -974,7 +974,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-bignum",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/ghc-bignum",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -990,7 +990,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-boot-th",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/ghc-boot-th",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1011,7 +1011,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-internal",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/ghc-internal",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1041,7 +1041,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/ghc-prim",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/ghc-prim",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1195,7 +1195,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/integer-gmp",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/integer-gmp",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1331,7 +1331,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/mtl",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/mtl",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1417,7 +1417,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/os-string",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/os-string",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1433,7 +1433,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/parsec",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/parsec",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1481,7 +1481,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/pretty",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/pretty",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1581,7 +1581,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/process",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/process",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1698,7 +1698,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/rts",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/rts",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1895,7 +1895,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/stm",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/stm",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -1975,7 +1975,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/template-haskell",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/template-haskell",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2007,7 +2007,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/terminfo",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/terminfo",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2028,7 +2028,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/text",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/text",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2144,7 +2144,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/time",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/time",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2176,7 +2176,7 @@
                 "notice": true,
                 "source": false
             },
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/transformers",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/transformers",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2214,7 +2214,7 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/1i72v8l3m23s3ndamh61vs3alngyblaq-ghc-9.10.3-boot/sources/unix",
+            "source": "/nix/store/r9gvp7ca3l07q4vnhwplss93jf6g9krp-ghc-9.10.3-boot/sources/unix",
             "sources": [
                 "/nix/store/im1slbcsc2qcyz49vr4zp6b843993nc6-ghc-9.10.3-source"
             ],
@@ -2519,29 +2519,6 @@
         },
         {
             "licenses": [
-                "MIT"
-            ],
-            "name": "brotli",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/779m9f03v6mkac58s5gsxbzjazsaci15-source",
-            "sources": [
-                "/nix/store/779m9f03v6mkac58s5gsxbzjazsaci15-source",
-                "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
-            ],
-            "use": "dynamic",
-            "version": "1.2.0"
-        },
-        {
-            "licenses": [
                 "bzip2-1.0.6"
             ],
             "name": "bzip2",
@@ -2562,44 +2539,6 @@
             ],
             "use": "dynamic",
             "version": "1.0.8"
-        },
-        {
-            "licenses": [
-                "curl"
-            ],
-            "name": "curl",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "It compiles in BIND's address conversion and ISC-licensed path parsing, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/w1n0h60s5p7hzk9ybn9aplyrkp7h89mz-curl-8.20.0.tar.xz",
-            "sources": [
-                "/nix/store/w1n0h60s5p7hzk9ybn9aplyrkp7h89mz-curl-8.20.0.tar.xz"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "inet_ntop and inet_pton from BIND",
-                    "notice": true
-                },
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "The SSH path parsing of curl",
-                    "notice": true
-                }
-            ],
-            "version": "8.20.0"
         },
         {
             "licenses": [
@@ -2796,6 +2735,231 @@
             "licenses": [
                 "MIT"
             ],
+            "name": "libffi",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "It compiles in dlmalloc 2.8.3, which Doug Lea dedicated to the public domain, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/llrva3nbji6g593izd02y0g1gk0py9d9-libffi-3.5.2.tar.gz",
+            "sources": [
+                "/nix/store/llrva3nbji6g593izd02y0g1gk0py9d9-libffi-3.5.2.tar.gz",
+                "/nix/store/8dsrka2c5kz5ziz9cq94ybzrvhjw5rdq-freebsd-tsan-pthread.patch"
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "dlmalloc",
+                    "notice": false
+                }
+            ],
+            "version": "3.5.2"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "ncurses",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz",
+            "sources": [
+                "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz"
+            ],
+            "use": "dynamic",
+            "version": "6.6"
+        },
+        {
+            "licenses": [
+                "GPL-2.0-only",
+                "LGPL-2.1"
+            ],
+            "name": "numactl",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
+            "sources": [
+                "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
+                "/nix/store/0k8xl9bz4s1a47vn3gl1hhmdchzg55k6-f9deba0c8404529772468d6dd01389f7dbfa5ba9.patch"
+            ],
+            "use": "dynamic",
+            "version": "2.0.18"
+        },
+        {
+            "licenses": [
+                "0BSD"
+            ],
+            "name": "xz",
+            "obligations": {
+                "notice": false,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "liblzma, in its out output, is 0BSD; its GPL scripts are in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "liblzma holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/8lhpgg9y4y12d4d7fzp8lkp61mbnqg74-xz-5.8.3.tar.xz",
+            "sources": [
+                "/nix/store/8lhpgg9y4y12d4d7fzp8lkp61mbnqg74-xz-5.8.3.tar.xz"
+            ],
+            "use": "dynamic",
+            "version": "5.8.3"
+        },
+        {
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "obligations": {
+                "notice": false,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
+            "sources": [
+                "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
+                "/nix/store/0rw1qmkghff7lf6lm75c6i0pi7jrm2jm-export-variable.patch"
+            ],
+            "use": "dynamic",
+            "version": "1.3.2"
+        },
+        {
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "zstd",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its dictionary builder compiles in libdivsufsort, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
+            "sources": [
+                "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
+                "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch",
+                "/nix/store/d3gh8y8k0y5kq8pxd8hmjsall6rzympc-man-fix.patch"
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libdivsufsort",
+                    "notice": true
+                }
+            ],
+            "version": "1.5.7"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
+            "name": "brotli",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/779m9f03v6mkac58s5gsxbzjazsaci15-source",
+            "sources": [
+                "/nix/store/779m9f03v6mkac58s5gsxbzjazsaci15-source",
+                "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
+            ],
+            "use": "shipped",
+            "version": "1.2.0"
+        },
+        {
+            "licenses": [
+                "curl"
+            ],
+            "name": "curl",
+            "obligations": {
+                "notice": true,
+                "source": false
+            },
+            "overridden": [
+                {
+                    "reason": "It compiles in BIND's address conversion and ISC-licensed path parsing, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/w1n0h60s5p7hzk9ybn9aplyrkp7h89mz-curl-8.20.0.tar.xz",
+            "sources": [
+                "/nix/store/w1n0h60s5p7hzk9ybn9aplyrkp7h89mz-curl-8.20.0.tar.xz"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "inet_ntop and inet_pton from BIND",
+                    "notice": true
+                },
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The SSH path parsing of curl",
+                    "notice": true
+                }
+            ],
+            "version": "8.20.0"
+        },
+        {
+            "licenses": [
+                "MIT"
+            ],
             "name": "json-c",
             "obligations": {
                 "notice": true,
@@ -2811,7 +2975,7 @@
             "sources": [
                 "/nix/store/kilwwq5krm1jssr6jk4yj0ypp4hr690p-source"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -2850,7 +3014,7 @@
                 "/nix/store/p3prlmdjdwlry48i4nmwkxp6qxdi28lm-pkg-config-static.patch",
                 "/nix/store/d1xybymfx4ad0hy6zv97walg9v1dyzn6-raw"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "version": "1.6.3"
         },
         {
@@ -2872,7 +3036,7 @@
             "sources": [
                 "/nix/store/3y6wrd1c4xfjld9xjr6dyb8zi4v192p2-krb5-1.22.1.tar.gz"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -2907,38 +3071,6 @@
         },
         {
             "licenses": [
-                "MIT"
-            ],
-            "name": "libffi",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "It compiles in dlmalloc 2.8.3, which Doug Lea dedicated to the public domain, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/llrva3nbji6g593izd02y0g1gk0py9d9-libffi-3.5.2.tar.gz",
-            "sources": [
-                "/nix/store/llrva3nbji6g593izd02y0g1gk0py9d9-libffi-3.5.2.tar.gz",
-                "/nix/store/8dsrka2c5kz5ziz9cq94ybzrvhjw5rdq-freebsd-tsan-pthread.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "publicDomain"
-                    ],
-                    "name": "dlmalloc",
-                    "notice": false
-                }
-            ],
-            "version": "3.5.2"
-        },
-        {
-            "licenses": [
                 "LGPL-3.0-or-later"
             ],
             "name": "libidn2",
@@ -2960,7 +3092,7 @@
             "sources": [
                 "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -2999,7 +3131,7 @@
                 "/nix/store/mkgbzcbcfi0wnb9cf243rp3vk3djaj5l-libpsl-0.21.5.tar.lz",
                 "/nix/store/4y4zb4vkp98syizhwyx9fwz0svgfbarp-static.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3038,7 +3170,7 @@
                 "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
                 "/nix/store/m9171q7kn5bbp08hqmhfra41mmn6p5nk-CVE-2026-7598.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3097,30 +3229,8 @@
             "sources": [
                 "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "version": "1.4.2"
-        },
-        {
-            "licenses": [
-                "MIT"
-            ],
-            "name": "ncurses",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz",
-            "sources": [
-                "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz"
-            ],
-            "use": "dynamic",
-            "version": "6.6"
         },
         {
             "licenses": [
@@ -3141,7 +3251,7 @@
             "sources": [
                 "/nix/store/q43sdpfy99b1wskg3vh1hcg7ryq9f094-nghttp2-1.69.0.tar.bz2"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3172,7 +3282,7 @@
             "sources": [
                 "/nix/store/m6im2d8fxsdzdvaq6hrcv80hamr80rmg-nghttp3-1.15.0.tar.bz2"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3203,7 +3313,7 @@
             "sources": [
                 "/nix/store/gcf00yfh684sdpwb4zyhwp9rn5khhqq2-ngtcp2-1.22.1.tar.bz2"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3221,30 +3331,6 @@
                 }
             ],
             "version": "1.22.1"
-        },
-        {
-            "licenses": [
-                "GPL-2.0-only",
-                "LGPL-2.1"
-            ],
-            "name": "numactl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
-            "overridden": [
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
-            "sources": [
-                "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
-                "/nix/store/0k8xl9bz4s1a47vn3gl1hhmdchzg55k6-f9deba0c8404529772468d6dd01389f7dbfa5ba9.patch"
-            ],
-            "use": "dynamic",
-            "version": "2.0.18"
         },
         {
             "licenses": [
@@ -3268,7 +3354,7 @@
                 "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
                 "/nix/store/i58agvhx8bmdjlspgkk4m3ylh5348iim-use-etc-ssl-certs.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3279,6 +3365,37 @@
                 }
             ],
             "version": "3.6.2"
+        },
+        {
+            "licenses": [
+                "MPL-2.0"
+            ],
+            "name": "publicsuffix-list",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "It installs its test data, which is CC0-1.0, beside the list.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/68dh6l9n81zy41k4syfx2hj28igc7nga-source",
+            "sources": [
+                "/nix/store/68dh6l9n81zy41k4syfx2hj28igc7nga-source"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "CC0-1.0"
+                    ],
+                    "name": "Its test data",
+                    "notice": false
+                }
+            ],
+            "version": "0-unstable-2026-03-26"
         },
         {
             "licenses": [
@@ -3314,7 +3431,7 @@
                 "/nix/store/kxfa7n7k3clgw13yafj5irj51gk2w3dg-c++tools-dont-check-enable-default-pie.patch",
                 "/nix/store/8k5y1zg5cg3y2pjn9fh8l5ln28rq6gdy-aarch64-sve-rtx.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -3360,126 +3477,6 @@
                 }
             ],
             "version": "15.2.0"
-        },
-        {
-            "licenses": [
-                "0BSD"
-            ],
-            "name": "xz",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "liblzma, in its out output, is 0BSD; its GPL scripts are in its bin output.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "liblzma holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/8lhpgg9y4y12d4d7fzp8lkp61mbnqg74-xz-5.8.3.tar.xz",
-            "sources": [
-                "/nix/store/8lhpgg9y4y12d4d7fzp8lkp61mbnqg74-xz-5.8.3.tar.xz"
-            ],
-            "use": "dynamic",
-            "version": "5.8.3"
-        },
-        {
-            "licenses": [
-                "Zlib"
-            ],
-            "name": "zlib",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "what": "cSources"
-                },
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
-            "sources": [
-                "/nix/store/13vkic2v8zac4m6p38asdhasb3xylv07-zlib-1.3.2.tar.gz",
-                "/nix/store/0rw1qmkghff7lf6lm75c6i0pi7jrm2jm-export-variable.patch"
-            ],
-            "use": "dynamic",
-            "version": "1.3.2"
-        },
-        {
-            "licenses": [
-                "BSD-3-Clause"
-            ],
-            "name": "zstd",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
-            "overridden": [
-                {
-                    "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its dictionary builder compiles in libdivsufsort, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
-            "sources": [
-                "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
-                "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch",
-                "/nix/store/d3gh8y8k0y5kq8pxd8hmjsall6rzympc-man-fix.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "libdivsufsort",
-                    "notice": true
-                }
-            ],
-            "version": "1.5.7"
-        },
-        {
-            "licenses": [
-                "MPL-2.0"
-            ],
-            "name": "publicsuffix-list",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
-            "overridden": [
-                {
-                    "reason": "It installs its test data, which is CC0-1.0, beside the list.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/68dh6l9n81zy41k4syfx2hj28igc7nga-source",
-            "sources": [
-                "/nix/store/68dh6l9n81zy41k4syfx2hj28igc7nga-source"
-            ],
-            "use": "shipped",
-            "vendored": [
-                {
-                    "licenses": [
-                        "CC0-1.0"
-                    ],
-                    "name": "Its test data",
-                    "notice": false
-                }
-            ],
-            "version": "0-unstable-2026-03-26"
         }
     ]
 }

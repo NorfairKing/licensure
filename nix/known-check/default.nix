@@ -17,6 +17,7 @@ let
     "ghc"
     "ghc-heap"
     "process"
+    "semaphore-compat"
     "text"
     "time"
     "unix"
@@ -153,7 +154,7 @@ pkgs.licensure.fulfil {
     inherit (selfPolicy) isOurs policy;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.
-    parts = known.parts // lib.genAttrs [ "c-ares" "find-xml-catalogs-hook" "libedit" "libev" "libxml2" "libxslt" ] (_: {
+    parts = known.parts // lib.genAttrs [ "c-ares" "libedit" "libev" ] (_: {
       use = { is = "none"; reason = "It is only in the build environment of postgresql-libpq-pkgconfig, and libpq is loaded as a shared library."; };
     }) // {
       licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };

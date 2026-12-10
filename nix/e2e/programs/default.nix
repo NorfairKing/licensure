@@ -137,6 +137,7 @@ let
     };
     hopinion = accepted {
       checkPkgs = pkgsOf sources.hopinion;
+      known = import ./known/hopinion.nix;
       packages = [ (default sources.hopinion) ];
       isOurs = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
       # They declare no license, and only their author has committed to them.

@@ -23,15 +23,16 @@
                     "what": "use"
                 }
             ],
-            "source": "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
                 "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
                 "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
                 "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
                 "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
                 "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/kxfa7n7k3clgw13yafj5irj51gk2w3dg-c++tools-dont-check-enable-default-pie.patch"
+                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
+                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
             ],
             "use": "static",
             "vendored": [
@@ -78,7 +79,7 @@
                     "notice": true
                 }
             ],
-            "version": "15.3.0"
+            "version": "16.2.0"
         },
         {
             "licenses": [
@@ -91,21 +92,21 @@
             },
             "overridden": [
                 {
-                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver.",
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
                     "what": "vendored"
                 }
             ],
-            "source": "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz",
+            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
-                "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz",
-                "/nix/store/sq3hr919x6n2i93vrz6p94sdwzdz6xa9-2.42-master.patch",
-                "/nix/store/nc5hqqizlj7042vvhvx121kzf4nwh35p-nix-locale-archive.patch",
-                "/nix/store/b1w7zbvm39ff1i52iyjggyvw2rdxz104-dont-use-system-ld-so-cache.patch",
+                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
+                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
+                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
                 "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
                 "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
                 "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/001gp43bjqzx60cg345n2slzg7131za8-nix-nss-open-files.patch",
-                "/nix/store/0mb1pqwqkz9sk1fwgn897zlwzhhgfpbf-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
+                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
                 "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
                 "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
                 "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
@@ -118,9 +119,50 @@
                     ],
                     "name": "The resolver of BIND",
                     "notice": true
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The binary64 math of CORE-MATH",
+                    "notice": true
                 }
             ],
-            "version": "2.42"
+            "version": "2.44"
+        },
+        {
+            "licenses": [
+                "GPL-3.0-or-later"
+            ],
+            "name": "hello",
+            "obligations": {
+                "notice": true,
+                "source": true
+            },
+            "overridden": [
+                {
+                    "reason": "It compiles in modules of gnulib, under these licenses by their headers, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz",
+            "sources": [
+                "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "GPL-3.0-or-later",
+                        "LGPL-3.0-or-later",
+                        "LGPL-2.1-or-later",
+                        "LGPL-2.0-or-later"
+                    ],
+                    "name": "gnulib",
+                    "notice": true
+                }
+            ],
+            "version": "2.12.3"
         },
         {
             "licenses": [
@@ -145,7 +187,7 @@
             "sources": [
                 "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -183,7 +225,7 @@
             "sources": [
                 "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "version": "1.4.2"
         },
         {
@@ -209,17 +251,18 @@
                     "what": "use"
                 }
             ],
-            "source": "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/6b75ff0llvr4z03wzs42cinwflnp4l1h-gcc-15.3.0.tar.xz",
+                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
                 "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
                 "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
                 "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
                 "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
                 "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/kxfa7n7k3clgw13yafj5irj51gk2w3dg-c++tools-dont-check-enable-default-pie.patch"
+                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
+                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -264,41 +307,7 @@
                     "notice": true
                 }
             ],
-            "version": "15.3.0"
-        },
-        {
-            "licenses": [
-                "GPL-3.0-or-later"
-            ],
-            "name": "hello",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
-            "overridden": [
-                {
-                    "reason": "It compiles in modules of gnulib, under these licenses by their headers, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz",
-            "sources": [
-                "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz"
-            ],
-            "use": "shipped",
-            "vendored": [
-                {
-                    "licenses": [
-                        "GPL-3.0-or-later",
-                        "LGPL-3.0-or-later",
-                        "LGPL-2.1-or-later",
-                        "LGPL-2.0-or-later"
-                    ],
-                    "name": "gnulib",
-                    "notice": true
-                }
-            ],
-            "version": "2.12.3"
+            "version": "16.2.0"
         }
     ]
 }

@@ -26,7 +26,7 @@ let
   # The code of others either of them holds is listed whichever is
   # distributed, because licensure cannot tell which a program takes.
   gccParts = {
-    versions = [ "15.3.0" ];
+    versions = [ "16.2.0" ];
     onlyOutputs = [ "lib" "libgcc" ];
     licenses = [ "GPL-3.0-or-later WITH GCC-exception-3.1" ];
     reason = "Its runtime is covered by the GCC Runtime Library Exception.";
@@ -86,7 +86,7 @@ in
       vendored = { code = [ ]; reason = "Its source holds no code of other projects."; };
     };
     elfutils = {
-      versions = [ "0.194" ];
+      versions = [ "0.195" ];
       onlyOutputs = [ "out" ];
       licenses = [ "LGPL-3.0-or-later" ];
       reason = "Its libraries, in its out output, are GPL-2.0-or-later or LGPL-3.0-or-later, at the recipient's choice; its programs, under GPL-3.0-or-later, are in its bin output.";
@@ -124,7 +124,7 @@ in
       };
     };
     zstd = {
-      versions = [ "1.5.7" ];
+      versions = [ "1.6.0" ];
       licenses = [ "BSD-3-Clause" ];
       reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.";
       vendored = {
@@ -134,10 +134,13 @@ in
     };
 
     glibc = {
-      versions = [ "2.42" ];
+      versions = [ "2.44" ];
       vendored = {
-        code = [{ name = "The resolver of BIND"; licenses = [ "ISC" ]; }];
-        reason = "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver.";
+        code = [
+          { name = "The resolver of BIND"; licenses = [ "ISC" ]; }
+          { name = "The binary64 math of CORE-MATH"; licenses = [ "MIT" ]; }
+        ];
+        reason = "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.";
       };
     };
     curl = {
@@ -152,7 +155,7 @@ in
       };
     };
     krb5 = {
-      versions = [ "1.22.2" ];
+      versions = [ "1.22.3" ];
       vendored = {
         code = [
           { name = "com_err of MIT's SIPB"; licenses = [ "LicenseRef-MIT-SIPB" ]; }
@@ -166,21 +169,21 @@ in
       };
     };
     libffi = {
-      versions = [ "3.8.0" ];
+      versions = [ "3.8.1" ];
       vendored = {
         code = [{ name = "dlmalloc"; licenses = [ "CC0-1.0" ]; }];
         reason = "It compiles in dlmalloc, and nothing else of other projects.";
       };
     };
     json-c = {
-      versions = [ "0.18" ];
+      versions = [ "0.19" ];
       vendored = {
         code = [{ name = "lookup3 by Bob Jenkins"; licenses = [ "publicDomain" ]; }];
         reason = "It compiles in lookup3, and nothing else of other projects.";
       };
     };
     libpq = {
-      versions = [ "18.6" ];
+      versions = [ "18.7" ];
       vendored = {
         code = [
           { name = "snprintf from BSD"; licenses = [ "BSD-3-Clause" ]; }
@@ -192,7 +195,7 @@ in
       };
     };
     libpsl = {
-      versions = [ "0.21.5" ];
+      versions = [ "0.23.3" ];
       vendored = {
         code = [
           { name = "The DAFSA lookup of Chromium"; licenses = [ "BSD-3-Clause" ]; }
@@ -215,32 +218,29 @@ in
       };
     };
     nghttp2 = {
-      versions = [ "1.69.0" ];
+      versions = [ "1.70.0" ];
       vendored = {
         code = [{ name = "sfparse, with the UTF-8 decoder of Björn Höhrmann"; licenses = [ "MIT" ]; }];
         reason = "Its library compiles in sfparse, and nothing else of other projects.";
       };
     };
     nghttp3 = {
-      versions = [ "1.15.0" ];
+      versions = [ "1.19.0" ];
       vendored = {
         code = [{ name = "sfparse, with the UTF-8 decoder of Björn Höhrmann"; licenses = [ "MIT" ]; }];
         reason = "It compiles in sfparse, and nothing else of other projects.";
       };
     };
     ngtcp2 = {
-      versions = [ "1.22.1" ];
+      versions = [ "1.26.0" ];
       vendored = {
-        code = [
-          # Apache-2.0 or MIT, at the recipient's choice.
-          { name = "PCG by Melissa O'Neill"; licenses = [ "MIT" ]; }
-          { name = "The windowed filter of Chromium"; licenses = [ "BSD-3-Clause" ]; }
-        ];
-        reason = "It compiles in these, and nothing else of other projects.";
+        # Apache-2.0 or MIT, at the recipient's choice.
+        code = [{ name = "PCG by Melissa O'Neill"; licenses = [ "MIT" ]; }];
+        reason = "It compiles in PCG, and nothing else of other projects: its windowed filter is its own.";
       };
     };
     openssl = {
-      versions = [ "3.6.5" ];
+      versions = [ "3.5.9" ];
       vendored = {
         code = [{ name = "SEED of KISA"; licenses = [ "BSD-2-Clause" ]; }];
         reason = "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.";
@@ -279,7 +279,7 @@ in
       };
     };
     publicsuffix-list = {
-      versions = [ "0-unstable-2026-05-13" ];
+      versions = [ "0-unstable-2026-10-22" ];
       vendored = {
         code = [{ name = "Its test data"; licenses = [ "CC0-1.0" ]; }];
         reason = "It installs its test data, which is CC0-1.0, beside the list.";
@@ -287,22 +287,25 @@ in
     };
     brotli = noneOfOthers "1.2.1" "Its source holds no code of other projects.";
     bzip2 = noneOfOthers "1.0.8" "Its source holds no code of other projects.";
-    bash = noneOfOthers "5.3p9" "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
-    sqlite = noneOfOthers "3.53.3" "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline.";
+    bash = noneOfOthers "5.3p20" "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
+    sqlite = noneOfOthers "3.54.1" "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline." // {
+      licenses = [ "publicDomain" ];
+      reason = "Its LICENSE.md says that all of it that is built is in the public domain; nixpkgs calls that blessing, after the blessing its files carry in place of a notice.";
+    };
     libunistring = noneOfOthers "1.4.2" "Its source holds no code of other projects.";
     ncurses = noneOfOthers "6.6" "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
     numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects.";
     # Both the C library and the Haskell library are named zlib: what is said
     # about each holds for only one of them.
-    zlib = noneOfOthers "1.3.2" "Its source holds no code of other projects." // {
-      versions = [ "1.3.2" "0.7.1.1" ];
+    zlib = noneOfOthers "1.4" "Its source holds no code of other projects." // {
+      versions = [ "1.4" "0.7.1.1" ];
       cSources.own = [ "cbits-extra/hs-zlib.c" "cbits-extra/hs-zlib.h" ];
     };
 
     # [tag:RustStd] Its standard library, and the crates std compiles in, are
     # compiled into every program it builds.
     rustc = {
-      versions = [ "1.95.0" ];
+      versions = [ "1.99.1" ];
       use = {
         is = "static";
         reason = "Its standard library is compiled into every program it builds.";
@@ -310,7 +313,7 @@ in
       licenses = [ "MIT" ];
       reason = "Rust is MIT or Apache-2.0, at the recipient's choice, which nixpkgs lists as if both applied.";
       vendored = {
-        reason = "cargo metadata over library/ of its source, for x86_64-unknown-linux-gnu with std's default features, finds that std compiles in these crates beside its own; std also compiles in backtrace-rs, stdarch and portable-simd, and compiler_builtins the math of libm, by path. Of the licenses each leaves a choice of, the one listed is the one that asks least.";
+        reason = "cargo metadata over library/ of its source, for x86_64-unknown-linux-gnu with the backtrace feature its bootstrap builds std with, finds that std compiles in these crates beside its own; std also compiles in backtrace-rs, stdarch and portable-simd, and compiler_builtins the math of libm, by path. Of the licenses each leaves a choice of, the one listed is the one that asks least.";
         code = [
           { name = "backtrace-rs"; licenses = [ "MIT" ]; }
           { name = "stdarch"; licenses = [ "MIT" ]; }
@@ -449,6 +452,7 @@ in
     ghc.cSources.own = [ "./" ];
     ghc-heap.cSources.own = [ "cbits/" ];
     process.cSources.own = [ "cbits/" "include/" ];
+    semaphore-compat.cSources.own = [ "cbits/" ];
     text.cSources = {
       own = [ "cbits/" ];
       vendored = [
@@ -895,10 +899,11 @@ in
     xgcc = gccFulfilments;
     glibc = {
       licenseFiles = [ "COPYING.LIB" "LICENSES" ];
-      excludedLicenseFiles = [ "COPYING" ];
-      reason = "COPYING is the license of its programs, in its bin output.";
+      excludedLicenseFiles = [ "COPYINGv2" "COPYINGv3" "COPYING.LESSERv2" ];
+      reason = "COPYINGv2 is the license of its programs, in its bin output, COPYINGv3 that of scripts of its build, and COPYING.LESSERv2 a copy of COPYING.LIB.";
       sources.reason = "nixpkgs builds it from its src and patches alone, against the headers of the Linux kernel.";
       vendored."The resolver of BIND".noticeFiles = [ "resolv/ns_name_skip.c" ];
+      vendored."The binary64 math of CORE-MATH".noticeFiles = [ "sysdeps/ieee754/dbl-64/s_erfc.c" "sysdeps/ieee754/dbl-64/s_tanh.c" ];
     };
     libidn2 = {
       licenseFiles = [ "COPYING.LESSERv3" "COPYING" "COPYING.unicode" ];
@@ -1000,16 +1005,9 @@ in
       licenseFiles = [ "lib/sfparse/COPYING" ];
       noticeFiles = [ "lib/sfparse/sfparse.c" ];
     };
-    ngtcp2.vendored = {
-      "PCG by Melissa O'Neill" = {
-        noticeFiles = [ "lib/ngtcp2_pcg.c" ];
-        spdxTexts = [ "MIT" ];
-      };
-      # The license it refers to is not in its source.
-      "The windowed filter of Chromium" = {
-        noticeFiles = [ "lib/ngtcp2_window_filter.c" ];
-        spdxTexts = [ "BSD-3-Clause" ];
-      };
+    ngtcp2.vendored."PCG by Melissa O'Neill" = {
+      noticeFiles = [ "lib/ngtcp2_pcg.c" ];
+      spdxTexts = [ "MIT" ];
     };
     pcre2 = {
       licenseFiles = [ "LICENCE.md" ];
@@ -1031,13 +1029,15 @@ in
         portable-simd.licenseFiles = [ "library/portable-simd/LICENSE-MIT" ];
         compiler-builtins.licenseFiles = [ "library/compiler-builtins/LICENSE.txt" ];
         libm.licenseFiles = [ "library/compiler-builtins/libm/LICENSE.txt" ];
-        addr2line.licenseFiles = [ "vendor/addr2line-0.25.1/LICENSE-MIT" ];
-        cfg-if.licenseFiles = [ "vendor/cfg-if-1.0.4/LICENSE-MIT" ];
-        gimli.licenseFiles = [ "vendor/gimli-0.32.3/LICENSE-MIT" ];
-        hashbrown.licenseFiles = [ "vendor/hashbrown-0.16.1/LICENSE-MIT" ];
-        libc.licenseFiles = [ "vendor/libc-0.2.178/LICENSE-MIT" ];
-        object.licenseFiles = [ "vendor/object-0.37.3/LICENSE-MIT" ];
-        rustc-demangle.licenseFiles = [ "vendor/rustc-demangle-0.1.27/LICENSE-MIT" ];
+        # The crates std compiles in are vendored apart from those of the
+        # compiler.
+        addr2line.licenseFiles = [ "library/vendor/addr2line-0.27.1/LICENSE-MIT" ];
+        cfg-if.licenseFiles = [ "library/vendor/cfg-if-1.0.4/LICENSE-MIT" ];
+        gimli.licenseFiles = [ "library/vendor/gimli-0.34.0/LICENSE-MIT" ];
+        hashbrown.licenseFiles = [ "library/vendor/hashbrown-0.17.1/LICENSE-MIT" ];
+        libc.licenseFiles = [ "library/vendor/libc-0.2.189/LICENSE-MIT" ];
+        object.licenseFiles = [ "library/vendor/object-0.39.1/LICENSE-MIT" ];
+        rustc-demangle.licenseFiles = [ "library/vendor/rustc-demangle-0.1.28/LICENSE-MIT" ];
       };
     };
 
