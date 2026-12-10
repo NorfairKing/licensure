@@ -68,6 +68,12 @@ obligations = pkgs.licensure.obligations {
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       installationInformation = "We publish how to install a modified version.";
     };                                                      # default { }
+    # What licenses licensure does not know ask, where you read them: a
+    # notice, or nothing. One not declared is taken to ask everything.
+    licenses."LicenseRef-Rich-Salz" = {
+      asks = "notice";
+      reason = "It only asks that its copyright notice be kept.";
+    };                                                      # default { }
   };
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
@@ -123,7 +129,8 @@ obligations = pkgs.licensure.obligations {
 
 licenses = pkgs.licensure.fulfil {
   inherit obligations;
-  # How an obligation is fulfilled where licensure cannot tell, by part name.
+  # How an obligation is fulfilled where licensure cannot tell, by part name,
+  # or by name@version where parts of one name need different ones.
   fulfilments = {
     # Which license files at the root of its source make its notice, and which
     # are about nothing distributed.
@@ -141,8 +148,11 @@ licenses = pkgs.licensure.fulfil {
     # library's own license files.
     another-binding.vendored.xxHash.noticeFiles = [ "xxhash.h" ];
     yet-another-binding.vendored.libfoo.inPartLicenseFiles = true;
-    # A notice given outright.
+    # A notice given outright, of a part or of the code of others it holds.
     bulma.text = ./bulma-LICENSE;
+    a-tool.vendored.languages.texts = [ ./tokei-LICENCE-MIT ];
+    # One version of a part of a name that another part shares.
+    "zstd@0.1.3.0".licenseFiles = [ "LICENSE" ];
   };                                                        # default { }
 };
 ```

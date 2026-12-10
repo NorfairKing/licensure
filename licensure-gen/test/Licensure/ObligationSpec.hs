@@ -109,7 +109,8 @@ spec = do
     let policy =
           Policy
             { policyAudiences = Map.singleton "recipients" recipients,
-              policyDeclared = Declared Nothing Nothing
+              policyDeclared = Declared Nothing Nothing,
+              policyLicenses = Map.empty
             }
     let declaring =
           policy {policyDeclared = Declared (Just "Our advertising acknowledges it.") (Just "We publish how to install it.")}

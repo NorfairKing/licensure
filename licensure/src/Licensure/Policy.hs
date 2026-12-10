@@ -13,12 +13,15 @@ module Licensure.Policy
     Advertising (..),
     UserProduct (..),
     Declared (..),
+    LicenseTerms (..),
+    Asks (..),
   )
 where
 
 import Autodocodec
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Containers ()
@@ -30,7 +33,11 @@ data Policy = Policy
     -- choosing, each with what they receive and how they use it.
     policyAudiences :: !(Map Text Audience),
     -- | How we meet the obligations no licenses page can, each with how.
-    policyDeclared :: !Declared
+    policyDeclared :: !Declared,
+    -- | What licenses licensure does not know ask, by the names parts give
+    -- them, each with why, where someone read them.
+    -- One that is not declared is taken to ask everything it could.
+    policyLicenses :: !(Map Text LicenseTerms)
   }
   deriving (Show, Eq, Generic)
 
@@ -55,6 +62,7 @@ instance HasCodec Policy where
           "Everyone who receives or uses what is distributed, by name"
           .= policyAudiences
         <*> optionalFieldWithOmittedDefault "declared" noDeclarations "How we meet the obligations no licenses page can" .= policyDeclared
+        <*> optionalFieldWithOmittedDefault "licenses" mempty "What licenses licensure does not know ask, by name" .= policyLicenses
 
 data Audience = Audience
   { audienceBinaries :: !Binaries,
@@ -135,6 +143,33 @@ instance HasCodec Declared where
       Declared
         <$> optionalField "advertisingAcknowledgement" "How our advertising acknowledges what licenses ask it to" .= declaredAdvertisingAcknowledgement
         <*> optionalField "installationInformation" "How we give the information needed to install a modified version in a consumer product" .= declaredInstallationInformation
+
+-- | What a license licensure does not know asks, as someone who read it says.
+data LicenseTerms = LicenseTerms
+  { licenseTermsAsks :: !Asks,
+    licenseTermsReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity LicenseTerms
+
+instance HasCodec LicenseTerms where
+  codec =
+    object "LicenseTerms" $
+      LicenseTerms
+        <$> requiredField "asks" "What it asks of whoever distributes what it covers" .= licenseTermsAsks
+        <*> requiredField "reason" "Why, as its text says" .= licenseTermsReason
+
+-- | What a permissive license asks: its notice, or nothing at all.
+data Asks
+  = AsksNotice
+  | AsksNothing
+  deriving (Show, Eq, Generic)
+
+instance Validity Asks
+
+instance HasCodec Asks where
+  codec = stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
 
 noDeclarations :: Declared
 noDeclarations = Declared Nothing Nothing

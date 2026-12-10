@@ -12,6 +12,7 @@ module Licensure.Obligation
     Conditions (..),
     Modified (..),
     licenseObligations,
+    termsObligations,
     OurWork (..),
     mayBeCombinedUnder,
     Unmet (..),
@@ -108,12 +109,7 @@ licenseObligations :: License -> Conditions -> [Obligation]
 licenseObligations license conditions =
   let audience = conditionsAudience conditions
       use = conditionsUse conditions
-      -- What is embedded in a web application is sent to the browser of
-      -- everyone who uses it.
-      received = case (audienceBinaries audience, audienceNetwork audience, use) of
-        (BinariesReceived, _, _) -> True
-        (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> True
-        (BinariesWithheld, _, _) -> False
+      received = receives conditions
       -- What is shipped alongside is only handed on, so it is no part of what
       -- anyone uses over a network, and its license does not reach what it
       -- is shipped with.
@@ -233,6 +229,22 @@ licenseObligations license conditions =
         LicenseX11 -> notice
         LicenseZlib -> nothing
         LicenseOther _ -> unknown
+
+-- | Whether an audience receives a part: what is distributed, if it receives
+-- that, and what is embedded in a web application, which is sent to the
+-- browser of everyone who uses it.
+receives :: Conditions -> Bool
+receives conditions = case (audienceBinaries (conditionsAudience conditions), audienceNetwork (conditionsAudience conditions), conditionsUse conditions) of
+  (BinariesReceived, _, _) -> True
+  (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> True
+  (BinariesWithheld, _, _) -> False
+
+-- | What a license licensure does not know obliges us to, as the policy
+-- declares it asks.
+termsObligations :: Asks -> Conditions -> [Obligation]
+termsObligations asks conditions = case asks of
+  AsksNotice -> [ObligationNotice | receives conditions]
+  AsksNothing -> []
 
 -- | The licenses what is ours is offered under, as the licenses of what is
 -- distributed and of what we hold the copyright of say, each a choice of

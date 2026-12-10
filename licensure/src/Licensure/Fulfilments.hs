@@ -129,6 +129,8 @@ data VendoredFulfilment = VendoredFulfilment
   { vendoredFulfilmentLicenseFiles :: ![Path Rel File],
     vendoredFulfilmentNoticeFiles :: ![Path Rel File],
     vendoredFulfilmentSpdxTexts :: ![License],
+    -- | Its notice given outright, as files.
+    vendoredFulfilmentTexts :: ![StorePath],
     vendoredFulfilmentInPartLicenseFiles :: !Bool
   }
   deriving (Show, Eq, Generic)
@@ -141,6 +143,7 @@ emptyVendoredFulfilment =
     { vendoredFulfilmentLicenseFiles = [],
       vendoredFulfilmentNoticeFiles = [],
       vendoredFulfilmentSpdxTexts = [],
+      vendoredFulfilmentTexts = [],
       vendoredFulfilmentInPartLicenseFiles = False
     }
 
@@ -151,4 +154,5 @@ instance HasCodec VendoredFulfilment where
         <$> optionalFieldWithOmittedDefaultWith "licenseFiles" (listCodec relFileCodec) [] "License files" .= vendoredFulfilmentLicenseFiles
         <*> optionalFieldWithOmittedDefaultWith "noticeFiles" (listCodec relFileCodec) [] "Source files with the notice" .= vendoredFulfilmentNoticeFiles
         <*> optionalFieldWithOmittedDefault "spdxTexts" [] "Standard license texts" .= vendoredFulfilmentSpdxTexts
+        <*> optionalFieldWithOmittedDefault "texts" [] "Its notice given outright, as files" .= vendoredFulfilmentTexts
         <*> optionalFieldWithOmittedDefault "inPartLicenseFiles" False "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles

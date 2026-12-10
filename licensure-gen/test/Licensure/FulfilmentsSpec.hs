@@ -42,7 +42,7 @@ spec = do
                           fulfilmentReason = Just "nixpkgs names none."
                         }
                     ),
-                    ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseBSD2Clause] False)]}),
+                    ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseBSD2Clause] [] False)]}),
                     ("cmark", emptyFulfilment {fulfilmentVendored = Map.fromList [("libcmark", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]})
                   ],
               fulfilmentsKnown = Map.fromList [("glibc", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB", "LICENSES"]})]

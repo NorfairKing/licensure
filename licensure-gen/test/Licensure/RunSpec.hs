@@ -194,15 +194,15 @@ spec =
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsParts =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"] [] False)]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ],
                   fulfilmentsKnown =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC] False)]}),
-                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC] [] False)]}),
+                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] [] False)]}),
                         ("absent", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ]
                 }

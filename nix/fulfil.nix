@@ -14,7 +14,8 @@
 {
   # What the first stage built.
   obligations
-  # How an obligation is fulfilled where licensure cannot tell, by part name:
+  # How an obligation is fulfilled where licensure cannot tell, by part name,
+  # or by name@version for one version of it:
   # which licence files make its notice and which are about nothing
   # distributed, its notice outright, that its sources are all of it, and
   # where the notices of the code it vendors are.
@@ -24,9 +25,16 @@
 , knownFulfilments ? (import ./known.nix).fulfilments
 }:
 let
-  # A notice given outright as a file, by its store path.
+  # A notice given outright as a file, by its store path, of a part or of the
+  # code of others it holds.
   withTextPaths = builtins.mapAttrs
-    (_: fulfilment: fulfilment // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { }));
+    (_: fulfilment: fulfilment
+      // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { })
+      // (if fulfilment ? vendored then {
+      vendored = builtins.mapAttrs
+        (_: vendored: vendored // (if vendored ? texts then { texts = map (text: "${text}") vendored.texts; } else { }))
+        fulfilment.vendored;
+    } else { }));
   # [check:ref FulfilmentsFormat]
   fulfilmentsJSON = builtins.toJSON {
     spdxDir = "${spdx-license-list-data.text}/text";
@@ -44,7 +52,7 @@ let
     (name: fulfilment:
       map (src: { inherit src; files = namedFilesOf fulfilment; })
         (lib.unique (map (package: package.src)
-          (builtins.filter (package: package.name == name && package.src != null) obligations.packages))))
+          (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) (knownFulfilments // fulfilments)));
   sources = runCommand "licensure-sources-with-named-files"
     {

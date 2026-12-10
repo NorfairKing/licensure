@@ -105,7 +105,8 @@ emptyManifest =
     { manifestPolicy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing
+            policyDeclared = Declared Nothing Nothing,
+            policyLicenses = Map.empty
           },
       manifestPackages = [],
       manifestParts = Map.empty,

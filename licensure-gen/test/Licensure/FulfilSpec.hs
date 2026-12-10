@@ -317,7 +317,7 @@ spec = do
                     emptyFulfilment
                       { fulfilmentVendored =
                           Map.fromList
-                            [ ("v", VendoredFulfilment [[relfile|v/LICENSE|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseISC] False),
+                            [ ("v", VendoredFulfilment [[relfile|v/LICENSE|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseISC] [] False),
                               ("w", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})
                             ]
                       }
@@ -343,6 +343,69 @@ spec = do
                     []
                 ]
             }
+
+    it "takes the notice of vendored code given as a file" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseMIT] True Map.empty]}])
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "a",
+                    emptyFulfilment
+                      { fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-v-notice"]})]
+                      }
+                  )
+                ]
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-v-notice", "Copyright v")]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseCC0] Nothing [VendoredPart "v" [LicenseMIT] (Just "Copyright v")] []]}
+
+    it "fulfils a part of a version by the fulfilment of its name and version, before that of its name" $
+      fulfil
+        ( Obligations
+            [ owing "a" SectionStatic [LicenseMIT] True False,
+              (owing "a" SectionShipped [LicenseMIT] True False)
+                { owedPartVersion = "2",
+                  owedPartSource = Just (StorePath "/src/a2")
+                }
+            ]
+        )
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "a",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING"],
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"]
+                      }
+                  ),
+                  ( "a@2",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["LICENSE"],
+                        fulfilmentExcludedLicenseFiles = ["COPYING"]
+                      }
+                  )
+                ]
+          }
+        noInputs
+          { fulfilInputsSources =
+              Map.fromList
+                [ (StorePath "/src/a", source [("COPYING", "one"), ("LICENSE", "two")] []),
+                  (StorePath "/src/a2", source [("COPYING", "three"), ("LICENSE", "four")] [])
+                ]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic = [Part "a" "1" [LicenseMIT] (Just "one") [] []],
+              licensesShipped = [Part "a" "2" [LicenseMIT] (Just "four") [] []]
+            }
+
+    it "reports a fulfilment of a version of a part that no part of that name has as stale" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseMIT] True False])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("a@2", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-notice")})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE", "one")] [])]}
+        `shouldBe` Left [FulfilProblemStale "a@2"]
 
     it "takes chosen license files, excluded ones, and sources given outright" $
       fulfil
@@ -476,8 +539,8 @@ spec = do
                     emptyFulfilment
                       { fulfilmentVendored =
                           Map.fromList
-                            [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseOther "NOT-SPDX"] False),
-                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseISC, LicenseBSD2Clause] False),
+                            [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseOther "NOT-SPDX"] [] False),
+                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseISC, LicenseBSD2Clause] [] False),
                               ("gone", emptyVendoredFulfilment)
                             ]
                       }

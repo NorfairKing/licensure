@@ -304,16 +304,16 @@ isForeign file = maybe False (`elem` [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", 
 -- notices given outright, all for the fulfilments of the parts there are.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
-  let fulfilmentOf :: Text -> Fulfilment
-      fulfilmentOf = fst . fulfilmentFor fulfilments
-  let inEffect = map (fulfilmentOf . owedPartName) (unObligations obligations)
-  let namedFilesOf :: Text -> [Path Rel File]
-      namedFilesOf name =
+  let fulfilmentOf :: OwedPart -> Fulfilment
+      fulfilmentOf part = fst (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part))
+  let inEffect = map fulfilmentOf (unObligations obligations)
+  let namedFilesOf :: OwedPart -> [Path Rel File]
+      namedFilesOf part =
         concat
           [ vendoredFulfilmentLicenseFiles vendored ++ vendoredFulfilmentNoticeFiles vendored
-          | vendored <- Map.elems (fulfilmentVendored (fulfilmentOf name))
+          | vendored <- Map.elems (fulfilmentVendored (fulfilmentOf part))
           ]
-  let sourcesByPath = Map.fromListWith (++) [(source, namedFilesOf (owedPartName part)) | part <- unObligations obligations, Just source <- [owedPartSource part]]
+  let sourcesByPath = Map.fromListWith (++) [(source, namedFilesOf part) | part <- unObligations obligations, Just source <- [owedPartSource part]]
   sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, namedFiles) -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> do
@@ -331,7 +331,10 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
     case parseRelFile (concat [Text.unpack (renderLicense license), ".txt"]) of
       Nothing -> pure Nothing
       Just file -> fmap ((,) license) <$> readFileIfExists (fulfilmentsSpdxDir fulfilments </> file)
-  texts <- forM [file | fulfilment <- inEffect, Just file <- [fulfilmentText fulfilment]] $ \file ->
+  let givenFiles =
+        [file | fulfilment <- inEffect, Just file <- [fulfilmentText fulfilment]]
+          ++ [file | fulfilment <- inEffect, vendored <- Map.elems (fulfilmentVendored fulfilment), file <- vendoredFulfilmentTexts vendored]
+  texts <- forM givenFiles $ \file ->
     case parseAbsFile (Text.unpack (unStorePath file)) of
       Nothing -> pure Nothing
       Just path -> fmap ((,) file) <$> readFileIfExists path

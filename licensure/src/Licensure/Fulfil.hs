@@ -26,6 +26,7 @@ module Licensure.Fulfil
   )
 where
 
+import Control.Applicative ((<|>))
 import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
@@ -74,7 +75,7 @@ emptySource =
 fulfil :: Obligations -> Fulfilments -> FulfilInputs -> Either [FulfilProblem] Licenses
 fulfil obligations fulfilments inputs =
   let owing = filter owesAnything (unObligations obligations)
-      results = [(owedPartUse part, fulfilPart inputs (fulfilmentFor fulfilments (owedPartName part)) part) | part <- owing]
+      results = [(owedPartUse part, fulfilPart inputs (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part)) part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
       inSection :: Section -> [Part]
       inSection section = sortOn (\part -> (partName part, partVersion part)) [part | (use, Right part) <- results, use == section]
@@ -90,14 +91,22 @@ fulfil obligations fulfilments inputs =
         _ -> Left problems
 
 -- | The user's fulfilment of a part, or else how licensure knows it is
--- fulfilled.
+-- fulfilled, each by the part's name and version, as name@version, or else
+-- by its name, because parts of one name can need different fulfilments,
+-- such as a C library and a Haskell library of the same name.
 -- The user's replaces licensure's whole, so that what they wrote is all
 -- there is to read about the part.
-fulfilmentFor :: Fulfilments -> Text -> (Fulfilment, Origin)
-fulfilmentFor fulfilments name =
-  case Map.lookup name (fulfilmentsParts fulfilments) of
-    Just fulfilment -> (fulfilment, OriginUser)
-    Nothing -> (Map.findWithDefault emptyFulfilment name (fulfilmentsKnown fulfilments), OriginKnown)
+fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Origin)
+fulfilmentFor fulfilments name version =
+  let lookupIn :: Map Text Fulfilment -> Maybe Fulfilment
+      lookupIn found = Map.lookup (versionedKey name version) found <|> Map.lookup name found
+   in case lookupIn (fulfilmentsParts fulfilments) of
+        Just fulfilment -> (fulfilment, OriginUser)
+        Nothing -> (fromMaybe emptyFulfilment (lookupIn (fulfilmentsKnown fulfilments)), OriginKnown)
+
+-- | The key of a fulfilment of one version of a part.
+versionedKey :: Text -> Text -> Text
+versionedKey name version = Text.concat [name, "@", version]
 
 -- | Text from a file, which must be UTF-8, because a notice garbled in the
 -- decoding would misname whoever holds the copyright.
@@ -213,8 +222,14 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
             Just contents -> decodeFile name (renderLicense license) contents
         | license <- vendoredFulfilmentSpdxTexts vendoredFulfilment
         ]
+      givenTexts =
+        [ case Map.lookup file (fulfilInputsTexts inputs) of
+            Nothing -> Left (FulfilProblemTextMissing name file)
+            Just contents -> decodeFile name (unStorePath file) contents
+        | file <- vendoredFulfilmentTexts vendoredFulfilment
+        ]
       inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment
-   in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts]) of
+   in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts, givenTexts]) of
         ([], texts)
           | inPart && not partHasText -> Left [FulfilProblemNoPartTextForVendored name part]
           | null texts && not inPart && owedVendoredNotice code -> Left [FulfilProblemNoVendoredNotice name part]
@@ -332,8 +347,16 @@ staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]
 staleFulfilmentProblems obligations fulfilments =
   let -- What every part of a name vendors, because one fulfilment is about
       -- all of them.
+      -- Every part is found by its name, and by its name and version.
       vendoredByName :: Map Text (Set.Set Text)
-      vendoredByName = Map.fromListWith Set.union [(owedPartName part, Set.fromList (map owedVendoredName (owedPartVendored part))) | part <- unObligations obligations, owesAnything part]
+      vendoredByName =
+        Map.fromListWith
+          Set.union
+          [ (key, Set.fromList (map owedVendoredName (owedPartVendored part)))
+          | part <- unObligations obligations,
+            owesAnything part,
+            key <- [owedPartName part, versionedKey (owedPartName part) (owedPartVersion part)]
+          ]
    in concat
         [ case Map.lookup name vendoredByName of
             Nothing -> [FulfilProblemStale name]

@@ -142,6 +142,7 @@ obligationsOf manifest inputs =
             unknownPaths,
             unneededOurPaths,
             unneededCopyrightHeld,
+            unneededTermsProblems manifest packages,
             staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts
@@ -631,9 +632,36 @@ owedTo policy section modified licenses =
   Map.filter
     (not . null)
     ( Map.map
-        (\audience -> nubOrd (List.sort (concatMap (`licenseObligations` Conditions section modified audience) licenses)))
+        (\audience -> nubOrd (List.sort (concatMap (\license -> obligationsUnder policy license (Conditions section modified audience)) licenses)))
         (policyAudiences policy)
     )
+
+-- | What a license obliges us to: what licensure knows it asks, or else what
+-- the policy declares it asks.
+obligationsUnder :: Policy -> License -> Conditions -> [Obligation]
+obligationsUnder policy license conditions = case license of
+  LicenseOther name
+    | Just terms <- Map.lookup name (policyLicenses policy) -> termsObligations (licenseTermsAsks terms) conditions
+  _ -> licenseObligations license conditions
+
+-- | The declarations of what licenses ask that change nothing: of one that
+-- licensure knows, or that nothing is under.
+unneededTermsProblems :: Manifest -> [Package] -> [OweProblem]
+unneededTermsProblems manifest packages =
+  let overrides = Map.elems (manifestParts manifest) ++ Map.elems (manifestKnown manifest)
+      used =
+        Set.fromList
+          ( concat
+              [ [packageLicense license | package <- packages, expression <- packageLicenses package, license <- expressionLeaves expression],
+                [license | override <- overrides, Just declaration <- [partOverrideVendored override], code <- vendoredDeclarationCode declaration, license <- vendoredCodeLicenses code],
+                [license | override <- overrides, Just cSources <- [partOverrideCSources override], classified <- cSourcesVendored cSources, license <- vendoredSourcesLicenses classified],
+                concatMap extraPartLicenses (manifestExtraParts manifest)
+              ]
+          )
+   in [ OweProblemLicenseTermsUnneeded name
+      | name <- Map.keys (policyLicenses (manifestPolicy manifest)),
+        parseLicense name /= LicenseOther name || not (Set.member (LicenseOther name) used)
+      ]
 
 -- | What a part owes all audiences together: its notice, and its source,
 -- which comes with its patches and which is what is offered to those who use
@@ -831,6 +859,7 @@ data OweProblem
   | OweProblemCSourcesUnmatched !Text !Text
   | OweProblemVendoredUndeclared !Text
   | OweProblemVendoredUnlicensed !Text !Text
+  | OweProblemLicenseTermsUnneeded !Text
   | OweProblemStaleVendored !Text
   | OweProblemNoChoiceAccepted !Text !Section ![[License]]
   | OweProblemNotAChoice !Text ![License] ![[License]]
@@ -899,6 +928,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack path, "but no file it compiles or includes falls to that path rather than a more specific one, so that can go."]
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
+  OweProblemLicenseTermsUnneeded name ->
+    unwords [concat ["policy.licenses.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->
     unwords [concat [Text.unpack name, ":"], "the code of", Text.unpack code, "it holds names no license, so say under which it is."]
   OweProblemStaleVendored name ->

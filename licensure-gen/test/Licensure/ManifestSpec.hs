@@ -49,7 +49,7 @@ spec = do
 
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing),
+            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",

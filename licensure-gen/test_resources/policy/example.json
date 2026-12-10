@@ -13,5 +13,11 @@
   "declared": {
     "advertisingAcknowledgement": "Our advertising acknowledges what it mentions.",
     "installationInformation": "We publish how to install a modified version."
+  },
+  "licenses": {
+    "LicenseRef-Notice": {
+      "asks": "notice",
+      "reason": "It asks that its notice be kept."
+    }
   }
 }

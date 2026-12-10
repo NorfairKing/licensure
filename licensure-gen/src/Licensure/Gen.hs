@@ -42,7 +42,7 @@ instance GenValid Manifest where
 
 -- | With at least one audience, as every policy has.
 instance GenValid Policy where
-  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid
+  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid <*> genValid
 
 instance GenValid Audience where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -69,6 +69,14 @@ instance GenValid UserProduct where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Declared where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid LicenseTerms where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Asks where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

@@ -918,6 +918,53 @@ spec = do
             OweProblemStaleVendored "haskell"
           ]
 
+    it "owes what the policy declares a license it does not know asks, and everything it could under one it declares nothing of" $
+      run
+        emptyManifest
+          { manifestPolicy =
+              (manifestPolicy emptyManifest)
+                { policyLicenses =
+                    Map.fromList
+                      [ ("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept."),
+                        ("LicenseRef-Nothing", LicenseTerms AsksNothing "It is a dedication to the public domain.")
+                      ]
+                },
+            manifestPackages =
+              [ (static "notice") {packageLicenses = [ExpressionLeaf (PackageLicense (LicenseOther "LicenseRef-Notice") True)]},
+                (static "nothing") {packageLicenses = [ExpressionLeaf (PackageLicense (LicenseOther "LicenseRef-Nothing") True)]},
+                (static "unknown") {packageLicenses = [ExpressionLeaf (PackageLicense (LicenseOther "LicenseRef-Unknown") True)]}
+              ]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemUnmet "unknown" Nothing "recipients" (ObligationCombinedUnder (LicenseOther "LicenseRef-Unknown")) UnmetOurWorkIncompatible]
+
+    it "lists what is owed under a license the policy declares" $
+      run
+        emptyManifest
+          { manifestPolicy =
+              (manifestPolicy emptyManifest)
+                { policyLicenses = Map.fromList [("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept.")]
+                },
+            manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (PackageLicense (LicenseOther "LicenseRef-Notice") True)]}]
+          }
+        noInputs
+        `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseOther "LicenseRef-Notice"] True False])
+
+    it "reports a declaration of a license no part is under, or that licensure knows" $
+      run
+        emptyManifest
+          { manifestPolicy =
+              (manifestPolicy emptyManifest)
+                { policyLicenses =
+                    Map.fromList
+                      [ ("LicenseRef-Gone", LicenseTerms AsksNotice "It asks that its notice be kept."),
+                        ("MIT", LicenseTerms AsksNothing "Not so.")
+                      ]
+                }
+          }
+        noInputs
+        `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Gone", OweProblemLicenseTermsUnneeded "MIT"]
+
     it "refuses a library under the LGPL compiled in for an audience that does not receive our source, to relink it with" $
       run
         emptyManifest {manifestPackages = [(static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL3Only True)]}]}
@@ -927,7 +974,7 @@ spec = do
     it "accepts a library under the LGPL compiled in for an audience that receives our source" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing),
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
             manifestPackages =
               [ (static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL3Only True)]},
                 static "mit",
@@ -1340,7 +1387,7 @@ spec = do
     it "owes the source of a library whose copyright is held for the code of other projects it compiles, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing),
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
             manifestPackages = [static "held"],
             manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseLGPL3Only] ["v.c"]] [])})],
             manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]
@@ -1880,6 +1927,7 @@ spec = do
               OweProblemUnmet "a" Nothing "users" ObligationSource UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" ObligationChangesStated UnmetWithoutOwnSource,
               OweProblemVendoredUnlicensed "a" "v",
+              OweProblemLicenseTermsUnneeded "LicenseRef-a",
               OweProblemUnfree "a" [LicenseOther "unfree"],
               OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
               OweProblemUnparseableCabalFile "a",
