@@ -98,7 +98,7 @@ spec =
                       package "unpacked-nowhere" "/nix/store/h-gone",
                       (package "distributed-program" "/nix/store/h-p-src") {packageDistributed = True},
                       (package "shipped-program" "/nix/store/h-q-src") {packageOutputs = [Output "out" (StorePath "/nix/store/h-x")]},
-                      package "library-only" "/nix/store/h-r-src",
+                      (package "library-only" "/nix/store/h-r-src") {packageOutputs = [Output "out" (StorePath "/nix/store/h-not-in-closure")]},
                       (package "k" (storePathOf crateWithBuildScript)) {packageKind = PackageKindCrate},
                       (package "l" (storePathOf crateWithout)) {packageKind = PackageKindCrate}
                     ]

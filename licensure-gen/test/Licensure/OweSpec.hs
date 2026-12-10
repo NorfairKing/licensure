@@ -1357,15 +1357,22 @@ spec = do
               ]
           )
 
-    it "keeps the classification of the foreign files of a Haskell library whose copyright is held, though isOurs does not claim it" $
+    it "keeps the classification of the foreign files of a Haskell library whose copyright is held, though isOurs does not claim it, but not that of another library that is unused" $
       run
         emptyManifest
-          { manifestPackages = [(package "held" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDistributed = True}],
-            manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])})],
+          { manifestPackages =
+              [ (package "held" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDistributed = True},
+                package "unused" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("held", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])}),
+                  ("unused", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])})
+                ],
             manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]
           }
         noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/held", ForeignSourceFiles ["a.c"])]}
-        `shouldBe` Right (Obligations [])
+        `shouldBe` Left [OweProblemStaleCSources "unused"]
 
     it "asks what code of other projects a crate or a package that is no Haskell library holds, though its copyright is held, and keeps what is said of it" $
       run
@@ -1477,21 +1484,23 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemCopyrightHeldUnneeded "gone"]
 
-    it "keeps a classification of a distributed Haskell library that isOurs does not claim, and reports one of another name" $
+    it "keeps a classification of a distributed Haskell library that isOurs does not claim, and of a boot library, and reports one of another name" $
       run
         emptyManifest
           { manifestPackages =
               [ (package "claimed-not" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDistributed = True},
                 (static "mine") {packageOurs = True},
+                (static "boot-lib") {packageKind = PackageKindBoot},
                 cLibrary "c"
               ],
             manifestParts =
               Map.fromList
                 [ ("claimed-not", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])}),
+                  ("boot-lib", emptyPartOverride {partOverrideCSources = Just (CSources ["b.c"] [] [])}),
                   ("c", declaredNone {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
-        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/claimed-not", ForeignSourceFiles ["a.c"])]}
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/claimed-not", ForeignSourceFiles ["a.c"]), (StorePath "/src/boot-lib", ForeignSourceFiles ["b.c"])]}
         `shouldBe` Left
           [ OweProblemStaleCSources "c",
             OweProblemStaleVendored "c"

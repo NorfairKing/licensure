@@ -606,7 +606,11 @@ pathSpecificity path = if path == "./" then 0 else Text.length path
 
 -- | Whether licensure finds the foreign files it compiles in its source.
 compilesForeign :: Package -> Bool
-compilesForeign package = packageKind package `elem` [PackageKindHaskell, PackageKindCrate, PackageKindBoot]
+compilesForeign package = case packageKind package of
+  PackageKindHaskell -> True
+  PackageKindCrate -> True
+  PackageKindBoot -> True
+  PackageKindNix -> False
 
 -- | Two packages of the same name and version as one part, built from what
 -- either is built from, because one of them may only copy the other's outputs
