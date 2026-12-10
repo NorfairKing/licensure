@@ -110,9 +110,7 @@ resolveInclude dir included =
 
 #if !MIN_VERSION_Cabal_syntax(3,14,0)
 -- | Before Cabal-syntax 3.14, the paths of a cabal file were plain strings.
--- [allow:HsNoFilePath] It stands in for the function of Cabal-syntax 3.14,
--- whose argument older versions give as a FilePath.
-getSymbolicPath :: FilePath -> FilePath
+getSymbolicPath :: path -> path
 getSymbolicPath = id
 #endif
 
