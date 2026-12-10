@@ -30,7 +30,8 @@ let
 
   # What a distributor accepts, the same for every program here, so that a
   # difference between their results is one of the programs.
-  policy = import ./policy.nix;
+  # A program only adds to it what licenses that only it has ask.
+  sharedPolicy = import ./policy.nix;
 
   mainKnown = import ../../known.nix;
   noKnown = { parts = { }; fulfilments = { }; };
@@ -39,7 +40,8 @@ let
   # licensure knows and what its known file adds to that, and the check that
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, packages, isOurs ? _: false, copyrightHeld ? { }, extraRoots ? [ ], ourPaths ? [ ], parts ? { }, fulfilments ? { }, known ? noKnown }: rec {
+  run = { checkPkgs ? pkgs, packages, isOurs ? _: false, copyrightHeld ? { }, extraRoots ? [ ], ourPaths ? [ ], parts ? { }, fulfilments ? { }, known ? noKnown, policyLicenses ? { } }: rec {
+    policy = sharedPolicy // { licenses = policyLicenses; };
     obligations = checkPkgs.licensure.obligations {
       inherit packages isOurs copyrightHeld extraRoots ourPaths parts policy;
       knownParts = mainKnown.parts // known.parts;
@@ -149,9 +151,20 @@ let
       isOurs = ofAuthor "smos";
       # They declare no license nixpkgs knows, or MIT, but hold no license file
       # to give its notice with.
-      copyrightHeld = authorHolds [ "smos" "smos-api" "smos-api-gen" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-cursor-gen" "smos-data" "smos-data-gen" "smos-directory" "smos-directory-gen" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-report-cursor-gen" "smos-report-gen" "smos-scheduler" "smos-server" "smos-server-gen" "smos-single" "smos-stripe-client" "smos-sync" "smos-sync-gen" "smos-web-assets" "smos-web-server" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ]
+      copyrightHeld = authorHolds [ "smos-stripe-client" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ]
         // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "cursor-dirforest-gen" "dirforest" "genvalidity-dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
-      fulfilments = ownSources [ "opt-env-conf" ];
+      # Others have contributed to the packages of smos's repository, whose
+      # LICENSE is their notice.
+      parts = pkgs.lib.genAttrs [ "smos-cursor" "smos-cursor-gen" ] (_: {
+        licenses = [ "MIT" ];
+        reason = "It declares no license, and the LICENSE of the smos repository it is in is MIT.";
+      });
+      fulfilments = ownSources [ "opt-env-conf" ]
+        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-api-gen" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-cursor-gen" "smos-data" "smos-data-gen" "smos-directory" "smos-directory-gen" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-report-cursor-gen" "smos-report-gen" "smos-scheduler" "smos-server" "smos-server-gen" "smos-single" "smos-sync" "smos-sync-gen" "smos-web-assets" "smos-web-server" ]
+        (_: {
+          text = sources.smos + "/LICENSE";
+          reason = "Its source holds no license file of its own, but its repository holds that of all its packages.";
+        });
       # Its release links to these files of its source rather than copying
       # them.
       ourPaths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
@@ -273,6 +286,13 @@ let
       isOurs = name: name == "marginalia";
       # It declares no license.
       copyrightHeld = authorHolds [ "marginalia" ];
+      # libgit2-sys compiles in the wildmatch of Rich Salz.
+      policyLicenses."LicenseRef-Rich-Salz" = {
+        asks = "notice";
+        reason = "Its terms ask that its source keeps its notice, that what is distributed acknowledges Rich Salz in its documentation, and that an altered version is marked as such; its notice on the licenses page names him, and the comment it is given with says who modified it.";
+      };
+      # The build script reads languages.json from the flake's input of tokei.
+      fulfilments.marginalia.vendored."The comment syntax of tokei's languages.json".texts = [ (sources.marginalia.inputs.tokei + "/LICENCE-MIT") ];
       parts = {
         marginalia.vendored = {
           code = [{ name = "The comment syntax of tokei's languages.json"; licenses = [ "MIT" ]; }];

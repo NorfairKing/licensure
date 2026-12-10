@@ -42,10 +42,11 @@ in
           { name = "Timsort by Christopher Swenson"; licenses = [ "MIT" ]; files = [ "libgit2/src/util/tsort.c" ]; }
           { name = "The UTF-8 decoder of the Public Software Group"; licenses = [ "MIT" ]; files = [ "libgit2/src/util/utf8.c" ]; }
           { name = "MurmurHash3 by Austin Appleby, and bsearch of BSD"; licenses = [ "publicDomain" "BSD-3-Clause" ]; files = [ "libgit2/src/util/util.c" ]; }
+          { name = "wildmatch by Rich Salz"; licenses = [ "LicenseRef-Rich-Salz" ]; files = [ "libgit2/src/util/wildmatch.c" ]; }
         ];
         unused = [ "libgit2/deps/ntlmclient/" "libgit2/deps/winhttp/" "libgit2/deps/zlib/" "libgit2/src/cli/" "libgit2/script/" ];
       };
-      reason = "Its build script compiles libgit2's src/libgit2 and src/util, with its bundled llhttp, xdiff and PCRE, and takes zlib from libz-sys; NTLM, winhttp and the command line program are never compiled. libgit2's own files hold the basename of Android, under BSD-2-Clause, and xoroshiro256**, dedicated to the public domain; src/util holds khash, Swenson's Timsort, the UTF-8 decoder of the Public Software Group, and in util.c MurmurHash3 and the bsearch of BSD.";
+      reason = "Its build script compiles libgit2's src/libgit2 and src/util, with its bundled llhttp, xdiff and PCRE, and takes zlib from libz-sys; NTLM, winhttp and the command line program are never compiled. libgit2's own files hold the basename of Android, under BSD-2-Clause, and xoroshiro256**, dedicated to the public domain; src/util holds khash, Swenson's Timsort, the UTF-8 decoder of the Public Software Group, and in util.c MurmurHash3 and the bsearch of BSD, and the wildmatch of Rich Salz, under the terms its COPYING gives.";
     };
     libssh2-sys = {
       versions = [ "0.3.1" ];
@@ -123,6 +124,11 @@ in
         };
         "The UTF-8 decoder of the Public Software Group".noticeFiles = [ "libgit2/src/util/utf8.c" ];
         "MurmurHash3 by Austin Appleby, and bsearch of BSD".noticeFiles = [ "libgit2/src/util/util.c" ];
+        "wildmatch by Rich Salz" = {
+          noticeFiles = [ "libgit2/src/util/wildmatch.c" ];
+          # Its terms are a section of the COPYING of libgit2, copied verbatim.
+          texts = [ ./notices/libgit2-wildmatch.txt ];
+        };
       };
     };
     libssh2-sys.vendored = {
