@@ -49,6 +49,7 @@ data License
   | LicenseBSL1
   | LicenseBzip2106
   | LicenseCC0
+  | LicenseCCBY4
   | LicenseCurl
   | LicenseGPL2Only
   | LicenseGPL2OrLater
@@ -141,6 +142,7 @@ knownLicenses =
     LicenseBSL1,
     LicenseBzip2106,
     LicenseCC0,
+    LicenseCCBY4,
     LicenseCurl,
     LicenseGPL2Only,
     LicenseGPL2OrLater,
@@ -200,6 +202,7 @@ renderLicense = \case
   LicenseBSL1 -> "BSL-1.0"
   LicenseBzip2106 -> "bzip2-1.0.6"
   LicenseCC0 -> "CC0-1.0"
+  LicenseCCBY4 -> "CC-BY-4.0"
   LicenseCurl -> "curl"
   LicenseGPL2Only -> "GPL-2.0-only"
   LicenseGPL2OrLater -> "GPL-2.0-or-later"
@@ -306,6 +309,7 @@ licenseObligations = \case
   LicenseBSL1 -> asksNothing
   LicenseBzip2106 -> asksNotice
   LicenseCC0 -> asksNothing
+  LicenseCCBY4 -> asksNotice
   LicenseCurl -> asksNotice
   LicenseGPL2Only -> asksBoth
   LicenseGPL2OrLater -> asksBoth

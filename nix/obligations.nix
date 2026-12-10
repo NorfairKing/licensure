@@ -154,8 +154,9 @@ let
   # name, where its cabal file is, so that licensure reads it as that of any
   # other Haskell library.
   # GHC's build generates some of those cabal files from templates with
-  # versions left to it, which only matter to Cabal; licensure takes the
-  # versions from the package database.
+  # versions, a name suffix and a source root left to it, which it fills in
+  # for the libraries it ships as here; licensure takes the versions from the
+  # package database.
   # GHC's own license covers the boot libraries without one of their own,
   # such as its runtime system.
   bootOf = ghc: runCommand "${ghc.name}-boot"
@@ -188,7 +189,7 @@ let
       if [[ "''${found[0]}" == *.in ]]
       then
         rm "$out/sources/$name/$name.cabal.in"
-        sed 's/@ProjectVersion[A-Za-z]*@/0/g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
+        sed -e 's/@ProjectVersion[A-Za-z]*@/0/g' -e 's/@Suffix@//g' -e 's/@SourceRoot@/./g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
       fi
       if [ -z "$(find "$out/sources/$name" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print -quit)" ]
       then
@@ -276,21 +277,19 @@ runCommand "obligations.json"
   declare -A used
   problems=()
 
-  # Every ELF file of the runtime closure is traced, because the code of
-  # every package in it is shipped, and with it what that loads: what a
-  # shared library needs is loaded wherever it is, and every shared library
-  # is taken to be loadable.
-  # An executable that is no ELF file, such as a script, and an ELF file that
-  # sets LD_LIBRARY_PATH or LD_PRELOAD, can hide what the program it runs
-  # loads, but that is in the runtime closure, where every shared library is
-  # held to what is accepted for what is loaded unless someone says it is not.
+  # Every ELF file of what is distributed and of what is ours is traced,
+  # because what those load is what is loaded into what is distributed.
+  # What the rest of the runtime closure loads is handed on with it, as
+  # nixpkgs builds it, so it is only shipped.
   # A shared library traced on its own can need one that only the RPATH of
   # what loads it finds, so every one of the closure is known by its file
   # name, to find such a one where the loader's search finds none.
+  declare -A traced=(${lib.concatMapStrings (path: " [${lib.escapeShellArg path}]=1") (walk.distributedOutputs ++ map (path: builtins.unsafeDiscardStringContext "${path}") ourPaths)} )
   queue=()
   declare -A inClosure
   for path in $(cat ${closure}/store-paths)
   do
+    trace=''${traced[$path]:-}
     while IFS= read -r -d $'\0' file
     do
       if ! header=$(readelf --wide --file-header "$file" 2> /dev/null)
@@ -298,7 +297,7 @@ runCommand "obligations.json"
         continue
       fi
       case "$(sed -n 's/^ *Type: *\([A-Z]*\).*/\1/p' <<< "$header")" in
-        EXEC|DYN) queue+=("$(realpath "$file")"'||') ;;
+        EXEC|DYN) if [ -n "$trace" ]; then queue+=("$(realpath "$file")"'||'); fi ;;
       esac
       case "$file" in
         *.so|*.so.*) inClosure[$(basename "$file")]=$(realpath "$file") ;;
@@ -417,8 +416,8 @@ runCommand "obligations.json"
   done | sort -u > linked-paths
 
   # Every store path of the runtime closure that holds a shared library,
-  # which a program can load with dlopen, so that it is held to what is
-  # accepted for what is loaded unless someone says it is not.
+  # which a program that links against it can load with dlopen without the
+  # dynamic loader showing it.
   for path in $(cat ${closure}/store-paths)
   do
     if [ -n "$(find -L "$path" -type f \( -name '*.so' -o -name '*.so.*' \) -print -quit)" ]

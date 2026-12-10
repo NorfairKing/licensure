@@ -251,9 +251,9 @@ data Derived
 --
 -- * shipped, if it is distributed, because it is handed on as it is;
 -- * loaded, if the dynamic loader loads an output of it, or of a package of
---   the same name and version, into a distributed executable, or if it is in
---   the runtime closure and holds a shared library, which a program can load
---   with dlopen;
+--   the same name and version, into what is distributed or ours, or if it is
+--   linked against, in the runtime closure, and holds a shared library, which
+--   what links against it can load with dlopen;
 -- * undecided, if it is linked against and in the runtime closure otherwise,
 --   and holds a static archive, so that it may be compiled in as well;
 -- * shipped, if it is in the runtime closure otherwise;
@@ -284,8 +284,7 @@ derivedUse inClosure linked shared static packages package =
         (False, True, False, True, False)
           | archived -> DerivedUndecided
           | otherwise -> DerivedUse UseShipped
-        (False, True, False, False, True) -> DerivedUse UseDynamic
-        (False, True, False, False, False) -> DerivedUse UseShipped
+        (False, True, False, False, _) -> DerivedUse UseShipped
         (False, False, _, True, _)
           | archived -> DerivedUse UseStatic
           | otherwise -> DerivedUse UseNone
@@ -785,7 +784,7 @@ renderOweProblem = \case
   OweProblemOpaque name ->
     unwords [concat [Text.unpack name, ":"], "its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts."]
   OweProblemNotAllowed name licenses ->
-    unwords [concat [Text.unpack name, ":"], "it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses:", renderLicenses licenses]
+    unwords [concat [Text.unpack name, ":"], "it is loaded into what is distributed as it runs, or can be with dlopen, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses:", renderLicenses licenses]
   OweProblemNotAllowedStatic name licenses ->
     unwords [concat [Text.unpack name, ":"], "it is compiled into what is distributed, under licenses not in allowedStaticLicenses:", renderLicenses licenses]
   OweProblemUnfree name licenses ->
@@ -844,7 +843,7 @@ renderOweProblem = \case
 renderUsedAs :: Section -> String
 renderUsedAs = \case
   SectionStatic -> "compiled into what is distributed,"
-  SectionDynamic -> "loaded into what is distributed as it runs, or holds a shared library that can be,"
+  SectionDynamic -> "loaded into what is distributed as it runs, or can be with dlopen,"
   SectionShipped -> "in the runtime closure of what is distributed, where it must be free,"
   SectionEmbedded -> "embedded in what is distributed,"
 

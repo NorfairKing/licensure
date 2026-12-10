@@ -1,3 +1,4 @@
+{-# LANGUAGE CPP #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -24,6 +25,9 @@ import Distribution.PackageDescription
   )
 import Distribution.PackageDescription.Configuration (flattenPackageDescription)
 import Distribution.PackageDescription.Parsec (parseGenericPackageDescriptionMaybe)
+#if MIN_VERSION_Cabal_syntax(3,14,0)
+import Distribution.Utils.Path (getSymbolicPath)
+#endif
 import Path
 
 -- | What a library's foreign code is made of, inside its source.
@@ -49,9 +53,9 @@ cabalForeign contents = do
   let buildInfos = map libBuildInfo (maybe [] pure (library description) ++ subLibraries description)
   let collect :: (BuildInfo -> [String]) -> [String]
       collect field = nubOrd (concatMap field buildInfos)
-  sources <- traverse parseRelFile (collect (\buildInfo -> concat [cSources buildInfo, cxxSources buildInfo, asmSources buildInfo, cmmSources buildInfo]))
-  dirs <- traverse parseRelDir (collect includeDirs)
-  headers <- traverse parseRelFile (collect (\buildInfo -> includes buildInfo ++ installIncludes buildInfo))
+  sources <- traverse parseRelFile (collect (\buildInfo -> map getSymbolicPath (concat [cSources buildInfo, cxxSources buildInfo, asmSources buildInfo, cmmSources buildInfo])))
+  dirs <- traverse parseRelDir (collect (map getSymbolicPath . includeDirs))
+  headers <- traverse parseRelFile (collect (\buildInfo -> map getSymbolicPath (includes buildInfo) ++ map getSymbolicPath (installIncludes buildInfo)))
   pure
     CabalForeign
       { cabalForeignSources = sources,
@@ -89,6 +93,12 @@ resolveInclude dir included =
    in foldM step [] components >>= \case
         [] -> Nothing
         reversed -> parseRelFile (List.intercalate "/" (reverse reversed))
+
+#if !MIN_VERSION_Cabal_syntax(3,14,0)
+-- | Before Cabal-syntax 3.14, the paths of a cabal file were plain strings.
+getSymbolicPath :: FilePath -> FilePath
+getSymbolicPath = id
+#endif
 
 splitOn :: Char -> String -> [String]
 splitOn separator string = case break (== separator) string of

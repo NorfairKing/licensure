@@ -120,20 +120,18 @@ spec = do
               ]
           )
 
-    it "holds a part in the closure that holds a shared library to what is accepted for what is loaded" $
-      run
+    it "ships a part in the closure that holds a shared library but that nothing distributed links against or loads" $
+      obligationsOf
         emptyManifest
-          { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only] OwnSourceWithheld,
-            manifestPackages =
-              [ package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseLGPL21Only True)],
-                package "gpl" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]
-              ]
+          { manifestPolicy = Policy [LicenseMIT] [] OwnSourceWithheld,
+            manifestPackages = [package "gpl" "1" [ExpressionLeaf (PackageLicense LicenseGPL3Only True)]]
           }
         noInputs
-          { oweInputsClosure = [StorePath "/nix/store/h-dlopened-1", StorePath "/nix/store/h-gpl-1"],
-            oweInputsShared = Set.fromList [StorePath "/nix/store/h-dlopened-1", StorePath "/nix/store/h-gpl-1"]
+          { oweInputsClosure = [StorePath "/nix/store/h-gpl-1"],
+            oweInputsShared = Set.fromList [StorePath "/nix/store/h-gpl-1"],
+            oweInputsForeignSources = Map.fromList [(StorePath "/src/gpl", ForeignSourceFiles [])]
           }
-        `shouldBe` Left [OweProblemNotAllowed "gpl" [LicenseGPL3Only]]
+        `shouldBe` Right (Obligations [owed "gpl" "1" SectionShipped [LicenseGPL3Only] True True])
 
     it "asks how a package is used that is linked against and in the closure without being loaded" $
       run

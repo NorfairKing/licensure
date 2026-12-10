@@ -1,7 +1,7 @@
 LGPL-2.1-only: it is in allowedStaticLicenses, but asks for the source of what it covers to come along, which it does for what is compiled in only if distributedWithSource says that what is distributed comes with its own source.
 a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
-a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
-a: it is loaded into what is distributed as it runs, or holds a shared library that can be, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
+a: it is loaded into what is distributed as it runs, or can be with dlopen, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: GPL-3.0-only, MIT
+a: it is loaded into what is distributed as it runs, or can be with dlopen, under licenses in neither allowedStaticLicenses nor allowedDynamicLicenses: none
 a: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: LGPL-2.1-only
 a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.
@@ -31,7 +31,7 @@ a: its cSources classify cbits/ but no file it compiles or includes falls to tha
 a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
 a: its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go.
 a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT
-a: it is loaded into what is distributed as it runs, or holds a shared library that can be, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
+a: it is loaded into what is distributed as it runs, or can be with dlopen, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
 a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree
 a: it is embedded in what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
 a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0

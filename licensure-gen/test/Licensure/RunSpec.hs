@@ -255,7 +255,7 @@ spec =
                 manifestPolicy = Policy [LicenseMIT] [] OwnSourceWithheld,
                 manifestPackages =
                   [ (cPackage "app")
-                      { packageLinksAgainst = ["loaded", "compiled"],
+                      { packageLinksAgainst = ["loaded", "compiled", "shared"],
                         packageOurs = True,
                         packageDistributed = True
                       },

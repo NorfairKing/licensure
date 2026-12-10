@@ -12,6 +12,7 @@ BSD-4-Clause-UC: notice no-source
 BSL-1.0: no-notice no-source
 bzip2-1.0.6: notice no-source
 CC0-1.0: no-notice no-source
+CC-BY-4.0: notice no-source
 curl: notice no-source
 GPL-2.0-only: notice source
 GPL-2.0-or-later: notice source
