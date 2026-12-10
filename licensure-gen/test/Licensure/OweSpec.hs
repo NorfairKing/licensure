@@ -133,11 +133,14 @@ spec = do
           }
         `shouldBe` Right (Obligations [owed "gpl" "1" SectionShipped [LicenseGPL3Only] True True])
 
-    it "asks how a package is used that is linked against and in the closure without being loaded" $
+    it "asks how a package is used that is linked against and in the closure without being loaded, saying whether it can be loaded with dlopen" $
       run
-        emptyManifest {manifestPackages = [static "both"]}
-        noInputs {oweInputsClosure = [StorePath "/nix/store/h-both-1"]}
-        `shouldBe` Left [OweProblemUndecided "both"]
+        emptyManifest {manifestPackages = [static "both", static "both-shared"]}
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-both-1", StorePath "/nix/store/h-both-shared-1"],
+            oweInputsShared = Set.fromList [StorePath "/nix/store/h-both-shared-1"]
+          }
+        `shouldBe` Left [OweProblemUndecided "both" SharedLibrariesNone, OweProblemUndecided "both-shared" SharedLibrariesHeld]
 
     it "takes a package that is linked against and in the closure without being loaded, and holds no static archive, for shipped, or for loaded where it holds a shared library" $
       obligationsOf
@@ -481,7 +484,8 @@ spec = do
               Map.fromList
                 [ ("ours", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [VendoredSources "v" [LicenseMIT] ["v.c"]] [])}),
                   ("distributed", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [] [])}),
-                  ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "u" [LicenseMIT] ["u.c"]] [])})
+                  ("unused", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "u" [LicenseMIT] ["u.c"]] [])}),
+                  ("ours-c", declaredNone)
                 ],
             manifestKnown = Map.fromList [("distributed-known", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [] [])})],
             manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["ours", "distributed", "distributed-known", "plain", "unused", "ours-c"]]
@@ -1334,6 +1338,83 @@ spec = do
             OweProblemCSourcesWithoutC "without-c"
           ]
 
+    it "owes the source of a library whose copyright is held for the code of other projects it compiles, if their licenses ask for it" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy [LicenseMIT, LicenseLGPL3Only] [] OwnSourceShipped,
+            manifestPackages = [static "held"],
+            manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseLGPL3Only] ["v.c"]] [])})],
+            manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]
+          }
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/held", ForeignSourceFiles ["v.c"])]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "held" "1" SectionStatic [LicenseMIT] False True)
+                  { owedPartVendored = [OwedVendored "v" [LicenseLGPL3Only] True],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
+
+    it "keeps the classification of the foreign files of a Haskell library whose copyright is held, though isOurs does not claim it" $
+      run
+        emptyManifest
+          { manifestPackages = [(package "held" "1" [ExpressionLeaf (PackageLicense LicenseMIT True)]) {packageDistributed = True}],
+            manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])})],
+            manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]
+          }
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/held", ForeignSourceFiles ["a.c"])]}
+        `shouldBe` Right (Obligations [])
+
+    it "asks what code of other projects a crate or a package that is no Haskell library holds, though its copyright is held, and keeps what is said of it" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "held-crate")
+                  { packageKind = PackageKindCrate,
+                    packageOutputs = []
+                  },
+                (cLibrary "held-c") {packageLinkedIn = True},
+                (cLibrary "held-declared") {packageDistributed = True},
+                (static "held-classified")
+                  { packageKind = PackageKindCrate,
+                    packageOutputs = []
+                  }
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("held-declared", declaredNone),
+                  ("held-classified", emptyPartOverride {partOverrideCSources = Just (CSources ["c/k.c"] [] [])})
+                ],
+            manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["held-crate", "held-c", "held-declared", "held-classified"]]
+          }
+        noInputs
+          { oweInputsForeignSources =
+              Map.fromList
+                [ (StorePath "/src/held-crate", ForeignSourceFiles ["c/k.c"]),
+                  (StorePath "/src/held-classified", ForeignSourceFiles ["c/k.c"])
+                ]
+          }
+        `shouldBe` Left
+          [ OweProblemUnclassifiedCSources "held-crate" ["c/k.c"],
+            OweProblemVendoredUndeclared "held-c"
+          ]
+
+    it "asks where the source of a crate from a registry or a git repository is, which was not found" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "unresolved")
+                  { packageKind = PackageKindCrate,
+                    packageOutputs = [],
+                    packageSource = Nothing,
+                    packageSources = []
+                  }
+              ]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemCrateSourceUnresolved "unresolved"]
+
     it "owes what their own licenses ask for packages of ours, as for any other, because others contribute to them" $
       run
         emptyManifest
@@ -1801,7 +1882,9 @@ spec = do
               OweProblemUseUnneeded "a" UseNone,
               OweProblemOpaqueUnneeded "a",
               OweProblemUnused "a",
-              OweProblemUndecided "a",
+              OweProblemUndecided "a" SharedLibrariesNone,
+              OweProblemUndecided "a" SharedLibrariesHeld,
+              OweProblemCrateSourceUnresolved "a",
               OweProblemMembersDiffer "a" "1",
               OweProblemNoForeignSource "a",
               OweProblemNoCabalFile "a",

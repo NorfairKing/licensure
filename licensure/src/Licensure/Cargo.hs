@@ -51,8 +51,11 @@ data MetadataPackage = MetadataPackage
     -- | The kinds of each of its targets, such as lib, proc-macro or
     -- custom-build, which its build script is.
     metadataPackageTargetKinds :: ![[Text]],
-    -- | The store path of its source, if it is vendored rather than part of
-    -- the source of the Rust package.
+    -- | Where Cargo takes it from, such as a registry or a git repository,
+    -- which is none for a crate of the source of the Rust package.
+    metadataPackageOrigin :: !(Maybe Text),
+    -- | The store path of its source, if it is vendored and that was found,
+    -- rather than part of the source of the Rust package.
     metadataPackageSource :: !(Maybe StorePath)
   }
   deriving (Show, Eq)
@@ -66,6 +69,7 @@ instance HasCodec MetadataPackage where
         <*> requiredField "version" "Version" .= metadataPackageVersion
         <*> optionalFieldOrNull "license" "Its SPDX license expression" .= metadataPackageLicense
         <*> requiredFieldWith "targets" (listCodec (object "Target" (requiredField "kind" "Its kinds"))) "Its targets" .= metadataPackageTargetKinds
+        <*> optionalFieldOrNull "source" "Where Cargo takes it from" .= metadataPackageOrigin
         <*> optionalFieldOrNull "src" "The store path of its source" .= metadataPackageSource
 
 data MetadataNode = MetadataNode
@@ -101,7 +105,8 @@ instance HasCodec MetadataDep where
 -- only run while compiling, and what only they depend on.
 -- What only a build script or a test depends on is never compiled in.
 -- A crate in the source of the Rust package, such as one of its workspace,
--- is part of it rather than vendored.
+-- is part of it rather than vendored, but one Cargo takes from a registry or a
+-- git repository is vendored, whether or not its vendored source was found.
 compiledCrates :: Metadata -> [MetadataPackage]
 compiledCrates metadata =
   let packages = Map.fromList [(metadataPackageId package, package) | package <- metadataPackages metadata]
@@ -126,7 +131,7 @@ compiledCrates metadata =
    in [ package
       | package <- metadataPackages metadata,
         Set.member (metadataPackageId package) reached,
-        isJust (metadataPackageSource package)
+        isJust (metadataPackageSource package) || isJust (metadataPackageOrigin package)
       ]
 
 -- | The packages found, with the crates compiled into each Rust package, which

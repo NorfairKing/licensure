@@ -20,9 +20,11 @@ spec = do
             metadataPackageVersion = "1",
             metadataPackageLicense = license,
             metadataPackageTargetKinds = kinds,
+            metadataPackageOrigin = Nothing,
             metadataPackageSource = source
           }
-  let vendored crateId = crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))
+  let registry = Just "registry+https://github.com/rust-lang/crates.io-index"
+  let vendored crateId = (crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))) {metadataPackageOrigin = registry}
   let node crateId deps = MetadataNode crateId [MetadataDep dep kinds | (dep, kinds) <- deps]
 
   describe "Metadata" $ do
@@ -33,7 +35,8 @@ spec = do
                     { metadataPackageVersion = "0.1.0"
                     },
                   (crate "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1" "memchr" (Just "Unlicense OR MIT") [["lib"]] (Just (StorePath "/nix/store/h-memchr-2.8.1")))
-                    { metadataPackageVersion = "2.8.1"
+                    { metadataPackageVersion = "2.8.1",
+                      metadataPackageOrigin = registry
                     }
                 ],
               metadataWorkspaceMembers = ["path+file:///build/app#0.1.0"],
@@ -49,7 +52,7 @@ spec = do
     it "reads back what it writes" $
       eitherDecodeJSONViaCodec (encodeJSONViaCodec written) `shouldBe` Right written
 
-  describe "compiledCrates" $
+  describe "compiledCrates" $ do
     it "takes the vendored crates the workspace depends on normally, through normal dependencies, also of a crate it has no package of, but not through procedural macros, build scripts or tests" $
       compiledCrates
         Metadata
@@ -78,6 +81,22 @@ spec = do
               ]
           }
         `shouldBe` [vendored "normal", vendored "transitive", vendored "both", vendored "beyond"]
+
+    it "takes a crate from a registry or a git repository whose vendored source was not found, so that it is not taken for part of the Rust package" $
+      let unresolved = (crate "unresolved" "unresolved" (Just "MIT") [["lib"]] Nothing) {metadataPackageOrigin = registry}
+          fromGit = (crate "from-git" "from-git" (Just "MIT") [["lib"]] Nothing) {metadataPackageOrigin = Just "git+https://example.com/from-git#abc"}
+       in compiledCrates
+            Metadata
+              { metadataPackages =
+                  [ crate "app" "app" Nothing [["bin"]] Nothing,
+                    crate "local" "local" Nothing [["lib"]] Nothing,
+                    unresolved,
+                    fromGit
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes = [node "app" [("local", [Nothing]), ("unresolved", [Nothing]), ("from-git", [Nothing])]]
+              }
+            `shouldBe` [unresolved, fromGit]
 
   describe "withCrates" $ do
     let rust =

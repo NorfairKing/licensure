@@ -277,7 +277,7 @@ spec =
                 manifestKnown =
                   Map.fromList
                     [ (name, emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})
-                    | name <- ["loaded", "compiled", "shared"]
+                    | name <- ["app", "loaded", "compiled", "shared"]
                     ]
               }
         let closureFile = tmp </> [relfile|closure|]
@@ -332,6 +332,7 @@ spec =
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just license,
                   metadataPackageTargetKinds = kinds,
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
                   metadataPackageSource = Just (storePathOf dir)
                 }
         let metadataFile = tmp </> [relfile|metadata.json|]
@@ -370,6 +371,7 @@ spec =
                         packageDirect = False
                       }
                   ],
+                manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
                 manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
               }
         let closureFile = tmp </> [relfile|closure|]
@@ -477,7 +479,7 @@ spec =
                 manifestKnown =
                   Map.fromList
                     [ (name, emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})
-                    | name <- ["libffi", "ncurses", "notlib"]
+                    | name <- ["app", "libffi", "ncurses", "notlib"]
                     ],
                 manifestHaskellUnits =
                   [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),

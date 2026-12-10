@@ -16,6 +16,7 @@ module Licensure.Owe
     bestChoice,
     resolveGraph,
     OweProblem (..),
+    SharedLibraries (..),
     renderOweProblem,
   )
 where
@@ -103,13 +104,11 @@ obligationsOf manifest inputs =
         ]
       foreignSources = oweInputsForeignSources inputs
       results = [partOf policy inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
-      oursResults =
-        [ oursPart policy foreignSources (overrideOf package) package
-        | package <- packages,
-          held package,
-          packageKind package == PackageKindHaskell,
-          packageLinkedIn package || packageDistributed package
-        ]
+      -- What we hold the whole copyright of binds us only for the code of
+      -- other projects it holds, which, of any kind, must still be accounted
+      -- for where it is used.
+      heldUsed = [package | package <- packages, held package, packageLinkedIn package || packageDistributed package]
+      oursResults = [oursPart policy foreignSources (overrideOf package) package | package <- heldUsed]
       (partProblems, foundParts) = partitionResults (results ++ oursResults)
       extraOverride :: ExtraPart -> (PartOverride, Origin)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
@@ -141,7 +140,7 @@ obligationsOf manifest inputs =
             unknownPaths,
             unneededOurPaths,
             unneededCopyrightHeld,
-            staleOverrideProblems manifest inClosure packages grouped,
+            staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts
           ]
@@ -241,11 +240,19 @@ overrideLicenses override package =
 -- | What the walk and the dynamic loader say about how a package is used.
 data Derived
   = DerivedUse !Use
-  | -- | Linked against, and in the runtime closure without being loaded: it
-    -- may be compiled in with its store path referred to, or loaded with
-    -- dlopen, or both.
-    DerivedUndecided
+  | -- | Linked against, in the runtime closure without being loaded, and
+    -- holding a static archive: it may be compiled in with its store path
+    -- referred to, or, if it holds a shared library, loaded with dlopen, or
+    -- both.
+    DerivedUndecided !SharedLibraries
   deriving (Eq)
+
+-- | Whether a package holds a shared library, which a program can load with
+-- dlopen.
+data SharedLibraries
+  = SharedLibrariesHeld
+  | SharedLibrariesNone
+  deriving (Show, Eq)
 
 -- | How the walk and the dynamic loader say a package is used:
 --
@@ -279,10 +286,10 @@ derivedUse inClosure linked shared static packages package =
         (True, _, _, _, _) -> DerivedUse UseShipped
         (False, True, True, _, _) -> DerivedUse UseDynamic
         (False, True, False, True, True)
-          | archived -> DerivedUndecided
+          | archived -> DerivedUndecided SharedLibrariesHeld
           | otherwise -> DerivedUse UseDynamic
         (False, True, False, True, False)
-          | archived -> DerivedUndecided
+          | archived -> DerivedUndecided SharedLibrariesNone
           | otherwise -> DerivedUse UseShipped
         (False, True, False, False, _) -> DerivedUse UseShipped
         (False, False, _, True, _)
@@ -305,11 +312,11 @@ decideUse (override, origin) package derived =
           | packageDirect package -> Left (OweProblemUnused (packageName package))
           | otherwise -> Right UseNone
         (_, Nothing, DerivedUse use) -> Right use
-        (_, Nothing, DerivedUndecided) -> Left (OweProblemUndecided (packageName package))
+        (_, Nothing, DerivedUndecided sharedLibraries) -> Left (OweProblemUndecided (packageName package) sharedLibraries)
         (OriginKnown, Just use, DerivedUse UseNone)
           | packageDirect package -> Right use
           | otherwise -> Right UseNone
-        (OriginKnown, Just use, DerivedUndecided) -> Right use
+        (OriginKnown, Just use, DerivedUndecided _) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
 
 -- | How a part is told apart from others used the same way, and so how it is
@@ -458,9 +465,10 @@ data NoticeCost
   | NoticeCostUnnamed
   deriving (Eq, Ord)
 
--- | A library whose whole copyright we hold that compiles the code of other
--- projects, which is listed for that code alone, held to what is accepted for what is compiled
--- in.
+-- | A package whose whole copyright we hold that holds the code of other
+-- projects, which is listed for that code alone, held to what is accepted for
+-- what is compiled in, and owing the source if the licenses of that code ask
+-- for it.
 oursPart :: Policy -> Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] (Maybe OwedPart)
 oursPart policy foreignSources (override, origin) package =
   case vendoredOf foreignSources (override, origin) package of
@@ -482,7 +490,7 @@ oursPart policy foreignSources (override, origin) package =
                     owedPartChosenFrom = Nothing,
                     owedPartSource = packageSource package,
                     owedPartSources = packageSources package,
-                    owedPartOwed = Owed False False,
+                    owedPartOwed = Owed False (any (needsSource . vendoredCodeLicenses) vendored),
                     owedPartVendored = map owedVendored vendored,
                     owedPartOverridden = overriddenBy override
                   }
@@ -497,17 +505,25 @@ owedVendored code =
       owedVendoredNotice = needsNotice (vendoredCodeLicenses code)
     }
 
--- | The code of other projects that a part holds: for a Haskell package, as
+-- | The code of other projects that a part holds: for a Haskell package, a
+-- boot library or a crate, as
 -- the classification of every foreign file of its source says, and for
 -- anything else, as someone who looked through its source declared.
 vendoredOf :: Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] [VendoredCode]
 vendoredOf foreignSources (override, origin) package =
   let name = packageName package
-   in if compilesForeign package
-        then case packageSource package >>= (`Map.lookup` foreignSources) of
-          Nothing -> Left [OweProblemNoForeignSource name]
-          Just source -> classifyForeign name (override, origin) source
-        else case partOverrideVendored override of
+      classified :: Either [OweProblem] [VendoredCode]
+      classified = case packageSource package >>= (`Map.lookup` foreignSources) of
+        Nothing -> Left [OweProblemNoForeignSource name]
+        Just source -> classifyForeign name (override, origin) source
+   in case packageKind package of
+        PackageKindHaskell -> classified
+        PackageKindBoot -> classified
+        -- A crate without a source of its own is one from a registry or a
+        -- git repository whose vendored source was not found, because
+        -- licensure leaves out the crates of the Rust package's own source.
+        PackageKindCrate -> maybe (Left [OweProblemCrateSourceUnresolved name]) (const classified) (packageSource package)
+        PackageKindNix -> case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
           Just declaration -> Right (vendoredDeclarationCode declaration)
 
@@ -717,14 +733,14 @@ unneededOverrideProblems manifest derived theirs =
     ]
 
 -- | The user's overrides that match nothing distributed any more.
-staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmpty Package)] -> [OweProblem]
-staleOverrideProblems manifest inClosure packages grouped =
+staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
+staleOverrideProblems manifest inClosure packages grouped heldUsed =
   let applies :: Text -> PartOverride -> Bool
       applies name override =
         any (\package -> packageName package == name && appliesTo (packageVersion package) (closureOutputs inClosure package) override) packages
           || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
       usedAs :: Text -> [Package]
-      usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone]
+      usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone] ++ [package | package <- heldUsed, packageName package == name]
       oursHaskell :: Text -> Bool
       oursHaskell name = any (\package -> packageName package == name && packageKind package == PackageKindHaskell && packageOurs package) packages
    in concat
@@ -761,7 +777,7 @@ data OweProblem
   | OweProblemUseUnneeded !Text !Use
   | OweProblemOpaqueUnneeded !Text
   | OweProblemUnused !Text
-  | OweProblemUndecided !Text
+  | OweProblemUndecided !Text !SharedLibraries
   | OweProblemMembersDiffer !Text !Text
   | OweProblemNoForeignSource !Text
   | OweProblemNoCabalFile !Text
@@ -775,6 +791,7 @@ data OweProblem
   | OweProblemChoiceUnneeded !Text
   | OweProblemOurPathUnneeded !StorePath
   | OweProblemCopyrightHeldUnneeded !Text
+  | OweProblemCrateSourceUnresolved !Text
   deriving (Show, Eq)
 
 renderOweProblem :: OweProblem -> String
@@ -811,8 +828,15 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go."]
   OweProblemUnused name ->
     unwords [concat [Text.unpack name, ":"], "what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why."]
-  OweProblemUndecided name ->
-    unwords [concat [Text.unpack name, ":"], "what is distributed links against it, and it is in the runtime closure without being loaded, so it may be compiled in, or loaded with dlopen, or both; say in its use which, saying why."]
+  OweProblemUndecided name sharedLibraries ->
+    unwords
+      [ concat [Text.unpack name, ":"],
+        "what is distributed links against it, and it is in the runtime closure without being loaded,",
+        case sharedLibraries of
+          SharedLibrariesHeld -> "so it may be compiled in, or loaded with dlopen, or both;"
+          SharedLibrariesNone -> "and holds no shared library, so it may be compiled in, or only shipped;",
+        "say in its use which, saying why."
+      ]
   OweProblemMembersDiffer name version ->
     unwords [concat [Text.unpack name, ":"], "more than one package of version", Text.unpack version, "is found, under different licenses, so say in its licenses which apply."]
   OweProblemNoForeignSource name ->
@@ -839,6 +863,8 @@ renderOweProblem = \case
     unwords [Text.unpack (unStorePath path), "is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go."]
   OweProblemCopyrightHeldUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
+  OweProblemCrateSourceUnresolved name ->
+    unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
 
 renderUsedAs :: Section -> String
 renderUsedAs = \case
