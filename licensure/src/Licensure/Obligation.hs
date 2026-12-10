@@ -1,0 +1,374 @@
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | What a license obliges us to, as a function of how its part is used, of
+-- whether it was modified, and of what an audience receives, and whether we
+-- can meet that.
+module Licensure.Obligation
+  ( Obligation (..),
+    renderObligation,
+    parseObligation,
+    Conditions (..),
+    Modified (..),
+    licenseObligations,
+    OurWork (..),
+    mayBeCombinedUnder,
+    Unmet (..),
+    Declaration (..),
+    renderDeclaration,
+    unmetBy,
+  )
+where
+
+import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
+import Data.Text (Text)
+import qualified Data.Text as Text
+import Data.Validity
+import GHC.Generics (Generic)
+import Licensure
+import Licensure.Policy
+
+-- | What a license can oblige us to towards an audience.
+data Obligation
+  = -- | Show its notice: its copyright and license text.
+    ObligationNotice
+  | -- | Make its corresponding source available.
+    ObligationSource
+  | -- | Make what was changed in it known, which its patches, shipped with its
+    -- source, do.
+    ObligationChangesStated
+  | -- | Make it possible to relink what it is compiled into with a modified
+    -- version of it.
+    ObligationRelinkable
+  | -- | Offer the whole of what it is compiled into or loaded into under this
+    -- license.
+    ObligationCombinedUnder !License
+  | -- | Offer its source, and that of what it is part of, to those who use it
+    -- over a network.
+    ObligationNetworkSource
+  | -- | Acknowledge it in advertising that mentions what it does.
+    ObligationAdvertisingAcknowledgement
+  | -- | Give what is needed to install a modified version of it in the
+    -- consumer product it comes in.
+    ObligationInstallationInformation
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Obligation
+
+instance HasCodec Obligation where
+  codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
+
+renderObligation :: Obligation -> Text
+renderObligation = \case
+  ObligationNotice -> "notice"
+  ObligationSource -> "source"
+  ObligationChangesStated -> "changes-stated"
+  ObligationRelinkable -> "relinkable"
+  ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicense license]
+  ObligationNetworkSource -> "network-source"
+  ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
+  ObligationInstallationInformation -> "installation-information"
+
+parseObligation :: Text -> Maybe Obligation
+parseObligation = \case
+  "notice" -> Just ObligationNotice
+  "source" -> Just ObligationSource
+  "changes-stated" -> Just ObligationChangesStated
+  "relinkable" -> Just ObligationRelinkable
+  "network-source" -> Just ObligationNetworkSource
+  "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
+  "installation-information" -> Just ObligationInstallationInformation
+  name -> ObligationCombinedUnder . parseLicense <$> Text.stripPrefix "combined-under " name
+
+-- | Whether a part was changed from what its authors released, such as by the
+-- patches nixpkgs applies.
+data Modified
+  = Modified
+  | Unmodified
+  deriving (Show, Eq, Generic)
+
+instance Validity Modified
+
+-- | What a license's obligations are a function of.
+data Conditions = Conditions
+  { conditionsUse :: !Section,
+    conditionsModified :: !Modified,
+    conditionsAudience :: !Audience
+  }
+  deriving (Show, Eq)
+
+-- | What a license obliges us to towards one audience, under the conditions
+-- its part is used in.
+-- An audience that neither receives a part nor uses it over a network is
+-- owed nothing for it.
+-- A license licensure does not know is taken to oblige us to everything it
+-- could.
+licenseObligations :: License -> Conditions -> [Obligation]
+licenseObligations license conditions =
+  let audience = conditionsAudience conditions
+      use = conditionsUse conditions
+      -- What is embedded in a web application is sent to the browser of
+      -- everyone who uses it.
+      received = case (audienceBinaries audience, audienceNetwork audience, use) of
+        (BinariesReceived, _, _) -> True
+        (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> True
+        (BinariesWithheld, _, _) -> False
+      -- What is shipped alongside is only handed on, so it is no part of what
+      -- anyone uses over a network, and its license does not reach what it
+      -- is shipped with.
+      combined = case use of
+        SectionStatic -> True
+        SectionDynamic -> True
+        SectionEmbedded -> True
+        SectionShipped -> False
+      usedOverNetwork = case (audienceNetwork audience, use) of
+        (NetworkInteraction, SectionShipped) -> False
+        (NetworkInteraction, _) -> True
+        (NoNetworkInteraction, _) -> False
+      modified = case conditionsModified conditions of
+        Modified -> True
+        Unmodified -> False
+      advertised = case audienceAdvertising audience of
+        Advertised -> True
+        NotAdvertised -> False
+      userProduct = case audienceUserProduct audience of
+        InUserProduct -> True
+        NotInUserProduct -> False
+      when :: Bool -> [Obligation] -> [Obligation]
+      when condition obligations = if condition then obligations else []
+      nothing :: [Obligation]
+      nothing = []
+      notice :: [Obligation]
+      notice = when received [ObligationNotice]
+      -- The advertising clause of the original BSD license and its
+      -- descendants.
+      advertisingClause :: [Obligation]
+      advertisingClause = when received (ObligationNotice : when advertised [ObligationAdvertisingAcknowledgement])
+      apache :: [Obligation]
+      apache = when received (ObligationNotice : when modified [ObligationChangesStated])
+      copyleftOf :: [Obligation] -> [Obligation]
+      copyleftOf combination =
+        when received (concat [[ObligationNotice, ObligationSource], when modified [ObligationChangesStated], combination])
+      -- The GPL makes the whole of what it is compiled or loaded into its own.
+      gpl :: [Obligation]
+      gpl = copyleftOf (when combined [ObligationCombinedUnder license])
+      gpl3 :: [Obligation]
+      gpl3 = gpl ++ when (received && userProduct) [ObligationInstallationInformation]
+      agpl :: [Obligation]
+      agpl = gpl3 ++ when usedOverNetwork (ObligationNetworkSource : when (combined && not received) [ObligationCombinedUnder license])
+      -- The LGPL lets what loads it stay as it is, but asks that what it is
+      -- compiled into can be relinked with a modified version of it.
+      lgpl :: [Obligation]
+      lgpl = copyleftOf (when (use == SectionStatic) [ObligationRelinkable])
+      lgpl3 :: [Obligation]
+      lgpl3 = lgpl ++ when (received && userProduct) [ObligationInstallationInformation]
+      -- The MPL asks for the source of its own files, and nothing of what they
+      -- are compiled into.
+      mpl :: [Obligation]
+      mpl = when received [ObligationNotice, ObligationSource]
+      unknown :: [Obligation]
+      unknown =
+        concat
+          [ copyleftOf (when combined [ObligationCombinedUnder license]),
+            when usedOverNetwork [ObligationNetworkSource]
+          ]
+   in case license of
+        License0BSD -> nothing
+        LicenseAGPL3Only -> agpl
+        LicenseAGPL3OrLater -> agpl
+        LicenseApache2 -> apache
+        -- LLVM's exception waives what Apache 2.0 asks of compiled code, but
+        -- not of its source.
+        LicenseApache2WithLLVMException -> notice
+        LicenseBeerware -> notice
+        LicenseBrianGladman3Clause -> notice
+        LicenseBSD2Clause -> notice
+        LicenseBSD3Clause -> notice
+        LicenseBSD4Clause -> advertisingClause
+        LicenseBSD4ClauseUC -> advertisingClause
+        LicenseBSL1 -> nothing
+        LicenseBzip2106 -> notice
+        LicenseCC0 -> nothing
+        LicenseCCBY4 -> notice
+        LicenseCurl -> notice
+        LicenseGPL2Only -> gpl
+        LicenseGPL2OrLater -> gpl
+        LicenseGPL3Only -> gpl3
+        LicenseGPL3OrLater -> gpl3
+        -- Each of these exceptions permits linking into anything, leaving
+        -- only the notice.
+        LicenseGPL3OrLaterWithGCCException31 -> notice
+        LicenseGPL2OrLaterWithGCCException20 -> notice
+        LicenseGPL2OnlyWithGCCException20 -> notice
+        LicenseLGPL21OrLaterWithGCCException20 -> notice
+        LicenseGPL3OrLaterWithBisonException22 -> notice
+        LicenseRefHPSGISTL -> notice
+        LicenseRefMITSIPB -> notice
+        LicenseRefCostelloPunycode -> notice
+        LicenseRefRPIRC4 -> notice
+        LicenseICU -> notice
+        LicenseDtoa -> notice
+        LicenseHPNDMarkusKuhn -> nothing
+        LicenseISC -> notice
+        LicenseLGPL2Only -> lgpl
+        LicenseLGPL2OrLater -> lgpl
+        LicenseLGPL21Only -> lgpl
+        LicenseLGPL21OrLater -> lgpl
+        LicenseLGPL3Only -> lgpl3
+        LicenseLGPL3OrLater -> lgpl3
+        LicenseMIT -> notice
+        LicenseMIT0 -> nothing
+        LicenseMPL2 -> mpl
+        LicenseNCSA -> notice
+        LicenseOFL11 -> notice
+        LicenseOpenSSL -> advertisingClause
+        LicensePostgreSQL -> notice
+        LicensePublicDomain -> nothing
+        LicenseSunPro -> notice
+        LicenseUnicode3 -> notice
+        LicenseUnicodeDFS2016 -> notice
+        LicenseUnlicense -> nothing
+        LicenseWTFPL -> nothing
+        LicenseX11 -> notice
+        LicenseZlib -> nothing
+        LicenseOther _ -> unknown
+
+-- | The licenses what is ours is offered under, as the licenses of what is
+-- distributed and of what we hold the copyright of say, each a choice of
+-- conjunctions, or that it is offered under none that licensure knows.
+data OurWork
+  = OurWorkLicensed !(NonEmpty (NonEmpty [License]))
+  | OurWorkProprietary
+  deriving (Show, Eq)
+
+-- | Whether what is ours may be offered under a license, as the whole of what
+-- something under that license is compiled or loaded into: whether each part
+-- of ours has a choice of licenses that each permit that.
+mayBeCombinedUnder :: OurWork -> License -> Bool
+mayBeCombinedUnder ourWork target = case ourWork of
+  OurWorkProprietary -> False
+  OurWorkLicensed packages -> all (any (all (`combinesInto` target))) packages
+
+-- | Whether code under one license may be part of a whole offered under
+-- another.
+combinesInto :: License -> License -> Bool
+combinesInto license target
+  | license == target = True
+  | otherwise =
+      let -- What only asks for its notice combines into anything.
+          permissive = True
+          gpl2OrLaterTargets = target `elem` (LicenseGPL2OnlyWithGCCException20 : LicenseGPL2Only : LicenseGPL2OrLater : gpl3Family)
+       in case license of
+            License0BSD -> permissive
+            LicenseApache2WithLLVMException -> permissive
+            LicenseBeerware -> permissive
+            LicenseBrianGladman3Clause -> permissive
+            LicenseBSD2Clause -> permissive
+            LicenseBSD3Clause -> permissive
+            LicenseBSL1 -> permissive
+            LicenseBzip2106 -> permissive
+            LicenseCC0 -> permissive
+            LicenseCurl -> permissive
+            LicenseICU -> permissive
+            LicenseDtoa -> permissive
+            LicenseHPNDMarkusKuhn -> permissive
+            LicenseISC -> permissive
+            LicenseMIT -> permissive
+            LicenseMIT0 -> permissive
+            LicenseNCSA -> permissive
+            LicensePostgreSQL -> permissive
+            LicensePublicDomain -> permissive
+            LicenseSunPro -> permissive
+            LicenseUnicode3 -> permissive
+            LicenseUnicodeDFS2016 -> permissive
+            LicenseUnlicense -> permissive
+            LicenseWTFPL -> permissive
+            LicenseX11 -> permissive
+            LicenseZlib -> permissive
+            LicenseRefHPSGISTL -> permissive
+            LicenseRefMITSIPB -> permissive
+            LicenseRefCostelloPunycode -> permissive
+            LicenseRefRPIRC4 -> permissive
+            -- Their advertising clauses are further restrictions than the
+            -- GPL permits.
+            LicenseBSD4Clause -> False
+            LicenseBSD4ClauseUC -> False
+            LicenseOpenSSL -> False
+            -- Licenses for works other than code, which licensure takes as
+            -- combining into nothing.
+            LicenseCCBY4 -> False
+            LicenseOFL11 -> False
+            -- Apache 2.0 combines into version 3 of the GPL family, and not
+            -- into version 2.
+            LicenseApache2 -> target `elem` gpl3Family
+            LicenseGPL2Only -> False
+            LicenseGPL2OrLater -> gpl2OrLaterTargets
+            LicenseGPL2OnlyWithGCCException20 -> target == LicenseGPL2Only
+            LicenseGPL2OrLaterWithGCCException20 -> gpl2OrLaterTargets
+            LicenseGPL3Only -> target `elem` [LicenseGPL3OrLaterWithGCCException31, LicenseAGPL3Only, LicenseAGPL3OrLater]
+            LicenseGPL3OrLater -> target `elem` gpl3Family
+            LicenseGPL3OrLaterWithGCCException31 -> target `elem` gpl3Family
+            LicenseGPL3OrLaterWithBisonException22 -> target `elem` gpl3Family
+            LicenseAGPL3Only -> False
+            LicenseAGPL3OrLater -> target == LicenseAGPL3Only
+            -- The LGPL lets code under it be offered under the GPL instead.
+            LicenseLGPL2Only -> gpl2OrLaterTargets
+            LicenseLGPL2OrLater -> gpl2OrLaterTargets
+            LicenseLGPL21Only -> gpl2OrLaterTargets
+            LicenseLGPL21OrLater -> gpl2OrLaterTargets
+            LicenseLGPL21OrLaterWithGCCException20 -> gpl2OrLaterTargets
+            LicenseLGPL3Only -> target `elem` gpl3Family
+            LicenseLGPL3OrLater -> target `elem` gpl3Family
+            LicenseMPL2 -> gpl2OrLaterTargets
+            LicenseOther _ -> False
+
+gpl3Family :: [License]
+gpl3Family = [LicenseGPL3Only, LicenseGPL3OrLater, LicenseAGPL3Only, LicenseAGPL3OrLater, LicenseLGPL3Only, LicenseLGPL3OrLater]
+
+-- | Why an obligation cannot be met for an audience.
+data Unmet
+  = -- | It needs that audience to receive the source of what is ours.
+    UnmetWithoutOwnSource
+  | -- | What is ours may not be offered under that license.
+    UnmetOurWorkIncompatible
+  | -- | No licenses page can meet it, and the policy does not declare how we
+    -- do.
+    UnmetUndeclared !Declaration
+  deriving (Show, Eq, Ord)
+
+-- | An obligation no licenses page can meet, which the policy declares how we
+-- meet.
+data Declaration
+  = DeclarationAdvertisingAcknowledgement
+  | DeclarationInstallationInformation
+  deriving (Show, Eq, Ord)
+
+renderDeclaration :: Declaration -> Text
+renderDeclaration = \case
+  DeclarationAdvertisingAcknowledgement -> "advertisingAcknowledgement"
+  DeclarationInstallationInformation -> "installationInformation"
+
+-- | Why we cannot meet an obligation towards an audience, if we cannot: a
+-- notice and a source licensure lists, and patches come with the source, but
+-- relinking and offering the whole of what something is part of needs that
+-- audience to have the source of what is ours.
+unmetBy :: Policy -> OurWork -> Audience -> Obligation -> Maybe Unmet
+unmetBy policy ourWork audience obligation =
+  let ownSource = case audienceOwnSource audience of
+        OwnSourceReceived -> Nothing
+        OwnSourceWithheld -> Just UnmetWithoutOwnSource
+      declaredBy :: Declaration -> (Declared -> Maybe Text) -> Maybe Unmet
+      declaredBy declaration field = maybe (Just (UnmetUndeclared declaration)) (const Nothing) (field (policyDeclared policy))
+   in case obligation of
+        ObligationNotice -> Nothing
+        ObligationSource -> Nothing
+        ObligationChangesStated -> Nothing
+        ObligationRelinkable -> ownSource
+        ObligationNetworkSource -> ownSource
+        ObligationCombinedUnder license
+          | mayBeCombinedUnder ourWork license -> ownSource
+          | otherwise -> Just UnmetOurWorkIncompatible
+        ObligationAdvertisingAcknowledgement -> declaredBy DeclarationAdvertisingAcknowledgement declaredAdvertisingAcknowledgement
+        ObligationInstallationInformation -> declaredBy DeclarationInstallationInformation declaredInstallationInformation

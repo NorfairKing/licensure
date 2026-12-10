@@ -7,10 +7,13 @@ import Data.GenValidity
 import Data.GenValidity.Containers ()
 import Data.GenValidity.Path ()
 import Data.GenValidity.Text ()
+import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Fulfilments
 import Licensure.Manifest
+import Licensure.Obligation
 import Licensure.Obligations
+import Licensure.Policy
 import Test.QuickCheck (oneof, scale, sized)
 
 instance GenValid Licenses where
@@ -37,13 +40,45 @@ instance GenValid Manifest where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
+-- | With at least one audience, as every policy has.
 instance GenValid Policy where
+  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid
+  shrinkValid = shrinkValidStructurally
+
+instance GenValid Audience where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Binaries where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid OwnSource where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Network where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Advertising where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid UserProduct where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Declared where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Modified where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+-- | Checked, because the license an obligation names is.
+instance GenValid Obligation
 
 instance GenValid StorePath where
   genValid = genValidStructurallyWithoutExtraChecking

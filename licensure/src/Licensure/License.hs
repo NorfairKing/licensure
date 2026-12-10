@@ -2,20 +2,14 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The licenses licensure knows, and what each obliges whoever distributes
--- executables built from what it covers to do.
--- These are facts about the licenses, the same for every user, rather than a
--- policy.
+-- | The licenses licensure knows, by the names nixpkgs and SPDX give them.
+-- What each obliges us to is in "Licensure.Obligation".
 module Licensure.License
   ( License (..),
     knownLicenses,
     renderLicense,
     parseLicense,
     licensesNamedBy,
-    LicenseObligations (..),
-    licenseObligations,
-    needsNotice,
-    needsSource,
   )
 where
 
@@ -71,6 +65,10 @@ data License
   | -- | The permission notice of the com_err of MIT's SIPB in krb5, which has
     -- no SPDX identifier.
     LicenseRefMITSIPB
+  | -- | The RC4 of Rensselaer Polytechnic Institute in krb5, which states no
+    -- license beside its copyright, and which krb5 distributes as part of
+    -- itself, under its own permissive terms.
+    LicenseRefRPIRC4
   | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
     -- which has no SPDX identifier.
     LicenseRefCostelloPunycode
@@ -154,6 +152,7 @@ knownLicenses =
     LicenseLGPL21OrLaterWithGCCException20,
     LicenseRefHPSGISTL,
     LicenseRefMITSIPB,
+    LicenseRefRPIRC4,
     LicenseRefCostelloPunycode,
     LicenseGPL3OrLaterWithBisonException22,
     LicenseICU,
@@ -214,6 +213,7 @@ renderLicense = \case
   LicenseLGPL21OrLaterWithGCCException20 -> "LGPL-2.1-or-later WITH GCC-exception-2.0"
   LicenseRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
   LicenseRefMITSIPB -> "LicenseRef-MIT-SIPB"
+  LicenseRefRPIRC4 -> "LicenseRef-RPI-RC4"
   LicenseRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
   LicenseGPL3OrLaterWithBisonException22 -> "GPL-3.0-or-later WITH Bison-exception-2.2"
   LicenseICU -> "ICU"
@@ -279,102 +279,3 @@ licensesNamedBy file =
    in case lookup spelled aliases of
         Just licenses -> licenses
         Nothing -> [license | license <- knownLicenses, normalise (Text.unpack (renderLicense license)) == spelled]
-
--- | What distributing executables built from what a license covers obliges
--- us to do.
-data LicenseObligations = LicenseObligations
-  { -- | Show its notice: its copyright and license text.
-    licenseObligationsNotice :: !Bool,
-    -- | Make its source available along with the executables.
-    licenseObligationsSource :: !Bool
-  }
-  deriving (Show, Eq)
-
--- | An other license is unknown, so it is taken to ask for everything: a
--- wrong guess the other way would breach it, while this one costs only a
--- notice and some disk space, or an override.
-licenseObligations :: License -> LicenseObligations
-licenseObligations = \case
-  License0BSD -> asksNothing
-  LicenseAGPL3Only -> asksBoth
-  LicenseAGPL3OrLater -> asksBoth
-  LicenseApache2 -> asksNotice
-  LicenseApache2WithLLVMException -> asksNotice
-  LicenseBeerware -> asksNotice
-  LicenseBrianGladman3Clause -> asksNotice
-  LicenseBSD2Clause -> asksNotice
-  LicenseBSD3Clause -> asksNotice
-  LicenseBSD4Clause -> asksNotice
-  LicenseBSD4ClauseUC -> asksNotice
-  LicenseBSL1 -> asksNothing
-  LicenseBzip2106 -> asksNotice
-  LicenseCC0 -> asksNothing
-  LicenseCCBY4 -> asksNotice
-  LicenseCurl -> asksNotice
-  LicenseGPL2Only -> asksBoth
-  LicenseGPL2OrLater -> asksBoth
-  LicenseGPL3Only -> asksBoth
-  LicenseGPL3OrLater -> asksBoth
-  -- The exceptions let a program that combines this code, or a parser
-  -- generated from it, carry it under any terms; licensure takes that to
-  -- cover the runtime libraries shipped beside a program as well as those
-  -- compiled into it, as distributions do, and asks for the notice anyway,
-  -- which costs nothing.
-  LicenseGPL3OrLaterWithGCCException31 -> asksNotice
-  LicenseGPL2OrLaterWithGCCException20 -> asksNotice
-  LicenseGPL2OnlyWithGCCException20 -> asksNotice
-  LicenseLGPL21OrLaterWithGCCException20 -> asksNotice
-  LicenseGPL3OrLaterWithBisonException22 -> asksNotice
-  -- Each asks that its notice be kept, and nothing more.
-  LicenseRefHPSGISTL -> asksNotice
-  LicenseRefMITSIPB -> asksNotice
-  LicenseRefCostelloPunycode -> asksNotice
-  LicenseICU -> asksNotice
-  LicenseDtoa -> asksNotice
-  LicenseHPNDMarkusKuhn -> asksNothing
-  LicenseISC -> asksNotice
-  LicenseLGPL2Only -> asksBoth
-  LicenseLGPL2OrLater -> asksBoth
-  LicenseLGPL21Only -> asksBoth
-  LicenseLGPL21OrLater -> asksBoth
-  LicenseLGPL3Only -> asksBoth
-  LicenseLGPL3OrLater -> asksBoth
-  LicenseMIT -> asksNotice
-  LicenseMIT0 -> asksNothing
-  LicenseMPL2 -> asksBoth
-  LicenseNCSA -> asksNotice
-  LicenseOFL11 -> asksNotice
-  LicenseOpenSSL -> asksNotice
-  LicensePostgreSQL -> asksNotice
-  LicensePublicDomain -> asksNothing
-  LicenseSunPro -> asksNotice
-  LicenseUnicode3 -> asksNotice
-  LicenseUnicodeDFS2016 -> asksNotice
-  LicenseUnlicense -> asksNothing
-  LicenseWTFPL -> asksNothing
-  LicenseX11 -> asksNotice
-  -- Its notice may not be removed from a source distribution, and a binary
-  -- one needs none.
-  LicenseZlib -> asksNothing
-  LicenseOther _ -> asksBoth
-
-asksNothing :: LicenseObligations
-asksNothing = LicenseObligations False False
-
-asksNotice :: LicenseObligations
-asksNotice = LicenseObligations True False
-
-asksBoth :: LicenseObligations
-asksBoth = LicenseObligations True True
-
--- | Whether distributing an executable under all of these licenses at once
--- asks for a notice.
-needsNotice :: [License] -> Bool
-needsNotice = any (licenseObligationsNotice . licenseObligations)
-
--- | Whether distributing an executable under all of these licenses at once
--- asks for its source to come with it, which is so for one under no license
--- at all.
-needsSource :: [License] -> Bool
-needsSource licenses =
-  null licenses || any (licenseObligationsSource . licenseObligations) licenses

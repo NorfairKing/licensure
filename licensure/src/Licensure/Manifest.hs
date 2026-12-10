@@ -8,8 +8,6 @@
 -- revision, so it is no public format.
 module Licensure.Manifest
   ( Manifest (..),
-    Policy (..),
-    OwnSource (..),
     StorePath (..),
     Package (..),
     Output (..),
@@ -44,6 +42,8 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
+import Licensure.Obligation (Modified (..))
+import Licensure.Policy (Policy)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -88,7 +88,7 @@ instance HasCodec Manifest where
   codec =
     object "Manifest" $
       Manifest
-        <$> requiredField "policy" "Which licenses are accepted" .= manifestPolicy
+        <$> requiredField "policy" "What we do with what is distributed, and for whom" .= manifestPolicy
         <*> requiredField "packages" "Every package found" .= manifestPackages
         <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
         <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
@@ -99,50 +99,6 @@ instance HasCodec Manifest where
         <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
         <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
         <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
-
-data Policy = Policy
-  { -- | Licenses accepted for what is compiled in.
-    policyAllowedStaticLicenses :: ![License],
-    -- | Licenses accepted, beyond the static ones, for what is loaded at run
-    -- time.
-    -- What is only shipped alongside need only be free.
-    policyAllowedDynamicLicenses :: ![License],
-    policyOwnSource :: !OwnSource
-  }
-  deriving (Show, Eq, Generic)
-
-instance Validity Policy
-
-instance HasCodec Policy where
-  codec =
-    object "Policy" $
-      Policy
-        <$> requiredField "allowedStaticLicenses" "Licenses accepted for what is compiled in" .= policyAllowedStaticLicenses
-        <*> optionalFieldWithOmittedDefault "allowedDynamicLicenses" [] "Licenses accepted, beyond those, for what is loaded" .= policyAllowedDynamicLicenses
-        <*> optionalFieldWithOmittedDefault "distributedWithSource" OwnSourceWithheld "Whether what is distributed comes with its own source" .= policyOwnSource
-
--- | Whether what is distributed comes with its own source, so that what is
--- compiled into it may be under licenses that ask for their source, which
--- comes along too, as can that of what is distributed, to relink it with.
-data OwnSource
-  = OwnSourceShipped
-  | OwnSourceWithheld
-  deriving (Show, Eq, Generic)
-
-instance Validity OwnSource
-
-instance HasCodec OwnSource where
-  codec =
-    dimapCodec
-      ( \case
-          True -> OwnSourceShipped
-          False -> OwnSourceWithheld
-      )
-      ( \case
-          OwnSourceShipped -> True
-          OwnSourceWithheld -> False
-      )
-      codec
 
 -- | A store path, by which a package is known here rather than a file to open.
 newtype StorePath = StorePath {unStorePath :: Text}
@@ -164,6 +120,8 @@ data Package = Package
     packageSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
     packageSources :: ![StorePath],
+    -- | Whether it is patched, which some licenses ask to be made known.
+    packageModified :: !Modified,
     packageOutputs :: ![Output],
     -- | What it links against, by key.
     packageLinksAgainst :: ![Text],
@@ -206,6 +164,7 @@ instance HasCodec Package where
         <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
+        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec Unmodified "Whether it is patched" .= packageModified
         <*> requiredField "outputs" "Its outputs" .= packageOutputs
         <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
         <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
@@ -296,7 +255,9 @@ data Ghc = Ghc
     -- libraries link against.
     ghcHandsOn :: ![Text],
     -- | What it is built from, which its boot libraries are too.
-    ghcSources :: ![StorePath]
+    ghcSources :: ![StorePath],
+    -- | Whether it is patched.
+    ghcModified :: !Modified
   }
   deriving (Show, Eq, Generic)
 
@@ -310,6 +271,7 @@ instance HasCodec Ghc where
         <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
         <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
         <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
+        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec Unmodified "Whether it is patched" .= ghcModified
 
 data Output = Output
   { outputName :: !Text,
@@ -594,3 +556,7 @@ instance HasCodec ExtraPart where
         <*> requiredField "version" "Version" .= extraPartVersion
         <*> requiredField "licenses" "Licenses" .= extraPartLicenses
         <*> requiredField "use" "How it ends up in what is distributed" .= extraPartUse
+
+-- | Whether something is patched, as a boolean.
+modifiedCodec :: JSONCodec Modified
+modifiedCodec = dimapCodec (\patched -> if patched then Modified else Unmodified) (== Modified) codec

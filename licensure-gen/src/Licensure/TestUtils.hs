@@ -4,6 +4,7 @@
 module Licensure.TestUtils
   ( exampleLicenses,
     emptyManifest,
+    recipients,
     emptyFulfilments,
   )
 where
@@ -12,6 +13,7 @@ import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Fulfilments
 import Licensure.Manifest
+import Licensure.Policy
 import Path (absdir)
 
 -- | A short list of the kind the check writes, for a program that reads one
@@ -94,16 +96,16 @@ exampleLicenses =
         ]
     }
 
--- | A manifest whose policy accepts MIT and CC0-1.0 for what is compiled in,
--- and which lists nothing, for a test to add what it is about to.
+-- | A manifest whose policy has one audience, "recipients", who receive what
+-- is distributed without our source, and which lists nothing, for a test to
+-- add what it is about to.
 emptyManifest :: Manifest
 emptyManifest =
   Manifest
     { manifestPolicy =
         Policy
-          { policyAllowedStaticLicenses = [LicenseMIT, LicenseCC0],
-            policyAllowedDynamicLicenses = [],
-            policyOwnSource = OwnSourceWithheld
+          { policyAudiences = Map.singleton "recipients" recipients,
+            policyDeclared = Declared Nothing Nothing
           },
       manifestPackages = [],
       manifestParts = Map.empty,
@@ -124,4 +126,16 @@ emptyFulfilments =
     { fulfilmentsSpdxDir = [absdir|/spdx|],
       fulfilmentsParts = Map.empty,
       fulfilmentsKnown = Map.empty
+    }
+
+-- | An audience that receives what is distributed, without our source, for a
+-- test to change what it is about.
+recipients :: Audience
+recipients =
+  Audience
+    { audienceBinaries = BinariesReceived,
+      audienceOwnSource = OwnSourceWithheld,
+      audienceNetwork = NoNetworkInteraction,
+      audienceAdvertising = NotAdvertised,
+      audienceUserProduct = NotInUserProduct
     }

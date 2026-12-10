@@ -160,6 +160,8 @@ let
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
       sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ]));
+      # Whether it is patched, which some licenses ask to be made known.
+      modified = lib.toList (pkg.patches or [ ]) != [ ];
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);
@@ -198,6 +200,7 @@ in
       pkg = compiler;
       handsOn = map keyOf (handedOn compiler);
       sources = map (src: "${src}") (srcsOf compiler) ++ map (patch: "${patch}") (lib.toList (compiler.patches or [ ]));
+      modified = lib.toList (compiler.patches or [ ]) != [ ];
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
   # Every output of what is distributed and of what is ours, whose programs

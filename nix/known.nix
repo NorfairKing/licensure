@@ -294,7 +294,10 @@ in
     };
     libunistring = noneOfOthers "1.4.2" "Its source holds no code of other projects.";
     ncurses = noneOfOthers "6.6" "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
-    numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects.";
+    numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects." // {
+      licenses = [ "LGPL-2.1-only" ];
+      reason = "Its library, which is what is loaded, is LGPL-2.1; its programs, in the same output and under GPL-2.0-only, are only shipped, and owe their notice and source, which the library's license asks for too.";
+    };
     # Both the C library and the Haskell library are named zlib: what is said
     # about each holds for only one of them.
     zlib = noneOfOthers "1.4" "Its source holds no code of other projects." // {
@@ -977,7 +980,6 @@ in
       "decNumber of IBM".inPartLicenseFiles = true;
       "dtoa of David M. Gay".inPartLicenseFiles = true;
     };
-    krb5.sources = srcAlone;
     krb5.vendored = {
       "com_err of MIT's SIPB".noticeFiles = [ "src/util/et/mit-sipb-copyright.h" ];
       "Code of Cloudera".noticeFiles = [ "src/lib/krb5/krb/get_etype_info.c" ];
@@ -1016,6 +1018,7 @@ in
       vendored.sljit.licenseFiles = [ "deps/sljit/LICENSE" ];
     };
     openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
+    openssl.sources = srcAlone;
     publicsuffix-list.sources = srcAlone;
 
     # [ref:RustStd]

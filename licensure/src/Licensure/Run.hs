@@ -147,6 +147,7 @@ readBoot packages ghc = do
     Boot
       { bootGhc = ghcKey ghc,
         bootSources = ghcSources ghc,
+        bootModified = ghcModified ghc,
         bootUnits = units,
         bootSourceOf = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- sources],
         bootLibraryPackages = Map.fromList (concat libraries)

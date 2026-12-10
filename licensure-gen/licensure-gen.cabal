@@ -32,6 +32,7 @@ extra-source-files:
     test_resources/fulfilments/full.json
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
+    test_resources/license-combinations.txt
     test_resources/license-obligations.txt
     test_resources/licenses-invalid-error/no-embedded.txt
     test_resources/licenses-invalid-error/part-without-name.txt
@@ -56,6 +57,7 @@ extra-source-files:
     test_resources/manifest/full.json
     test_resources/obligations/example.json
     test_resources/owe-problems.txt
+    test_resources/policy/example.json
 
 source-repository head
   type: git
@@ -112,9 +114,11 @@ test-suite licensure-test
       Licensure.LicenseExpressionSpec
       Licensure.LicenseSpec
       Licensure.ManifestSpec
+      Licensure.ObligationSpec
       Licensure.ObligationsSpec
       Licensure.OptParseSpec
       Licensure.OweSpec
+      Licensure.PolicySpec
       Licensure.RunSpec
       LicensureSpec
       Paths_licensure_gen

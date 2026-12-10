@@ -31,6 +31,7 @@ import Distribution.Types.PackageId (PackageIdentifier (..))
 import Distribution.Types.PackageName (unPackageName)
 import Distribution.Types.UnitId (unUnitId)
 import Licensure.Manifest
+import Licensure.Obligation (Modified)
 
 -- | What licensure reads of a unit of a package database.
 data Unit = Unit
@@ -81,6 +82,8 @@ data Boot = Boot
     bootGhc :: !Text,
     -- | What GHC is built from, which its boot libraries are too.
     bootSources :: ![StorePath],
+    -- | Whether GHC is patched, which its boot libraries are then too.
+    bootModified :: !Modified,
     -- | The units of its package database.
     bootUnits :: ![Unit],
     -- | Where the source of each boot library is, by its name.
@@ -136,6 +139,7 @@ withBootLibraries boots directUnits packages =
                 packageLicenses = [spdxPackageLicenses (unitLicense unit)],
                 packageSource = Map.lookup (unitName unit) (bootSourceOf boot),
                 packageSources = bootSources boot,
+                packageModified = bootModified boot,
                 packageOutputs = [],
                 packageLinksAgainst = links,
                 packagePropagates = links,

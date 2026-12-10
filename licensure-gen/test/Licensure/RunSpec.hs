@@ -13,6 +13,7 @@ import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Manifest
+import Licensure.Obligation (Modified (..), Obligation (..))
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
@@ -79,6 +80,7 @@ spec =
                   packageLicenses = [],
                   packageSource = Just (StorePath src),
                   packageSources = [],
+                  packageModified = Unmodified,
                   packageOutputs = [],
                   packageLinkedIn = True,
                   packageOurs = False,
@@ -173,6 +175,7 @@ spec =
                   owedPartSource = Just (StorePath src),
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
+                  owedPartOwedTo = Map.empty,
                   owedPartVendored = [],
                   owedPartOverridden = []
                 }
@@ -253,6 +256,7 @@ spec =
                   packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
+                  packageModified = Unmodified,
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -265,7 +269,6 @@ spec =
           encodeJSONViaCodec
             emptyManifest
               { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPolicy = Policy [LicenseMIT] [] OwnSourceWithheld,
                 manifestPackages =
                   [ (cPackage "app")
                       { packageLinksAgainst = ["loaded", "compiled", "shared"],
@@ -306,9 +309,9 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
-                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
-                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden
+                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden
                 ]
             )
 
@@ -365,6 +368,7 @@ spec =
                         packageLicenses = [],
                         packageSource = Nothing,
                         packageSources = [],
+                        packageModified = Unmodified,
                         packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
                         packageLinkedIn = False,
                         packageOurs = True,
@@ -455,6 +459,7 @@ spec =
                   packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
+                  packageModified = Unmodified,
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -468,7 +473,6 @@ spec =
           encodeJSONViaCodec
             emptyManifest
               { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPolicy = Policy [LicenseMIT, LicenseBSD3Clause] [] OwnSourceWithheld,
                 manifestPackages =
                   [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
                       { packageLinksAgainst = ["lib", "notlib"],
@@ -489,7 +493,7 @@ spec =
                   [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
                     HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
                   ],
-                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"]]
+                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"] Unmodified]
               }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) (Text.unpack (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
@@ -510,17 +514,17 @@ spec =
             }
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart name dir =
-              OwedPart name "1" SectionStatic [LicenseBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Owed True False) [] []
+              OwedPart name "1" SectionStatic [LicenseBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
                 [ bootPart "base" [reldir|base|],
                   bootPart "exeonly" [reldir|exeonly|],
-                  OwedPart "lib" "1" SectionStatic [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Owed True False) [] [],
-                  OwedPart "libffi" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
-                  OwedPart "ncurses" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
-                  OwedPart "notlib" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) [] overridden,
+                  OwedPart "lib" "1" SectionStatic [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] [],
+                  OwedPart "libffi" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "ncurses" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "notlib" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
                   bootPart "rts" [reldir|rts|],
                   bootPart "terminfo" [reldir|terminfo|]
                 ]
@@ -529,7 +533,7 @@ spec =
       it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] [] Unmodified]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations
@@ -551,7 +555,7 @@ spec =
         writeFile (fromAbsFile confFile) "version: not a version\n"
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] [] Unmodified]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations
@@ -623,7 +627,7 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -640,7 +644,7 @@ spec =
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed False True) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed False True) Map.empty [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

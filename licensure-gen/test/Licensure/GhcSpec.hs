@@ -9,6 +9,7 @@ import qualified Data.Set as Set
 import Licensure
 import Licensure.Ghc
 import Licensure.Manifest
+import Licensure.Obligation (Modified (..))
 import Test.Syd
 
 spec :: Spec
@@ -82,6 +83,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
+                packageModified = Unmodified,
                 packageOutputs = [],
                 packageLinksAgainst = ["/drv/aeson"],
                 packagePropagates = ["/drv/aeson"],
@@ -102,6 +104,7 @@ spec = do
                 packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True)],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
                 packageSources = [StorePath "/nix/store/h-ghc-src"],
+                packageModified = Unmodified,
                 packageOutputs = [],
                 packageLinksAgainst = links,
                 packagePropagates = links,
@@ -118,6 +121,7 @@ spec = do
             Boot
               { bootGhc = "/drv/ghc",
                 bootSources = [StorePath "/nix/store/h-ghc-src"],
+                bootModified = Unmodified,
                 bootUnits =
                   [ unit "ghc" ["base"] [] True,
                     unit "rts" [] ["c", "ffi"] True,
@@ -133,6 +137,7 @@ spec = do
             Boot
               { bootGhc = "/drv/other-ghc",
                 bootSources = [],
+                bootModified = Unmodified,
                 bootUnits = [unit "ghc" [] [] False],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -178,6 +183,7 @@ spec = do
             Boot
               { bootGhc = ghc,
                 bootSources = [],
+                bootModified = Unmodified,
                 bootUnits = [unit "rts" [], unit "base" ["rts"]],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -190,6 +196,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
+                packageModified = Unmodified,
                 packageOutputs = [],
                 packageLinksAgainst = [],
                 packagePropagates = [],

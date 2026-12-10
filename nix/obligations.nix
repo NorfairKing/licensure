@@ -1,7 +1,7 @@
 # The first stage: what is distributed, how, under which licences, and so what
 # we owe for it, as obligations.json.
-# The build fails on any part whose licence the policy does not accept for how
-# it is used, on anything in the runtime closure or loaded into an executable
+# The build fails on any part whose licences oblige us to what the policy
+# says we cannot do for an audience, on anything in the runtime closure or loaded into an executable
 # it cannot account for, on any package it cannot tell the use of, and on any
 # code of other projects that a part may hold unseen, reporting every problem
 # of each kind at once.
@@ -36,6 +36,9 @@
   # package outputs, such as one of our sources that a package links to
   # rather than copies.
 , ourPaths ? [ ]
+  # What we do with what is distributed, and for whom: audiences, each with
+  # what it receives and how it uses it, and how we meet what no licenses
+  # page can.
 , policy
   # What licensure cannot know, or knows wrong, about a part, by its name:
   # its licenses, whose the foreign sources are that a Haskell package
@@ -216,7 +219,7 @@ let
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;
     haskellUnits = map (pkg: { key = keyOf pkg; file = "${haskellUnitsOf pkg}"; }) walk.haskell;
-    ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler.pkg}"; inherit (compiler) handsOn sources; }) walk.compilers;
+    ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler.pkg}"; inherit (compiler) handsOn sources modified; }) walk.compilers;
   };
 
   closure = closureInfo { rootPaths = packages; };

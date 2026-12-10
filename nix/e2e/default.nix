@@ -82,6 +82,8 @@ let
   # that nothing it links against loads them.
   pluginApp = stdenv.mkDerivation {
     name = "plugin-app";
+    # Under the GPL, as what loads a library under it must be.
+    meta.license = lib.licenses.gpl3Only;
     src = ./fixtures/plugin;
     buildPhase = ''
       $CC -shared -fPIC plugin.c -o libplugin.so -L${libchained}/lib -lchained
@@ -111,13 +113,13 @@ let
     meta.license = lib.licenses.mit;
   };
 
-  mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, postFixup ? "" }: stdenv.mkDerivation {
+  mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, static ? libstatic, postFixup ? "" }: stdenv.mkDerivation {
     inherit name postFixup;
     src = ./fixtures/app;
-    buildInputs = [ libstatic libdynamic ] ++ extraBuildInputs;
+    buildInputs = [ static libdynamic ] ++ extraBuildInputs;
     buildPhase = ''
       $CC app.c -o app -DTOOL='"${spliced}/bin/tool"' \
-        ${libstatic}/lib/libstatic.a -L${libdynamic}/lib -ldynamic \
+        ${static}/lib/libstatic.a -L${libdynamic}/lib -ldynamic \
         -Wl,-rpath,${libdynamic}/lib
     '';
     installPhase = ''
@@ -162,27 +164,9 @@ let
     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ libdynamic ];
   });
 
-  # What any C program on glibc carries, beside the fixtures' own: the
-  # runtime of GCC, compiled in and loaded, and what glibc loads with dlopen.
-  policy = {
-    allowedStaticLicenses = [
-      "MIT"
-      "BSL-1.0"
-      "publicDomain"
-      "GPL-3.0-or-later WITH GCC-exception-3.1"
-      "GPL-2.0-or-later WITH GCC-exception-2.0"
-      "LGPL-2.1-or-later WITH GCC-exception-2.0"
-      "LicenseRef-HP-SGI-STL"
-    ];
-    allowedDynamicLicenses = [
-      "ISC"
-      "LGPL-2.0-or-later"
-      "LGPL-2.1-only"
-      "LGPL-2.1-or-later"
-      "LGPL-3.0-or-later"
-      "LicenseRef-Costello-Punycode"
-    ];
-  };
+  # Those the fixtures are distributed to receive the programs, and not
+  # their source.
+  policy.audiences.recipients.binaries = true;
 
   ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
@@ -219,7 +203,8 @@ let
   pluginObligations = pkgs.licensure.obligations {
     packages = [ pluginApp ];
     inherit isOurs;
-    policy = policy // { allowedDynamicLicenses = policy.allowedDynamicLicenses ++ [ "GPL-3.0-only" ]; };
+    # Its recipients receive its source too, as the GPL asks.
+    policy.audiences.recipients = { binaries = true; ourSource = true; };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained libchainedOther ];
     parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);
@@ -276,10 +261,26 @@ in
     touch $out
   '';
 
-  not-allowed-static = failsWith "not-allowed-static" "libstatic: it is compiled into what is distributed, under licenses not in allowedStaticLicenses: MIT"
+  # A library under the GPL compiled into what is ours, which is under no
+  # license the GPL may be offered under.
+  combined-under-gpl = failsWith "combined-under-gpl" "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only, which cannot be met"
     (obligationsOf {
-      packages = [ app ];
-      policy = policy // { allowedStaticLicenses = [ "BSD-3-Clause" ]; };
+      packages = [
+        (mkApp {
+          static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
+        })
+      ];
+    });
+
+  # A library under the LGPL compiled into what is ours, for recipients who
+  # do not receive our source to relink it with.
+  relinkable = failsWith "relinkable" "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it, which cannot be met"
+    (obligationsOf {
+      packages = [
+        (mkApp {
+          static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.lgpl21Only; }; });
+        })
+      ];
     });
 
   unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths."

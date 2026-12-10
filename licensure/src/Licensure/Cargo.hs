@@ -23,6 +23,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Manifest
+import Licensure.Obligation (Modified (..))
 
 -- | What licensure reads of what cargo metadata writes.
 -- [tag:CargoMetadata] licensure's build adds the store path of each
@@ -155,6 +156,8 @@ crateOf rustKey crate =
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),
       packageSource = metadataPackageSource crate,
       packageSources = maybe [] pure (metadataPackageSource crate),
+      -- What Cargo compiles is the crate as it was published.
+      packageModified = Unmodified,
       packageOutputs = [],
       packageLinksAgainst = [],
       packagePropagates = [],

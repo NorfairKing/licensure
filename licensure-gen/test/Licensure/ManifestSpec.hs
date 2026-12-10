@@ -13,6 +13,8 @@ import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
 import Licensure.Manifest
+import Licensure.Obligation (Modified (..))
+import Licensure.Policy
 import Licensure.TestUtils
 import Path
 import Test.Syd
@@ -21,12 +23,6 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   genValidSpec @Manifest
-  genValidSpec @Policy
-  genValidSpec @OwnSource
-  describe "OwnSource" $
-    it "roundtrips through its JSON" $
-      forAllValid $ \(ownSource :: OwnSource) ->
-        eitherDecodeJSONViaCodec (encodeJSONViaCodec ownSource) `shouldBe` Right ownSource
   genValidSpec @StorePath
   genValidSpec @Package
   genValidSpec @Output
@@ -53,7 +49,7 @@ spec = do
 
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy [LicenseMIT] [LicenseLGPL21Only] OwnSourceShipped,
+            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing),
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",
@@ -66,6 +62,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL21OrLater True)],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
+                      packageModified = Unmodified,
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -85,6 +82,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
                       packageSource = Nothing,
                       packageSources = [],
+                      packageModified = Unmodified,
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
                       packageOurs = False,
@@ -104,6 +102,7 @@ spec = do
                       packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseUnlicense True)) (ExpressionLeaf (PackageLicense LicenseMIT True) :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
+                      packageModified = Unmodified,
                       packageOutputs = [],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -143,7 +142,14 @@ spec = do
               manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
               manifestOurPaths = [StorePath "/nix/store/h-app.desktop"],
               manifestHaskellUnits = [HaskellUnits "/nix/store/h-app.drv" (StorePath "/nix/store/h-app-haskell-units")],
-              manifestGhcs = [Ghc "/nix/store/h-ghc.drv" (StorePath "/nix/store/h-ghc-boot") ["/nix/store/h-libffi.drv"] [StorePath "/nix/store/h-ghc-9.10.3-source"]],
+              manifestGhcs =
+                [ Ghc
+                    "/nix/store/h-ghc.drv"
+                    (StorePath "/nix/store/h-ghc-boot")
+                    ["/nix/store/h-libffi.drv"]
+                    [StorePath "/nix/store/h-ghc-9.10.3-source"]
+                    Modified
+                ],
               manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")]
             }
     -- [check:ref ManifestFormat]

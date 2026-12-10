@@ -15,6 +15,7 @@ module Licensure.Obligations
 where
 
 import Autodocodec
+import Data.Map.Strict (Map)
 import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Containers ()
@@ -23,6 +24,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
 import Licensure.Manifest (StorePath)
+import Licensure.Obligation (Obligation)
 
 newtype Obligations = Obligations
   { unObligations :: [OwedPart]
@@ -52,7 +54,11 @@ data OwedPart = OwedPart
     owedPartSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
     owedPartSources :: ![StorePath],
+    -- | What it obliges us to, to all audiences together.
     owedPartOwed :: !Owed,
+    -- | What it obliges us to towards each audience that is owed anything, by
+    -- the audience's name.
+    owedPartOwedTo :: !(Map Text [Obligation]),
     -- | The code of other projects it compiles in.
     owedPartVendored :: ![OwedVendored],
     owedPartOverridden :: ![Overridden]
@@ -72,7 +78,8 @@ instance HasCodec OwedPart where
         <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
         <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
-        <*> requiredField "obligations" "What it obliges us to" .= owedPartOwed
+        <*> requiredField "obligations" "What it obliges us to, to all audiences together" .= owedPartOwed
+        <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedPartOwedTo
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
         <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
 
@@ -94,7 +101,9 @@ instance HasCodec Owed where
 data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,
     owedVendoredLicenses :: ![License],
-    owedVendoredNotice :: !Bool
+    owedVendoredNotice :: !Bool,
+    -- | What it obliges us to towards each audience that is owed anything.
+    owedVendoredOwedTo :: !(Map Text [Obligation])
   }
   deriving (Show, Eq, Generic)
 
@@ -107,6 +116,7 @@ instance HasCodec OwedVendored where
         <$> requiredField "name" "Name" .= owedVendoredName
         <*> requiredField "licenses" "The licenses it is used under" .= owedVendoredLicenses
         <*> requiredField "notice" "Whether its notice must be shown" .= owedVendoredNotice
+        <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
 
 data Overridden = Overridden
   { -- | Which of what licensure derived was decided by hand instead.

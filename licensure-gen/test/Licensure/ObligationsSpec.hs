@@ -6,9 +6,11 @@ module Licensure.ObligationsSpec (spec) where
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
 import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
 import Licensure.Manifest (StorePath (..))
+import Licensure.Obligation (Obligation (..))
 import Licensure.Obligations
 import Test.Syd
 import Test.Syd.Validity
@@ -37,7 +39,8 @@ spec = do
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
-                  owedPartVendored = [OwedVendored "xxHash" [LicenseBSD2Clause] True],
+                  owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseBSD2Clause] True (Map.singleton "recipients" [ObligationNotice])],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
@@ -49,6 +52,7 @@ spec = do
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
                   owedPartOwed = Owed True False,
+                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationNotice, ObligationSource]), ("users", [ObligationNotice])],
                   owedPartVendored = [],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
                 },
@@ -61,6 +65,7 @@ spec = do
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                   owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                   owedPartOwed = Owed False False,
+                  owedPartOwedTo = Map.empty,
                   owedPartVendored = [],
                   owedPartOverridden = []
                 }

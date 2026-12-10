@@ -38,9 +38,11 @@ library
       Licensure.License
       Licensure.LicenseExpression
       Licensure.Manifest
+      Licensure.Obligation
       Licensure.Obligations
       Licensure.OptParse
       Licensure.Owe
+      Licensure.Policy
       Licensure.Run
   other-modules:
       Paths_licensure

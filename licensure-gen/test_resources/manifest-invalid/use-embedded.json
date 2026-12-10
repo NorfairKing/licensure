@@ -1,1 +1,1 @@
-{"policy": {"allowedStaticLicenses": []}, "packages": [], "parts": {"a": {"use": {"is": "embedded", "reason": "It is."}}}}
+{"policy": {"audiences": {"recipients": {"binaries": true}}}, "packages": [], "parts": {"a": {"use": {"is": "embedded", "reason": "It is."}}}}

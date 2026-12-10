@@ -165,12 +165,6 @@ pkgs.licensure.fulfil {
   # Written for this check, under licensure's own license.
   fulfilments = known.fulfilments // selfPolicy.fulfilments // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" ] (_: {
     text = ../../LICENSE;
-    sources.reason = "It is built here, from nothing but what is given to it here.";
-  }) // {
-    licensure-known-tools = {
-      text = ../../LICENSE;
-      sources = { paths = [ ./default.nix ]; reason = "It is built from this expression alone."; };
-    };
-  };
+  });
   knownFulfilments = { };
 }

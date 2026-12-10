@@ -1,1 +1,1 @@
-{"policy": {"allowedStaticLicenses": []}, "packages": [{"name": "a", "version": "1", "licenses": [], "linkedIn": false, "ours": false}]}
+{"policy": {"audiences": {"recipients": {"binaries": true}}}, "packages": [{"name": "a", "version": "1", "licenses": [], "linkedIn": false, "ours": false}]}
