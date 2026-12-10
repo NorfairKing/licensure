@@ -106,8 +106,8 @@ obligationsOf manifest inputs =
       results = [partOf policy inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
       -- What we hold the whole copyright of binds us only for the code of
       -- other projects it holds, which, of any kind, must still be accounted
-      -- for where it is used.
-      heldUsed = [package | package <- packages, held package, packageLinkedIn package || packageDistributed package]
+      -- for where it is linked against, distributed or shipped.
+      heldUsed = [package | package <- packages, held package, packageLinkedIn package || packageDistributed package || not (null (closureOutputs inClosure package))]
       oursResults = [oursPart policy foreignSources (overrideOf package) package | package <- heldUsed]
       (partProblems, foundParts) = partitionResults (results ++ oursResults)
       extraOverride :: ExtraPart -> (PartOverride, Origin)

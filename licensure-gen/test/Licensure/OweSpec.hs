@@ -1377,6 +1377,7 @@ spec = do
                   },
                 (cLibrary "held-c") {packageLinkedIn = True},
                 (cLibrary "held-declared") {packageDistributed = True},
+                cLibrary "held-in-closure",
                 (static "held-classified")
                   { packageKind = PackageKindCrate,
                     packageOutputs = []
@@ -1387,18 +1388,20 @@ spec = do
                 [ ("held-declared", declaredNone),
                   ("held-classified", emptyPartOverride {partOverrideCSources = Just (CSources ["c/k.c"] [] [])})
                 ],
-            manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["held-crate", "held-c", "held-declared", "held-classified"]]
+            manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["held-crate", "held-c", "held-declared", "held-in-closure", "held-classified"]]
           }
         noInputs
           { oweInputsForeignSources =
               Map.fromList
                 [ (StorePath "/src/held-crate", ForeignSourceFiles ["c/k.c"]),
                   (StorePath "/src/held-classified", ForeignSourceFiles ["c/k.c"])
-                ]
+                ],
+            oweInputsClosure = [StorePath "/nix/store/h-held-in-closure-1"]
           }
         `shouldBe` Left
           [ OweProblemUnclassifiedCSources "held-crate" ["c/k.c"],
-            OweProblemVendoredUndeclared "held-c"
+            OweProblemVendoredUndeclared "held-c",
+            OweProblemVendoredUndeclared "held-in-closure"
           ]
 
     it "asks where the source of a crate from a registry or a git repository is, which was not found" $

@@ -45,6 +45,72 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
+  libgpl = stdenv.mkDerivation {
+    pname = "libgpl";
+    version = "4.0";
+    src = ./fixtures/libgpl;
+    buildPhase = ''
+      $CC -shared -fPIC gpl.c -o libgpl.so
+    '';
+    installPhase = ''
+      install -D libgpl.so $out/lib/libgpl.so
+    '';
+    meta.license = lib.licenses.gpl3Only;
+  };
+
+  # Loads libgpl, which only it links against.
+  libchained = stdenv.mkDerivation {
+    pname = "libchained";
+    version = "5.0";
+    src = ./fixtures/libchained;
+    buildInputs = [ libgpl ];
+    buildPhase = ''
+      $CC -shared -fPIC chained.c -o libchained.so -L${libgpl}/lib -lgpl
+    '';
+    installPhase = ''
+      install -D libchained.so $out/lib/libchained.so
+    '';
+    meta.license = lib.licenses.mit;
+  };
+
+  # Another library of the same file name as libchained.
+  libchainedOther = libchained.overrideAttrs { pname = "libchained-other"; };
+
+  # Ships a plugin that needs libchained without any search path that finds
+  # it, as one that whatever loads it is meant to find its libraries for.
+  # It names the libraries it may be loaded beside only by their paths, so
+  # that nothing it links against loads them.
+  pluginApp = stdenv.mkDerivation {
+    name = "plugin-app";
+    src = ./fixtures/plugin;
+    buildPhase = ''
+      $CC -shared -fPIC plugin.c -o libplugin.so -L${libchained}/lib -lchained
+    '';
+    installPhase = ''
+      install -D libplugin.so $out/lib/libplugin.so
+      mkdir -p $out/share
+      echo ${libchained}/lib ${libchainedOther}/lib > $out/share/plugin-search-path
+    '';
+    postFixup = "patchelf --remove-rpath $out/lib/libplugin.so";
+  };
+
+  # A source tarball whose members are named from ./, as tar names them when
+  # it archives the directory it is run in.
+  dottedSrc = pkgs.runCommand "dotted-1.0.tar.gz" { } ''
+    mkdir -p dotted-1.0/sub
+    cp ${./fixtures/libstatic/LICENSE} dotted-1.0/LICENSE
+    echo deeper > dotted-1.0/sub/deeper
+    tar -czf $out ./dotted-1.0
+  '';
+  dotted = stdenv.mkDerivation {
+    pname = "dotted";
+    version = "1.0";
+    src = dottedSrc;
+    dontBuild = true;
+    installPhase = "install -D LICENSE $out/share/dotted/LICENSE";
+    meta.license = lib.licenses.mit;
+  };
+
   mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, postFixup ? "" }: stdenv.mkDerivation {
     inherit name postFixup;
     src = ./fixtures/app;
@@ -118,7 +184,7 @@ let
     ];
   };
 
-  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" ];
+  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
   # The fixtures of these checks are written for them alone, by no one else,
   # each of those distributed.
@@ -128,9 +194,10 @@ let
 
   # Each fixture is built here from files of its own, which hold no code of
   # any other project.
-  fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] (_: {
+  fixturePart = _: {
     vendored = { code = [ ]; reason = "It is built from fixtures of its own."; };
-  });
+  };
+  fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] fixturePart;
 
   # Its fixture is all it is built from.
   fixtureFulfilments = lib.genAttrs [ "libdynamic" "tool" ] (_: {
@@ -140,10 +207,23 @@ let
   # The obligations of the e2e programs, with what is said about the fixtures
   # beside what a test says.
   # The tool is spliced into the app, which runs it, so no input leads to it.
-  obligationsOf = args: pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
-    copyrightHeld = copyrightHeldOf args.packages // (args.copyrightHeld or { });
-    parts = fixtureParts // (args.parts or { });
-  });
+  obligationsOf = args:
+    let
+      copyrightHeld = copyrightHeldOf args.packages // (args.copyrightHeld or { });
+    in
+    pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
+      inherit copyrightHeld;
+      parts = fixtureParts // builtins.mapAttrs fixturePart copyrightHeld // (args.parts or { });
+    });
+
+  pluginObligations = pkgs.licensure.obligations {
+    packages = [ pluginApp ];
+    inherit isOurs;
+    policy = policy // { allowedDynamicLicenses = policy.allowedDynamicLicenses ++ [ "GPL-3.0-only" ]; };
+    copyrightHeld = copyrightHeldOf [ pluginApp ];
+    extraRoots = [ libchained libchainedOther ];
+    parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] fixturePart;
+  };
 
   fulfilOf = args: pkgs.licensure.fulfil (args // {
     fulfilments = fixtureFulfilments // (args.fulfilments or { });
@@ -299,4 +379,22 @@ in
       packages = [ app ];
       parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
     });
+
+  # What a library that the dynamic loader finds only by its file name in the
+  # runtime closure needs is loaded too, as is every one of that name.
+  closure-fallback-loads = pkgs.runCommand "e2e-closure-fallback-loads" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status 'any(.parts[]; .name == "libchained" and .use == "dynamic")' ${pluginObligations}
+    jq --exit-status 'any(.parts[]; .name == "libchained-other" and .use == "dynamic")' ${pluginObligations}
+    jq --exit-status 'any(.parts[]; .name == "libgpl" and .use == "dynamic")' ${pluginObligations}
+    touch $out
+  '';
+
+  # The license files at the root of a source are found whatever its tarball
+  # names its members from, and nothing below them is unpacked.
+  dotted-source = pkgs.runCommand "e2e-dotted-source" { } ''
+    root=${(pkgs.licensure.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0
+    test -f $root/LICENSE
+    test ! -e $root/sub/deeper
+    touch $out
+  '';
 }

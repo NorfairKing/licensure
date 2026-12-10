@@ -246,7 +246,8 @@ let
       else
         case "$3" in
           full) tar -xf "$1" -C "$2" ;;
-          top) tar -xf "$1" -C "$2" --wildcards --exclude="*/*/*" ;;
+          # A tarball can name its members from ./, which is no level of its own.
+          top) tar -xf "$1" -C "$2" --wildcards --exclude="[!.]*/*/*" --exclude="./*/*/*" ;;
         esac
       fi
     }
@@ -283,7 +284,8 @@ runCommand "obligations.json"
   # nixpkgs builds it, so it is only shipped.
   # A shared library traced on its own can need one that only the RPATH of
   # what loads it finds, so every one of the closure is known by its file
-  # name, to find such a one where the loader's search finds none.
+  # name, to find such a one where the loader's search finds none, and all of
+  # them where several share that name.
   declare -A traced=(${lib.concatMapStrings (path: " [${lib.escapeShellArg path}]=1") (walk.distributedOutputs ++ map (path: builtins.unsafeDiscardStringContext "${path}") ourPaths)} )
   queue=()
   declare -A inClosure
@@ -300,7 +302,14 @@ runCommand "obligations.json"
         EXEC|DYN) if [ -n "$trace" ]; then queue+=("$(realpath "$file")"'||'); fi ;;
       esac
       case "$file" in
-        *.so|*.so.*) inClosure[$(basename "$file")]=$(realpath "$file") ;;
+        *.so|*.so.*)
+          name=$(basename "$file")
+          real=$(realpath "$file")
+          case " ''${inClosure[$name]:-} " in
+            *" $real "*) ;;
+            *) inClosure[$name]="''${inClosure[$name]:-} $real" ;;
+          esac
+          ;;
       esac
     done < <(find -L "$path" -type f -print0)
   done
@@ -315,86 +324,100 @@ runCommand "obligations.json"
   declare -A seen
   declare -A loaded
   declare -A sonames
-  unresolved=()
   while [ ''${#queue[@]} -gt 0 ]
   do
-    IFS='|' read -r file inherited defaults <<< "''${queue[0]}"
-    queue=("''${queue[@]:1}")
-    if [ -n "''${seen[$file]:-}" ]; then continue; fi
-    seen[$file]=1
-    if ! dynamic=$(readelf --wide --dynamic "$file" 2>&1) || ! headers=$(readelf --wide --program-headers "$file" 2>&1)
-    then
-      problems+=("readelf could not read $file, so what it makes the dynamic loader load cannot be found: $dynamic $headers")
-      continue
-    fi
-    interpreter=$(sed -n 's/.*\[Requesting program interpreter: \(.*\)\]/\1/p' <<< "$headers")
-    if [ -n "$interpreter" ]
-    then
-      defaults=$(dirname "$interpreter")
-      loaded[$(realpath "$interpreter")]=1
-      queue+=("$(realpath "$interpreter")"'||'"$defaults")
-    fi
-    origin=$(dirname "$file")
-    runpath=$(sed -n 's/.*(RUNPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-    rpath=$(sed -n 's/.*(RPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-    soname=$(sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-    runpath=''${runpath//\$\{ORIGIN\}/$origin}; runpath=''${runpath//\$ORIGIN/$origin}
-    rpath=''${rpath//\$\{ORIGIN\}/$origin}; rpath=''${rpath//\$ORIGIN/$origin}
-    if [ -n "$soname" ]; then sonames[$soname]=$file; fi
-    if [ -z "$runpath" ]
-    then
-      search="$rpath:$inherited:$defaults"
-      passed="$rpath:$inherited"
-    else
-      search="$runpath:$defaults"
-      passed="$inherited"
-    fi
-    for needed in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' <<< "$dynamic")
+    unresolved=()
+    while [ ''${#queue[@]} -gt 0 ]
     do
-      found=
-      if [[ "$needed" == */* ]]
+      IFS='|' read -r file inherited defaults <<< "''${queue[0]}"
+      queue=("''${queue[@]:1}")
+      if [ -n "''${seen[$file]:-}" ]; then continue; fi
+      seen[$file]=1
+      if ! dynamic=$(readelf --wide --dynamic "$file" 2>&1)
       then
-        if [ -e "$needed" ]; then found=$(realpath "$needed"); fi
-      elif [ -n "''${sonames[$needed]:-}" ]
-      then
-        found=''${sonames[$needed]}
-      else
-        IFS=: read -r -a dirs <<< "$search"
-        for dir in "''${dirs[@]}"
-        do
-          if [ -n "$dir" ] && [ -e "$dir/$needed" ]
-          then
-            found=$(realpath "$dir/$needed")
-            break
-          fi
-        done
+        problems+=("readelf could not read the dynamic section of $file, so what it makes the dynamic loader load cannot be found: $dynamic")
+        continue
       fi
-      if [ -n "$found" ]
+      if ! headers=$(readelf --wide --program-headers "$file" 2>&1)
       then
-        loaded[$found]=1
-        queue+=("$found"'|'"$passed"'|'"$defaults")
+        problems+=("readelf could not read the program headers of $file, so what it makes the dynamic loader load cannot be found: $headers")
+        continue
+      fi
+      interpreter=$(sed -n 's/.*\[Requesting program interpreter: \(.*\)\]/\1/p' <<< "$headers")
+      if [ -n "$interpreter" ]
+      then
+        defaults=$(dirname "$interpreter")
+        loaded[$(realpath "$interpreter")]=1
+        queue+=("$(realpath "$interpreter")"'||'"$defaults")
+      fi
+      origin=$(dirname "$file")
+      runpath=$(sed -n 's/.*(RUNPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
+      rpath=$(sed -n 's/.*(RPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
+      soname=$(sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p' <<< "$dynamic")
+      runpath=''${runpath//\$\{ORIGIN\}/$origin}; runpath=''${runpath//\$ORIGIN/$origin}
+      rpath=''${rpath//\$\{ORIGIN\}/$origin}; rpath=''${rpath//\$ORIGIN/$origin}
+      if [ -n "$soname" ]; then sonames[$soname]=$file; fi
+      if [ -z "$runpath" ]
+      then
+        search="$rpath:$inherited:$defaults"
+        passed="$rpath:$inherited"
       else
-        unresolved+=("$file"'|'"$needed"'|'"$search")
+        search="$runpath:$defaults"
+        passed="$inherited"
+      fi
+      for needed in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' <<< "$dynamic")
+      do
+        found=
+        if [[ "$needed" == */* ]]
+        then
+          if [ -e "$needed" ]; then found=$(realpath "$needed"); fi
+        elif [ -n "''${sonames[$needed]:-}" ]
+        then
+          found=''${sonames[$needed]}
+        else
+          IFS=: read -r -a dirs <<< "$search"
+          for dir in "''${dirs[@]}"
+          do
+            if [ -n "$dir" ] && [ -e "$dir/$needed" ]
+            then
+              found=$(realpath "$dir/$needed")
+              break
+            fi
+          done
+        fi
+        if [ -n "$found" ]
+        then
+          loaded[$found]=1
+          queue+=("$found"'|'"$passed"'|'"$defaults")
+        else
+          unresolved+=("$file"'|'"$needed"'|'"$search"'|'"$defaults")
+        fi
+      done
+    done
+    # One loaded later, by its soname, is what the loader finds first, and
+    # failing that, every one of the closure by that name, each traced in turn
+    # for what it needs.
+    for entry in "''${unresolved[@]}"
+    do
+      IFS='|' read -r file needed search defaults <<< "$entry"
+      if [ -n "''${sonames[$needed]:-}" ]; then continue; fi
+      if [ -n "''${inClosure[$needed]:-}" ]
+      then
+        read -r -a candidates <<< "''${inClosure[$needed]}"
+        for candidate in "''${candidates[@]}"
+        do
+          loaded[$candidate]=1
+          queue+=("$candidate"'||'"$defaults")
+        done
+        continue
+      fi
+      if [ -n "''${systemLibraries[$needed]:-}" ]
+      then
+        used[systemLibraries.$needed]=1
+      else
+        problems+=("$file needs $needed, which is in none of: $search. If the system it runs on provides it, say why in systemLibraries.\"$needed\".")
       fi
     done
-  done
-  # One loaded later, by its soname, is what the loader finds first, and
-  # failing that, one of the closure by that name.
-  for entry in "''${unresolved[@]}"
-  do
-    IFS='|' read -r file needed search <<< "$entry"
-    if [ -n "''${sonames[$needed]:-}" ]; then continue; fi
-    if [ -n "''${inClosure[$needed]:-}" ]
-    then
-      loaded[''${inClosure[$needed]}]=1
-      continue
-    fi
-    if [ -n "''${systemLibraries[$needed]:-}" ]
-    then
-      used[systemLibraries.$needed]=1
-    else
-      problems+=("$file needs $needed, which is in none of: $search. If the system it runs on provides it, say why in systemLibraries.\"$needed\".")
-    fi
   done
 
   for name in "''${!systemLibraries[@]}"
