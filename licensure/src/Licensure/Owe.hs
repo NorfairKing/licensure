@@ -663,7 +663,14 @@ vendoredOf foreignSources (override, origin) package =
         PackageKindCrate -> maybe (Left [OweProblemCrateSourceUnresolved name]) (const classified) (packageSource package)
         PackageKindNix -> case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
-          Just declaration -> Right [HeldCode code Nothing | code <- vendoredDeclarationCode declaration]
+          Just declaration ->
+            Right
+              [ HeldCode
+                  { heldCodeCode = code,
+                    heldCodePaths = Nothing
+                  }
+              | code <- vendoredDeclarationCode declaration
+              ]
 
 -- | Whose each foreign file of a Haskell package or a crate is, as its
 -- classification says: every file must be classified, by the path that
