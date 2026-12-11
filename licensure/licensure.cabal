@@ -39,6 +39,7 @@ library
       Licensure.License.Advertising
       Licensure.License.Apache
       Licensure.License.Content
+      Licensure.License.Exception
       Licensure.License.GPL
       Licensure.License.LGPL
       Licensure.License.Obligation

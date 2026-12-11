@@ -10,12 +10,11 @@ module Licensure.License.LGPL
     lgpl21OrLater,
     lgpl3Only,
     lgpl3OrLater,
-    lgpl21OrLaterWithGCCException20,
   )
 where
 
 import Licensure.License
-import Licensure.License.GPL (excepted, gpl2Family, gpl3Family)
+import Licensure.License.GPL (gpl2Family, gpl3Family)
 import Licensure.LicenseName
 
 -- | Versions 2 and 2.1, which number their clauses alike.
@@ -82,8 +81,3 @@ lgpl3Only = lgpl3 LicenseNameLGPL3Only []
 
 lgpl3OrLater :: License
 lgpl3OrLater = lgpl3 LicenseNameLGPL3OrLater [LicenseNameLGPL3Only]
-
--- | Code of the FSF that any program may link, such as glibc's soft-fp in
--- libgcc.
-lgpl21OrLaterWithGCCException20 :: License
-lgpl21OrLaterWithGCCException20 = excepted LicenseNameLGPL21OrLaterWithGCCException20 lgpl2Clauses

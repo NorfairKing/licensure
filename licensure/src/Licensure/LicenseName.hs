@@ -9,11 +9,15 @@ module Licensure.LicenseName
     knownLicenseNames,
     renderLicenseName,
     parseLicenseName,
+    ExceptionName (..),
+    renderExceptionName,
+    parseExceptionName,
     licensesNamedBy,
   )
 where
 
 import Autodocodec
+import Control.Applicative ((<|>))
 import Data.Char (isAlphaNum, toUpper)
 import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
@@ -31,10 +35,6 @@ data LicenseName
   | LicenseNameAGPL3Only
   | LicenseNameAGPL3OrLater
   | LicenseNameApache2
-  | -- | Apache 2.0 with LLVM's exception, which waives the attribution it
-    -- asks for of what is compiled from it; licensure asks for the notice
-    -- anyway, which costs nothing.
-    LicenseNameApache2WithLLVMException
   | LicenseNameBeerware
   | LicenseNameBrianGladman3Clause
   | LicenseNameBSD2Clause
@@ -50,16 +50,6 @@ data LicenseName
   | LicenseNameGPL2OrLater
   | LicenseNameGPL3Only
   | LicenseNameGPL3OrLater
-  | -- | The runtime of GCC, which compiled programs may carry under any terms.
-    LicenseNameGPL3OrLaterWithGCCException31
-  | -- | Code of the FSF that any program may link, such as libiberty's
-    -- demangler in libstdc++.
-    LicenseNameGPL2OrLaterWithGCCException20
-  | -- | Code that any program may link, under GPL 2 alone, such as libgit2.
-    LicenseNameGPL2OnlyWithGCCException20
-  | -- | Code of the FSF that any program may link, such as glibc's soft-fp in
-    -- libgcc.
-    LicenseNameLGPL21OrLaterWithGCCException20
   | -- | The permission notice of the STL of HP and SGI in libstdc++, which has
     -- no SPDX identifier.
     LicenseNameRefHPSGISTL
@@ -73,9 +63,6 @@ data LicenseName
   | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
     -- which has no SPDX identifier.
     LicenseNameRefCostelloPunycode
-  | -- | The skeleton of Bison, which the parsers it generates carry, and
-    -- which any program may hold under any terms.
-    LicenseNameGPL3OrLaterWithBisonException22
   | LicenseNameICU
   | LicenseNameDtoa
   | -- | The permission notice of Markus Kuhn's wcwidth, which asks for
@@ -127,6 +114,8 @@ data LicenseName
   | LicenseNameTCL
   | LicenseNameTTWL
   | LicenseNameUnicodeDFS2015
+  | -- | A license with an exception to it, as SPDX writes with WITH.
+    LicenseNameWith !LicenseName !ExceptionName
   | -- | Any other license or SPDX expression, by how nixpkgs or the user
     -- spells it, which is never how a known one is spelled.
     LicenseNameOther !Text
@@ -143,13 +132,16 @@ instance Validity LicenseName where
 instance HasCodec LicenseName where
   codec = dimapCodec parseLicenseName renderLicenseName codec
 
+-- | The licenses licensure knows, and those with an exception that what it
+-- knows of is under, though it knows every license it knows with every
+-- exception it knows.
 knownLicenseNames :: [LicenseName]
 knownLicenseNames =
   [ LicenseName0BSD,
     LicenseNameAGPL3Only,
     LicenseNameAGPL3OrLater,
     LicenseNameApache2,
-    LicenseNameApache2WithLLVMException,
+    LicenseNameWith LicenseNameApache2 ExceptionNameLLVM,
     LicenseNameBeerware,
     LicenseNameBrianGladman3Clause,
     LicenseNameBSD2Clause,
@@ -165,15 +157,15 @@ knownLicenseNames =
     LicenseNameGPL2OrLater,
     LicenseNameGPL3Only,
     LicenseNameGPL3OrLater,
-    LicenseNameGPL3OrLaterWithGCCException31,
-    LicenseNameGPL2OrLaterWithGCCException20,
-    LicenseNameGPL2OnlyWithGCCException20,
-    LicenseNameLGPL21OrLaterWithGCCException20,
+    LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31,
+    LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20,
+    LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
+    LicenseNameWith LicenseNameLGPL21OrLater ExceptionNameGCC20,
     LicenseNameRefHPSGISTL,
     LicenseNameRefMITSIPB,
     LicenseNameRefRPIRC4,
     LicenseNameRefCostelloPunycode,
-    LicenseNameGPL3OrLaterWithBisonException22,
+    LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22,
     LicenseNameICU,
     LicenseNameDtoa,
     LicenseNameHPNDMarkusKuhn,
@@ -228,7 +220,6 @@ renderLicenseName = \case
   LicenseNameAGPL3Only -> "AGPL-3.0-only"
   LicenseNameAGPL3OrLater -> "AGPL-3.0-or-later"
   LicenseNameApache2 -> "Apache-2.0"
-  LicenseNameApache2WithLLVMException -> "Apache-2.0 WITH LLVM-exception"
   LicenseNameBeerware -> "Beerware"
   LicenseNameBrianGladman3Clause -> "Brian-Gladman-3-Clause"
   LicenseNameBSD2Clause -> "BSD-2-Clause"
@@ -244,15 +235,10 @@ renderLicenseName = \case
   LicenseNameGPL2OrLater -> "GPL-2.0-or-later"
   LicenseNameGPL3Only -> "GPL-3.0-only"
   LicenseNameGPL3OrLater -> "GPL-3.0-or-later"
-  LicenseNameGPL3OrLaterWithGCCException31 -> "GPL-3.0-or-later WITH GCC-exception-3.1"
-  LicenseNameGPL2OrLaterWithGCCException20 -> "GPL-2.0-or-later WITH GCC-exception-2.0"
-  LicenseNameGPL2OnlyWithGCCException20 -> "GPL-2.0-only WITH GCC-exception-2.0"
-  LicenseNameLGPL21OrLaterWithGCCException20 -> "LGPL-2.1-or-later WITH GCC-exception-2.0"
   LicenseNameRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
   LicenseNameRefMITSIPB -> "LicenseRef-MIT-SIPB"
   LicenseNameRefRPIRC4 -> "LicenseRef-RPI-RC4"
   LicenseNameRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
-  LicenseNameGPL3OrLaterWithBisonException22 -> "GPL-3.0-or-later WITH Bison-exception-2.2"
   LicenseNameICU -> "ICU"
   LicenseNameDtoa -> "dtoa"
   LicenseNameHPNDMarkusKuhn -> "HPND-Markus-Kuhn"
@@ -296,6 +282,7 @@ renderLicenseName = \case
   LicenseNameTCL -> "TCL"
   LicenseNameTTWL -> "TTWL"
   LicenseNameUnicodeDFS2015 -> "Unicode-DFS-2015"
+  LicenseNameWith license exception -> Text.pack (unwords [Text.unpack (renderLicenseName license), "WITH", Text.unpack (renderExceptionName exception)])
   LicenseNameOther name -> name
 
 -- | Total: what licensure does not know is another license.
@@ -310,7 +297,40 @@ parseLicenseName name =
           ("LGPL-2.1", LicenseNameLGPL21Only),
           ("LGPL-3.0", LicenseNameLGPL3Only)
         ]
-   in Map.findWithDefault (fromMaybe (LicenseNameOther name) (lookup name deprecated)) name knownByName
+      (base, withException) = Text.breakOn " WITH " name
+      excepted :: Maybe LicenseName
+      excepted = do
+        exception <- Text.stripPrefix " WITH " withException >>= parseExceptionName
+        pure (LicenseNameWith (parseLicenseName base) exception)
+   in fromMaybe (LicenseNameOther name) (Map.lookup name knownByName <|> lookup name deprecated <|> excepted)
+
+-- | An exception to a license, by its SPDX identifier.
+-- What each does is in "Licensure.Licenses".
+data ExceptionName
+  = ExceptionNameBison22
+  | ExceptionNameGCC20
+  | ExceptionNameGCC31
+  | ExceptionNameLLVM
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity ExceptionName
+
+renderExceptionName :: ExceptionName -> Text
+renderExceptionName = \case
+  ExceptionNameBison22 -> "Bison-exception-2.2"
+  ExceptionNameGCC20 -> "GCC-exception-2.0"
+  ExceptionNameGCC31 -> "GCC-exception-3.1"
+  ExceptionNameLLVM -> "LLVM-exception"
+
+-- | What licensure does not know is no exception, so that a license with it
+-- is another license, which permits nothing until it is declared.
+parseExceptionName :: Text -> Maybe ExceptionName
+parseExceptionName = \case
+  "Bison-exception-2.2" -> Just ExceptionNameBison22
+  "GCC-exception-2.0" -> Just ExceptionNameGCC20
+  "GCC-exception-3.1" -> Just ExceptionNameGCC31
+  "LLVM-exception" -> Just ExceptionNameLLVM
+  _ -> Nothing
 
 -- | The licenses that a license file's name says it is the text of, such as
 -- LICENSE-MIT or UNLICENSE, where a source holds one for each license it

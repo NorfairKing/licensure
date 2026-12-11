@@ -37,6 +37,16 @@ spec = do
         [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity]]
           `shouldBe` []
 
+    it "knows a license with an exception exactly where it knows the license" $
+      map (fmap licenseName . licenseFor) [LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31, LicenseNameWith (LicenseNameOther "Some-License") ExceptionNameLLVM]
+        `shouldBe` [Just (LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31), Nothing]
+
+    it "permits every act of what every license it knows covers with any exception it knows" $
+      forAllValid $ \activity ->
+        forAllValid $ \exception ->
+          [name | name <- knownLicenseNames, Just license <- [licenseFor (LicenseNameWith name exception)], TermsForbidden _ <- [evaluate license activity]]
+            `shouldBe` []
+
     it "knows what every license obliges us to towards every kind of audience, and where it says so" $
       pureGoldenStringFile "test_resources/license-obligations.txt" $
         unlines
@@ -124,11 +134,11 @@ spec = do
         `shouldBe` TermsPermitted [Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource]
 
     it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled in" $ do
-      evaluate (licenseUnder policy LicenseNameApache2WithLLVMException) (activityOf SectionStatic ModifiedPatched recipients) `shouldBe` TermsPermitted []
-      evaluate (licenseUnder policy LicenseNameApache2WithLLVMException) (activityOf SectionDynamic ModifiedPatched recipients)
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic ModifiedPatched recipients) `shouldBe` TermsPermitted []
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic ModifiedPatched recipients)
         `shouldBe` TermsPermitted
-          [ Activation LicenseNameApache2WithLLVMException "§4(a) and §4(d)" ObligationNotice,
-            Activation LicenseNameApache2WithLLVMException "§4(b)" ObligationChangesStated
+          [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
+            Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(b)" ObligationChangesStated
           ]
 
     it "names only licenses it knows as versions, or as wholes to permit what it covers to be part of" $
@@ -212,14 +222,27 @@ spec = do
                 ]
             }
 
+    it "permits code under Apache 2.0 with LLVM's exception to be part of a whole under the GPL 2, as the exception says, but not of one under a license neither names" $
+      map (combinationRefusal policy combinedActivity (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL2Only, LicenseNameEUPL12]
+        `shouldBe` [ Nothing,
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameWith LicenseNameApache2 ExceptionNameLLVM,
+                           refusalGrants =
+                             [ WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4" (WholeLicensesOnly gpl3Family),
+                               WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "its exception for combining with the GPLv2" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater])
+                             ]
+                         }
+                   ]
+
     it "permits what an exception covers to be part of any whole only where it is combined, as the exception says" $
       map
-        (\use -> combinationRefusal policy (activityOf use ModifiedUnpatched recipients) LicenseNameGPL2OnlyWithGCCException20 LicenseNameGPL3Only)
+        (\use -> combinationRefusal policy (activityOf use ModifiedUnpatched recipients) (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
         [SectionStatic, SectionShipped]
         `shouldBe` [ Nothing,
                      Just
                        Refusal
-                         { refusalLicense = LicenseNameGPL2OnlyWithGCCException20,
+                         { refusalLicense = LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
                            refusalGrants = []
                          }
                    ]

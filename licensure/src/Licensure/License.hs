@@ -6,10 +6,12 @@
 -- activates, and which then permit some of what we do or oblige us to
 -- something.
 -- What we do is permitted exactly when an active clause permits each act it
--- consists of, and then we owe what every active clause obliges us to.
+-- consists of, and then we owe what every active clause obliges us to, but
+-- for what an active clause waives.
 --
 -- The licenses licensure knows are values of 'License', written down one
--- family per module under "Licensure.License", and looked up by name in
+-- family per module under "Licensure.License", with the exceptions to them in
+-- "Licensure.License.Exception", and looked up by name in
 -- "Licensure.Licenses"; what holds of each obligation whatever license it
 -- comes from is in "Licensure.License.Obligation".
 module Licensure.License
@@ -18,6 +20,11 @@ module Licensure.License
     Clause (..),
     Effect (..),
     WholeLicenses (..),
+    Waiver (..),
+
+    -- * Exceptions
+    Exception (..),
+    withException,
 
     -- * What we do
     Activity (..),
@@ -51,6 +58,7 @@ module Licensure.License
     permitsEverything,
     permitsWholeUnder,
     obliges,
+    waives,
     always,
     conveyed,
     compiledIn,
@@ -108,7 +116,34 @@ data Effect
     -- what the license is.
     EffectPermitsWholeUnder !WholeLicenses
   | EffectObliges !Obligation
+  | -- | Waives obligations that other clauses oblige us to, which is what
+    -- an exception to a license does.
+    EffectWaives !Waiver
   deriving (Show, Eq)
+
+-- | Which obligations a clause waives.
+data Waiver
+  = WaiverEvery
+  | WaiverOnly ![Obligation]
+  deriving (Show, Eq)
+
+-- | An exception to a license, as SPDX adds one with WITH: clauses to add to
+-- those of the license, which permit more of what it covers, or waive what
+-- it obliges us to.
+data Exception = Exception
+  { exceptionName :: !ExceptionName,
+    exceptionClauses :: ![Clause]
+  }
+
+-- | A license with an exception, which a whole offered under it may be
+-- offered under with any version of it instead, with the same exception.
+withException :: License -> Exception -> License
+withException license exception =
+  License
+    { licenseName = LicenseNameWith (licenseName license) (exceptionName exception),
+      licenseClauses = licenseClauses license ++ exceptionClauses exception,
+      licenseVersions = [LicenseNameWith version (exceptionName exception) | version <- licenseVersions license]
+    }
 
 -- | Which licenses a whole may be offered under.
 data WholeLicenses
@@ -289,6 +324,15 @@ evaluate license activity =
   let active = filter (satisfies activity . clauseCondition) (licenseClauses license)
       permitted = [act | Clause {clauseEffect = EffectPermits act} <- active]
       forbidden = NE.filter (`notElem` permitted) (activityActs activity)
+      waivers = [waiver | Clause {clauseEffect = EffectWaives waiver} <- active]
+      waived :: Obligation -> Bool
+      waived obligation =
+        any
+          ( \case
+              WaiverEvery -> True
+              WaiverOnly obligations -> obligation `elem` obligations
+          )
+          waivers
    in case NE.nonEmpty forbidden of
         Just acts -> TermsForbidden acts
         Nothing ->
@@ -298,7 +342,8 @@ evaluate license activity =
                   activationCitation = clauseCitation activeClause,
                   activationObligation = obligation
                 }
-            | activeClause@Clause {clauseEffect = EffectObliges obligation} <- active
+            | activeClause@Clause {clauseEffect = EffectObliges obligation} <- active,
+              not (waived obligation)
             ]
 
 -- | A clause of a license that permits what it covers, as we use it, to be
@@ -346,6 +391,9 @@ permitsWholeUnder = EffectPermitsWholeUnder
 
 obliges :: Obligation -> Effect
 obliges = EffectObliges
+
+waives :: Waiver -> Effect
+waives = EffectWaives
 
 always :: Condition
 always = ConditionAll []

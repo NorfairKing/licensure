@@ -37,6 +37,10 @@ instance GenValid Section where
 -- which is what the default does.
 instance GenValid LicenseName
 
+instance GenValid ExceptionName where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
 instance GenValid Manifest where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

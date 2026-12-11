@@ -699,7 +699,8 @@ unneededTermsProblems manifest packages =
           )
    in [ OweProblemLicenseTermsUnneeded name
       | name <- Map.keys (policyLicenseTerms (manifestPolicy manifest)),
-        parseLicenseName name /= LicenseNameOther name || not (Set.member (LicenseNameOther name) used)
+        let license = parseLicenseName name
+         in isJust (licenseFor license) || not (Set.member license used)
       ]
 
 -- | The parts that ask that the whole of what they are compiled or loaded

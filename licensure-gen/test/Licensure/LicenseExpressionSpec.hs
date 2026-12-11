@@ -92,7 +92,7 @@ spec = do
 
     it "reads a license with an exception as one license" $
       parseLicenseExpression "Apache-2.0 WITH LLVM-exception OR MIT"
-        `shouldBe` Right (ExpressionOr (leaf LicenseNameApache2WithLLVMException) (mit :| []))
+        `shouldBe` Right (ExpressionOr (leaf (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (mit :| []))
 
     it "binds AND tighter than OR" $
       parseLicenseExpression "MIT AND ISC OR Apache-2.0 AND CC0-1.0"

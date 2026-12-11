@@ -17,6 +17,7 @@ import Licensure.License
 import Licensure.License.Advertising
 import Licensure.License.Apache
 import Licensure.License.Content
+import Licensure.License.Exception
 import Licensure.License.GPL
 import Licensure.License.LGPL
 import Licensure.License.Permissive
@@ -25,14 +26,14 @@ import Licensure.License.Weak
 import Licensure.LicenseName
 import Licensure.Policy
 
--- | What a license licensure knows says.
+-- | What a license licensure knows says, and what one it knows says with an
+-- exception it knows.
 licenseFor :: LicenseName -> Maybe License
 licenseFor = \case
   LicenseName0BSD -> Just bsd0Clause
   LicenseNameAGPL3Only -> Just agpl3Only
   LicenseNameAGPL3OrLater -> Just agpl3OrLater
   LicenseNameApache2 -> Just apache2
-  LicenseNameApache2WithLLVMException -> Just apache2WithLLVMException
   LicenseNameBeerware -> Just beerware
   LicenseNameBrianGladman3Clause -> Just brianGladman3Clause
   LicenseNameBSD2Clause -> Just bsd2Clause
@@ -48,15 +49,10 @@ licenseFor = \case
   LicenseNameGPL2OrLater -> Just gpl2OrLater
   LicenseNameGPL3Only -> Just gpl3Only
   LicenseNameGPL3OrLater -> Just gpl3OrLater
-  LicenseNameGPL3OrLaterWithGCCException31 -> Just gpl3OrLaterWithGCCException31
-  LicenseNameGPL2OrLaterWithGCCException20 -> Just gpl2OrLaterWithGCCException20
-  LicenseNameGPL2OnlyWithGCCException20 -> Just gpl2OnlyWithGCCException20
-  LicenseNameLGPL21OrLaterWithGCCException20 -> Just lgpl21OrLaterWithGCCException20
   LicenseNameRefHPSGISTL -> Just hpSGISTL
   LicenseNameRefMITSIPB -> Just mitSIPB
   LicenseNameRefRPIRC4 -> Just rpiRC4
   LicenseNameRefCostelloPunycode -> Just costelloPunycode
-  LicenseNameGPL3OrLaterWithBisonException22 -> Just gpl3OrLaterWithBisonException22
   LicenseNameICU -> Just icu
   LicenseNameDtoa -> Just dtoa
   LicenseNameHPNDMarkusKuhn -> Just hpndMarkusKuhn
@@ -100,7 +96,17 @@ licenseFor = \case
   LicenseNameTCL -> Just tcl
   LicenseNameTTWL -> Just ttwl
   LicenseNameUnicodeDFS2015 -> Just unicodeDFS2015
+  LicenseNameWith name exception -> (`withException` exceptionFor exception) <$> licenseFor name
   LicenseNameOther _ -> Nothing
+
+-- | What an exception licensure knows adds to the license it is an exception
+-- to.
+exceptionFor :: ExceptionName -> Exception
+exceptionFor = \case
+  ExceptionNameBison22 -> bisonException22
+  ExceptionNameGCC20 -> gccException20
+  ExceptionNameGCC31 -> gccException31
+  ExceptionNameLLVM -> llvmException
 
 -- | What a license says: what licensure knows it says, or else what the
 -- policy declares it asks, or else that it permits nothing, because nobody

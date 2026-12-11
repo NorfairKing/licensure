@@ -986,6 +986,18 @@ spec = do
         noInputs
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] True False])
 
+    it "lists what is owed under a license licensure does not know with an exception it knows, as the policy declares" $
+      run
+        emptyManifest
+          { manifestPolicy =
+              (manifestPolicy emptyManifest)
+                { policyLicenseTerms = Map.fromList [("LicenseRef-Notice WITH LLVM-exception", LicenseTerms AsksNotice "It asks that its notice be kept.")]
+                },
+            manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (LicenseNameWith (LicenseNameOther "LicenseRef-Notice") ExceptionNameLLVM)]}]
+          }
+        noInputs
+        `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameWith (LicenseNameOther "LicenseRef-Notice") ExceptionNameLLVM] True False])
+
     it "reports a declaration of a license no part is under, or that licensure knows" $
       run
         emptyManifest

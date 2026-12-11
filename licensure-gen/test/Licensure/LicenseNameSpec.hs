@@ -11,6 +11,7 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   genValidSpec @LicenseName
+  genValidSpec @ExceptionName
 
   describe "License" $ do
     it "is invalid as an other license spelled like a known one" $
@@ -18,6 +19,11 @@ spec = do
 
     it "is valid as an other license spelled unlike any known one" $
       isValid (LicenseNameOther "Some-License") `shouldBe` True
+
+  describe "renderLicenseName" $ do
+    it "writes a license with an exception as SPDX does" $
+      map renderLicenseName [LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, LicenseNameWith LicenseNameApache2 ExceptionNameLLVM]
+        `shouldBe` ["GPL-2.0-or-later WITH GCC-exception-2.0", "Apache-2.0 WITH LLVM-exception"]
 
   describe "parseLicenseName" $ do
     it "reads back every license renderLicenseName writes" $
@@ -31,6 +37,17 @@ spec = do
     it "reads the identifiers SPDX deprecated as the licenses they meant" $
       map parseLicenseName ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0"]
         `shouldBe` [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only]
+
+    it "reads a license with an exception it knows as that license with that exception" $
+      map parseLicenseName ["GPL-3.0-or-later WITH GCC-exception-3.1", "Apache-2.0 WITH LLVM-exception", "LicenseRef-Some-Notice WITH Bison-exception-2.2"]
+        `shouldBe` [ LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31,
+                     LicenseNameWith LicenseNameApache2 ExceptionNameLLVM,
+                     LicenseNameWith (LicenseNameOther "LicenseRef-Some-Notice") ExceptionNameBison22
+                   ]
+
+    it "reads a license with an exception it does not know as an other license, which permits nothing until declared" $
+      parseLicenseName "GPL-2.0-or-later WITH Classpath-exception-2.0"
+        `shouldBe` LicenseNameOther "GPL-2.0-or-later WITH Classpath-exception-2.0"
 
     it "spells every known license differently" $
       map (parseLicenseName . renderLicenseName) knownLicenseNames `shouldBe` knownLicenseNames
@@ -73,7 +90,7 @@ spec = do
                      [LicenseNameApache2],
                      [LicenseNameApache2],
                      [LicenseNameApache2],
-                     [LicenseNameApache2WithLLVMException],
+                     [LicenseNameWith LicenseNameApache2 ExceptionNameLLVM],
                      [LicenseNameUnlicense],
                      [LicenseNameZlib],
                      [LicenseNameBSL1],
