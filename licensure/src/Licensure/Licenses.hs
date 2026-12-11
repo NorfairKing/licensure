@@ -107,7 +107,7 @@ licenseFor = \case
 licenseUnder :: Policy -> LicenseName -> License
 licenseUnder policy name = case licenseFor name of
   Just license -> license
-  Nothing -> case Map.lookup (renderLicenseName name) (policyLicenses policy) of
+  Nothing -> case Map.lookup (renderLicenseName name) (policyLicenseTerms policy) of
     Just terms -> declaredLicense name terms
     Nothing ->
       License

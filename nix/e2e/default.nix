@@ -397,6 +397,8 @@ in
 
   # The license files at the root of a source are found whatever its tarball
   # names its members from, and nothing below them is unpacked.
+  entries = import ./entries.nix { inherit pkgs; };
+
   dotted-source = pkgs.runCommand "e2e-dotted-source" { } ''
     root=${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0
     test -f $root/LICENSE

@@ -40,8 +40,8 @@ let
   # licensure knows and what its known file adds to that, and the check that
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, policyLicenses ? { } }: rec {
-    policy = sharedPolicy // { licenses = policyLicenses; };
+  run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { } }: rec {
+    policy = sharedPolicy // { inherit licenseTerms; };
     licenses = checkPkgs.licensure.licenses {
       inherit packages ours extraRoots parts policy;
       known = {
@@ -50,24 +50,19 @@ let
       };
     };
     inherit (licenses) obligations;
-    knownLicenses = checkPkgs.licensure.licenses {
-      inherit packages ours extraRoots policy;
-      parts = parts // entriesOf known;
-      known = mainKnown;
+    split = checkPkgs.licensure.stages.entries { inherit ours parts; };
+    knownObligations = checkPkgs.licensure.stages.obligations {
+      inherit packages extraRoots policy;
+      inherit (split) isOurs copyrightHeld ourPaths;
+      parts = split.parts // known.parts;
+      knownParts = mainKnown.parts;
     };
-    knownObligations = knownLicenses.obligations;
+    knownLicenses = checkPkgs.licensure.stages.fulfil {
+      obligations = knownObligations;
+      fulfilments = split.fulfilments // known.fulfilments;
+      knownFulfilments = mainKnown.fulfilments;
+    };
   };
-
-  # A known file's parts and fulfilments as entries of parts, as a user would
-  # write them, with one reason where each half has its own.
-  entriesOf = known: pkgs.lib.zipAttrsWith
-    (_: halves:
-      let
-        reasons = map (half: half.reason) (builtins.filter (half: half ? reason) halves);
-      in
-      pkgs.lib.foldl' pkgs.lib.recursiveUpdate { } halves
-      // pkgs.lib.optionalAttrs (reasons != [ ]) { reason = pkgs.lib.concatStringsSep " " (pkgs.lib.unique reasons); })
-    [ known.parts known.fulfilments ];
 
   # A program licensure accepts.
   accepted = args:
@@ -137,7 +132,7 @@ let
       # Its source holds no license file of its own, but that of its
       # repository.
       parts.feedback = {
-        text = sources.feedback + "/LICENSE";
+        notice.text = sources.feedback + "/LICENSE";
         sources.reason = "It is built from its src alone, which its author publishes.";
       };
     };
@@ -172,11 +167,15 @@ let
       parts = ownSources [ "opt-env-conf" ]
         // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-api-gen" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-cursor-gen" "smos-data" "smos-data-gen" "smos-directory" "smos-directory-gen" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-report-cursor-gen" "smos-report-gen" "smos-scheduler" "smos-server" "smos-server-gen" "smos-single" "smos-sync" "smos-sync-gen" "smos-web-assets" "smos-web-server" ]
         (name: {
-          text = sources.smos + "/LICENSE";
-          reason = "Its source holds no license file of its own, but its repository holds that of all its packages.";
+          notice = {
+            text = sources.smos + "/LICENSE";
+            reason = "Its source holds no license file of its own, but its repository holds that of all its packages.";
+          };
         } // pkgs.lib.optionalAttrs (builtins.elem name [ "smos-cursor" "smos-cursor-gen" ]) {
-          licenses = [ "MIT" ];
-          reason = "It declares no license, and its source holds no license file, but the LICENSE of the smos repository it is in is MIT, and is that of all its packages.";
+          licenses = {
+            are = [ "MIT" ];
+            reason = "It declares no license, but the LICENSE of the smos repository it is in is MIT.";
+          };
         });
       # Its release links to these files of its source rather than copying
       # them.
@@ -277,26 +276,36 @@ let
       packages = [ pkgs.ripgrep ];
       parts = {
         bstr = {
-          licenseFiles = [ "COPYING" "LICENSE-MIT" ];
-          reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+          notice = {
+            files = [ "COPYING" "LICENSE-MIT" ];
+            reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+          };
         };
         encoding_rs = {
-          licenseFiles = [ "COPYRIGHT" "LICENSE-APACHE" "LICENSE-WHATWG" ];
-          reason = "It is taken under Apache-2.0, with the data of the WHATWG under BSD-3-Clause in LICENSE-WHATWG, as COPYRIGHT says.";
+          notice = {
+            files = [ "COPYRIGHT" "LICENSE-APACHE" "LICENSE-WHATWG" ];
+            reason = "It is taken under Apache-2.0, with the data of the WHATWG under BSD-3-Clause in LICENSE-WHATWG, as COPYRIGHT says.";
+          };
         };
         encoding_rs_io = {
-          licenseFiles = [ "COPYING" "LICENSE-MIT" ];
-          reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+          notice = {
+            files = [ "COPYING" "LICENSE-MIT" ];
+            reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
+          };
         };
       };
       parts.pcre2-sys = {
         versions = [ "0.2.10" ];
-        cSources.unused = [ "upstream/" ];
-        reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.";
+        cSources = {
+          unused = [ "upstream/" ];
+          reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.";
+        };
       };
       parts.ripgrep = {
-        licenses = [ "Unlicense" ];
-        reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
+        licenses = {
+          are = [ "Unlicense" ];
+          reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
+        };
         vendored = {
           code = [ ];
           reason = "Its workspace holds only crates of its own; those it depends on are crates of their own.";
@@ -314,15 +323,18 @@ let
       # It declares no license.
       ours.copyrightHeld = authorHolds [ "marginalia" ];
       # libgit2-sys compiles in the wildmatch of Rich Salz.
-      policyLicenses."LicenseRef-Rich-Salz" = {
+      licenseTerms."LicenseRef-Rich-Salz" = {
         asks = "notice";
         reason = "Its terms ask that its source keeps its notice, that what is distributed acknowledges Rich Salz in its documentation, and that an altered version is marked as such; its notice on the licenses page names him, and the comment it is given with says who modified it.";
       };
       # The build script reads languages.json from the flake's input of tokei.
       parts = {
         marginalia.vendored = {
-          code = [{ name = "The comment syntax of tokei's languages.json"; licenses = [ "MIT" ]; }];
-          "The comment syntax of tokei's languages.json".texts = [ (sources.marginalia.inputs.tokei + "/LICENCE-MIT") ];
+          code = [{
+            name = "The comment syntax of tokei's languages.json";
+            licenses = [ "MIT" ];
+            texts = [ (sources.marginalia.inputs.tokei + "/LICENCE-MIT") ];
+          }];
           reason = "Its build script generates its table of comment syntax from the languages.json of tokei, which is under MIT or Apache-2.0, taken here under MIT; the rest of its source is its own.";
         };
         libgit2 = none "marginalia compiles in its own copy of libgit2 from the crate libgit2-sys, with none of nixpkgs'.";

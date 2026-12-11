@@ -400,6 +400,54 @@ spec = do
               licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] []]
             }
 
+    it "fulfils only the parts of the versions a fulfilment is scoped to" $
+      fulfil
+        ( Obligations
+            [ owing "a" SectionStatic [LicenseNameMIT] True False,
+              (owing "a" SectionShipped [LicenseNameMIT] True False)
+                { owedPartVersion = "2",
+                  owedPartSource = Just (StorePath "/src/a2")
+                }
+            ]
+        )
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "a",
+                    emptyFulfilment
+                      { fulfilmentVersions = Just ["1", "3"],
+                        fulfilmentText = Just (StorePath "/nix/store/h-a-notice")
+                      }
+                  )
+                ]
+          }
+        noInputs
+          { fulfilInputsSources = Map.fromList [(StorePath "/src/a2", source [("LICENSE", "four")] [])],
+            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-notice", "notice")]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "notice") [] []],
+              licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] []]
+            }
+
+    it "reports a fulfilment scoped to versions no part of its name has as stale" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "a",
+                    emptyFulfilment
+                      { fulfilmentVersions = Just ["2"],
+                        fulfilmentText = Just (StorePath "/nix/store/h-a-notice")
+                      }
+                  )
+                ]
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE", "one")] [])]}
+        `shouldBe` Left [FulfilProblemStale "a"]
+
     it "reports a fulfilment of a name that one of a version of every part of that name shadows as stale" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])

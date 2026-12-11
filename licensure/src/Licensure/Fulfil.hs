@@ -27,6 +27,7 @@ module Licensure.Fulfil
 where
 
 import Control.Applicative ((<|>))
+import Control.Monad (mfilter)
 import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
@@ -99,10 +100,15 @@ fulfil obligations fulfilments inputs =
 fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Origin)
 fulfilmentFor fulfilments name version =
   let lookupIn :: Map Text Fulfilment -> Maybe Fulfilment
-      lookupIn found = Map.lookup (versionedKey name version) found <|> Map.lookup name found
+      lookupIn found = Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup name found)
    in case lookupIn (fulfilmentsParts fulfilments) of
         Just fulfilment -> (fulfilment, OriginUser)
         Nothing -> (fromMaybe emptyFulfilment (lookupIn (fulfilmentsKnown fulfilments)), OriginKnown)
+
+-- | Whether a fulfilment is about a version of its part: every version, or
+-- one of those it names.
+aboutVersion :: Text -> Fulfilment -> Bool
+aboutVersion version fulfilment = maybe True (version `elem`) (fulfilmentVersions fulfilment)
 
 -- | The key of a fulfilment of one version of a part.
 versionedKey :: Text -> Text -> Text
@@ -348,19 +354,22 @@ staleFulfilmentProblems obligations fulfilments =
   let user = fulfilmentsParts fulfilments
       -- The user's fulfilment a part takes: that of its name and version,
       -- or else that of its name.
-      keyOf :: OwedPart -> Text
+      keyOf :: OwedPart -> Maybe Text
       keyOf part =
         let versioned = versionedKey (owedPartName part) (owedPartVersion part)
-         in if Map.member versioned user then versioned else owedPartName part
+         in if Map.member versioned user
+              then Just versioned
+              else owedPartName part <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (owedPartName part) user)
       -- What every part that takes a fulfilment vendors, because one
       -- fulfilment is about all of them.
       vendoredByKey :: Map Text (Set.Set Text)
       vendoredByKey =
         Map.fromListWith
           Set.union
-          [ (keyOf part, Set.fromList (map owedVendoredName (owedPartVendored part)))
+          [ (key, Set.fromList (map owedVendoredName (owedPartVendored part)))
           | part <- unObligations obligations,
-            owesAnything part
+            owesAnything part,
+            Just key <- [keyOf part]
           ]
    in concat
         [ case Map.lookup name vendoredByKey of

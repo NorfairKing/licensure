@@ -700,7 +700,7 @@ unneededTermsProblems manifest packages =
               ]
           )
    in [ OweProblemLicenseTermsUnneeded name
-      | name <- Map.keys (policyLicenses (manifestPolicy manifest)),
+      | name <- Map.keys (policyLicenseTerms (manifestPolicy manifest)),
         parseLicenseName name /= LicenseNameOther name || not (Set.member (LicenseNameOther name) used)
       ]
 
@@ -1024,7 +1024,7 @@ renderOweProblem = \case
         concat [Text.unpack audience, "."],
         case licenseFor license of
           Just _ -> "So it may not be used that way."
-          Nothing -> unwords ["licensure does not know that license, so if someone read it, say what it asks in", concat ["policy.licenses.\"", Text.unpack (renderLicenseName license), "\"."]]
+          Nothing -> unwords ["licensure does not know that license, so if someone read it, say what it asks in", concat ["policy.licenseTerms.\"", Text.unpack (renderLicenseName license), "\"."]]
       ]
   OweProblemUnfree name licenses ->
     unwords [concat [Text.unpack name, ":"], "it is in the runtime closure of what is distributed, under licenses that are not free, or none:", concat [renderLicenses licenses, "."]]
@@ -1076,7 +1076,7 @@ renderOweProblem = \case
   OweProblemDeclarationUnneeded declaration ->
     unwords [concat ["policy.declared.", Text.unpack (renderDeclaration declaration), ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
-    unwords [concat ["policy.licenses.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
+    unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->
     unwords [concat [Text.unpack name, ":"], "the code of", Text.unpack code, "it holds names no license, so say under which it is."]
   OweProblemStaleVendored name ->

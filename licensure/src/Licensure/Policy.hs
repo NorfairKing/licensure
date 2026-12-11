@@ -38,7 +38,7 @@ data Policy = Policy
     -- | What licenses licensure does not know ask, by the names parts give
     -- them, each with why, where someone read them.
     -- One that is not declared is taken to permit nothing.
-    policyLicenses :: !(Map Text LicenseTerms)
+    policyLicenseTerms :: !(Map Text LicenseTerms)
   }
   deriving (Show, Eq, Generic)
 
@@ -63,7 +63,7 @@ instance HasCodec Policy where
           "Everyone who receives or uses what is distributed, by name"
           .= policyAudiences
         <*> optionalFieldWithOmittedDefault "declared" noDeclarations "How we meet the obligations no licenses page can" .= policyDeclared
-        <*> optionalFieldWithOmittedDefault "licenses" mempty "What licenses licensure does not know ask, by name" .= policyLicenses
+        <*> optionalFieldWithOmittedDefault "licenseTerms" mempty "What licenses licensure does not know ask, by name" .= policyLicenseTerms
 
 data Audience = Audience
   { audienceBinaries :: !Binaries,

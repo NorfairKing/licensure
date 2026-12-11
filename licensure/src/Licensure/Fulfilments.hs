@@ -60,7 +60,9 @@ relFileCodec :: JSONCodec (Path Rel File)
 relFileCodec = bimapCodec (\s -> maybe (Left (unwords ["Not a relative file:", s])) Right (parseRelFile s)) fromRelFile stringCodec
 
 data Fulfilment = Fulfilment
-  { -- | Which of the license files at the root of its source make its notice,
+  { -- | The versions of the part it is about, if not all.
+    fulfilmentVersions :: !(Maybe [Text]),
+    -- | Which of the license files at the root of its source make its notice,
     -- where it holds several different ones, or where its licenses are
     -- several or were overridden, so that no one file can be assumed to be
     -- the notice of all of them.
@@ -84,7 +86,8 @@ instance Validity Fulfilment
 emptyFulfilment :: Fulfilment
 emptyFulfilment =
   Fulfilment
-    { fulfilmentLicenseFiles = Nothing,
+    { fulfilmentVersions = Nothing,
+      fulfilmentLicenseFiles = Nothing,
       fulfilmentExcludedLicenseFiles = [],
       fulfilmentText = Nothing,
       fulfilmentSources = Nothing,
@@ -96,7 +99,8 @@ instance HasCodec Fulfilment where
   codec =
     object "Fulfilment" $
       Fulfilment
-        <$> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
+        <$> optionalField "versions" "The versions of the part it is about, if not all" .= fulfilmentVersions
+        <*> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
         <*> optionalFieldWithOmittedDefault "excludedLicenseFiles" [] "Which license files at the root of its source are not about what is distributed" .= fulfilmentExcludedLicenseFiles
         <*> optionalField "text" "Its notice, as a file" .= fulfilmentText
         <*> optionalField "sources" "Its source" .= fulfilmentSources

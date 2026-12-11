@@ -1,0 +1,73 @@
+# How the builder's entries are split into what the two stages read, checked
+# as it evaluates: each case, what it is given, and what each stage must get.
+{ pkgs }:
+let
+  inherit (pkgs) lib;
+  inherit (pkgs.licensure.stages) entries;
+
+  # Whether evaluating something fails, as a key the builder does not know or
+  # a declaration without its reason must.
+  fails = value: !(builtins.tryEval (builtins.deepSeq value value)).success;
+
+  full = entries {
+    parts = {
+      lib = {
+        versions = [ "1" "2" ];
+        licenses = { are = [ "MIT" ]; reason = "It says so."; };
+        vendored = {
+          code = [{ name = "zlib"; licenses = [ "Zlib" ]; noticeFiles = [ "zlib/zlib.h" ]; }];
+          reason = "It holds zlib.";
+        };
+        notice = { files = [ "LICENSE" ]; excludedFiles = [ "COPYING" ]; reason = "COPYING is its programs'."; };
+        sources.reason = "Its src is all of it.";
+      };
+      binding.cSources = {
+        own = [ "cbits/" ];
+        vendored = [{ name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; inPartLicenseFiles = true; }];
+        reason = "Its cbits are its own.";
+      };
+      crate.choice = { are = [ "MIT" ]; reason = "It is taken under MIT."; };
+      only-notice.notice.text = ./entries.nix;
+    };
+    extraParts.bulma = { version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; notice.text = ./entries.nix; };
+  };
+
+  cases = {
+    "an entry's declarations go to the stage that reads each" = full.parts == {
+      lib = {
+        versions = [ "1" "2" ];
+        licenses = [ "MIT" ];
+        vendored = { code = [{ name = "zlib"; licenses = [ "Zlib" ]; }]; reason = "It holds zlib."; };
+        reason = "It says so.";
+      };
+      binding = {
+        cSources = { own = [ "cbits/" ]; vendored = [{ name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; }]; };
+        reason = "Its cbits are its own.";
+      };
+      crate.choice = { licenses = [ "MIT" ]; reason = "It is taken under MIT."; };
+    };
+    "an entry's notices and sources go to the second stage, scoped to its versions" = full.fulfilments == {
+      lib = {
+        versions = [ "1" "2" ];
+        licenseFiles = [ "LICENSE" ];
+        excludedLicenseFiles = [ "COPYING" ];
+        reason = "COPYING is its programs'.";
+        sources.reason = "Its src is all of it.";
+        vendored.zlib.noticeFiles = [ "zlib/zlib.h" ];
+      };
+      binding.vendored.xxHash.inPartLicenseFiles = true;
+      only-notice.text = ./entries.nix;
+      bulma.text = ./entries.nix;
+    };
+    "a part no walk finds is listed as one" = full.extraParts == [{ name = "bulma"; version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; }];
+    "what is ours can be named in a list" = (entries { ours.packages = [ "app" ]; }).isOurs "app" && !((entries { ours.packages = [ "app" ]; }).isOurs "other");
+    "what is ours can be a predicate" = (entries { ours.packages = lib.hasPrefix "app-"; }).isOurs "app-cli";
+    "a key it does not know fails" = fails (entries { parts.lib.licence = [ "MIT" ]; }).parts;
+    "a key it does not know fails in a nested declaration" = fails (entries { parts.lib.notice.file = [ "LICENSE" ]; }).fulfilments;
+    "a key it does not know fails in ours" = fails (entries { ours.copyright = { }; }).copyrightHeld;
+    "licenses without why fail" = fails (entries { parts.lib.licenses.are = [ "MIT" ]; }).parts;
+  };
+  failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
+in
+assert lib.assertMsg (failed == [ ]) "licensure's entries: these cases failed: ${lib.concatStringsSep "; " failed}";
+pkgs.runCommand "e2e-entries" { } "touch $out"

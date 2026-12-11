@@ -16,7 +16,7 @@
     "modificationPermitted": "Our terms permit modifying it for one's own use, and reverse engineering to debug that.",
     "relinkable": "We give them its object files."
   },
-  "licenses": {
+  "licenseTerms": {
     "LicenseRef-Notice": {
       "asks": "notice",
       "reason": "It asks that its notice be kept."

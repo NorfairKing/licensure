@@ -55,7 +55,7 @@ spec = do
                         audienceNetwork = NetworkInteraction
                       },
                 policyDeclared = noDeclarations,
-                policyLicenses = Map.empty
+                policyLicenseTerms = Map.empty
               }
           )
 
@@ -92,6 +92,6 @@ spec = do
                         declaredModificationPermitted = Just "Our terms permit modifying it for one's own use, and reverse engineering to debug that.",
                         declaredRelinkable = Just "We give them its object files."
                       },
-                  policyLicenses = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
+                  policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
                 }
           )

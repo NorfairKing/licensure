@@ -65,49 +65,58 @@ licenses = pkgs.licensure.licenses {
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.
     # One not declared permits nothing, so a part under it is refused.
-    licenses."LicenseRef-Rich-Salz" = {
+    licenseTerms."LicenseRef-Rich-Salz" = {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";
     };                                                      # default { }
   };
 
-  # What licensure cannot know, or knows wrong, about a part, by its name, or
-  # by name@version for one version of it. Every key is optional; reason says
-  # why, for whoever reads obligations.json.
+  # What licensure cannot know, or knows wrong, about a part, by its name.
+  # Every key is optional, and one it does not know fails. Each declaration
+  # says why in its reason, for whoever reads obligations.json.
   parts = {
     some-c-library = {
+      # The versions and outputs the entry is about, if not all; it applies
+      # only where no other output of the part is in the runtime closure.
+      versions = [ "1.2.3" ];                               # default: all
+      onlyOutputs = [ "lib" ];                              # default: all
       # Where nixpkgs is wrong about its licenses.
-      licenses = [ "LGPL-2.1-or-later" ];
+      licenses = {
+        are = [ "LGPL-2.1-or-later" ];
+        reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
+      };
       # Which license files at the root of its source make its notice, and
-      # which are about nothing distributed, wherever there is a choice.
-      licenseFiles = [ "COPYING.LIB" ];
-      excludedLicenseFiles = [ "COPYING" ];
-      reason = "Its library is LGPL, and COPYING is the license of its programs, which are not shipped.";
+      # which are about nothing distributed, wherever there is a choice; or
+      # its notice outright, where its source holds none.
+      notice = {
+        files = [ "COPYING.LIB" ];
+        excludedFiles = [ "COPYING" ];
+        reason = "COPYING is the license of its programs, which are not shipped.";
+      };
       # That what nixpkgs builds it from is all of its source, or what is.
-      sources.reason = "nixpkgs builds it from its src and patches alone.";
+      sources = {
+        paths = [ ];                                        # default [ ]
+        reason = "nixpkgs builds it from its src and patches alone.";
+      };
       # What code of other projects it holds, how that was found, and where
-      # the notice of each is.
+      # the notice of each is: noticeFiles, licenseFiles, spdxTexts, texts,
+      # or inPartLicenseFiles, that it is among the part's own license files.
       vendored = {
-        code = [ { name = "zlib"; licenses = [ "Zlib" ]; } ];
+        code = [ { name = "zlib"; licenses = [ "Zlib" ]; noticeFiles = [ "third_party/zlib/zlib.h" ]; } ];
         reason = "Its third_party holds a copy of zlib, and nothing else of others.";
-        zlib.noticeFiles = [ "third_party/zlib/zlib.h" ];
       };
     };
     # Whose each foreign file is that a Haskell package or a crate compiles or
     # includes, by path: one ending in a slash is everything under it, and ./
-    # every file.
-    my-c-binding.cSources.own = [ "cbits/binding.c" "include/binding.h" ];
-    another-binding = {
-      cSources = {
-        own = [ "cbits/hash.c" ];
-        vendored = [ { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; } ];
-        unused = [ "xxHash/tests/" ];
-      };
+    # every file; what it holds of others takes the notice keys of vendored.
+    my-c-binding.cSources = {
+      own = [ "cbits/" ];
+      vendored = [ { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; noticeFiles = [ "xxHash/xxhash.h" ]; } ];
+      unused = [ "xxHash/tests/" ];
       reason = "Its tests are never compiled.";
-      vendored.xxHash.noticeFiles = [ "xxHash/xxhash.h" ];
     };
-    # A notice given outright, where its source holds none.
-    a-tool.text = ./a-tool-LICENSE;
+    # A notice given outright.
+    a-tool.notice.text = ./a-tool-LICENSE;
     # An obligation licensure derives that does not apply: notice, source, or
     # networkSource, the source owed to those who use what is distributed over
     # a network, where they never interact with it.
@@ -116,22 +125,26 @@ licenses = pkgs.licensure.licenses {
     # static, dynamic, shipped, or none.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # How the dependencies it vendors where no walk can see are accounted for.
-    a-rust-tool.opaque = "Its crates are listed as parts of their own.";
+    a-rust-tool.opaque = "Its crates are listed in extraParts.";
     # Which choice its licenses leave it is used under, where licensure would
     # take another.
-    some-crate.choice = { licenses = [ "Apache-2.0" ]; reason = "..."; };
-    # One version of a part of a name that another version shares.
-    "zstd@0.1.3.0".licenseFiles = [ "LICENSE" ];
-    # A part no walk finds, such as a web asset fetched with fetchurl.
-    bulma = {
-      extra = { version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; };
-      text = ./bulma-LICENSE;
-    };
+    some-crate.choice = { are = [ "Apache-2.0" ]; reason = "We take it under Apache-2.0."; };
   };                                                        # default { }
 
-  # Libraries needed from outside the dynamic loader's search path, by
-  # soname, and why.
+  # Parts no walk finds, such as a web asset fetched with fetchurl, by name,
+  # with its notice, sources and obligations as for parts.
+  extraParts.bulma = {
+    version = "1.0.4";
+    licenses = [ "MIT" ];
+    use = "embedded";
+    notice.text = ./bulma-LICENSE;
+  };                                                        # default { }
+
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
+
+  # What licensure knows about parts many users distribute; replace it only
+  # to check licensure itself.
+  known = import "${licensure}/nix/known.nix";               # default
 };
 ```
 

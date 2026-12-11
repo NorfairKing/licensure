@@ -935,7 +935,7 @@ spec = do
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
-                { policyLicenses =
+                { policyLicenseTerms =
                     Map.fromList
                       [ ("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept."),
                         ("LicenseRef-Nothing", LicenseTerms AsksNothing "It is a dedication to the public domain.")
@@ -956,7 +956,7 @@ spec = do
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
-                { policyLicenses = Map.fromList [("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept.")]
+                { policyLicenseTerms = Map.fromList [("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept.")]
                 },
             manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (PackageLicense (LicenseNameOther "LicenseRef-Notice") True)]}]
           }
@@ -968,7 +968,7 @@ spec = do
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
-                { policyLicenses =
+                { policyLicenseTerms =
                     Map.fromList
                       [ ("LicenseRef-Gone", LicenseTerms AsksNotice "It asks that its notice be kept."),
                         ("MIT", LicenseTerms AsksNothing "Not so.")

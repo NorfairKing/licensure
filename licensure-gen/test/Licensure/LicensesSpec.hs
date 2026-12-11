@@ -21,7 +21,7 @@ spec = do
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
             policyDeclared = noDeclarations,
-            policyLicenses = Map.empty
+            policyLicenseTerms = Map.empty
           }
 
   describe "licenseFor" $ do
@@ -154,17 +154,17 @@ spec = do
 
     it "takes a license the policy declares to ask its notice as permitting everything, for its notice" $
       evaluate
-        (licenseUnder policy {policyLicenses = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice"))
+        (licenseUnder policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice"))
         (activityOf SectionStatic ModifiedPatched recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "LicenseRef-Notice") "the policy" ObligationNotice]
 
     it "takes what licensure knows of a license over what the policy declares of it" $
-      licenseUnder policy {policyLicenses = Map.singleton "GPL-3.0-only" (LicenseTerms AsksNothing "Wrong.")} LicenseNameGPL3Only
+      licenseUnder policy {policyLicenseTerms = Map.singleton "GPL-3.0-only" (LicenseTerms AsksNothing "Wrong.")} LicenseNameGPL3Only
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
   describe "combinesInto" $ do
     it "combines what a license the policy declares covers into anything" $
-      combinesInto policy {policyLicenses = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
+      combinesInto policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
         `shouldBe` True
 
     it "combines what a license nobody read covers into nothing but itself" $
