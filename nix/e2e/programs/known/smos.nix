@@ -8,18 +8,21 @@ let
   amazonkaSources.sources.reason = "nixpkgs builds it from its directory of the snapshot of amazonka's repository that it fetches, alone.";
 in
 {
-  parts = { inherit (shared.parts) alex brotli bzip2 curl elfutils gcc glibc hashable json-c krb5 libffi libpsl libunistring ncurses nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite tzdata xgcc xz zlib; zstd = shared.withHaskellLibrary.zstd; };
+  parts = {
+    inherit (shared.parts) brotli bzip2 curl elfutils gcc glibc json-c krb5 libffi libpsl libunistring ncurses nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite time-hourglass tzdata xgcc xz zlib;
+    zstd = shared.withHaskellLibrary.zstd;
+  };
   fulfilments = {
-    inherit (shared.fulfilments) bzip2 glibc hashable ngtcp2;
+    inherit (shared.fulfilments) glibc ngtcp2;
     # The tz database; the Haskell library of the same name holds one LICENSE.
-    "tzdata@2025c" = shared.fulfilments.tzdata;
+    "tzdata@2026f" = shared.fulfilments.tzdata;
     # The Haskell library, whose copy of zstd is under zstd/, beside the C
     # library of the same name that nix/known.nix knows.
-    "zstd@0.1.3.0" = {
+    "zstd@0.1.4.0" = {
       licenseFiles = [ "LICENSE" ];
-      reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice, and its LICENSE is the BSD license of zstd, the same as the zstd/LICENSE of its copy.";
+      reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice, and its LICENSE is the BSD license of zstd, which the zstd/LICENSE of its copy also is, with Meta for Facebook as its holder.";
       vendored = {
-        zstd.inPartLicenseFiles = true;
+        zstd.licenseFiles = [ "zstd/LICENSE" ];
         libdivsufsort.noticeFiles = [ "zstd/lib/dictBuilder/divsufsort.c" ];
       };
     };

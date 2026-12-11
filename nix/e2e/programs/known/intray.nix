@@ -4,6 +4,6 @@ let
   shared = import ./shared.nix;
 in
 {
-  parts = { inherit (shared.parts) brotli curl elfutils gcc glibc json-c krb5 libffi libpsl nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite xgcc xz zlib zstd; };
+  parts = { inherit (shared.parts) brotli curl elfutils gcc glibc json-c krb5 libffi libpsl nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list sqlite time-hourglass xgcc xz zlib zstd; };
   fulfilments = { inherit (shared.fulfilments) glibc ngtcp2; };
 }

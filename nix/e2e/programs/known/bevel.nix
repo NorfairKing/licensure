@@ -19,11 +19,21 @@ let
 in
 {
   parts = {
-    inherit (shared.parts) brotli curl elfutils gcc glibc json-c krb5 libffi libpsl musl nghttp2 nghttp3 ngtcp2 openssl postgresql publicsuffix-list rustc sqlite xgcc xz zlib zstd;
+    inherit (shared.parts) brotli curl elfutils gcc glibc json-c krb5 libffi libpsl musl nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list rustc sqlite time-hourglass xgcc xz zlib zstd;
     nix = {
-      versions = [ "0.29.0" ];
+      versions = [ "0.29.0" "0.32.0" ];
       cSources.unused = [ "test/" ];
       reason = "Its only foreign file is a kernel module its tests load.";
+    };
+    psm = {
+      versions = [ "0.1.32" ];
+      cSources.own = [ "src/arch/" ];
+      reason = "Its foreign files are its own assembly for each platform, of which its build script assembles only that of the target.";
+    };
+    stacker = {
+      versions = [ "0.1.25" ];
+      cSources.own = [ "src/arch/" ];
+      reason = "Its foreign files are its own, and its build script compiles them only for Windows.";
     };
     signal-hook = {
       versions = [ "0.3.18" ];
@@ -31,7 +41,7 @@ in
       reason = "Its only foreign file is its own.";
     };
     sqlite3-src = {
-      versions = [ "0.7.0" ];
+      versions = [ "0.7.2" ];
       cSources.vendored = [{ name = "SQLite"; licenses = [ "publicDomain" ]; files = [ "source/" ]; }];
       reason = "Its source directory is the amalgamation of SQLite and its shell.";
     };
@@ -49,6 +59,7 @@ in
       reason = "It is taken under MIT, and LICENSE.md says it is under Apache-2.0 or MIT, and carries the notice of the code of Go its compact feature compiles in.";
     };
     nucleo-matcher.sources.reason = "rustPlatform builds bevel-select with its crate as crates.io publishes it, which the Cargo.lock of bevel-select pins by its checksum.";
+    rand_core = copyrightAndMit;
     ratatui-termina = {
       text = ./notices/ratatui.txt;
       reason = "Its crate holds no license file, and its Cargo.toml says it is under MIT; this is the LICENSE of ratatui's repository at e665c36cb14752a61cd777fbd06dbef8474f2add, which it was published from.";

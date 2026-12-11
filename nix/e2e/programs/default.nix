@@ -143,9 +143,7 @@ let
       ours.packages = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
       # They declare no license, and only their author has committed to them.
       ours.copyrightHeld = soleAuthor [ "hopinion" "hopinion-rules" "hopinion-hie" ];
-      parts = ownSources [ "opt-env-conf" ] // {
-        postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
-      };
+      parts = ownSources [ "opt-env-conf" ];
     };
     smos = accepted {
       checkPkgs = pkgsOf sources.smos;
@@ -161,7 +159,10 @@ let
       # Others have contributed to the packages of smos's repository, whose
       # LICENSE is their notice.
       parts = ownSources [ "opt-env-conf" ]
-        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
+        // {
+        bash = none "Only the tz database is built with it, for the shebang of its tzselect; smos's packages take the tz database for their test suites alone, so neither is distributed.";
+      }
+        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
         (name: {
           notice = {
             text = sources.smos + "/LICENSE";
@@ -185,7 +186,7 @@ let
       ours.packages = ofAuthor "intray";
       # They declare no license nixpkgs knows, or hold no license file to give
       # their notice with, and their author holds the whole copyright of them.
-      ours.copyrightHeld = authorHolds [ "intray-api" "intray-api-gen" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
+      ours.copyrightHeld = authorHolds [ "intray-api" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
         // soleAuthor [ "mergeless" "mergeless-persistent" ];
       parts = ownSources [ "opt-env-conf" ];
     };
@@ -207,10 +208,12 @@ let
       checkPkgs = pkgsOf sources.autorecorder;
       known = import ./known/autorecorder.nix;
       packages = [ (default sources.autorecorder) ];
+      # Its wrapper puts a copy of util-linux's setsid on its PATH.
+      extraRoots = [ (default sources.autorecorder).passthru.setsid ];
       ours.packages = ofAuthor "autorecorder";
       # They declare MIT, but hold no license file to give its notice with.
       ours.copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
-          };
+    };
     dnscheck = accepted {
       checkPkgs = pkgsOf sources.dnscheck;
       known = import ./known/dnscheck.nix;
@@ -255,7 +258,7 @@ let
       ours.packages = ofAuthor "bevel";
       # They declare no license nixpkgs knows, or an unfree one, or MIT, but
       # hold no license file to give its notice with.
-      ours.copyrightHeld = authorHolds [ "bevel-api" "bevel-api-gen" "bevel-api-server" "bevel-api-server-data" "bevel-api-server-data-gen" "bevel-api-server-gen" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-client-data-gen" "bevel-data" "bevel-data-gen" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ]
+      ours.copyrightHeld = authorHolds [ "bevel-api" "bevel-api-server" "bevel-api-server-data" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-data" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ]
         // soleAuthor [ "appendful" "appendful-persistent" "genvalidity-appendful" "prometheus-ghc-stats" "prometheus-wai" ];
       parts = ownSources [ "opt-env-conf" ] // {
         x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";

@@ -20,9 +20,9 @@ let
 in
 {
   parts = {
-    inherit (shared.parts) gcc glibc openssl rustc xgcc;
+    inherit (shared.parts) gcc glibc openssl xgcc;
     # It has the C library alone.
-    zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.3.2" ]; };
+    zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.4" ]; };
     libgit2-sys = {
       versions = [ "0.17.0+1.8.1" ];
       cSources = {
@@ -49,7 +49,7 @@ in
       reason = "Its build script compiles libgit2's src/libgit2 and src/util, with its bundled llhttp, xdiff and PCRE, and takes zlib from libz-sys; NTLM, winhttp and the command line program are never compiled. libgit2's own files hold the basename of Android, under BSD-2-Clause, and xoroshiro256**, dedicated to the public domain; src/util holds khash, Swenson's Timsort, the UTF-8 decoder of the Public Software Group, and in util.c MurmurHash3 and the bsearch of BSD, and the wildmatch of Rich Salz, under the terms its COPYING gives.";
     };
     libssh2-sys = {
-      versions = [ "0.3.1" ];
+      versions = [ "0.3.4" ];
       cSources.vendored = [
         { name = "libssh2"; licenses = [ "BSD-3-Clause" ]; files = [ "libssh2/" ]; }
         { name = "bcrypt_pbkdf by Ted Unangst"; licenses = [ "ISC" ]; files = [ "libssh2/src/bcrypt_pbkdf.c" ]; }
@@ -58,10 +58,10 @@ in
         { name = "ChaCha by D. J. Bernstein"; licenses = [ "publicDomain" ]; files = [ "libssh2/src/chacha.c" "libssh2/src/chacha.h" ]; }
         { name = "Poly1305 by Andrew Moon"; licenses = [ "publicDomain" ]; files = [ "libssh2/src/poly1305.c" "libssh2/src/poly1305.h" ]; }
       ];
-      reason = "Everything foreign under it is libssh2's, which holds the code of others that libssh2 of nixpkgs compiles in, as nix/known.nix says.";
+      reason = "Everything foreign under it is libssh2's, which holds the code of others that libssh2 of nixpkgs compiles in, as nix/known.nix says; the code its agent.c takes from the Windows port of OpenSSH is only compiled for Windows.";
     };
     libz-sys = {
-      versions = [ "1.1.29" ];
+      versions = [ "1.1.33" ];
       cSources = {
         own = [ "src/smoke.c" ];
         vendored = [
@@ -72,7 +72,7 @@ in
       reason = "Its build script compiles its copy of zlib, or of zlib-ng, only where no zlib of the system is found.";
     };
     openssl-sys = {
-      versions = [ "0.9.116" ];
+      versions = [ "0.9.118" ];
       cSources.own = [ "build/expando.c" ];
       reason = "Its build script only preprocesses build/expando.c, to read which version of OpenSSL it builds against.";
     };
@@ -86,7 +86,7 @@ in
       reason = "src/unicode holds headers of ICU, under its license since ICU 58; src/wasm is only compiled with its wasm feature.";
     };
     tree-sitter-language = {
-      versions = [ "0.1.7" ];
+      versions = [ "0.1.9" ];
       cSources.unused = [ "wasm/" ];
       reason = "Its wasm directory is the C library it builds grammars with for WebAssembly, which nothing builds for this platform.";
     };
@@ -100,7 +100,7 @@ in
     tree-sitter-typescript = grammar [ "0.23.2" ] [ "common/" "tsx/src/" "typescript/src/" ];
   };
   fulfilments = {
-    inherit (shared.fulfilments) glibc rustc;
+    inherit (shared.fulfilments) glibc;
     libgit2-sys = {
       sources.reason = "crane builds marginalia with its crate as crates.io publishes it, which the Cargo.lock of marginalia pins by its checksum.";
       vendored = {
@@ -151,6 +151,10 @@ in
     utf8_iter = {
       licenseFiles = [ "COPYRIGHT" "LICENSE-APACHE" ];
       reason = "It is taken under Apache-2.0, and COPYRIGHT names its holder, says it is under Apache-2.0 or MIT, at the recipient's choice, and carries the notice of the code of Rust it adapts.";
+    };
+    utf_types = {
+      licenseFiles = [ "COPYRIGHT" "LICENSE-APACHE" ];
+      reason = "It is taken under Apache-2.0, and COPYRIGHT names its holder and says it is under Apache-2.0 or MIT, at the recipient's choice.";
     };
   };
 }
