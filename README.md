@@ -280,3 +280,23 @@ Edits made after the patch phase, such as in preConfigure, are not seen.
 Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.
+
+## What licensure does not check
+
+licensure checks what licenses ask of whoever copies, modifies, combines or
+distributes what they cover, and of their advertising.
+It does not check:
+
+- what licenses say of patents beyond what they ask of a distributor, such as
+  Apache 2.0's §3, MPL 2.0's §5.2 or Artistic 2.0's §14, which end a license
+  for whoever sues over a patent;
+- that a license grants no trademark, as Apache 2.0's §6 or MPL 2.0's §2.3
+  say, which leaves trademark law to apply;
+- what a licensor may ask later, such as CC-BY 4.0's §3(a)(3), which asks
+  that an attribution be removed where the licensor asks;
+- terms a notice adds to its license, such as additional terms under §7 of
+  the GPL 3, beyond showing that notice.
+
+It takes the licenses nixpkgs or an entry gives a part to be all of them, so
+code that carries a notice its license names nowhere, such as MPL 2.0's
+Exhibit B, is held to its license only once an entry says so.
