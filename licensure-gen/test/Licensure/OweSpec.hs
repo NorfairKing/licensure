@@ -1130,6 +1130,28 @@ spec = do
               ]
           )
 
+    it "takes the licenses of what is ours from what is distributed and what of what we hold is in it, and not from what we hold that is not" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) noDeclarations Map.empty,
+            manifestCopyrightHeld = Map.fromList [("unused-held", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL3Only True)]},
+                (package "app" "1" [ExpressionLeaf (PackageLicense LicenseNameMIT True)])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (package "unused-held" "1" [ExpressionLeaf (PackageLicense (LicenseNameOther "unknown") False)]) {packageOurs = True}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lgpl" "1" SectionStatic [LicenseNameLGPL3Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable, ObligationModificationPermitted]},
+                owed "app" "1" SectionShipped [LicenseNameMIT] True False
+              ]
+          )
+
     it "reports opaque dependencies of what is used or ours, unless said to be accounted for, and of nothing unused" $
       run
         emptyManifest

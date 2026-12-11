@@ -89,7 +89,11 @@ obligationsOf manifest inputs =
       held :: Package -> Bool
       held package = Map.member (packageName package) (manifestCopyrightHeld manifest)
       theirs = filter (not . held) packages
-      ourWork = ourWorkOf [package | package <- packages, packageDistributed package || held package]
+      -- What we hold the copyright of is ours to offer as we choose, but what
+      -- of it is not part of what is distributed offers nothing to anyone.
+      inWhatIsDistributed :: Package -> Bool
+      inWhatIsDistributed package = packageLinkedIn package || packageDistributed package || not (null (closureOutputs inClosure package))
+      ourWork = ourWorkOf [package | package <- packages, packageDistributed package || (held package && inWhatIsDistributed package)]
       derived :: Package -> Derived
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
       decided :: [(Package, Either OweProblem Use)]
@@ -112,7 +116,7 @@ obligationsOf manifest inputs =
       -- What we hold the whole copyright of binds us only for the code of
       -- other projects it holds, which, of any kind, must still be accounted
       -- for where it is linked against, distributed or shipped.
-      heldUsed = [package | package <- packages, held package, packageLinkedIn package || packageDistributed package || not (null (closureOutputs inClosure package))]
+      heldUsed = [package | package <- packages, held package, inWhatIsDistributed package]
       oursResults = [oursPart policy ourWork foreignSources (overrideOf package) package | package <- heldUsed]
       (partProblems, foundParts) = partitionResults (results ++ oursResults)
       extraOverride :: ExtraPart -> (PartOverride, Origin)

@@ -40,8 +40,8 @@ let
   # licensure knows and what its known file adds to that, and the check that
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { } }: rec {
-    policy = sharedPolicy // { inherit licenseTerms; };
+  run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
+    policy = sharedPolicy // { inherit licenseTerms declared; };
     licenses = checkPkgs.licensure.licenses {
       inherit packages ours extraRoots parts policy;
       known = {
@@ -136,10 +136,7 @@ let
         sources.reason = "It is built from its src alone, which its author publishes.";
       };
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    hopinion = rejected {
+    hopinion = accepted {
       checkPkgs = pkgsOf sources.hopinion;
       known = import ./known/hopinion.nix;
       packages = [ (default sources.hopinion) ];
@@ -150,10 +147,7 @@ let
         postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
       };
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    smos = rejected {
+    smos = accepted {
       checkPkgs = pkgsOf sources.smos;
       known = import ./known/smos.nix;
       # What it releases, but for the test libraries its packages also build,
@@ -183,13 +177,11 @@ let
       # them.
       ours.paths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    intray = rejected {
+    intray = accepted {
       checkPkgs = pkgsOf sources.intray;
       known = import ./known/intray.nix;
-      packages = released sources.intray;
+      # What it releases, but for the test libraries its packages also build.
+      packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.intray);
       ours.packages = ofAuthor "intray";
       # They declare no license nixpkgs knows, or hold no license file to give
       # their notice with, and their author holds the whole copyright of them.
@@ -219,17 +211,17 @@ let
       # They declare MIT, but hold no license file to give its notice with.
       ours.copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
           };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    dnscheck = rejected {
+    dnscheck = accepted {
       checkPkgs = pkgsOf sources.dnscheck;
       known = import ./known/dnscheck.nix;
       packages = [ (default sources.dnscheck) ];
       ours.packages = ofAuthor "dnscheck";
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
-      ours.copyrightHeld = authorHolds [ "dnscheck" "sydtest" ];
+      ours.copyrightHeld = authorHolds [ "dnscheck" "sydtest" "sydtest-mutation-runtime" ];
+      # It runs its checks with sydtest, which is under the Sydtest License,
+      # not a free one, so the terms of what is distributed are its author's.
+      declared.modificationPermitted = "Its author, who holds the whole copyright of it and of sydtest, permits modifying them for one's own use, and reverse engineering them to debug that.";
       parts = ownSources [ "opt-env-conf" ];
     };
     linkcheck = accepted {
@@ -242,26 +234,24 @@ let
       ours.copyrightHeld = soleAuthor [ "validity-network-uri" ];
       parts = ownSources [ "opt-env-conf" ];
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    upcheck = rejected {
+    upcheck = accepted {
       checkPkgs = pkgsOf sources.upcheck;
       known = import ./known/upcheck.nix;
       packages = [ (default sources.upcheck) ];
       ours.packages = ofAuthor "upcheck";
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
-      ours.copyrightHeld = authorHolds [ "upcheck" "sydtest" ];
+      ours.copyrightHeld = authorHolds [ "upcheck" "sydtest" "sydtest-mutation-runtime" ];
+      # It runs its checks with sydtest, which is under the Sydtest License,
+      # not a free one, so the terms of what is distributed are its author's.
+      declared.modificationPermitted = "Its author, who holds the whole copyright of it and of sydtest, permits modifying them for one's own use, and reverse engineering them to debug that.";
       parts = ownSources [ "opt-env-conf" ];
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    bevel = rejected {
+    bevel = accepted {
       checkPkgs = pkgsOf sources.bevel;
       known = import ./known/bevel.nix;
-      packages = released sources.bevel;
+      # What it releases, but for the test libraries its packages also build.
+      packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.bevel);
       ours.packages = ofAuthor "bevel";
       # They declare no license nixpkgs knows, or an unfree one, or MIT, but
       # hold no license file to give its notice with.
@@ -314,10 +304,7 @@ let
         };
       };
     };
-    # It, or what of its author's it holds, is all rights reserved, which
-    # does not permit what the LGPL of what it links asks, until its author
-    # licenses it.
-    marginalia = rejected {
+    marginalia = accepted {
       checkPkgs = pkgsOf sources.marginalia;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
