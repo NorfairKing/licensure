@@ -11,6 +11,9 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
+-- | Creative Commons' Attribution 4.0, whose conditions bind sharing what it
+-- covers, which its §1(i) counts making it available to the public as, so
+-- that they bind towards those who use it over a network as well.
 ccBY4 :: License
 ccBY4 =
   License
@@ -20,6 +23,8 @@ ccBY4 =
           [ permitsEverything "§2(a)",
             [ clause "§3(a)" conveyed (obliges ObligationNotice),
               clause "§3(a)(1)(B)" (conveyed .&& modified) (obliges ObligationChangesMarked),
+              clause "§3(a), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNotice),
+              clause "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction .&& modified) (obliges ObligationChangesMarked),
               clause "§2(a)(1)(B) and §3(a)(4)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
           ],

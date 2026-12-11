@@ -376,6 +376,23 @@ spec = do
             Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesDated
           ]
 
+    it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those who use it over a network, as its §1(i) counts making it available to them as sharing it" $
+      evaluate
+        (licenseUnder policy LicenseNameCCBY4)
+        ( activityOf
+            SectionShipped
+            FormSource
+            ModifiedChanged
+            recipients
+              { audienceBinaries = BinariesWithheld,
+                audienceNetwork = NetworkInteraction
+              }
+        )
+        `shouldBe` TermsPermitted
+          [ Activation LicenseNameCCBY4 "§3(a), as §1(i) counts making it available as sharing it" ObligationNotice,
+            Activation LicenseNameCCBY4 "§3(a)(1)(B), as §1(i) counts making it available as sharing it" ObligationChangesMarked
+          ]
+
     it "asks of the changes to a modified part under Henry Spencer's 1999 license only in copies in source form" $
       map
         (\form -> evaluate (licenseUnder policy LicenseNameSpencer99) (activityOf SectionShipped form ModifiedChanged recipients))

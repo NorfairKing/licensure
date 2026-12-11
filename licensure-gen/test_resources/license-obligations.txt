@@ -980,62 +980,62 @@ CC0-1.0, embedded, both, modified, neither: nothing
 CC0-1.0, embedded, both, modified, receiving without being charged, advertised to: nothing
 CC-BY-4.0, static, object, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, static, object, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, static, object, unmodified, over a network: nothing
+CC-BY-4.0, static, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, static, object, unmodified, neither: nothing
 CC-BY-4.0, static, object, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, static, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, static, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, static, object, modified, over a network: nothing
+CC-BY-4.0, static, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, static, object, modified, neither: nothing
 CC-BY-4.0, static, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, dynamic, object, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, dynamic, object, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, dynamic, object, unmodified, over a network: nothing
+CC-BY-4.0, dynamic, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, dynamic, object, unmodified, neither: nothing
 CC-BY-4.0, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, dynamic, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, dynamic, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, dynamic, object, modified, over a network: nothing
+CC-BY-4.0, dynamic, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, dynamic, object, modified, neither: nothing
 CC-BY-4.0, dynamic, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, dynamic, with scripts, unmodified, over a network: nothing
+CC-BY-4.0, dynamic, with scripts, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, dynamic, with scripts, unmodified, neither: nothing
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, dynamic, with scripts, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, dynamic, with scripts, modified, over a network: nothing
+CC-BY-4.0, dynamic, with scripts, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, dynamic, with scripts, modified, neither: nothing
 CC-BY-4.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, object, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, shipped, object, unmodified, over a network: nothing
+CC-BY-4.0, shipped, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, object, unmodified, neither: nothing
 CC-BY-4.0, shipped, object, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, shipped, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, shipped, object, modified, over a network: nothing
+CC-BY-4.0, shipped, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, object, modified, neither: nothing
 CC-BY-4.0, shipped, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, source, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, shipped, source, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, shipped, source, unmodified, over a network: nothing
+CC-BY-4.0, shipped, source, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, source, unmodified, neither: nothing
 CC-BY-4.0, shipped, source, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, shipped, source, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, source, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, shipped, source, modified, over a network: nothing
+CC-BY-4.0, shipped, source, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, source, modified, neither: nothing
 CC-BY-4.0, shipped, source, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, with scripts, unmodified, receiving: notice (§3(a))
 CC-BY-4.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (§3(a))
-CC-BY-4.0, shipped, with scripts, unmodified, over a network: nothing
+CC-BY-4.0, shipped, with scripts, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, with scripts, unmodified, neither: nothing
 CC-BY-4.0, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§3(a))
 CC-BY-4.0, shipped, with scripts, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, shipped, with scripts, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B))
-CC-BY-4.0, shipped, with scripts, modified, over a network: nothing
+CC-BY-4.0, shipped, with scripts, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, shipped, with scripts, modified, neither: nothing
 CC-BY-4.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B))
 CC-BY-4.0, embedded, both, unmodified, receiving: notice (§3(a))
