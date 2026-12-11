@@ -136,7 +136,9 @@ licenses = pkgs.licensure.licenses {
       # only where no other output of the part is in the runtime closure.
       versions = [ "1.2.3" ];                               # default: all
       onlyOutputs = [ "lib" ];                              # default: all
-      # Where nixpkgs is wrong about its licenses.
+      # Where nixpkgs is wrong about its licenses, such as for code that carries
+      # the notice of MPL 2.0's Exhibit B, which nixpkgs calls MPL-2.0, and
+      # which is MPL-2.0-no-copyleft-exception.
       licenses = {
         are = [ "LGPL-2.1-or-later" ];
         reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";

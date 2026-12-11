@@ -66,6 +66,7 @@ licenseFor = \case
   LicenseNameMIT -> Just mit
   LicenseNameMIT0 -> Just mit0
   LicenseNameMPL2 -> Just mpl2
+  LicenseNameMPL2NoCopyleftException -> Just mpl2NoCopyleftException
   LicenseNameNCSA -> Just ncsa
   LicenseNameOFL11 -> Just ofl11
   LicenseNameOpenSSL -> Just openSSL

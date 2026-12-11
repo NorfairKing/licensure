@@ -4,6 +4,7 @@
 -- those are part of.
 module Licensure.License.Weak
   ( mpl2,
+    mpl2NoCopyleftException,
     artistic1,
     artistic1Perl,
     artistic2,
@@ -14,26 +15,45 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
+-- | What MPL 2.0 asks of what it covers, under either name it goes by.
+mpl2Clauses :: [Clause]
+mpl2Clauses =
+  concat
+    [ permitsEverything "§2.1",
+      [ clause "§3.4" conveyed (obliges ObligationNotice),
+        -- Copies in source form are their own source, as §3.1 says.
+        clause "§3.2(a)" (conveyed .&& objectForm) (obliges ObligationSource),
+        clause "§3.1 and §3.2(b)" conveyed (obliges ObligationNoFurtherRestrictions),
+        -- Modifications of what it covers are Covered Software, as §1.4
+        -- and §1.10 say, which §3.1 asks to be under it.
+        clause "§3.1" (conveyed .&& modified) (obliges ObligationChangesLicensed)
+      ]
+    ]
+
+-- | MPL 2.0, as a part that goes by its name alone has it: without Exhibit B,
+-- which no name of it says a file carries otherwise.
 mpl2 :: License
 mpl2 =
   License
     { licenseName = LicenseNameMPL2,
       licenseClauses =
-        concat
-          [ permitsEverything "§2.1",
-            [ clause "§3.4" conveyed (obliges ObligationNotice),
-              -- Copies in source form are their own source, as §3.1 says.
-              clause "§3.2(a)" (conveyed .&& objectForm) (obliges ObligationSource),
-              clause "§3.1 and §3.2(b)" conveyed (obliges ObligationNoFurtherRestrictions),
-              -- Modifications of what it covers are Covered Software, as §1.4
-              -- and §1.10 say, which §3.1 asks to be under it.
-              clause "§3.1" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-              -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL
-              -- 3, or later versions of them, of which the LGPL asks nothing of
-              -- a whole, and so is left out.
-              clause "§3.3" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
-            ]
-          ],
+        mpl2Clauses
+          ++ [ -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL
+               -- 3, or later versions of them, of which the LGPL asks nothing of
+               -- a whole, and so is left out.
+               clause "§3.3" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+             ],
+      licenseVersions = []
+    }
+
+-- | MPL 2.0 with the notice of its Exhibit B, which makes what it covers
+-- Incompatible With Secondary Licenses, so that §3.3 lets it be part of no
+-- whole under them.
+mpl2NoCopyleftException :: License
+mpl2NoCopyleftException =
+  License
+    { licenseName = LicenseNameMPL2NoCopyleftException,
+      licenseClauses = mpl2Clauses,
       licenseVersions = []
     }
 

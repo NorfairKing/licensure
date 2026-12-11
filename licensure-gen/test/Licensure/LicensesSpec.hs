@@ -778,6 +778,16 @@ spec = do
                 ]
             }
 
+    it "permits code under MPL 2.0 to be part of a whole under a secondary license, but not code that its Exhibit B says is incompatible with them" $
+      map (\name -> combinationRefusal policy combinedActivity name LicenseNameGPL2Only) [LicenseNameMPL2, LicenseNameMPL2NoCopyleftException]
+        `shouldBe` [ Nothing,
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameMPL2NoCopyleftException,
+                           refusalGrants = []
+                         }
+                   ]
+
     it "permits code under Apache 2.0 with LLVM's exception to be part of a whole under the GPL 2, as the exception says, but not of one under a license neither names" $
       map (combinationRefusal policy combinedActivity (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL2Only, LicenseNameEUPL12]
         `shouldBe` [ Nothing,

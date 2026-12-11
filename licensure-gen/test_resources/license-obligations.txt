@@ -2938,6 +2938,76 @@ MPL-2.0, embedded, both, modified, receiving in an advertised consumer product: 
 MPL-2.0, embedded, both, modified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0, embedded, both, modified, neither: nothing
 MPL-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, static, object, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, static, object, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, static, object, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, static, object, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, static, object, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, static, object, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, static, object, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, static, object, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, static, object, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, static, object, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, object, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, object, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, object, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, dynamic, object, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, object, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, object, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, object, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, dynamic, object, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, dynamic, object, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, object, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, object, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, object, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, object, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, object, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, object, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, object, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, object, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, object, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, object, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, source, unmodified, receiving: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, source, unmodified, receiving in an advertised consumer product: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, source, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, source, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, source, unmodified, receiving without being charged, advertised to: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, source, modified, receiving: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, source, modified, receiving in an advertised consumer product: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, source, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, source, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, source, modified, receiving without being charged, advertised to: notice (§3.4) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, with scripts, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, with scripts, unmodified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, with scripts, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, over a network: nothing
+MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, neither: nothing
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, embedded, both, modified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, embedded, both, modified, neither: nothing
+MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 NCSA, static, object, unmodified, receiving: notice (its permission notice)
 NCSA, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 NCSA, static, object, unmodified, over a network: nothing

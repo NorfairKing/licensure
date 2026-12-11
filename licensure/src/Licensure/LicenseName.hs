@@ -78,6 +78,9 @@ data LicenseName
   | LicenseNameMIT
   | LicenseNameMIT0
   | LicenseNameMPL2
+  | -- | MPL 2.0 with its Exhibit B, which says what it covers is Incompatible
+    -- With Secondary Licenses.
+    LicenseNameMPL2NoCopyleftException
   | LicenseNameNCSA
   | LicenseNameOFL11
   | -- | The licenses of OpenSSL and of SSLeay together, which ask for an
@@ -179,6 +182,7 @@ knownLicenseNames =
     LicenseNameMIT,
     LicenseNameMIT0,
     LicenseNameMPL2,
+    LicenseNameMPL2NoCopyleftException,
     LicenseNameNCSA,
     LicenseNameOFL11,
     LicenseNameOpenSSL,
@@ -252,6 +256,7 @@ renderLicenseName = \case
   LicenseNameMIT -> "MIT"
   LicenseNameMIT0 -> "MIT-0"
   LicenseNameMPL2 -> "MPL-2.0"
+  LicenseNameMPL2NoCopyleftException -> "MPL-2.0-no-copyleft-exception"
   LicenseNameNCSA -> "NCSA"
   LicenseNameOFL11 -> "OFL-1.1"
   LicenseNameOpenSSL -> "OpenSSL"
