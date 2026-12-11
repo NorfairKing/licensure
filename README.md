@@ -44,11 +44,14 @@ obligations = pkgs.licensure.obligations {
   ourPaths = [ ./desktop/myapp.desktop ];                    # default [ ]
 
   # What we do with what is distributed, and for whom. A part is accepted
-  # exactly when every obligation its licenses make towards every audience
-  # can be met: a notice or a source always can, relinking or offering the
-  # whole under a copyleft license only when the audience receives our
-  # source (and, for the latter, our own licenses allow it), and what no
-  # licenses page can only when declared.
+  # exactly when every license it is under permits what we do with it, and
+  # every obligation those licenses make towards every audience can be met:
+  # a notice or a source always can; relinking when the audience receives
+  # our source, or we declare how else we let them relink; offering the whole
+  # under a copyleft license when they receive our source and our own
+  # licenses allow it; permitting modification and reverse engineering of
+  # the whole (LGPL) when our own licenses are free, or we declare it; and
+  # what no licenses page can only when declared.
   policy = {
     audiences = {
       # Each says what it receives and how it uses what is distributed; all
@@ -68,6 +71,7 @@ obligations = pkgs.licensure.obligations {
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       installationInformation = "We publish how to install a modified version.";
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
+      relinkable = "We give those without our source its object files to relink it with.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing. One not declared permits nothing, so is refused.
