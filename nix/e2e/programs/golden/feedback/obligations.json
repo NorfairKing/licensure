@@ -3001,7 +3001,13 @@
                     "source",
                     "changes-marked",
                     "changes-dated",
-                    "modification-permitted"
+                    "modification-permitted",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts",
+                    "replaceable"
                 ]
             },
             "source": "/nix/store/yymvpb44s8106hlrbm9jmrk688a224aj-elfutils-0.195.tar.bz2",
@@ -3025,7 +3031,15 @@
                         "users": [
                             "notice",
                             "source",
-                            "modification-permitted"
+                            "changes-dated",
+                            "changed-files",
+                            "modification-permitted",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "runtime-notices",
+                            "changes-licensed",
+                            "build-scripts",
+                            "replaceable"
                         ]
                     }
                 }
@@ -3053,7 +3067,13 @@
                     "source",
                     "changes-dated",
                     "changed-files",
-                    "modification-permitted"
+                    "modification-permitted",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts",
+                    "replaceable"
                 ]
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -3118,7 +3138,12 @@
                 "users": [
                     "notice",
                     "source",
-                    "modification-permitted"
+                    "modification-permitted",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "build-scripts",
+                    "replaceable"
                 ]
             },
             "source": "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2",
@@ -3216,7 +3241,13 @@
                     "source",
                     "changes-dated",
                     "changed-files",
-                    "modification-permitted"
+                    "modification-permitted",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts",
+                    "replaceable"
                 ]
             },
             "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
@@ -3413,7 +3444,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/484zgbkcx5ma85sqj5kjfj7rmyyl09wh-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz",
@@ -3451,7 +3485,12 @@
                     "notice",
                     "source",
                     "changes-marked",
-                    "changes-dated"
+                    "changes-dated",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -3509,7 +3548,14 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "runtime-notices",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 },
@@ -3521,7 +3567,13 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 }
@@ -3588,7 +3640,11 @@
                     "notice",
                     "source",
                     "changes-dated",
-                    "changed-files"
+                    "changed-files",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
@@ -3635,7 +3691,8 @@
                     "name": "com_err of MIT's SIPB",
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "changes-marked"
                         ]
                     }
                 },
@@ -3694,7 +3751,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
@@ -3722,7 +3782,10 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
                         ]
                     }
                 }
@@ -3771,7 +3834,8 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "no-further-restrictions"
                         ]
                     }
                 }
@@ -3878,7 +3942,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
@@ -4060,7 +4127,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "no-further-restrictions"
                 ]
             },
             "source": "/nix/store/ny5464x81i5d1ii0fxk411cpsar716dy-source",
@@ -4106,7 +4174,12 @@
                     "notice",
                     "source",
                     "changes-marked",
-                    "changes-dated"
+                    "changes-dated",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -4164,7 +4237,14 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "runtime-notices",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 },
@@ -4176,7 +4256,13 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 }

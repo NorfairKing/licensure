@@ -351,7 +351,12 @@ let
       inherit (flakeOf sources.marginalia) checkPkgs modificationDate;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
-      declared = { inherit eligibleCompilation; };
+      declared = {
+        inherit eligibleCompilation;
+        # libgit2-sys compiles in code of OpenSSL, whose condition 5 forbids
+        # calling what is derived from it OpenSSL.
+        distinctName = "marginalia is not called OpenSSL, nor has it in its name.";
+      };
       ours.packages = name: name == "marginalia";
       # It declares no license.
       ours.copyrightHeld = authorHolds [ "marginalia" ];

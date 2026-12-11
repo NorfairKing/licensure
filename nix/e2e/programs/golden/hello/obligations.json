@@ -79,13 +79,27 @@
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "cp-demangle from libiberty"
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "soft-fp from the GNU C Library"
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
                 }
             ],
             "version": "16.2.0"
@@ -111,7 +125,13 @@
                     "source",
                     "changes-dated",
                     "changed-files",
-                    "modification-permitted"
+                    "modification-permitted",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts",
+                    "replaceable"
                 ]
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -171,7 +191,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz",
@@ -191,7 +214,10 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
                         ]
                     }
                 }
@@ -217,7 +243,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
@@ -245,7 +274,10 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
                         ]
                     }
                 }
@@ -267,7 +299,10 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
@@ -305,7 +340,12 @@
                     "notice",
                     "source",
                     "changes-marked",
-                    "changes-dated"
+                    "changes-dated",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "runtime-notices",
+                    "changes-licensed",
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -363,7 +403,14 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "runtime-notices",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 },
@@ -375,7 +422,13 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "changes-dated",
+                            "changed-files",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
                         ]
                     }
                 }

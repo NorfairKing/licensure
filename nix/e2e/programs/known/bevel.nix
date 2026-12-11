@@ -10,6 +10,14 @@ let
     reason = "It is taken under MIT, and COPYRIGHT says it is under Apache-2.0 or MIT, at the recipient's choice.";
   };
 
+  # A crate of the Bytecode Alliance whose COPYRIGHT says it is under Apache-2.0
+  # with LLVM's exception, Apache-2.0 or MIT, at the recipient's choice, taken
+  # here under the first, which licensure takes of choices that ask as much.
+  copyrightAndLlvm = {
+    licenseFiles = [ "COPYRIGHT" "LICENSE-Apache-2.0_WITH_LLVM-exception" ];
+    reason = "It is taken under Apache-2.0 with LLVM's exception, whose text LICENSE-Apache-2.0_WITH_LLVM-exception is, and COPYRIGHT says it is under that, Apache-2.0 or MIT, at the recipient's choice.";
+  };
+
   # The MIT license of wezterm's repository, which its crates of their own do
   # not hold.
   wezterm = commit: {
@@ -49,6 +57,7 @@ in
   fulfilments = {
     inherit (shared.fulfilments) glibc musl ngtcp2 rustc;
     euclid = copyrightAndMit;
+    linux-raw-sys = copyrightAndLlvm;
     mac_address = {
       licenseFiles = [ "LICENSE-MIT" ];
       excludedLicenseFiles = [ "LICENSE-APACHE2.0" ];
@@ -60,6 +69,7 @@ in
     };
     nucleo-matcher.sources.reason = "rustPlatform builds bevel-select with its crate as crates.io publishes it, which the Cargo.lock of bevel-select pins by its checksum.";
     rand_core = copyrightAndMit;
+    rustix = copyrightAndLlvm;
     ratatui-termina = {
       text = ./notices/ratatui.txt;
       reason = "Its crate holds no license file, and its Cargo.toml says it is under MIT; this is the LICENSE of ratatui's repository at e665c36cb14752a61cd777fbd06dbef8474f2add, which it was published from.";

@@ -52,7 +52,7 @@ let
     # [check:tag GccSources] The known check leaves these sources out by the
     # names gcc and xgcc, because licensure loads gcc there, so keep those
     # names in step.
-    sources.reason = "nixpkgs builds it from its src and patches alone; it unpacks newlibSrc beside it only for targets whose libc is newlib.";
+    sources.reason = "nixpkgs fetches nothing to build it but its src and patches; it unpacks newlibSrc beside it only for targets whose libc is newlib.";
     licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
     excludedLicenseFiles = [ "COPYING" "COPYING.LIB" "COPYING3.LIB" ];
     reason = "COPYING and COPYING.LIB are the notices of the code of others its runtime libraries hold, and COPYING3.LIB is about none of them.";
@@ -73,7 +73,7 @@ let
       };
     };
   };
-  srcAlone.reason = "nixpkgs builds it from its src and patches alone.";
+  srcAlone.reason = "nixpkgs fetches nothing to build it but its src and patches.";
   noneOfOthers = version: reason: {
     versions = [ version ];
     vendored = { code = [ ]; inherit reason; };
@@ -908,7 +908,7 @@ in
       licenseFiles = [ "COPYING.LIB" "LICENSES" ];
       excludedLicenseFiles = [ "COPYINGv2" "COPYINGv3" "COPYING.LESSERv2" ];
       reason = "COPYINGv2 is the license of its programs, in its bin output, COPYINGv3 that of scripts of its build, and COPYING.LESSERv2 a copy of COPYING.LIB.";
-      sources.reason = "nixpkgs builds it from its src and patches alone, against the headers of the Linux kernel.";
+      sources.reason = "nixpkgs fetches nothing to build it but its src and patches, and builds it against the headers of the Linux kernel.";
       vendored."The resolver of BIND".noticeFiles = [ "resolv/ns_name_skip.c" ];
       vendored."The binary64 math of CORE-MATH".noticeFiles = [ "sysdeps/ieee754/dbl-64/s_erfc.c" "sysdeps/ieee754/dbl-64/s_tanh.c" ];
     };

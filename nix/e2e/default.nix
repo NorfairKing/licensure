@@ -173,7 +173,18 @@ let
     declared = {
       modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
       inherit eligibleCompilation;
-    };
+    } // fixtureDeclared;
+  };
+
+  # How what the licenses of what the fixtures are built with ask, which no
+  # licenses page can show, would be met, for checks that distribute nothing.
+  fixtureDeclared = {
+    noFurtherRestrictions = "These checks distribute nothing, and their fixtures are offered under no terms.";
+    noConflictingObligations = "These checks distribute nothing, and nothing binds them about what their fixtures are built with.";
+    runtimeNotices = "The fixtures show no copyright notices as they run, and read no commands interactively.";
+    changesLicensed = "Every change made to a part the fixtures are built with is nixpkgs' own, under its MIT license, or one these checks make to a fixture, which they offer under its license.";
+    buildScripts = "These checks distribute nothing, and are built from licensure's flake, which pins the nixpkgs that builds every part.";
+    replaceable = "The fixtures load their libraries from where the dynamic loader finds them, which LD_LIBRARY_PATH changes.";
   };
 
   # nixpkgs' GCC compiles every fixture, which GCC's runtime is compiled
@@ -218,7 +229,7 @@ let
     # Its recipients receive its source too, as the GPL asks.
     policy = {
       audiences.recipients = { binaries = true; ourSource = true; };
-      declared = { inherit eligibleCompilation; };
+      declared = { inherit eligibleCompilation; } // removeAttrs fixtureDeclared [ "replaceable" ];
     };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained libchainedOther ];
@@ -386,8 +397,8 @@ in
   # A part whose derivation edits its source in its patch phase, without a
   # patch, is modified, and one whose hooks there change no file is not.
   modified-by-hooks = pkgs.runCommand "e2e-modified-by-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-marked", "changes-dated"]' ${editedObligations}
-    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source"]' ${obligationsOf {
+    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-marked", "changes-dated", "no-further-restrictions", "no-conflicting-obligations", "runtime-notices", "changes-licensed", "build-scripts"]' ${editedObligations}
+    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "no-further-restrictions", "no-conflicting-obligations", "build-scripts"]' ${obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
     }}
@@ -444,8 +455,8 @@ in
   # What is shipped as ELF files is in object form, and owes its source under
   # the GPL; what is shipped as a script is in source form, and does not.
   forms = pkgs.runCommand "e2e-forms" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .form == "object" and .owedTo.recipients == ["notice", "source"]' ${obligations}
-    jq --exit-status '.parts[] | select(.name == "script-tool") | .form == "source" and .owedTo.recipients == ["notice"]' ${obligationsOf {
+    jq --exit-status '.parts[] | select(.name == "tool") | .form == "object" and .owedTo.recipients == ["notice", "source", "no-further-restrictions", "no-conflicting-obligations", "build-scripts"]' ${obligations}
+    jq --exit-status '.parts[] | select(.name == "script-tool") | .form == "source" and .owedTo.recipients == ["notice", "no-further-restrictions", "no-conflicting-obligations"]' ${obligationsOf {
       packages = [ app scriptTool ];
       # Its shebang names bash, which no input leads to.
       extraRoots = [ tool pkgs.runtimeShellPackage ];

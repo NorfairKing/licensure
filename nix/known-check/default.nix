@@ -156,6 +156,11 @@ pkgs.licensure.stages.fulfil {
       declared = {
         eligibleCompilation = "nixpkgs' compilers compile all of it, GHC, GCC and rustc, which are GPL-compatible free software, without any plugin.";
         notAParserGenerator = "None of these programs generates parsers.";
+        noFurtherRestrictions = "This check distributes nothing; it only runs licensure over what nix/known.nix is about.";
+        noConflictingObligations = "This check distributes nothing, and nothing binds it about what it runs licensure over.";
+        runtimeNotices = "This check distributes nothing, and runs none of the programs it runs licensure over.";
+        changesLicensed = "Every change made to a part this check runs licensure over is nixpkgs' own, under its MIT license, or one its upstream or Hackage publishes with the part.";
+        buildScripts = "This check distributes nothing, and is built from licensure's flake, which pins the nixpkgs that builds every part.";
       };
     };
     isOurs = name: builtins.elem name selfPolicy.ours.packages;
