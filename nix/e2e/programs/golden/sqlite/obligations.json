@@ -5,10 +5,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "gcc",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -41,7 +37,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -52,15 +47,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -71,22 +64,19 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "cp-demangle from libiberty",
-                    "notice": false
+                    "name": "cp-demangle from libiberty"
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "soft-fp from the GNU C Library",
-                    "notice": false
+                    "name": "soft-fp from the GNU C Library"
                 }
             ],
             "version": "16.2.0"
@@ -96,10 +86,6 @@
                 "LGPL-2.0-or-later"
             ],
             "name": "glibc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
@@ -136,7 +122,6 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -148,7 +133,6 @@
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -163,10 +147,6 @@
                 "Zlib"
             ],
             "name": "zlib",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -189,10 +169,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libidn2",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
@@ -220,7 +196,6 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -232,7 +207,6 @@
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -248,10 +222,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libunistring",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -276,10 +246,6 @@
                 "publicDomain"
             ],
             "name": "sqlite",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its LICENSE.md says that all of it that is built is in the public domain; nixpkgs calls that blessing, after the blessing its files carry in place of a notice.",
@@ -307,10 +273,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "xgcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -350,7 +312,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -361,15 +322,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -380,15 +339,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -401,7 +358,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",

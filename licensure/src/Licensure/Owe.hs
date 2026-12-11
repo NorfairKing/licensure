@@ -397,7 +397,6 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                                   owedPartChosenFrom = chosenFrom,
                                   owedPartSource = packageSource package,
                                   owedPartSources = packageSources package,
-                                  owedPartOwed = (owedOf owed) {owedSource = owedSource (owedOf owed) || any (owedSource . owedOf . obligationsTo . owingActivations . vendoredOwed) vendored},
                                   owedPartOwedTo = owed,
                                   owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                                   owedPartOverridden = overriddenBy override
@@ -507,7 +506,6 @@ oursPart policy ourWork foreignSources (override, origin) package =
                         owedPartChosenFrom = Nothing,
                         owedPartSource = packageSource package,
                         owedPartSources = packageSources package,
-                        owedPartOwed = Owed False (any (owedSource . owedOf . obligationsTo . owingActivations . vendoredOwed) vendored),
                         owedPartOwedTo = Map.empty,
                         owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                         owedPartOverridden = overriddenBy override
@@ -520,7 +518,6 @@ owedVendored code owed =
   OwedVendored
     { owedVendoredName = vendoredCodeName code,
       owedVendoredLicenses = vendoredCodeLicenses code,
-      owedVendoredNotice = owedNotice (owedOf owed),
       owedVendoredOwedTo = owed
     }
 
@@ -702,17 +699,6 @@ unneededTermsProblems manifest packages =
         parseLicenseName name /= LicenseNameOther name || not (Set.member (LicenseNameOther name) used)
       ]
 
--- | What a part owes all audiences together: its notice, and its source,
--- which comes with its patches and which is what is offered to those who use
--- it over a network.
-owedOf :: Map Text [Obligation] -> Owed
-owedOf owed =
-  let obligations = concat (Map.elems owed)
-   in Owed
-        { owedNotice = ObligationNotice `elem` obligations,
-          owedSource = any metBySource obligations
-        }
-
 -- | The parts that ask that the whole of what they are compiled or loaded
 -- into is offered under their license, beside a part in that whole, or code
 -- of others it holds, whose license may not be: licensure takes everything
@@ -811,7 +797,6 @@ extraPart policy part =
           owedPartChosenFrom = Nothing,
           owedPartSource = Nothing,
           owedPartSources = [],
-          owedPartOwed = owedOf owed,
           owedPartOwedTo = owed,
           owedPartVendored = [],
           owedPartOverridden = []
@@ -836,37 +821,47 @@ waiveOverridden :: PartOverride -> (a -> Obligation) -> Map Text [a] -> Map Text
 waiveOverridden override obligationOf owed =
   case partOverrideObligations override of
     Nothing -> owed
-    Just obligations ->
-      let waived :: Obligation -> Bool
-          waived obligation =
-            (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
-              || (obligationsOverrideSource obligations == Just False && metBySource obligation)
-              || (obligationsOverrideNetworkSource obligations == Just False && obligation == ObligationNetworkSource)
-       in Map.filter (not . null) (Map.map (filter (not . waived . obligationOf)) owed)
+    Just obligations -> without (waivedBy obligations . obligationOf) owed
 
+-- | What is owed to each audience but for what is waived.
+without :: (a -> Bool) -> Map Text [a] -> Map Text [a]
+without waived = Map.filter (not . null) . Map.map (filter (not . waived))
+
+-- | Whether an override says a part does not owe an obligation.
+waivedBy :: ObligationsOverride -> Obligation -> Bool
+waivedBy obligations obligation =
+  (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
+    || sourceWaivedBy obligations obligation
+    || (obligationsOverrideNetworkSource obligations == Just False && obligation == ObligationNetworkSource)
+
+-- | Whether an override says a part does not owe its source, which an
+-- obligation is met by.
+sourceWaivedBy :: ObligationsOverride -> Obligation -> Bool
+sourceWaivedBy obligations obligation = obligationsOverrideSource obligations == Just False && metBySource obligation
+
+-- | What a part owes as an override says, and that it was overridden, saying
+-- why.
 applyObligationsOverride :: PartOverride -> OwedPart -> OwedPart
 applyObligationsOverride override part =
   case partOverrideObligations override of
     Nothing -> part
     Just obligations ->
-      let owed = owedPartOwed part
-       in part
-            { owedPartOwedTo = waiveOverridden override id (owedPartOwedTo part),
-              owedPartOwed =
-                Owed
-                  { owedNotice = fromMaybe (owedNotice owed) (obligationsOverrideNotice obligations),
-                    owedSource = fromMaybe (owedSource owed) (obligationsOverrideSource obligations)
-                  },
-              owedPartOverridden =
-                owedPartOverridden part
-                  ++ [ Overridden what (Just (obligationsOverrideReason obligations))
-                     | (what, Just _) <-
-                         [ ("obligations.notice", obligationsOverrideNotice obligations),
-                           ("obligations.source", obligationsOverrideSource obligations),
-                           ("obligations.networkSource", obligationsOverrideNetworkSource obligations)
-                         ]
+      part
+        { owedPartOwedTo = without (waivedBy obligations) (owedPartOwedTo part),
+          -- The code of others a part holds comes along with the part's
+          -- source, so where that is not owed, it is not owed for that code
+          -- either; the rest of what an override says is about the part.
+          owedPartVendored = [code {owedVendoredOwedTo = without (sourceWaivedBy obligations) (owedVendoredOwedTo code)} | code <- owedPartVendored part],
+          owedPartOverridden =
+            owedPartOverridden part
+              ++ [ Overridden what (Just (obligationsOverrideReason obligations))
+                 | (what, Just _) <-
+                     [ ("obligations.notice", obligationsOverrideNotice obligations),
+                       ("obligations.source", obligationsOverrideSource obligations),
+                       ("obligations.networkSource", obligationsOverrideNetworkSource obligations)
                      ]
-            }
+                 ]
+        }
 
 -- | A part's name and version are how it is found on a licenses page, so
 -- they must be unique within how it is used.

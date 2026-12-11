@@ -9,6 +9,7 @@ import qualified Data.Text as Text
 import Licensure
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.License.Obligation (Obligation (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Licensure.TestUtils
@@ -146,8 +147,9 @@ spec = do
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
               owedPartSources = [StorePath (Text.concat ["/src/", name])],
-              owedPartOwed = Owed notice source,
-              owedPartOwedTo = Map.empty,
+              owedPartOwedTo = case [obligation | (True, obligation) <- [(notice, ObligationNotice), (source, ObligationSource)]] of
+                [] -> Map.empty
+                obligations -> Map.singleton "recipients" obligations,
               owedPartVendored = [],
               owedPartOverridden = []
             }
@@ -237,12 +239,19 @@ spec = do
     it "lists nothing for nothing owed" $
       fulfil (Obligations []) emptyFulfilments noInputs `shouldBe` Right noLicenses
 
+    it "takes a part to owe its source where only the code of others it holds asks for it, because that comes along with it" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationSource])]}])
+        emptyFulfilments
+        noInputs
+        `shouldBe` Left [FulfilProblemSourcesUnconfirmed SectionStatic "a"]
+
     it "lists every part that owes something, in the section of its use, by name and version, and leaves out the rest" $
       fulfil
         ( Obligations
             [ owing "a" SectionStatic [LicenseNameMIT] True False,
               owing "free" SectionStatic [LicenseNameCC0] False False,
-              (owing "free-vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameCC0] False Map.empty]},
+              (owing "free-vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameCC0] Map.empty]},
               owing "source-only" SectionShipped [LicenseNameCC0] False True,
               owing "l" SectionDynamic [LicenseNameLGPL21Only] True True,
               (owing "s" SectionShipped [LicenseNameGPL3Only] True True) {owedPartVersion = "2"},
@@ -309,7 +318,7 @@ spec = do
 
     it "lists the code a part vendors, with its notices, or with the part's" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True Map.empty, OwedVendored "w" [LicenseNameMIT] True Map.empty, OwedVendored "x" [LicenseNameCC0] False Map.empty]}])
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "x" [LicenseNameCC0] Map.empty]}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -346,7 +355,7 @@ spec = do
 
     it "takes the notice of vendored code given as a file" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True Map.empty]}])
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -576,13 +585,13 @@ spec = do
               owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] False True,
               owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] False True,
               owing "unowed-sources" SectionStatic [LicenseNameMIT] True False,
-              (owing "ambiguous" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] True Map.empty]},
+              (owing "ambiguous" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
               owing "missing-text" SectionEmbedded [LicenseNameMIT] True False,
               owing "garbled-text" SectionEmbedded [LicenseNameMIT] True False,
               owing "unnoticed" SectionStatic [LicenseNameMIT] True False,
               owing "excluding" SectionStatic [LicenseNameMIT] True False,
-              (owing "v" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] True Map.empty, OwedVendored "y" [LicenseNameMIT] True Map.empty, OwedVendored "z" [LicenseNameMIT] True Map.empty]},
-              (owing "vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "z" [LicenseNameMIT] True Map.empty]},
+              (owing "v" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "y" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
+              (owing "vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
               owing "free" SectionStatic [LicenseNameCC0] False False
             ]
         )
@@ -650,7 +659,7 @@ spec = do
     it "keeps where the notice of code is that only one of several parts of a name vendors" $
       fulfil
         ( Obligations
-            [ (owing "z" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True Map.empty]},
+            [ (owing "z" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
               (owing "z" SectionDynamic [LicenseNameMIT] True False) {owedPartVersion = "2"}
             ]
         )

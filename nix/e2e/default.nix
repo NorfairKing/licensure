@@ -376,7 +376,7 @@ in
   # without anyone saying it holds its whole copyright.
   ours-owes =
     pkgs.runCommand "e2e-ours-owes" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq --exit-status 'any(.parts[]; .name == "haskell-app" and .use == "shipped" and .licenses == ["MIT"] and .obligations.notice)' ${haskellObligations}
+      jq --exit-status 'any(.parts[]; .name == "haskell-app" and .use == "shipped" and .licenses == ["MIT"] and ([.owedTo[][]] | index("notice") != null))' ${haskellObligations}
       touch $out
     '';
 

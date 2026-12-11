@@ -79,7 +79,6 @@ spec = do
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
               owedPartSources = [StorePath (Text.concat ["/src/", name])],
-              owedPartOwed = Owed notice source,
               owedPartOwedTo = case [obligation | (True, obligation) <- [(notice, ObligationNotice), (source, ObligationSource)]] of
                 [] -> Map.empty
                 obligations -> Map.singleton "recipients" obligations,
@@ -125,7 +124,7 @@ spec = do
                 owed "free" "1" SectionStatic [LicenseNameCC0] False False,
                 (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]},
                 owed "s" "2" SectionShipped [LicenseNameGPL3Only] True True,
-                OwedPart "e" "3" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
+                OwedPart "e" "3" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
           )
 
@@ -279,7 +278,7 @@ spec = do
           ( Obligations
               [ (owed "loaded" "1" SectionDynamic [LicenseNameMIT] True True)
                   { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
-                    owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted])],
+                    owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted])],
                     owedPartOverridden = [Overridden "vendored" (Just "Its lib holds l.")]
                   }
               ]
@@ -298,7 +297,7 @@ spec = do
           ( Obligations
               [ (owed "shipped" "1" SectionShipped [LicenseNameMIT] True True)
                   { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
-                    owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource])],
+                    owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationNotice, ObligationSource])],
                     owedPartOverridden = [Overridden "vendored" (Just "Its lib holds g.")]
                   }
               ]
@@ -314,7 +313,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "declared" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameCC0] False Map.empty, OwedVendored "w" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice])],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameCC0] Map.empty, OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])],
                     owedPartOverridden = [Overridden "vendored" (Just "Its third_party holds v and w.")]
                   }
               ]
@@ -346,7 +345,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameCC0] False Map.empty],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameCC0] Map.empty],
                     owedPartOverridden = [Overridden "cSources" (Just "Some of its C is vendored.")]
                   }
               ]
@@ -370,7 +369,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice])],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])],
                     owedPartOverridden = [Overridden "cSources" (Just "All of its C is its own, but v.")]
                   }
               ]
@@ -460,7 +459,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "known" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice])],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   }
               ]
@@ -510,7 +509,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "ours" "1" SectionStatic [LicenseNameBSD3Clause, LicenseNameISC] False False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice])],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   }
               ]
@@ -574,7 +573,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameCC0] False Map.empty],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameCC0] Map.empty],
                     owedPartOverridden =
                       [ Overridden "licenses" (Just "Its C is all vendored."),
                         Overridden "cSources" (Just "Its C is all vendored.")
@@ -1036,6 +1035,31 @@ spec = do
               ]
           )
 
+    it "waives the source a part owes for the code of others it holds where an override says its source is not owed" $
+      run
+        emptyManifest
+          { manifestPackages = [cLibrary "c"],
+            manifestParts =
+              Map.singleton
+                "c"
+                emptyPartOverride
+                  { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "g" [LicenseNameGPL3Only]] "Its lib holds g."),
+                    partOverrideObligations = Just (ObligationsOverride Nothing (Just False) Nothing "The source is offered in writing.")
+                  }
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-c-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "c" "1" SectionShipped [LicenseNameMIT] True False)
+                  { owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationNotice])],
+                    owedPartOverridden =
+                      [ Overridden "vendored" (Just "Its lib holds g."),
+                        Overridden "obligations.source" (Just "The source is offered in writing.")
+                      ]
+                  }
+              ]
+          )
+
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
@@ -1239,10 +1263,10 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart "s" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed False False) Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic [LicenseNameLGPL21Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
-                OwedPart "sh" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
-                OwedPart "e" "1" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
+              [ OwedPart "s" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
+                OwedPart "d" "1" SectionDynamic [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
+                OwedPart "sh" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
+                OwedPart "e" "1" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
           )
       run
@@ -1465,7 +1489,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] True (Map.singleton "recipients" [ObligationNotice])],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   }
               ]
@@ -1585,7 +1609,7 @@ spec = do
           ( Obligations
               [ (owed "held" "1" SectionStatic [LicenseNameMIT] False True)
                   { owedPartOwedTo = Map.empty,
-                    owedPartVendored = [OwedVendored "v" [LicenseNameLGPL3Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable, ObligationModificationPermitted])],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameLGPL3Only] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable, ObligationModificationPermitted])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   }
               ]
@@ -1701,7 +1725,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "ours" "1" SectionStatic [LicenseNameMIT] True False)
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameCC0] False Map.empty],
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameCC0] Map.empty],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   },
                 owed "app" "1" SectionShipped [LicenseNameGPL3Only] True True

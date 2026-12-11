@@ -11,10 +11,6 @@
                 "Unlicense"
             ],
             "name": "aho-corasick",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/aho-corasick-1.1.4",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/aho-corasick-1.1.4"
@@ -33,10 +29,6 @@
                 "MIT"
             ],
             "name": "anyhow",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -60,10 +52,6 @@
                 "MIT"
             ],
             "name": "bstr",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -87,10 +75,6 @@
                 "MIT"
             ],
             "name": "cfg-if",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -114,10 +98,6 @@
                 "MIT"
             ],
             "name": "crossbeam-deque",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -141,10 +121,6 @@
                 "MIT"
             ],
             "name": "crossbeam-epoch",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -168,10 +144,6 @@
                 "MIT"
             ],
             "name": "crossbeam-utils",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -201,10 +173,6 @@
                 "BSD-3-Clause"
             ],
             "name": "encoding_rs",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -228,10 +196,6 @@
                 "MIT"
             ],
             "name": "encoding_rs_io",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -255,10 +219,6 @@
                 "MIT"
             ],
             "name": "itoa",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -276,10 +236,6 @@
                 "MIT"
             ],
             "name": "lexopt",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -303,10 +259,6 @@
                 "MIT"
             ],
             "name": "libc",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -330,10 +282,6 @@
                 "MIT"
             ],
             "name": "log",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -357,10 +305,6 @@
                 "Unlicense"
             ],
             "name": "memchr",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memchr-2.8.3",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memchr-2.8.3"
@@ -379,10 +323,6 @@
                 "MIT"
             ],
             "name": "memmap2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -406,10 +346,6 @@
                 "Unlicense"
             ],
             "name": "pcre2",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-0.2.11",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-0.2.11"
@@ -428,10 +364,6 @@
                 "Unlicense"
             ],
             "name": "pcre2-sys",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.",
@@ -456,10 +388,6 @@
                 "MIT"
             ],
             "name": "regex-automata",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -483,10 +411,6 @@
                 "MIT"
             ],
             "name": "regex-syntax",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -504,10 +428,6 @@
                 "MIT"
             ],
             "name": "rustc",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Rust is MIT or Apache-2.0, at the recipient's choice, which nixpkgs lists as if both applied.",
@@ -538,7 +458,6 @@
                         "MIT"
                     ],
                     "name": "backtrace-rs",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -550,7 +469,6 @@
                         "MIT"
                     ],
                     "name": "stdarch",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -562,7 +480,6 @@
                         "MIT"
                     ],
                     "name": "portable-simd",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -575,7 +492,6 @@
                         "Apache-2.0 WITH LLVM-exception"
                     ],
                     "name": "compiler-builtins",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -587,7 +503,6 @@
                         "MIT"
                     ],
                     "name": "libm",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -599,7 +514,6 @@
                         "MIT"
                     ],
                     "name": "addr2line",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -610,15 +524,13 @@
                     "licenses": [
                         "0BSD"
                     ],
-                    "name": "adler2",
-                    "notice": false
+                    "name": "adler2"
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "cfg-if",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -629,15 +541,13 @@
                     "licenses": [
                         "Zlib"
                     ],
-                    "name": "foldhash",
-                    "notice": false
+                    "name": "foldhash"
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "gimli",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -649,7 +559,6 @@
                         "MIT"
                     ],
                     "name": "hashbrown",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -661,7 +570,6 @@
                         "MIT"
                     ],
                     "name": "libc",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -672,22 +580,19 @@
                     "licenses": [
                         "Unlicense"
                     ],
-                    "name": "memchr",
-                    "notice": false
+                    "name": "memchr"
                 },
                 {
                     "licenses": [
                         "Zlib"
                     ],
-                    "name": "miniz_oxide",
-                    "notice": false
+                    "name": "miniz_oxide"
                 },
                 {
                     "licenses": [
                         "MIT"
                     ],
                     "name": "object",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -699,7 +604,6 @@
                         "MIT"
                     ],
                     "name": "rustc-demangle",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -720,10 +624,6 @@
                 "Unlicense"
             ],
             "name": "same-file",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/same-file-1.0.6",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/same-file-1.0.6"
@@ -742,10 +642,6 @@
                 "MIT"
             ],
             "name": "serde",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -769,10 +665,6 @@
                 "MIT"
             ],
             "name": "serde_core",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -796,10 +688,6 @@
                 "MIT"
             ],
             "name": "serde_json",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -823,10 +711,6 @@
                 "Unlicense"
             ],
             "name": "termcolor",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/termcolor-1.4.1",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/termcolor-1.4.1"
@@ -839,10 +723,6 @@
                 "MIT"
             ],
             "name": "textwrap",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -866,10 +746,6 @@
                 "Unlicense"
             ],
             "name": "walkdir",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/walkdir-2.5.0",
             "sources": [
                 "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/walkdir-2.5.0"
@@ -882,10 +758,6 @@
                 "MIT"
             ],
             "name": "zmij",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -903,10 +775,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "gcc",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -939,7 +807,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -950,15 +817,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -969,22 +834,19 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "cp-demangle from libiberty",
-                    "notice": false
+                    "name": "cp-demangle from libiberty"
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
-                    "name": "soft-fp from the GNU C Library",
-                    "notice": false
+                    "name": "soft-fp from the GNU C Library"
                 }
             ],
             "version": "16.2.0"
@@ -994,10 +856,6 @@
                 "LGPL-2.0-or-later"
             ],
             "name": "glibc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
@@ -1034,7 +892,6 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1046,7 +903,6 @@
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1061,10 +917,6 @@
                 "BSD-3-Clause"
             ],
             "name": "pcre2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "nixpkgs builds it with its JIT, which compiles in sljit, and it holds nothing else of other projects.",
@@ -1087,7 +939,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "sljit",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1102,10 +953,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libidn2",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
@@ -1133,7 +980,6 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1145,7 +991,6 @@
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -1161,10 +1006,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libunistring",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -1189,10 +1030,6 @@
                 "Unlicense"
             ],
             "name": "ripgrep",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.",
@@ -1215,10 +1052,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "xgcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -1258,7 +1091,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1269,15 +1101,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1288,15 +1118,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -1309,7 +1137,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",

@@ -5,10 +5,6 @@
                 "BSD-3-Clause"
             ],
             "name": "OneTuple",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -26,10 +22,6 @@
                 "BSD-3-Clause"
             ],
             "name": "QuickCheck",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -47,10 +39,6 @@
                 "BSD-3-Clause"
             ],
             "name": "StateVar",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -68,10 +56,6 @@
                 "BSD-3-Clause"
             ],
             "name": "aeson",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -89,10 +73,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ansi-terminal",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -115,10 +95,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ansi-terminal-types",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -136,10 +112,6 @@
                 "BSD-3-Clause"
             ],
             "name": "array",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -157,10 +129,6 @@
                 "BSD-3-Clause"
             ],
             "name": "assoc",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -178,10 +146,6 @@
                 "BSD-3-Clause"
             ],
             "name": "async",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -199,10 +163,6 @@
                 "BSD-3-Clause"
             ],
             "name": "attoparsec",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -220,10 +180,6 @@
                 "MIT"
             ],
             "name": "auto-update",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -241,10 +197,6 @@
                 "MIT"
             ],
             "name": "autodocodec",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -262,10 +214,6 @@
                 "MIT"
             ],
             "name": "autodocodec-schema",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -283,10 +231,6 @@
                 "MIT"
             ],
             "name": "autodocodec-yaml",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -304,10 +248,6 @@
                 "BSD-3-Clause"
             ],
             "name": "base",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -325,10 +265,6 @@
                 "MIT"
             ],
             "name": "base-orphans",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -346,10 +282,6 @@
                 "BSD-3-Clause"
             ],
             "name": "base16-bytestring",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -367,10 +299,6 @@
                 "BSD-3-Clause"
             ],
             "name": "base64-bytestring",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -388,10 +316,6 @@
                 "BSD-3-Clause"
             ],
             "name": "bifunctors",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -409,10 +333,6 @@
                 "BSD-3-Clause"
             ],
             "name": "binary",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -430,10 +350,6 @@
                 "BSD-3-Clause"
             ],
             "name": "bitvec",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -456,10 +372,6 @@
                 "BSD-3-Clause"
             ],
             "name": "bytestring",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -482,10 +394,6 @@
                 "BSD-3-Clause"
             ],
             "name": "character-ps",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -503,10 +411,6 @@
                 "MIT"
             ],
             "name": "colour",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -524,10 +428,6 @@
                 "BSD-3-Clause"
             ],
             "name": "comonad",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -545,10 +445,6 @@
                 "MIT"
             ],
             "name": "conduit",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -571,10 +467,6 @@
                 "MIT"
             ],
             "name": "conduit-extra",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -592,10 +484,6 @@
                 "BSD-3-Clause"
             ],
             "name": "containers",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -618,10 +506,6 @@
                 "BSD-3-Clause"
             ],
             "name": "contravariant",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -639,10 +523,6 @@
                 "BSD-3-Clause"
             ],
             "name": "data-fix",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -660,10 +540,6 @@
                 "BSD-3-Clause"
             ],
             "name": "deepseq",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -681,10 +557,6 @@
                 "BSD-3-Clause"
             ],
             "name": "directory",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -707,10 +579,6 @@
                 "BSD-3-Clause"
             ],
             "name": "distributive",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -728,10 +596,6 @@
                 "BSD-3-Clause"
             ],
             "name": "dlist",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -749,10 +613,6 @@
                 "BSD-3-Clause"
             ],
             "name": "easy-file",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -770,10 +630,6 @@
                 "BSD-3-Clause"
             ],
             "name": "envparse",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -791,10 +647,6 @@
                 "BSD-3-Clause"
             ],
             "name": "exceptions",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -812,10 +664,6 @@
                 "BSD-3-Clause"
             ],
             "name": "fast-logger",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -833,10 +681,6 @@
                 "BSD-3-Clause"
             ],
             "name": "file-io",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -854,10 +698,6 @@
                 "BSD-3-Clause"
             ],
             "name": "filepath",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -875,10 +715,6 @@
                 "BSD-3-Clause"
             ],
             "name": "fsnotify",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -896,10 +732,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ghc-bignum",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -922,10 +754,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ghc-boot-th",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -943,10 +771,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ghc-internal",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -967,8 +791,7 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "MD5 by Colin Plumb",
-                    "notice": false
+                    "name": "MD5 by Colin Plumb"
                 }
             ],
             "version": "9.1204.0"
@@ -978,10 +801,6 @@
                 "BSD-3-Clause"
             ],
             "name": "ghc-prim",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1004,10 +823,6 @@
                 "BSD-2-Clause"
             ],
             "name": "happy",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "The parsers it generates hold its template, which is under its own license.",
@@ -1031,10 +846,6 @@
                 "BSD-3-Clause"
             ],
             "name": "hashable",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1056,7 +867,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "xxHash",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1071,10 +881,6 @@
                 "MIT"
             ],
             "name": "haskell-lexer",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1092,10 +898,6 @@
                 "BSD-3-Clause"
             ],
             "name": "haskell-src-exts",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1113,10 +915,6 @@
                 "BSD-3-Clause"
             ],
             "name": "haskell-src-meta",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1134,10 +932,6 @@
                 "BSD-3-Clause"
             ],
             "name": "hinotify",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1155,10 +949,6 @@
                 "BSD-2-Clause"
             ],
             "name": "indexed-traversable",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1176,10 +966,6 @@
                 "BSD-2-Clause"
             ],
             "name": "indexed-traversable-instances",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1197,10 +983,6 @@
                 "BSD-3-Clause"
             ],
             "name": "integer-conversion",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1218,10 +1000,6 @@
                 "MIT"
             ],
             "name": "integer-logarithms",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1239,10 +1017,6 @@
                 "BSD-3-Clause"
             ],
             "name": "libyaml",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1265,10 +1039,6 @@
                 "MIT"
             ],
             "name": "libyaml-clib",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1289,7 +1059,6 @@
                         "MIT"
                     ],
                     "name": "LibYAML",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1304,10 +1073,6 @@
                 "BSD-3-Clause"
             ],
             "name": "lifted-base",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1331,10 +1096,6 @@
                 "BSD-3-Clause"
             ],
             "name": "monad-control",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1352,10 +1113,6 @@
                 "MIT"
             ],
             "name": "monad-logger",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1373,10 +1130,6 @@
                 "publicDomain"
             ],
             "name": "monad-loops",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "source": "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz",
             "sources": [
                 "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz"
@@ -1389,10 +1142,6 @@
                 "MIT"
             ],
             "name": "mono-traversable",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1410,10 +1159,6 @@
                 "BSD-3-Clause"
             ],
             "name": "mtl",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1431,10 +1176,6 @@
                 "BSD-3-Clause"
             ],
             "name": "network",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1457,10 +1198,6 @@
                 "BSD-3-Clause"
             ],
             "name": "network-uri",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1478,10 +1215,6 @@
                 "BSD-3-Clause"
             ],
             "name": "optparse-applicative",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1499,10 +1232,6 @@
                 "BSD-3-Clause"
             ],
             "name": "os-string",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1520,10 +1249,6 @@
                 "BSD-2-Clause"
             ],
             "name": "parsec",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1541,10 +1266,6 @@
                 "BSD-3-Clause"
             ],
             "name": "path",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1562,10 +1283,6 @@
                 "BSD-3-Clause"
             ],
             "name": "path-io",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1583,10 +1300,6 @@
                 "BSD-3-Clause"
             ],
             "name": "pretty",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1604,10 +1317,6 @@
                 "MIT"
             ],
             "name": "pretty-show",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1625,10 +1334,6 @@
                 "BSD-2-Clause"
             ],
             "name": "prettyprinter",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1651,10 +1356,6 @@
                 "BSD-2-Clause"
             ],
             "name": "prettyprinter-ansi-terminal",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1677,10 +1378,6 @@
                 "BSD-3-Clause"
             ],
             "name": "primitive",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1703,10 +1400,6 @@
                 "BSD-3-Clause"
             ],
             "name": "process",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1729,10 +1422,6 @@
                 "BSD-3-Clause"
             ],
             "name": "random",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1750,10 +1439,6 @@
                 "BSD-3-Clause"
             ],
             "name": "resourcet",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1771,10 +1456,6 @@
                 "BSD-3-Clause"
             ],
             "name": "retry",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1792,10 +1473,6 @@
                 "BSD-3-Clause"
             ],
             "name": "rts",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -1817,7 +1494,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "xxHash",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1829,7 +1505,6 @@
                         "NCSA"
                     ],
                     "name": "Tables of ELF relocations of LLVM",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1844,10 +1519,6 @@
                 "BSD-3-Clause"
             ],
             "name": "safe",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1865,10 +1536,6 @@
                 "MIT"
             ],
             "name": "safe-coloured-text",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1886,10 +1553,6 @@
                 "MIT"
             ],
             "name": "safe-coloured-text-layout",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1907,10 +1570,6 @@
                 "MIT"
             ],
             "name": "safe-coloured-text-terminfo",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1928,10 +1587,6 @@
                 "MIT"
             ],
             "name": "safe-exceptions",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1949,10 +1604,6 @@
                 "BSD-3-Clause"
             ],
             "name": "scientific",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1970,10 +1621,6 @@
                 "BSD-3-Clause"
             ],
             "name": "semialign",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -1991,10 +1638,6 @@
                 "BSD-2-Clause"
             ],
             "name": "semigroupoids",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2012,10 +1655,6 @@
                 "BSD-3-Clause"
             ],
             "name": "split",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2033,10 +1672,6 @@
                 "BSD-3-Clause"
             ],
             "name": "splitmix",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2059,10 +1694,6 @@
                 "BSD-3-Clause"
             ],
             "name": "stm",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2080,10 +1711,6 @@
                 "BSD-3-Clause"
             ],
             "name": "stm-chans",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2101,10 +1728,6 @@
                 "MIT"
             ],
             "name": "streaming-commons",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2127,7 +1750,6 @@
                         "MIT"
                     ],
                     "name": "The UTF-8 decoder of text",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2142,10 +1764,6 @@
                 "BSD-3-Clause"
             ],
             "name": "strict",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2163,10 +1781,6 @@
                 "BSD-3-Clause"
             ],
             "name": "string-interpolate",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2184,10 +1798,6 @@
                 "BSD-3-Clause"
             ],
             "name": "syb",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2205,10 +1815,6 @@
                 "BSD-3-Clause"
             ],
             "name": "tagged",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2226,10 +1832,6 @@
                 "MIT"
             ],
             "name": "tasty",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2247,10 +1849,6 @@
                 "BSD-3-Clause"
             ],
             "name": "template-haskell",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2268,10 +1866,6 @@
                 "BSD-3-Clause"
             ],
             "name": "temporary",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2289,10 +1883,6 @@
                 "BSD-3-Clause"
             ],
             "name": "terminfo",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2310,10 +1900,6 @@
                 "BSD-2-Clause"
             ],
             "name": "text",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2336,7 +1922,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "simdutf, with code of PyTorch",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2351,10 +1936,6 @@
                 "ISC"
             ],
             "name": "text-conversions",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2372,10 +1953,6 @@
                 "BSD-3-Clause"
             ],
             "name": "text-iso8601",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2393,10 +1970,6 @@
                 "BSD-3-Clause"
             ],
             "name": "text-short",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2419,10 +1992,6 @@
                 "ISC"
             ],
             "name": "th-abstraction",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2440,10 +2009,6 @@
                 "BSD-3-Clause"
             ],
             "name": "th-compat",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2461,10 +2026,6 @@
                 "BSD-3-Clause"
             ],
             "name": "th-expand-syns",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2482,10 +2043,6 @@
                 "BSD-3-Clause"
             ],
             "name": "th-lift",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2503,10 +2060,6 @@
                 "BSD-3-Clause"
             ],
             "name": "th-orphans",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2524,10 +2077,6 @@
                 "BSD-3-Clause"
             ],
             "name": "th-reify-many",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2545,10 +2094,6 @@
                 "BSD-3-Clause"
             ],
             "name": "these",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2566,10 +2111,6 @@
                 "BSD-2-Clause"
             ],
             "name": "time",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2592,10 +2133,6 @@
                 "BSD-3-Clause"
             ],
             "name": "time-compat",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2613,10 +2150,6 @@
                 "BSD-3-Clause"
             ],
             "name": "transformers",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2634,10 +2167,6 @@
                 "BSD-3-Clause"
             ],
             "name": "transformers-base",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2655,10 +2184,6 @@
                 "BSD-3-Clause"
             ],
             "name": "transformers-compat",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2676,10 +2201,6 @@
                 "MIT"
             ],
             "name": "typed-process",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2697,10 +2218,6 @@
                 "BSD-3-Clause"
             ],
             "name": "unix",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its execvpe.c compiles its derivative of BSD's execvp only where the C library has no execvpe, which glibc and musl have.",
@@ -2724,10 +2241,6 @@
                 "BSD-3-Clause"
             ],
             "name": "unix-compat",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2749,7 +2262,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "mktemp from FreeBSD",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2764,10 +2276,6 @@
                 "BSD-3-Clause"
             ],
             "name": "unix-time",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2789,7 +2297,6 @@
                         "BSD-4-Clause-UC"
                     ],
                     "name": "strftime from FreeBSD",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2801,7 +2308,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "strptime from FreeBSD",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2813,7 +2319,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "timegm from Heimdal",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -2828,10 +2333,6 @@
                 "MIT"
             ],
             "name": "unliftio",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -2854,10 +2355,6 @@
                 "MIT"
             ],
             "name": "unliftio-core",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2875,10 +2372,6 @@
                 "BSD-3-Clause"
             ],
             "name": "unordered-containers",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2896,10 +2389,6 @@
                 "BSD-3-Clause"
             ],
             "name": "utf8-string",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2917,10 +2406,6 @@
                 "BSD-3-Clause"
             ],
             "name": "uuid-types",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2938,10 +2423,6 @@
                 "MIT"
             ],
             "name": "validity",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2959,10 +2440,6 @@
                 "MIT"
             ],
             "name": "validity-aeson",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -2980,10 +2457,6 @@
                 "MIT"
             ],
             "name": "validity-bytestring",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3001,10 +2474,6 @@
                 "MIT"
             ],
             "name": "validity-containers",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3022,10 +2491,6 @@
                 "MIT"
             ],
             "name": "validity-scientific",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3043,10 +2508,6 @@
                 "MIT"
             ],
             "name": "validity-text",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3064,10 +2525,6 @@
                 "MIT"
             ],
             "name": "validity-unordered-containers",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3085,10 +2542,6 @@
                 "MIT"
             ],
             "name": "validity-vector",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3106,10 +2559,6 @@
                 "BSD-3-Clause"
             ],
             "name": "vector",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -3132,10 +2581,6 @@
                 "BSD-3-Clause"
             ],
             "name": "vector-algorithms",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -3158,10 +2603,6 @@
                 "BSD-3-Clause"
             ],
             "name": "vector-stream",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3179,10 +2620,6 @@
                 "BSD-3-Clause"
             ],
             "name": "witherable",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3200,10 +2637,6 @@
                 "BSD-3-Clause"
             ],
             "name": "yaml",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "owedTo": {
                 "users": [
                     "notice"
@@ -3221,10 +2654,6 @@
                 "BSD-3-Clause"
             ],
             "name": "zlib",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -3251,10 +2680,6 @@
                 "bzip2-1.0.6"
             ],
             "name": "bzip2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -3280,10 +2705,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "elfutils",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its libraries, in its out output, are GPL-2.0-or-later or LGPL-3.0-or-later, at the recipient's choice; its programs, under GPL-3.0-or-later, are in its bin output.",
@@ -3319,7 +2740,6 @@
                         "LGPL-2.1-or-later"
                     ],
                     "name": "elf.h and dl-hash.h from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -3336,10 +2756,6 @@
                 "LGPL-2.0-or-later"
             ],
             "name": "glibc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
@@ -3376,7 +2792,6 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3388,7 +2803,6 @@
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3403,10 +2817,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "gmp-with-cxx",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "GMP is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice.",
@@ -3436,10 +2846,6 @@
                 "MIT"
             ],
             "name": "libffi",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in dlmalloc, and nothing else of other projects.",
@@ -3462,8 +2868,7 @@
                     "licenses": [
                         "CC0-1.0"
                     ],
-                    "name": "dlmalloc",
-                    "notice": false
+                    "name": "dlmalloc"
                 }
             ],
             "version": "3.8.0"
@@ -3473,10 +2878,6 @@
                 "MIT"
             ],
             "name": "ncurses",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.",
@@ -3500,10 +2901,6 @@
                 "LGPL-2.1-only"
             ],
             "name": "numactl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, which is what is loaded, is LGPL-2.1; its programs, in the same output and under GPL-2.0-only, are only shipped, and owe their notice and source, which the library's license asks for too.",
@@ -3535,10 +2932,6 @@
                 "0BSD"
             ],
             "name": "xz",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "liblzma, in its out output, is 0BSD; its GPL scripts are in its bin output.",
@@ -3561,10 +2954,6 @@
                 "Zlib"
             ],
             "name": "zlib",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -3587,10 +2976,6 @@
                 "BSD-3-Clause"
             ],
             "name": "zstd",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
@@ -3619,7 +3004,6 @@
                         "MIT"
                     ],
                     "name": "libdivsufsort",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3634,10 +3018,6 @@
                 "MIT"
             ],
             "name": "brotli",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -3662,10 +3042,6 @@
                 "curl"
             ],
             "name": "curl",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in BIND's address conversion and ISC-licensed path parsing, and nothing else of other projects.",
@@ -3688,7 +3064,6 @@
                         "ISC"
                     ],
                     "name": "inet_ntop and inet_pton from BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3700,7 +3075,6 @@
                         "ISC"
                     ],
                     "name": "The SSH path parsing of curl",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3715,10 +3089,6 @@
                 "GPL-3.0-only"
             ],
             "name": "feedback",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "owedTo": {
                 "users": [
                     "notice",
@@ -3737,10 +3107,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "gcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -3780,7 +3146,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3791,15 +3156,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3810,15 +3173,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -3831,7 +3192,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -3847,10 +3207,6 @@
                 "MIT"
             ],
             "name": "json-c",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in lookup3, and nothing else of other projects.",
@@ -3873,8 +3229,7 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "lookup3 by Bob Jenkins",
-                    "notice": false
+                    "name": "lookup3 by Bob Jenkins"
                 }
             ],
             "version": "0.19"
@@ -3884,10 +3239,6 @@
                 "LGPL-2.1-or-later"
             ],
             "name": "keyutils",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its lib output, is LGPL; its programs, under the GPL, are in its out output.",
@@ -3921,10 +3272,6 @@
                 "MIT"
             ],
             "name": "krb5",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its NOTICE carries the notices of the code of others it holds, but for these, which nixpkgs' build, with its builtin crypto and its own com_err, compiles in.",
@@ -3947,7 +3294,6 @@
                         "LicenseRef-MIT-SIPB"
                     ],
                     "name": "com_err of MIT's SIPB",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3959,7 +3305,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "Code of Cloudera",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3971,7 +3316,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "One-time passwords of NORDUnet and Red Hat",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3983,7 +3327,6 @@
                         "LicenseRef-RPI-RC4"
                     ],
                     "name": "RC4 of Rensselaer Polytechnic Institute",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -3998,10 +3341,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libidn2",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
@@ -4029,7 +3368,6 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4041,7 +3379,6 @@
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -4057,10 +3394,6 @@
                 "MIT"
             ],
             "name": "libpsl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "It compiles in Chromium's lookup, and the Public Suffix List as nixpkgs' publicsuffix-list package holds it.",
@@ -4083,7 +3416,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "The DAFSA lookup of Chromium",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4095,7 +3427,6 @@
                         "MPL-2.0"
                     ],
                     "name": "The Public Suffix List",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -4111,10 +3442,6 @@
                 "BSD-3-Clause"
             ],
             "name": "libssh2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in these, and nothing else of other projects.",
@@ -4148,7 +3475,6 @@
                         "ISC"
                     ],
                     "name": "bcrypt_pbkdf by Ted Unangst",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4160,7 +3486,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "Blowfish by Niels Provos",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4172,7 +3497,6 @@
                         "ISC"
                     ],
                     "name": "chacha20-poly1305 by Damien Miller",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4183,15 +3507,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "ChaCha by D. J. Bernstein",
-                    "notice": false
+                    "name": "ChaCha by D. J. Bernstein"
                 },
                 {
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "Poly1305 by Andrew Moon",
-                    "notice": false
+                    "name": "Poly1305 by Andrew Moon"
                 }
             ],
             "version": "1.11.1"
@@ -4201,10 +3523,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libunistring",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -4229,10 +3547,6 @@
                 "MIT"
             ],
             "name": "nghttp2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its library compiles in sfparse, and nothing else of other projects.",
@@ -4255,7 +3569,6 @@
                         "MIT"
                     ],
                     "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4270,10 +3583,6 @@
                 "MIT"
             ],
             "name": "nghttp3",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in sfparse, and nothing else of other projects.",
@@ -4296,7 +3605,6 @@
                         "MIT"
                     ],
                     "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4311,10 +3619,6 @@
                 "MIT"
             ],
             "name": "ngtcp2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in PCG, and nothing else of other projects: its windowed filter is its own.",
@@ -4337,7 +3641,6 @@
                         "MIT"
                     ],
                     "name": "PCG by Melissa O'Neill",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4352,10 +3655,6 @@
                 "Apache-2.0"
             ],
             "name": "openssl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.",
@@ -4382,7 +3681,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "SEED of KISA",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4397,10 +3695,6 @@
                 "MPL-2.0"
             ],
             "name": "publicsuffix-list",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "It installs its test data, which is CC0-1.0, beside the list.",
@@ -4423,8 +3717,7 @@
                     "licenses": [
                         "CC0-1.0"
                     ],
-                    "name": "Its test data",
-                    "notice": false
+                    "name": "Its test data"
                 }
             ],
             "version": "0-unstable-2026-10-22"
@@ -4434,10 +3727,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "xgcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -4477,7 +3766,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4488,15 +3776,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -4507,15 +3793,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -4528,7 +3812,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",

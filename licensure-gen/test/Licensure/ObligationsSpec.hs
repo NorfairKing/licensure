@@ -19,7 +19,6 @@ spec :: Spec
 spec = do
   genValidSpec @Obligations
   genValidSpec @OwedPart
-  genValidSpec @Owed
   genValidSpec @OwedVendored
   genValidSpec @Overridden
 
@@ -38,9 +37,8 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
-                  owedPartOwed = Owed True False,
                   owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
-                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] True (Map.singleton "recipients" [ObligationNotice])],
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationNotice])],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
@@ -51,7 +49,6 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
-                  owedPartOwed = Owed True False,
                   owedPartOwedTo = Map.fromList [("self-hosters", [ObligationNotice, ObligationSource]), ("users", [ObligationNotice])],
                   owedPartVendored = [],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
@@ -64,7 +61,6 @@ spec = do
                   owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])),
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                   owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
-                  owedPartOwed = Owed False False,
                   owedPartOwedTo = Map.empty,
                   owedPartVendored = [],
                   owedPartOverridden = []

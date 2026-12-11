@@ -5,10 +5,6 @@
                 "MIT"
             ],
             "name": "brotli",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -33,10 +29,6 @@
                 "LGPL-2.0-or-later"
             ],
             "name": "glibc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
@@ -73,7 +65,6 @@
                         "ISC"
                     ],
                     "name": "The resolver of BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -85,7 +76,6 @@
                         "MIT"
                     ],
                     "name": "The binary64 math of CORE-MATH",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -100,10 +90,6 @@
                 "LGPL-2.1-or-later"
             ],
             "name": "keyutils",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its lib output, is LGPL; its programs, under the GPL, are in its out output.",
@@ -138,10 +124,6 @@
                 "MIT"
             ],
             "name": "krb5",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its NOTICE carries the notices of the code of others it holds, but for these, which nixpkgs' build, with its builtin crypto and its own com_err, compiles in.",
@@ -165,7 +147,6 @@
                         "LicenseRef-MIT-SIPB"
                     ],
                     "name": "com_err of MIT's SIPB",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -177,7 +158,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "Code of Cloudera",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -189,7 +169,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "One-time passwords of NORDUnet and Red Hat",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -201,7 +180,6 @@
                         "LicenseRef-RPI-RC4"
                     ],
                     "name": "RC4 of Rensselaer Polytechnic Institute",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -216,10 +194,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libidn2",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
@@ -248,7 +222,6 @@
                         "LicenseRef-Costello-Punycode"
                     ],
                     "name": "Punycode by Adam M. Costello",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -260,7 +233,6 @@
                         "LGPL-2.1-or-later"
                     ],
                     "name": "Gnulib",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -277,10 +249,6 @@
                 "MIT"
             ],
             "name": "libpsl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "It compiles in Chromium's lookup, and the Public Suffix List as nixpkgs' publicsuffix-list package holds it.",
@@ -303,7 +271,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "The DAFSA lookup of Chromium",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -315,7 +282,6 @@
                         "MPL-2.0"
                     ],
                     "name": "The Public Suffix List",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -331,10 +297,6 @@
                 "BSD-3-Clause"
             ],
             "name": "libssh2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in these, and nothing else of other projects.",
@@ -368,7 +330,6 @@
                         "ISC"
                     ],
                     "name": "bcrypt_pbkdf by Ted Unangst",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -380,7 +341,6 @@
                         "BSD-3-Clause"
                     ],
                     "name": "Blowfish by Niels Provos",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -392,7 +352,6 @@
                         "ISC"
                     ],
                     "name": "chacha20-poly1305 by Damien Miller",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -403,15 +362,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "ChaCha by D. J. Bernstein",
-                    "notice": false
+                    "name": "ChaCha by D. J. Bernstein"
                 },
                 {
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "Poly1305 by Andrew Moon",
-                    "notice": false
+                    "name": "Poly1305 by Andrew Moon"
                 }
             ],
             "version": "1.11.1"
@@ -421,10 +378,6 @@
                 "LGPL-3.0-or-later"
             ],
             "name": "libunistring",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its source holds no code of other projects.",
@@ -450,10 +403,6 @@
                 "MIT"
             ],
             "name": "nghttp2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "Its library compiles in sfparse, and nothing else of other projects.",
@@ -476,7 +425,6 @@
                         "MIT"
                     ],
                     "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -491,10 +439,6 @@
                 "MIT"
             ],
             "name": "nghttp3",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in sfparse, and nothing else of other projects.",
@@ -517,7 +461,6 @@
                         "MIT"
                     ],
                     "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -532,10 +475,6 @@
                 "MIT"
             ],
             "name": "ngtcp2",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in PCG, and nothing else of other projects: its windowed filter is its own.",
@@ -558,7 +497,6 @@
                         "MIT"
                     ],
                     "name": "PCG by Melissa O'Neill",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -573,10 +511,6 @@
                 "Apache-2.0"
             ],
             "name": "openssl",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.",
@@ -603,7 +537,6 @@
                         "BSD-2-Clause"
                     ],
                     "name": "SEED of KISA",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -618,10 +551,6 @@
                 "Zlib"
             ],
             "name": "zlib",
-            "obligations": {
-                "notice": false,
-                "source": false
-            },
             "overridden": [
                 {
                     "what": "cSources"
@@ -644,10 +573,6 @@
                 "BSD-3-Clause"
             ],
             "name": "zstd",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
@@ -675,7 +600,6 @@
                         "MIT"
                     ],
                     "name": "libdivsufsort",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -690,10 +614,6 @@
                 "GPL-3.0-or-later"
             ],
             "name": "bash",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.",
@@ -740,10 +660,6 @@
                 "curl"
             ],
             "name": "curl",
-            "obligations": {
-                "notice": true,
-                "source": false
-            },
             "overridden": [
                 {
                     "reason": "It compiles in BIND's address conversion and ISC-licensed path parsing, and nothing else of other projects.",
@@ -766,7 +682,6 @@
                         "ISC"
                     ],
                     "name": "inet_ntop and inet_pton from BIND",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -778,7 +693,6 @@
                         "ISC"
                     ],
                     "name": "The SSH path parsing of curl",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -793,10 +707,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "gcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -836,7 +746,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -847,15 +756,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -866,15 +773,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -887,7 +792,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -903,10 +807,6 @@
                 "MPL-2.0"
             ],
             "name": "publicsuffix-list",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "It installs its test data, which is CC0-1.0, beside the list.",
@@ -929,8 +829,7 @@
                     "licenses": [
                         "CC0-1.0"
                     ],
-                    "name": "Its test data",
-                    "notice": false
+                    "name": "Its test data"
                 }
             ],
             "version": "0-unstable-2026-10-22"
@@ -940,10 +839,6 @@
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
             "name": "xgcc",
-            "obligations": {
-                "notice": true,
-                "source": true
-            },
             "overridden": [
                 {
                     "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
@@ -983,7 +878,6 @@
                         "MIT"
                     ],
                     "name": "fast_float",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -994,15 +888,13 @@
                     "licenses": [
                         "BSL-1.0"
                     ],
-                    "name": "Ryu",
-                    "notice": false
+                    "name": "Ryu"
                 },
                 {
                     "licenses": [
                         "LicenseRef-HP-SGI-STL"
                     ],
                     "name": "The STL of HP and SGI",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice"
@@ -1013,15 +905,13 @@
                     "licenses": [
                         "publicDomain"
                     ],
-                    "name": "The tz database",
-                    "notice": false
+                    "name": "The tz database"
                 },
                 {
                     "licenses": [
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",
@@ -1034,7 +924,6 @@
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
                     "owedTo": {
                         "users": [
                             "notice",

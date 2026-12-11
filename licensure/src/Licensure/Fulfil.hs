@@ -43,6 +43,7 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Fulfilments
+import Licensure.License.Obligation (Obligation (..), metBySource)
 import Licensure.Manifest (Origin (..), StorePath (..))
 import Licensure.Obligations
 import Path
@@ -174,14 +175,14 @@ fulfilPart inputs (fulfilment, origin) part =
           file `notElem` map fst (sourceRootFiles source)
         ]
       textResult = case foundText of
-        Right Nothing | owedNotice (owedPartOwed part) -> Left [FulfilProblemNoNotice name]
+        Right Nothing | owesNotice (owedPartOwedTo part) -> Left [FulfilProblemNoNotice name]
         _ -> foundText
       -- Where finding it already failed, that is the problem to report, and
       -- not that the vendored code's notice is not in it.
       hasText = case textResult of
         Left _ -> True
         Right text -> isJust text
-      sourcesResult = case (owedSource (owedPartOwed part), fulfilmentSources fulfilment) of
+      sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
         (False, Just _) -> case origin of
           OriginUser -> Left [FulfilProblemSourcesUnneeded name]
@@ -238,7 +239,7 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
    in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts, givenTexts]) of
         ([], texts)
           | inPart && not partHasText -> Left [FulfilProblemNoPartTextForVendored name part]
-          | null texts && not inPart && owedVendoredNotice code -> Left [FulfilProblemNoVendoredNotice name part]
+          | null texts && not inPart && owesNotice (owedVendoredOwedTo code) -> Left [FulfilProblemNoVendoredNotice name part]
           | otherwise ->
               Right
                 VendoredPart
@@ -344,9 +345,16 @@ isLicenseFile file =
         && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM", ".NIX", ".PY", ".JS", ".TS", ".RS", ".GO", ".HS", ".RB", ".JAVA", ".CABAL"])
 
 owesAnything :: OwedPart -> Bool
-owesAnything part =
-  let owed = owedPartOwed part
-   in owedNotice owed || owedSource owed || any owedVendoredNotice (owedPartVendored part)
+owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part)
+
+-- | Whether any audience is owed a notice.
+owesNotice :: Map Text [Obligation] -> Bool
+owesNotice = any (ObligationNotice `elem`)
+
+-- | Whether a part owes its source to any audience, for itself or for the
+-- code of others it holds, which comes along with it.
+owesSource :: OwedPart -> Bool
+owesSource part = any (any (any metBySource)) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
 -- | The fulfilments that match nothing owed any more.
 staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]

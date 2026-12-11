@@ -5,10 +5,6 @@
         "BSD-3-Clause"
       ],
       "name": "hashable",
-      "obligations": {
-        "notice": true,
-        "source": false
-      },
       "overridden": [
         {
           "what": "cSources"
@@ -27,7 +23,6 @@
             "BSD-2-Clause"
           ],
           "name": "xxHash",
-          "notice": true,
           "owedTo": {
             "recipients": [
               "notice"
@@ -42,10 +37,6 @@
         "LGPL-2.1-or-later"
       ],
       "name": "glibc",
-      "obligations": {
-        "notice": true,
-        "source": false
-      },
       "overridden": [
         {
           "reason": "The source is offered in writing.",
@@ -79,10 +70,6 @@
         "Unlicense"
       ],
       "name": "memchr",
-      "obligations": {
-        "notice": false,
-        "source": false
-      },
       "source": "/nix/store/h-memchr-2.8.1",
       "sources": [
         "/nix/store/h-memchr-2.8.1"
