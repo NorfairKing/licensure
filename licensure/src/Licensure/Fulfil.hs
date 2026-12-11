@@ -396,7 +396,7 @@ renderFulfilProblem = \case
   FulfilProblemTextMissing name file ->
     unwords [concat [Text.unpack name, ":"], "its notice is given as", Text.unpack (unStorePath file), "which could not be read."]
   FulfilProblemNoSource use name ->
-    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment."]
+    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, but nixpkgs names none, so give its sources in its entry."]
   FulfilProblemVendoredFileMissing name part file ->
     unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be in", fromRelFile file, "which its source does not hold."]
   FulfilProblemNoNoticeComment name part file ->
@@ -404,30 +404,30 @@ renderFulfilProblem = \case
   FulfilProblemUnknownSpdxText name part license ->
     unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "takes the standard text of", Text.unpack (renderLicenseName license), "which has none."]
   FulfilProblemAmbiguous name candidates ->
-    unwords [concat [Text.unpack name, ":"], "its source holds several different license files, so choose which make its notice in its fulfilment's licenseFiles:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack name, ":"], "its source holds several different license files, so choose which make its notice in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
   FulfilProblemChoiceUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "license files are chosen, but its source holds at most one, so the choice can go."]
   FulfilProblemChoiceMissing name file candidates ->
     unwords [concat [Text.unpack name, ":"], "the chosen license file", Text.unpack file, "is not at the root of its source, which holds:", unwords (map Text.unpack candidates)]
   FulfilProblemStale name ->
-    unwords [concat [Text.unpack name, ":"], "it has a fulfilment, but owes nothing any more, so the fulfilment can go."]
+    unwords [concat [Text.unpack name, ":"], "its entry says how what it owes is met, but it owes nothing any more, so that can go."]
   FulfilProblemStaleVendored name part ->
-    unwords [concat [Text.unpack name, ":"], "its fulfilment says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
+    unwords [concat [Text.unpack name, ":"], "its entry says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
   FulfilProblemNoNotice name ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its fulfilment, or override its obligations if none is owed."]
+    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its entry, or override its obligations if none is owed."]
   FulfilProblemNoVendoredNotice name part ->
-    unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
+    unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
   FulfilProblemNoPartTextForVendored name part ->
     unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be among its license files, but it has none."]
   FulfilProblemNotUtf8 name file ->
-    unwords [concat [Text.unpack name, ":"], Text.unpack file, "is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its fulfilment."]
+    unwords [concat [Text.unpack name, ":"], Text.unpack file, "is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its entry."]
   FulfilProblemChoiceNeeded name candidates ->
-    unwords [concat [Text.unpack name, ":"], "it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its fulfilment's licenseFiles:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack name, ":"], "it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
   FulfilProblemUnchosen name file ->
-    unwords [concat [Text.unpack name, ":"], "its source holds the license file", Text.unpack file, "which its fulfilment neither chooses nor excludes, so do one or the other."]
+    unwords [concat [Text.unpack name, ":"], "its source holds the license file", Text.unpack file, "which its entry neither chooses nor excludes, so do one or the other."]
   FulfilProblemExcludedMissing name file ->
-    unwords [concat [Text.unpack name, ":"], "its fulfilment excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
+    unwords [concat [Text.unpack name, ":"], "its entry excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
   FulfilProblemSourcesUnconfirmed use name ->
-    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why."]
+    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why."]
   FulfilProblemSourcesUnneeded name ->
-    unwords [concat [Text.unpack name, ":"], "its fulfilment gives its sources, but it does not owe them, so they can go."]
+    unwords [concat [Text.unpack name, ":"], "its entry gives its sources, but it does not owe them, so they can go."]

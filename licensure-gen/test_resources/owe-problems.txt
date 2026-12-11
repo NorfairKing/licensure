@@ -15,7 +15,7 @@ policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, s
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
 a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree.
-/nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.
+/nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.
 a: its cabal file could not be parsed, so what it compiles is unknown.
 a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
 a: its cSources are classified, but it compiles no foreign sources, so they can go.
@@ -46,5 +46,5 @@ a: it is compiled into what is distributed, and its licenses leave choices none 
 a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree. Under unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree. Under other-unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: other-unfree.
 a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0
 a: its choice is the one licensure takes, so it can go.
-/nix/store/h-a.desktop is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go.
+/nix/store/h-a.desktop is among ours.paths, but is not in the runtime closure of what is distributed any more, so it can go.
 a: its copyright is said to be held, but no package of that name is found any more, so that can go.

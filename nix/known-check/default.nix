@@ -148,10 +148,11 @@ let
     meta.license = lib.licenses.mit;
   };
 in
-pkgs.licensure.fulfil {
-  obligations = pkgs.licensure.obligations {
+pkgs.licensure.stages.fulfil {
+  obligations = pkgs.licensure.stages.obligations {
     packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
-    inherit (selfPolicy) isOurs policy;
+    inherit (selfPolicy) policy;
+    isOurs = name: builtins.elem name selfPolicy.ours.packages;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.
     parts = known.parts // lib.genAttrs [ "c-ares" "libedit" "libev" ] (_: {
@@ -167,7 +168,7 @@ pkgs.licensure.fulfil {
   # The sources of gcc's runtime are owed only where it is shipped without
   # being loaded, as by the C programs among the e2e programs, and here
   # licensure loads it, so that entry is left out.
-  fulfilments = lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments // selfPolicy.fulfilments // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" ] (_: {
+  fulfilments = lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments // selfPolicy.parts // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" ] (_: {
     text = ../../LICENSE;
   });
   knownFulfilments = { };

@@ -1029,7 +1029,7 @@ renderOweProblem = \case
   OweProblemUnfree name licenses ->
     unwords [concat [Text.unpack name, ":"], "it is in the runtime closure of what is distributed, under licenses that are not free, or none:", concat [renderLicenses licenses, "."]]
   OweProblemUnknownPath path ->
-    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths."]
+    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."]
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack name, ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->
@@ -1093,7 +1093,7 @@ renderOweProblem = \case
   OweProblemChoiceUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its choice is the one licensure takes, so it can go."]
   OweProblemOurPathUnneeded path ->
-    unwords [Text.unpack (unStorePath path), "is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go."]
+    unwords [Text.unpack (unStorePath path), "is among ours.paths, but is not in the runtime closure of what is distributed any more, so it can go."]
   OweProblemCopyrightHeldUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
   OweProblemCrateSourceUnresolved name ->

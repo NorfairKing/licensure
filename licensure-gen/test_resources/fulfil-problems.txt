@@ -1,21 +1,21 @@
 a: its notice is given as /nix/store/h-LICENSE which could not be read.
-a: it is a dynamic part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment.
-a: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its fulfilment.
+a: it is a dynamic part whose source must come along, but nixpkgs names none, so give its sources in its entry.
+a: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its entry.
 a: the notice of v is said to be in v/LICENSE which its source does not hold.
 a: the notice of v is said to be in a comment of v.c about its copyright, which has none.
 a: the notice of v takes the standard text of NOT-SPDX which has none.
-a: its source holds several different license files, so choose which make its notice in its fulfilment's licenseFiles: LICENSE COPYING
+a: its source holds several different license files, so choose which make its notice in its entry's licenseFiles: LICENSE COPYING
 a: license files are chosen, but its source holds at most one, so the choice can go.
 a: the chosen license file NOTICE is not at the root of its source, which holds: LICENSE COPYING
-a: it has a fulfilment, but owes nothing any more, so the fulfilment can go.
-a: its fulfilment says where the notice of v is, but it vendors no such code any more, so that can go.
-a: its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its fulfilment, or override its obligations if none is owed.
-a: the licenses of v ask for its notice to be shown, so say in its fulfilment's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
+a: its entry says how what it owes is met, but it owes nothing any more, so that can go.
+a: its entry says where the notice of v is, but it vendors no such code any more, so that can go.
+a: its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its entry, or override its obligations if none is owed.
+a: the licenses of v ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
 a: the notice of v is said to be among its license files, but it has none.
-a: LICENSE is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its fulfilment.
-a: it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its fulfilment's licenseFiles: LICENSE
-a: its source holds the license file COPYING which its fulfilment neither chooses nor excludes, so do one or the other.
-a: its fulfilment excludes the license file COPYING which the root of its source does not hold any more, so that can go.
-a: it is a dynamic part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.
-a: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.
-a: its fulfilment gives its sources, but it does not owe them, so they can go.
+a: LICENSE is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its entry.
+a: it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles: LICENSE
+a: its source holds the license file COPYING which its entry neither chooses nor excludes, so do one or the other.
+a: its entry excludes the license file COPYING which the root of its source does not hold any more, so that can go.
+a: it is a dynamic part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
+a: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
+a: its entry gives its sources, but it does not owe them, so they can go.

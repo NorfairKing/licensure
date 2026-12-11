@@ -618,7 +618,7 @@ spec =
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
-          `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.\n")
+          `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.\n")
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
@@ -654,4 +654,4 @@ spec =
               fulfilSettingsSourcesDir = tmp,
               fulfilSettingsOutFile = tmp </> [relfile|licenses.json|]
             }
-          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its fulfilment's sources that that is all of it, or what is, saying why.\n")
+          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.\n")

@@ -151,7 +151,7 @@ let
     { });
 
   # A Haskell program of ours, which owes what its own license asks.
-  haskellObligations = pkgs.licensure.obligations {
+  haskellObligations = pkgs.licensure.stages.obligations {
     packages = [ haskellApp ];
     inherit (import ../self-policy.nix) policy;
     isOurs = name: name == "haskell-app";
@@ -200,12 +200,12 @@ let
     let
       copyrightHeld = copyrightHeldOf args.packages // (args.copyrightHeld or { });
     in
-    pkgs.licensure.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
+    pkgs.licensure.stages.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
       inherit copyrightHeld;
       parts = fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { });
     });
 
-  pluginObligations = pkgs.licensure.obligations {
+  pluginObligations = pkgs.licensure.stages.obligations {
     packages = [ pluginApp ];
     inherit isOurs;
     # Its recipients receive its source too, as the GPL asks.
@@ -215,7 +215,7 @@ let
     parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);
   };
 
-  fulfilOf = args: pkgs.licensure.fulfil (args // {
+  fulfilOf = args: pkgs.licensure.stages.fulfil (args // {
     fulfilments = fixtureFulfilments // (args.fulfilments or { });
   });
 
@@ -288,7 +288,7 @@ in
       ];
     });
 
-  unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths."
+  unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."
     (obligationsOf {
       packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
     });
@@ -306,7 +306,7 @@ in
       parts."naïve-part".licenses = [ "MIT" ];
     });
 
-  stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: it has a fulfilment, but owes nothing any more, so the fulfilment can go."
+  stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."
     (fulfilOf {
       inherit obligations;
       fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
@@ -398,7 +398,7 @@ in
   # The license files at the root of a source are found whatever its tarball
   # names its members from, and nothing below them is unpacked.
   dotted-source = pkgs.runCommand "e2e-dotted-source" { } ''
-    root=${(pkgs.licensure.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0
+    root=${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0
     test -f $root/LICENSE
     test ! -e $root/sub/deeper
     touch $out
