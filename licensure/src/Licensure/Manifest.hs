@@ -26,6 +26,7 @@ module Licensure.Manifest
     VendoredDeclaration (..),
     VendoredCode (..),
     ObligationsOverride (..),
+    Waived (..),
     ExtraPart (..),
   )
 where
@@ -501,11 +502,11 @@ instance HasCodec VendoredCode where
 
 -- | A legal judgement someone made, so it says why.
 data ObligationsOverride = ObligationsOverride
-  { obligationsOverrideNotice :: !(Maybe Bool),
-    obligationsOverrideSource :: !(Maybe Bool),
+  { obligationsOverrideNotice :: !(Maybe Waived),
+    obligationsOverrideSource :: !(Maybe Waived),
     -- | Whether those who use what is distributed over a network are owed its
     -- source, where they never interact with it.
-    obligationsOverrideNetworkSource :: !(Maybe Bool),
+    obligationsOverrideNetworkSource :: !(Maybe Waived),
     obligationsOverrideReason :: !Text
   }
   deriving (Show, Eq, Generic)
@@ -516,10 +517,24 @@ instance HasCodec ObligationsOverride where
   codec =
     object "ObligationsOverride" $
       ObligationsOverride
-        <$> optionalField "notice" "Whether a notice is owed" .= obligationsOverrideNotice
-        <*> optionalField "source" "Whether the source is owed" .= obligationsOverrideSource
-        <*> optionalField "networkSource" "Whether its source is owed to those who use what is distributed over a network" .= obligationsOverrideNetworkSource
+        <$> optionalField "notice" "That a notice is not owed, as false" .= obligationsOverrideNotice
+        <*> optionalField "source" "That the source is not owed, as false" .= obligationsOverrideSource
+        <*> optionalField "networkSource" "That its source is not owed to those who use what is distributed over a network, as false" .= obligationsOverrideNetworkSource
         <*> requiredField "reason" "Why" .= obligationsOverrideReason
+
+-- | That an obligation licensure derives is not owed, written as false: an
+-- override can only waive what is owed, never add to it.
+data Waived = Waived
+  deriving (Show, Eq, Generic)
+
+instance Validity Waived
+
+instance HasCodec Waived where
+  codec =
+    bimapCodec
+      (\owed -> if owed then Left "An override can only say that an obligation is not owed, as false; true would change nothing." else Right Waived)
+      (const False)
+      codec
 
 data ExtraPart = ExtraPart
   { extraPartName :: !Text,

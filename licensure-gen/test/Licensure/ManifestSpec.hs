@@ -39,7 +39,14 @@ spec = do
   genValidSpec @VendoredSources
   genValidSpec @VendoredDeclaration
   genValidSpec @ObligationsOverride
+  genValidSpec @Waived
   genValidSpec @ExtraPart
+
+  describe "ObligationsOverride" $
+    it "is read only where it waives an obligation, as false" $
+      case eitherDecodeJSONViaCodec "{\"notice\":true,\"reason\":\"It is owed.\"}" of
+        Left _ -> pure ()
+        Right override -> expectationFailure (unwords ["Expected a failure, but read:", show (override :: ObligationsOverride)])
 
   describe "Manifest" $ do
     it "reads back any value it writes" $
@@ -122,7 +129,7 @@ spec = do
                     ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseNameBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
                     ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "Its other users take it under MIT.")}),
                     ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
-                    ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) Nothing "We ship it as object files.")}),
+                    ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],

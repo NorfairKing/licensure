@@ -830,14 +830,14 @@ without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 -- | Whether an override says a part does not owe an obligation.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
-  (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
+  (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationNotice)
     || sourceWaivedBy obligations obligation
-    || (obligationsOverrideNetworkSource obligations == Just False && obligation == ObligationNetworkSource)
+    || (obligationsOverrideNetworkSource obligations == Just Waived && obligation == ObligationNetworkSource)
 
 -- | Whether an override says a part does not owe its source, which an
 -- obligation is met by.
 sourceWaivedBy :: ObligationsOverride -> Obligation -> Bool
-sourceWaivedBy obligations obligation = obligationsOverrideSource obligations == Just False && metBySource obligation
+sourceWaivedBy obligations obligation = obligationsOverrideSource obligations == Just Waived && metBySource obligation
 
 -- | What a part owes as an override says, and that it was overridden, saying
 -- why.

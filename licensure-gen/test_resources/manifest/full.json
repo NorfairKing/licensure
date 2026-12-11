@@ -185,7 +185,6 @@
     },
     "lgpl": {
       "obligations": {
-        "notice": true,
         "reason": "We ship it as object files.",
         "source": false
       }

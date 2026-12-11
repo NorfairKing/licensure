@@ -591,7 +591,7 @@ spec = do
                 [ ( "s",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseNameGPL2Only],
-                        partOverrideObligations = Just (ObligationsOverride Nothing (Just False) Nothing "The source is offered in writing."),
+                        partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "The source is offered in writing."),
                         partOverrideReason = Just "Its library is GPL-2.0-only."
                       }
                   )
@@ -703,7 +703,7 @@ spec = do
                   ( "u",
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseNameMIT],
-                        partOverrideObligations = Just (ObligationsOverride (Just False) (Just False) Nothing "u reason")
+                        partOverrideObligations = Just (ObligationsOverride (Just Waived) (Just Waived) Nothing "u reason")
                       }
                   )
                 ]
@@ -1025,7 +1025,7 @@ spec = do
       run manifest inputs
         `shouldBe` Left [OweProblemUnmet "tool" Nothing "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource]
       run
-        manifest {manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just False) "Nothing that users use over a network runs it.")}}
+        manifest {manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")}}
         inputs
         `shouldBe` Right
           ( Obligations
@@ -1044,7 +1044,7 @@ spec = do
                 "c"
                 emptyPartOverride
                   { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "g" [LicenseNameGPL3Only]] "Its lib holds g."),
-                    partOverrideObligations = Just (ObligationsOverride Nothing (Just False) Nothing "The source is offered in writing.")
+                    partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "The source is offered in writing.")
                   }
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-c-1"]}
@@ -1258,7 +1258,7 @@ spec = do
                 ExtraPart "sh" "1" [LicenseNameGPL3Only] SectionShipped,
                 ExtraPart "e" "1" [LicenseNameMIT] SectionEmbedded
               ],
-            manifestParts = Map.fromList [("s", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just False) Nothing Nothing "Shown elsewhere.")})]
+            manifestParts = Map.fromList [("s", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "Shown elsewhere.")})]
           }
         noInputs
         `shouldBe` Right
