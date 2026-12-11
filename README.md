@@ -10,9 +10,9 @@ It builds `licenses.json`, which a licenses page reads, and keeps
 `obligations.json`, which says why each part owes what it owes, as its
 `obligations`.
 
-It fails on anything it cannot tell, saying what to declare, on any part whose
-licenses do not permit what you do with it, and on any obligation that cannot
-be met for an audience.
+It fails on anything it cannot tell, saying what to declare, on any part that
+states no license or whose licenses do not permit what you do with it, and on
+any obligation that cannot be met for an audience.
 It reports every problem at once, including any declaration of yours that no
 longer changes anything.
 
@@ -55,7 +55,7 @@ licenses = pkgs.licensure.licenses {
     # How we meet what no licenses page can, where a license asks for it.
     # Relinking is met by an audience receiving our source, or by this, and
     # permitting modification and reverse engineering by our own licenses
-    # being free, or by this.
+    # permitting everything, or by this.
     declared = {
       relinkable = "We give those without our source its object files to relink it with.";
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
@@ -64,7 +64,9 @@ licenses = pkgs.licensure.licenses {
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.
-    # One not declared permits nothing, so a part under it is refused.
+    # One not declared permits nothing, such as one nixpkgs calls unfree, so a
+    # part under it is refused, and what is ours under it is offered under no
+    # license.
     licenseTerms."LicenseRef-Rich-Salz" = {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";

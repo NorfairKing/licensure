@@ -14,7 +14,7 @@ a: it asks that the whole of what it is compiled or loaded into is offered under
 policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
-a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree.
+a: it is part of what is distributed, but states no license, so say in its licenses which it is under.
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.
 a: its cabal file could not be parsed, so what it compiles is unknown.
 a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
@@ -43,7 +43,7 @@ a: its cSources classify cbits/ but no file it compiles or includes falls to tha
 a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
 a: its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go.
 a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT. Under GPL-3.0-only: a: it owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license. Under MPL-2.0 AND MIT: a: the code of v it holds is under LicenseRef-v, which does not permit running it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-v".
-a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree. Under unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree. Under other-unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: other-unfree.
+a: it is in the runtime closure of what is distributed, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree. Under unfree: a: it is under unfree, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."unfree". Under other-unfree: a: it is under other-unfree, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."other-unfree".
 a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0
 a: its choice is the one licensure takes, so it can go.
 /nix/store/h-a.desktop is among ours.paths, but is not in the runtime closure of what is distributed any more, so it can go.

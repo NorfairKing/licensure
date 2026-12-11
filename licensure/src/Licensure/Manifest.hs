@@ -10,7 +10,6 @@ module Licensure.Manifest
     StorePath (..),
     Package (..),
     Output (..),
-    PackageLicense (..),
     PackageKind (..),
     CargoMetadata (..),
     HaskellUnits (..),
@@ -114,7 +113,7 @@ data Package = Package
     packageName :: !Text,
     packageVersion :: !Text,
     -- | Expressions of its licenses, all of which apply.
-    packageLicenses :: ![Expression PackageLicense],
+    packageLicenses :: ![Expression LicenseName],
     -- | Where its license files are.
     packageSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
@@ -287,33 +286,14 @@ instance HasCodec Output where
         <$> requiredField "name" "Name, such as out or bin" .= outputName
         <*> requiredField "path" "Store path" .= outputPath
 
--- | A license as nixpkgs knows it.
-data PackageLicense = PackageLicense
-  { packageLicense :: !LicenseName,
-    -- | Whether nixpkgs counts it as free.
-    packageLicenseFree :: !Bool
-  }
-  deriving (Show, Eq, Generic)
-
-instance Validity PackageLicense
-
-instance HasCodec PackageLicense where
-  codec =
-    object "PackageLicense" $
-      PackageLicense
-        <$> requiredField "name" "SPDX expression" .= packageLicense
-        <*> requiredField "free" "Whether it is free" .= packageLicenseFree
-
 -- | The licenses of an SPDX expression that a package states itself, rather
--- than nixpkgs, of which only those licensure knows count as free, and an
--- expression that does not parse as one license licensure does not know.
-spdxPackageLicenses :: Text -> Expression PackageLicense
+-- than nixpkgs, and an expression that does not parse as one license
+-- licensure does not know.
+spdxPackageLicenses :: Text -> Expression LicenseName
 spdxPackageLicenses expression =
-  let leaf :: LicenseName -> PackageLicense
-      leaf license = PackageLicense license (license `elem` knownLicenseNames)
-   in case parseLicenseExpression expression of
-        Left _ -> ExpressionLeaf (leaf (LicenseNameOther expression))
-        Right parsed -> mapLeaves leaf parsed
+  case parseLicenseExpression expression of
+    Left _ -> ExpressionLeaf (LicenseNameOther expression)
+    Right parsed -> parsed
 
 data PartOverride = PartOverride
   { -- | The versions of the part it is about, if not all.

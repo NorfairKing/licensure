@@ -160,13 +160,13 @@ spec = do
               packageCompiler = Nothing,
               packageDirect = False
             }
-    it "adds the crates compiled into each Rust package, which it links against, under their licenses, of which only those licensure knows are free" $
+    it "adds the crates compiled into each Rust package, which it links against, under their licenses" $
       withCrates [("/drv/rust", metadata)] [rust, other]
         `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:odd", "crate:/drv/rust:unknown"]},
                      other,
-                     crateOf "dual" [ExpressionOr (ExpressionLeaf (PackageLicense LicenseNameMIT True)) (ExpressionLeaf (PackageLicense LicenseNameApache2 True) :| [])],
-                     crateOf "odd" [ExpressionLeaf (PackageLicense (LicenseNameOther "MIT OR") False)],
-                     crateOf "unknown" [ExpressionLeaf (PackageLicense (LicenseNameOther "Some-License") False)]
+                     crateOf "dual" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])],
+                     crateOf "odd" [ExpressionLeaf (LicenseNameOther "MIT OR")],
+                     crateOf "unknown" [ExpressionLeaf (LicenseNameOther "Some-License")]
                    ]
 
     it "adds a crate without a license under none" $

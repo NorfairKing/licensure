@@ -21,7 +21,8 @@ import Licensure.Policy
 
 -- | The licenses what is ours is offered under, as the licenses of what is
 -- distributed and of what we hold the copyright of say, each a choice of
--- conjunctions, or that it is offered under none that licensure knows.
+-- conjunctions, where each of them permits every act, or else that it is
+-- offered under none.
 data OurWork
   = OurWorkLicensed !(NonEmpty (NonEmpty [LicenseName]))
   | OurWorkProprietary
@@ -92,8 +93,8 @@ unmetBy policy ourWork audience obligation =
           | otherwise -> Just UnmetOurWorkIncompatible
         ObligationAdvertisingAcknowledgement -> declaredBy DeclarationAdvertisingAcknowledgement declaredAdvertisingAcknowledgement
         ObligationInstallationInformation -> declaredBy DeclarationInstallationInformation declaredInstallationInformation
-        -- Every free license permits modifying what it covers, and reverse
-        -- engineering it.
+        -- What is ours is licensed only under licenses that permit every
+        -- act, which lets anyone modify it and reverse engineer it.
         ObligationModificationPermitted -> case ourWork of
           OurWorkLicensed _ -> Nothing
           OurWorkProprietary -> declaredBy DeclarationModificationPermitted declaredModificationPermitted

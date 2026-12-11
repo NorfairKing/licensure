@@ -92,7 +92,7 @@ let
       (if builtins.length license.licenses == 1
       then licenseExpression (builtins.head license.licenses)
       else { ${lib.toLower license.operator} = map licenseExpression license.licenses; })
-    else { name = licenseName license; free = isFree license; };
+    else licenseName license;
   # The terms of Perl itself, under which most Perl distributions are
   # released, let the recipient choose the Artistic License 1.0 or the GPL
   # 1.0 or later, but nixpkgs lists them as if both applied.
@@ -104,16 +104,6 @@ let
     if map licenseName licenses == perlTerms
     then [{ or = map licenseExpression licenses; }]
     else map licenseExpression licenses;
-  # Whether everything a licence is made of is free, even where a compound
-  # one leaves a choice.
-  # One that is only a string, or that does not say, is not known to be.
-  isFree = license:
-    if builtins.isString license then false
-    else if (license.licenseType or null) == "compound"
-    then builtins.all isFree license.licenses
-    else if (license.licenseType or null) == "exception"
-    then isFree license.license
-    else license.free or false;
   # What it is built from, with a package that copies another one's outputs,
   # such as nixpkgs' libidn2 without bootstrap references, falling back to
   # what that one is built from.

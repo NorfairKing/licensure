@@ -37,7 +37,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), activityOf, evaluate, renderAct)
+import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -93,7 +93,7 @@ obligationsOf manifest inputs =
       -- of it is not part of what is distributed offers nothing to anyone.
       inWhatIsDistributed :: Package -> Bool
       inWhatIsDistributed package = packageLinkedIn package || packageDistributed package || not (null (closureOutputs inClosure package))
-      ourWork = ourWorkOf [package | package <- packages, packageDistributed package || (held package && inWhatIsDistributed package)]
+      ourWork = ourWorkOf policy [package | package <- packages, packageDistributed package || (held package && inWhatIsDistributed package)]
       derived :: Package -> Derived
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
       decided :: [(Package, Either OweProblem Use)]
@@ -240,13 +240,12 @@ partitionResults results =
   let (problems, values) = partitionEithers results
    in (concat problems, values)
 
--- | Its licenses as an override says, which are free because someone
--- decided they apply.
+-- | Its licenses as an override says.
 overrideLicenses :: PartOverride -> Package -> Package
 overrideLicenses override package =
   case partOverrideLicenses override of
     Nothing -> package
-    Just licenses -> package {packageLicenses = [ExpressionLeaf (PackageLicense license True) | license <- licenses]}
+    Just licenses -> package {packageLicenses = map ExpressionLeaf licenses}
 
 -- | What the walk and the dynamic loader say about how a package is used.
 data Derived
@@ -349,7 +348,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
         _ :| [] -> Nothing
-        _ -> mapLeaves packageLicense <$> allOf (packageLicenses package)
+        _ -> allOf (packageLicenses package)
       modified = packageModified package
       -- The code of others a part holds is held to what its licenses ask of
       -- each audience under how the part is used, as the part's own is.
@@ -359,20 +358,16 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
             owingUnder = owingTo policy partSection modified
             owedUnder :: [LicenseName] -> Map Text [Activation]
             owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
-            -- A choice is accepted where its licenses are free and every
-            -- obligation they make towards every audience can be met.
-            refusal :: [PackageLicense] -> [OweProblem]
-            refusal choice =
-              let licenses = map packageLicense choice
-                  unfree = [OweProblemUnfree name licenses | null licenses || not (all packageLicenseFree choice)]
-               in concat
-                    [ unfree,
-                      -- What nixpkgs counts as not free is refused whatever
-                      -- the policy declares of it, so what its license does
-                      -- not permit would only repeat that.
-                      if null unfree then forbiddenProblems name Nothing (owingUnder licenses) else [],
-                      unmetProblems policy ourWork name Nothing (owedUnder licenses)
-                    ]
+            -- A choice is accepted where it names a license, its licenses
+            -- permit what we do, and every obligation they make towards every
+            -- audience can be met.
+            refusal :: [LicenseName] -> [OweProblem]
+            refusal licenses =
+              concat
+                [ [OweProblemUnlicensed name | null licenses],
+                  forbiddenProblems name Nothing (owingUnder licenses),
+                  unmetProblems policy ourWork name Nothing (owedUnder licenses)
+                ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
             vendoredOwed :: VendoredCode -> Owing
             vendoredOwed code = owingTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
@@ -428,31 +423,29 @@ chooseLicenses ::
   (PartOverride, Origin) ->
   Text ->
   Section ->
-  ([PackageLicense] -> Bool) ->
-  ([PackageLicense] -> [OweProblem]) ->
+  ([LicenseName] -> Bool) ->
+  ([LicenseName] -> [OweProblem]) ->
   ([LicenseName] -> [Obligation]) ->
   (LicenseName -> Bool) ->
-  NonEmpty [PackageLicense] ->
+  NonEmpty [LicenseName] ->
   Either [OweProblem] ([LicenseName], [OweProblem])
 chooseLicenses (override, origin) name section accepts refusal obligationsBy hasLicenseFile choices =
-  let licensesOf :: [PackageLicense] -> [LicenseName]
-      licensesOf = map packageLicense
-      automatic = bestChoice accepts obligationsBy hasLicenseFile choices
-      refused :: [PackageLicense] -> [OweProblem]
+  let automatic = bestChoice accepts obligationsBy hasLicenseFile choices
+      refused :: [LicenseName] -> [OweProblem]
       refused choice = case choices of
         _ :| [] -> refusal choice
-        _ -> [OweProblemNoChoiceAccepted name section [(licensesOf each, refusal each) | each <- NE.toList choices]]
+        _ -> [OweProblemNoChoiceAccepted name section [(each, refusal each) | each <- NE.toList choices]]
    in case choiceOverrideLicenses <$> partOverrideChoice override of
-        Nothing -> maybe (Left (refused (NE.head choices))) (\choice -> Right (licensesOf choice, [])) automatic
-        Just wanted -> case [choice | choice <- NE.toList choices, Set.fromList (licensesOf choice) == Set.fromList wanted] of
-          [] -> Left [OweProblemNotAChoice name wanted (map licensesOf (NE.toList choices))]
+        Nothing -> maybe (Left (refused (NE.head choices))) (\choice -> Right (choice, [])) automatic
+        Just wanted -> case [choice | choice <- NE.toList choices, Set.fromList choice == Set.fromList wanted] of
+          [] -> Left [OweProblemNotAChoice name wanted (NE.toList choices)]
           choice : _
             | not (accepts choice) -> Left (refusal choice)
             | otherwise ->
                 Right
-                  ( licensesOf choice,
+                  ( choice,
                     [ OweProblemChoiceUnneeded name
-                    | fmap (Set.fromList . licensesOf) automatic == Just (Set.fromList wanted),
+                    | fmap Set.fromList automatic == Just (Set.fromList wanted),
                       OriginUser <- [origin]
                     ]
                   )
@@ -463,12 +456,11 @@ chooseLicenses (override, origin) name section accepts refusal obligationsBy has
 -- notices the root of its source holds a license file named for, so that
 -- what it asks can be done, and of those that ask as much, the one listed
 -- first.
-bestChoice :: ([PackageLicense] -> Bool) -> ([LicenseName] -> [Obligation]) -> (LicenseName -> Bool) -> NonEmpty [PackageLicense] -> Maybe [PackageLicense]
+bestChoice :: ([LicenseName] -> Bool) -> ([LicenseName] -> [Obligation]) -> (LicenseName -> Bool) -> NonEmpty [LicenseName] -> Maybe [LicenseName]
 bestChoice accepts obligationsBy hasLicenseFile choices =
-  let rank :: [PackageLicense] -> (Bool, Bool, Bool, NoticeCost)
-      rank choice =
-        let licenses = map packageLicense choice
-            obligations = obligationsBy licenses
+  let rank :: [LicenseName] -> (Bool, Bool, Bool, NoticeCost)
+      rank licenses =
+        let obligations = obligationsBy licenses
             noticeCost
               | any (\license -> ObligationNotice `elem` obligationsBy [license] && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
               | ObligationNotice `elem` obligations = NoticeCostNamed
@@ -509,7 +501,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
                       { owedPartName = packageName package,
                         owedPartVersion = packageVersion package,
                         owedPartUse = SectionStatic,
-                        owedPartLicenses = map packageLicense (NE.head (alternativesOfAll (packageLicenses package))),
+                        owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
                         owedPartChosenFrom = Nothing,
                         owedPartSource = packageSource package,
                         owedPartSources = packageSources package,
@@ -697,7 +689,7 @@ unneededTermsProblems manifest packages =
       used =
         Set.fromList
           ( concat
-              [ [packageLicense license | package <- packages, expression <- packageLicenses package, license <- expressionLeaves expression],
+              [ [license | package <- packages, expression <- packageLicenses package, license <- expressionLeaves expression],
                 [license | override <- overrides, Just declaration <- [partOverrideVendored override], code <- vendoredDeclarationCode declaration, license <- vendoredCodeLicenses code],
                 [license | override <- overrides, Just cSources <- [partOverrideCSources override], classified <- cSourcesVendored cSources, license <- vendoredSourcesLicenses classified],
                 concatMap extraPartLicenses (manifestExtraParts manifest)
@@ -812,15 +804,16 @@ vendoredCodeProblems policy ourWork name code owing =
 
 -- | The licenses what is ours is offered under: those of what is distributed
 -- and of what we hold the whole copyright of.
--- Where any of it is under no license, or one that is not free, it is
--- offered under none that anything can be combined under.
-ourWorkOf :: [Package] -> OurWork
-ourWorkOf packages =
+-- Where any of it is under no license, or under one that does not permit
+-- everything, such as one nobody read, it is offered under none, because
+-- only such a license lets others modify it and combine it as they choose.
+ourWorkOf :: Policy -> [Package] -> OurWork
+ourWorkOf policy packages =
   let licensedOf :: Package -> Maybe (NonEmpty [LicenseName])
       licensedOf package
         | null (packageLicenses package) = Nothing
-        | not (all (all packageLicenseFree . expressionLeaves) (packageLicenses package)) = Nothing
-        | otherwise = Just (NE.map (map packageLicense) (alternativesOfAll (packageLicenses package)))
+        | not (all (all (permitsEveryAct . licenseUnder policy) . expressionLeaves) (packageLicenses package)) = Nothing
+        | otherwise = Just (alternativesOfAll (packageLicenses package))
    in case traverse licensedOf packages >>= NE.nonEmpty of
         Just licensed -> OurWorkLicensed licensed
         Nothing -> OurWorkProprietary
@@ -854,14 +847,14 @@ extraPart policy part =
         }
 
 -- | A part someone declared owes what its licenses ask under how they say it
--- is used, and its licenses count as free because they named them.
+-- is used.
 extraPartProblems :: Policy -> OurWork -> ExtraPart -> [OweProblem]
 extraPartProblems policy ourWork part =
   let name = extraPartName part
       licenses = extraPartLicenses part
       owing = owingTo policy (extraPartUse part) ModifiedUnpatched licenses
    in concat
-        [ [OweProblemUnfree name [] | null licenses],
+        [ [OweProblemUnlicensed name | null licenses],
           forbiddenProblems name Nothing owing,
           unmetProblems policy ourWork name Nothing (owingActivations owing)
         ]
@@ -966,7 +959,7 @@ data OweProblem
   | -- | A license of a part, or of the code of another project it holds, does
     -- not permit what we do with it towards an audience.
     OweProblemForbidden !Text !(Maybe Text) !Text !LicenseName !(NonEmpty Act)
-  | OweProblemUnfree !Text ![LicenseName]
+  | OweProblemUnlicensed !Text
   | OweProblemUnknownPath !StorePath
   | OweProblemUnparseableCabalFile !Text
   | OweProblemUnclassifiedCSources !Text ![Text]
@@ -1030,8 +1023,8 @@ renderOweProblem = \case
           Just _ -> "So it may not be used that way."
           Nothing -> unwords ["licensure does not know that license, so if someone read it, say what it asks in", concat ["policy.licenseTerms.\"", Text.unpack (renderLicenseName license), "\"."]]
       ]
-  OweProblemUnfree name licenses ->
-    unwords [concat [Text.unpack name, ":"], "it is in the runtime closure of what is distributed, under licenses that are not free, or none:", concat [renderLicenses licenses, "."]]
+  OweProblemUnlicensed name ->
+    unwords [concat [Text.unpack name, ":"], "it is part of what is distributed, but states no license, so say in its licenses which it is under."]
   OweProblemUnknownPath path ->
     unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."]
   OweProblemUnparseableCabalFile name ->
@@ -1135,7 +1128,7 @@ renderUsedAs :: Section -> String
 renderUsedAs = \case
   SectionStatic -> "compiled into what is distributed,"
   SectionDynamic -> "loaded into what is distributed as it runs, or can be with dlopen,"
-  SectionShipped -> "in the runtime closure of what is distributed, where it must be free,"
+  SectionShipped -> "in the runtime closure of what is distributed,"
   SectionEmbedded -> "embedded in what is distributed,"
 
 intercalateChoices :: [[LicenseName]] -> String

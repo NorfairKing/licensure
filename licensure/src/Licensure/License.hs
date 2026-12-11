@@ -47,6 +47,7 @@ module Licensure.License
     clause,
     permits,
     permitsEverything,
+    permitsEveryAct,
     obliges,
     always,
     conveyed,
@@ -179,7 +180,7 @@ data Act
   | -- | Making it part of one program with other code, by compiling it in or
     -- loading it.
     ActCombine
-  deriving (Show, Eq, Generic)
+  deriving (Show, Eq, Enum, Bounded, Generic)
 
 instance Validity Act
 
@@ -372,7 +373,16 @@ permits = EffectPermits
 -- | The clauses of a free license that grant each act, without condition,
 -- all citing where it grants them.
 permitsEverything :: Text -> [Clause]
-permitsEverything citation = [clause citation always (permits act) | act <- [ActRun, ActModify, ActConvey, ActCombine]]
+permitsEverything citation = [clause citation always (permits act) | act <- [minBound .. maxBound]]
+
+-- | Whether a license permits every act unconditionally, as a free license
+-- does, so that what is under it may be modified, combined and conveyed
+-- whatever we do with it.
+permitsEveryAct :: License -> Bool
+permitsEveryAct license =
+  all
+    (\act -> any (\licenseClause -> clauseCondition licenseClause == always && clauseEffect licenseClause == permits act) (licenseClauses license))
+    [minBound .. maxBound]
 
 obliges :: Obligation -> Effect
 obliges = EffectObliges

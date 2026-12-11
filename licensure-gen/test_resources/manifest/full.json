@@ -69,10 +69,7 @@
       "key": "/nix/store/h-glibc.drv",
       "kind": "nix",
       "licenses": [
-        {
-          "free": true,
-          "name": "LGPL-2.1-or-later"
-        }
+        "LGPL-2.1-or-later"
       ],
       "linksAgainst": [
         "/nix/store/h-libidn2.drv"
@@ -106,14 +103,8 @@
       "key": "/nix/store/h-hashable.drv",
       "kind": "haskell",
       "licenses": [
-        {
-          "free": true,
-          "name": "BSD-3-Clause"
-        },
-        {
-          "free": false,
-          "name": "unfree"
-        }
+        "BSD-3-Clause",
+        "unfree"
       ],
       "linkedIn": true,
       "name": "hashable",
@@ -133,14 +124,8 @@
       "licenses": [
         {
           "or": [
-            {
-              "free": true,
-              "name": "Unlicense"
-            },
-            {
-              "free": true,
-              "name": "MIT"
-            }
+            "Unlicense",
+            "MIT"
           ]
         }
       ],

@@ -26,7 +26,6 @@ spec = do
   genValidSpec @StorePath
   genValidSpec @Package
   genValidSpec @Output
-  genValidSpec @PackageLicense
   genValidSpec @PartOverride
   genValidSpec @UseOverride
   genValidSpec @Use
@@ -59,7 +58,7 @@ spec = do
                       packageCompiledInWith = ["/nix/store/h-libunistring.drv"],
                       packageBuiltWith = ["/nix/store/h-gcc.drv"],
                       packageVersion = "2.42",
-                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL21OrLater True)],
+                      packageLicenses = [ExpressionLeaf LicenseNameLGPL21OrLater],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
                       packageModified = ModifiedUnpatched,
@@ -79,7 +78,7 @@ spec = do
                       packageCompiledInWith = [],
                       packageBuiltWith = [],
                       packageVersion = "1.5",
-                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseNameOther "unfree") False)],
+                      packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause, ExpressionLeaf (LicenseNameOther "unfree")],
                       packageSource = Nothing,
                       packageSources = [],
                       packageModified = ModifiedUnpatched,
@@ -99,7 +98,7 @@ spec = do
                       packageCompiledInWith = [],
                       packageBuiltWith = [],
                       packageVersion = "2.8.1",
-                      packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseNameUnlicense True)) (ExpressionLeaf (PackageLicense LicenseNameMIT True) :| [])],
+                      packageLicenses = [ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                       packageModified = ModifiedUnpatched,
