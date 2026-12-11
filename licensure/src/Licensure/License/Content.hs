@@ -36,6 +36,9 @@ ccBY4 =
 -- | The SIL Open Font License, whose condition 5 asks that what it covers is
 -- distributed under it alone, so that it may be part of no whole under
 -- another license, and under no further terms of ours.
+-- Its condition 1 forbids selling it by itself, which licensure cannot tell
+-- from selling it with what it is part of, and its condition 3 reserves its
+-- Reserved Font Names, which it cannot see, from modified versions.
 ofl11 :: License
 ofl11 =
   License
@@ -44,6 +47,8 @@ ofl11 =
         concat
           [ permitsEverything "its permission notice",
             [ clause "condition 2" conveyed (obliges ObligationNotice),
+              clause "condition 1" (conveyed .&& commercial) (obliges ObligationNotSoldAlone),
+              clause "condition 3" (conveyed .&& modified) (obliges ObligationDistinctName),
               clause "condition 5" conveyed (obliges ObligationNoFurtherRestrictions)
             ]
           ],

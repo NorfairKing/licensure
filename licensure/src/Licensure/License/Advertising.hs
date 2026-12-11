@@ -59,10 +59,15 @@ bsd43Tahoe =
 -- | The licenses of OpenSSL and of SSLeay together.
 -- OpenSSL's condition 6 asks every copy to retain its acknowledgement, which
 -- its notice quotes, so the notice carries it.
+-- Its condition 5 forbids calling a product derived from it OpenSSL, which
+-- licensure takes what it is combined with or a modified version of it to
+-- be.
 -- SSLeay's condition 4 asks an acknowledgement of code specific to Windows,
 -- which no build for Linux holds.
 openSSL :: License
-openSSL = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3"
+openSSL =
+  let license = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3"
+   in license {licenseClauses = licenseClauses license ++ [clause "condition 5" (conveyed .&& (modified .|| combined)) (obliges ObligationDistinctName)]}
 
 -- | The license of RSA's MD5, which grants copying and using what it covers,
 -- which licensure takes to grant giving copies of it, and making and using

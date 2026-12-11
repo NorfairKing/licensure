@@ -106,6 +106,13 @@ licenses = pkgs.licensure.licenses {
       # loaded into it, may be redistributed freely under reasonable
       # conditions, which our own licenses permitting everything also meets.
       wholeSourceRedistributable = "Our terms let anyone who receives our source redistribute it.";
+      # That a modified version of what Info-ZIP, OpenSSL or the OFL covers,
+      # or what OpenSSL's code is combined with, is not named or labelled as
+      # the original, by the names its license reserves.
+      distinctName = "Nothing we distribute is called OpenSSL, Info-ZIP or by a Reserved Font Name.";
+      # That a font under the OFL is not sold by itself, where we charge for
+      # what is distributed.
+      notSoldAlone = "We sell no font by itself.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.

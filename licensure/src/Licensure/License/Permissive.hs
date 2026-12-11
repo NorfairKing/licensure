@@ -148,9 +148,13 @@ icu :: License
 icu = noticeLicense LicenseNameICU
 
 -- | The Info-ZIP license, which also asks that altered versions are plainly
--- marked as such.
+-- marked as such, and are not labelled with its names, such as Info-ZIP or
+-- WiZ.
 infoZIP :: License
-infoZIP = noticeAndChangesLicense LicenseNameInfoZIP "its first and second restrictions" (clause "its third restriction" (conveyed .&& modified) (obliges ObligationChangesMarked))
+infoZIP =
+  withClauses
+    [clause "its third restriction" (conveyed .&& modified) (obliges ObligationDistinctName)]
+    (noticeAndChangesLicense LicenseNameInfoZIP "its first and second restrictions" (clause "its third restriction" (conveyed .&& modified) (obliges ObligationChangesMarked)))
 
 isc :: License
 isc = noticeLicense LicenseNameISC

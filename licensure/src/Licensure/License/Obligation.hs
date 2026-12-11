@@ -99,6 +99,12 @@ data Obligation
   | -- | That what loads it uses the copy of it on their system, which they can
     -- replace with a modified version of it.
     ObligationReplaceable
+  | -- | That a modified version of it, or what is derived from it, is not named
+    -- or labelled so as to be taken for the original, by the names its license
+    -- reserves.
+    ObligationDistinctName
+  | -- | That it is not sold by itself.
+    ObligationNotSoldAlone
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Obligation
@@ -132,6 +138,8 @@ renderObligation = \case
   ObligationChangesLicensed -> "changes-licensed"
   ObligationBuildScripts -> "build-scripts"
   ObligationReplaceable -> "replaceable"
+  ObligationDistinctName -> "distinct-name"
+  ObligationNotSoldAlone -> "not-sold-alone"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
@@ -158,6 +166,8 @@ parseObligation = \case
   "changes-licensed" -> Just ObligationChangesLicensed
   "build-scripts" -> Just ObligationBuildScripts
   "replaceable" -> Just ObligationReplaceable
+  "distinct-name" -> Just ObligationDistinctName
+  "not-sold-alone" -> Just ObligationNotSoldAlone
   name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | Whether an obligation is met by the source of a part coming along: its
@@ -191,6 +201,8 @@ metBySource = \case
   ObligationChangesLicensed -> False
   ObligationBuildScripts -> False
   ObligationReplaceable -> False
+  ObligationDistinctName -> False
+  ObligationNotSoldAlone -> False
 
 -- | Whether an obligation is owed as part of the source of a part, so that
 -- where that is not owed, such as where it is offered otherwise, neither is
@@ -221,6 +233,8 @@ partOfSource = \case
   ObligationChangesLicensed -> False
   ObligationBuildScripts -> True
   ObligationReplaceable -> False
+  ObligationDistinctName -> False
+  ObligationNotSoldAlone -> False
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
@@ -259,6 +273,8 @@ obligationReach = \case
   ObligationChangesLicensed -> ReachPart
   ObligationBuildScripts -> ReachPart
   ObligationReplaceable -> ReachOurs
+  ObligationDistinctName -> ReachPart
+  ObligationNotSoldAlone -> ReachPart
 
 -- | What an obligation says is owed, as what follows "it owes them" in a
 -- sentence.
@@ -288,6 +304,8 @@ renderOwedObligation = \case
   ObligationChangesLicensed -> "that the changes made to it are offered under its license, or meet what else it allows a modified version to be distributed on"
   ObligationBuildScripts -> "the scripts that control its compilation and installation, with its source"
   ObligationReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
+  ObligationDistinctName -> "that a modified version of it, or what is derived from it, is not named or labelled so as to be taken for the original, by the names its license reserves"
+  ObligationNotSoldAlone -> "that it is not sold by itself"
 
 -- | The name under policy.declared by which the policy says how we meet an
 -- obligation, for one that no licenses page can meet in every case, and that
@@ -318,6 +336,8 @@ declarationName = \case
   ObligationChangesLicensed -> Just "changesLicensed"
   ObligationBuildScripts -> Just "buildScripts"
   ObligationReplaceable -> Just "replaceable"
+  ObligationDistinctName -> Just "distinctName"
+  ObligationNotSoldAlone -> Just "notSoldAlone"
 
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
@@ -335,4 +355,6 @@ parseDeclarationName = \case
   "changesLicensed" -> Just ObligationChangesLicensed
   "buildScripts" -> Just ObligationBuildScripts
   "replaceable" -> Just ObligationReplaceable
+  "distinctName" -> Just ObligationDistinctName
+  "notSoldAlone" -> Just ObligationNotSoldAlone
   _ -> Nothing

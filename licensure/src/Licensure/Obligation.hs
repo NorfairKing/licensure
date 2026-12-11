@@ -113,6 +113,8 @@ unmetBy policy ourWork audience obligation =
           ObligationRuntimeNotices -> Just UnmetUndeclared
           ObligationChangesLicensed -> Just UnmetUndeclared
           ObligationBuildScripts -> Just UnmetUndeclared
+          ObligationDistinctName -> Just UnmetUndeclared
+          ObligationNotSoldAlone -> Just UnmetUndeclared
           -- With the source of what is ours, what loads it can be rebuilt
           -- against a modified version of it, as the LGPL lets what is
           -- compiled in be relinked.

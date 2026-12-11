@@ -3008,146 +3008,146 @@ NCSA, embedded, both, modified, receiving in an advertised consumer product: not
 NCSA, embedded, both, modified, over a network: notice (its permission notice)
 NCSA, embedded, both, modified, neither: nothing
 NCSA, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
-OFL-1.1, static, object, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, static, object, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, static, object, unmodified, over a network: nothing
 OFL-1.1, static, object, unmodified, neither: nothing
 OFL-1.1, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, static, object, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, static, object, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, static, object, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, static, object, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, static, object, modified, over a network: nothing
 OFL-1.1, static, object, modified, neither: nothing
-OFL-1.1, static, object, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, object, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, static, object, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, object, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, dynamic, object, unmodified, over a network: nothing
 OFL-1.1, dynamic, object, unmodified, neither: nothing
 OFL-1.1, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, object, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, object, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, dynamic, object, modified, over a network: nothing
 OFL-1.1, dynamic, object, modified, neither: nothing
-OFL-1.1, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, with scripts, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, with scripts, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, dynamic, with scripts, unmodified, over a network: nothing
 OFL-1.1, dynamic, with scripts, unmodified, neither: nothing
 OFL-1.1, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, with scripts, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, with scripts, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, dynamic, with scripts, modified, over a network: nothing
 OFL-1.1, dynamic, with scripts, modified, neither: nothing
-OFL-1.1, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, object, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, object, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, shipped, object, unmodified, over a network: nothing
 OFL-1.1, shipped, object, unmodified, neither: nothing
 OFL-1.1, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, object, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, object, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, shipped, object, modified, over a network: nothing
 OFL-1.1, shipped, object, modified, neither: nothing
-OFL-1.1, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, source, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, source, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, shipped, source, unmodified, over a network: nothing
 OFL-1.1, shipped, source, unmodified, neither: nothing
 OFL-1.1, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, source, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, source, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, shipped, source, modified, over a network: nothing
 OFL-1.1, shipped, source, modified, neither: nothing
-OFL-1.1, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, with scripts, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, with scripts, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, shipped, with scripts, unmodified, over a network: nothing
 OFL-1.1, shipped, with scripts, unmodified, neither: nothing
 OFL-1.1, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, with scripts, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, with scripts, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, shipped, with scripts, modified, over a network: nothing
 OFL-1.1, shipped, with scripts, modified, neither: nothing
-OFL-1.1, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, unmodified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, unmodified, over a network: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, unmodified, over a network: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, unmodified, neither: nothing
 OFL-1.1, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, modified, receiving: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, modified, over a network: notice (condition 2) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, modified, over a network: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, modified, neither: nothing
-OFL-1.1, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
-OpenSSL, static, object, unmodified, receiving: notice (conditions 1 and 2)
-OpenSSL, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OFL-1.1, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-further-restrictions (condition 5)
+OpenSSL, static, object, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, static, object, unmodified, over a network: nothing
 OpenSSL, static, object, unmodified, neither: nothing
-OpenSSL, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, static, object, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, static, object, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, static, object, modified, over a network: nothing
 OpenSSL, static, object, modified, neither: nothing
-OpenSSL, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, object, unmodified, receiving: notice (conditions 1 and 2)
-OpenSSL, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, dynamic, object, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, dynamic, object, unmodified, over a network: nothing
 OpenSSL, dynamic, object, unmodified, neither: nothing
-OpenSSL, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, object, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, dynamic, object, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, dynamic, object, modified, over a network: nothing
 OpenSSL, dynamic, object, modified, neither: nothing
-OpenSSL, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2)
-OpenSSL, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, dynamic, with scripts, unmodified, over a network: nothing
 OpenSSL, dynamic, with scripts, unmodified, neither: nothing
-OpenSSL, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, dynamic, with scripts, modified, over a network: nothing
 OpenSSL, dynamic, with scripts, modified, neither: nothing
-OpenSSL, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, object, unmodified, receiving: notice (conditions 1 and 2)
 OpenSSL, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, object, unmodified, over a network: nothing
 OpenSSL, shipped, object, unmodified, neither: nothing
 OpenSSL, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, object, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, object, modified, over a network: nothing
 OpenSSL, shipped, object, modified, neither: nothing
-OpenSSL, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, source, unmodified, receiving: notice (conditions 1 and 2)
 OpenSSL, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, source, unmodified, over a network: nothing
 OpenSSL, shipped, source, unmodified, neither: nothing
 OpenSSL, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, source, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, source, modified, over a network: nothing
 OpenSSL, shipped, source, modified, neither: nothing
-OpenSSL, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, with scripts, unmodified, receiving: notice (conditions 1 and 2)
 OpenSSL, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, with scripts, unmodified, over a network: nothing
 OpenSSL, shipped, with scripts, unmodified, neither: nothing
 OpenSSL, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, with scripts, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, with scripts, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 OpenSSL, shipped, with scripts, modified, over a network: nothing
 OpenSSL, shipped, with scripts, modified, neither: nothing
-OpenSSL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
-OpenSSL, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
+OpenSSL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, embedded, both, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, embedded, both, unmodified, over a network: notice (conditions 1 and 2) distinct-name (condition 5)
 OpenSSL, embedded, both, unmodified, neither: nothing
-OpenSSL, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, modified, receiving: notice (conditions 1 and 2)
-OpenSSL, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, modified, over a network: notice (conditions 1 and 2)
+OpenSSL, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, embedded, both, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
+OpenSSL, embedded, both, modified, over a network: notice (conditions 1 and 2) distinct-name (condition 5)
 OpenSSL, embedded, both, modified, neither: nothing
-OpenSSL, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) distinct-name (condition 5)
 PostgreSQL, static, object, unmodified, receiving: notice (its permission notice)
 PostgreSQL, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 PostgreSQL, static, object, unmodified, over a network: nothing
@@ -4413,71 +4413,71 @@ Info-ZIP, static, object, unmodified, receiving in an advertised consumer produc
 Info-ZIP, static, object, unmodified, over a network: nothing
 Info-ZIP, static, object, unmodified, neither: nothing
 Info-ZIP, static, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, static, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, static, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, static, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, static, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, static, object, modified, over a network: nothing
 Info-ZIP, static, object, modified, neither: nothing
-Info-ZIP, static, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, static, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, dynamic, object, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, dynamic, object, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, dynamic, object, unmodified, over a network: nothing
 Info-ZIP, dynamic, object, unmodified, neither: nothing
 Info-ZIP, dynamic, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, dynamic, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, dynamic, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, dynamic, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, dynamic, object, modified, over a network: nothing
 Info-ZIP, dynamic, object, modified, neither: nothing
-Info-ZIP, dynamic, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, dynamic, with scripts, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, dynamic, with scripts, unmodified, over a network: nothing
 Info-ZIP, dynamic, with scripts, unmodified, neither: nothing
 Info-ZIP, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, dynamic, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, dynamic, with scripts, modified, over a network: nothing
 Info-ZIP, dynamic, with scripts, modified, neither: nothing
-Info-ZIP, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, object, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, shipped, object, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, object, unmodified, over a network: nothing
 Info-ZIP, shipped, object, unmodified, neither: nothing
 Info-ZIP, shipped, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, shipped, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, shipped, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, shipped, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, object, modified, over a network: nothing
 Info-ZIP, shipped, object, modified, neither: nothing
-Info-ZIP, shipped, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, source, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, shipped, source, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, source, unmodified, over a network: nothing
 Info-ZIP, shipped, source, unmodified, neither: nothing
 Info-ZIP, shipped, source, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, shipped, source, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, shipped, source, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, source, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, shipped, source, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, source, modified, over a network: nothing
 Info-ZIP, shipped, source, modified, neither: nothing
-Info-ZIP, shipped, source, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, source, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, with scripts, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, with scripts, unmodified, over a network: nothing
 Info-ZIP, shipped, with scripts, unmodified, neither: nothing
 Info-ZIP, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, shipped, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, shipped, with scripts, modified, over a network: nothing
 Info-ZIP, shipped, with scripts, modified, neither: nothing
-Info-ZIP, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, embedded, both, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, embedded, both, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, embedded, both, unmodified, over a network: notice (its first and second restrictions)
 Info-ZIP, embedded, both, unmodified, neither: nothing
 Info-ZIP, embedded, both, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
-Info-ZIP, embedded, both, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, embedded, both, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
-Info-ZIP, embedded, both, modified, over a network: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, embedded, both, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, embedded, both, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, embedded, both, modified, over a network: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, embedded, both, modified, neither: nothing
-Info-ZIP, embedded, both, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, embedded, both, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Python-2.0, static, object, unmodified, receiving: notice (§2)
 Python-2.0, static, object, unmodified, receiving in an advertised consumer product: notice (§2)
 Python-2.0, static, object, unmodified, over a network: nothing

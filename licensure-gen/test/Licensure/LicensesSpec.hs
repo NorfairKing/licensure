@@ -587,6 +587,32 @@ spec = do
                      (LicenseNameCCBY4, [("§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it", ObligationNoFurtherRestrictions)])
                    ]
 
+    it "owes that a modified version is not named as the original where a license reserves its names, and that a font is not sold by itself, to those who receive it" $
+      [ (name, partModified, commercialUse, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationDistinctName, ObligationNotSoldAlone]])
+      | name <- [LicenseNameOFL11, LicenseNameInfoZIP, LicenseNameOpenSSL, LicenseNameMIT],
+        (partModified, commercialUse) <- [(ModifiedUnchanged, CommercialNone), (ModifiedChanged, CommercialNone), (ModifiedUnchanged, CommercialUse)],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject partModified recipients {audienceCommercial = commercialUse})]
+      ]
+        `shouldBe` [ (LicenseNameOFL11, ModifiedUnchanged, CommercialNone, []),
+                     (LicenseNameOFL11, ModifiedChanged, CommercialNone, [("condition 3", ObligationDistinctName)]),
+                     (LicenseNameOFL11, ModifiedUnchanged, CommercialUse, [("condition 1", ObligationNotSoldAlone)]),
+                     (LicenseNameInfoZIP, ModifiedUnchanged, CommercialNone, []),
+                     (LicenseNameInfoZIP, ModifiedChanged, CommercialNone, [("its third restriction", ObligationDistinctName)]),
+                     (LicenseNameInfoZIP, ModifiedUnchanged, CommercialUse, []),
+                     (LicenseNameOpenSSL, ModifiedUnchanged, CommercialNone, []),
+                     (LicenseNameOpenSSL, ModifiedChanged, CommercialNone, [("condition 5", ObligationDistinctName)]),
+                     (LicenseNameOpenSSL, ModifiedUnchanged, CommercialUse, []),
+                     (LicenseNameMIT, ModifiedUnchanged, CommercialNone, []),
+                     (LicenseNameMIT, ModifiedChanged, CommercialNone, []),
+                     (LicenseNameMIT, ModifiedUnchanged, CommercialUse, [])
+                   ]
+
+    it "owes that what is derived from OpenSSL is not called OpenSSL where it is combined with what is ours" $
+      [activation | TermsPermitted activations <- [evaluate (licenseUnder policy LicenseNameOpenSSL) (activityOf SectionStatic FormObject ModifiedUnchanged recipients)], activation <- activations]
+        `shouldBe` [ Activation LicenseNameOpenSSL "conditions 1 and 2" ObligationNotice,
+                     Activation LicenseNameOpenSSL "condition 5" ObligationDistinctName
+                   ]
+
     it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those who use it over a network, as its §1(i) counts making it available to them as sharing it" $
       evaluate
         (licenseUnder policy LicenseNameCCBY4)
