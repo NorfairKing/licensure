@@ -1278,6 +1278,29 @@ spec = do
         noInputs
         `shouldBe` Right (Obligations [owed "a" "1" SectionStatic [LicenseNameApache2] True False])
 
+    it "owes, of code under Sleepycat compiled into what is ours, that the source of what is ours is freely redistributable, which only licenses of ours that permit everything give without a declaration" $ do
+      let manifest =
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (static "db") {packageLicenses = [ExpressionLeaf LicenseNameSleepycat]},
+                    (package "app" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Ours")])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      }
+                  ]
+              }
+      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+      run manifest inputs
+        `shouldBe` Left [OweProblemUnmet "db" Nothing "recipients" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSourceRedistributable) UnmetUndeclared]
+      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.fromList [("LicenseRef-Ours", LicenseTerms AsksNothing "It permits everything.")]}} inputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "db" "1" SectionStatic [LicenseNameSleepycat] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationWholeSource, ObligationWholeSourceRedistributable]}
+              ]
+          )
+
     it "does not report a declaration that a part refused for another reason needs, under any choice of its licenses, as one nothing owed asks for" $
       run
         emptyManifest
@@ -2351,6 +2374,8 @@ spec = do
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" ObligationInstallationInformation) UnmetUndeclared,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSource) UnmetWithoutOwnSource,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSourceRedistributable) UnmetUndeclared,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(b)" ObligationReplaceable) UnmetWithoutReplacing,
               OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
               OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
               OweProblemVendoredUnlicensed "a" "v",

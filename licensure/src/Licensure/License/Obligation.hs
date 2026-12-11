@@ -62,6 +62,9 @@ data Obligation
   | -- | Make the source of what it is compiled or loaded into available,
     -- without that being offered under its license.
     ObligationWholeSource
+  | -- | That the source of what it is compiled or loaded into is freely
+    -- redistributable, under reasonable conditions.
+    ObligationWholeSourceRedistributable
   | -- | Offer what it is compiled or loaded into under terms that permit
     -- modifying that for one's own use, and reverse engineering to debug
     -- such modifications.
@@ -119,6 +122,7 @@ renderObligation = \case
   ObligationMaterialsAcknowledgement -> "materials-acknowledgement"
   ObligationInstallationInformation -> "installation-information"
   ObligationWholeSource -> "whole-source"
+  ObligationWholeSourceRedistributable -> "whole-source-redistributable"
   ObligationModificationPermitted -> "modification-permitted"
   ObligationEligibleCompilation -> "eligible-compilation"
   ObligationNoParserGenerator -> "no-parser-generator"
@@ -144,6 +148,7 @@ parseObligation = \case
   "materials-acknowledgement" -> Just ObligationMaterialsAcknowledgement
   "installation-information" -> Just ObligationInstallationInformation
   "whole-source" -> Just ObligationWholeSource
+  "whole-source-redistributable" -> Just ObligationWholeSourceRedistributable
   "modification-permitted" -> Just ObligationModificationPermitted
   "eligible-compilation" -> Just ObligationEligibleCompilation
   "no-parser-generator" -> Just ObligationNoParserGenerator
@@ -176,6 +181,7 @@ metBySource = \case
   ObligationMaterialsAcknowledgement -> False
   ObligationInstallationInformation -> False
   ObligationWholeSource -> False
+  ObligationWholeSourceRedistributable -> False
   ObligationModificationPermitted -> False
   ObligationEligibleCompilation -> False
   ObligationNoParserGenerator -> False
@@ -205,6 +211,7 @@ partOfSource = \case
   ObligationMaterialsAcknowledgement -> False
   ObligationInstallationInformation -> False
   ObligationWholeSource -> False
+  ObligationWholeSourceRedistributable -> False
   ObligationModificationPermitted -> False
   ObligationEligibleCompilation -> False
   ObligationNoParserGenerator -> False
@@ -242,6 +249,7 @@ obligationReach = \case
   ObligationMaterialsAcknowledgement -> ReachPart
   ObligationInstallationInformation -> ReachPart
   ObligationWholeSource -> ReachOurs
+  ObligationWholeSourceRedistributable -> ReachOurs
   ObligationModificationPermitted -> ReachOurs
   ObligationEligibleCompilation -> ReachOurs
   ObligationNoParserGenerator -> ReachWhole
@@ -270,6 +278,7 @@ renderOwedObligation = \case
   ObligationMaterialsAcknowledgement -> "its acknowledgement, worded as its license asks, in the documentation and other material that comes with what it is part of or mentions it"
   ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
   ObligationWholeSource -> "the source of what it is compiled or loaded into"
+  ObligationWholeSourceRedistributable -> "that the source of what it is compiled or loaded into may be redistributed freely, under reasonable conditions"
   ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
   ObligationEligibleCompilation -> "that everything it is compiled into was compiled by GCC, or by other GPL-compatible software alone, as its exception's Eligible Compilation Process asks"
   ObligationNoParserGenerator -> "that what it is part of is not itself a parser generator that uses it as a parser skeleton"
@@ -299,6 +308,7 @@ declarationName = \case
   ObligationMaterialsAcknowledgement -> Just "materialsAcknowledgement"
   ObligationInstallationInformation -> Just "installationInformation"
   ObligationWholeSource -> Nothing
+  ObligationWholeSourceRedistributable -> Just "wholeSourceRedistributable"
   ObligationModificationPermitted -> Just "modificationPermitted"
   ObligationEligibleCompilation -> Just "eligibleCompilation"
   ObligationNoParserGenerator -> Just "notAParserGenerator"
@@ -318,6 +328,7 @@ parseDeclarationName = \case
   "modificationPermitted" -> Just ObligationModificationPermitted
   "eligibleCompilation" -> Just ObligationEligibleCompilation
   "notAParserGenerator" -> Just ObligationNoParserGenerator
+  "wholeSourceRedistributable" -> Just ObligationWholeSourceRedistributable
   "noFurtherRestrictions" -> Just ObligationNoFurtherRestrictions
   "noConflictingObligations" -> Just ObligationNoConflictingObligations
   "runtimeNotices" -> Just ObligationRuntimeNotices

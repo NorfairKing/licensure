@@ -45,8 +45,12 @@ eupl12 =
     }
 
 -- | Berkeley DB's license, which asks that everything that uses what it
--- covers comes with where to get its source, but not that it is offered
+-- covers comes with where to get its source, which must be freely
+-- redistributable under reasonable conditions, but not that it is offered
 -- under this license.
+-- licensure takes what it is compiled or loaded into for that, and not
+-- other programs distributed with it that use it, which are parts of their
+-- own, held to this as they use it.
 sleepycat :: License
 sleepycat =
   License
@@ -57,6 +61,7 @@ sleepycat =
             [ clause "conditions 1 and 2" conveyed (obliges ObligationNotice),
               clause "condition 3" conveyed (obliges ObligationSource),
               clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource),
+              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSourceRedistributable),
               clause "its permission notice" always (permitsWholeUnder WholeLicensesAny)
             ]
           ],

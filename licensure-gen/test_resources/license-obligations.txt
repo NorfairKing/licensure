@@ -4618,36 +4618,36 @@ RSA-MD, embedded, both, modified, receiving in an advertised consumer product: f
 RSA-MD, embedded, both, modified, over a network: forbids giving copies of it
 RSA-MD, embedded, both, modified, neither: nothing
 RSA-MD, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
-Sleepycat, static, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, static, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, static, object, unmodified, over a network: nothing
 Sleepycat, static, object, unmodified, neither: nothing
-Sleepycat, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, static, object, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, static, object, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, static, object, modified, over a network: nothing
 Sleepycat, static, object, modified, neither: nothing
-Sleepycat, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, dynamic, object, unmodified, over a network: nothing
 Sleepycat, dynamic, object, unmodified, neither: nothing
-Sleepycat, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, object, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, object, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, dynamic, object, modified, over a network: nothing
 Sleepycat, dynamic, object, modified, neither: nothing
-Sleepycat, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, dynamic, with scripts, unmodified, over a network: nothing
 Sleepycat, dynamic, with scripts, unmodified, neither: nothing
-Sleepycat, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, dynamic, with scripts, modified, over a network: nothing
 Sleepycat, dynamic, with scripts, modified, neither: nothing
-Sleepycat, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, shipped, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3)
 Sleepycat, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3)
 Sleepycat, shipped, object, unmodified, over a network: nothing
@@ -4678,16 +4678,16 @@ Sleepycat, shipped, with scripts, modified, receiving in an advertised consumer 
 Sleepycat, shipped, with scripts, modified, over a network: nothing
 Sleepycat, shipped, with scripts, modified, neither: nothing
 Sleepycat, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3)
-Sleepycat, embedded, both, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, embedded, both, unmodified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, both, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, unmodified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, embedded, both, unmodified, neither: nothing
-Sleepycat, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, embedded, both, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Sleepycat, embedded, both, modified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, modified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, embedded, both, modified, neither: nothing
-Sleepycat, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Spencer-86, static, object, unmodified, receiving: notice (condition 2)
 Spencer-86, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, static, object, unmodified, over a network: nothing

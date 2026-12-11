@@ -102,6 +102,10 @@ licenses = pkgs.licensure.licenses {
       # The scripts that control compilation and installation, which the GPL
       # 2 and 3 and the LGPL count as part of the source they ask for.
       buildScripts = "We publish the flake every part is built from, with the revision of nixpkgs it pins.";
+      # That the source of what is ours, where Sleepycat's code is compiled or
+      # loaded into it, may be redistributed freely under reasonable
+      # conditions, which our own licenses permitting everything also meets.
+      wholeSourceRedistributable = "Our terms let anyone who receives our source redistribute it.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.

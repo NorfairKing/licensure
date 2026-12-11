@@ -124,3 +124,7 @@ unmetBy policy ourWork audience obligation =
           ObligationModificationPermitted -> case ourWork of
             OurWorkLicensed _ -> Nothing
             OurWorkProprietary -> Just UnmetUndeclared
+          -- And lets anyone redistribute its source.
+          ObligationWholeSourceRedistributable -> case ourWork of
+            OurWorkLicensed _ -> Nothing
+            OurWorkProprietary -> Just UnmetUndeclared
