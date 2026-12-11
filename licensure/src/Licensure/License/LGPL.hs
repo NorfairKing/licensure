@@ -33,31 +33,31 @@ lgpl2Clauses =
 
 -- | A version 2 license, which §3 lets code under it be offered under the GPL
 -- instead.
-lgpl2 :: LicenseName -> License
-lgpl2 name =
+lgpl2 :: LicenseName -> [LicenseName] -> License
+lgpl2 name versions =
   License
     { licenseName = name,
       licenseClauses = lgpl2Clauses,
       licenseCombinesInto = CombinesIntoOnly gpl2Family,
-      licenseVersions = []
+      licenseVersions = versions
     }
 
 lgpl2Only :: License
-lgpl2Only = lgpl2 LicenseNameLGPL2Only
+lgpl2Only = lgpl2 LicenseNameLGPL2Only []
 
 lgpl2OrLater :: License
-lgpl2OrLater = lgpl2 LicenseNameLGPL2OrLater
+lgpl2OrLater = lgpl2 LicenseNameLGPL2OrLater [LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater, LicenseNameLGPL3Only, LicenseNameLGPL3OrLater]
 
 lgpl21Only :: License
-lgpl21Only = lgpl2 LicenseNameLGPL21Only
+lgpl21Only = lgpl2 LicenseNameLGPL21Only []
 
 lgpl21OrLater :: License
-lgpl21OrLater = lgpl2 LicenseNameLGPL21OrLater
+lgpl21OrLater = lgpl2 LicenseNameLGPL21OrLater [LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameLGPL3OrLater]
 
 -- | Version 3, which is the GPL 3 with additional permissions, and which §2
 -- lets code under it be offered under the GPL 3 instead.
-lgpl3 :: LicenseName -> License
-lgpl3 name =
+lgpl3 :: LicenseName -> [LicenseName] -> License
+lgpl3 name versions =
   License
     { licenseName = name,
       licenseClauses =
@@ -72,14 +72,14 @@ lgpl3 name =
             ]
           ],
       licenseCombinesInto = CombinesIntoOnly gpl3Family,
-      licenseVersions = []
+      licenseVersions = versions
     }
 
 lgpl3Only :: License
-lgpl3Only = lgpl3 LicenseNameLGPL3Only
+lgpl3Only = lgpl3 LicenseNameLGPL3Only []
 
 lgpl3OrLater :: License
-lgpl3OrLater = lgpl3 LicenseNameLGPL3OrLater
+lgpl3OrLater = lgpl3 LicenseNameLGPL3OrLater [LicenseNameLGPL3Only]
 
 -- | Code of the FSF that any program may link, such as glibc's soft-fp in
 -- libgcc.

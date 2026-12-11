@@ -154,5 +154,9 @@ spec = do
       map (combinesInto policy (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
         `shouldBe` [False, False, True]
 
+    it "combines code under an or-later license into whatever a later version of it combines into" $
+      map (combinesInto policy LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
+        `shouldBe` [True, True]
+
     it "combines code under the GPL 2 or later into a whole under the GPL 1 or later, which may be offered under the GPL 2" $
       combinesInto policy LicenseNameGPL2OrLater LicenseNameGPL1OrLater `shouldBe` True

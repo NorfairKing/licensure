@@ -175,7 +175,7 @@ instance HasCodec LicenseTerms where
   codec =
     object "LicenseTerms" $
       LicenseTerms
-        <$> requiredField "asks" "What it asks of whoever distributes what it covers" .= licenseTermsAsks
+        <$> requiredField "asks" "What it asks of whoever distributes what it covers. Declaring this also says it restricts nothing further, such as with an advertising clause, patent termination or a field of use, so that what it covers combines into any whole" .= licenseTermsAsks
         <*> requiredField "reason" "Why, as its text says" .= licenseTermsReason
 
 -- | What a permissive license asks: its notice, or nothing at all.

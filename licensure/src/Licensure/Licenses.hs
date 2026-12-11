@@ -135,13 +135,15 @@ declaredLicense name terms =
     }
 
 -- | Whether code under one license may be part of a whole offered under
--- another: under that license, or any version a whole under it may be
--- offered under instead.
+-- another: under any version the code may be used under, into that license
+-- or any version a whole under it may be offered under instead.
 combinesInto :: Policy -> LicenseName -> LicenseName -> Bool
 combinesInto policy name target =
-  let into :: LicenseName -> Bool
-      into version =
-        version == name || case licenseCombinesInto (licenseUnder policy name) of
+  let versionsOf :: LicenseName -> [LicenseName]
+      versionsOf license = license : licenseVersions (licenseUnder policy license)
+      into :: LicenseName -> LicenseName -> Bool
+      into version wholeVersion =
+        version == wholeVersion || case licenseCombinesInto (licenseUnder policy version) of
           CombinesIntoAny -> True
-          CombinesIntoOnly targets -> version `elem` targets
-   in any into (target : licenseVersions (licenseUnder policy target))
+          CombinesIntoOnly targets -> wholeVersion `elem` targets
+   in or [into version wholeVersion | version <- versionsOf name, wholeVersion <- versionsOf target]
