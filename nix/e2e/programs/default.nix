@@ -156,22 +156,24 @@ let
     smos = rejected {
       checkPkgs = pkgsOf sources.smos;
       known = import ./known/smos.nix;
-      packages = released sources.smos;
+      # What it releases, but for the test libraries its packages also build,
+      # which hold sydtest.
+      packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg)) && pkgs.lib.getName pkg != "smos-e2e") (released sources.smos);
       ours.packages = ofAuthor "smos";
       # They declare no license nixpkgs knows, or MIT, but hold no license file
       # to give its notice with.
-      ours.copyrightHeld = authorHolds [ "smos-stripe-client" "ical" "ical-recurrence" "sydtest" "sydtest-persistent" "sydtest-persistent-sqlite" "sydtest-wai" ]
-        // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "cursor-dirforest-gen" "dirforest" "genvalidity-dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
+      ours.copyrightHeld = authorHolds [ "smos-stripe-client" "ical" "ical-recurrence" "sydtest" ]
+        // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
       # Others have contributed to the packages of smos's repository, whose
       # LICENSE is their notice.
       parts = ownSources [ "opt-env-conf" ]
-        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-api-gen" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-cursor-gen" "smos-data" "smos-data-gen" "smos-directory" "smos-directory-gen" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-report-cursor-gen" "smos-report-gen" "smos-scheduler" "smos-server" "smos-server-gen" "smos-single" "smos-sync" "smos-sync-gen" "smos-web-assets" "smos-web-server" ]
+        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
         (name: {
           notice = {
             text = sources.smos + "/LICENSE";
             reason = "Its source holds no license file of its own, but its repository holds that of all its packages.";
           };
-        } // pkgs.lib.optionalAttrs (builtins.elem name [ "smos-cursor" "smos-cursor-gen" ]) {
+        } // pkgs.lib.optionalAttrs (builtins.elem name [ "smos-cursor" ]) {
           licenses = {
             are = [ "MIT" ];
             reason = "It declares no license, but the LICENSE of the smos repository it is in is MIT.";
