@@ -8,9 +8,10 @@
 -- What we do is permitted exactly when an active clause permits each act it
 -- consists of, and then we owe what every active clause obliges us to.
 --
--- The licenses licensure knows are values of 'License', written down in the
--- modules under "Licensure.License", one per family, and looked up by name in
--- "Licensure.Licenses".
+-- The licenses licensure knows are values of 'License', written down one
+-- family per module under "Licensure.License", and looked up by name in
+-- "Licensure.Licenses"; what holds of each obligation whatever license it
+-- comes from is in "Licensure.License.Obligation".
 module Licensure.License
   ( -- * Licenses
     License (..),
@@ -34,20 +35,18 @@ module Licensure.License
     satisfies,
 
     -- * Obligations
-    Obligation (..),
-    renderObligation,
-    parseObligation,
+    module Licensure.License.Obligation,
 
     -- * Evaluating a license
     Terms (..),
     Activation (..),
     evaluate,
+    permitsEveryAct,
 
     -- * Writing a license
     clause,
     permits,
     permitsEverything,
-    permitsEveryAct,
     obliges,
     always,
     conveyed,
@@ -63,14 +62,13 @@ module Licensure.License
   )
 where
 
-import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
-import qualified Data.Text as Text
 import Data.Validity
 import GHC.Generics (Generic)
 import Licensure
+import Licensure.License.Obligation
 import Licensure.Policy
 
 -- | A license, as what its text says.
@@ -267,69 +265,6 @@ satisfies activity = \case
   ConditionNot condition -> not (satisfies activity condition)
   ConditionAll conditions -> all (satisfies activity) conditions
   ConditionAny conditions -> any (satisfies activity) conditions
-
--- | What a license can oblige us to towards an audience.
-data Obligation
-  = -- | Show its notice: its copyright and license text.
-    ObligationNotice
-  | -- | Make its corresponding source available.
-    ObligationSource
-  | -- | Make what was changed in it known, which its patches, shipped with its
-    -- source, do.
-    ObligationChangesStated
-  | -- | Make it possible to relink what it is compiled into with a modified
-    -- version of it.
-    ObligationRelinkable
-  | -- | Offer the whole of what it is compiled into or loaded into under this
-    -- license.
-    ObligationCombinedUnder !LicenseName
-  | -- | Offer its source, and that of what it is part of, to those who use it
-    -- over a network.
-    ObligationNetworkSource
-  | -- | Acknowledge it in advertising that mentions what it does.
-    ObligationAdvertisingAcknowledgement
-  | -- | Give what is needed to install a modified version of it in the
-    -- consumer product it comes in.
-    ObligationInstallationInformation
-  | -- | Make the source of what it is compiled or loaded into available,
-    -- without that being offered under its license.
-    ObligationWholeSource
-  | -- | Offer what it is compiled or loaded into under terms that permit
-    -- modifying that for one's own use, and reverse engineering to debug
-    -- such modifications.
-    ObligationModificationPermitted
-  deriving (Show, Eq, Ord, Generic)
-
-instance Validity Obligation
-
-instance HasCodec Obligation where
-  codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
-
-renderObligation :: Obligation -> Text
-renderObligation = \case
-  ObligationNotice -> "notice"
-  ObligationSource -> "source"
-  ObligationChangesStated -> "changes-stated"
-  ObligationRelinkable -> "relinkable"
-  ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
-  ObligationNetworkSource -> "network-source"
-  ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
-  ObligationInstallationInformation -> "installation-information"
-  ObligationWholeSource -> "whole-source"
-  ObligationModificationPermitted -> "modification-permitted"
-
-parseObligation :: Text -> Maybe Obligation
-parseObligation = \case
-  "notice" -> Just ObligationNotice
-  "source" -> Just ObligationSource
-  "changes-stated" -> Just ObligationChangesStated
-  "relinkable" -> Just ObligationRelinkable
-  "network-source" -> Just ObligationNetworkSource
-  "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
-  "installation-information" -> Just ObligationInstallationInformation
-  "whole-source" -> Just ObligationWholeSource
-  "modification-permitted" -> Just ObligationModificationPermitted
-  name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | What a license says of an activity.
 data Terms

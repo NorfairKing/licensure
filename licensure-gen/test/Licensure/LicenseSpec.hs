@@ -3,7 +3,6 @@
 
 module Licensure.LicenseSpec (spec) where
 
-import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import Licensure
 import Licensure.Gen ()
@@ -19,7 +18,6 @@ spec = do
   genValidSpec @Conveyed
   genValidSpec @Modified
   genValidSpec @Act
-  genValidSpec @Obligation
 
   describe "activityOf" $ do
     it "gives copies to an audience that receives what is distributed" $
@@ -98,19 +96,6 @@ spec = do
       forAllValid $ \activity ->
         (satisfies activity (conveyed .&& modified), satisfies activity (conveyed .|| modified))
           `shouldBe` (holds activity FactConveyed && holds activity FactModified, holds activity FactConveyed || holds activity FactModified)
-
-  describe "Obligation" $
-    it "reads back any value it writes" $
-      forAllValid $ \obligation ->
-        eitherDecodeJSONViaCodec (encodeJSONViaCodec obligation) `shouldBe` Right (obligation :: Obligation)
-
-  describe "parseObligation" $ do
-    it "reads back every obligation renderObligation writes" $
-      forAllValid $ \obligation ->
-        parseObligation (renderObligation obligation) `shouldBe` Just obligation
-
-    it "reads no obligation it does not know" $
-      parseObligation "something-else" `shouldBe` Nothing
 
   describe "evaluate" $ do
     it "permits nothing that no clause permits" $

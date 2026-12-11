@@ -38,6 +38,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License.Obligation (Reach (..), metBySource, obligationReach, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -465,9 +466,10 @@ bestChoice accepts obligationsBy hasLicenseFile choices =
               | any (\license -> ObligationNotice `elem` obligationsBy [license] && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
               | ObligationNotice `elem` obligations = NoticeCostNamed
               | otherwise = NoticeCostNone
-         in ( not (null [() | ObligationCombinedUnder _ <- obligations]),
-              any (`elem` [ObligationRelinkable, ObligationNetworkSource, ObligationWholeSource, ObligationModificationPermitted]) obligations,
-              any ofSource obligations,
+            reaches = map obligationReach obligations
+         in ( ReachWhole `elem` reaches,
+              ReachOurs `elem` reaches,
+              any metBySource obligations,
               noticeCost
             )
    in case sortOn rank (filter accepts (NE.toList choices)) of
@@ -708,24 +710,8 @@ owedOf owed =
   let obligations = concat (Map.elems owed)
    in Owed
         { owedNotice = ObligationNotice `elem` obligations,
-          owedSource = any ofSource obligations
+          owedSource = any metBySource obligations
         }
-
--- | Whether an obligation is met by the source of a part coming along: its
--- own, which comes with its patches, and which is what is offered to those
--- who use it over a network.
-ofSource :: Obligation -> Bool
-ofSource = \case
-  ObligationNotice -> False
-  ObligationSource -> True
-  ObligationChangesStated -> True
-  ObligationRelinkable -> False
-  ObligationCombinedUnder _ -> False
-  ObligationNetworkSource -> True
-  ObligationAdvertisingAcknowledgement -> False
-  ObligationInstallationInformation -> False
-  ObligationWholeSource -> False
-  ObligationModificationPermitted -> False
 
 -- | The parts that ask that the whole of what they are compiled or loaded
 -- into is offered under their license, beside a part in that whole, or code
@@ -869,7 +855,7 @@ waiveOverridden override obligationOf owed =
       let waived :: Obligation -> Bool
           waived obligation =
             (obligationsOverrideNotice obligations == Just False && obligation == ObligationNotice)
-              || (obligationsOverrideSource obligations == Just False && ofSource obligation)
+              || (obligationsOverrideSource obligations == Just False && metBySource obligation)
               || (obligationsOverrideNetworkSource obligations == Just False && obligation == ObligationNetworkSource)
        in Map.filter (not . null) (Map.map (filter (not . waived . obligationOf)) owed)
 
@@ -1095,19 +1081,6 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
-
-renderOwedObligation :: Obligation -> String
-renderOwedObligation = \case
-  ObligationNotice -> "its notice"
-  ObligationSource -> "its source"
-  ObligationChangesStated -> "notice of the changes made to it"
-  ObligationRelinkable -> "that what it is compiled into can be relinked with a modified version of it"
-  ObligationCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
-  ObligationNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
-  ObligationAdvertisingAcknowledgement -> "its acknowledgement in advertising that mentions what it does"
-  ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
-  ObligationWholeSource -> "the source of what it is compiled or loaded into"
-  ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
 
 -- | Acts as a list in a sentence.
 renderActs :: NonEmpty Act -> String

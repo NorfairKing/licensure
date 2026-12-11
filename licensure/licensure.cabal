@@ -41,6 +41,7 @@ library
       Licensure.License.Content
       Licensure.License.GPL
       Licensure.License.LGPL
+      Licensure.License.Obligation
       Licensure.License.Permissive
       Licensure.License.Strong
       Licensure.License.Weak
