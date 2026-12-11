@@ -105,6 +105,9 @@ data Obligation
     ObligationDistinctName
   | -- | That it is not sold by itself.
     ObligationNotSoldAlone
+  | -- | That the names its license reserves are not used to endorse or promote
+    -- what holds it without permission.
+    ObligationNoEndorsement
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Obligation
@@ -140,6 +143,7 @@ renderObligation = \case
   ObligationReplaceable -> "replaceable"
   ObligationDistinctName -> "distinct-name"
   ObligationNotSoldAlone -> "not-sold-alone"
+  ObligationNoEndorsement -> "no-endorsement"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
@@ -168,6 +172,7 @@ parseObligation = \case
   "replaceable" -> Just ObligationReplaceable
   "distinct-name" -> Just ObligationDistinctName
   "not-sold-alone" -> Just ObligationNotSoldAlone
+  "no-endorsement" -> Just ObligationNoEndorsement
   name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | Whether an obligation is met by the source of a part coming along: its
@@ -203,6 +208,7 @@ metBySource = \case
   ObligationReplaceable -> False
   ObligationDistinctName -> False
   ObligationNotSoldAlone -> False
+  ObligationNoEndorsement -> False
 
 -- | Whether an obligation is owed as part of the source of a part, so that
 -- where that is not owed, such as where it is offered otherwise, neither is
@@ -235,6 +241,7 @@ partOfSource = \case
   ObligationReplaceable -> False
   ObligationDistinctName -> False
   ObligationNotSoldAlone -> False
+  ObligationNoEndorsement -> False
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
@@ -275,6 +282,7 @@ obligationReach = \case
   ObligationReplaceable -> ReachOurs
   ObligationDistinctName -> ReachPart
   ObligationNotSoldAlone -> ReachPart
+  ObligationNoEndorsement -> ReachPart
 
 -- | What an obligation says is owed, as what follows "it owes them" in a
 -- sentence.
@@ -306,6 +314,7 @@ renderOwedObligation = \case
   ObligationReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
   ObligationDistinctName -> "that a modified version of it, or what is derived from it, is not named or labelled so as to be taken for the original, by the names its license reserves"
   ObligationNotSoldAlone -> "that it is not sold by itself"
+  ObligationNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
 
 -- | The name under policy.declared by which the policy says how we meet an
 -- obligation, for one that no licenses page can meet in every case, and that
@@ -338,6 +347,7 @@ declarationName = \case
   ObligationReplaceable -> Just "replaceable"
   ObligationDistinctName -> Just "distinctName"
   ObligationNotSoldAlone -> Just "notSoldAlone"
+  ObligationNoEndorsement -> Just "noEndorsement"
 
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
@@ -357,4 +367,5 @@ parseDeclarationName = \case
   "replaceable" -> Just ObligationReplaceable
   "distinctName" -> Just ObligationDistinctName
   "notSoldAlone" -> Just ObligationNotSoldAlone
+  "noEndorsement" -> Just ObligationNoEndorsement
   _ -> Nothing

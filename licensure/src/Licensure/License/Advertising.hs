@@ -17,25 +17,26 @@ import Data.Text (Text)
 import Licensure.License
 import Licensure.LicenseName
 
-advertisingLicense :: LicenseName -> Text -> Text -> License
-advertisingLicense name noticeCitation advertisingCitation =
+advertisingLicense :: LicenseName -> Text -> Text -> Text -> License
+advertisingLicense name noticeCitation advertisingCitation endorsementCitation =
   License
     { licenseName = name,
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
             [ clause noticeCitation conveyed (obliges ObligationNotice),
-              clause advertisingCitation advertised (obliges ObligationAdvertisingAcknowledgement)
+              clause advertisingCitation advertised (obliges ObligationAdvertisingAcknowledgement),
+              clause endorsementCitation advertised (obliges ObligationNoEndorsement)
             ]
           ],
       licenseVersions = []
     }
 
 bsd4Clause :: License
-bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "condition 3"
+bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "condition 3" "condition 4"
 
 bsd4ClauseUC :: License
-bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3"
+bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3" "condition 4"
 
 -- | The license of 4.3BSD Tahoe, which grants redistribution and use, but
 -- not modification, and asks that the documentation and other materials
@@ -51,7 +52,8 @@ bsd43Tahoe =
           clause "its permission notice" always (permits ActCombine),
           clause "that the notice is duplicated in all forms" conveyed (obliges ObligationNotice),
           clause "that documentation and other materials acknowledge the University" (conveyed .|| networkInteraction) (obliges ObligationMaterialsAcknowledgement),
-          clause "that advertising materials acknowledge the University" advertised (obliges ObligationAdvertisingAcknowledgement)
+          clause "that advertising materials acknowledge the University" advertised (obliges ObligationAdvertisingAcknowledgement),
+          clause "its permission notice" advertised (obliges ObligationNoEndorsement)
         ],
       licenseVersions = []
     }
@@ -66,7 +68,7 @@ bsd43Tahoe =
 -- which no build for Linux holds.
 openSSL :: License
 openSSL =
-  let license = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3"
+  let license = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3" "condition 4"
    in license {licenseClauses = licenseClauses license ++ [clause "condition 5" (conveyed .&& (modified .|| combined)) (obliges ObligationDistinctName)]}
 
 -- | The license of RSA's MD5, which grants copying and using what it covers,

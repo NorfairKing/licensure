@@ -49,6 +49,7 @@ ofl11 =
             [ clause "condition 2" conveyed (obliges ObligationNotice),
               clause "condition 1" (conveyed .&& commercial) (obliges ObligationNotSoldAlone),
               clause "condition 3" (conveyed .&& modified) (obliges ObligationDistinctName),
+              clause "condition 4" (advertised .&& modified) (obliges ObligationNoEndorsement),
               clause "condition 5" conveyed (obliges ObligationNoFurtherRestrictions)
             ]
           ],

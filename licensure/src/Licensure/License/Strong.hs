@@ -62,6 +62,7 @@ sleepycat =
               clause "condition 3" conveyed (obliges ObligationSource),
               clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource),
               clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSourceRedistributable),
+              clause "the conditions of its University notices" advertised (obliges ObligationNoEndorsement),
               clause "its permission notice" always (permitsWholeUnder WholeLicensesAny)
             ]
           ],

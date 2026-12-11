@@ -101,6 +101,12 @@ unconditional name =
 withClauses :: [Clause] -> License -> License
 withClauses clauses license = license {licenseClauses = licenseClauses license ++ clauses}
 
+-- | That the names a license reserves are not used to endorse or promote what
+-- holds what it covers without permission, where it is advertised, as the
+-- clause cited forbids.
+noEndorsement :: Text -> Clause
+noEndorsement citation = clause citation advertised (obliges ObligationNoEndorsement)
+
 beerware :: License
 beerware = noticeLicense LicenseNameBeerware
 
@@ -111,7 +117,7 @@ boehmGC :: License
 boehmGC = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameBoehmGC)
 
 brianGladman3Clause :: License
-brianGladman3Clause = noticeLicense LicenseNameBrianGladman3Clause
+brianGladman3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNameBrianGladman3Clause)
 
 bsd2Clause :: License
 bsd2Clause = noticeLicense LicenseNameBSD2Clause
@@ -120,12 +126,12 @@ bsd2ClauseViews :: License
 bsd2ClauseViews = noticeLicense LicenseNameBSD2ClauseViews
 
 bsd3Clause :: License
-bsd3Clause = noticeLicense LicenseNameBSD3Clause
+bsd3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNameBSD3Clause)
 
 -- | The license of bzip2, which also asks that altered versions of its
 -- source are plainly marked as such.
 bzip2106 :: License
-bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameBzip2106)
+bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesMarked), noEndorsement "condition 4"] (noticeLicense LicenseNameBzip2106)
 
 -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
 -- which asks that derivative works hold no misleading author or version
@@ -135,7 +141,7 @@ costelloPunycode :: License
 costelloPunycode = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameRefCostelloPunycode)
 
 curl :: License
-curl = noticeLicense LicenseNameCurl
+curl = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameCurl)
 
 dtoa :: License
 dtoa = noticeLicense LicenseNameDtoa
@@ -145,7 +151,7 @@ hpSGISTL :: License
 hpSGISTL = noticeLicense LicenseNameRefHPSGISTL
 
 icu :: License
-icu = noticeLicense LicenseNameICU
+icu = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameICU)
 
 -- | The Info-ZIP license, which also asks that altered versions are plainly
 -- marked as such, and are not labelled with its names, such as Info-ZIP or
@@ -166,10 +172,10 @@ mit = noticeLicense LicenseNameMIT
 -- asks that a modified version is labelled as modified software, so that it
 -- is not confused with the original.
 mitSIPB :: License
-mitSIPB = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameRefMITSIPB)
+mitSIPB = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked), noEndorsement "its permission notice"] (noticeLicense LicenseNameRefMITSIPB)
 
 ncsa :: License
-ncsa = noticeLicense LicenseNameNCSA
+ncsa = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameNCSA)
 
 postgreSQL :: License
 postgreSQL = noticeLicense LicenseNamePostgreSQL
@@ -209,18 +215,18 @@ ttwl :: License
 ttwl = noticeLicense LicenseNameTTWL
 
 unicode3 :: License
-unicode3 = noticeLicense LicenseNameUnicode3
+unicode3 = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicode3)
 
 -- | Unicode's license of 2015, which also asks for a clear notice that data or
 -- software that was modified has been.
 unicodeDFS2015 :: License
-unicodeDFS2015 = withClauses [clause "(c)" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameUnicodeDFS2015)
+unicodeDFS2015 = withClauses [clause "(c)" (conveyed .&& modified) (obliges ObligationChangesMarked), noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2015)
 
 unicodeDFS2016 :: License
-unicodeDFS2016 = noticeLicense LicenseNameUnicodeDFS2016
+unicodeDFS2016 = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2016)
 
 x11 :: License
-x11 = noticeLicense LicenseNameX11
+x11 = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameX11)
 
 blessing :: License
 blessing = unconditional LicenseNameBlessing

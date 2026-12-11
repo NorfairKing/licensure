@@ -202,7 +202,10 @@ spec = do
                   }
               )
           )
-          `shouldBe` TermsPermitted [Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement]
+          `shouldBe` TermsPermitted
+            [ Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement,
+              Activation LicenseNameBSD4Clause "condition 4" ObligationNoEndorsement
+            ]
 
     it "forbids modifying what BSD-4.3TAHOE covers, as its text grants only redistribution and use" $
       map
@@ -296,7 +299,10 @@ spec = do
         ]
         `shouldBe` [ TermsPermitted [Activation LicenseNameArtistic1 "§1" ObligationNotice],
                      TermsForbidden (ActConvey :| []),
-                     TermsPermitted [Activation LicenseNameArtistic1 "§1" ObligationNotice]
+                     TermsPermitted
+                       [ Activation LicenseNameArtistic1 "§1" ObligationNotice,
+                         Activation LicenseNameArtistic1 "§8" ObligationNoEndorsement
+                       ]
                    ]
 
     it "permits giving copies of what Artistic 2.0 covers only to an audience we do not charge, as its §7 forbids a licensing fee for it" $
@@ -612,6 +618,63 @@ spec = do
         `shouldBe` [ Activation LicenseNameOpenSSL "conditions 1 and 2" ObligationNotice,
                      Activation LicenseNameOpenSSL "condition 5" ObligationDistinctName
                    ]
+
+    it "owes that the names a license reserves are not used to endorse what it covers to an audience it is advertised to, where its text forbids that" $ do
+      [ (name, [activationCitation activation | activation <- activations, activationObligation activation == ObligationNoEndorsement])
+        | name <-
+            [ LicenseNameBSD3Clause,
+              LicenseNameBSD4Clause,
+              LicenseNameBSD4ClauseUC,
+              LicenseNameBSD43Tahoe,
+              LicenseNameOpenSSL,
+              LicenseNameSleepycat,
+              LicenseNameNCSA,
+              LicenseNameBrianGladman3Clause,
+              LicenseNameBzip2106,
+              LicenseNameX11,
+              LicenseNameCurl,
+              LicenseNameICU,
+              LicenseNameUnicodeDFS2015,
+              LicenseNameUnicodeDFS2016,
+              LicenseNameUnicode3,
+              LicenseNameRefMITSIPB,
+              LicenseNameArtistic1,
+              LicenseNameArtistic1Perl,
+              LicenseNameOFL11,
+              LicenseNameMIT,
+              LicenseNameBSD2Clause
+            ],
+          TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject ModifiedUnchanged recipients {audienceAdvertising = AdvertisingDone, audienceCommercial = CommercialNone})]
+        ]
+        `shouldBe` [ (LicenseNameBSD3Clause, ["condition 3"]),
+                     (LicenseNameBSD4Clause, ["condition 4"]),
+                     (LicenseNameBSD4ClauseUC, ["condition 4"]),
+                     (LicenseNameBSD43Tahoe, ["its permission notice"]),
+                     (LicenseNameOpenSSL, ["condition 4"]),
+                     (LicenseNameSleepycat, ["the conditions of its University notices"]),
+                     (LicenseNameNCSA, ["its permission notice"]),
+                     (LicenseNameBrianGladman3Clause, ["condition 3"]),
+                     (LicenseNameBzip2106, ["condition 4"]),
+                     (LicenseNameX11, ["its permission notice"]),
+                     (LicenseNameCurl, ["its permission notice"]),
+                     (LicenseNameICU, ["its permission notice"]),
+                     (LicenseNameUnicodeDFS2015, ["its permission notice"]),
+                     (LicenseNameUnicodeDFS2016, ["its permission notice"]),
+                     (LicenseNameUnicode3, ["its permission notice"]),
+                     (LicenseNameRefMITSIPB, ["its permission notice"]),
+                     (LicenseNameArtistic1, ["§8"]),
+                     (LicenseNameArtistic1Perl, ["§9"]),
+                     (LicenseNameOFL11, []),
+                     (LicenseNameMIT, []),
+                     (LicenseNameBSD2Clause, [])
+                   ]
+      evaluate (licenseUnder policy LicenseNameOFL11) (activityOf SectionShipped FormObject ModifiedChanged recipients {audienceAdvertising = AdvertisingDone, audienceCommercial = CommercialNone})
+        `shouldBe` TermsPermitted
+          [ Activation LicenseNameOFL11 "condition 2" ObligationNotice,
+            Activation LicenseNameOFL11 "condition 3" ObligationDistinctName,
+            Activation LicenseNameOFL11 "condition 4" ObligationNoEndorsement,
+            Activation LicenseNameOFL11 "condition 5" ObligationNoFurtherRestrictions
+          ]
 
     it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those who use it over a network, as its §1(i) counts making it available to them as sharing it" $
       evaluate

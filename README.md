@@ -113,6 +113,10 @@ licenses = pkgs.licensure.licenses {
       # That a font under the OFL is not sold by itself, where we charge for
       # what is distributed.
       notSoldAlone = "We sell no font by itself.";
+      # That advertising does not use the names that a license reserves, such
+      # as BSD-3-Clause's condition 3 or X11's, to endorse or promote what
+      # is distributed without permission, where it is advertised.
+      noEndorsement = "Our advertising names none of their authors.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.

@@ -11,6 +11,7 @@ module Licensure.License.Weak
   )
 where
 
+import Data.Text (Text)
 import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
@@ -64,8 +65,8 @@ mpl2NoCopyleftException =
 -- commercial aggregate that does not advertise it as a product of our own;
 -- licensure takes what is distributed to be such an aggregate, and any
 -- advertising of it to possibly advertise it as our own.
-artistic1Clauses :: [Clause]
-artistic1Clauses =
+artistic1Clauses :: Text -> [Clause]
+artistic1Clauses endorsementCitation =
   concat
     [ [clause "§1, §3 and §4" always (permits act) | act <- [ActRun, ActModify, ActCombine]],
       [ clause "§1 and §4" (notC commercial) (permits ActConvey),
@@ -77,7 +78,8 @@ artistic1Clauses =
         clause "§3" (conveyed .&& modified) (obliges ObligationChangesDated),
         -- Such as making the changes Freely Available, or renaming what is
         -- not the Standard Version.
-        clause "§3, at least one of (a) to (d)" (conveyed .&& modified) (obliges ObligationChangesLicensed)
+        clause "§3, at least one of (a) to (d)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
+        clause endorsementCitation advertised (obliges ObligationNoEndorsement)
       ]
     ]
 
@@ -85,7 +87,7 @@ artistic1 :: License
 artistic1 =
   License
     { licenseName = LicenseNameArtistic1,
-      licenseClauses = artistic1Clauses,
+      licenseClauses = artistic1Clauses "§8",
       licenseVersions = []
     }
 
@@ -93,7 +95,7 @@ artistic1Perl :: License
 artistic1Perl =
   License
     { licenseName = LicenseNameArtistic1Perl,
-      licenseClauses = artistic1Clauses,
+      licenseClauses = artistic1Clauses "§9",
       licenseVersions = []
     }
 
