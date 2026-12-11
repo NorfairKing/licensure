@@ -1,0 +1,3 @@
+glibc: it owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.0-or-later, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
+libgit2-sys: the code of LibXDiff it holds owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.1-or-later, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
+

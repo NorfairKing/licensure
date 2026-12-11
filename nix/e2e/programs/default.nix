@@ -134,7 +134,10 @@ let
         sources.reason = "It is built from its src alone, which its author publishes.";
       };
     };
-    hopinion = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    hopinion = rejected {
       checkPkgs = pkgsOf sources.hopinion;
       known = import ./known/hopinion.nix;
       packages = [ (default sources.hopinion) ];
@@ -144,7 +147,10 @@ let
       fulfilments = ownSources [ "opt-env-conf" ];
       parts.postgresql = none "Only the test suites of the libraries that link libpq run a PostgreSQL server with it, and hopinion loads no libpq.";
     };
-    smos = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    smos = rejected {
       checkPkgs = pkgsOf sources.smos;
       known = import ./known/smos.nix;
       packages = released sources.smos;
@@ -169,7 +175,10 @@ let
       # them.
       ourPaths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
     };
-    intray = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    intray = rejected {
       checkPkgs = pkgsOf sources.intray;
       known = import ./known/intray.nix;
       packages = released sources.intray;
@@ -202,7 +211,10 @@ let
       # They declare MIT, but hold no license file to give its notice with.
       copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
           };
-    dnscheck = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    dnscheck = rejected {
       checkPkgs = pkgsOf sources.dnscheck;
       known = import ./known/dnscheck.nix;
       packages = [ (default sources.dnscheck) ];
@@ -222,7 +234,10 @@ let
       copyrightHeld = soleAuthor [ "validity-network-uri" ];
       fulfilments = ownSources [ "opt-env-conf" ];
     };
-    upcheck = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    upcheck = rejected {
       checkPkgs = pkgsOf sources.upcheck;
       known = import ./known/upcheck.nix;
       packages = [ (default sources.upcheck) ];
@@ -232,7 +247,10 @@ let
       copyrightHeld = authorHolds [ "upcheck" "sydtest" ];
       fulfilments = ownSources [ "opt-env-conf" ];
     };
-    bevel = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    bevel = rejected {
       checkPkgs = pkgsOf sources.bevel;
       known = import ./known/bevel.nix;
       packages = released sources.bevel;
@@ -279,7 +297,10 @@ let
         };
       };
     };
-    marginalia = accepted {
+    # It, or what of its author's it holds, is all rights reserved, which
+    # does not permit what the LGPL of what it links asks, until its author
+    # licenses it.
+    marginalia = rejected {
       checkPkgs = pkgsOf sources.marginalia;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
