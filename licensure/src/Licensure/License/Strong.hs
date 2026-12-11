@@ -26,11 +26,15 @@ eupl12 =
               clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesMarked),
               clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesDated),
               clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
+              clause "Article 5, Copyleft clause" conveyed (obliges ObligationNoFurtherRestrictions),
+              clause "Article 5, Copyleft clause" (conveyed .&& modified) (obliges ObligationChangesLicensed),
               clause "Article 5, Attribution right, as Article 1 counts access over a network" networkInteraction (obliges ObligationNotice),
               clause "Article 5, Provision of Source Code, as Article 1 counts access over a network" networkInteraction (obliges ObligationSource),
               clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges ObligationChangesMarked),
               clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges ObligationChangesDated),
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges ObligationNetworkSource),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
               -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
               -- compatible licenses.

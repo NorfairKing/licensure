@@ -86,7 +86,8 @@ spec = do
       evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20)) (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted
           [ Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangedFiles,
-            Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesDated
+            Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesDated,
+            Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(b)" ObligationChangesLicensed
           ]
 
     it "takes GCC's runtime exception to hold of the object code it is compiled into, as long as that is compiled by an Eligible Compilation Process, and not of copies in source form or apart from what it is compiled into" $
@@ -98,11 +99,18 @@ spec = do
                        [ Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§4 and §5" ObligationNotice,
                          Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationNotice,
                          Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationSource,
-                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§5(c)" (ObligationCombinedUnder LicenseNameGPL3OrLater)
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§1 and §6" ObligationBuildScripts,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§5(c)" (ObligationCombinedUnder LicenseNameGPL3OrLater),
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§5(d)" ObligationRuntimeNotices,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§10" ObligationNoFurtherRestrictions,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§11 and §12" ObligationNoConflictingObligations
                        ],
                      TermsPermitted
                        [ Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationNotice,
-                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationSource
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationSource,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§1 and §6" ObligationBuildScripts,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§10" ObligationNoFurtherRestrictions,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§11 and §12" ObligationNoConflictingObligations
                        ]
                    ]
 
@@ -247,8 +255,12 @@ spec = do
           [ Activation LicenseNameLGPL21Only "§1" ObligationNotice,
             Activation LicenseNameLGPL21Only "§1 and §4" ObligationNotice,
             Activation LicenseNameLGPL21Only "§4" ObligationSource,
+            Activation LicenseNameLGPL21Only "§0 and §4" ObligationBuildScripts,
             Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable,
-            Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted
+            Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted,
+            Activation LicenseNameLGPL21Only "§6" ObligationRuntimeNotices,
+            Activation LicenseNameLGPL21Only "§10" ObligationNoFurtherRestrictions,
+            Activation LicenseNameLGPL21Only "§11" ObligationNoConflictingObligations
           ]
 
     it "owes those who use a modified program under the AGPL over a network its source, though it is only shipped" $
@@ -264,7 +276,13 @@ spec = do
                 }
             )
         )
-        `shouldBe` TermsPermitted [Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource]
+        `shouldBe` TermsPermitted
+          [ Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource,
+            Activation LicenseNameAGPL3Only "§1 and §13" ObligationBuildScripts,
+            Activation LicenseNameAGPL3Only "§5(c), as §13 conveys its source to them" ObligationChangesLicensed,
+            Activation LicenseNameAGPL3Only "§10, as §13 conveys its source to them" ObligationNoFurtherRestrictions,
+            Activation LicenseNameAGPL3Only "§11 and §12, as §13 conveys its source to them" ObligationNoConflictingObligations
+          ]
 
     it "permits giving copies of what Artistic 1.0 covers to an audience we charge only where we do not advertise it, which may advertise it as our own product, as its §5 forbids" $
       map
@@ -293,15 +311,29 @@ spec = do
       map
         (\(name, form) -> evaluate (licenseUnder policy name) (activityOf SectionShipped form ModifiedUnchanged recipients))
         [(LicenseNameGPL2Only, FormSource), (LicenseNameGPL2Only, FormObject), (LicenseNameGPL3Only, FormSource), (LicenseNameGPL3Only, FormObject)]
-        `shouldBe` [ TermsPermitted [Activation LicenseNameGPL2Only "§1" ObligationNotice],
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameGPL2Only "§1" ObligationNotice,
+                         Activation LicenseNameGPL2Only "§6" ObligationNoFurtherRestrictions,
+                         Activation LicenseNameGPL2Only "§7" ObligationNoConflictingObligations
+                       ],
                      TermsPermitted
                        [ Activation LicenseNameGPL2Only "§1 and §3" ObligationNotice,
-                         Activation LicenseNameGPL2Only "§3" ObligationSource
+                         Activation LicenseNameGPL2Only "§3" ObligationSource,
+                         Activation LicenseNameGPL2Only "§6" ObligationNoFurtherRestrictions,
+                         Activation LicenseNameGPL2Only "§3" ObligationBuildScripts,
+                         Activation LicenseNameGPL2Only "§7" ObligationNoConflictingObligations
                        ],
-                     TermsPermitted [Activation LicenseNameGPL3Only "§4 and §5" ObligationNotice],
+                     TermsPermitted
+                       [ Activation LicenseNameGPL3Only "§4 and §5" ObligationNotice,
+                         Activation LicenseNameGPL3Only "§10" ObligationNoFurtherRestrictions,
+                         Activation LicenseNameGPL3Only "§11 and §12" ObligationNoConflictingObligations
+                       ],
                      TermsPermitted
                        [ Activation LicenseNameGPL3Only "§6" ObligationNotice,
-                         Activation LicenseNameGPL3Only "§6" ObligationSource
+                         Activation LicenseNameGPL3Only "§6" ObligationSource,
+                         Activation LicenseNameGPL3Only "§1 and §6" ObligationBuildScripts,
+                         Activation LicenseNameGPL3Only "§10" ObligationNoFurtherRestrictions,
+                         Activation LicenseNameGPL3Only "§11 and §12" ObligationNoConflictingObligations
                        ]
                    ]
 
@@ -373,8 +405,187 @@ spec = do
           [ Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationNotice,
             Activation LicenseNameEUPL12 "Article 5, Provision of Source Code, as Article 1 counts access over a network" ObligationSource,
             Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesMarked,
-            Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesDated
+            Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesDated,
+            Activation LicenseNameEUPL12 "Article 5, Copyleft clause, as Article 1 counts access over a network" ObligationNoFurtherRestrictions,
+            Activation LicenseNameEUPL12 "Article 5, Copyleft clause, as Article 1 counts access over a network" ObligationChangesLicensed
           ]
+
+    it "owes that no further restrictions are imposed on what the licenses that forbid them cover, and that no conflicting obligation holds where they forbid that, to those who receive it" $
+      [ (name, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations]])
+      | name <-
+          [ LicenseNameGPL1OrLater,
+            LicenseNameGPL2Only,
+            LicenseNameGPL3Only,
+            LicenseNameAGPL3Only,
+            LicenseNameLGPL2Only,
+            LicenseNameLGPL21Only,
+            LicenseNameLGPL3Only,
+            LicenseNameMPL2,
+            LicenseNameEUPL12,
+            LicenseNameCCBY4,
+            LicenseNameOFL11,
+            LicenseNameApache2,
+            LicenseNameMIT
+          ],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject ModifiedUnchanged recipients {audienceCommercial = CommercialNone})]
+      ]
+        `shouldBe` [ (LicenseNameGPL1OrLater, [("§6", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameGPL2Only, [("§6", ObligationNoFurtherRestrictions), ("§7", ObligationNoConflictingObligations)]),
+                     (LicenseNameGPL3Only, [("§10", ObligationNoFurtherRestrictions), ("§11 and §12", ObligationNoConflictingObligations)]),
+                     (LicenseNameAGPL3Only, [("§10", ObligationNoFurtherRestrictions), ("§11 and §12", ObligationNoConflictingObligations)]),
+                     (LicenseNameLGPL2Only, [("§10", ObligationNoFurtherRestrictions), ("§11", ObligationNoConflictingObligations)]),
+                     (LicenseNameLGPL21Only, [("§10", ObligationNoFurtherRestrictions), ("§11", ObligationNoConflictingObligations)]),
+                     (LicenseNameLGPL3Only, [("GPL-3.0 §10", ObligationNoFurtherRestrictions), ("GPL-3.0 §11 and §12", ObligationNoConflictingObligations)]),
+                     (LicenseNameMPL2, [("§3.1 and §3.2(b)", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameEUPL12, [("Article 5, Copyleft clause", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameCCBY4, [("§2(a)(5)(B) and §3(a)(4)", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameOFL11, [("condition 5", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameApache2, []),
+                     (LicenseNameMIT, [])
+                   ]
+
+    it "owes the notices the GPL and the LGPL ask what a modified or combined copy shows as it runs, to those who receive it" $
+      [ (name, use, partModified, [activationCitation activation | activation <- activations, activationObligation activation == ObligationRuntimeNotices])
+      | name <- [LicenseNameGPL1OrLater, LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameMPL2],
+        (use, partModified) <- [(SectionShipped, ModifiedUnchanged), (SectionShipped, ModifiedChanged), (SectionDynamic, ModifiedUnchanged)],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf use FormObject partModified recipients)]
+      ]
+        `shouldBe` [ (LicenseNameGPL1OrLater, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameGPL1OrLater, SectionShipped, ModifiedChanged, ["§2(c)"]),
+                     (LicenseNameGPL1OrLater, SectionDynamic, ModifiedUnchanged, ["§2(c)"]),
+                     (LicenseNameGPL2Only, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameGPL2Only, SectionShipped, ModifiedChanged, ["§2(c)"]),
+                     (LicenseNameGPL2Only, SectionDynamic, ModifiedUnchanged, ["§2(c)"]),
+                     (LicenseNameGPL3Only, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameGPL3Only, SectionShipped, ModifiedChanged, ["§5(d)"]),
+                     (LicenseNameGPL3Only, SectionDynamic, ModifiedUnchanged, ["§5(d)"]),
+                     (LicenseNameLGPL2Only, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameLGPL2Only, SectionShipped, ModifiedChanged, []),
+                     (LicenseNameLGPL2Only, SectionDynamic, ModifiedUnchanged, ["§6"]),
+                     (LicenseNameLGPL21Only, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameLGPL21Only, SectionShipped, ModifiedChanged, []),
+                     (LicenseNameLGPL21Only, SectionDynamic, ModifiedUnchanged, ["§6"]),
+                     (LicenseNameLGPL3Only, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameLGPL3Only, SectionShipped, ModifiedChanged, ["GPL-3.0 §5(d)"]),
+                     (LicenseNameLGPL3Only, SectionDynamic, ModifiedUnchanged, ["§4(c)"]),
+                     (LicenseNameMPL2, SectionShipped, ModifiedUnchanged, []),
+                     (LicenseNameMPL2, SectionShipped, ModifiedChanged, []),
+                     (LicenseNameMPL2, SectionDynamic, ModifiedUnchanged, [])
+                   ]
+
+    it "owes that the changes made to a modified part are under its license, or as it otherwise asks of a modified version, where its license asks that" $
+      [ (name, [activationCitation activation | activation <- activations, activationObligation activation == ObligationChangesLicensed])
+      | name <-
+          [ LicenseNameGPL1OrLater,
+            LicenseNameGPL2Only,
+            LicenseNameGPL3Only,
+            LicenseNameAGPL3Only,
+            LicenseNameLGPL2Only,
+            LicenseNameLGPL21Only,
+            LicenseNameLGPL3Only,
+            LicenseNameMPL2,
+            LicenseNameEUPL12,
+            LicenseNameArtistic1,
+            LicenseNameArtistic1Perl,
+            LicenseNameArtistic2,
+            LicenseNameApache2,
+            LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20
+          ],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceCommercial = CommercialNone})]
+      ]
+        `shouldBe` [ (LicenseNameGPL1OrLater, ["§2(b)"]),
+                     (LicenseNameGPL2Only, ["§2(b)"]),
+                     (LicenseNameGPL3Only, ["§5(c)"]),
+                     (LicenseNameAGPL3Only, ["§5(c)"]),
+                     (LicenseNameLGPL2Only, ["§2(a), §2(c) and §2(d)"]),
+                     (LicenseNameLGPL21Only, ["§2(a), §2(c) and §2(d)"]),
+                     (LicenseNameLGPL3Only, ["GPL-3.0 §5(c)"]),
+                     (LicenseNameMPL2, ["§3.1"]),
+                     (LicenseNameEUPL12, ["Article 5, Copyleft clause"]),
+                     (LicenseNameArtistic1, ["§3, at least one of (a) to (d)"]),
+                     (LicenseNameArtistic1Perl, ["§3, at least one of (a) to (d)"]),
+                     (LicenseNameArtistic2, ["§4 and §6, one of (a) to (c)"]),
+                     (LicenseNameApache2, []),
+                     (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, ["§2(b)"])
+                   ]
+
+    it "owes that the changes made to a modified part under the AGPL or the EUPL are under its license to those who use it over a network" $
+      [ (name, [activationCitation activation | activation <- activations, activationObligation activation == ObligationChangesLicensed])
+      | name <- [LicenseNameGPL3Only, LicenseNameAGPL3Only, LicenseNameEUPL12],
+        TermsPermitted activations <-
+          [ evaluate
+              (licenseUnder policy name)
+              ( activityOf
+                  SectionShipped
+                  FormObject
+                  ModifiedChanged
+                  recipients
+                    { audienceBinaries = BinariesWithheld,
+                      audienceNetwork = NetworkInteraction
+                    }
+              )
+          ]
+      ]
+        `shouldBe` [ (LicenseNameGPL3Only, []),
+                     (LicenseNameAGPL3Only, ["§5(c), as §13 conveys its source to them"]),
+                     (LicenseNameEUPL12, ["Article 5, Copyleft clause, as Article 1 counts access over a network"])
+                   ]
+
+    it "owes the scripts that control compilation and installation with the source of copies in object form, where the license counts them as part of it" $
+      [ (name, [activationCitation activation | activation <- activations, activationObligation activation == ObligationBuildScripts])
+      | name <- [LicenseNameGPL1OrLater, LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameAGPL3Only, LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameMPL2, LicenseNameEUPL12],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject ModifiedUnchanged recipients)]
+      ]
+        `shouldBe` [ (LicenseNameGPL1OrLater, []),
+                     (LicenseNameGPL2Only, ["§3"]),
+                     (LicenseNameGPL3Only, ["§1 and §6"]),
+                     (LicenseNameAGPL3Only, ["§1 and §6"]),
+                     (LicenseNameLGPL2Only, ["§0 and §4"]),
+                     (LicenseNameLGPL21Only, ["§0 and §4"]),
+                     (LicenseNameLGPL3Only, ["GPL-3.0 §1 and §6"]),
+                     (LicenseNameMPL2, []),
+                     (LicenseNameEUPL12, [])
+                   ]
+
+    it "owes, of what the LGPL covers and what is ours loads, that it can be replaced with a modified version of it, as its shared library mechanism asks, and of what is ours compiles in that it can be relinked" $
+      [ (name, use, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationRelinkable, ObligationReplaceable]])
+      | name <- [LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only],
+        use <- [SectionStatic, SectionDynamic, SectionShipped],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf use FormObject ModifiedUnchanged recipients)]
+      ]
+        `shouldBe` [ (LicenseNameLGPL2Only, SectionStatic, [("§6(a)", ObligationRelinkable)]),
+                     (LicenseNameLGPL2Only, SectionDynamic, [("§6(a), as what loads it relinks it", ObligationReplaceable)]),
+                     (LicenseNameLGPL2Only, SectionShipped, []),
+                     (LicenseNameLGPL21Only, SectionStatic, [("§6(a)", ObligationRelinkable)]),
+                     (LicenseNameLGPL21Only, SectionDynamic, [("§6(b)", ObligationReplaceable)]),
+                     (LicenseNameLGPL21Only, SectionShipped, []),
+                     (LicenseNameLGPL3Only, SectionStatic, [("§4(d)", ObligationRelinkable)]),
+                     (LicenseNameLGPL3Only, SectionDynamic, [("§4(d)(1)", ObligationReplaceable)]),
+                     (LicenseNameLGPL3Only, SectionShipped, [])
+                   ]
+
+    it "owes that no further restrictions are imposed on what the AGPL, the EUPL and CC-BY 4.0 cover to those who use it over a network" $
+      [ (name, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations]])
+      | name <- [LicenseNameGPL3Only, LicenseNameAGPL3Only, LicenseNameEUPL12, LicenseNameCCBY4],
+        TermsPermitted activations <-
+          [ evaluate
+              (licenseUnder policy name)
+              ( activityOf
+                  SectionStatic
+                  FormObject
+                  ModifiedUnchanged
+                  recipients
+                    { audienceBinaries = BinariesWithheld,
+                      audienceNetwork = NetworkInteraction
+                    }
+              )
+          ]
+      ]
+        `shouldBe` [ (LicenseNameGPL3Only, []),
+                     (LicenseNameAGPL3Only, [("§10, as §13 conveys its source to them", ObligationNoFurtherRestrictions), ("§11 and §12, as §13 conveys its source to them", ObligationNoConflictingObligations)]),
+                     (LicenseNameEUPL12, [("Article 5, Copyleft clause, as Article 1 counts access over a network", ObligationNoFurtherRestrictions)]),
+                     (LicenseNameCCBY4, [("§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it", ObligationNoFurtherRestrictions)])
+                   ]
 
     it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those who use it over a network, as its §1(i) counts making it available to them as sharing it" $
       evaluate
@@ -390,7 +601,8 @@ spec = do
         )
         `shouldBe` TermsPermitted
           [ Activation LicenseNameCCBY4 "§3(a), as §1(i) counts making it available as sharing it" ObligationNotice,
-            Activation LicenseNameCCBY4 "§3(a)(1)(B), as §1(i) counts making it available as sharing it" ObligationChangesMarked
+            Activation LicenseNameCCBY4 "§3(a)(1)(B), as §1(i) counts making it available as sharing it" ObligationChangesMarked,
+            Activation LicenseNameCCBY4 "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" ObligationNoFurtherRestrictions
           ]
 
     it "asks of the changes to a modified part under Henry Spencer's 1999 license only in copies in source form" $

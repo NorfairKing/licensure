@@ -10,6 +10,7 @@ module Licensure.License.Obligation
     renderObligation,
     parseObligation,
     metBySource,
+    partOfSource,
     Reach (..),
     obligationReach,
     renderOwedObligation,
@@ -74,6 +75,27 @@ data Obligation
   | -- | That what it is part of is not itself a parser generator that uses it
     -- as a parser skeleton, which is the condition of Bison's exception.
     ObligationNoParserGenerator
+  | -- | That no terms of ours, nor any technical measure, restrict what its
+    -- license lets those who receive it do with it.
+    ObligationNoFurtherRestrictions
+  | -- | That no patent license, judgment or other obligation of ours conflicts
+    -- with what its license asks, or limits the rights it gives those who
+    -- receive it.
+    ObligationNoConflictingObligations
+  | -- | That what it is part of, where it shows copyright notices as it runs, or
+    -- reads commands interactively, shows among them those its license asks
+    -- for.
+    ObligationRuntimeNotices
+  | -- | That the changes made to it are offered under its license, as it asks of
+    -- a modified version, or meet what else it allows a modified version to
+    -- be distributed on.
+    ObligationChangesLicensed
+  | -- | The scripts that control its compilation and installation, with its
+    -- source, which its license counts as part of that.
+    ObligationBuildScripts
+  | -- | That what loads it uses the copy of it on their system, which they can
+    -- replace with a modified version of it.
+    ObligationReplaceable
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Obligation
@@ -100,6 +122,12 @@ renderObligation = \case
   ObligationModificationPermitted -> "modification-permitted"
   ObligationEligibleCompilation -> "eligible-compilation"
   ObligationNoParserGenerator -> "no-parser-generator"
+  ObligationNoFurtherRestrictions -> "no-further-restrictions"
+  ObligationNoConflictingObligations -> "no-conflicting-obligations"
+  ObligationRuntimeNotices -> "runtime-notices"
+  ObligationChangesLicensed -> "changes-licensed"
+  ObligationBuildScripts -> "build-scripts"
+  ObligationReplaceable -> "replaceable"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
@@ -119,6 +147,12 @@ parseObligation = \case
   "modification-permitted" -> Just ObligationModificationPermitted
   "eligible-compilation" -> Just ObligationEligibleCompilation
   "no-parser-generator" -> Just ObligationNoParserGenerator
+  "no-further-restrictions" -> Just ObligationNoFurtherRestrictions
+  "no-conflicting-obligations" -> Just ObligationNoConflictingObligations
+  "runtime-notices" -> Just ObligationRuntimeNotices
+  "changes-licensed" -> Just ObligationChangesLicensed
+  "build-scripts" -> Just ObligationBuildScripts
+  "replaceable" -> Just ObligationReplaceable
   name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | Whether an obligation is met by the source of a part coming along: its
@@ -145,6 +179,41 @@ metBySource = \case
   ObligationModificationPermitted -> False
   ObligationEligibleCompilation -> False
   ObligationNoParserGenerator -> False
+  ObligationNoFurtherRestrictions -> False
+  ObligationNoConflictingObligations -> False
+  ObligationRuntimeNotices -> False
+  ObligationChangesLicensed -> False
+  ObligationBuildScripts -> False
+  ObligationReplaceable -> False
+
+-- | Whether an obligation is owed as part of the source of a part, so that
+-- where that is not owed, such as where it is offered otherwise, neither is
+-- it.
+partOfSource :: Obligation -> Bool
+partOfSource = \case
+  ObligationNotice -> False
+  ObligationSource -> True
+  ObligationChangesMarked -> False
+  ObligationChangesDated -> False
+  ObligationChangedFiles -> False
+  ObligationChangesDiff -> False
+  ObligationChangesSummary -> False
+  ObligationRelinkable -> False
+  ObligationCombinedUnder _ -> False
+  ObligationNetworkSource -> True
+  ObligationAdvertisingAcknowledgement -> False
+  ObligationMaterialsAcknowledgement -> False
+  ObligationInstallationInformation -> False
+  ObligationWholeSource -> False
+  ObligationModificationPermitted -> False
+  ObligationEligibleCompilation -> False
+  ObligationNoParserGenerator -> False
+  ObligationNoFurtherRestrictions -> False
+  ObligationNoConflictingObligations -> False
+  ObligationRuntimeNotices -> False
+  ObligationChangesLicensed -> False
+  ObligationBuildScripts -> True
+  ObligationReplaceable -> False
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
@@ -176,6 +245,12 @@ obligationReach = \case
   ObligationModificationPermitted -> ReachOurs
   ObligationEligibleCompilation -> ReachOurs
   ObligationNoParserGenerator -> ReachWhole
+  ObligationNoFurtherRestrictions -> ReachOurs
+  ObligationNoConflictingObligations -> ReachOurs
+  ObligationRuntimeNotices -> ReachOurs
+  ObligationChangesLicensed -> ReachPart
+  ObligationBuildScripts -> ReachPart
+  ObligationReplaceable -> ReachOurs
 
 -- | What an obligation says is owed, as what follows "it owes them" in a
 -- sentence.
@@ -198,6 +273,12 @@ renderOwedObligation = \case
   ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
   ObligationEligibleCompilation -> "that everything it is compiled into was compiled by GCC, or by other GPL-compatible software alone, as its exception's Eligible Compilation Process asks"
   ObligationNoParserGenerator -> "that what it is part of is not itself a parser generator that uses it as a parser skeleton"
+  ObligationNoFurtherRestrictions -> "that no terms of ours, nor any technical measure, restrict what its license lets them do with it"
+  ObligationNoConflictingObligations -> "that no patent license, judgment or other obligation of ours conflicts with what its license asks, or limits the rights it gives them"
+  ObligationRuntimeNotices -> "that what it is part of, where it shows copyright notices as it runs or reads commands interactively, shows among them those its license asks for"
+  ObligationChangesLicensed -> "that the changes made to it are offered under its license, or meet what else it allows a modified version to be distributed on"
+  ObligationBuildScripts -> "the scripts that control its compilation and installation, with its source"
+  ObligationReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
 
 -- | The name under policy.declared by which the policy says how we meet an
 -- obligation, for one that no licenses page can meet in every case, and that
@@ -221,6 +302,12 @@ declarationName = \case
   ObligationModificationPermitted -> Just "modificationPermitted"
   ObligationEligibleCompilation -> Just "eligibleCompilation"
   ObligationNoParserGenerator -> Just "notAParserGenerator"
+  ObligationNoFurtherRestrictions -> Just "noFurtherRestrictions"
+  ObligationNoConflictingObligations -> Just "noConflictingObligations"
+  ObligationRuntimeNotices -> Just "runtimeNotices"
+  ObligationChangesLicensed -> Just "changesLicensed"
+  ObligationBuildScripts -> Just "buildScripts"
+  ObligationReplaceable -> Just "replaceable"
 
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
@@ -231,4 +318,10 @@ parseDeclarationName = \case
   "modificationPermitted" -> Just ObligationModificationPermitted
   "eligibleCompilation" -> Just ObligationEligibleCompilation
   "notAParserGenerator" -> Just ObligationNoParserGenerator
+  "noFurtherRestrictions" -> Just ObligationNoFurtherRestrictions
+  "noConflictingObligations" -> Just ObligationNoConflictingObligations
+  "runtimeNotices" -> Just ObligationRuntimeNotices
+  "changesLicensed" -> Just ObligationChangesLicensed
+  "buildScripts" -> Just ObligationBuildScripts
+  "replaceable" -> Just ObligationReplaceable
   _ -> Nothing

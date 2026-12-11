@@ -42,14 +42,14 @@ bisonException22 =
 -- such as libiberty's demangler in libstdc++, libgit2, or glibc's soft-fp in
 -- libgcc, under version 2 of the GPL or the LGPL.
 -- The GPL still covers modifying the file, as the exception says, so the
--- changes to a modified one are still to be stated.
+-- changes to a modified one are still to be stated, and to be under it.
 gccException20 :: Exception
 gccException20 =
   Exception
     { exceptionName = ExceptionNameGCC20,
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater],
       exceptionClauses =
-        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated])),
+        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated, ObligationChangesLicensed])),
           clause "its permission to link the compiled file into combinations" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
         ]
     }

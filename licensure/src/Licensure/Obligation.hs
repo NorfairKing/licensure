@@ -63,6 +63,9 @@ data Unmet
   | -- | It needs that audience to receive the source of what is ours, or
     -- the policy to declare how we give them what relinking needs.
     UnmetWithoutRelinking
+  | -- | It needs that audience to receive the source of what is ours, or
+    -- the policy to declare how they can replace a loaded copy otherwise.
+    UnmetWithoutReplacing
   | -- | What is ours may not be offered under that license.
     UnmetOurWorkIncompatible !Incompatibility
   | -- | No licenses page can meet it, and the policy does not declare how we
@@ -105,6 +108,17 @@ unmetBy policy ourWork audience obligation =
           ObligationInstallationInformation -> Just UnmetUndeclared
           ObligationEligibleCompilation -> Just UnmetUndeclared
           ObligationNoParserGenerator -> Just UnmetUndeclared
+          ObligationNoFurtherRestrictions -> Just UnmetUndeclared
+          ObligationNoConflictingObligations -> Just UnmetUndeclared
+          ObligationRuntimeNotices -> Just UnmetUndeclared
+          ObligationChangesLicensed -> Just UnmetUndeclared
+          ObligationBuildScripts -> Just UnmetUndeclared
+          -- With the source of what is ours, what loads it can be rebuilt
+          -- against a modified version of it, as the LGPL lets what is
+          -- compiled in be relinked.
+          ObligationReplaceable -> case audienceOwnSource audience of
+            OwnSourceReceived -> Nothing
+            OwnSourceWithheld -> Just UnmetWithoutReplacing
           -- What is ours is licensed only under licenses that permit every
           -- act, which lets anyone modify it and reverse engineer it.
           ObligationModificationPermitted -> case ourWork of

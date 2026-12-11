@@ -27,11 +27,24 @@ gpl2Family = LicenseNameGPL2Only : LicenseNameGPL2OrLater : gpl3Family
 gpl3Family :: [LicenseName]
 gpl3Family = [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]
 
+-- | Which of versions 1 and 2 of the GPL a license is, which differ in what
+-- they ask beyond what they number alike.
+data GplVersion
+  = GplVersion1
+  | GplVersion2
+
 -- | Versions 1 and 2 of the GPL, which number their clauses alike: §1 is
 -- about copies of its source, and §3 about copies in object form, which
 -- also come under §1, and which ask for their source.
-gpl2Clauses :: LicenseName -> [Clause]
-gpl2Clauses name =
+-- A modified program, or one combined with what is ours, which licensure
+-- takes as a work based on the Program as §2 says, owes the announcement
+-- §2(c) asks of one that reads commands interactively, which licensure
+-- cannot see, and its changes, as §2(b) asks, are under it.
+-- Version 2 also counts the scripts that control compilation and
+-- installation as part of the source §3 asks for, and forbids distributing
+-- it where an obligation such as a patent license conflicts with it, in §7.
+gpl2Clauses :: GplVersion -> LicenseName -> [Clause]
+gpl2Clauses version name =
   concat
     [ permitsEverything "§0 to §3",
       [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
@@ -39,15 +52,24 @@ gpl2Clauses name =
         clause "§3" (conveyed .&& objectForm) (obliges ObligationSource),
         clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangedFiles),
         clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
-        clause "§2(b)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name))
-      ]
+        clause "§2(b)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
+        clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
+        clause "§2(c)" (conveyed .&& (modified .|| combined)) (obliges ObligationRuntimeNotices),
+        clause "§6" conveyed (obliges ObligationNoFurtherRestrictions)
+      ],
+      case version of
+        GplVersion1 -> []
+        GplVersion2 ->
+          [ clause "§3" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
+            clause "§7" conveyed (obliges ObligationNoConflictingObligations)
+          ]
     ]
 
 gpl1OrLater :: License
 gpl1OrLater =
   License
     { licenseName = LicenseNameGPL1OrLater,
-      licenseClauses = gpl2Clauses LicenseNameGPL1OrLater,
+      licenseClauses = gpl2Clauses GplVersion1 LicenseNameGPL1OrLater,
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
@@ -55,7 +77,7 @@ gpl2Only :: License
 gpl2Only =
   License
     { licenseName = LicenseNameGPL2Only,
-      licenseClauses = gpl2Clauses LicenseNameGPL2Only,
+      licenseClauses = gpl2Clauses GplVersion2 LicenseNameGPL2Only,
       licenseVersions = []
     }
 
@@ -63,7 +85,7 @@ gpl2OrLater :: License
 gpl2OrLater =
   License
     { licenseName = LicenseNameGPL2OrLater,
-      licenseClauses = gpl2Clauses LicenseNameGPL2OrLater,
+      licenseClauses = gpl2Clauses GplVersion2 LicenseNameGPL2OrLater,
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
@@ -74,7 +96,12 @@ gplJointCombination = clause "§13" combined (permitsWholeUnder (WholeLicensesOn
 
 -- | Version 3 of the GPL, which the AGPL numbers its clauses like: §4 and §5
 -- are about copies of its source, and §6 about copies in object form, which
--- it asks the source of besides what §4 and §5 ask.
+-- it asks the source of besides what §4 and §5 ask, which §1 says holds the
+-- scripts that control its compilation and installation.
+-- A modified work, or one combined with what is ours, which licensure takes
+-- as a work based on the Program, owes the Appropriate Legal Notices §5(d)
+-- asks of its interactive user interfaces, which licensure cannot see, and
+-- its changes, as §5(c) asks, are under it.
 gpl3Clauses :: LicenseName -> [Clause]
 gpl3Clauses name =
   concat
@@ -82,10 +109,18 @@ gpl3Clauses name =
       [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationSource),
+        clause "§1 and §6" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
         clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesMarked),
         clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
         clause "§5(c)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
-        clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation)
+        clause "§5(c)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
+        clause "§5(d)" (conveyed .&& (modified .|| combined)) (obliges ObligationRuntimeNotices),
+        clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation),
+        -- It also covers what §5 asks of an aggregate, that the compilation is
+        -- not used to limit the rights of its users beyond what each work
+        -- permits.
+        clause "§10" conveyed (obliges ObligationNoFurtherRestrictions),
+        clause "§11 and §12" conveyed (obliges ObligationNoConflictingObligations)
       ]
     ]
 
@@ -114,6 +149,10 @@ agpl3Clauses name =
    in concat
         [ gpl3Clauses name,
           [ clause "§13" usedOverNetwork (obliges ObligationNetworkSource),
+            clause "§1 and §13" usedOverNetwork (obliges ObligationBuildScripts),
+            clause "§5(c), as §13 conveys its source to them" (usedOverNetwork .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
+            clause "§10, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
+            clause "§11 and §12, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoConflictingObligations),
             clause "§13" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder name)),
             -- What the GPL 3 says of combining its code with the AGPL's, the
             -- other way around.

@@ -59,11 +59,16 @@ licenses = pkgs.licensure.licenses {
       visitors.network = true;
     };
     # How we meet what no licenses page can, where a license asks for it.
-    # Relinking is met by an audience receiving our source, or by this, and
-    # permitting modification and reverse engineering by our own licenses
-    # permitting everything, or by this.
+    # Relinking, and replacing what is loaded, are met by an audience
+    # receiving our source, or by this, and permitting modification and
+    # reverse engineering by our own licenses permitting everything, or by
+    # this.
     declared = {
       relinkable = "We give those without our source its object files to relink it with.";
+      # That what is ours loads a copy of a library under the LGPL from the
+      # system it runs on, which its user can replace with a modified version,
+      # as the LGPL's shared library mechanism asks.
+      replaceable = "It loads its libraries from where the dynamic loader finds them, which LD_LIBRARY_PATH changes.";
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       # The acknowledgement that BSD-4.3TAHOE and RSA-MD ask, worded as each
@@ -78,6 +83,25 @@ licenses = pkgs.licensure.licenses {
       # is no parser generator that uses it as one.
       eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
       notAParserGenerator = "It generates no parsers.";
+      # That no terms of ours, nor any technical measure, restrict what the
+      # licenses of the GPL family, the MPL, the EUPL, CC-BY 4.0 and the OFL
+      # let those who receive what they cover do with it, as they forbid.
+      noFurtherRestrictions = "Our terms restrict nothing their licenses permit, and nothing stops anyone running modified versions.";
+      # That no patent license, judgment or other obligation of ours
+      # conflicts with what the GPL family asks, as they forbid distributing
+      # under one.
+      noConflictingObligations = "We hold no patent license and are under no obligation about what is distributed.";
+      # That, where what is distributed shows copyright notices as it runs or
+      # reads commands interactively, it shows those the GPL and the LGPL ask
+      # of what is modified or combined with it.
+      runtimeNotices = "It shows no copyright notices as it runs, and reads no commands interactively.";
+      # That the changes made to a modified part are offered under its
+      # license, where it asks that of a modified version, or meet what else
+      # it allows, such as the Artistic licenses' renaming.
+      changesLicensed = "Every change made to a part is nixpkgs', under its MIT license, which lets it be offered under the part's.";
+      # The scripts that control compilation and installation, which the GPL
+      # 2 and 3 and the LGPL count as part of the source they ask for.
+      buildScripts = "We publish the flake every part is built from, with the revision of nixpkgs it pins.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.
@@ -138,9 +162,10 @@ licenses = pkgs.licensure.licenses {
     };
     # A notice given outright.
     a-tool.notice.text = ./a-tool-LICENSE;
-    # An obligation licensure derives that does not apply: notice, source, or
-    # networkSource, the source owed to those who use what is distributed over
-    # a network, where they never interact with it.
+    # An obligation licensure derives that does not apply: notice; source,
+    # with the build scripts that are part of it; or networkSource, that those
+    # who use what is distributed over a network never interact with it, so
+    # that nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none.

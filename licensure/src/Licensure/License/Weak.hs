@@ -24,6 +24,10 @@ mpl2 =
             [ clause "§3.4" conveyed (obliges ObligationNotice),
               -- Copies in source form are their own source, as §3.1 says.
               clause "§3.2(a)" (conveyed .&& objectForm) (obliges ObligationSource),
+              clause "§3.1 and §3.2(b)" conveyed (obliges ObligationNoFurtherRestrictions),
+              -- Modifications of what it covers are Covered Software, as §1.4
+              -- and §1.10 say, which §3.1 asks to be under it.
+              clause "§3.1" (conveyed .&& modified) (obliges ObligationChangesLicensed),
               -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL
               -- 3, or later versions of them, of which the LGPL asks nothing of
               -- a whole, and so is left out.
@@ -50,7 +54,10 @@ artistic1Clauses =
         clause "§4(b)" (conveyed .&& objectForm) (obliges ObligationSource),
         -- How and when each changed file was changed.
         clause "§3" (conveyed .&& modified) (obliges ObligationChangesDiff),
-        clause "§3" (conveyed .&& modified) (obliges ObligationChangesDated)
+        clause "§3" (conveyed .&& modified) (obliges ObligationChangesDated),
+        -- Such as making the changes Freely Available, or renaming what is
+        -- not the Standard Version.
+        clause "§3, at least one of (a) to (d)" (conveyed .&& modified) (obliges ObligationChangesLicensed)
       ]
     ]
 
@@ -84,6 +91,9 @@ artistic2 =
               clause "§2" conveyed (obliges ObligationNotice),
               clause "§5 and §6" (conveyed .&& objectForm) (obliges ObligationSource),
               clause "§4" (conveyed .&& modified) (obliges ObligationChangesDiff),
+              -- Such as letting every recipient distribute its source under
+              -- this license, or giving it a name of its own.
+              clause "§4 and §6, one of (a) to (c)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
               -- It lets a modified version be distributed under the GPL.
               clause "§4(c)(ii)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
