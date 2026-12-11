@@ -1,23 +1,20 @@
 a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
-a: it owes users that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it owes users that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable.
 a: the code of v it holds owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
 a: it owes users its source, and that of what it is part of, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it owes users its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
 a: it owes users what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
 a: it owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.1-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
 a: it owes users the source of what it is compiled or loaded into (Sleepycat, condition 3), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users its notice (MIT, its permission notice), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users its source (GPL-2.0-only, §3), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users notice of the changes made to it (Apache-2.0, §4(b)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it is under LicenseRef-a, which does not permit running it, modifying it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenses."LicenseRef-a".
-a: the code of v it holds is under MIT, which does not permit giving copies of it, as we do towards users. So it may not be used that way.
+a: the code of v it holds is under LicenseRef-v, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenses."LicenseRef-v".
 a: the code of v it holds names no license, so say under which it is.
 policy.licenses."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
 a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be.
 policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
-a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
+a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree.
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.
 a: its cabal file could not be parsed, so what it compiles is unknown.
 a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
@@ -45,10 +42,8 @@ a: its cSources classify cbits/a.c as specifically more than once, so whose it i
 a: its cSources classify cbits/ but no file it compiles or includes falls to that path rather than a more specific one, so that can go.
 a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
 a: its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go.
-a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT
-a: it is loaded into what is distributed as it runs, or can be with dlopen, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
-a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree
-a: it is embedded in what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0
+a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT. Under GPL-3.0-only: a: it owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license. Under MPL-2.0 AND MIT: a: the code of v it holds is under LicenseRef-v, which does not permit running it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenses."LicenseRef-v".
+a: it is in the runtime closure of what is distributed, where it must be free, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree. Under unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree. Under other-unfree: a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: other-unfree.
 a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0
 a: its choice is the one licensure takes, so it can go.
 /nix/store/h-a.desktop is among ourPaths, but is not in the runtime closure of what is distributed any more, so it can go.

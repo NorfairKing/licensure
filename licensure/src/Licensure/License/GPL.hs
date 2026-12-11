@@ -50,7 +50,7 @@ gpl1OrLater =
   License
     { licenseName = LicenseNameGPL1OrLater,
       licenseClauses = gpl2Clauses LicenseNameGPL1OrLater,
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
@@ -68,7 +68,7 @@ gpl2OrLater =
   License
     { licenseName = LicenseNameGPL2OrLater,
       licenseClauses = gpl2Clauses LicenseNameGPL2OrLater,
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
@@ -100,7 +100,7 @@ gpl3OrLater =
   License
     { licenseName = LicenseNameGPL3OrLater,
       licenseClauses = gpl3Clauses LicenseNameGPL3OrLater,
-      licenseCombinesInto = CombinesIntoOnly gpl3Family,
+      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = [LicenseNameGPL3Only]
     }
 
@@ -131,7 +131,7 @@ agpl3OrLater =
   License
     { licenseName = LicenseNameAGPL3OrLater,
       licenseClauses = agpl3Clauses LicenseNameAGPL3OrLater,
-      licenseCombinesInto = CombinesIntoOnly gpl3Family,
+      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = [LicenseNameAGPL3Only]
     }
 

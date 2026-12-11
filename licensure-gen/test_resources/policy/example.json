@@ -13,7 +13,8 @@
   "declared": {
     "advertisingAcknowledgement": "Our advertising acknowledges what it mentions.",
     "installationInformation": "We publish how to install a modified version.",
-    "modificationPermitted": "Our terms permit modifying it for one's own use, and reverse engineering to debug that."
+    "modificationPermitted": "Our terms permit modifying it for one's own use, and reverse engineering to debug that.",
+    "relinkable": "We give them its object files."
   },
   "licenses": {
     "LicenseRef-Notice": {

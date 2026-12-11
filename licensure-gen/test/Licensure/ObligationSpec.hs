@@ -19,7 +19,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing Nothing,
+            policyDeclared = Declared Nothing Nothing Nothing Nothing,
             policyLicenses = Map.empty
           }
 
@@ -58,7 +58,8 @@ spec = do
                 Declared
                   { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges it.",
                     declaredInstallationInformation = Just "We publish how to install it.",
-                    declaredModificationPermitted = Just "Our terms permit it."
+                    declaredModificationPermitted = Just "Our terms permit it.",
+                    declaredRelinkable = Just "We give them its object files."
                   }
             }
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
@@ -68,9 +69,12 @@ spec = do
       map (unmetBy policy OurWorkProprietary recipients) [ObligationNotice, ObligationSource, ObligationChangesStated]
         `shouldBe` [Nothing, Nothing, Nothing]
 
+    it "makes what is compiled in relinkable without our source where the policy declares how" $
+      unmetBy policy {policyDeclared = Declared Nothing Nothing Nothing (Just "We give them its object files.")} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
+
     it "needs our source to make what is compiled in relinkable, or to offer it to those who use it over a network" $ do
       map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationNetworkSource]
-        `shouldBe` [Just UnmetWithoutOwnSource, Just UnmetWithoutOwnSource]
+        `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutOwnSource]
       map (unmetBy policy OurWorkProprietary withOwnSource) [ObligationRelinkable, ObligationNetworkSource]
         `shouldBe` [Nothing, Nothing]
 

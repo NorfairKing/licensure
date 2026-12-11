@@ -38,6 +38,9 @@ mayBeCombinedUnder policy ourWork target = case ourWork of
 data Unmet
   = -- | It needs that audience to receive the source of what is ours.
     UnmetWithoutOwnSource
+  | -- | It needs that audience to receive the source of what is ours, or
+    -- the policy to declare how we give them what relinking needs.
+    UnmetWithoutRelinking
   | -- | What is ours may not be offered under that license.
     UnmetOurWorkIncompatible
   | -- | No licenses page can meet it, and the policy does not declare how we
@@ -51,6 +54,7 @@ data Declaration
   = DeclarationAdvertisingAcknowledgement
   | DeclarationInstallationInformation
   | DeclarationModificationPermitted
+  | DeclarationRelinkable
   deriving (Show, Eq)
 
 renderDeclaration :: Declaration -> Text
@@ -58,6 +62,7 @@ renderDeclaration = \case
   DeclarationAdvertisingAcknowledgement -> "advertisingAcknowledgement"
   DeclarationInstallationInformation -> "installationInformation"
   DeclarationModificationPermitted -> "modificationPermitted"
+  DeclarationRelinkable -> "relinkable"
 
 -- | Why we cannot meet an obligation towards an audience, if we cannot: a
 -- notice and a source licensure lists, and patches come with the source, but
@@ -74,7 +79,12 @@ unmetBy policy ourWork audience obligation =
         ObligationNotice -> Nothing
         ObligationSource -> Nothing
         ObligationChangesStated -> Nothing
-        ObligationRelinkable -> ownSource
+        -- The LGPL lets what is compiled in be relinked from its object files
+        -- as well as from its source.
+        ObligationRelinkable -> case (audienceOwnSource audience, declaredRelinkable (policyDeclared policy)) of
+          (OwnSourceReceived, _) -> Nothing
+          (OwnSourceWithheld, Just _) -> Nothing
+          (OwnSourceWithheld, Nothing) -> Just UnmetWithoutRelinking
         ObligationNetworkSource -> ownSource
         ObligationWholeSource -> ownSource
         ObligationCombinedUnder license

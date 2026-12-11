@@ -16,24 +16,25 @@ import Licensure.LicenseName
 -- distributing it, whether or not it is modified.
 eupl12 :: License
 eupl12 =
-  let usedOverNetwork = networkInteraction
-   in License
-        { licenseName = LicenseNameEUPL12,
-          licenseClauses =
-            concat
-              [ permitsEverything "Article 2",
-                [ clause "Article 5, Attribution right" conveyed (obliges ObligationNotice),
-                  clause "Article 5, Provision of Source Code" conveyed (obliges ObligationSource),
-                  clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesStated),
-                  clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
-                  clause "Article 1, Distribution or Communication" usedOverNetwork (obliges ObligationNetworkSource),
-                  clause "Article 1, Distribution or Communication" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
-                ]
-              ],
-          -- Its appendix lists the GPL 2 and 3 as compatible licenses.
-          licenseCombinesInto = CombinesIntoOnly gpl2Family,
-          licenseVersions = []
-        }
+  License
+    { licenseName = LicenseNameEUPL12,
+      licenseClauses =
+        concat
+          [ permitsEverything "Article 2",
+            [ clause "Article 5, Attribution right" conveyed (obliges ObligationNotice),
+              clause "Article 5, Provision of Source Code" conveyed (obliges ObligationSource),
+              clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesStated),
+              clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
+              clause "Article 5, Attribution right, as Article 1 counts access over a network" networkInteraction (obliges ObligationNotice),
+              clause "Article 5, Provision of Source Code, as Article 1 counts access over a network" networkInteraction (obliges ObligationSource),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges ObligationNetworkSource),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
+            ]
+          ],
+      -- Its appendix lists the GPL 2 and 3 as compatible licenses.
+      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseVersions = []
+    }
 
 -- | Berkeley DB's license, which asks that everything that uses what it
 -- covers comes with where to get its source, but not that it is offered

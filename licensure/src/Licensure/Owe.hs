@@ -351,8 +351,10 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       -- each audience under how the part is used, as the part's own is.
       listed :: Section -> Either [OweProblem] (Maybe OwedPart)
       listed partSection =
-        let owedUnder :: [LicenseName] -> Map Text [Activation]
-            owedUnder = waiveOverridden override activationObligation . activationsTo policy partSection modified
+        let owingUnder :: [LicenseName] -> Owing
+            owingUnder = owingTo policy partSection modified
+            owedUnder :: [LicenseName] -> Map Text [Activation]
+            owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
             -- A choice is accepted where its licenses are free and every
             -- obligation they make towards every audience can be met.
             refusal :: [PackageLicense] -> [OweProblem]
@@ -361,17 +363,20 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                   unfree = [OweProblemUnfree name licenses | null licenses || not (all packageLicenseFree choice)]
                in concat
                     [ unfree,
-                      if null unfree then forbiddenProblems policy name Nothing partSection modified licenses else [],
+                      -- What nixpkgs counts as not free is refused whatever
+                      -- the policy declares of it, so what its license does
+                      -- not permit would only repeat that.
+                      if null unfree then forbiddenProblems name Nothing (owingUnder licenses) else [],
                       unmetProblems policy ourWork name Nothing (owedUnder licenses)
                     ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
-            vendoredOwed :: VendoredCode -> Map Text [Activation]
-            vendoredOwed code = activationsTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
+            vendoredOwed :: VendoredCode -> Owing
+            vendoredOwed code = owingTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
                 concat
-                  [ vendoredCodeProblems policy ourWork name partSection code (vendoredOwed code)
+                  [ vendoredCodeProblems policy ourWork name code (vendoredOwed code)
                   | code <- vendored
                   ]
             choiceProblems = case chosen of
@@ -392,9 +397,9 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                                   owedPartChosenFrom = chosenFrom,
                                   owedPartSource = packageSource package,
                                   owedPartSources = packageSources package,
-                                  owedPartOwed = (owedOf owed) {owedSource = owedSource (owedOf owed) || any (owedSource . owedOf . obligationsTo . vendoredOwed) vendored},
+                                  owedPartOwed = (owedOf owed) {owedSource = owedSource (owedOf owed) || any (owedSource . owedOf . obligationsTo . owingActivations . vendoredOwed) vendored},
                                   owedPartOwedTo = owed,
-                                  owedPartVendored = [owedVendored code (obligationsTo (vendoredOwed code)) | code <- vendored],
+                                  owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                                   owedPartOverridden = overriddenBy override
                                 }
                           )
@@ -432,7 +437,7 @@ chooseLicenses (override, origin) name section accepts refusal obligationsBy has
       refused :: [PackageLicense] -> [OweProblem]
       refused choice = case choices of
         _ :| [] -> refusal choice
-        _ -> [OweProblemNoChoiceAccepted name section (map licensesOf (NE.toList choices))]
+        _ -> [OweProblemNoChoiceAccepted name section [(licensesOf each, refusal each) | each <- NE.toList choices]]
    in case choiceOverrideLicenses <$> partOverrideChoice override of
         Nothing -> maybe (Left (refused (NE.head choices))) (\choice -> Right (licensesOf choice, [])) automatic
         Just wanted -> case [choice | choice <- NE.toList choices, Set.fromList (licensesOf choice) == Set.fromList wanted] of
@@ -490,9 +495,9 @@ oursPart policy ourWork foreignSources (override, origin) package =
     Left problems -> Left problems
     Right [] -> Right Nothing
     Right vendored ->
-      let vendoredOwed :: VendoredCode -> Map Text [Activation]
-          vendoredOwed code = activationsTo policy SectionStatic ModifiedUnpatched (vendoredCodeLicenses code)
-       in case concat [vendoredCodeProblems policy ourWork (packageName package) SectionStatic code (vendoredOwed code) | code <- vendored] of
+      let vendoredOwed :: VendoredCode -> Owing
+          vendoredOwed code = owingTo policy SectionStatic ModifiedUnpatched (vendoredCodeLicenses code)
+       in case concat [vendoredCodeProblems policy ourWork (packageName package) code (vendoredOwed code) | code <- vendored] of
             [] ->
               Right
                 ( Just
@@ -504,9 +509,9 @@ oursPart policy ourWork foreignSources (override, origin) package =
                         owedPartChosenFrom = Nothing,
                         owedPartSource = packageSource package,
                         owedPartSources = packageSources package,
-                        owedPartOwed = Owed False (any (owedSource . owedOf . obligationsTo . vendoredOwed) vendored),
+                        owedPartOwed = Owed False (any (owedSource . owedOf . obligationsTo . owingActivations . vendoredOwed) vendored),
                         owedPartOwedTo = Map.empty,
-                        owedPartVendored = [owedVendored code (obligationsTo (vendoredOwed code)) | code <- vendored],
+                        owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                         owedPartOverridden = overriddenBy override
                       }
                 )
@@ -640,45 +645,45 @@ mergePackages package other =
       packageModified = if ModifiedPatched `elem` [packageModified package, packageModified other] then ModifiedPatched else ModifiedUnpatched
     }
 
--- | What licenses oblige us to towards each audience that is owed anything,
--- by its name, under how their part is used and whether it is modified, with
--- the clauses that say so.
--- A license that does not permit what we do towards an audience obliges us
--- to nothing there, because 'forbiddenProblems' refuses it.
-activationsTo :: Policy -> Section -> Modified -> [LicenseName] -> Map Text [Activation]
-activationsTo policy section partModified licenses =
-  Map.filter
-    (not . null)
-    ( Map.map
-        ( \audience ->
-            nubOrd
-              ( List.sort
-                  [ activation
-                  | license <- licenses,
-                    TermsPermitted activations <- [evaluate (licenseUnder policy license) (activityOf section partModified audience)],
-                    activation <- activations
-                  ]
-              )
-        )
-        (policyAudiences policy)
-    )
+-- | What licenses say of what we do with a part towards each audience, by
+-- its name: the acts one of them does not permit, and what the others oblige
+-- us to, with the clauses that say so.
+data Owing = Owing
+  { owingForbidden :: ![(Text, LicenseName, NonEmpty Act)],
+    -- | Only for the audiences that are owed anything.
+    owingActivations :: !(Map Text [Activation])
+  }
+
+-- | What licenses say of a part under how it is used and whether it is
+-- modified, each evaluated once for each audience.
+owingTo :: Policy -> Section -> Modified -> [LicenseName] -> Owing
+owingTo policy section partModified licenses =
+  let terms :: [(Text, LicenseName, Terms)]
+      terms =
+        [ (audienceName, license, evaluate (licenseUnder policy license) (activityOf section partModified audience))
+        | (audienceName, audience) <- Map.toList (policyAudiences policy),
+          license <- licenses
+        ]
+   in Owing
+        { owingForbidden = [(audienceName, license, acts) | (audienceName, license, TermsForbidden acts) <- terms],
+          owingActivations =
+            Map.filter
+              (not . null)
+              (Map.map (nubOrd . List.sort) (Map.fromListWith (++) [(audienceName, activations) | (audienceName, _, TermsPermitted activations) <- terms]))
+        }
 
 -- | What is owed to each audience, without the clauses that say so.
 obligationsTo :: Map Text [Activation] -> Map Text [Obligation]
 obligationsTo = Map.map (nubOrd . List.sort . map activationObligation)
 
 owedTo :: Policy -> Section -> Modified -> [LicenseName] -> Map Text [Obligation]
-owedTo policy section partModified = obligationsTo . activationsTo policy section partModified
+owedTo policy section partModified = obligationsTo . owingActivations . owingTo policy section partModified
 
 -- | The licenses that do not permit what we do with a part, or with the code
 -- of another project it holds, towards an audience.
-forbiddenProblems :: Policy -> Text -> Maybe Text -> Section -> Modified -> [LicenseName] -> [OweProblem]
-forbiddenProblems policy name vendored section partModified licenses =
-  [ OweProblemForbidden name vendored audienceName license acts
-  | (audienceName, audience) <- Map.toList (policyAudiences policy),
-    license <- licenses,
-    TermsForbidden acts <- [evaluate (licenseUnder policy license) (activityOf section partModified audience)]
-  ]
+forbiddenProblems :: Text -> Maybe Text -> Owing -> [OweProblem]
+forbiddenProblems name vendored owing =
+  [OweProblemForbidden name vendored audienceName license acts | (audienceName, license, acts) <- owingForbidden owing]
 
 -- | The declarations of what licenses ask that change nothing: of one that
 -- licensure knows, or that nothing is under.
@@ -773,6 +778,10 @@ unneededDeclarationProblems policy parts =
           [ OweProblemDeclarationUnneeded DeclarationModificationPermitted
           | isJust (declaredModificationPermitted declared),
             ObligationModificationPermitted `notElem` owed
+          ],
+          [ OweProblemDeclarationUnneeded DeclarationRelinkable
+          | isJust (declaredRelinkable declared),
+            ObligationRelinkable `notElem` owed
           ]
         ]
 
@@ -789,12 +798,12 @@ unmetProblems policy ourWork name vendored owed =
 
 -- | What is wrong with the code of another project a part holds: that it
 -- names no license, or that what its licenses ask cannot be met.
-vendoredCodeProblems :: Policy -> OurWork -> Text -> Section -> VendoredCode -> Map Text [Activation] -> [OweProblem]
-vendoredCodeProblems policy ourWork name section code owed =
+vendoredCodeProblems :: Policy -> OurWork -> Text -> VendoredCode -> Owing -> [OweProblem]
+vendoredCodeProblems policy ourWork name code owing =
   concat
     [ [OweProblemVendoredUnlicensed name (vendoredCodeName code) | null (vendoredCodeLicenses code)],
-      forbiddenProblems policy name (Just (vendoredCodeName code)) section ModifiedUnpatched (vendoredCodeLicenses code),
-      unmetProblems policy ourWork name (Just (vendoredCodeName code)) owed
+      forbiddenProblems name (Just (vendoredCodeName code)) owing,
+      unmetProblems policy ourWork name (Just (vendoredCodeName code)) (owingActivations owing)
     ]
 
 -- | The licenses what is ours is offered under: those of what is distributed
@@ -846,10 +855,11 @@ extraPartProblems :: Policy -> OurWork -> ExtraPart -> [OweProblem]
 extraPartProblems policy ourWork part =
   let name = extraPartName part
       licenses = extraPartLicenses part
+      owing = owingTo policy (extraPartUse part) ModifiedUnpatched licenses
    in concat
         [ [OweProblemUnfree name [] | null licenses],
-          forbiddenProblems policy name Nothing (extraPartUse part) ModifiedUnpatched licenses,
-          unmetProblems policy ourWork name Nothing (activationsTo policy (extraPartUse part) ModifiedUnpatched licenses)
+          forbiddenProblems name Nothing owing,
+          unmetProblems policy ourWork name Nothing (owingActivations owing)
         ]
 
 -- | What is owed to each audience but for what an override says is not, so
@@ -978,7 +988,8 @@ data OweProblem
     OweProblemCombinationRefused !Text !LicenseName !Text !LicenseName
   | OweProblemDeclarationUnneeded !Declaration
   | OweProblemStaleVendored !Text
-  | OweProblemNoChoiceAccepted !Text !Section ![[LicenseName]]
+  | -- | Each choice, with why it is refused.
+    OweProblemNoChoiceAccepted !Text !Section ![([LicenseName], [OweProblem])]
   | OweProblemNotAChoice !Text ![LicenseName] ![[LicenseName]]
   | OweProblemChoiceUnneeded !Text
   | OweProblemOurPathUnneeded !StorePath
@@ -1016,7 +1027,7 @@ renderOweProblem = \case
           Nothing -> unwords ["licensure does not know that license, so if someone read it, say what it asks in", concat ["policy.licenses.\"", Text.unpack (renderLicenseName license), "\"."]]
       ]
   OweProblemUnfree name licenses ->
-    unwords [concat [Text.unpack name, ":"], "it is in the runtime closure of what is distributed, under licenses that are not free, or none:", renderLicenses licenses]
+    unwords [concat [Text.unpack name, ":"], "it is in the runtime closure of what is distributed, under licenses that are not free, or none:", concat [renderLicenses licenses, "."]]
   OweProblemUnknownPath path ->
     unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths."]
   OweProblemUnparseableCabalFile name ->
@@ -1071,7 +1082,12 @@ renderOweProblem = \case
   OweProblemStaleVendored name ->
     unwords [concat [Text.unpack name, ":"], "its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go."]
   OweProblemNoChoiceAccepted name use choices ->
-    unwords [concat [Text.unpack name, ":"], "it is", renderUsedAs use, "and its licenses leave choices none of which is accepted for that:", intercalateChoices choices]
+    unwords
+      ( [concat [Text.unpack name, ":"], "it is", renderUsedAs use, "and its licenses leave choices none of which is accepted for that:", concat [intercalateChoices (map fst choices), "."]]
+          ++ [ unwords (concat ["Under ", intercalateChoices [licenses], ":"] : map renderOweProblem problems)
+             | (licenses, problems) <- choices
+             ]
+      )
   OweProblemNotAChoice name wanted choices ->
     unwords [concat [Text.unpack name, ":"], "its choice is", concat [renderLicenses wanted, ","], "which is none of the choices its licenses leave:", intercalateChoices choices]
   OweProblemChoiceUnneeded name ->
@@ -1107,6 +1123,7 @@ renderActs acts =
 renderUnmet :: Text -> Unmet -> String
 renderUnmet audience = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
+  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable."]
   UnmetOurWorkIncompatible -> "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license."
   UnmetUndeclared declaration -> unwords ["no licenses page can meet it, so say how we do in", concat ["policy.declared.", Text.unpack (renderDeclaration declaration), "."]]
 

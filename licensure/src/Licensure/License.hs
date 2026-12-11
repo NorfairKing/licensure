@@ -79,7 +79,7 @@ data License = License
     -- What no clause permits, the license does not permit.
     licenseClauses :: ![Clause],
     -- | The licenses that the whole of something that holds code under it may
-    -- be offered under, besides itself.
+    -- be offered under, besides itself and what its versions combine into.
     -- This is a different question from what the clauses oblige: a clause says
     -- what a license asks of the whole its code is in, and this says which
     -- wholes accept its code beside another license's demands.

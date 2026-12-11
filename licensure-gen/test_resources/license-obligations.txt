@@ -1952,35 +1952,35 @@ BSD-4.3TAHOE, embedded, modified, over a network: notice (that the notice is dup
 BSD-4.3TAHOE, embedded, modified, neither: nothing
 EUPL-1.2, static, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, static, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, static, unmodified, over a network: network-source (Article 1, Distribution or Communication) combined-under EUPL-1.2 (Article 1, Distribution or Communication)
+EUPL-1.2, static, unmodified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, static, unmodified, neither: nothing
 EUPL-1.2, static, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, static, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, static, modified, over a network: network-source (Article 1, Distribution or Communication) combined-under EUPL-1.2 (Article 1, Distribution or Communication)
+EUPL-1.2, static, modified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, static, modified, neither: nothing
 EUPL-1.2, dynamic, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, dynamic, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, dynamic, unmodified, over a network: network-source (Article 1, Distribution or Communication) combined-under EUPL-1.2 (Article 1, Distribution or Communication)
+EUPL-1.2, dynamic, unmodified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, dynamic, unmodified, neither: nothing
 EUPL-1.2, dynamic, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, dynamic, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, dynamic, modified, over a network: network-source (Article 1, Distribution or Communication) combined-under EUPL-1.2 (Article 1, Distribution or Communication)
+EUPL-1.2, dynamic, modified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, dynamic, modified, neither: nothing
 EUPL-1.2, shipped, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code)
 EUPL-1.2, shipped, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code)
-EUPL-1.2, shipped, unmodified, over a network: network-source (Article 1, Distribution or Communication)
+EUPL-1.2, shipped, unmodified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network)
 EUPL-1.2, shipped, unmodified, neither: nothing
 EUPL-1.2, shipped, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right)
 EUPL-1.2, shipped, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right)
-EUPL-1.2, shipped, modified, over a network: network-source (Article 1, Distribution or Communication)
+EUPL-1.2, shipped, modified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network)
 EUPL-1.2, shipped, modified, neither: nothing
 EUPL-1.2, embedded, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, embedded, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, embedded, unmodified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) network-source (Article 1, Distribution or Communication)
+EUPL-1.2, embedded, unmodified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, embedded, unmodified, neither: nothing
 EUPL-1.2, embedded, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, embedded, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause)
-EUPL-1.2, embedded, modified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) network-source (Article 1, Distribution or Communication)
+EUPL-1.2, embedded, modified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, embedded, modified, neither: nothing
 GPL-1.0-or-later, static, unmodified, receiving: notice (§1) source (§3) combined-under GPL-1.0-or-later (§2(b))
 GPL-1.0-or-later, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§3) combined-under GPL-1.0-or-later (§2(b))
