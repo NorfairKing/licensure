@@ -42,7 +42,7 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
-import Licensure.License (Form, Modified (..))
+import Licensure.License (Form)
 import Licensure.Policy (Policy)
 
 data Manifest = Manifest
@@ -120,8 +120,10 @@ data Package = Package
     packageSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
     packageSources :: ![StorePath],
-    -- | Whether it is patched, which some licenses ask to be made known.
-    packageModified :: !Modified,
+    -- | The records of how stdenv changes its source before building it, which
+    -- some licenses ask to be made known: one for a package whose derivation
+    -- can change it, and none for any other. [ref:Changes]
+    packageChanges :: ![StorePath],
     packageOutputs :: ![Output],
     -- | What it links against, by key.
     packageLinksAgainst :: ![Text],
@@ -164,7 +166,7 @@ instance HasCodec Package where
         <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
         <*> optionalFieldOrNull "src" "Source" .= packageSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
-        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec ModifiedUnpatched "Whether it is patched" .= packageModified
+        <*> optionalFieldWithOmittedDefault "changes" [] "The records of how stdenv changes its source before building it" .= packageChanges
         <*> requiredField "outputs" "Its outputs" .= packageOutputs
         <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
         <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
@@ -248,16 +250,16 @@ instance HasCodec HaskellUnits where
 data Ghc = Ghc
   { -- | Its key.
     ghcKey :: !Text,
-    -- | Its package database, in package.conf.d, and the source of each of
-    -- its boot libraries that holds code, in sources, by name.
+    -- | Its package database, in package.conf.d, the source of each of its
+    -- boot libraries that holds code, in sources, by name, and where GHC's
+    -- build changes its source, the record of how it changes that of each, in
+    -- changes, by name. [ref:Changes]
     ghcBoot :: !StorePath,
     -- | What it hands on to what it builds, by key, which is what its boot
     -- libraries link against.
     ghcHandsOn :: ![Text],
     -- | What it is built from, which its boot libraries are too.
-    ghcSources :: ![StorePath],
-    -- | Whether it is patched.
-    ghcModified :: !Modified
+    ghcSources :: ![StorePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -271,7 +273,6 @@ instance HasCodec Ghc where
         <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
         <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
         <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
-        <*> optionalFieldWithOmittedDefaultWith "modified" modifiedCodec ModifiedUnpatched "Whether it is patched" .= ghcModified
 
 data Output = Output
   { outputName :: !Text,
@@ -577,7 +578,3 @@ instance HasCodec ExtraPart where
         <*> requiredField "version" "Version" .= extraPartVersion
         <*> requiredField "licenses" "Licenses" .= extraPartLicenses
         <*> requiredField "use" "How it ends up in what is distributed" .= extraPartUse
-
--- | Whether something is patched, as a boolean.
-modifiedCodec :: JSONCodec Modified
-modifiedCodec = dimapCodec (\patched -> if patched then ModifiedPatched else ModifiedUnpatched) (== ModifiedPatched) codec

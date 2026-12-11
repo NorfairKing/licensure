@@ -12,7 +12,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Form (..), Modified (..))
+import Licensure.License (Form (..))
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.TestUtils
@@ -69,7 +69,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf LicenseNameLGPL21OrLater],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
-                      packageModified = ModifiedUnpatched,
+                      packageChanges = [StorePath "/nix/store/h-glibc-changes"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -89,7 +89,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause, ExpressionLeaf (LicenseNameOther "unfree")],
                       packageSource = Nothing,
                       packageSources = [],
-                      packageModified = ModifiedUnpatched,
+                      packageChanges = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
                       packageOurs = False,
@@ -109,7 +109,7 @@ spec = do
                       packageLicenses = [ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
-                      packageModified = ModifiedUnpatched,
+                      packageChanges = [],
                       packageOutputs = [],
                       packageLinkedIn = False,
                       packageOurs = False,
@@ -156,7 +156,6 @@ spec = do
                     (StorePath "/nix/store/h-ghc-boot")
                     ["/nix/store/h-libffi.drv"]
                     [StorePath "/nix/store/h-ghc-9.10.3-source"]
-                    ModifiedPatched
                 ],
               manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")]
             }

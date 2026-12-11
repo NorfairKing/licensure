@@ -8,7 +8,6 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Cargo
-import Licensure.License (Modified (..))
 import Licensure.Manifest
 import Test.Syd
 
@@ -108,7 +107,7 @@ spec = do
               packageLicenses = [],
               packageSource = Nothing,
               packageSources = [],
-              packageModified = ModifiedUnpatched,
+              packageChanges = [],
               packageOutputs = [],
               packageLinksAgainst = ["/drv/other"],
               packagePropagates = [],
@@ -147,7 +146,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/nix/store/h-", crateId])),
               packageSources = [StorePath (Text.concat ["/nix/store/h-", crateId])],
-              packageModified = ModifiedUnpatched,
+              packageChanges = [],
               packageOutputs = [],
               packageLinksAgainst = [],
               packagePropagates = [],

@@ -21,6 +21,7 @@ import Data.List.NonEmpty (NonEmpty)
 import qualified Data.Map.Lazy as LazyMap
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -30,7 +31,6 @@ import Distribution.Pretty (prettyShow)
 import Distribution.Types.PackageId (PackageIdentifier (..))
 import Distribution.Types.PackageName (unPackageName)
 import Distribution.Types.UnitId (unUnitId)
-import Licensure.License (Modified)
 import Licensure.Manifest
 
 -- | What licensure reads of a unit of a package database.
@@ -82,8 +82,9 @@ data Boot = Boot
     bootGhc :: !Text,
     -- | What GHC is built from, which its boot libraries are too.
     bootSources :: ![StorePath],
-    -- | Whether GHC is patched, which its boot libraries are then too.
-    bootModified :: !Modified,
+    -- | The record of how GHC's build changes the source of each boot
+    -- library, by its name, where it can change any.
+    bootChanges :: !(Map Text StorePath),
     -- | The units of its package database.
     bootUnits :: ![Unit],
     -- | Where the source of each boot library is, by its name.
@@ -139,7 +140,7 @@ withBootLibraries boots directUnits packages =
                 packageLicenses = [spdxPackageLicenses (unitLicense unit)],
                 packageSource = Map.lookup (unitName unit) (bootSourceOf boot),
                 packageSources = bootSources boot,
-                packageModified = bootModified boot,
+                packageChanges = maybeToList (Map.lookup (unitName unit) (bootChanges boot)),
                 packageOutputs = [],
                 packageLinksAgainst = links,
                 packagePropagates = links,

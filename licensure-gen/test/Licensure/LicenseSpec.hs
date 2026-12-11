@@ -43,22 +43,22 @@ spec = do
               { audienceBinaries = BinariesWithheld,
                 audienceNetwork = NetworkInteraction
               }
-      activityOf SectionEmbedded FormBoth ModifiedUnpatched users
+      activityOf SectionEmbedded FormBoth ModifiedUnchanged users
         `shouldBe` Activity
           { activityUse = SectionEmbedded,
             activityForm = FormBoth,
-            activityModified = ModifiedUnpatched,
+            activityModified = ModifiedUnchanged,
             activityConveyed = ConveyedCopies,
             activityNetwork = NetworkInteraction,
             activityAdvertising = AdvertisingNone,
             activityUserProduct = UserProductNone,
             activityCommercial = CommercialUse
           }
-      activityOf SectionStatic FormObject ModifiedUnpatched users
+      activityOf SectionStatic FormObject ModifiedUnchanged users
         `shouldBe` Activity
           { activityUse = SectionStatic,
             activityForm = FormObject,
-            activityModified = ModifiedUnpatched,
+            activityModified = ModifiedUnchanged,
             activityConveyed = ConveyedNothing,
             activityNetwork = NetworkInteraction,
             activityAdvertising = AdvertisingNone,
@@ -72,7 +72,7 @@ spec = do
         ActRun `elem` activityActs activity `shouldBe` True
 
     it "consists of every act a part used every way asks permission for" $
-      activityActs (activityOf SectionStatic FormObject ModifiedPatched recipients)
+      activityActs (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` ActRun :| [ActModify, ActConvey, ActCombine]
 
     it "consists of running alone what is shipped, unmodified, to nobody" $
@@ -80,7 +80,7 @@ spec = do
         ( activityOf
             SectionShipped
             FormObject
-            ModifiedUnpatched
+            ModifiedUnchanged
             recipients
               { audienceBinaries = BinariesWithheld,
                 audienceNetwork = NetworkInteraction
@@ -127,7 +127,7 @@ spec = do
               licenseVersions = []
             }
         )
-        (activityOf SectionShipped FormObject ModifiedPatched recipients)
+        (activityOf SectionShipped FormObject ModifiedChanged recipients)
         `shouldBe` TermsForbidden (ActConvey :| [])
 
     it "forbids conveying what a license that permits only what is not commercial covers to an audience we charge, and permits it to one we do not" $ do
@@ -141,7 +141,7 @@ spec = do
                 licenseVersions = []
               }
       map
-        (\audience -> evaluate nonCommercial (activityOf SectionShipped FormObject ModifiedUnpatched audience))
+        (\audience -> evaluate nonCommercial (activityOf SectionShipped FormObject ModifiedUnchanged audience))
         [recipients, recipients {audienceCommercial = CommercialNone}]
         `shouldBe` [TermsForbidden (ActConvey :| []), TermsPermitted []]
 
@@ -157,5 +157,5 @@ spec = do
               licenseVersions = []
             }
         )
-        (activityOf SectionStatic FormObject ModifiedUnpatched recipients)
+        (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice]

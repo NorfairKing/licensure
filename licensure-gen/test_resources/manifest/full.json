@@ -25,7 +25,6 @@
         "/nix/store/h-libffi.drv"
       ],
       "key": "/nix/store/h-ghc.drv",
-      "modified": true,
       "sources": [
         "/nix/store/h-ghc-9.10.3-source"
       ]
@@ -60,6 +59,9 @@
     {
       "builtWith": [
         "/nix/store/h-gcc.drv"
+      ],
+      "changes": [
+        "/nix/store/h-glibc-changes"
       ],
       "compiledInWith": [
         "/nix/store/h-libunistring.drv"

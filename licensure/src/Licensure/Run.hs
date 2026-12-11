@@ -34,6 +34,7 @@ import GHC.IO.Encoding (setLocaleEncoding, utf8)
 import Licensure
 import Licensure.Cabal
 import Licensure.Cargo
+import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Ghc
@@ -145,6 +146,11 @@ readBoot packages ghc = do
     doesDirExist sourcesDir >>= \case
       False -> pure []
       True -> fst <$> listDir sourcesDir
+  let changesDir = boot </> [reldir|changes|]
+  changes <-
+    doesDirExist changesDir >>= \case
+      False -> pure []
+      True -> fst <$> listDir changesDir
   let byKey = Map.fromList [(packageKey package, package) | package <- packages]
   libraries <- forM (ghcHandsOn ghc) $ \key -> do
     names <- forM (maybe [] packageOutputs (Map.lookup key byKey)) $ \output -> do
@@ -158,11 +164,15 @@ readBoot packages ghc = do
     Boot
       { bootGhc = ghcKey ghc,
         bootSources = ghcSources ghc,
-        bootModified = ghcModified ghc,
         bootUnits = units,
-        bootSourceOf = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- sources],
+        bootSourceOf = byDirName sources,
+        bootChanges = byDirName changes,
         bootLibraryPackages = Map.fromList (concat libraries)
       }
+
+-- | Directories by their names, as store paths.
+byDirName :: [Path Abs Dir] -> Map.Map Text StorePath
+byDirName dirs = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
 
 -- | The units of a package database.
 readUnits :: Path Abs Dir -> IO [Unit]
@@ -243,6 +253,9 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
     forM mRoot $ \root -> do
       (_, files) <- listDir root
       pure (source, sortOn id (map (Text.pack . toFilePath . filename) files))
+  changed <- fmap catMaybes $ forM (Set.toList (Set.fromList (concatMap packageChanges (manifestPackages manifest)))) $ \record -> do
+    changes <- readChangesRecord record
+    pure (if null (changesRecordFiles changes) then Nothing else Just record)
   pure
     OweInputs
       { oweInputsClosure = closure,
@@ -252,8 +265,15 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsObject = storeScanObject scan,
         oweInputsScripts = storeScanScripts scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
-        oweInputsRootFiles = Map.fromList rootFiles
+        oweInputsRootFiles = Map.fromList rootFiles,
+        oweInputsChanged = Set.fromList changed
       }
+
+-- | What a record of how stdenv changes the source of a package says.
+readChangesRecord :: StorePath -> IO ChangesRecord
+readChangesRecord record = do
+  dir <- storePathDir record
+  readJSONFile "record of changes" (dir </> [relfile|changes.json|])
 
 -- | Every file under a root of a kind that is compiled or included.
 allForeignFiles :: Path Abs Dir -> IO [Text]

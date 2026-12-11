@@ -44,7 +44,7 @@ ourWorkIncompatibility policy ourWork audience target = case ourWork of
   OurWorkProprietary -> Just IncompatibilityProprietary
   OurWorkLicensed packages ->
     let refusalOf :: LicenseName -> Maybe Refusal
-        refusalOf license = combinationRefusal policy (activityOf SectionStatic FormObject ModifiedUnpatched audience) license target
+        refusalOf license = combinationRefusal policy (activityOf SectionStatic FormObject ModifiedUnchanged audience) license target
         refusalsOf :: [LicenseName] -> [Refusal]
         refusalsOf = mapMaybe refusalOf
         refused =

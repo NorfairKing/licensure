@@ -12,7 +12,7 @@ import Licensure
 import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
-import Licensure.License (Form (..), Modified (..), Obligation (..))
+import Licensure.License (Form (..), Obligation (..))
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
@@ -28,7 +28,7 @@ spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $
-      it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source" $ \tmp -> do
+      it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source, and which of the records of how their sources change list a changed file" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
             write file contents = do
@@ -63,6 +63,10 @@ spec =
         write (crateWithBuildScript </> [relfile|src/lib.rs|]) ""
         write (crateWithBuildScript </> [relfile|csrc/k.c|]) ""
         write (crateWithBuildScript </> [relfile|vendor/v.h|]) ""
+        let changedRecord = tmp </> [reldir|store/h-a-changes|]
+        write (changedRecord </> [relfile|changes.json|]) "{\"patches\": [\"a.patch\"], \"files\": [\"cbits/a.c\"], \"editedFiles\": []}"
+        let unchangedRecord = tmp </> [reldir|store/h-b-changes|]
+        write (unchangedRecord </> [relfile|changes.json|]) "{\"patches\": [], \"files\": [], \"editedFiles\": []}"
         let crateWithout = tmp </> [reldir|store/h-l|]
         write (crateWithout </> [relfile|Cargo.toml|]) ""
         write (crateWithout </> [relfile|l.c|]) ""
@@ -80,7 +84,7 @@ spec =
                   packageLicenses = [],
                   packageSource = Just (StorePath src),
                   packageSources = [],
-                  packageModified = ModifiedUnpatched,
+                  packageChanges = [],
                   packageOutputs = [],
                   packageLinkedIn = True,
                   packageOurs = False,
@@ -92,8 +96,8 @@ spec =
         let manifest =
               emptyManifest
                 { manifestPackages =
-                    [ package "a" "/nix/store/h-a-1.tar.gz",
-                      package "b" "/nix/store/h-b-src",
+                    [ (package "a" "/nix/store/h-a-1.tar.gz") {packageChanges = [StorePath (storePathOf changedRecord)]},
+                      (package "b" "/nix/store/h-b-src") {packageChanges = [StorePath (storePathOf unchangedRecord)]},
                       package "n" "/nix/store/h-n-src",
                       package "u" "/nix/store/h-u-src",
                       (package "c" "/nix/store/h-c-src") {packageKind = PackageKindNix},
@@ -146,7 +150,8 @@ spec =
                     (StorePath "/nix/store/h-r-src", ["p.c", "p.cabal"]),
                     (StorePath (storePathOf crateWithBuildScript), ["Cargo.toml", "LICENSE-MIT"]),
                     (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
-                  ]
+                  ],
+              oweInputsChanged = Set.singleton (StorePath (storePathOf changedRecord))
             }
 
     describe "gatherFulfilInputs" $
@@ -266,7 +271,7 @@ spec =
                   packageLicenses = [ExpressionLeaf LicenseNameMIT],
                   packageSource = Nothing,
                   packageSources = [],
-                  packageModified = ModifiedUnpatched,
+                  packageChanges = [],
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -384,7 +389,7 @@ spec =
                         packageLicenses = [],
                         packageSource = Nothing,
                         packageSources = [],
-                        packageModified = ModifiedUnpatched,
+                        packageChanges = [],
                         packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
                         packageLinkedIn = False,
                         packageOurs = True,
@@ -477,7 +482,7 @@ spec =
                   packageLicenses = [ExpressionLeaf LicenseNameMIT],
                   packageSource = Nothing,
                   packageSources = [],
-                  packageModified = ModifiedUnpatched,
+                  packageChanges = [],
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
                   packageLinkedIn = False,
                   packageOurs = False,
@@ -511,7 +516,7 @@ spec =
                   [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
                     HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
                   ],
-                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"] ModifiedUnpatched]
+                manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"]]
               }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) (Text.unpack (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
@@ -553,7 +558,7 @@ spec =
       it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] [] ModifiedUnpatched]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations
@@ -577,7 +582,7 @@ spec =
         writeFile (fromAbsFile confFile) "version: not a version\n"
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
-          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] [] ModifiedUnpatched]}
+          encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         runObligations

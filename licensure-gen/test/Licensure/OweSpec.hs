@@ -7,7 +7,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act (..), Activation (..), Form (..), Modified (..), Obligation (..), WholeGrant (..), WholeLicenses (..))
+import Licensure.License (Act (..), Activation (..), Form (..), Obligation (..), WholeGrant (..), WholeLicenses (..))
 import Licensure.Licenses (Refusal (..))
 import Licensure.Manifest
 import Licensure.Obligation
@@ -29,7 +29,8 @@ spec = do
               oweInputsObject = Set.empty,
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.empty,
-              oweInputsRootFiles = Map.empty
+              oweInputsRootFiles = Map.empty,
+              oweInputsChanged = Set.empty
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
@@ -45,7 +46,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
               packageSources = [StorePath (Text.concat ["/src/", name])],
-              packageModified = ModifiedUnpatched,
+              packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-", version]))],
               packageLinkedIn = False,
               packageOurs = False,
@@ -797,7 +798,7 @@ spec = do
                 (package "s" "1" [ExpressionLeaf LicenseNameGPL3Only])
                   { packageSource = Nothing,
                     packageSources = [],
-                    packageModified = ModifiedUnpatched,
+                    packageChanges = [],
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-more-s-1")],
                     packageKind = PackageKindNix
                   }
@@ -815,7 +816,7 @@ spec = do
                 (package "l" "1" [ExpressionLeaf LicenseNameLGPL21Only])
                   { packageSource = Nothing,
                     packageSources = [StorePath "/patch/l"],
-                    packageModified = ModifiedUnpatched,
+                    packageChanges = [],
                     packageOutputs = [Output "lib" (StorePath "/nix/store/h-l-1-lib")]
                   }
               ]
@@ -841,7 +842,7 @@ spec = do
                 (static "a")
                   { packageSource = Nothing,
                     packageSources = [StorePath "/patch/a"],
-                    packageModified = ModifiedUnpatched,
+                    packageChanges = [],
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-a-1-static")]
                   }
               ]
@@ -1089,11 +1090,15 @@ spec = do
                     Map.empty,
                 manifestPackages =
                   [ (package "tool" "1" [ExpressionLeaf LicenseNameAGPL3Only])
-                      { packageModified = ModifiedPatched
+                      { packageChanges = [StorePath "/changes/tool"]
                       }
                   ]
               }
-      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      let inputs =
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+                oweInputsChanged = Set.singleton (StorePath "/changes/tool")
+              }
       run manifest inputs
         `shouldBe` Left [OweProblemUnmet "tool" Nothing "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource]
       run
@@ -1180,7 +1185,7 @@ spec = do
               ]
           )
 
-    it "takes a part patched where any package of its name and version is" $
+    it "takes a part to be modified where the source of any package of its name and version is changed before it is built" $
       run
         emptyManifest
           { manifestPackages =
@@ -1188,11 +1193,11 @@ spec = do
                 (static "a")
                   { packageLicenses = [ExpressionLeaf LicenseNameApache2],
                     packageOutputs = [Output "dev" (StorePath "/nix/store/h-a-1-dev")],
-                    packageModified = ModifiedPatched
+                    packageChanges = [StorePath "/changes/a"]
                   }
               ]
           }
-        noInputs
+        noInputs {oweInputsChanged = Set.singleton (StorePath "/changes/a")}
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameApache2] True True)
@@ -1200,6 +1205,19 @@ spec = do
                   }
               ]
           )
+
+    it "takes a part whose derivation can change its source not to be modified where the record of what it changes lists no file" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a")
+                  { packageLicenses = [ExpressionLeaf LicenseNameApache2],
+                    packageChanges = [StorePath "/changes/a"]
+                  }
+              ]
+          }
+        noInputs
+        `shouldBe` Right (Obligations [owed "a" "1" SectionStatic [LicenseNameApache2] True False])
 
     it "reports a declaration of how we meet what nothing owed asks for" $
       run
@@ -2088,7 +2106,7 @@ spec = do
               packageLicenses = [],
               packageSource = Nothing,
               packageSources = [],
-              packageModified = ModifiedUnpatched,
+              packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
               packageLinksAgainst = [],
               packagePropagates = [],

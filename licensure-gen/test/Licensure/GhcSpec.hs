@@ -8,7 +8,6 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Licensure
 import Licensure.Ghc
-import Licensure.License (Modified (..))
 import Licensure.Manifest
 import Test.Syd
 
@@ -64,7 +63,7 @@ spec = do
       bootKey "/drv/ghc" "rts-1" `shouldBe` "boot:/drv/ghc:rts-1"
 
   describe "withBootLibraries" $ do
-    it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead" $ do
+    it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead, each boot library with the record of how GHC's build changes its source" $ do
       let unit uid depends extra hasCode =
             Unit
               { unitId = uid,
@@ -83,7 +82,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
-                packageModified = ModifiedUnpatched,
+                packageChanges = [],
                 packageOutputs = [],
                 packageLinksAgainst = ["/drv/aeson"],
                 packagePropagates = ["/drv/aeson"],
@@ -104,7 +103,7 @@ spec = do
                 packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
                 packageSources = [StorePath "/nix/store/h-ghc-src"],
-                packageModified = ModifiedUnpatched,
+                packageChanges = [],
                 packageOutputs = [],
                 packageLinksAgainst = links,
                 packagePropagates = links,
@@ -121,7 +120,7 @@ spec = do
             Boot
               { bootGhc = "/drv/ghc",
                 bootSources = [StorePath "/nix/store/h-ghc-src"],
-                bootModified = ModifiedUnpatched,
+                bootChanges = Map.singleton "base" (StorePath "/nix/store/h-boot/changes/base"),
                 bootUnits =
                   [ unit "ghc" ["base"] [] True,
                     unit "rts" [] ["c", "ffi"] True,
@@ -137,7 +136,7 @@ spec = do
             Boot
               { bootGhc = "/drv/other-ghc",
                 bootSources = [],
-                bootModified = ModifiedUnpatched,
+                bootChanges = Map.empty,
                 bootUnits = [unit "ghc" [] [] False],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -163,7 +162,7 @@ spec = do
                        },
                      bootPackage "ghc" [bootKey "/drv/ghc" "base"],
                      bootPackage "rts" ["/drv/libffi"],
-                     bootPackage "base" [bootKey "/drv/ghc" "rts"],
+                     (bootPackage "base" [bootKey "/drv/ghc" "rts"]) {packageChanges = [StorePath "/nix/store/h-boot/changes/base"]},
                      bootPackage "text" [bootKey "/drv/ghc" "base", "/drv/gmp"],
                      bootPackage "terminfo" [bootKey "/drv/ghc" "base", "/drv/ncurses"]
                    ]
@@ -183,7 +182,7 @@ spec = do
             Boot
               { bootGhc = ghc,
                 bootSources = [],
-                bootModified = ModifiedUnpatched,
+                bootChanges = Map.empty,
                 bootUnits = [unit "rts" [], unit "base" ["rts"]],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
@@ -196,7 +195,7 @@ spec = do
                 packageLicenses = [],
                 packageSource = Nothing,
                 packageSources = [],
-                packageModified = ModifiedUnpatched,
+                packageChanges = [],
                 packageOutputs = [],
                 packageLinksAgainst = [],
                 packagePropagates = [],

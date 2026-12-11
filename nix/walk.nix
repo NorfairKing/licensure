@@ -24,7 +24,7 @@
 # A store path that ends up in the runtime closure some other way, such as one
 # spliced into a script, is not found here, so the check fails on it until it
 # is added to extraRoots.
-{ lib }:
+{ lib, changes }:
 { packages, extraRoots, closureRoots, isOurs }:
 let
   derivationsIn = list: builtins.filter (dep: dep != null && lib.isDerivation dep) (lib.flatten list);
@@ -132,6 +132,7 @@ let
     "nugetDeps"
   ];
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
+  changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}";
 
   # [check:ref ManifestFormat]
   packageOf = it:
@@ -150,8 +151,9 @@ let
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
       sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ]));
-      # Whether it is patched, which some licenses ask to be made known.
-      modified = lib.toList (pkg.patches or [ ]) ++ lib.toList (pkg.cargoPatches or [ ]) != [ ];
+      # How stdenv changes its source before building it, which some licenses
+      # ask to be made known. [ref:Changes]
+      changes = changesRecordsOf pkg;
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);
@@ -190,7 +192,7 @@ in
       pkg = compiler;
       handsOn = map keyOf (handedOn compiler);
       sources = map (src: "${src}") (srcsOf compiler) ++ map (patch: "${patch}") (lib.toList (compiler.patches or [ ]));
-      modified = lib.toList (compiler.patches or [ ]) != [ ];
+      changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
   # Every output of what is distributed and of what is ours, whose programs

@@ -74,12 +74,12 @@ spec = do
         `shouldBe` Just [LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20]
 
     it "keeps the changes to a modified file under GCC's exception 2.0 to be stated, though it is linked into what is ours, as the exception says the GPL covers modifying it" $
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20)) (activityOf SectionStatic FormObject ModifiedPatched recipients)
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20)) (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesStated]
 
     it "takes GCC's runtime exception to hold of the object code it is compiled into, as long as that is compiled by an Eligible Compilation Process, and not of copies in source form or apart from what it is compiled into" $
       map
-        (\(use, form) -> evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31)) (activityOf use form ModifiedUnpatched recipients))
+        (\(use, form) -> evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31)) (activityOf use form ModifiedUnchanged recipients))
         [(SectionStatic, FormObject), (SectionEmbedded, FormBoth), (SectionShipped, FormObject)]
         `shouldBe` [ TermsPermitted [Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§1" ObligationEligibleCompilation],
                      TermsPermitted
@@ -95,7 +95,7 @@ spec = do
                    ]
 
     it "takes Bison's exception to hold of what its skeleton is part of only as long as that is not itself a parser generator using it" $
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22)) (activityOf SectionStatic FormObject ModifiedUnpatched recipients)
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22)) (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22) "its special exception" ObligationNoParserGenerator]
 
     it "permits every act of what every license it knows covers with any exception it knows, towards an audience we do not charge" $
@@ -132,7 +132,7 @@ spec = do
                 (SectionShipped, "with scripts", FormBoth),
                 (SectionEmbedded, "both", FormBoth)
               ],
-            (modifiedName, partModified) <- [("unmodified", ModifiedUnpatched), ("modified", ModifiedPatched)],
+            (modifiedName, partModified) <- [("unmodified", ModifiedUnchanged), ("modified", ModifiedChanged)],
             (audienceName, audience) <-
               [ ("receiving", recipients),
                 ( "receiving in an advertised consumer product",
@@ -175,7 +175,7 @@ spec = do
           ( activityOf
               use
               FormObject
-              ModifiedUnpatched
+              ModifiedUnchanged
               ( recipients
                   { audienceBinaries = BinariesWithheld,
                     audienceAdvertising = AdvertisingDone
@@ -185,7 +185,7 @@ spec = do
           `shouldBe` TermsPermitted [Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement]
 
     it "asks that what is embedded under the LGPL can be relinked, as what is compiled in" $
-      evaluate (licenseUnder policy LicenseNameLGPL21Only) (activityOf SectionEmbedded FormBoth ModifiedUnpatched recipients)
+      evaluate (licenseUnder policy LicenseNameLGPL21Only) (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted
           [ Activation LicenseNameLGPL21Only "§1" ObligationNotice,
             Activation LicenseNameLGPL21Only "§1 and §4" ObligationNotice,
@@ -200,7 +200,7 @@ spec = do
         ( activityOf
             SectionShipped
             FormObject
-            ModifiedPatched
+            ModifiedChanged
             ( recipients
                 { audienceBinaries = BinariesWithheld,
                   audienceNetwork = NetworkInteraction
@@ -211,7 +211,7 @@ spec = do
 
     it "permits giving copies of what Artistic 1.0 covers to an audience we charge only where we do not advertise it, which may advertise it as our own product, as its §5 forbids" $
       map
-        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic1) (activityOf SectionShipped FormSource ModifiedUnpatched audience))
+        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic1) (activityOf SectionShipped FormSource ModifiedUnchanged audience))
         [ recipients,
           recipients {audienceAdvertising = AdvertisingDone},
           recipients
@@ -226,7 +226,7 @@ spec = do
 
     it "permits giving copies of what Artistic 2.0 covers only to an audience we do not charge, as its §7 forbids a licensing fee for it" $
       map
-        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic2) (activityOf SectionShipped FormSource ModifiedUnpatched audience))
+        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic2) (activityOf SectionShipped FormSource ModifiedUnchanged audience))
         [recipients, recipients {audienceCommercial = CommercialNone}]
         `shouldBe` [ TermsForbidden (ActConvey :| []),
                      TermsPermitted [Activation LicenseNameArtistic2 "§2" ObligationNotice]
@@ -234,7 +234,7 @@ spec = do
 
     it "owes the source of what the GPL covers only for copies in object form, which are not their own source" $
       map
-        (\(name, form) -> evaluate (licenseUnder policy name) (activityOf SectionShipped form ModifiedUnpatched recipients))
+        (\(name, form) -> evaluate (licenseUnder policy name) (activityOf SectionShipped form ModifiedUnchanged recipients))
         [(LicenseNameGPL2Only, FormSource), (LicenseNameGPL2Only, FormObject), (LicenseNameGPL3Only, FormSource), (LicenseNameGPL3Only, FormObject)]
         `shouldBe` [ TermsPermitted [Activation LicenseNameGPL2Only "§1" ObligationNotice],
                      TermsPermitted
@@ -250,7 +250,7 @@ spec = do
 
     it "owes the notice of zlib, and that changes to it are marked, only for copies in source form, as its conditions 2 and 3 say" $
       map
-        (\form -> evaluate (licenseUnder policy LicenseNameZlib) (activityOf SectionShipped form ModifiedPatched recipients))
+        (\form -> evaluate (licenseUnder policy LicenseNameZlib) (activityOf SectionShipped form ModifiedChanged recipients))
         [FormSource, FormObject, FormBoth]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameZlib "condition 2" ObligationChangesStated,
@@ -265,7 +265,7 @@ spec = do
 
     it "owes the notice of the Boost Software License for every copy that is not solely object code" $
       map
-        (\form -> evaluate (licenseUnder policy LicenseNameBSL1) (activityOf SectionShipped form ModifiedUnpatched recipients))
+        (\form -> evaluate (licenseUnder policy LicenseNameBSL1) (activityOf SectionShipped form ModifiedUnchanged recipients))
         [FormSource, FormObject, FormBoth]
         `shouldBe` [ TermsPermitted [Activation LicenseNameBSL1 "its permission notice" ObligationNotice],
                      TermsPermitted [],
@@ -274,7 +274,7 @@ spec = do
 
     it "owes that altered source of bzip2 is marked as such only for copies in source form" $
       map
-        (\form -> evaluate (licenseUnder policy LicenseNameBzip2106) (activityOf SectionShipped form ModifiedPatched recipients))
+        (\form -> evaluate (licenseUnder policy LicenseNameBzip2106) (activityOf SectionShipped form ModifiedChanged recipients))
         [FormSource, FormObject]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameBzip2106 "its permission notice" ObligationNotice,
@@ -284,20 +284,20 @@ spec = do
                    ]
 
     it "owes the notices Apache 2.0 asks to be retained in source form beside those it asks of every copy" $
-      evaluate (licenseUnder policy LicenseNameApache2) (activityOf SectionShipped FormSource ModifiedUnpatched recipients)
+      evaluate (licenseUnder policy LicenseNameApache2) (activityOf SectionShipped FormSource ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted
           [ Activation LicenseNameApache2 "§4(a) and §4(d)" ObligationNotice,
             Activation LicenseNameApache2 "§4(c)" ObligationNotice
           ]
 
     it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled into object code, and not for what is embedded, which may be source" $ do
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionEmbedded FormBoth ModifiedUnpatched recipients)
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted
           [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
             Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(c)" ObligationNotice
           ]
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic FormObject ModifiedPatched recipients) `shouldBe` TermsPermitted []
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic FormObject ModifiedPatched recipients)
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic FormObject ModifiedChanged recipients) `shouldBe` TermsPermitted []
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted
           [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
             Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(b)" ObligationChangesStated
@@ -322,7 +322,7 @@ spec = do
     it "takes a license the policy declares to ask its notice as permitting everything, for its notice" $
       evaluate
         (licenseUnder policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice"))
-        (activityOf SectionStatic FormObject ModifiedPatched recipients)
+        (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "LicenseRef-Notice") "the policy" ObligationNotice]
 
     it "takes what licensure knows of a license over what the policy declares of it" $
@@ -330,7 +330,7 @@ spec = do
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
   describe "combinationRefusal" $ do
-    let combinedActivity = activityOf SectionStatic FormObject ModifiedUnpatched recipients
+    let combinedActivity = activityOf SectionStatic FormObject ModifiedUnchanged recipients
 
     it "permits code under every license to be part of a whole under that same license" $
       forAllValid $ \activity ->
@@ -399,7 +399,7 @@ spec = do
 
     it "permits what an exception covers to be part of any whole only where it is combined, as the exception says" $
       map
-        (\use -> combinationRefusal policy (activityOf use FormObject ModifiedUnpatched recipients) (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
+        (\use -> combinationRefusal policy (activityOf use FormObject ModifiedUnchanged recipients) (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
         [SectionStatic, SectionShipped]
         `shouldBe` [ Nothing,
                      Just

@@ -68,7 +68,10 @@ data OweInputs = OweInputs
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
     -- | The names of the files at the root of each source that could be read,
     -- by its store path, which can say which license each is the text of.
-    oweInputsRootFiles :: !(Map StorePath [Text])
+    oweInputsRootFiles :: !(Map StorePath [Text]),
+    -- | The records of how stdenv changes the source of a package before
+    -- building it that list a file it changes. [ref:Changes]
+    oweInputsChanged :: !(Set StorePath)
   }
   deriving (Show, Eq)
 
@@ -137,9 +140,9 @@ obligationsOf manifest inputs =
       unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths)]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
-      patched = Set.fromList [nameAndVersion package | package <- packages, packageModified package == ModifiedPatched]
+      patched = Set.fromList [nameAndVersion package | package <- packages, modifiedIn inputs package == ModifiedChanged]
       modifiedOf :: OwedPart -> Modified
-      modifiedOf part = if Set.member (owedPartName part, owedPartVersion part) patched then ModifiedPatched else ModifiedUnpatched
+      modifiedOf part = if Set.member (owedPartName part, owedPartVersion part) patched then ModifiedChanged else ModifiedUnchanged
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
       parts =
         sortOn
@@ -344,6 +347,14 @@ decideUse (override, origin) package derived =
 nameAndVersion :: Package -> (Text, Text)
 nameAndVersion package = (packageName package, packageVersion package)
 
+-- | Whether the source a package is built from differs from its src: whether
+-- a record of how stdenv changes it lists a file it changes.
+modifiedIn :: OweInputs -> Package -> Modified
+modifiedIn inputs package =
+  if any (`Set.member` oweInputsChanged inputs) (packageChanges package)
+    then ModifiedChanged
+    else ModifiedUnchanged
+
 -- | The part that packages of one name and version make, used the given way,
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
@@ -359,7 +370,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       chosenFrom = case choices of
         _ :| [] -> Nothing
         _ -> allOf (packageLicenses package)
-      modified = packageModified package
+      modified = modifiedIn inputs package
       -- The code of others a part holds is held to what its licenses ask of
       -- each audience under how the part is used, as the part's own is.
       listed :: Section -> Either [OweProblem] (Maybe OwedPart)
@@ -383,7 +394,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                 ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
             vendoredOwed :: VendoredCode -> Owing
-            vendoredOwed code = owingTo policy partSection form ModifiedUnpatched (vendoredCodeLicenses code)
+            vendoredOwed code = owingTo policy partSection form ModifiedUnchanged (vendoredCodeLicenses code)
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -549,7 +560,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
     Right [] -> Right Nothing
     Right vendored ->
       let vendoredOwed :: VendoredCode -> Owing
-          vendoredOwed code = owingTo policy SectionStatic FormObject ModifiedUnpatched (vendoredCodeLicenses code)
+          vendoredOwed code = owingTo policy SectionStatic FormObject ModifiedUnchanged (vendoredCodeLicenses code)
        in case concat [vendoredCodeProblems policy ourWork (packageName package) code (vendoredOwed code) | code <- vendored] of
             [] ->
               Right
@@ -693,8 +704,8 @@ mergePackages package other =
   package
     { packageSource = packageSource package <|> packageSource other,
       packageSources = nubOrd (packageSources package ++ packageSources other),
-      -- Patching either is patching the part.
-      packageModified = if ModifiedPatched `elem` [packageModified package, packageModified other] then ModifiedPatched else ModifiedUnpatched
+      -- Changing either is changing the part.
+      packageChanges = nubOrd (packageChanges package ++ packageChanges other)
     }
 
 -- | What licenses say of what we do with a part towards each audience, by
@@ -785,7 +796,7 @@ combinationProblems policy modifiedOf parts =
       licensesOf :: OwedPart -> [(LicenseName, Modified)]
       licensesOf part =
         [(license, modifiedOf part) | license <- owedPartLicenses part]
-          ++ [(license, ModifiedUnpatched) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
+          ++ [(license, ModifiedUnchanged) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
    in nubOrdOn
         renderOweProblem
         [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
@@ -859,7 +870,7 @@ overriddenBy override =
 extraPart :: Policy -> (PartOverride, Origin) -> ExtraPart -> OwedPart
 extraPart policy (override, _) part =
   let form = extraPartForm override part
-      owed = owedTo policy (extraPartUse part) form ModifiedUnpatched (extraPartLicenses part)
+      owed = owedTo policy (extraPartUse part) form ModifiedUnchanged (extraPartLicenses part)
    in OwedPart
         { owedPartName = extraPartName part,
           owedPartVersion = extraPartVersion part,
@@ -880,7 +891,7 @@ extraPartProblems :: Policy -> OurWork -> (PartOverride, Origin) -> ExtraPart ->
 extraPartProblems policy ourWork (override, origin) part =
   let name = extraPartName part
       licenses = extraPartLicenses part
-      owing = owingTo policy (extraPartUse part) (extraPartForm override part) ModifiedUnpatched licenses
+      owing = owingTo policy (extraPartUse part) (extraPartForm override part) ModifiedUnchanged licenses
    in concat
         [ [OweProblemUnlicensed name | null licenses],
           formUnneededProblems (override, origin) name (extraPartDerivedForm (extraPartUse part)),

@@ -234,11 +234,12 @@ data Conveyed
 
 instance Validity Conveyed
 
--- | Whether a part was changed from what its authors released, such as by the
--- patches nixpkgs applies.
+-- | Whether a part was changed from what its authors released: whether the
+-- source it is built from differs from its src, as the patches and hooks
+-- that stdenv runs before building it leave it. [ref:Changes]
 data Modified
-  = ModifiedPatched
-  | ModifiedUnpatched
+  = ModifiedChanged
+  | ModifiedUnchanged
   deriving (Show, Eq, Generic)
 
 instance Validity Modified
@@ -248,7 +249,7 @@ data Act
   = -- | Running it, which is what everything is distributed for.
     ActRun
   | -- | Running and conveying a version of it changed from what its authors
-    -- released, which we do with what nixpkgs or we patch.
+    -- released, which we do with what is changed before it is built.
     ActModify
   | -- | Giving others copies of it.
     ActConvey
@@ -339,8 +340,8 @@ holds activity = \case
     FormObject -> True
     FormBoth -> True
   FactModified -> case activityModified activity of
-    ModifiedPatched -> True
-    ModifiedUnpatched -> False
+    ModifiedChanged -> True
+    ModifiedUnchanged -> False
   FactNetworkInteraction -> case activityNetwork activity of
     NetworkInteraction -> True
     NetworkNone -> False

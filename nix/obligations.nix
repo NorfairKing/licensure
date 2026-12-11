@@ -57,7 +57,9 @@
 , knownParts ? (import ./known.nix).parts
 }:
 let
-  walk = import ./walk.nix { inherit lib; } {
+  changes = import ./changes.nix { inherit lib jq; };
+
+  walk = import ./walk.nix { inherit lib changes; } {
     inherit packages isOurs;
     # nixpkgs' glibc refers to these by store path from libc.so, which no
     # metadata leads to, so everything that links against glibc has them in
@@ -171,44 +173,69 @@ let
   # package database.
   # GHC's own license covers the boot libraries without one of their own,
   # such as its runtime system.
-  bootOf = ghc: runCommand "${ghc.name}-boot"
-    {
-      inherit (ghc) src;
-    } ''
-    if [ -d "$src" ]
-    then
-      root=$src
-    else
-      mkdir unpacked
-      tar -xf "$src" -C unpacked
-      root=$(echo unpacked/*)
-    fi
-    mkdir -p $out/package.conf.d $out/sources
-    for conf in ${ghc}/lib/ghc-*/lib/package.conf.d/*.conf
-    do
-      cp "$conf" $out/package.conf.d/
-      name=$(sed -n 's/^name: *//p' "$conf")
-      # A unit without Haskell libraries, such as system-cxx-std-lib, holds no
-      # code, and only stands for what it links against.
-      if ! grep -q "^hs-libraries:" "$conf"; then continue; fi
-      mapfile -t found < <(find "$root" \( -name "*testsuite" -o -name "*tests" -o -path "$root/nofib" -o -path "$root/hadrian" -o -path "$root/linters" -o -path "$root/.gitlab" \) -prune -o \( -name "$name.cabal" -o -name "$name.cabal.in" \) -print)
-      if [ ''${#found[@]} -ne 1 ]
+  # Where GHC's build can change its source, the record of how it changes
+  # that of each boot library is its record of those of its files under the
+  # directory of the library's cabal file, without the names of the patches,
+  # because which of them change which library is not known.
+  # [ref:Changes]
+  # [check:ref ChangesRecordFormat]
+  bootOf = compiler:
+    let
+      ghc = compiler.pkg;
+    in
+    runCommand "${ghc.name}-boot"
+      {
+        inherit (ghc) src;
+        nativeBuildInputs = [ jq ];
+        changes = compiler.changes;
+      } ''
+      if [ -d "$src" ]
       then
-        echo "The boot library $name of ${ghc.name} should have one cabal file in GHC's source, but has ''${#found[@]}: ''${found[*]}"
-        exit 1
+        root=$src
+      else
+        mkdir unpacked
+        tar -xf "$src" -C unpacked
+        root=$(echo unpacked/*)
       fi
-      cp -r --no-preserve=mode "$(dirname "''${found[0]}")" "$out/sources/$name"
-      if [[ "''${found[0]}" == *.in ]]
-      then
-        rm "$out/sources/$name/$name.cabal.in"
-        sed -e 's/@ProjectVersion[A-Za-z]*@/0/g' -e 's/@Suffix@//g' -e 's/@SourceRoot@/./g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
-      fi
-      if [ -z "$(find "$out/sources/$name" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print -quit)" ]
-      then
-        cp "$root/LICENSE" "$out/sources/$name/LICENSE"
-      fi
-    done
-  '';
+      mkdir -p $out/package.conf.d $out/sources
+      for conf in ${ghc}/lib/ghc-*/lib/package.conf.d/*.conf
+      do
+        cp "$conf" $out/package.conf.d/
+        name=$(sed -n 's/^name: *//p' "$conf")
+        # A unit without Haskell libraries, such as system-cxx-std-lib, holds no
+        # code, and only stands for what it links against.
+        if ! grep -q "^hs-libraries:" "$conf"; then continue; fi
+        mapfile -t found < <(find "$root" \( -name "*testsuite" -o -name "*tests" -o -path "$root/nofib" -o -path "$root/hadrian" -o -path "$root/linters" -o -path "$root/.gitlab" \) -prune -o \( -name "$name.cabal" -o -name "$name.cabal.in" \) -print)
+        if [ ''${#found[@]} -ne 1 ]
+        then
+          echo "The boot library $name of ${ghc.name} should have one cabal file in GHC's source, but has ''${#found[@]}: ''${found[*]}"
+          exit 1
+        fi
+        cp -r --no-preserve=mode "$(dirname "''${found[0]}")" "$out/sources/$name"
+        if [[ "''${found[0]}" == *.in ]]
+        then
+          rm "$out/sources/$name/$name.cabal.in"
+          sed -e 's/@ProjectVersion[A-Za-z]*@/0/g' -e 's/@Suffix@//g' -e 's/@SourceRoot@/./g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
+        fi
+        if [ -z "$(find "$out/sources/$name" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print -quit)" ]
+        then
+          cp "$root/LICENSE" "$out/sources/$name/LICENSE"
+        fi
+        for record in $changes
+        do
+          dir=$(realpath --relative-to="$root" "$(dirname "''${found[0]}")")
+          mkdir -p "$out/changes/$name/diffs"
+          jq --arg dir "$dir/" '[.files | to_entries[] | select($dir == "./" or (.value | startswith($dir)))]' "$record/changes.json" > entries.json
+          jq '{ patches: null, files: map(.value), editedFiles: null }' entries.json > "$out/changes/$name/changes.json"
+          index=0
+          for file in $(jq '.[].key' entries.json)
+          do
+            cp "$record/diffs/$file" "$out/changes/$name/diffs/$index"
+            index=$((index + 1))
+          done
+        done
+      done
+    '';
 
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
@@ -219,7 +246,7 @@ let
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;
     haskellUnits = map (pkg: { key = keyOf pkg; file = "${haskellUnitsOf pkg}"; }) walk.haskell;
-    ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler.pkg}"; inherit (compiler) handsOn sources modified; }) walk.compilers;
+    ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler}"; inherit (compiler) handsOn sources; }) walk.compilers;
   };
 
   closure = closureInfo { rootPaths = packages; };

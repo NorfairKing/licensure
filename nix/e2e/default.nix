@@ -253,6 +253,12 @@ let
     meta = (old.meta or { }) // { license = lib.licenses.gpl3Only; };
   });
 
+  # The tool, edited after it is unpacked, without a patch.
+  editedTool = tool.overrideAttrs { postPatch = "echo '/* edited */' >> tool.c"; };
+
+  # The tool, with a hook of its patch phase that changes no file.
+  idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
+
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
   perlTermsTool = tool.overrideAttrs (old: {
     meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
@@ -368,6 +374,20 @@ in
       packages = [ app ];
       systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
     });
+
+  # A part whose derivation edits its source in its patch phase, without a
+  # patch, is modified, and one whose hooks there change no file is not.
+  modified-by-hooks = pkgs.runCommand "e2e-modified-by-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-stated"]' ${obligationsOf {
+      packages = [ (mkApp { spliced = editedTool; }) ];
+      extraRoots = [ editedTool ];
+    }}
+    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source"]' ${obligationsOf {
+      packages = [ (mkApp { spliced = idleHookTool; }) ];
+      extraRoots = [ idleHookTool ];
+    }}
+    touch $out
+  '';
 
   # The tool is in the runtime closure, but say the app never runs it.
   use = pkgs.runCommand "e2e-use" { nativeBuildInputs = [ pkgs.jq ]; } ''

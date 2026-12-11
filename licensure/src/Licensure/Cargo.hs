@@ -22,7 +22,6 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import Licensure.License (Modified (..))
 import Licensure.Manifest
 
 -- | What licensure reads of what cargo metadata writes.
@@ -157,7 +156,7 @@ crateOf rustKey crate =
       packageSource = metadataPackageSource crate,
       packageSources = maybe [] pure (metadataPackageSource crate),
       -- What Cargo compiles is the crate as it was published.
-      packageModified = ModifiedUnpatched,
+      packageChanges = [],
       packageOutputs = [],
       packageLinksAgainst = [],
       packagePropagates = [],
