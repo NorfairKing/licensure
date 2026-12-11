@@ -338,16 +338,16 @@ Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, receiving in an
 Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changes-stated (§4(b))
-Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, over a network: nothing
+Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving: notice (§4(a) and §4(d)) notice (§4(c))
+Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c))
+Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, over a network: notice (§4(a) and §4(d)) notice (§4(c))
 Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving in an advertised consumer product: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, modified, over a network: nothing
+Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c))
+Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving: notice (§4(a) and §4(d)) notice (§4(c)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, embedded, both, modified, over a network: notice (§4(a) and §4(d)) notice (§4(c)) changes-stated (§4(b))
 Apache-2.0 WITH LLVM-exception, embedded, both, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving without being charged, advertised to: nothing
+Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changes-stated (§4(b))
 Beerware, static, object, unmodified, receiving: notice (its permission notice)
 Beerware, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Beerware, static, object, unmodified, over a network: nothing
@@ -1398,36 +1398,36 @@ GPL-3.0-or-later, embedded, both, modified, receiving in an advertised consumer 
 GPL-3.0-or-later, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
 GPL-3.0-or-later, embedded, both, modified, neither: nothing
 GPL-3.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving in an advertised consumer product: eligible-compilation (§1)
 GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving without being charged, advertised to: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving in an advertised consumer product: eligible-compilation (§1)
 GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, static, object, modified, receiving without being charged, advertised to: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving in an advertised consumer product: eligible-compilation (§1)
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, unmodified, receiving without being charged, advertised to: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving in an advertised consumer product: eligible-compilation (§1)
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, object, modified, receiving without being charged, advertised to: eligible-compilation (§1)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c)) installation-information (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) installation-information (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, object, unmodified, receiving: notice (§6) source (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, object, unmodified, receiving in an advertised consumer product: notice (§6) source (§6) installation-information (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, object, unmodified, over a network: nothing
@@ -1458,46 +1458,46 @@ GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, receiv
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, neither: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a))
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, over a network: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c)) installation-information (§6)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c))
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving in an advertised consumer product: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, over a network: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) installation-information (§6)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving without being charged, advertised to: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, neither: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving: changes-stated (§2(a))
+GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: changes-stated (§2(a))
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: changes-stated (§2(a))
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, neither: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving: changes-stated (§2(a))
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: changes-stated (§2(a))
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: changes-stated (§2(a))
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, object, unmodified, receiving: notice (§1 and §3) source (§3)
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§1 and §3) source (§3)
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, object, unmodified, over a network: nothing
@@ -1528,46 +1528,46 @@ GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, receiv
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, neither: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a))
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-or-later (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, neither: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving: changes-stated (§2(a))
+GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: changes-stated (§2(a))
 GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-only WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: changes-stated (§2(a))
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, unmodified, receiving: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, unmodified, neither: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving: changes-stated (§2(a))
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: changes-stated (§2(a))
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: changes-stated (§2(a))
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, shipped, object, unmodified, receiving: notice (§1 and §3) source (§3)
 GPL-2.0-only WITH GCC-exception-2.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§1 and §3) source (§3)
 GPL-2.0-only WITH GCC-exception-2.0, shipped, object, unmodified, over a network: nothing
@@ -1598,46 +1598,46 @@ GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, receiving 
 GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, neither: nothing
 GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a))
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changes-stated (§2(a)) combined-under GPL-2.0-only (§2(b))
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, neither: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving without being charged, advertised to: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving: changes-stated (§2(b))
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving in an advertised consumer product: changes-stated (§2(b))
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, modified, receiving without being charged, advertised to: changes-stated (§2(b))
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, neither: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving: changes-stated (§2(b))
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving in an advertised consumer product: changes-stated (§2(b))
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, object, modified, receiving without being charged, advertised to: changes-stated (§2(b))
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) modification-permitted (§6)
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, object, unmodified, receiving: notice (§1 and §4) source (§4)
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§1 and §4) source (§4)
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, object, unmodified, over a network: nothing
@@ -1668,16 +1668,16 @@ LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, recei
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, neither: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b))
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LicenseRef-HP-SGI-STL, static, object, unmodified, receiving: notice (its permission notice)
 LicenseRef-HP-SGI-STL, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 LicenseRef-HP-SGI-STL, static, object, unmodified, over a network: nothing
@@ -1958,36 +1958,36 @@ LicenseRef-Costello-Punycode, embedded, both, modified, receiving in an advertis
 LicenseRef-Costello-Punycode, embedded, both, modified, over a network: notice (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, modified, neither: nothing
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, static, object, modified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, unmodified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, object, modified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, unmodified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, with scripts, modified, receiving without being charged, advertised to: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, object, unmodified, receiving: notice (§6) source (§6)
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, object, unmodified, receiving in an advertised consumer product: notice (§6) source (§6) installation-information (§6)
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, object, unmodified, over a network: nothing
@@ -2018,16 +2018,16 @@ GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, rece
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, neither: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) changes-stated (§5(a))
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving in an advertised consumer product: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, over a network: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, over a network: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving without being charged, advertised to: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving in an advertised consumer product: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, over a network: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving without being charged, advertised to: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving in an advertised consumer product: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, over a network: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving without being charged, advertised to: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving without being charged, advertised to: no-parser-generator (its special exception)
 ICU, static, object, unmodified, receiving: notice (its permission notice)
 ICU, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 ICU, static, object, unmodified, over a network: nothing

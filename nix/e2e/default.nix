@@ -170,8 +170,15 @@ let
   # what the LGPL of the libraries they load asks.
   policy = {
     audiences.recipients.binaries = true;
-    declared.modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
+    declared = {
+      modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
+      inherit eligibleCompilation;
+    };
   };
+
+  # nixpkgs' GCC compiles every fixture, which GCC's runtime is compiled
+  # into.
+  eligibleCompilation = "nixpkgs' GCC compiles every fixture, without any plugin.";
 
   ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
@@ -209,7 +216,10 @@ let
     packages = [ pluginApp ];
     inherit isOurs;
     # Its recipients receive its source too, as the GPL asks.
-    policy.audiences.recipients = { binaries = true; ourSource = true; };
+    policy = {
+      audiences.recipients = { binaries = true; ourSource = true; };
+      declared = { inherit eligibleCompilation; };
+    };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained libchainedOther ];
     parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);

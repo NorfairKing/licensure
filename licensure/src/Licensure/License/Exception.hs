@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The exceptions to licenses that licensure knows, each as the clauses its
--- text adds to the license it is an exception to.
+-- | The exceptions to licenses that licensure knows, each as the licenses its
+-- text is an exception to and the clauses it adds to them.
 module Licensure.License.Exception
   ( bisonException22,
     gccException20,
@@ -13,15 +13,26 @@ where
 import Licensure.License
 import Licensure.LicenseName
 
+-- | What is compiled into what is distributed, or loaded into it, as object
+-- code alone, which is what the exceptions for compiled code are about: a
+-- copy that is also in source form is not.
+combinedObjectCode :: Condition
+combinedObjectCode = combined .&& objectForm .&& notC sourceForm
+
 -- | The exception for the skeleton of Bison, which lets a larger work that
 -- holds it, such as a parser Bison generates, be distributed under any
--- terms.
+-- terms, so long as that work is not itself a parser generator that uses
+-- the skeleton as one, which licensure cannot see, so it owes that.
+-- Bison added it to its skeleton under version 2 of the GPL or later, and
+-- keeps it under version 3 or later.
 bisonException22 :: Exception
 bisonException22 =
   Exception
     { exceptionName = ExceptionNameBison22,
+      exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
-        [ clause "its special exception" combined (waives WaiverEvery),
+        [ clause "its special exception" (conveyed .&& combined) (obliges ObligationNoParserGenerator),
+          clause "its special exception" combined (waives (WaiverAllBut [ObligationNoParserGenerator])),
           clause "its special exception" combined (permitsWholeUnder WholeLicensesAny)
         ]
     }
@@ -29,39 +40,53 @@ bisonException22 =
 -- | The exception of the FSF that lets any program link the compiled file it
 -- covers, and be distributed without any restriction coming from that file,
 -- such as libiberty's demangler in libstdc++, libgit2, or glibc's soft-fp in
--- libgcc.
+-- libgcc, under version 2 of the GPL or the LGPL.
+-- The GPL still covers modifying the file, as the exception says, so the
+-- changes to a modified one are still to be stated.
 gccException20 :: Exception
 gccException20 =
   Exception
     { exceptionName = ExceptionNameGCC20,
+      exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater],
       exceptionClauses =
-        [ clause "its permission to link the compiled file into combinations" combined (waives WaiverEvery),
-          clause "its permission to link the compiled file into combinations" combined (permitsWholeUnder WholeLicensesAny)
+        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangesStated])),
+          clause "its permission to link the compiled file into combinations" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
         ]
     }
 
--- | The exception for the runtime of GCC, which lets what it is compiled
--- into be conveyed under any terms.
+-- | The exception for the runtime of GCC, under version 3 of the GPL, which
+-- lets the Target Code it is compiled into be conveyed under any terms, so
+-- long as all of that was compiled by an Eligible Compilation Process,
+-- which licensure cannot see, so it owes that.
+-- It holds of object code alone, which Target Code is, and not of a copy of
+-- the runtime libraries shipped beside what they are compiled into.
 gccException31 :: Exception
 gccException31 =
   Exception
     { exceptionName = ExceptionNameGCC31,
+      exceptionLicenses = [LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
-        [ clause "§1" combined (waives WaiverEvery),
-          clause "§1" combined (permitsWholeUnder WholeLicensesAny)
+        [ clause "§1" (conveyed .&& combinedObjectCode) (obliges ObligationEligibleCompilation),
+          clause "§1" combinedObjectCode (waives (WaiverAllBut [ObligationEligibleCompilation])),
+          clause "§1" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
         ]
     }
 
 -- | LLVM's exception to Apache 2.0, which waives what the license asks of
 -- the portions of what it covers that compiling embeds in object code, and
 -- lets what it covers be combined with code under the GPL 2.
+-- licensure takes what is compiled in as object code alone to be such
+-- portions, and not what is embedded, which may be source, such as a web
+-- asset; it cannot tell a library of LLVM that is linked statically from
+-- what compiling embeds, and takes both to be such portions.
 llvmException :: Exception
 llvmException =
   Exception
     { exceptionName = ExceptionNameLLVM,
+      exceptionLicenses = [LicenseNameApache2],
       exceptionClauses =
         [ -- It waives §4(a), §4(b) and §4(d).
-          clause "its exception for embedded portions" compiledIn (waives (WaiverOnly [ObligationNotice, ObligationChangesStated])),
+          clause "its exception for embedded portions" (compiledIn .&& objectForm .&& notC sourceForm) (waives (WaiverOnly [ObligationNotice, ObligationChangesStated])),
           clause "its exception for combining with the GPLv2" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater]))
         ]
     }

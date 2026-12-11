@@ -27,7 +27,7 @@ import Licensure.LicenseName
 import Licensure.Policy
 
 -- | What a license licensure knows says, and what one it knows says with an
--- exception it knows.
+-- exception it knows that is an exception to that license.
 licenseFor :: LicenseName -> Maybe License
 licenseFor = \case
   LicenseName0BSD -> Just bsd0Clause
@@ -96,7 +96,11 @@ licenseFor = \case
   LicenseNameTCL -> Just tcl
   LicenseNameTTWL -> Just ttwl
   LicenseNameUnicodeDFS2015 -> Just unicodeDFS2015
-  LicenseNameWith name exception -> (`withException` exceptionFor exception) <$> licenseFor name
+  LicenseNameWith name excepted ->
+    let exception = exceptionFor excepted
+     in if name `elem` exceptionLicenses exception
+          then (`withException` exception) <$> licenseFor name
+          else Nothing
   LicenseNameOther _ -> Nothing
 
 -- | What an exception licensure knows adds to the license it is an exception

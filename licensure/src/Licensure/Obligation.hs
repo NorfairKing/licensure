@@ -98,6 +98,8 @@ unmetBy policy ourWork audience obligation =
             Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
           ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared
           ObligationInstallationInformation -> Just UnmetUndeclared
+          ObligationEligibleCompilation -> Just UnmetUndeclared
+          ObligationNoParserGenerator -> Just UnmetUndeclared
           -- What is ours is licensed only under licenses that permit every
           -- act, which lets anyone modify it and reverse engineer it.
           ObligationModificationPermitted -> case ourWork of

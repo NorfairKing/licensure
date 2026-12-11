@@ -20,6 +20,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "no-parser-generator"
+                ]
+            },
             "source": "/nix/store/9vm1ihdg1ysmrjdbb80g834iizzxb4yk-bison-3.8.2.tar.gz",
             "sources": [
                 "/nix/store/9vm1ihdg1ysmrjdbb80g834iizzxb4yk-bison-3.8.2.tar.gz"
@@ -47,6 +52,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "eligible-compilation"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",

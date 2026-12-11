@@ -8266,6 +8266,11 @@
                     "what": "use"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "eligible-compilation"
+                ]
+            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",

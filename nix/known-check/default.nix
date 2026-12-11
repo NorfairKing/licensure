@@ -151,7 +151,12 @@ in
 pkgs.licensure.stages.fulfil {
   obligations = pkgs.licensure.stages.obligations {
     packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
-    inherit (selfPolicy) policy;
+    policy = selfPolicy.policy // {
+      declared = {
+        eligibleCompilation = "nixpkgs' compilers compile all of it, GHC, GCC and rustc, which are GPL-compatible free software, without any plugin.";
+        notAParserGenerator = "None of these programs generates parsers.";
+      };
+    };
     isOurs = name: builtins.elem name selfPolicy.ours.packages;
     # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
     # program that loads libpq as a shared library compiles none of.

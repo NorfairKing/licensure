@@ -43,9 +43,60 @@ spec = do
         [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}]]
           `shouldSatisfy` all (\(name, acts) -> name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl, LicenseNameArtistic2] && acts == ActConvey :| [])
 
-    it "knows a license with an exception exactly where it knows the license" $
-      map (fmap licenseName . licenseFor) [LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31, LicenseNameWith (LicenseNameOther "Some-License") ExceptionNameLLVM]
-        `shouldBe` [Just (LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31), Nothing]
+    it "knows a license with an exception only where the exception's text names that license" $
+      map
+        (\(name, exception) -> fmap licenseName (licenseFor (LicenseNameWith name exception)))
+        [ (LicenseNameGPL3Only, ExceptionNameGCC31),
+          (LicenseNameMIT, ExceptionNameGCC31),
+          (LicenseNameGPL2Only, ExceptionNameGCC31),
+          (LicenseNameLGPL2Only, ExceptionNameGCC20),
+          (LicenseNameGPL3OrLater, ExceptionNameGCC20),
+          (LicenseNameGPL2OrLater, ExceptionNameBison22),
+          (LicenseNameLGPL21OrLater, ExceptionNameBison22),
+          (LicenseNameApache2, ExceptionNameLLVM),
+          (LicenseNameMIT, ExceptionNameLLVM),
+          (LicenseNameOther "Some-License", ExceptionNameLLVM)
+        ]
+        `shouldBe` [ Just (LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31),
+                     Nothing,
+                     Nothing,
+                     Just (LicenseNameWith LicenseNameLGPL2Only ExceptionNameGCC20),
+                     Nothing,
+                     Just (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameBison22),
+                     Nothing,
+                     Just (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM),
+                     Nothing,
+                     Nothing
+                   ]
+
+    it "offers what an or-later license with an exception covers under only those later versions the exception names" $
+      fmap licenseVersions (licenseFor (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20))
+        `shouldBe` Just [LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20]
+
+    it "keeps the changes to a modified file under GCC's exception 2.0 to be stated, though it is linked into what is ours, as the exception says the GPL covers modifying it" $
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20)) (activityOf SectionStatic FormObject ModifiedPatched recipients)
+        `shouldBe` TermsPermitted [Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesStated]
+
+    it "takes GCC's runtime exception to hold of the object code it is compiled into, as long as that is compiled by an Eligible Compilation Process, and not of copies in source form or apart from what it is compiled into" $
+      map
+        (\(use, form) -> evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31)) (activityOf use form ModifiedUnpatched recipients))
+        [(SectionStatic, FormObject), (SectionEmbedded, FormBoth), (SectionShipped, FormObject)]
+        `shouldBe` [ TermsPermitted [Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§1" ObligationEligibleCompilation],
+                     TermsPermitted
+                       [ Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§4 and §5" ObligationNotice,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationNotice,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationSource,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§5(c)" (ObligationCombinedUnder LicenseNameGPL3OrLater)
+                       ],
+                     TermsPermitted
+                       [ Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationNotice,
+                         Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§6" ObligationSource
+                       ]
+                   ]
+
+    it "takes Bison's exception to hold of what its skeleton is part of only as long as that is not itself a parser generator using it" $
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22)) (activityOf SectionStatic FormObject ModifiedUnpatched recipients)
+        `shouldBe` TermsPermitted [Activation (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22) "its special exception" ObligationNoParserGenerator]
 
     it "permits every act of what every license it knows covers with any exception it knows, towards an audience we do not charge" $
       forAllValid $ \activity ->
@@ -239,7 +290,12 @@ spec = do
             Activation LicenseNameApache2 "§4(c)" ObligationNotice
           ]
 
-    it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled in" $ do
+    it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled into object code, and not for what is embedded, which may be source" $ do
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionEmbedded FormBoth ModifiedUnpatched recipients)
+        `shouldBe` TermsPermitted
+          [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
+            Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(c)" ObligationNotice
+          ]
       evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic FormObject ModifiedPatched recipients) `shouldBe` TermsPermitted []
       evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic FormObject ModifiedPatched recipients)
         `shouldBe` TermsPermitted

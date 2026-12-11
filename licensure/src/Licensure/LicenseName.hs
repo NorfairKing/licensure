@@ -134,7 +134,7 @@ instance HasCodec LicenseName where
 
 -- | The licenses licensure knows, and those with an exception that what it
 -- knows of is under, though it knows every license it knows with every
--- exception it knows.
+-- exception it knows that is an exception to that license.
 knownLicenseNames :: [LicenseName]
 knownLicenseNames =
   [ LicenseName0BSD,

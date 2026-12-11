@@ -55,6 +55,15 @@ data Obligation
     -- modifying that for one's own use, and reverse engineering to debug
     -- such modifications.
     ObligationModificationPermitted
+  | -- | That everything it is compiled into was compiled by what GCC's runtime
+    -- exception calls an Eligible Compilation Process: by GCC, or by other
+    -- GPL-compatible software, without a plugin or other tool that is not.
+    -- It is the condition of that exception, which licensure cannot see, so
+    -- it is owed where the exception is taken to hold.
+    ObligationEligibleCompilation
+  | -- | That what it is part of is not itself a parser generator that uses it
+    -- as a parser skeleton, which is the condition of Bison's exception.
+    ObligationNoParserGenerator
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Obligation
@@ -74,6 +83,8 @@ renderObligation = \case
   ObligationInstallationInformation -> "installation-information"
   ObligationWholeSource -> "whole-source"
   ObligationModificationPermitted -> "modification-permitted"
+  ObligationEligibleCompilation -> "eligible-compilation"
+  ObligationNoParserGenerator -> "no-parser-generator"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
@@ -86,6 +97,8 @@ parseObligation = \case
   "installation-information" -> Just ObligationInstallationInformation
   "whole-source" -> Just ObligationWholeSource
   "modification-permitted" -> Just ObligationModificationPermitted
+  "eligible-compilation" -> Just ObligationEligibleCompilation
+  "no-parser-generator" -> Just ObligationNoParserGenerator
   name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | Whether an obligation is met by the source of a part coming along: its
@@ -103,6 +116,8 @@ metBySource = \case
   ObligationInstallationInformation -> False
   ObligationWholeSource -> False
   ObligationModificationPermitted -> False
+  ObligationEligibleCompilation -> False
+  ObligationNoParserGenerator -> False
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
@@ -127,6 +142,8 @@ obligationReach = \case
   ObligationInstallationInformation -> ReachPart
   ObligationWholeSource -> ReachOurs
   ObligationModificationPermitted -> ReachOurs
+  ObligationEligibleCompilation -> ReachOurs
+  ObligationNoParserGenerator -> ReachWhole
 
 -- | What an obligation says is owed, as what follows "it owes them" in a
 -- sentence.
@@ -142,6 +159,8 @@ renderOwedObligation = \case
   ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
   ObligationWholeSource -> "the source of what it is compiled or loaded into"
   ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
+  ObligationEligibleCompilation -> "that everything it is compiled into was compiled by GCC, or by other GPL-compatible software alone, as its exception's Eligible Compilation Process asks"
+  ObligationNoParserGenerator -> "that what it is part of is not itself a parser generator that uses it as a parser skeleton"
 
 -- | The name under policy.declared by which the policy says how we meet an
 -- obligation, for one that no licenses page can meet in every case, and that
@@ -158,6 +177,8 @@ declarationName = \case
   ObligationInstallationInformation -> Just "installationInformation"
   ObligationWholeSource -> Nothing
   ObligationModificationPermitted -> Just "modificationPermitted"
+  ObligationEligibleCompilation -> Just "eligibleCompilation"
+  ObligationNoParserGenerator -> Just "notAParserGenerator"
 
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
@@ -165,4 +186,6 @@ parseDeclarationName = \case
   "advertisingAcknowledgement" -> Just ObligationAdvertisingAcknowledgement
   "installationInformation" -> Just ObligationInstallationInformation
   "modificationPermitted" -> Just ObligationModificationPermitted
+  "eligibleCompilation" -> Just ObligationEligibleCompilation
+  "notAParserGenerator" -> Just ObligationNoParserGenerator
   _ -> Nothing

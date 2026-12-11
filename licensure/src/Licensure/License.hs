@@ -128,7 +128,9 @@ data Effect
 
 -- | Which obligations a clause waives.
 data Waiver
-  = WaiverEvery
+  = -- | Every obligation but these, such as one that the clause's own
+    -- condition asks for.
+    WaiverAllBut ![Obligation]
   | WaiverOnly ![Obligation]
   deriving (Show, Eq)
 
@@ -137,17 +139,21 @@ data Waiver
 -- it obliges us to.
 data Exception = Exception
   { exceptionName :: !ExceptionName,
+    -- | The licenses its text is an exception to, with which alone it means
+    -- what its clauses say.
+    exceptionLicenses :: ![LicenseName],
     exceptionClauses :: ![Clause]
   }
 
 -- | A license with an exception, which a whole offered under it may be
--- offered under with any version of it instead, with the same exception.
+-- offered under with any version of it instead that the exception is an
+-- exception to, with the same exception.
 withException :: License -> Exception -> License
 withException license exception =
   License
     { licenseName = LicenseNameWith (licenseName license) (exceptionName exception),
       licenseClauses = licenseClauses license ++ exceptionClauses exception,
-      licenseVersions = [LicenseNameWith version (exceptionName exception) | version <- licenseVersions license]
+      licenseVersions = [LicenseNameWith version (exceptionName exception) | version <- licenseVersions license, version `elem` exceptionLicenses exception]
     }
 
 -- | Which licenses a whole may be offered under.
@@ -381,7 +387,7 @@ evaluate license activity =
       waived obligation =
         any
           ( \case
-              WaiverEvery -> True
+              WaiverAllBut kept -> obligation `notElem` kept
               WaiverOnly obligations -> obligation `elem` obligations
           )
           waivers

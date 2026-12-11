@@ -41,7 +41,7 @@ let
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
   run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
-    policy = sharedPolicy // { inherit licenseTerms declared; };
+    policy = sharedPolicy // { inherit licenseTerms; declared = (sharedPolicy.declared or { }) // declared; };
     licenses = checkPkgs.licensure.licenses {
       inherit packages ours extraRoots parts policy;
       known = {
@@ -51,8 +51,13 @@ let
     };
     inherit (licenses) obligations;
     split = checkPkgs.licensure.stages.entries { inherit ours parts; };
+    # With its known file as its own, what that says of how a part is used
+    # holds even where licensure could tell, so where it names GCC, GCC's
+    # runtime is compiled in wherever it is in what is distributed.
+    knownPolicy = policy // { declared = pkgs.lib.optionalAttrs (known.parts ? gcc) { inherit eligibleCompilation; } // policy.declared; };
     knownObligations = checkPkgs.licensure.stages.obligations {
-      inherit packages extraRoots policy;
+      inherit packages extraRoots;
+      policy = knownPolicy;
       inherit (split) isOurs copyrightHeld ourPaths;
       parts = split.parts // known.parts;
       knownParts = mainKnown.parts;
@@ -100,6 +105,11 @@ let
 
   none = reason: { use = { is = "none"; inherit reason; }; };
 
+  # How we know that GCC's runtime, where it is compiled into or loaded into a
+  # program, is there under its exception: only nixpkgs' compilers compile
+  # these programs.
+  eligibleCompilation = "Only nixpkgs' compilers compile it, GCC, GHC or rustc, which are GPL-compatible free software, without any plugin.";
+
   # The source of a part of the author of these, which comes along with what
   # is distributed, as the policy says, is what nixpkgs builds it from.
   ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
@@ -115,15 +125,28 @@ let
   ofAuthor = program: name: builtins.any (prefix: pkgs.lib.hasPrefix prefix name) [ program "dirforest" "opt-env-conf" "sydtest" "ical" "really-safe-money" "mergeless" "validity" ];
 
   programs = {
-    hello = accepted { packages = [ pkgs.hello ]; };
-    jq = accepted { packages = [ pkgs.jq ]; };
+    hello = accepted {
+      packages = [ pkgs.hello ];
+      declared = { inherit eligibleCompilation; };
+    };
+    jq = accepted {
+      packages = [ pkgs.jq ];
+      declared = {
+        inherit eligibleCompilation;
+        # It compiles in a parser that Bison generates.
+        notAParserGenerator = "jq is a JSON processor, which generates no parsers.";
+      };
+    };
     curl = accepted {
       packages = [ pkgs.curl ];
       parts = {
         perl = none "curl only runs its own scripts with it while building.";
       };
     };
-    sqlite = accepted { packages = [ pkgs.sqlite ]; };
+    sqlite = accepted {
+      packages = [ pkgs.sqlite ];
+      declared = { inherit eligibleCompilation; };
+    };
     feedback = accepted {
       checkPkgs = pkgsOf sources.feedback;
       known = import ./known/feedback.nix;
@@ -255,6 +278,7 @@ let
       known = import ./known/bevel.nix;
       # What it releases, but for the test libraries its packages also build.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.bevel);
+      declared = { inherit eligibleCompilation; };
       ours.packages = ofAuthor "bevel";
       # They declare no license nixpkgs knows, or an unfree one, or MIT, but
       # hold no license file to give its notice with.
@@ -269,6 +293,7 @@ let
     };
     ripgrep = accepted {
       packages = [ pkgs.ripgrep ];
+      declared = { inherit eligibleCompilation; };
       parts = {
         bstr = {
           notice = {
@@ -311,6 +336,7 @@ let
       checkPkgs = pkgsOf sources.marginalia;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
+      declared = { inherit eligibleCompilation; };
       ours.packages = name: name == "marginalia";
       # It declares no license.
       ours.copyrightHeld = authorHolds [ "marginalia" ];

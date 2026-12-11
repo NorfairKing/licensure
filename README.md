@@ -67,12 +67,21 @@ licenses = pkgs.licensure.licenses {
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       installationInformation = "We publish how to install a modified version.";
+      # What an exception to a license holds under only on a condition that
+      # licensure cannot see: GCC's runtime exception, only where what its
+      # runtime is compiled into is compiled by GCC or other GPL-compatible
+      # software, and Bison's exception, only where what holds its skeleton
+      # is no parser generator that uses it as one.
+      eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
+      notAParserGenerator = "It generates no parsers.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing, which also says they restrict nothing further.
     # One not declared permits nothing, such as one nixpkgs calls unfree, so a
     # part under it is refused, and what is ours under it is offered under no
     # license.
+    # A license with an exception that the exception's text is not about,
+    # such as "MIT WITH GCC-exception-3.1", is one licensure does not know.
     licenseTerms."LicenseRef-Rich-Salz" = {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";
