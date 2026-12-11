@@ -1021,7 +1021,6 @@ in
       vendored.sljit.licenseFiles = [ "deps/sljit/LICENSE" ];
     };
     openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
-    openssl.sources = srcAlone;
 
     # [ref:RustStd]
     rustc = {

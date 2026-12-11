@@ -75,7 +75,10 @@ spec = do
 
     it "keeps the changes to a modified file under GCC's exception 2.0 to be stated, though it is linked into what is ours, as the exception says the GPL covers modifying it" $
       evaluate (licenseUnder policy (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20)) (activityOf SectionStatic FormObject ModifiedChanged recipients)
-        `shouldBe` TermsPermitted [Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesStated]
+        `shouldBe` TermsPermitted
+          [ Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangedFiles,
+            Activation (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) "§2(a)" ObligationChangesDated
+          ]
 
     it "takes GCC's runtime exception to hold of the object code it is compiled into, as long as that is compiled by an Eligible Compilation Process, and not of copies in source form or apart from what it is compiled into" $
       map
@@ -248,17 +251,99 @@ spec = do
                        ]
                    ]
 
+    it "asks of the changes to a modified part conveyed in both forms what the text of each license asks, and no more" $
+      [ (name, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary]])
+      | name <-
+          [ LicenseNameGPL2Only,
+            LicenseNameLGPL21Only,
+            LicenseNameGPL3Only,
+            LicenseNameAGPL3Only,
+            LicenseNameLGPL3Only,
+            LicenseNameApache2,
+            LicenseNameArtistic1,
+            LicenseNameArtistic2,
+            LicenseNameEUPL12,
+            LicenseNamePython2,
+            LicenseNameInfoZIP,
+            LicenseNameSpencer86,
+            LicenseNameSpencer99,
+            LicenseNameBoehmGC,
+            LicenseNameBzip2106,
+            LicenseNameZlib,
+            LicenseNameUnicodeDFS2015,
+            LicenseNameRefMITSIPB,
+            LicenseNameRefCostelloPunycode,
+            LicenseNameCCBY4,
+            LicenseNameMPL2,
+            LicenseNameMIT
+          ],
+        TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormBoth ModifiedChanged recipients {audienceCommercial = CommercialNone})]
+      ]
+        `shouldBe` [ (LicenseNameGPL2Only, [("§2(a)", ObligationChangedFiles), ("§2(a)", ObligationChangesDated)]),
+                     (LicenseNameLGPL21Only, [("§2(b)", ObligationChangedFiles), ("§2(b)", ObligationChangesDated)]),
+                     (LicenseNameGPL3Only, [("§5(a)", ObligationChangesMarked), ("§5(a)", ObligationChangesDated)]),
+                     (LicenseNameAGPL3Only, [("§5(a)", ObligationChangesMarked), ("§5(a)", ObligationChangesDated)]),
+                     (LicenseNameLGPL3Only, [("GPL-3.0 §5(a)", ObligationChangesMarked), ("GPL-3.0 §5(a)", ObligationChangesDated)]),
+                     (LicenseNameApache2, [("§4(b)", ObligationChangedFiles)]),
+                     (LicenseNameArtistic1, [("§3", ObligationChangesDiff), ("§3", ObligationChangesDated)]),
+                     (LicenseNameArtistic2, [("§4", ObligationChangesDiff)]),
+                     (LicenseNameEUPL12, [("Article 5, Attribution right", ObligationChangesMarked), ("Article 5, Attribution right", ObligationChangesDated)]),
+                     (LicenseNamePython2, [("§3", ObligationChangesSummary)]),
+                     (LicenseNameInfoZIP, [("condition 3", ObligationChangesMarked)]),
+                     (LicenseNameSpencer86, [("condition 3", ObligationChangesMarked)]),
+                     (LicenseNameSpencer99, [("condition 3", ObligationChangesSummary)]),
+                     (LicenseNameBoehmGC, [("its permission notice", ObligationChangesMarked)]),
+                     (LicenseNameBzip2106, [("condition 3", ObligationChangesMarked)]),
+                     (LicenseNameZlib, [("condition 2", ObligationChangesMarked)]),
+                     (LicenseNameUnicodeDFS2015, [("(c)", ObligationChangesMarked)]),
+                     (LicenseNameRefMITSIPB, [("its permission notice", ObligationChangesMarked)]),
+                     (LicenseNameRefCostelloPunycode, [("its permission notice", ObligationChangesMarked)]),
+                     (LicenseNameCCBY4, [("§3(a)(1)(B)", ObligationChangesMarked)]),
+                     (LicenseNameMPL2, []),
+                     (LicenseNameMIT, [])
+                   ]
+
+    it "owes the notice that a modified part under the EUPL was modified, with its date, to those who use it over a network, as Article 1 counts giving them access as distributing it" $
+      evaluate
+        (licenseUnder policy LicenseNameEUPL12)
+        ( activityOf
+            SectionShipped
+            FormObject
+            ModifiedChanged
+            recipients
+              { audienceBinaries = BinariesWithheld,
+                audienceNetwork = NetworkInteraction
+              }
+        )
+        `shouldBe` TermsPermitted
+          [ Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationNotice,
+            Activation LicenseNameEUPL12 "Article 5, Provision of Source Code, as Article 1 counts access over a network" ObligationSource,
+            Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesMarked,
+            Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" ObligationChangesDated
+          ]
+
+    it "asks of the changes to a modified part under Henry Spencer's 1999 license only in copies in source form" $
+      map
+        (\form -> evaluate (licenseUnder policy LicenseNameSpencer99) (activityOf SectionShipped form ModifiedChanged recipients))
+        [FormSource, FormObject]
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameSpencer99 "condition 4" ObligationNotice,
+                         Activation LicenseNameSpencer99 "condition 3" ObligationChangesSummary
+                       ],
+                     TermsPermitted [Activation LicenseNameSpencer99 "condition 4" ObligationNotice]
+                   ]
+
     it "owes the notice of zlib, and that changes to it are marked, only for copies in source form, as its conditions 2 and 3 say" $
       map
         (\form -> evaluate (licenseUnder policy LicenseNameZlib) (activityOf SectionShipped form ModifiedChanged recipients))
         [FormSource, FormObject, FormBoth]
         `shouldBe` [ TermsPermitted
-                       [ Activation LicenseNameZlib "condition 2" ObligationChangesStated,
+                       [ Activation LicenseNameZlib "condition 2" ObligationChangesMarked,
                          Activation LicenseNameZlib "condition 3" ObligationNotice
                        ],
                      TermsPermitted [],
                      TermsPermitted
-                       [ Activation LicenseNameZlib "condition 2" ObligationChangesStated,
+                       [ Activation LicenseNameZlib "condition 2" ObligationChangesMarked,
                          Activation LicenseNameZlib "condition 3" ObligationNotice
                        ]
                    ]
@@ -278,7 +363,7 @@ spec = do
         [FormSource, FormObject]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameBzip2106 "its permission notice" ObligationNotice,
-                         Activation LicenseNameBzip2106 "condition 3" ObligationChangesStated
+                         Activation LicenseNameBzip2106 "condition 3" ObligationChangesMarked
                        ],
                      TermsPermitted [Activation LicenseNameBzip2106 "its permission notice" ObligationNotice]
                    ]
@@ -300,7 +385,7 @@ spec = do
       evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted
           [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
-            Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(b)" ObligationChangesStated
+            Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(b)" ObligationChangedFiles
           ]
 
     it "names only licenses it knows as versions, or as wholes to permit what it covers to be part of" $

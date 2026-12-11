@@ -33,6 +33,9 @@
             "version": "3.8.2"
         },
         {
+            "changes": [
+                "/nix/store/dj2rlg9v3dc7ygs473qz57dpg6fl144z-gcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -120,6 +123,9 @@
             "version": "16.2.0"
         },
         {
+            "changes": [
+                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-2.0-or-later"
@@ -135,7 +141,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated",
+                    "changes-dated",
+                    "changed-files",
                     "modification-permitted"
                 ]
             },
@@ -347,6 +354,9 @@
             "version": "1.4.2"
         },
         {
+            "changes": [
+                "/nix/store/dv800gjgs0ccclr2c1x6bsg3wy0c0q8q-xgcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -370,7 +380,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-marked",
+                    "changes-dated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",

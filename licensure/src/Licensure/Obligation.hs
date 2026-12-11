@@ -71,7 +71,7 @@ data Unmet
   deriving (Show, Eq)
 
 -- | Why we cannot meet an obligation towards an audience, if we cannot: a
--- notice and a source licensure lists, and patches come with the source, but
+-- notice, a source and what was changed in a part licensure lists, but
 -- relinking and offering the whole of what something is part of needs that
 -- audience to have the source of what is ours, and what no licenses page can
 -- meet needs the policy to declare how we do, which then meets it.
@@ -85,7 +85,11 @@ unmetBy policy ourWork audience obligation =
         Nothing -> case obligation of
           ObligationNotice -> Nothing
           ObligationSource -> Nothing
-          ObligationChangesStated -> Nothing
+          ObligationChangesMarked -> Nothing
+          ObligationChangesDated -> Nothing
+          ObligationChangedFiles -> Nothing
+          ObligationChangesDiff -> Nothing
+          ObligationChangesSummary -> Nothing
           -- The LGPL lets what is compiled in be relinked from its object
           -- files as well as from its source.
           ObligationRelinkable -> case audienceOwnSource audience of

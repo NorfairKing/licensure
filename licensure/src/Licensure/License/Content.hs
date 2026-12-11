@@ -19,6 +19,7 @@ ccBY4 =
         concat
           [ permitsEverything "§2(a)",
             [ clause "§3(a)" conveyed (obliges ObligationNotice),
+              clause "§3(a)(1)(B)" (conveyed .&& modified) (obliges ObligationChangesMarked),
               clause "§2(a)(1)(B) and §3(a)(4)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
           ],

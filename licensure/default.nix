@@ -1,6 +1,6 @@
 { mkDerivation, autodocodec, base, bytestring, Cabal-syntax
-, containers, lib, opt-env-conf, path, path-io, text, validity
-, validity-containers, validity-path, validity-text
+, containers, lib, opt-env-conf, path, path-io, text, time
+, validity, validity-containers, validity-path, validity-text
 }:
 mkDerivation {
   pname = "licensure";
@@ -10,7 +10,7 @@ mkDerivation {
   isExecutable = true;
   libraryHaskellDepends = [
     autodocodec base bytestring Cabal-syntax containers opt-env-conf
-    path path-io text validity validity-containers validity-path
+    path path-io text time validity validity-containers validity-path
     validity-text
   ];
   executableHaskellDepends = [ base ];

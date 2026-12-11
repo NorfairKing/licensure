@@ -10,6 +10,9 @@
             "version": "1.0.8"
         },
         {
+            "changes": {
+                "date": "2026-12-03"
+            },
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -36,6 +39,195 @@
             "version": "0.195"
         },
         {
+            "changes": {
+                "date": "2026-12-03",
+                "files": [
+                    "Makeconfig",
+                    "Makefile",
+                    "Makerules",
+                    "NEWS",
+                    "Rules",
+                    "advisories/GLIBC-SA-2023-0001",
+                    "advisories/GLIBC-SA-2023-0002",
+                    "advisories/GLIBC-SA-2023-0003",
+                    "advisories/GLIBC-SA-2023-0004",
+                    "advisories/GLIBC-SA-2023-0005",
+                    "advisories/GLIBC-SA-2024-0001",
+                    "advisories/GLIBC-SA-2024-0002",
+                    "advisories/GLIBC-SA-2024-0003",
+                    "advisories/GLIBC-SA-2024-0004",
+                    "advisories/GLIBC-SA-2024-0005",
+                    "advisories/GLIBC-SA-2024-0006",
+                    "advisories/GLIBC-SA-2024-0007",
+                    "advisories/GLIBC-SA-2024-0008",
+                    "advisories/GLIBC-SA-2025-0001",
+                    "advisories/GLIBC-SA-2025-0002",
+                    "advisories/GLIBC-SA-2025-0003",
+                    "advisories/GLIBC-SA-2025-0004",
+                    "advisories/GLIBC-SA-2025-0005",
+                    "advisories/GLIBC-SA-2026-0001",
+                    "advisories/GLIBC-SA-2026-0002",
+                    "advisories/GLIBC-SA-2026-0003",
+                    "advisories/GLIBC-SA-2026-0004",
+                    "advisories/GLIBC-SA-2026-0005",
+                    "advisories/GLIBC-SA-2026-0006",
+                    "advisories/GLIBC-SA-2026-0007",
+                    "advisories/GLIBC-SA-2026-0008",
+                    "advisories/GLIBC-SA-2026-0009",
+                    "advisories/GLIBC-SA-2026-0010",
+                    "advisories/GLIBC-SA-2026-0011",
+                    "advisories/GLIBC-SA-2026-0012",
+                    "advisories/GLIBC-SA-2026-0013",
+                    "advisories/GLIBC-SA-2026-0014",
+                    "advisories/README",
+                    "benchtests/Makefile",
+                    "conform/data/spawn.h-data",
+                    "debug/Makefile",
+                    "debug/tst-backtrace5.c",
+                    "debug/xtrace.sh",
+                    "elf/Makefile",
+                    "elf/dl-diagnostics.c",
+                    "elf/dl-load.c",
+                    "elf/dl-path-normalize.h",
+                    "elf/dl-reloc-static-pie.c",
+                    "elf/dl-reloc.c",
+                    "elf/dl-tls.c",
+                    "elf/do-rel.h",
+                    "elf/dynamic-link.h",
+                    "elf/ldconfig.c",
+                    "elf/ldd.bash.in",
+                    "elf/libtst-origin-secure-mod.c",
+                    "elf/rtld.c",
+                    "elf/sotruss.sh",
+                    "elf/tst-dl-cache-old-format.c",
+                    "elf/tst-dl-cache-old-format.root/postclean.req",
+                    "elf/tst-dl-path-normalize.c",
+                    "elf/tst-ifunc-fault-dep-bindnow.c",
+                    "elf/tst-ifunc-fault-dep-lazy.c",
+                    "elf/tst-ifunc-fault-mod.c",
+                    "elf/tst-ldconfig-cache.c",
+                    "elf/tst-origin-secure-evilmod.c",
+                    "elf/tst-origin-secure-victim.c",
+                    "elf/tst-origin-secure.c",
+                    "elf/tst-origin-secure.h",
+                    "elf/tst-origin-secure.root/postclean.req",
+                    "iconvdata/Makefile",
+                    "iconvdata/euc-jisx0213.c",
+                    "iconvdata/shift_jisx0213.c",
+                    "iconvdata/tst-jisx0213-progress.c",
+                    "include/fcntl.h",
+                    "include/nss_files.h",
+                    "inet/idna.c",
+                    "inet/idna.c.orig",
+                    "io/bits/fcntl2.h",
+                    "io/fcntl.h",
+                    "io/ftw.c",
+                    "io/ftw64.c",
+                    "io/sys/stat.h",
+                    "libio/Makefile",
+                    "libio/fileops.c",
+                    "libio/tst-fopen-ccs-empty.c",
+                    "locale/loadarchive.c",
+                    "locale/programs/locale.c",
+                    "locale/programs/locarchive.c",
+                    "localedata/Makefile",
+                    "malloc/Makefile",
+                    "malloc/malloc.c",
+                    "malloc/memusage.sh",
+                    "math/auto-libm-test-in",
+                    "math/auto-libm-test-out-sinh",
+                    "misc/tsearch.c",
+                    "nptl/cancellation.c",
+                    "nptl/futex-internal.c",
+                    "nptl/sem_waitcommon.c",
+                    "nscd/Makefile",
+                    "nscd/aicache.c",
+                    "nscd/hstcache.c",
+                    "nss/nss_files/files-XXX.c",
+                    "nss/nss_files/files-proto.c",
+                    "nss/nss_files/files-service.c",
+                    "nss/nss_files_fopen.c",
+                    "posix/Makefile",
+                    "posix/spawn.h",
+                    "posix/tst-spawn-chdir-posix.c",
+                    "posix/tst-spawn-chdir.c",
+                    "posix/unistd.h",
+                    "posix/wordexp.c",
+                    "resolv/resolv_conf.c",
+                    "resolv/tst-resolv-res_init-skeleton.c",
+                    "scripts/check-symbol-version.awk",
+                    "stdio-common/tst-printf-format-c.sh",
+                    "stdio-common/tst-printf-format-char.sh",
+                    "stdio-common/tst-printf-format-double.sh",
+                    "stdio-common/tst-printf-format-int.sh",
+                    "stdio-common/tst-printf-format-ldouble.sh",
+                    "stdio-common/tst-printf-format-llong.sh",
+                    "stdio-common/tst-printf-format-long.sh",
+                    "stdio-common/tst-printf-format-s.sh",
+                    "stdio-common/tst-printf-format-short.sh",
+                    "stdio-common/tst-printf-format-uchar.sh",
+                    "stdio-common/tst-printf-format-uint.sh",
+                    "stdio-common/tst-printf-format-ullong.sh",
+                    "stdio-common/tst-printf-format-ulong.sh",
+                    "stdio-common/tst-printf-format-ushort.sh",
+                    "stdio-common/tst-printf-format.awk",
+                    "stdlib/Makefile",
+                    "stdlib/setenv.c",
+                    "stdlib/strfmon_l.c",
+                    "stdlib/tst-strfmon-bug34510.c",
+                    "string/Makefile",
+                    "string/test-strcasecmp.c",
+                    "string/test-strcmp.c",
+                    "string/test-strncasecmp-nonarray.c",
+                    "string/test-strncasecmp.c",
+                    "string/test-strncmp.c",
+                    "sysdeps/alpha/Makefile",
+                    "sysdeps/alpha/fpu/bits/fenv.h",
+                    "sysdeps/arm/Makefile",
+                    "sysdeps/generic/dl-cache.h",
+                    "sysdeps/ieee754/dbl-64/e_sinh.c",
+                    "sysdeps/ieee754/dbl-64/e_sinh_data.c",
+                    "sysdeps/ieee754/dbl-64/e_sinh_data.h",
+                    "sysdeps/ieee754/dbl-64/s_tanh.c",
+                    "sysdeps/ieee754/ldbl-opt/configure",
+                    "sysdeps/ieee754/ldbl-opt/configure.ac",
+                    "sysdeps/loongarch/__longjmp.S",
+                    "sysdeps/loongarch/setjmp.S",
+                    "sysdeps/m68k/m680x0/fpu/e_fmod.c",
+                    "sysdeps/m68k/m680x0/fpu/e_fmodf.c",
+                    "sysdeps/m68k/m680x0/fpu/w_fmod_compat.c",
+                    "sysdeps/mach/hurd/i386/localplt.data",
+                    "sysdeps/mach/hurd/i386/longjmp-ts.c",
+                    "sysdeps/mach/hurd/kernel_stat.h",
+                    "sysdeps/mach/hurd/x86/Makefile",
+                    "sysdeps/mach/hurd/x86_64/localplt.data",
+                    "sysdeps/powerpc/powerpc32/__longjmp-common.S",
+                    "sysdeps/powerpc/powerpc32/fpu/__longjmp-common.S",
+                    "sysdeps/powerpc/powerpc64/__longjmp-common.S",
+                    "sysdeps/powerpc/powerpc64/power8/strcasecmp.S",
+                    "sysdeps/unix/confstr.h",
+                    "sysdeps/unix/sysdep.h",
+                    "sysdeps/unix/sysv/linux/alpha/makecontext.S",
+                    "sysdeps/unix/sysv/linux/bits/fcntl-linux-fortify.h",
+                    "sysdeps/unix/sysv/linux/bits/fcntl-linux.h",
+                    "sysdeps/unix/sysv/linux/epoll_pwait2.c",
+                    "sysdeps/unix/sysv/linux/loongarch/dl-cache.h",
+                    "sysdeps/unix/sysv/linux/loongarch/pointer_guard-asm.h",
+                    "sysdeps/unix/sysv/linux/powerpc/configure",
+                    "sysdeps/unix/sysv/linux/powerpc/configure.ac",
+                    "sysdeps/unix/sysv/linux/powerpc/pointer_guard-asm.h",
+                    "sysdeps/unix/sysv/linux/recvmmsg.c",
+                    "sysdeps/unix/sysv/linux/sh/Makefile",
+                    "sysdeps/unix/sysv/linux/sigtimedwait.c",
+                    "sysdeps/unix/sysv/linux/sysdep-cancel.h",
+                    "sysdeps/unix/sysv/linux/x86_64/Makefile",
+                    "sysdeps/x86/Makefile",
+                    "sysdeps/x86_64/Makefile",
+                    "sysdeps/x86_64/fpu/multiarch/s_tanh-fma.c",
+                    "sysdeps/x86_64/fpu/multiarch/s_tanh.c",
+                    "timezone/Makefile"
+                ]
+            },
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -111,6 +303,21 @@
             "version": "6.6"
         },
         {
+            "changes": {
+                "date": "2026-12-03",
+                "files": [
+                    "libnuma.c",
+                    "test/bind_range",
+                    "test/checkaffinity",
+                    "test/checktopology",
+                    "test/numademo",
+                    "test/printcpu",
+                    "test/regress",
+                    "test/regress2",
+                    "test/runltp",
+                    "test/shmtest"
+                ]
+            },
             "licenses": [
                 "LGPL-2.1-only"
             ],
@@ -189,6 +396,9 @@
             "version": "0.2.0.0"
         },
         {
+            "changes": {
+                "date": "2026-12-03"
+            },
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -265,6 +475,14 @@
             "version": "0.19"
         },
         {
+            "changes": {
+                "date": "2026-12-03",
+                "files": [
+                    "Makefile",
+                    "keyctl_watch.c",
+                    "request-key.c"
+                ]
+            },
             "licenses": [
                 "LGPL-2.1-or-later"
             ],
@@ -479,16 +697,18 @@
             "version": "1.26.0"
         },
         {
+            "changes": {
+                "files": [
+                    "Configure",
+                    "crypto/x509/by_file.c",
+                    "crypto/x509/x509_def.c",
+                    "include/internal/common.h"
+                ]
+            },
             "licenses": [
                 "Apache-2.0"
             ],
             "name": "openssl",
-            "sources": [
-                "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
-                "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch",
-                "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
-                "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
-            ],
             "text": "\n                                 Apache License\n                           Version 2.0, January 2004\n                        https://www.apache.org/licenses/\n\n   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION\n\n   1. Definitions.\n\n      \"License\" shall mean the terms and conditions for use, reproduction,\n      and distribution as defined by Sections 1 through 9 of this document.\n\n      \"Licensor\" shall mean the copyright owner or entity authorized by\n      the copyright owner that is granting the License.\n\n      \"Legal Entity\" shall mean the union of the acting entity and all\n      other entities that control, are controlled by, or are under common\n      control with that entity. For the purposes of this definition,\n      \"control\" means (i) the power, direct or indirect, to cause the\n      direction or management of such entity, whether by contract or\n      otherwise, or (ii) ownership of fifty percent (50%) or more of the\n      outstanding shares, or (iii) beneficial ownership of such entity.\n\n      \"You\" (or \"Your\") shall mean an individual or Legal Entity\n      exercising permissions granted by this License.\n\n      \"Source\" form shall mean the preferred form for making modifications,\n      including but not limited to software source code, documentation\n      source, and configuration files.\n\n      \"Object\" form shall mean any form resulting from mechanical\n      transformation or translation of a Source form, including but\n      not limited to compiled object code, generated documentation,\n      and conversions to other media types.\n\n      \"Work\" shall mean the work of authorship, whether in Source or\n      Object form, made available under the License, as indicated by a\n      copyright notice that is included in or attached to the work\n      (an example is provided in the Appendix below).\n\n      \"Derivative Works\" shall mean any work, whether in Source or Object\n      form, that is based on (or derived from) the Work and for which the\n      editorial revisions, annotations, elaborations, or other modifications\n      represent, as a whole, an original work of authorship. For the purposes\n      of this License, Derivative Works shall not include works that remain\n      separable from, or merely link (or bind by name) to the interfaces of,\n      the Work and Derivative Works thereof.\n\n      \"Contribution\" shall mean any work of authorship, including\n      the original version of the Work and any modifications or additions\n      to that Work or Derivative Works thereof, that is intentionally\n      submitted to Licensor for inclusion in the Work by the copyright owner\n      or by an individual or Legal Entity authorized to submit on behalf of\n      the copyright owner. For the purposes of this definition, \"submitted\"\n      means any form of electronic, verbal, or written communication sent\n      to the Licensor or its representatives, including but not limited to\n      communication on electronic mailing lists, source code control systems,\n      and issue tracking systems that are managed by, or on behalf of, the\n      Licensor for the purpose of discussing and improving the Work, but\n      excluding communication that is conspicuously marked or otherwise\n      designated in writing by the copyright owner as \"Not a Contribution.\"\n\n      \"Contributor\" shall mean Licensor and any individual or Legal Entity\n      on behalf of whom a Contribution has been received by Licensor and\n      subsequently incorporated within the Work.\n\n   2. Grant of Copyright License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      copyright license to reproduce, prepare Derivative Works of,\n      publicly display, publicly perform, sublicense, and distribute the\n      Work and such Derivative Works in Source or Object form.\n\n   3. Grant of Patent License. Subject to the terms and conditions of\n      this License, each Contributor hereby grants to You a perpetual,\n      worldwide, non-exclusive, no-charge, royalty-free, irrevocable\n      (except as stated in this section) patent license to make, have made,\n      use, offer to sell, sell, import, and otherwise transfer the Work,\n      where such license applies only to those patent claims licensable\n      by such Contributor that are necessarily infringed by their\n      Contribution(s) alone or by combination of their Contribution(s)\n      with the Work to which such Contribution(s) was submitted. If You\n      institute patent litigation against any entity (including a\n      cross-claim or counterclaim in a lawsuit) alleging that the Work\n      or a Contribution incorporated within the Work constitutes direct\n      or contributory patent infringement, then any patent licenses\n      granted to You under this License for that Work shall terminate\n      as of the date such litigation is filed.\n\n   4. Redistribution. You may reproduce and distribute copies of the\n      Work or Derivative Works thereof in any medium, with or without\n      modifications, and in Source or Object form, provided that You\n      meet the following conditions:\n\n      (a) You must give any other recipients of the Work or\n          Derivative Works a copy of this License; and\n\n      (b) You must cause any modified files to carry prominent notices\n          stating that You changed the files; and\n\n      (c) You must retain, in the Source form of any Derivative Works\n          that You distribute, all copyright, patent, trademark, and\n          attribution notices from the Source form of the Work,\n          excluding those notices that do not pertain to any part of\n          the Derivative Works; and\n\n      (d) If the Work includes a \"NOTICE\" text file as part of its\n          distribution, then any Derivative Works that You distribute must\n          include a readable copy of the attribution notices contained\n          within such NOTICE file, excluding those notices that do not\n          pertain to any part of the Derivative Works, in at least one\n          of the following places: within a NOTICE text file distributed\n          as part of the Derivative Works; within the Source form or\n          documentation, if provided along with the Derivative Works; or,\n          within a display generated by the Derivative Works, if and\n          wherever such third-party notices normally appear. The contents\n          of the NOTICE file are for informational purposes only and\n          do not modify the License. You may add Your own attribution\n          notices within Derivative Works that You distribute, alongside\n          or as an addendum to the NOTICE text from the Work, provided\n          that such additional attribution notices cannot be construed\n          as modifying the License.\n\n      You may add Your own copyright statement to Your modifications and\n      may provide additional or different license terms and conditions\n      for use, reproduction, or distribution of Your modifications, or\n      for any such Derivative Works as a whole, provided Your use,\n      reproduction, and distribution of the Work otherwise complies with\n      the conditions stated in this License.\n\n   5. Submission of Contributions. Unless You explicitly state otherwise,\n      any Contribution intentionally submitted for inclusion in the Work\n      by You to the Licensor shall be under the terms and conditions of\n      this License, without any additional terms or conditions.\n      Notwithstanding the above, nothing herein shall supersede or modify\n      the terms of any separate license agreement you may have executed\n      with Licensor regarding such Contributions.\n\n   6. Trademarks. This License does not grant permission to use the trade\n      names, trademarks, service marks, or product names of the Licensor,\n      except as required for reasonable and customary use in describing the\n      origin of the Work and reproducing the content of the NOTICE file.\n\n   7. Disclaimer of Warranty. Unless required by applicable law or\n      agreed to in writing, Licensor provides the Work (and each\n      Contributor provides its Contributions) on an \"AS IS\" BASIS,\n      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or\n      implied, including, without limitation, any warranties or conditions\n      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A\n      PARTICULAR PURPOSE. You are solely responsible for determining the\n      appropriateness of using or redistributing the Work and assume any\n      risks associated with Your exercise of permissions under this License.\n\n   8. Limitation of Liability. In no event and under no legal theory,\n      whether in tort (including negligence), contract, or otherwise,\n      unless required by applicable law (such as deliberate and grossly\n      negligent acts) or agreed to in writing, shall any Contributor be\n      liable to You for damages, including any direct, indirect, special,\n      incidental, or consequential damages of any character arising as a\n      result of this License or out of the use or inability to use the\n      Work (including but not limited to damages for loss of goodwill,\n      work stoppage, computer failure or malfunction, or any and all\n      other commercial damages or losses), even if such Contributor\n      has been advised of the possibility of such damages.\n\n   9. Accepting Warranty or Additional Liability. While redistributing\n      the Work or Derivative Works thereof, You may choose to offer,\n      and charge a fee for, acceptance of support, warranty, indemnity,\n      or other liability obligations and/or rights consistent with this\n      License. However, in accepting such obligations, You may act only\n      on Your own behalf and on Your sole responsibility, not on behalf\n      of any other Contributor, and only if You agree to indemnify,\n      defend, and hold each Contributor harmless for any liability\n      incurred by, or claims asserted against, such Contributor by reason\n      of your accepting any such warranty or additional liability.\n\n   END OF TERMS AND CONDITIONS\n",
             "vendored": [
                 {
@@ -518,6 +738,9 @@
             "version": "0-unstable-2026-10-22"
         },
         {
+            "changes": {
+                "date": "2026-12-03"
+            },
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],

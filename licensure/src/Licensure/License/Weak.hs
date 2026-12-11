@@ -48,7 +48,9 @@ artistic1Clauses =
         clause "§5" (commercial .&& notC advertised) (permits ActConvey),
         clause "§1" conveyed (obliges ObligationNotice),
         clause "§4(b)" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§3" (conveyed .&& modified) (obliges ObligationChangesStated)
+        -- How and when each changed file was changed.
+        clause "§3" (conveyed .&& modified) (obliges ObligationChangesDiff),
+        clause "§3" (conveyed .&& modified) (obliges ObligationChangesDated)
       ]
     ]
 
@@ -81,7 +83,7 @@ artistic2 =
               clause "§2 to §7" (notC commercial) (permits ActConvey),
               clause "§2" conveyed (obliges ObligationNotice),
               clause "§5 and §6" (conveyed .&& objectForm) (obliges ObligationSource),
-              clause "§4" (conveyed .&& modified) (obliges ObligationChangesStated),
+              clause "§4" (conveyed .&& modified) (obliges ObligationChangesDiff),
               -- It lets a modified version be distributed under the GPL.
               clause "§4(c)(ii)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]

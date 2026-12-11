@@ -92,6 +92,7 @@ spec = do
               owedPartOwedTo = case [obligation | (True, obligation) <- [(notice, ObligationNotice), (source, ObligationSource)]] of
                 [] -> Map.empty
                 obligations -> Map.singleton "recipients" obligations,
+              owedPartChanges = [],
               owedPartVendored = [],
               owedPartOverridden = []
             }
@@ -134,7 +135,7 @@ spec = do
                 owed "free" "1" SectionStatic [LicenseNameCC0] False False,
                 (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]},
                 owed "s" "2" SectionShipped [LicenseNameGPL3Only] True True,
-                OwedPart "e" "3" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
+                OwedPart "e" "3" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] []
               ]
           )
 
@@ -1107,7 +1108,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "tool" "1" SectionShipped [LicenseNameAGPL3Only] False False)
-                  { owedPartOverridden = [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")]
+                  { owedPartOverridden = [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")],
+                    owedPartChanges = [StorePath "/changes/tool"]
                   }
               ]
           )
@@ -1201,7 +1203,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameApache2] True True)
-                  { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationChangesStated]
+                  { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles],
+                    owedPartChanges = [StorePath "/changes/a"]
                   }
               ]
           )
@@ -1362,10 +1365,10 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart "s" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic FormObject [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
-                OwedPart "sh" "1" SectionShipped FormBoth [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
-                OwedPart "e" "1" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
+              [ OwedPart "s" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] Map.empty [] [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
+                OwedPart "d" "1" SectionDynamic FormObject [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [] [],
+                OwedPart "sh" "1" SectionShipped FormBoth [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [] [],
+                OwedPart "e" "1" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] []
               ]
           )
       run

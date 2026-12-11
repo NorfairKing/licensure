@@ -49,7 +49,7 @@ gccException20 =
     { exceptionName = ExceptionNameGCC20,
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater],
       exceptionClauses =
-        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangesStated])),
+        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated])),
           clause "its permission to link the compiled file into combinations" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
         ]
     }
@@ -86,7 +86,7 @@ llvmException =
       exceptionLicenses = [LicenseNameApache2],
       exceptionClauses =
         [ -- It waives §4(a), §4(b) and §4(d).
-          clause "its exception for embedded portions" (compiledIn .&& objectForm .&& notC sourceForm) (waives (WaiverOnly [ObligationNotice, ObligationChangesStated])),
+          clause "its exception for embedded portions" (compiledIn .&& objectForm .&& notC sourceForm) (waives (WaiverOnly [ObligationNotice, ObligationChangedFiles])),
           clause "its exception for combining with the GPLv2" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater]))
         ]
     }

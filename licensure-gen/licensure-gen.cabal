@@ -88,6 +88,7 @@ library
     , path
     , path-io
     , sydtest
+    , time
   default-language: Haskell2010
 
 executable licensure-e2e-golden
@@ -145,4 +146,5 @@ test-suite licensure-test
     , path-io
     , sydtest
     , text
+    , time
   default-language: Haskell2010

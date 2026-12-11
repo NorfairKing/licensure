@@ -72,6 +72,7 @@ library
     , path
     , path-io
     , text
+    , time
     , validity
     , validity-containers
     , validity-path

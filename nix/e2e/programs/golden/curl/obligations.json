@@ -1,6 +1,9 @@
 {
     "parts": [
         {
+            "changes": [
+                "/nix/store/958fcrq95p9dnddmfmdx45qs82ssj3kr-brotli-changes"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -26,6 +29,9 @@
             "version": "1.2.1"
         },
         {
+            "changes": [
+                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-2.0-or-later"
@@ -41,7 +47,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated",
+                    "changes-dated",
+                    "changed-files",
                     "modification-permitted"
                 ]
             },
@@ -88,6 +95,9 @@
             "version": "2.44"
         },
         {
+            "changes": [
+                "/nix/store/4vvcrdq5103bi5rybzxrw0g8jswka7nl-keyutils-changes"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-2.1-or-later"
@@ -107,7 +117,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated",
+                    "changes-dated",
+                    "changed-files",
                     "modification-permitted"
                 ]
             },
@@ -123,6 +134,9 @@
             "version": "1.6.3"
         },
         {
+            "changes": [
+                "/nix/store/hpxcx0776z031haidcbn4y5hjh1fr93n-krb5-changes"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -299,6 +313,9 @@
             "version": "0.23.3"
         },
         {
+            "changes": [
+                "/nix/store/sxsw27xm53mnp9d96a8bmadscg98ml2z-libssh2-changes"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -407,6 +424,9 @@
             "version": "1.4.2"
         },
         {
+            "changes": [
+                "/nix/store/2jfhbiwbrq1fnzidbqik4xyqfgbbbr48-nghttp2-changes"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -518,6 +538,9 @@
             "version": "1.26.0"
         },
         {
+            "changes": [
+                "/nix/store/rhsxr6qim7hk3fqdlk9zmczf1g4yc7a0-openssl-changes"
+            ],
             "form": "object",
             "licenses": [
                 "Apache-2.0"
@@ -532,7 +555,7 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "changes-stated"
+                    "changed-files"
                 ]
             },
             "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
@@ -559,6 +582,9 @@
             "version": "3.5.9"
         },
         {
+            "changes": [
+                "/nix/store/fgbsygrhb40ka59dy9akblrzsdyvyl2l-zlib-changes"
+            ],
             "form": "object",
             "licenses": [
                 "Zlib"
@@ -582,6 +608,9 @@
             "version": "1.4"
         },
         {
+            "changes": [
+                "/nix/store/0pbkb65ml6n42fs4j2akxk9mzjj92yba-zstd-changes"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -624,6 +653,9 @@
             "version": "1.6.0"
         },
         {
+            "changes": [
+                "/nix/store/20lngbmy3amgr5rbysqpamhhv770is5v-bash-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later"
@@ -639,7 +671,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-marked",
+                    "changes-dated"
                 ]
             },
             "source": "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
@@ -671,6 +704,9 @@
             "version": "5.3p20"
         },
         {
+            "changes": [
+                "/nix/store/705sq4pr0xlhq8zbnb81a23q1nxk86b8-curl-changes"
+            ],
             "form": "both",
             "licenses": [
                 "curl"
@@ -719,6 +755,9 @@
             "version": "8.23.0"
         },
         {
+            "changes": [
+                "/nix/store/dj2rlg9v3dc7ygs473qz57dpg6fl144z-gcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -742,7 +781,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-marked",
+                    "changes-dated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -852,6 +892,9 @@
             "version": "0-unstable-2026-10-22"
         },
         {
+            "changes": [
+                "/nix/store/dv800gjgs0ccclr2c1x6bsg3wy0c0q8q-xgcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -875,7 +918,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-marked",
+                    "changes-dated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",

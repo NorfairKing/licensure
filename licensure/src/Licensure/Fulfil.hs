@@ -15,10 +15,12 @@
 module Licensure.Fulfil
   ( FulfilInputs (..),
     Source (..),
+    RecordedChanges (..),
     fulfil,
     fulfilmentFor,
     FulfilProblem (..),
     renderFulfilProblem,
+    summariseChanges,
     noticeComment,
     LicenseFilesChoice (..),
     licenseText,
@@ -32,7 +34,7 @@ import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.Either (lefts, partitionEithers)
-import Data.List (isInfixOf, isSuffixOf, sortOn)
+import Data.List (intercalate, isInfixOf, isSuffixOf, sortOn)
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -42,6 +44,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure
+import Licensure.Changes
 import Licensure.Fulfilments
 import Licensure.License.Obligation (Obligation (..), metBySource)
 import Licensure.Manifest (Origin (..), StorePath (..))
@@ -55,7 +58,10 @@ data FulfilInputs = FulfilInputs
     -- | The standard license texts that vendored code asks for and exist.
     fulfilInputsSpdxTexts :: !(Map LicenseName SB.ByteString),
     -- | The notices given outright, by their store path.
-    fulfilInputsTexts :: !(Map StorePath SB.ByteString)
+    fulfilInputsTexts :: !(Map StorePath SB.ByteString),
+    -- | The records of how stdenv changed the source of each part that was
+    -- modified, by their store path.
+    fulfilInputsChanges :: !(Map StorePath RecordedChanges)
   }
   deriving (Show, Eq)
 
@@ -64,6 +70,14 @@ data Source = Source
     -- | The files that vendored code's fulfilments name and exist, by their
     -- path inside the source.
     sourceNamedFiles :: !(Map (Path Rel File) SB.ByteString)
+  }
+  deriving (Show, Eq)
+
+-- | A record of how stdenv changed the source of a package before building
+-- it, with the diff of each of the files it lists, in their order.
+data RecordedChanges = RecordedChanges
+  { recordedChangesRecord :: !ChangesRecord,
+    recordedChangesDiffs :: ![SB.ByteString]
   }
   deriving (Show, Eq)
 
@@ -77,7 +91,7 @@ emptySource =
 fulfil :: Obligations -> Fulfilments -> FulfilInputs -> Either [FulfilProblem] Licenses
 fulfil obligations fulfilments inputs =
   let owing = filter owesAnything (unObligations obligations)
-      results = [(owedPartUse part, fulfilPart inputs (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part)) part) | part <- owing]
+      results = [(owedPartUse part, fulfilPart inputs (fulfilmentsModificationDate fulfilments) (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part)) part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
       inSection :: Section -> [Part]
       inSection section = sortOn (\part -> (partName part, partVersion part)) [part | (use, Right part) <- results, use == section]
@@ -123,8 +137,8 @@ decodeFile name file contents =
     Left _ -> Left (FulfilProblemNotUtf8 name file)
     Right text -> Right text
 
-fulfilPart :: FulfilInputs -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] Part
-fulfilPart inputs (fulfilment, origin) part =
+fulfilPart :: FulfilInputs -> Maybe ChangesDate -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] Part
+fulfilPart inputs date (fulfilment, origin) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       choice =
@@ -196,8 +210,9 @@ fulfilPart inputs (fulfilment, origin) part =
           [ vendoredPart inputs name source hasText (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
           | code <- owedPartVendored part
           ]
-   in case (textResult, sourcesResult, concat vendoredProblems ++ excludedProblems) of
-        (Right text, Right sources, []) ->
+      changesResult = changesFor inputs date part
+   in case (textResult, sourcesResult, changesResult, concat vendoredProblems ++ excludedProblems) of
+        (Right text, Right sources, Right changes, []) ->
           Right
             Part
               { partName = name,
@@ -205,9 +220,57 @@ fulfilPart inputs (fulfilment, origin) part =
                 partLicenses = owedPartLicenses part,
                 partText = text,
                 partVendored = vendored,
-                partSources = sources
+                partSources = sources,
+                partChanges = changes
               }
-        (text, sources, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), others])
+        (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
+
+-- | What the licenses of a part ask of the changes made to it, and only that,
+-- from the records of them, where they ask anything.
+changesFor :: FulfilInputs -> Maybe ChangesDate -> OwedPart -> Either [FulfilProblem] (Maybe Changes)
+changesFor inputs date part =
+  let owed = concat (Map.elems (owedPartOwedTo part))
+      owes :: Obligation -> Bool
+      owes = (`elem` owed)
+      name = owedPartName part
+      fileDiff :: Text -> SB.ByteString -> Text
+      fileDiff file contents = case TE.decodeUtf8' contents of
+        Right diff -> diff
+        Left _ -> Text.pack (unwords ["Files", concat ["a/", Text.unpack file], "and", concat ["b/", Text.unpack file], "differ\n"])
+   in case (owesChanges part, mapM (`Map.lookup` fulfilInputsChanges inputs) (owedPartChanges part)) of
+        (False, _) -> Right Nothing
+        (True, Nothing) -> Left [FulfilProblemChangesUnrecorded name]
+        (True, Just []) -> Left [FulfilProblemChangesUnrecorded name]
+        (True, Just recorded) -> case (owes ObligationChangesDated, date) of
+          (True, Nothing) -> Left [FulfilProblemNoChangesDate name]
+          (dated, _) ->
+            let records = map recordedChangesRecord recorded
+             in Right
+                  ( Just
+                      Changes
+                        { changesDate = if dated then date else Nothing,
+                          changesFiles = if owes ObligationChangedFiles then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
+                          changesDiff = if owes ObligationChangesDiff then Just (Text.concat [fileDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]) else Nothing,
+                          changesSummary = if owes ObligationChangesSummary then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
+                        }
+                  )
+
+-- | A brief summary of the changes a record lists: the names of the patches
+-- applied, and the files edited without a patch, or where which those are is
+-- not known, every file changed.
+summariseChanges :: ChangesRecord -> Text
+summariseChanges record =
+  let listed :: [Text] -> String
+      listed = intercalate ", " . map Text.unpack
+      patched = case changesRecordPatches record of
+        Just patches@(_ : _) -> [concat ["Patched with ", listed patches, "."]]
+        Just [] -> []
+        Nothing -> []
+      edited = case changesRecordEditedFiles record of
+        Just [] -> []
+        Just files -> [concat ["Edited without a patch: ", listed files, "."]]
+        Nothing -> [concat ["Changed: ", listed (changesRecordFiles record), "."]]
+   in Text.pack (unwords (patched ++ edited))
 
 -- | The notice of code a part vendors, which the part's must hold where no
 -- file of its own is given.
@@ -345,7 +408,11 @@ isLicenseFile file =
         && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM", ".NIX", ".PY", ".JS", ".TS", ".RS", ".GO", ".HS", ".RB", ".JAVA", ".CABAL"])
 
 owesAnything :: OwedPart -> Bool
-owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part)
+owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part) || owesChanges part
+
+-- | Whether any audience is owed anything of the changes made to a part.
+owesChanges :: OwedPart -> Bool
+owesChanges part = any (any (`elem` [ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary])) (owedPartOwedTo part)
 
 -- | Whether any audience is owed a notice.
 owesNotice :: Map Text [Obligation] -> Bool
@@ -406,6 +473,8 @@ data FulfilProblem
   | FulfilProblemExcludedMissing !Text !Text
   | FulfilProblemSourcesUnconfirmed !Section !Text
   | FulfilProblemSourcesUnneeded !Text
+  | FulfilProblemChangesUnrecorded !Text
+  | FulfilProblemNoChangesDate !Text
   deriving (Show, Eq)
 
 renderFulfilProblem :: FulfilProblem -> String
@@ -448,3 +517,7 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why."]
   FulfilProblemSourcesUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its entry gives its sources, but it does not owe them, so they can go."]
+  FulfilProblemChangesUnrecorded name ->
+    unwords [concat [Text.unpack name, ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
+  FulfilProblemNoChangesDate name ->
+    unwords [concat [Text.unpack name, ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]

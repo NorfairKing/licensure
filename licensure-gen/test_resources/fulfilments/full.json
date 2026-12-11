@@ -7,6 +7,7 @@
       ]
     }
   },
+  "modificationDate": "2026-11-30",
   "parts": {
     "bulma": {
       "text": "/nix/store/h-bulma-LICENSE"

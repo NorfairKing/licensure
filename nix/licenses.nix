@@ -26,6 +26,10 @@
   # What licensure knows about parts many users distribute, in the form of
   # the two stages. [ref:Known]
 , known ? import ./known.nix
+  # The date by which every change made to a part before it was built was
+  # made, as YYYY-MM-DD, where some of their licenses ask for it; by default
+  # that of the revision of nixpkgs, where its flake records it.
+, modificationDate ? null
 }:
 let
   split = entries { inherit ours parts extraParts; };
@@ -36,10 +40,10 @@ let
   };
 in
 fulfil
-  {
+  ({
     obligations = firstStage;
     inherit (split) fulfilments;
     knownFulfilments = known.fulfilments;
-  } // {
+  } // (if modificationDate == null then { } else { inherit modificationDate; })) // {
   obligations = firstStage;
 }

@@ -37,7 +37,8 @@ gpl2Clauses name =
       [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
         clause "§1 and §3" (conveyed .&& objectForm) (obliges ObligationNotice),
         clause "§3" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
+        clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangedFiles),
+        clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
         clause "§2(b)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name))
       ]
     ]
@@ -81,7 +82,8 @@ gpl3Clauses name =
       [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
+        clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesMarked),
+        clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
         clause "§5(c)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
         clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation)
       ]

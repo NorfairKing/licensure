@@ -23,6 +23,15 @@
   # How licensure knows the obligations of parts many users distribute are
   # fulfilled, for those that fulfilments does not name. [ref:Known]
 , knownFulfilments ? (import ./known.nix).fulfilments
+  # The date by which every change made to a part before it was built was
+  # made, as YYYY-MM-DD, which some licenses ask for with the changes: by
+  # default that of the revision of nixpkgs, where its flake records it in
+  # the version of its lib, and else none, so that a part whose licenses ask
+  # for it fails until it is given.
+, modificationDate ? lib.pipe lib.trivial.versionSuffix [
+    (builtins.match "\\.([0-9]{4})([0-9]{2})([0-9]{2})\\..*")
+    (date: if date == null then null else lib.concatStringsSep "-" date)
+  ]
 }:
 let
   # A notice given outright as a file, by its store path, of a part or of the
@@ -40,6 +49,10 @@ let
     spdxDir = "${spdx-license-list-data.text}/text";
     parts = withTextPaths fulfilments;
     known = withTextPaths knownFulfilments;
+    modificationDate =
+      if modificationDate == null || builtins.match "[0-9]{4}-[0-9]{2}-[0-9]{2}" modificationDate != null
+      then modificationDate
+      else throw "licensure: modificationDate is ${modificationDate}, but it must be a date as YYYY-MM-DD";
   };
 
   # The first stage unpacks only the top of the source of a part that is not

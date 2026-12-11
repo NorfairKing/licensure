@@ -67,8 +67,19 @@
         filter = path: type:
           type == "directory" || pkgs.lib.hasSuffix ".hs" (baseNameOf path);
       };
+      # The date of the revision of a flake, as YYYY-MM-DD.
+      dateOf = flake:
+        let
+          date = flake.lastModifiedDate;
+        in
+        "${builtins.substring 0 4 date}-${builtins.substring 4 2 date}-${builtins.substring 6 2 date}";
+      # The date by which nixpkgs made every change it makes to what it
+      # builds, which licensure's own checks give it, because nixpkgs
+      # imported as here records it nowhere.
+      modificationDate = dateOf nixpkgs;
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
+        inherit dateOf modificationDate;
         overlay = self.overlays.default;
       };
     in
@@ -89,9 +100,9 @@
         release = self.packages.${system}.default;
         tests = pkgs.haskellPackages.licensure-gen;
         shell = self.devShells.${system}.default;
-        e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs; });
-        self = import ./nix/self.nix { inherit pkgs; };
-        known = import ./nix/known-check { inherit pkgs; };
+        e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs modificationDate; });
+        self = import ./nix/self.nix { inherit pkgs modificationDate; };
+        known = import ./nix/known-check { inherit pkgs modificationDate; };
         e2e-programs-known = e2ePrograms.knownChecks;
         e2e-programs = pkgs.runCommand "e2e-programs"
           {

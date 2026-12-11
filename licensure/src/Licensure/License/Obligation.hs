@@ -31,9 +31,16 @@ data Obligation
     ObligationNotice
   | -- | Make its corresponding source available.
     ObligationSource
-  | -- | Make what was changed in it known, which its patches, shipped with its
-    -- source, do.
-    ObligationChangesStated
+  | -- | A notice that it was modified, where it was.
+    ObligationChangesMarked
+  | -- | The date of the changes made to it, where it was modified.
+    ObligationChangesDated
+  | -- | Notices naming the files changed in it, where it was modified.
+    ObligationChangedFiles
+  | -- | How its files were changed, where it was modified.
+    ObligationChangesDiff
+  | -- | A brief summary of the changes made to it, where it was modified.
+    ObligationChangesSummary
   | -- | Make it possible to relink what it is compiled into with a modified
     -- version of it.
     ObligationRelinkable
@@ -75,7 +82,11 @@ renderObligation :: Obligation -> Text
 renderObligation = \case
   ObligationNotice -> "notice"
   ObligationSource -> "source"
-  ObligationChangesStated -> "changes-stated"
+  ObligationChangesMarked -> "changes-marked"
+  ObligationChangesDated -> "changes-dated"
+  ObligationChangedFiles -> "changed-files"
+  ObligationChangesDiff -> "changes-diff"
+  ObligationChangesSummary -> "changes-summary"
   ObligationRelinkable -> "relinkable"
   ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
   ObligationNetworkSource -> "network-source"
@@ -90,7 +101,11 @@ parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
   "notice" -> Just ObligationNotice
   "source" -> Just ObligationSource
-  "changes-stated" -> Just ObligationChangesStated
+  "changes-marked" -> Just ObligationChangesMarked
+  "changes-dated" -> Just ObligationChangesDated
+  "changed-files" -> Just ObligationChangedFiles
+  "changes-diff" -> Just ObligationChangesDiff
+  "changes-summary" -> Just ObligationChangesSummary
   "relinkable" -> Just ObligationRelinkable
   "network-source" -> Just ObligationNetworkSource
   "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
@@ -104,11 +119,17 @@ parseObligation = \case
 -- | Whether an obligation is met by the source of a part coming along: its
 -- own, which comes with its patches, and which is what is offered to those
 -- who use it over a network.
+-- What was changed in it is not: its patches are not all its changes, and a
+-- licenses page lists what of them is owed instead.
 metBySource :: Obligation -> Bool
 metBySource = \case
   ObligationNotice -> False
   ObligationSource -> True
-  ObligationChangesStated -> True
+  ObligationChangesMarked -> False
+  ObligationChangesDated -> False
+  ObligationChangedFiles -> False
+  ObligationChangesDiff -> False
+  ObligationChangesSummary -> False
   ObligationRelinkable -> False
   ObligationCombinedUnder _ -> False
   ObligationNetworkSource -> True
@@ -134,7 +155,11 @@ obligationReach :: Obligation -> Reach
 obligationReach = \case
   ObligationNotice -> ReachPart
   ObligationSource -> ReachPart
-  ObligationChangesStated -> ReachPart
+  ObligationChangesMarked -> ReachPart
+  ObligationChangesDated -> ReachPart
+  ObligationChangedFiles -> ReachPart
+  ObligationChangesDiff -> ReachPart
+  ObligationChangesSummary -> ReachPart
   ObligationRelinkable -> ReachOurs
   ObligationCombinedUnder _ -> ReachWhole
   ObligationNetworkSource -> ReachOurs
@@ -151,7 +176,11 @@ renderOwedObligation :: Obligation -> String
 renderOwedObligation = \case
   ObligationNotice -> "its notice"
   ObligationSource -> "its source"
-  ObligationChangesStated -> "notice of the changes made to it"
+  ObligationChangesMarked -> "a notice that it was modified"
+  ObligationChangesDated -> "the date of the changes made to it"
+  ObligationChangedFiles -> "notices naming the files changed in it"
+  ObligationChangesDiff -> "how its files were changed"
+  ObligationChangesSummary -> "a brief summary of the changes made to it"
   ObligationRelinkable -> "that what it is compiled into can be relinked with a modified version of it"
   ObligationCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
   ObligationNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
@@ -169,7 +198,11 @@ declarationName :: Obligation -> Maybe Text
 declarationName = \case
   ObligationNotice -> Nothing
   ObligationSource -> Nothing
-  ObligationChangesStated -> Nothing
+  ObligationChangesMarked -> Nothing
+  ObligationChangesDated -> Nothing
+  ObligationChangedFiles -> Nothing
+  ObligationChangesDiff -> Nothing
+  ObligationChangesSummary -> Nothing
   ObligationRelinkable -> Just "relinkable"
   ObligationCombinedUnder _ -> Nothing
   ObligationNetworkSource -> Nothing

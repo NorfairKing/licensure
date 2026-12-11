@@ -1939,6 +1939,9 @@
             "version": "1.0.23"
         },
         {
+            "changes": [
+                "/nix/store/9a7x967xdyvxm2h208k8m9baipdb3ab8-gcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -2026,6 +2029,9 @@
             "version": "16.2.0"
         },
         {
+            "changes": [
+                "/nix/store/a4cjz1ar5719fdvhgjp57y52l4kka9zs-glibc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-2.0-or-later"
@@ -2041,7 +2047,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated",
+                    "changes-dated",
+                    "changed-files",
                     "modification-permitted"
                 ]
             },
@@ -2088,6 +2095,9 @@
             "version": "2.44"
         },
         {
+            "changes": [
+                "/nix/store/my90kay4d42vgh02fvfi85910pcs2wbq-openssl-changes"
+            ],
             "form": "object",
             "licenses": [
                 "Apache-2.0"
@@ -2102,7 +2112,7 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "changes-stated"
+                    "changed-files"
                 ]
             },
             "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
@@ -2129,6 +2139,9 @@
             "version": "3.5.9"
         },
         {
+            "changes": [
+                "/nix/store/6syvfc1wywcs59mla5wkppl6js7lsbzc-zlib-changes"
+            ],
             "form": "object",
             "licenses": [
                 "Zlib"
@@ -2228,6 +2241,9 @@
             "version": "1.4.2"
         },
         {
+            "changes": [
+                "/nix/store/fnnx4fmgm5rrdss316viqh9na84f55hz-xgcc-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
@@ -2251,7 +2267,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-marked",
+                    "changes-dated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",

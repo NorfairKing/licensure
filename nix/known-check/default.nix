@@ -2,7 +2,7 @@
 # nix/known.nix names, and over licensure itself, with all of nix/known.nix
 # as overrides and fulfilments of their own, so that any entry of it that no
 # longer matches what nixpkgs builds is reported as stale.
-{ pkgs }:
+{ pkgs, modificationDate }:
 let
   inherit (pkgs) lib haskellPackages;
   known = import ../known.nix;
@@ -149,6 +149,7 @@ let
   };
 in
 pkgs.licensure.stages.fulfil {
+  inherit modificationDate;
   obligations = pkgs.licensure.stages.obligations {
     packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
     policy = selfPolicy.policy // {

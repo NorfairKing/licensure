@@ -152,7 +152,7 @@ spec = do
               licenseClauses =
                 permitsEverything "§0"
                   ++ [ clause "§1" conveyed (obliges ObligationNotice),
-                       clause "§2" (conveyed .&& modified) (obliges ObligationChangesStated)
+                       clause "§2" (conveyed .&& modified) (obliges ObligationChangesMarked)
                      ],
               licenseVersions = []
             }

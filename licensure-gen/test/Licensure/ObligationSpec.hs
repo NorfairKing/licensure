@@ -87,8 +87,8 @@ spec = do
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
 
     it "meets a notice, a source and the changes made in any case" $
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationNotice, ObligationSource, ObligationChangesStated]
-        `shouldBe` [Nothing, Nothing, Nothing]
+      map (unmetBy policy OurWorkProprietary recipients) [ObligationNotice, ObligationSource, ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary]
+        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
 
     it "makes what is compiled in relinkable without our source where the policy declares how" $
       unmetBy policy {policyDeclared = Map.singleton ObligationRelinkable "We give them its object files."} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing

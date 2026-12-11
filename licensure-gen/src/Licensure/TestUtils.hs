@@ -10,6 +10,7 @@ module Licensure.TestUtils
 where
 
 import qualified Data.Map.Strict as Map
+import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Fulfilments
 import Licensure.Manifest
@@ -28,6 +29,7 @@ exampleLicenses =
               partLicenses = [LicenseNameBSD3Clause],
               partText = Just "Copyright (c) 2011, MailRank, Inc.",
               partVendored = [],
+              partChanges = Nothing,
               partSources = []
             },
           Part
@@ -42,6 +44,7 @@ exampleLicenses =
                       vendoredPartText = Just "Copyright (c) 2006-2016 Kirill Simonov"
                     }
                 ],
+              partChanges = Nothing,
               partSources = []
             }
         ],
@@ -52,6 +55,14 @@ exampleLicenses =
               partLicenses = [LicenseNameLGPL21OrLater],
               partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
               partVendored = [],
+              partChanges =
+                Just
+                  Changes
+                    { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                      changesFiles = Just ["elf/dl-load.c", "nscd/nscd.h"],
+                      changesDiff = Nothing,
+                      changesSummary = Nothing
+                    },
               partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
             }
         ],
@@ -62,6 +73,14 @@ exampleLicenses =
               partLicenses = [LicenseNameGPL3OrLater],
               partText = Just "GNU GENERAL PUBLIC LICENSE",
               partVendored = [],
+              partChanges =
+                Just
+                  Changes
+                    { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                      changesFiles = Nothing,
+                      changesDiff = Nothing,
+                      changesSummary = Nothing
+                    },
               partSources =
                 [ "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
                   "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
@@ -73,6 +92,7 @@ exampleLicenses =
               partLicenses = [LicenseNameZlib],
               partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
               partVendored = [],
+              partChanges = Nothing,
               partSources = []
             },
           Part
@@ -81,6 +101,7 @@ exampleLicenses =
               partLicenses = [LicenseNameZlib],
               partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
               partVendored = [],
+              partChanges = Nothing,
               partSources = []
             }
         ],
@@ -91,6 +112,7 @@ exampleLicenses =
               partLicenses = [LicenseNameMIT],
               partText = Just "Copyright (c) 2023 Jeremy Thomas",
               partVendored = [],
+              partChanges = Nothing,
               partSources = []
             }
         ]
@@ -126,7 +148,8 @@ emptyFulfilments =
   Fulfilments
     { fulfilmentsSpdxDir = [absdir|/spdx|],
       fulfilmentsParts = Map.empty,
-      fulfilmentsKnown = Map.empty
+      fulfilmentsKnown = Map.empty,
+      fulfilmentsModificationDate = Nothing
     }
 
 -- | An audience that receives what is distributed, without our source, and is

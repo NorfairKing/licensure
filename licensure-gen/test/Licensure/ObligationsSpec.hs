@@ -39,6 +39,7 @@ spec = do
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
                   owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
+                  owedPartChanges = [],
                   owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationNotice])],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
@@ -51,7 +52,8 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
-                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationNotice, ObligationSource]), ("users", [ObligationNotice])],
+                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationNotice, ObligationSource, ObligationChangedFiles, ObligationChangesDated]), ("users", [ObligationNotice, ObligationChangedFiles, ObligationChangesDated])],
+                  owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
                 },
@@ -65,6 +67,7 @@ spec = do
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                   owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                   owedPartOwedTo = Map.empty,
+                  owedPartChanges = [],
                   owedPartVendored = [],
                   owedPartOverridden = []
                 }

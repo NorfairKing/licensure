@@ -1,7 +1,7 @@
 # licensure as a consuming flake calls it, over small C packages, so that
 # these checks assume no language either: a library compiled in, a library
 # loaded at run time, and a program shipped alongside, all used by one app.
-{ pkgs }:
+{ pkgs, modificationDate }:
 let
   inherit (pkgs) lib stdenv;
 
@@ -225,7 +225,7 @@ let
     parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);
   };
 
-  fulfilOf = args: pkgs.licensure.stages.fulfil (args // {
+  fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args // {
     fulfilments = fixtureFulfilments // (args.fulfilments or { });
   });
 
@@ -255,6 +255,14 @@ let
 
   # The tool, edited after it is unpacked, without a patch.
   editedTool = tool.overrideAttrs { postPatch = "echo '/* edited */' >> tool.c"; };
+
+  # The tool, edited after it is unpacked, under Apache 2.0.
+  editedApacheTool = editedTool.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.asl20; }; });
+
+  editedObligations = obligationsOf {
+    packages = [ (mkApp { spliced = editedTool; }) ];
+    extraRoots = [ editedTool ];
+  };
 
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
@@ -378,16 +386,34 @@ in
   # A part whose derivation edits its source in its patch phase, without a
   # patch, is modified, and one whose hooks there change no file is not.
   modified-by-hooks = pkgs.runCommand "e2e-modified-by-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-stated"]' ${obligationsOf {
-      packages = [ (mkApp { spliced = editedTool; }) ];
-      extraRoots = [ editedTool ];
-    }}
+    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-marked", "changes-dated"]' ${editedObligations}
     jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source"]' ${obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
     }}
     touch $out
   '';
+
+  # A modified part is listed with what its licenses ask of its changes, and
+  # only that: the GPL 3 a notice that it was modified, with the date of the
+  # changes, and Apache 2.0 the files changed.
+  changes-listed = pkgs.runCommand "e2e-changes-listed" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status --arg date ${modificationDate} '.shipped[] | select(.name == "tool") | .changes == { date: $date }' ${fulfilOf { obligations = editedObligations; }}
+    jq --exit-status '.shipped[] | select(.name == "tool") | .changes == { files: ["tool.c"] }' ${fulfilOf {
+      obligations = obligationsOf {
+        packages = [ (mkApp { spliced = editedApacheTool; }) ];
+        extraRoots = [ editedApacheTool ];
+      };
+      fulfilments.tool = { };
+    }}
+    touch $out
+  '';
+
+  undated-changes = failsWith "undated-changes" "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"
+    (fulfilOf {
+      obligations = editedObligations;
+      modificationDate = null;
+    });
 
   # The tool is in the runtime closure, but say the app never runs it.
   use = pkgs.runCommand "e2e-use" { nativeBuildInputs = [ pkgs.jq ]; } ''

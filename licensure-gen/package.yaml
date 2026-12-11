@@ -47,6 +47,7 @@ library:
   - bytestring
   - path-io
   - sydtest
+  - time
 
 executables:
   licensure-e2e-golden:
@@ -91,3 +92,4 @@ tests:
     - path-io
     - sydtest
     - text
+    - time

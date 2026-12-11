@@ -1,6 +1,13 @@
 {
   "dynamic": [
     {
+      "changes": {
+        "date": "2026-11-30",
+        "files": [
+          "elf/dl-load.c",
+          "nscd/nscd.h"
+        ]
+      },
       "licenses": [
         "LGPL-2.1-or-later"
       ],
@@ -26,6 +33,9 @@
   ],
   "shipped": [
     {
+      "changes": {
+        "date": "2026-11-30"
+      },
       "licenses": [
         "GPL-3.0-or-later"
       ],

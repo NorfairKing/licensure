@@ -10,9 +10,15 @@
 { pkgs
   # licensure's overlay.
 , overlay
+  # The date of the revision of a flake, as YYYY-MM-DD.
+, dateOf
+  # That of licensure's nixpkgs, by which it made the changes it makes to the
+  # programs of nixpkgs here.
+, modificationDate
 }:
 let
   sources = import ./sources.nix;
+  nixpkgsDate = modificationDate;
 
   # The nixpkgs of a flake, as a check of it that uses licensure would have it.
   pkgsOf = flake: import flake.inputs.nixpkgs {
@@ -20,6 +26,13 @@ let
     overlays = map (name: import (flake.inputs.${name} + "/nix/overlay.nix"))
       (builtins.filter (name: flake.inputs ? ${name}) [ "validity" "autodocodec" "safe-coloured-text" "opt-env-conf" ])
     ++ [ overlay ];
+  };
+
+  # What a check of a flake that uses licensure runs it with: the flake's
+  # nixpkgs, and the date of its revision.
+  flakeOf = flake: {
+    checkPkgs = pkgsOf flake;
+    modificationDate = dateOf flake.inputs.nixpkgs;
   };
 
   default = flake: flake.packages.x86_64-linux.default;
@@ -40,10 +53,11 @@ let
   # licensure knows and what its known file adds to that, and the check that
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
+  run = { checkPkgs ? pkgs, modificationDate ? nixpkgsDate, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
     policy = sharedPolicy // { inherit licenseTerms; declared = (sharedPolicy.declared or { }) // declared; };
     licenses = checkPkgs.licensure.licenses {
       inherit packages ours extraRoots parts policy;
+      inherit modificationDate;
       known = {
         parts = mainKnown.parts // known.parts;
         fulfilments = mainKnown.fulfilments // known.fulfilments;
@@ -63,6 +77,7 @@ let
       knownParts = mainKnown.parts;
     };
     knownLicenses = checkPkgs.licensure.stages.fulfil {
+      inherit modificationDate;
       obligations = knownObligations;
       fulfilments = split.fulfilments // known.fulfilments;
       knownFulfilments = mainKnown.fulfilments;
@@ -148,7 +163,7 @@ let
       declared = { inherit eligibleCompilation; };
     };
     feedback = accepted {
-      checkPkgs = pkgsOf sources.feedback;
+      inherit (flakeOf sources.feedback) checkPkgs modificationDate;
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       ours.packages = name: name == "feedback";
@@ -160,7 +175,7 @@ let
       };
     };
     hopinion = accepted {
-      checkPkgs = pkgsOf sources.hopinion;
+      inherit (flakeOf sources.hopinion) checkPkgs modificationDate;
       known = import ./known/hopinion.nix;
       packages = [ (default sources.hopinion) ];
       ours.packages = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
@@ -169,7 +184,7 @@ let
       parts = ownSources [ "opt-env-conf" ];
     };
     smos = accepted {
-      checkPkgs = pkgsOf sources.smos;
+      inherit (flakeOf sources.smos) checkPkgs modificationDate;
       known = import ./known/smos.nix;
       # What it releases, but for the test libraries its packages also build,
       # which hold sydtest.
@@ -202,7 +217,7 @@ let
       ours.paths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
     };
     intray = accepted {
-      checkPkgs = pkgsOf sources.intray;
+      inherit (flakeOf sources.intray) checkPkgs modificationDate;
       known = import ./known/intray.nix;
       # What it releases, but for the test libraries its packages also build.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.intray);
@@ -216,7 +231,7 @@ let
     # It compiles in skylighting, under the GPL 2.0 only, into what is its
     # author's alone, which the GPL asks to be offered under it.
     centjes = rejected {
-      checkPkgs = pkgsOf sources.centjes;
+      inherit (flakeOf sources.centjes) checkPkgs modificationDate;
       known = import ./known/centjes.nix;
       packages = released sources.centjes;
       ours.packages = ofAuthor "centjes";
@@ -228,7 +243,7 @@ let
       parts.centjes-vim.vendored = { code = [ ]; reason = "Its source is the vim syntax and filetype files of its own."; };
     };
     autorecorder = accepted {
-      checkPkgs = pkgsOf sources.autorecorder;
+      inherit (flakeOf sources.autorecorder) checkPkgs modificationDate;
       known = import ./known/autorecorder.nix;
       packages = [ (default sources.autorecorder) ];
       # Its wrapper puts a copy of util-linux's setsid on its PATH.
@@ -238,7 +253,7 @@ let
       ours.copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
     };
     dnscheck = accepted {
-      checkPkgs = pkgsOf sources.dnscheck;
+      inherit (flakeOf sources.dnscheck) checkPkgs modificationDate;
       known = import ./known/dnscheck.nix;
       packages = [ (default sources.dnscheck) ];
       ours.packages = ofAuthor "dnscheck";
@@ -251,7 +266,7 @@ let
       parts = ownSources [ "opt-env-conf" ];
     };
     linkcheck = accepted {
-      checkPkgs = pkgsOf sources.linkcheck;
+      inherit (flakeOf sources.linkcheck) checkPkgs modificationDate;
       known = import ./known/linkcheck.nix;
       packages = [ (default sources.linkcheck) ];
       ours.packages = ofAuthor "linkcheck";
@@ -261,7 +276,7 @@ let
       parts = ownSources [ "opt-env-conf" ];
     };
     upcheck = accepted {
-      checkPkgs = pkgsOf sources.upcheck;
+      inherit (flakeOf sources.upcheck) checkPkgs modificationDate;
       known = import ./known/upcheck.nix;
       packages = [ (default sources.upcheck) ];
       ours.packages = ofAuthor "upcheck";
@@ -274,7 +289,7 @@ let
       parts = ownSources [ "opt-env-conf" ];
     };
     bevel = accepted {
-      checkPkgs = pkgsOf sources.bevel;
+      inherit (flakeOf sources.bevel) checkPkgs modificationDate;
       known = import ./known/bevel.nix;
       # What it releases, but for the test libraries its packages also build.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.bevel);
@@ -333,7 +348,7 @@ let
       };
     };
     marginalia = accepted {
-      checkPkgs = pkgsOf sources.marginalia;
+      inherit (flakeOf sources.marginalia) checkPkgs modificationDate;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
       declared = { inherit eligibleCompilation; };

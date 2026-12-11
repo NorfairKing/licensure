@@ -350,10 +350,14 @@ nameAndVersion package = (packageName package, packageVersion package)
 -- | Whether the source a package is built from differs from its src: whether
 -- a record of how stdenv changes it lists a file it changes.
 modifiedIn :: OweInputs -> Package -> Modified
-modifiedIn inputs package =
-  if any (`Set.member` oweInputsChanged inputs) (packageChanges package)
-    then ModifiedChanged
-    else ModifiedUnchanged
+modifiedIn inputs package = case changedRecords inputs package of
+  [] -> ModifiedUnchanged
+  _ : _ -> ModifiedChanged
+
+-- | The records of how stdenv changes the source of a package that list a
+-- file it changes.
+changedRecords :: OweInputs -> Package -> [StorePath]
+changedRecords inputs package = filter (`Set.member` oweInputsChanged inputs) (packageChanges package)
 
 -- | The part that packages of one name and version make, used the given way,
 -- held to the policy for that.
@@ -422,6 +426,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                                   owedPartSource = packageSource package,
                                   owedPartSources = packageSources package,
                                   owedPartOwedTo = owed,
+                                  owedPartChanges = changedRecords inputs package,
                                   owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                                   owedPartOverridden = overriddenBy override
                                 }
@@ -575,6 +580,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
                         owedPartSource = packageSource package,
                         owedPartSources = packageSources package,
                         owedPartOwedTo = Map.empty,
+                        owedPartChanges = [],
                         owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
                         owedPartOverridden = overriddenBy override
                       }
@@ -881,6 +887,7 @@ extraPart policy (override, _) part =
           owedPartSource = Nothing,
           owedPartSources = [],
           owedPartOwedTo = owed,
+          owedPartChanges = [],
           owedPartVendored = [],
           owedPartOverridden = []
         }

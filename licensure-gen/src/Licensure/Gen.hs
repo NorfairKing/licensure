@@ -9,13 +9,14 @@ import Data.GenValidity.Path ()
 import Data.GenValidity.Text ()
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust)
+import Data.Time.Calendar (Day (..), fromGregorian)
 import Licensure
 import Licensure.Fulfilments
 import Licensure.License
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
-import Test.QuickCheck (oneof, scale, sized)
+import Test.QuickCheck (choose, oneof, scale, sized)
 
 instance GenValid Licenses where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -24,6 +25,14 @@ instance GenValid Licenses where
 instance GenValid Part where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Changes where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid ChangesDate where
+  genValid = ChangesDate . ModifiedJulianDay <$> choose (toModifiedJulianDay (fromGregorian 0 1 1), toModifiedJulianDay (fromGregorian 9999 12 31))
+  shrinkValid = filter isValid . map (ChangesDate . ModifiedJulianDay) . shrinkValid . toModifiedJulianDay . unChangesDate
 
 instance GenValid VendoredPart where
   genValid = genValidStructurallyWithoutExtraChecking

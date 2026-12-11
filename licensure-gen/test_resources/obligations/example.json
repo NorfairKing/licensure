@@ -34,6 +34,9 @@
       "version": "1.5"
     },
     {
+      "changes": [
+        "/nix/store/h-glibc-changes"
+      ],
       "form": "object",
       "licenses": [
         "LGPL-2.1-or-later"
@@ -48,10 +51,14 @@
       "owedTo": {
         "self-hosters": [
           "notice",
-          "source"
+          "source",
+          "changed-files",
+          "changes-dated"
         ],
         "users": [
-          "notice"
+          "notice",
+          "changed-files",
+          "changes-dated"
         ]
       },
       "source": "/nix/store/h-glibc-2.42.tar.xz",

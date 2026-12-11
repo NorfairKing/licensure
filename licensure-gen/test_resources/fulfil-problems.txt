@@ -19,3 +19,5 @@ a: its entry excludes the license file COPYING which the root of its source does
 a: it is a dynamic part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
 a: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
 a: its entry gives its sources, but it does not owe them, so they can go.
+a: its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said.
+a: its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate.

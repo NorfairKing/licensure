@@ -23,6 +23,7 @@ import Data.Validity.Containers ()
 import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure (ChangesDate)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath)
 import Path
@@ -37,7 +38,10 @@ data Fulfilments = Fulfilments
     -- fulfilment of their own.
     -- It need not be about any part this user distributes, so no entry of it
     -- is ever stale.
-    fulfilmentsKnown :: !(Map Text Fulfilment)
+    fulfilmentsKnown :: !(Map Text Fulfilment),
+    -- | The date by which every change made to a part before it was built was
+    -- made, which some licenses ask for, where it is known.
+    fulfilmentsModificationDate :: !(Maybe ChangesDate)
   }
   deriving (Show, Eq, Generic)
 
@@ -52,6 +56,7 @@ instance HasCodec Fulfilments where
         <$> requiredFieldWith "spdxDir" absDirCodec "The standard license texts" .= fulfilmentsSpdxDir
         <*> optionalFieldWithOmittedDefault "parts" mempty "By part name" .= fulfilmentsParts
         <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
+        <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
 
 absDirCodec :: JSONCodec (Path Abs Dir)
 absDirCodec = bimapCodec (\s -> maybe (Left (unwords ["Not an absolute directory:", s])) Right (parseAbsDir s)) fromAbsDir stringCodec

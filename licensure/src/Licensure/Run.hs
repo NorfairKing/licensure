@@ -275,6 +275,22 @@ readChangesRecord record = do
   dir <- storePathDir record
   readJSONFile "record of changes" (dir </> [relfile|changes.json|])
 
+-- | A record of how stdenv changes the source of a package, with the diff of
+-- each file it lists.
+readRecordedChanges :: StorePath -> IO RecordedChanges
+readRecordedChanges record = do
+  dir <- storePathDir record
+  changes <- readChangesRecord record
+  diffs <- forM (zipWith const [0 :: Int ..] (changesRecordFiles changes)) $ \index ->
+    case parseRelFile (show index) of
+      Nothing -> throwIO (LicensureFailure (unwords ["Not a file name:", show index]))
+      Just file -> SB.readFile (fromAbsFile (dir </> [reldir|diffs|] </> file))
+  pure
+    RecordedChanges
+      { recordedChangesRecord = changes,
+        recordedChangesDiffs = diffs
+      }
+
 -- | Every file under a root of a kind that is compiled or included.
 allForeignFiles :: Path Abs Dir -> IO [Text]
 allForeignFiles root = do
@@ -381,11 +397,13 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
     case parseAbsFile (Text.unpack (unStorePath file)) of
       Nothing -> pure Nothing
       Just path -> fmap ((,) file) <$> readFileIfExists path
+  changes <- forM (Set.toList (Set.fromList (concatMap owedPartChanges (unObligations obligations)))) $ \record -> (,) record <$> readRecordedChanges record
   pure
     FulfilInputs
       { fulfilInputsSources = Map.fromList sources,
         fulfilInputsSpdxTexts = Map.fromList (catMaybes spdxTexts),
-        fulfilInputsTexts = Map.fromList (catMaybes texts)
+        fulfilInputsTexts = Map.fromList (catMaybes texts),
+        fulfilInputsChanges = Map.fromList changes
       }
 
 -- | Where a source was unpacked, if it was: the directory named for its store

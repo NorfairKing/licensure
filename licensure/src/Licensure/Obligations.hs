@@ -59,6 +59,9 @@ data OwedPart = OwedPart
     -- | What it obliges us to towards each audience that is owed anything, by
     -- the audience's name.
     owedPartOwedTo :: !(Map Text [Obligation]),
+    -- | The records of how stdenv changed its source before building it, of
+    -- those that list a file changed. [ref:Changes]
+    owedPartChanges :: ![StorePath],
     -- | The code of other projects it compiles in.
     owedPartVendored :: ![OwedVendored],
     owedPartOverridden :: ![Overridden]
@@ -80,6 +83,7 @@ instance HasCodec OwedPart where
         <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
         <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
         <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedPartOwedTo
+        <*> optionalFieldWithOmittedDefault "changes" [] "The records of how its source was changed before it was built" .= owedPartChanges
         <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
         <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
 

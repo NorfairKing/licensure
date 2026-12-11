@@ -170,6 +170,13 @@ licenses = pkgs.licensure.licenses {
 
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
 
+  # The date by which every change made to a part before it was built was
+  # made, which some licenses ask for with its changes, as YYYY-MM-DD: that of
+  # the revision of nixpkgs, which nixpkgs' flake records in its lib, and
+  # which you give where you import nixpkgs otherwise or change parts yourself.
+  # It is never the time of the build, which would make it irreproducible.
+  modificationDate = "2026-12-08";              # default: nixpkgs' revision
+
   # What licensure knows about parts many users distribute; replace it only
   # to check licensure itself.
   known = import "${licensure}/nix/known.nix";               # default
@@ -188,7 +195,31 @@ licenses = pkgs.licensure.licenses {
 ```
 
 with `<part>` being
-`{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources" }`.
+`{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources", "changes" }`.
+
+A part has `changes` only where it was modified and its licenses ask anything
+of that, which is then the notice that it was modified, holding only what they
+ask:
+`{ "date", "files", "diff", "summary" }`.
+
+- `date`: the date by which every change was made, `modificationDate`, for
+  the GPL, the LGPL, the EUPL and the Artistic License 1.0.
+- `files`: the files that were changed, by their path inside its source, for
+  version 2 of the GPL and the LGPL, and Apache 2.0.
+- `diff`: how they were changed, a unified diff of each, for the Artistic
+  Licenses, with the hashes of store paths in it replaced by e's.
+- `summary`: the names of the patches applied and the files edited without a
+  patch, for the PSF license and Henry Spencer's later one.
+
+Where they ask only that a modified part is marked as such, as zlib, bzip2,
+Info-ZIP and CC-BY 4.0 do, `changes` is `{}`.
+
+A part counts as modified where the source it is built from differs from its
+src as unpacked: licensure unpacks the src of every package whose derivation has
+patches or a postUnpack, prePatch, patchPhase or postPatch hook, runs its unpack
+and patch phases in its own build environment as stdenv would, without building
+it, and compares the two file by file.
+Edits made after the patch phase, such as in preConfigure, are not seen.
 Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.

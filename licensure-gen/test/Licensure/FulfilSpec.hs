@@ -6,7 +6,9 @@ module Licensure.FulfilSpec (spec) where
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
+import Data.Time.Calendar (fromGregorian)
 import Licensure
+import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.License (Form (..))
@@ -136,7 +138,8 @@ spec = do
           FulfilInputs
             { fulfilInputsSources = Map.empty,
               fulfilInputsSpdxTexts = Map.empty,
-              fulfilInputsTexts = Map.empty
+              fulfilInputsTexts = Map.empty,
+              fulfilInputsChanges = Map.empty
             }
     -- A part owing what is given, with a source named for it.
     let owing name use licenses notice source =
@@ -156,6 +159,7 @@ spec = do
               owedPartOwedTo = case [obligation | (True, obligation) <- [(notice, ObligationNotice), (source, ObligationSource)]] of
                 [] -> Map.empty
                 obligations -> Map.singleton "recipients" obligations,
+              owedPartChanges = [],
               owedPartVendored = [],
               owedPartOverridden = []
             }
@@ -211,10 +215,10 @@ spec = do
             `shouldBe` Right
               noLicenses
                 { licensesStatic =
-                    [ Part "alone" "1" [LicenseNameMIT] (Just "mit") [] [],
-                      Part "chosen" "1" [LicenseNameMIT] (Just "who\nmit") [] [],
-                      Part "generic" "1" [LicenseNameMIT] (Just "mit") [] [],
-                      Part "named" "1" [LicenseNameMIT] (Just "mit") [] []
+                    [ Part "alone" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "chosen" "1" [LicenseNameMIT] (Just "who\nmit") [] [] Nothing,
+                      Part "generic" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
                     ]
                 }
 
@@ -233,7 +237,7 @@ spec = do
         )
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] [])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\nunicode") [] []]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\nunicode") [] [] Nothing]}
 
     it "asks which license files make the notice of a part under several licenses that left no choice, though each is named for one" $
       fulfil
@@ -288,14 +292,14 @@ spec = do
           }
         `shouldBe` Right
           Licenses
-            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] []],
-              licensesDynamic = [Part "l" "1" [LicenseNameLGPL21Only] (Just "l license") [] ["/src/l"]],
+            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] [] Nothing],
+              licensesDynamic = [Part "l" "1" [LicenseNameLGPL21Only] (Just "l license") [] ["/src/l"] Nothing],
               licensesShipped =
-                [ Part "s" "1" [LicenseNameGPL3Only] (Just "s license") [] ["/src/s"],
-                  Part "s" "2" [LicenseNameGPL3Only] (Just "s license") [] ["/src/s"],
-                  Part "source-only" "1" [LicenseNameCC0] Nothing [] ["/src/source-only"]
+                [ Part "s" "1" [LicenseNameGPL3Only] (Just "s license") [] ["/src/s"] Nothing,
+                  Part "s" "2" [LicenseNameGPL3Only] (Just "s license") [] ["/src/s"] Nothing,
+                  Part "source-only" "1" [LicenseNameCC0] Nothing [] ["/src/source-only"] Nothing
                 ],
-              licensesEmbedded = [Part "e" "1" [LicenseNameMIT] (Just "e license") [] []]
+              licensesEmbedded = [Part "e" "1" [LicenseNameMIT] (Just "e license") [] [] Nothing]
             }
 
     it "asks which license files make the notice of a part under several licenses, or licenses that were overridden" $
@@ -356,6 +360,7 @@ spec = do
                       VendoredPart "x" [LicenseNameCC0] Nothing
                     ]
                     []
+                    Nothing
                 ]
             }
 
@@ -373,7 +378,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-v-notice", "Copyright v")]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "Copyright v")] []]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "Copyright v")] [] Nothing]}
 
     it "fulfils a part of a version by the fulfilment of its name and version, before that of its name" $
       fulfil
@@ -411,8 +416,8 @@ spec = do
           }
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "one") [] []],
-              licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] []]
+            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "one") [] [] Nothing],
+              licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] [] Nothing]
             }
 
     it "fulfils only the parts of the versions a fulfilment is scoped to" $
@@ -442,8 +447,8 @@ spec = do
           }
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "notice") [] []],
-              licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] []]
+            { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "notice") [] [] Nothing],
+              licensesShipped = [Part "a" "2" [LicenseNameMIT] (Just "four") [] [] Nothing]
             }
 
     it "reports a fulfilment scoped to versions no part of its name has as stale" $
@@ -499,7 +504,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "s" "1" [LicenseNameGPL3Only] (Just "two") [] ["/nix/store/h-s-src"]]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "s" "1" [LicenseNameGPL3Only] (Just "two") [] ["/nix/store/h-s-src"] Nothing]}
 
     it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
       fulfil
@@ -541,8 +546,8 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic =
-                [ Part "k" "1" [LicenseNameMIT] (Just "k two") [] [],
-                  Part "u" "1" [LicenseNameMIT] (Just "u two") [] []
+                [ Part "k" "1" [LicenseNameMIT] (Just "k two") [] [] Nothing,
+                  Part "u" "1" [LicenseNameMIT] (Just "u two") [] [] Nothing
                 ]
             }
 
@@ -564,7 +569,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "one" "1" [LicenseNameMIT] (Just "the license") [] []]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "one" "1" [LicenseNameMIT] (Just "the license") [] [] Nothing]}
 
     it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
       fulfil
@@ -662,6 +667,96 @@ spec = do
             FulfilProblemStaleVendored "v" "gone"
           ]
 
+    it "lists what the licenses of each modified part ask of its changes, and only that, from the records of them" $ do
+      let record path patches files editedFiles diffs =
+            ( StorePath path,
+              RecordedChanges
+                { recordedChangesRecord =
+                    ChangesRecord
+                      { changesRecordPatches = patches,
+                        changesRecordFiles = files,
+                        changesRecordEditedFiles = editedFiles
+                      },
+                  recordedChangesDiffs = diffs
+                }
+            )
+      let modifiedPart name obligations records =
+            (owing name SectionStatic [LicenseNameMIT] False False)
+              { owedPartOwedTo = Map.fromList [("recipients", ObligationNotice : obligations), ("others", [])],
+                owedPartChanges = map StorePath records
+              }
+      fulfil
+        ( Obligations
+            [ modifiedPart "dated-files" [ObligationChangedFiles, ObligationChangesDated] ["/r/a"],
+              modifiedPart "files" [ObligationChangedFiles] ["/r/a", "/r/b"],
+              modifiedPart "marked" [ObligationChangesMarked] ["/r/a"],
+              modifiedPart "marked-dated" [ObligationChangesMarked, ObligationChangesDated] ["/r/a"],
+              modifiedPart "diff" [ObligationChangesDiff] ["/r/a"],
+              modifiedPart "summary" [ObligationChangesSummary] ["/r/a"],
+              modifiedPart "unmodified" [] [],
+              (modifiedPart "only-changes" [ObligationChangesMarked] ["/r/a"]) {owedPartOwedTo = Map.singleton "recipients" [ObligationChangesMarked]}
+            ]
+        )
+        emptyFulfilments {fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30))}
+        noInputs
+          { fulfilInputsSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), source [("LICENSE", "mit")] []) | name <- ["dated-files", "files", "marked", "marked-dated", "diff", "summary", "unmodified", "only-changes"]],
+            fulfilInputsChanges =
+              Map.fromList
+                [ record "/r/a" (Just ["a.patch"]) ["b.c", "a.c"] (Just ["a.c"]) ["--- a/b.c\n+++ b/b.c\n", "\xff\xfe"],
+                  record "/r/b" Nothing ["c.c", "a.c"] Nothing ["--- a/c.c\n+++ b/c.c\n", "--- a/a.c\n+++ b/a.c\n"]
+                ]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic =
+                [ Part "dated-files" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) (Just ["a.c", "b.c"]) Nothing Nothing)),
+                  Part "diff" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing (Just "--- a/b.c\n+++ b/b.c\nFiles a/a.c and b/a.c differ\n") Nothing)),
+                  Part "files" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing (Just ["a.c", "b.c", "c.c"]) Nothing Nothing)),
+                  Part "marked" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
+                  Part "marked-dated" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) Nothing Nothing Nothing)),
+                  Part "only-changes" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
+                  Part "summary" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing (Just "Patched with a.patch. Edited without a patch: a.c."))),
+                  Part "unmodified" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
+                ]
+            }
+
+    it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
+      fulfil
+        ( Obligations
+            [ (owing "undated" SectionStatic [LicenseNameMIT] False False)
+                { owedPartOwedTo = Map.singleton "recipients" [ObligationChangesDated],
+                  owedPartChanges = [StorePath "/r/a"]
+                },
+              (owing "unrecorded" SectionStatic [LicenseNameMIT] False False)
+                { owedPartOwedTo = Map.singleton "recipients" [ObligationChangesMarked],
+                  owedPartChanges = [StorePath "/r/gone"]
+                },
+              (owing "unrecorded-anywhere" SectionStatic [LicenseNameMIT] False False)
+                { owedPartOwedTo = Map.singleton "recipients" [ObligationChangesMarked]
+                }
+            ]
+        )
+        emptyFulfilments
+        noInputs
+          { fulfilInputsChanges =
+              Map.singleton
+                (StorePath "/r/a")
+                RecordedChanges
+                  { recordedChangesRecord =
+                      ChangesRecord
+                        { changesRecordPatches = Just [],
+                          changesRecordFiles = ["a.c"],
+                          changesRecordEditedFiles = Just ["a.c"]
+                        },
+                    recordedChangesDiffs = ["diff"]
+                  }
+          }
+        `shouldBe` Left
+          [ FulfilProblemNoChangesDate "undated",
+            FulfilProblemChangesUnrecorded "unrecorded",
+            FulfilProblemChangesUnrecorded "unrecorded-anywhere"
+          ]
+
     it "keeps where the notice of code is that only one of several parts of a name vendors" $
       fulfil
         ( Obligations
@@ -673,9 +768,30 @@ spec = do
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/z", source [("LICENSE", "mit")] [])]}
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "z" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] []],
-              licensesDynamic = [Part "z" "2" [LicenseNameMIT] (Just "mit") [] []]
+            { licensesStatic = [Part "z" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] [] Nothing],
+              licensesDynamic = [Part "z" "2" [LicenseNameMIT] (Just "mit") [] [] Nothing]
             }
+
+  describe "summariseChanges" $ do
+    let record patches files editedFiles =
+          ChangesRecord
+            { changesRecordPatches = patches,
+              changesRecordFiles = files,
+              changesRecordEditedFiles = editedFiles
+            }
+    it "names the patches and the files edited without one" $
+      summariseChanges (record (Just ["a.patch", "b.patch"]) ["a.c", "b.c", "c.c"] (Just ["b.c", "c.c"]))
+        `shouldBe` "Patched with a.patch, b.patch. Edited without a patch: b.c, c.c."
+
+    it "names only the patches where nothing else edited a file" $
+      summariseChanges (record (Just ["a.patch"]) ["a.c"] (Just [])) `shouldBe` "Patched with a.patch."
+
+    it "names only the files edited where there are no patches" $
+      summariseChanges (record (Just []) ["a.c"] (Just ["a.c"])) `shouldBe` "Edited without a patch: a.c."
+
+    it "names every file changed where which a patch changed is not known" $ do
+      summariseChanges (record (Just ["a.patch"]) ["a.c", "b.c"] Nothing) `shouldBe` "Patched with a.patch. Changed: a.c, b.c."
+      summariseChanges (record Nothing ["a.c"] Nothing) `shouldBe` "Changed: a.c."
 
   describe "renderFulfilProblem" $
     it "says what to do about every problem" $
@@ -703,5 +819,7 @@ spec = do
               FulfilProblemExcludedMissing "a" "COPYING",
               FulfilProblemSourcesUnconfirmed SectionDynamic "a",
               FulfilProblemSourcesUnconfirmed SectionShipped "a",
-              FulfilProblemSourcesUnneeded "a"
+              FulfilProblemSourcesUnneeded "a",
+              FulfilProblemChangesUnrecorded "a",
+              FulfilProblemNoChangesDate "a"
             ]

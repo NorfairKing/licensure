@@ -12,6 +12,8 @@ module Licensure
     renderSection,
     parseSection,
     Part (..),
+    Changes (..),
+    ChangesDate (..),
     VendoredPart (..),
     module Licensure.LicenseName,
     module Licensure.LicenseExpression,
@@ -25,6 +27,7 @@ import Autodocodec
 import qualified Data.ByteString.Lazy as LB
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Data.Time.Calendar (Day, toGregorian)
 import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Text ()
@@ -111,7 +114,10 @@ data Part = Part
     partVendored :: ![VendoredPart],
     -- | The store paths of its source and the patches it is built with, which
     -- come with what is distributed when that refers to the licenses file.
-    partSources :: ![Text]
+    partSources :: ![Text],
+    -- | What its licenses ask of the changes made to it, where it was
+    -- modified and they ask anything, and only that.
+    partChanges :: !(Maybe Changes)
   }
   deriving (Show, Eq, Generic)
 
@@ -127,6 +133,52 @@ instance HasCodec Part where
         <*> optionalFieldOrNull "text" "Its license files" .= partText
         <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
         <*> optionalFieldWithOmittedDefault "sources" [] "The store paths of its source and patches" .= partSources
+        <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
+
+-- | What the licenses of a part ask of the changes made to it before it was
+-- built: each of these only where one of them asks for it, so that there are
+-- any changes at all is the notice that it was modified.
+data Changes = Changes
+  { changesDate :: !(Maybe ChangesDate),
+    -- | The files that were changed, by their path inside its source.
+    changesFiles :: !(Maybe [Text]),
+    -- | How they were changed, as a unified diff of each of them, with the
+    -- hashes of the store paths in it replaced by e's.
+    changesDiff :: !(Maybe Text),
+    -- | A brief summary of the changes, from the names of the patches applied
+    -- and the files that were edited without a patch.
+    changesSummary :: !(Maybe Text)
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity Changes
+
+instance HasCodec Changes where
+  codec =
+    object "Changes" $
+      Changes
+        <$> optionalField "date" "The date by which every change was made" .= changesDate
+        <*> optionalField "files" "The files that were changed" .= changesFiles
+        <*> optionalField "diff" "How they were changed" .= changesDiff
+        <*> optionalField "summary" "A brief summary of the changes" .= changesSummary
+
+-- | The date by which every change made to what is distributed was made:
+-- that of the revision of nixpkgs it is built from, unless the distributor
+-- gives another.
+newtype ChangesDate = ChangesDate {unChangesDate :: Day}
+  deriving (Show, Eq)
+
+-- | A date of a year written with four digits, which is all ISO 8601 writes
+-- without agreement, and what JSON holds the date as.
+instance Validity ChangesDate where
+  -- [allow:HsValidateExtendsGeneric] Day has no Validity instance, so there is
+  -- nothing generic to validate before the year.
+  validate (ChangesDate day) =
+    let (year, _, _) = toGregorian day
+     in declare "Its year has four digits" (year >= 0 && year <= 9999)
+
+instance HasCodec ChangesDate where
+  codec = dimapCodec ChangesDate unChangesDate codec
 
 data VendoredPart = VendoredPart
   { vendoredPartName :: !Text,

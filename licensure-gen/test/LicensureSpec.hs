@@ -18,6 +18,8 @@ spec :: Spec
 spec = do
   genValidSpec @Licenses
   genValidSpec @Part
+  genValidSpec @Changes
+  genValidSpec @ChangesDate
   genValidSpec @VendoredPart
   genValidSpec @Section
 
