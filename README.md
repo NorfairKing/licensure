@@ -151,7 +151,15 @@ licenses = pkgs.licensure.licenses {
         excludedFiles = [ "COPYING" ];
         reason = "COPYING is the license of its programs, which are not shipped.";
       };
-      # That what nixpkgs builds it from is all of its source, or what is.
+      # That what nixpkgs builds it from, its src and patches, is all of its
+      # source, or what is.
+      # Where its build edits its source without a patch, such as a hook that
+      # substitutes in a file or one that takes a revision of a cabal file,
+      # licensure lists with them the record of its changes, whose diffs show
+      # those edits, and fails where they cannot, such as for a binary file,
+      # until paths gives what is.
+      # The scripts that build it are owed besides, where its licenses count
+      # them as part of its source, as policy.declared.buildScripts.
       sources = {
         paths = [ ];                                        # default [ ]
         reason = "nixpkgs builds it from its src and patches alone.";

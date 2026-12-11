@@ -202,9 +202,15 @@ fulfilPart inputs date (fulfilment, origin) part =
           OriginUser -> Left [FulfilProblemSourcesUnneeded name]
           OriginKnown -> Right []
         (True, Nothing) -> Left [FulfilProblemSourcesUnconfirmed (owedPartUse part) name]
-        (True, Just sources) -> case fromMaybe (owedPartSources part) (sourcesFulfilmentPaths sources) of
-          [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          paths -> Right (map unStorePath paths)
+        (True, Just sources) -> case (sourcesFulfilmentPaths sources, owedPartSources part) of
+          (Just paths@(_ : _), _) -> Right (map unStorePath paths)
+          (Just [], _) -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          (Nothing, []) -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          (Nothing, paths) ->
+            let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record (fulfilInputsChanges inputs)], not (null (editedFiles recorded))]
+             in if all (editsShown . snd) edited
+                  then Right (map unStorePath (paths ++ map fst edited))
+                  else Left [FulfilProblemEditsUnshown name]
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source hasText (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -255,6 +261,25 @@ changesFor inputs date part =
                           changesSummary = if owes ObligationChangesSummary then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
                         }
                   )
+
+-- | The files that a record says the hooks of a build changed without a
+-- patch, or every file it lists where which those are is not known.
+editedFiles :: RecordedChanges -> [Text]
+editedFiles recorded =
+  let record = recordedChangesRecord recorded
+   in fromMaybe (changesRecordFiles record) (changesRecordEditedFiles record)
+
+-- | Whether the diff a record holds of every file a build changed without a
+-- patch shows how it changed, as a unified diff does, so that the source it
+-- was built from follows from its src, its patches and the record, but for
+-- the hashes of store paths that the record replaces.
+editsShown :: RecordedChanges -> Bool
+editsShown recorded =
+  and
+    [ "--- " `SB.isPrefixOf` diff
+    | (file, diff) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
+      file `elem` editedFiles recorded
+    ]
 
 -- | A brief summary of the changes a record lists: the names of the patches
 -- applied, and the files edited without a patch, or where which those are is
@@ -477,6 +502,7 @@ data FulfilProblem
   | FulfilProblemSourcesUnneeded !Text
   | FulfilProblemChangesUnrecorded !Text
   | FulfilProblemNoChangesDate !Text
+  | FulfilProblemEditsUnshown !Text
   deriving (Show, Eq)
 
 renderFulfilProblem :: FulfilProblem -> String
@@ -523,3 +549,5 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
   FulfilProblemNoChangesDate name ->
     unwords [concat [Text.unpack name, ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
+  FulfilProblemEditsUnshown name ->
+    unwords [concat [Text.unpack name, ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]

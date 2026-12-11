@@ -749,6 +749,51 @@ spec = do
           }
         `shouldBe` Right noLicenses {licensesStatic = [Part "holder" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
 
+    it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
+      let record path editedFiles diffs =
+            ( StorePath path,
+              RecordedChanges
+                { recordedChangesRecord =
+                    ChangesRecord
+                      { changesRecordPatches = Just ["a.patch"],
+                        changesRecordFiles = ["a.c", "b.cabal"],
+                        changesRecordEditedFiles = editedFiles
+                      },
+                  recordedChangesDiffs = diffs
+                }
+            )
+      let changedPart name records = (owing name SectionShipped [LicenseNameMPL2] False True) {owedPartChanges = map StorePath records}
+      let given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/given/all"]) "This is all of it.")}
+      let inputs =
+            noInputs
+              { fulfilInputsChanges =
+                  Map.fromList
+                    [ record "/r/patched" (Just []) ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/edited" (Just ["b.cabal"]) ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/unknown" Nothing ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/binary" (Just ["b.cabal"]) ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"],
+                      record "/r/binary-patched" (Just ["a.c"]) ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"]
+                    ]
+              }
+      fulfil
+        (Obligations [changedPart name [path] | (name, path) <- [("patched", "/r/patched"), ("edited", "/r/edited"), ("unknown", "/r/unknown"), ("binary-patched", "/r/binary-patched")]])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [(name, confirmed) | name <- ["patched", "edited", "unknown", "binary-patched"]]}
+        inputs
+        `shouldBe` Right
+          noLicenses
+            { licensesShipped =
+                [ Part "binary-patched" "1" [LicenseNameMPL2] Nothing [] ["/src/binary-patched", "/r/binary-patched"] Nothing,
+                  Part "edited" "1" [LicenseNameMPL2] Nothing [] ["/src/edited", "/r/edited"] Nothing,
+                  Part "patched" "1" [LicenseNameMPL2] Nothing [] ["/src/patched"] Nothing,
+                  Part "unknown" "1" [LicenseNameMPL2] Nothing [] ["/src/unknown", "/r/unknown"] Nothing
+                ]
+            }
+      fulfil
+        (Obligations [changedPart "binary" ["/r/binary"], changedPart "given" ["/r/binary"]])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("binary", confirmed), ("given", given)]}
+        inputs
+        `shouldBe` Left [FulfilProblemEditsUnshown "binary"]
+
     it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
       fulfil
         ( Obligations
@@ -850,5 +895,6 @@ spec = do
               FulfilProblemSourcesUnconfirmed SectionShipped "a",
               FulfilProblemSourcesUnneeded "a",
               FulfilProblemChangesUnrecorded "a",
-              FulfilProblemNoChangesDate "a"
+              FulfilProblemNoChangesDate "a",
+              FulfilProblemEditsUnshown "a"
             ]

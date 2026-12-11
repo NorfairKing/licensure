@@ -21,3 +21,4 @@ a: it is a shipped part whose source must come along, and licensure only knows w
 a: its entry gives its sources, but it does not owe them, so they can go.
 a: its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said.
 a: its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate.
+a: its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths.
