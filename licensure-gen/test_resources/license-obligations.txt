@@ -628,146 +628,146 @@ BSD-3-Clause, embedded, both, modified, receiving in an advertised consumer prod
 BSD-3-Clause, embedded, both, modified, over a network: notice (its permission notice)
 BSD-3-Clause, embedded, both, modified, neither: nothing
 BSD-3-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
-BSD-4-Clause, static, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, static, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, static, object, unmodified, over a network: nothing
 BSD-4-Clause, static, object, unmodified, neither: nothing
-BSD-4-Clause, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, static, object, modified, receiving: notice (condition 2)
-BSD-4-Clause, static, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, static, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, static, object, modified, over a network: nothing
 BSD-4-Clause, static, object, modified, neither: nothing
-BSD-4-Clause, static, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, dynamic, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, dynamic, object, unmodified, over a network: nothing
 BSD-4-Clause, dynamic, object, unmodified, neither: nothing
-BSD-4-Clause, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, dynamic, object, modified, receiving: notice (condition 2)
-BSD-4-Clause, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, dynamic, object, modified, over a network: nothing
 BSD-4-Clause, dynamic, object, modified, neither: nothing
-BSD-4-Clause, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, dynamic, with scripts, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, dynamic, with scripts, unmodified, over a network: nothing
 BSD-4-Clause, dynamic, with scripts, unmodified, neither: nothing
-BSD-4-Clause, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, dynamic, with scripts, modified, receiving: notice (condition 2)
-BSD-4-Clause, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, dynamic, with scripts, modified, over a network: nothing
 BSD-4-Clause, dynamic, with scripts, modified, neither: nothing
-BSD-4-Clause, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, object, unmodified, over a network: nothing
 BSD-4-Clause, shipped, object, unmodified, neither: nothing
-BSD-4-Clause, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, object, modified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, object, modified, over a network: nothing
 BSD-4-Clause, shipped, object, modified, neither: nothing
-BSD-4-Clause, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, source, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, source, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, source, unmodified, over a network: nothing
 BSD-4-Clause, shipped, source, unmodified, neither: nothing
-BSD-4-Clause, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, source, modified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, source, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, source, modified, over a network: nothing
 BSD-4-Clause, shipped, source, modified, neither: nothing
-BSD-4-Clause, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, with scripts, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, with scripts, unmodified, over a network: nothing
 BSD-4-Clause, shipped, with scripts, unmodified, neither: nothing
-BSD-4-Clause, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, shipped, with scripts, modified, receiving: notice (condition 2)
-BSD-4-Clause, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, shipped, with scripts, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause, shipped, with scripts, modified, over a network: nothing
 BSD-4-Clause, shipped, with scripts, modified, neither: nothing
-BSD-4-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, embedded, both, unmodified, receiving: notice (condition 2)
-BSD-4-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, embedded, both, unmodified, over a network: notice (condition 2)
+BSD-4-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
 BSD-4-Clause, embedded, both, unmodified, neither: nothing
-BSD-4-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, embedded, both, modified, receiving: notice (condition 2)
-BSD-4-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause, embedded, both, modified, over a network: notice (condition 2)
+BSD-4-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, embedded, both, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, embedded, both, modified, over a network: notice (conditions 1 and 2)
 BSD-4-Clause, embedded, both, modified, neither: nothing
-BSD-4-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, static, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, static, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, static, object, unmodified, over a network: nothing
 BSD-4-Clause-UC, static, object, unmodified, neither: nothing
-BSD-4-Clause-UC, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, static, object, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, static, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, static, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, static, object, modified, over a network: nothing
 BSD-4-Clause-UC, static, object, modified, neither: nothing
-BSD-4-Clause-UC, static, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, dynamic, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, dynamic, object, unmodified, over a network: nothing
 BSD-4-Clause-UC, dynamic, object, unmodified, neither: nothing
-BSD-4-Clause-UC, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, dynamic, object, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, dynamic, object, modified, over a network: nothing
 BSD-4-Clause-UC, dynamic, object, modified, neither: nothing
-BSD-4-Clause-UC, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, dynamic, with scripts, unmodified, over a network: nothing
 BSD-4-Clause-UC, dynamic, with scripts, unmodified, neither: nothing
-BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, dynamic, with scripts, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, dynamic, with scripts, modified, over a network: nothing
 BSD-4-Clause-UC, dynamic, with scripts, modified, neither: nothing
-BSD-4-Clause-UC, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, object, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, object, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, object, unmodified, over a network: nothing
 BSD-4-Clause-UC, shipped, object, unmodified, neither: nothing
-BSD-4-Clause-UC, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, object, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, object, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, object, modified, over a network: nothing
 BSD-4-Clause-UC, shipped, object, modified, neither: nothing
-BSD-4-Clause-UC, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, source, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, source, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, source, unmodified, over a network: nothing
 BSD-4-Clause-UC, shipped, source, unmodified, neither: nothing
-BSD-4-Clause-UC, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, source, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, source, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, source, modified, over a network: nothing
 BSD-4-Clause-UC, shipped, source, modified, neither: nothing
-BSD-4-Clause-UC, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, with scripts, unmodified, over a network: nothing
 BSD-4-Clause-UC, shipped, with scripts, unmodified, neither: nothing
-BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, shipped, with scripts, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, shipped, with scripts, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSD-4-Clause-UC, shipped, with scripts, modified, over a network: nothing
 BSD-4-Clause-UC, shipped, with scripts, modified, neither: nothing
-BSD-4-Clause-UC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, embedded, both, unmodified, receiving: notice (condition 2)
-BSD-4-Clause-UC, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, embedded, both, unmodified, over a network: notice (condition 2)
+BSD-4-Clause-UC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
 BSD-4-Clause-UC, embedded, both, unmodified, neither: nothing
-BSD-4-Clause-UC, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, embedded, both, modified, receiving: notice (condition 2)
-BSD-4-Clause-UC, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-BSD-4-Clause-UC, embedded, both, modified, over a network: notice (condition 2)
+BSD-4-Clause-UC, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, embedded, both, modified, receiving: notice (conditions 1 and 2)
+BSD-4-Clause-UC, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, embedded, both, modified, over a network: notice (conditions 1 and 2)
 BSD-4-Clause-UC, embedded, both, modified, neither: nothing
-BSD-4-Clause-UC, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
+BSD-4-Clause-UC, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 BSL-1.0, static, object, unmodified, receiving: nothing
 BSL-1.0, static, object, unmodified, receiving in an advertised consumer product: nothing
 BSL-1.0, static, object, unmodified, over a network: nothing
@@ -3078,76 +3078,76 @@ OFL-1.1, embedded, both, modified, receiving in an advertised consumer product: 
 OFL-1.1, embedded, both, modified, over a network: notice (condition 2)
 OFL-1.1, embedded, both, modified, neither: nothing
 OFL-1.1, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2)
-OpenSSL, static, object, unmodified, receiving: notice (condition 2)
-OpenSSL, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, static, object, unmodified, over a network: nothing
 OpenSSL, static, object, unmodified, neither: nothing
-OpenSSL, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, static, object, modified, receiving: notice (condition 2)
-OpenSSL, static, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, static, object, modified, over a network: nothing
 OpenSSL, static, object, modified, neither: nothing
-OpenSSL, static, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, object, unmodified, receiving: notice (condition 2)
-OpenSSL, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, dynamic, object, unmodified, over a network: nothing
 OpenSSL, dynamic, object, unmodified, neither: nothing
-OpenSSL, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, object, modified, receiving: notice (condition 2)
-OpenSSL, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, dynamic, object, modified, over a network: nothing
 OpenSSL, dynamic, object, modified, neither: nothing
-OpenSSL, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, with scripts, unmodified, receiving: notice (condition 2)
-OpenSSL, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, dynamic, with scripts, unmodified, over a network: nothing
 OpenSSL, dynamic, with scripts, unmodified, neither: nothing
-OpenSSL, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, dynamic, with scripts, modified, receiving: notice (condition 2)
-OpenSSL, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, dynamic, with scripts, modified, over a network: nothing
 OpenSSL, dynamic, with scripts, modified, neither: nothing
-OpenSSL, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, object, unmodified, receiving: notice (condition 2)
-OpenSSL, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, object, unmodified, over a network: nothing
 OpenSSL, shipped, object, unmodified, neither: nothing
-OpenSSL, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, object, modified, receiving: notice (condition 2)
-OpenSSL, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, object, modified, over a network: nothing
 OpenSSL, shipped, object, modified, neither: nothing
-OpenSSL, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, source, unmodified, receiving: notice (condition 2)
-OpenSSL, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, source, unmodified, over a network: nothing
 OpenSSL, shipped, source, unmodified, neither: nothing
-OpenSSL, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, source, modified, receiving: notice (condition 2)
-OpenSSL, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, source, modified, over a network: nothing
 OpenSSL, shipped, source, modified, neither: nothing
-OpenSSL, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, with scripts, unmodified, receiving: notice (condition 2)
-OpenSSL, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, with scripts, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, with scripts, unmodified, over a network: nothing
 OpenSSL, shipped, with scripts, unmodified, neither: nothing
-OpenSSL, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, shipped, with scripts, modified, receiving: notice (condition 2)
-OpenSSL, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, shipped, with scripts, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 OpenSSL, shipped, with scripts, modified, over a network: nothing
 OpenSSL, shipped, with scripts, modified, neither: nothing
-OpenSSL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, unmodified, receiving: notice (condition 2)
-OpenSSL, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, unmodified, over a network: notice (condition 2)
+OpenSSL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
+OpenSSL, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
 OpenSSL, embedded, both, unmodified, neither: nothing
-OpenSSL, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, modified, receiving: notice (condition 2)
-OpenSSL, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) advertising-acknowledgement (condition 3)
-OpenSSL, embedded, both, modified, over a network: notice (condition 2)
+OpenSSL, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, modified, receiving: notice (conditions 1 and 2)
+OpenSSL, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, modified, over a network: notice (conditions 1 and 2)
 OpenSSL, embedded, both, modified, neither: nothing
-OpenSSL, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) advertising-acknowledgement (condition 3)
+OpenSSL, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3)
 PostgreSQL, static, object, unmodified, receiving: notice (its permission notice)
 PostgreSQL, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 PostgreSQL, static, object, unmodified, over a network: nothing
@@ -4408,76 +4408,76 @@ GPL-1.0-or-later, embedded, both, modified, receiving in an advertised consumer 
 GPL-1.0-or-later, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b))
 GPL-1.0-or-later, embedded, both, modified, neither: nothing
 GPL-1.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b))
-Info-ZIP, static, object, unmodified, receiving: notice (condition 2)
-Info-ZIP, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, static, object, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, static, object, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, static, object, unmodified, over a network: nothing
 Info-ZIP, static, object, unmodified, neither: nothing
-Info-ZIP, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, static, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, static, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, static, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, static, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, static, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, static, object, modified, over a network: nothing
 Info-ZIP, static, object, modified, neither: nothing
-Info-ZIP, static, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, dynamic, object, unmodified, receiving: notice (condition 2)
-Info-ZIP, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, static, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, object, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, dynamic, object, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, dynamic, object, unmodified, over a network: nothing
 Info-ZIP, dynamic, object, unmodified, neither: nothing
-Info-ZIP, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, dynamic, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, dynamic, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, dynamic, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, dynamic, object, modified, over a network: nothing
 Info-ZIP, dynamic, object, modified, neither: nothing
-Info-ZIP, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, dynamic, with scripts, unmodified, receiving: notice (condition 2)
-Info-ZIP, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, dynamic, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, with scripts, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, dynamic, with scripts, unmodified, over a network: nothing
 Info-ZIP, dynamic, with scripts, unmodified, neither: nothing
-Info-ZIP, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, dynamic, with scripts, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, dynamic, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, dynamic, with scripts, modified, over a network: nothing
 Info-ZIP, dynamic, with scripts, modified, neither: nothing
-Info-ZIP, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, object, unmodified, receiving: notice (condition 2)
-Info-ZIP, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, object, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, shipped, object, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, object, unmodified, over a network: nothing
 Info-ZIP, shipped, object, unmodified, neither: nothing
-Info-ZIP, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, shipped, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, shipped, object, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, shipped, object, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, object, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, shipped, object, modified, over a network: nothing
 Info-ZIP, shipped, object, modified, neither: nothing
-Info-ZIP, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, source, unmodified, receiving: notice (condition 2)
-Info-ZIP, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, shipped, object, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, source, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, shipped, source, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, source, unmodified, over a network: nothing
 Info-ZIP, shipped, source, unmodified, neither: nothing
-Info-ZIP, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, shipped, source, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, shipped, source, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, shipped, source, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, source, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, shipped, source, modified, over a network: nothing
 Info-ZIP, shipped, source, modified, neither: nothing
-Info-ZIP, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, with scripts, unmodified, receiving: notice (condition 2)
-Info-ZIP, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Info-ZIP, shipped, source, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, with scripts, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
 Info-ZIP, shipped, with scripts, unmodified, over a network: nothing
 Info-ZIP, shipped, with scripts, unmodified, neither: nothing
-Info-ZIP, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, shipped, with scripts, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, shipped, with scripts, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, shipped, with scripts, modified, over a network: nothing
 Info-ZIP, shipped, with scripts, modified, neither: nothing
-Info-ZIP, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, embedded, both, unmodified, receiving: notice (condition 2)
-Info-ZIP, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2)
-Info-ZIP, embedded, both, unmodified, over a network: notice (condition 2)
+Info-ZIP, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, embedded, both, unmodified, receiving: notice (its first and second restrictions)
+Info-ZIP, embedded, both, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
+Info-ZIP, embedded, both, unmodified, over a network: notice (its first and second restrictions)
 Info-ZIP, embedded, both, unmodified, neither: nothing
-Info-ZIP, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2)
-Info-ZIP, embedded, both, modified, receiving: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
-Info-ZIP, embedded, both, modified, over a network: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, embedded, both, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
+Info-ZIP, embedded, both, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, embedded, both, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction)
+Info-ZIP, embedded, both, modified, over a network: notice (its first and second restrictions) changes-marked (its third restriction)
 Info-ZIP, embedded, both, modified, neither: nothing
-Info-ZIP, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Info-ZIP, embedded, both, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction)
 Python-2.0, static, object, unmodified, receiving: notice (§2)
 Python-2.0, static, object, unmodified, receiving in an advertised consumer product: notice (§2)
 Python-2.0, static, object, unmodified, over a network: nothing
@@ -4688,146 +4688,146 @@ Sleepycat, embedded, both, modified, receiving in an advertised consumer product
 Sleepycat, embedded, both, modified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, embedded, both, modified, neither: nothing
 Sleepycat, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
-Spencer-86, static, object, unmodified, receiving: notice (condition 4)
-Spencer-86, static, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, static, object, unmodified, receiving: notice (condition 2)
+Spencer-86, static, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, static, object, unmodified, over a network: nothing
 Spencer-86, static, object, unmodified, neither: nothing
-Spencer-86, static, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, static, object, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, static, object, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, static, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, static, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, static, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, static, object, modified, over a network: nothing
 Spencer-86, static, object, modified, neither: nothing
-Spencer-86, static, object, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, dynamic, object, unmodified, receiving: notice (condition 4)
-Spencer-86, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, static, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, dynamic, object, unmodified, receiving: notice (condition 2)
+Spencer-86, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, dynamic, object, unmodified, over a network: nothing
 Spencer-86, dynamic, object, unmodified, neither: nothing
-Spencer-86, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, dynamic, object, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, dynamic, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, dynamic, object, modified, over a network: nothing
 Spencer-86, dynamic, object, modified, neither: nothing
-Spencer-86, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, dynamic, with scripts, unmodified, receiving: notice (condition 4)
-Spencer-86, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, dynamic, with scripts, unmodified, receiving: notice (condition 2)
+Spencer-86, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, dynamic, with scripts, unmodified, over a network: nothing
 Spencer-86, dynamic, with scripts, unmodified, neither: nothing
-Spencer-86, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, dynamic, with scripts, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, dynamic, with scripts, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, dynamic, with scripts, modified, over a network: nothing
 Spencer-86, dynamic, with scripts, modified, neither: nothing
-Spencer-86, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, object, unmodified, receiving: notice (condition 4)
-Spencer-86, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, object, unmodified, receiving: notice (condition 2)
+Spencer-86, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, shipped, object, unmodified, over a network: nothing
 Spencer-86, shipped, object, unmodified, neither: nothing
-Spencer-86, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, shipped, object, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, object, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, shipped, object, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, object, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, shipped, object, modified, over a network: nothing
 Spencer-86, shipped, object, modified, neither: nothing
-Spencer-86, shipped, object, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, source, unmodified, receiving: notice (condition 4)
-Spencer-86, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, shipped, object, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, source, unmodified, receiving: notice (condition 2)
+Spencer-86, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, shipped, source, unmodified, over a network: nothing
 Spencer-86, shipped, source, unmodified, neither: nothing
-Spencer-86, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, shipped, source, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, source, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, shipped, source, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, source, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, shipped, source, modified, over a network: nothing
 Spencer-86, shipped, source, modified, neither: nothing
-Spencer-86, shipped, source, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, with scripts, unmodified, receiving: notice (condition 4)
-Spencer-86, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, shipped, source, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, with scripts, unmodified, receiving: notice (condition 2)
+Spencer-86, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 2)
 Spencer-86, shipped, with scripts, unmodified, over a network: nothing
 Spencer-86, shipped, with scripts, unmodified, neither: nothing
-Spencer-86, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, shipped, with scripts, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
+Spencer-86, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, shipped, with scripts, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
 Spencer-86, shipped, with scripts, modified, over a network: nothing
 Spencer-86, shipped, with scripts, modified, neither: nothing
-Spencer-86, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-86, embedded, both, unmodified, receiving: notice (condition 4)
-Spencer-86, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 4)
-Spencer-86, embedded, both, unmodified, over a network: notice (condition 4)
+Spencer-86, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-86, embedded, both, unmodified, receiving: notice (condition 2)
+Spencer-86, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2)
+Spencer-86, embedded, both, unmodified, over a network: notice (condition 2)
 Spencer-86, embedded, both, unmodified, neither: nothing
-Spencer-86, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-86, embedded, both, modified, receiving: notice (condition 4) changes-marked (condition 3)
-Spencer-86, embedded, both, modified, receiving in an advertised consumer product: notice (condition 4) changes-marked (condition 3)
-Spencer-86, embedded, both, modified, over a network: notice (condition 4) changes-marked (condition 3)
+Spencer-86, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2)
+Spencer-86, embedded, both, modified, receiving: notice (condition 2) changes-marked (condition 3)
+Spencer-86, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
+Spencer-86, embedded, both, modified, over a network: notice (condition 2) changes-marked (condition 3)
 Spencer-86, embedded, both, modified, neither: nothing
-Spencer-86, embedded, both, modified, receiving without being charged, advertised to: notice (condition 4) changes-marked (condition 3)
-Spencer-99, static, object, unmodified, receiving: notice (condition 4)
-Spencer-99, static, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
+Spencer-99, static, object, unmodified, receiving: notice (its permission notice)
+Spencer-99, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, static, object, unmodified, over a network: nothing
 Spencer-99, static, object, unmodified, neither: nothing
-Spencer-99, static, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, static, object, modified, receiving: notice (condition 4)
-Spencer-99, static, object, modified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, static, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, static, object, modified, receiving: notice (its permission notice)
+Spencer-99, static, object, modified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, static, object, modified, over a network: nothing
 Spencer-99, static, object, modified, neither: nothing
-Spencer-99, static, object, modified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, dynamic, object, unmodified, receiving: notice (condition 4)
-Spencer-99, dynamic, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, static, object, modified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, dynamic, object, unmodified, receiving: notice (its permission notice)
+Spencer-99, dynamic, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, dynamic, object, unmodified, over a network: nothing
 Spencer-99, dynamic, object, unmodified, neither: nothing
-Spencer-99, dynamic, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, dynamic, object, modified, receiving: notice (condition 4)
-Spencer-99, dynamic, object, modified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, dynamic, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, dynamic, object, modified, receiving: notice (its permission notice)
+Spencer-99, dynamic, object, modified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, dynamic, object, modified, over a network: nothing
 Spencer-99, dynamic, object, modified, neither: nothing
-Spencer-99, dynamic, object, modified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, dynamic, with scripts, unmodified, receiving: notice (condition 4)
-Spencer-99, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, dynamic, object, modified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, dynamic, with scripts, unmodified, receiving: notice (its permission notice)
+Spencer-99, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, dynamic, with scripts, unmodified, over a network: nothing
 Spencer-99, dynamic, with scripts, unmodified, neither: nothing
-Spencer-99, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, dynamic, with scripts, modified, receiving: notice (condition 4) changes-summary (condition 3)
-Spencer-99, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (condition 4) changes-summary (condition 3)
+Spencer-99, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, dynamic, with scripts, modified, receiving: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, dynamic, with scripts, modified, over a network: nothing
 Spencer-99, dynamic, with scripts, modified, neither: nothing
-Spencer-99, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (condition 4) changes-summary (condition 3)
-Spencer-99, shipped, object, unmodified, receiving: notice (condition 4)
-Spencer-99, shipped, object, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, shipped, object, unmodified, receiving: notice (its permission notice)
+Spencer-99, shipped, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, shipped, object, unmodified, over a network: nothing
 Spencer-99, shipped, object, unmodified, neither: nothing
-Spencer-99, shipped, object, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, shipped, object, modified, receiving: notice (condition 4)
-Spencer-99, shipped, object, modified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, shipped, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, shipped, object, modified, receiving: notice (its permission notice)
+Spencer-99, shipped, object, modified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, shipped, object, modified, over a network: nothing
 Spencer-99, shipped, object, modified, neither: nothing
-Spencer-99, shipped, object, modified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, shipped, source, unmodified, receiving: notice (condition 4)
-Spencer-99, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, shipped, object, modified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, shipped, source, unmodified, receiving: notice (its permission notice)
+Spencer-99, shipped, source, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, shipped, source, unmodified, over a network: nothing
 Spencer-99, shipped, source, unmodified, neither: nothing
-Spencer-99, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, shipped, source, modified, receiving: notice (condition 4) changes-summary (condition 3)
-Spencer-99, shipped, source, modified, receiving in an advertised consumer product: notice (condition 4) changes-summary (condition 3)
+Spencer-99, shipped, source, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, shipped, source, modified, receiving: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, shipped, source, modified, receiving in an advertised consumer product: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, shipped, source, modified, over a network: nothing
 Spencer-99, shipped, source, modified, neither: nothing
-Spencer-99, shipped, source, modified, receiving without being charged, advertised to: notice (condition 4) changes-summary (condition 3)
-Spencer-99, shipped, with scripts, unmodified, receiving: notice (condition 4)
-Spencer-99, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, shipped, source, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, shipped, with scripts, unmodified, receiving: notice (its permission notice)
+Spencer-99, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 Spencer-99, shipped, with scripts, unmodified, over a network: nothing
 Spencer-99, shipped, with scripts, unmodified, neither: nothing
-Spencer-99, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, shipped, with scripts, modified, receiving: notice (condition 4) changes-summary (condition 3)
-Spencer-99, shipped, with scripts, modified, receiving in an advertised consumer product: notice (condition 4) changes-summary (condition 3)
+Spencer-99, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, shipped, with scripts, modified, receiving: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, shipped, with scripts, modified, over a network: nothing
 Spencer-99, shipped, with scripts, modified, neither: nothing
-Spencer-99, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 4) changes-summary (condition 3)
-Spencer-99, embedded, both, unmodified, receiving: notice (condition 4)
-Spencer-99, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 4)
-Spencer-99, embedded, both, unmodified, over a network: notice (condition 4)
+Spencer-99, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, embedded, both, unmodified, receiving: notice (its permission notice)
+Spencer-99, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, embedded, both, unmodified, over a network: notice (its permission notice)
 Spencer-99, embedded, both, unmodified, neither: nothing
-Spencer-99, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 4)
-Spencer-99, embedded, both, modified, receiving: notice (condition 4) changes-summary (condition 3)
-Spencer-99, embedded, both, modified, receiving in an advertised consumer product: notice (condition 4) changes-summary (condition 3)
-Spencer-99, embedded, both, modified, over a network: notice (condition 4) changes-summary (condition 3)
+Spencer-99, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+Spencer-99, embedded, both, modified, receiving: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, embedded, both, modified, over a network: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, embedded, both, modified, neither: nothing
-Spencer-99, embedded, both, modified, receiving without being charged, advertised to: notice (condition 4) changes-summary (condition 3)
+Spencer-99, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
 TCL, static, object, unmodified, receiving: notice (its permission notice)
 TCL, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
 TCL, static, object, unmodified, over a network: nothing

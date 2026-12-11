@@ -32,17 +32,21 @@ advertisingLicense name noticeCitation advertisingCitation =
     }
 
 bsd4Clause :: License
-bsd4Clause = advertisingLicense LicenseNameBSD4Clause "condition 2" "condition 3"
+bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "condition 3"
 
 bsd4ClauseUC :: License
-bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "condition 2" "condition 3"
+bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3"
 
 bsd43Tahoe :: License
 bsd43Tahoe = advertisingLicense LicenseNameBSD43Tahoe "that the notice is duplicated in all forms" "that advertising materials acknowledge the University"
 
 -- | The licenses of OpenSSL and of SSLeay together.
+-- OpenSSL's condition 6 asks every copy to retain its acknowledgement, which
+-- its notice quotes, so the notice carries it.
+-- SSLeay's condition 4 asks an acknowledgement of code specific to Windows,
+-- which no build for Linux holds.
 openSSL :: License
-openSSL = advertisingLicense LicenseNameOpenSSL "condition 2" "condition 3"
+openSSL = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3"
 
 rsaMD :: License
 rsaMD = advertisingLicense LicenseNameRSAMD "that the notice is retained in copies" "that material mentioning it identifies it as RSA's"

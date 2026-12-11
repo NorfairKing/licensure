@@ -67,7 +67,7 @@ lgpl3 name versions =
     { licenseName = name,
       licenseClauses =
         concat
-          [ permitsEverything "GPL-3.0 §2",
+          [ permitsEverything "GPL-3.0 §2, §4, §5 and §6",
             [ clause "GPL-3.0 §4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
               clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationNotice),
               clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationSource),

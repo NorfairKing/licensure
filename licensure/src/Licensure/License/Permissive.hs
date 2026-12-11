@@ -150,7 +150,7 @@ icu = noticeLicense LicenseNameICU
 -- | The Info-ZIP license, which also asks that altered versions are plainly
 -- marked as such.
 infoZIP :: License
-infoZIP = noticeAndChangesLicense LicenseNameInfoZIP "condition 2" (clause "condition 3" (conveyed .&& modified) (obliges ObligationChangesMarked))
+infoZIP = noticeAndChangesLicense LicenseNameInfoZIP "its first and second restrictions" (clause "its third restriction" (conveyed .&& modified) (obliges ObligationChangesMarked))
 
 isc :: License
 isc = noticeLicense LicenseNameISC
@@ -181,16 +181,17 @@ python2 = noticeAndChangesLicense LicenseNamePython2 "§2" (clause "§3" (convey
 rpiRC4 :: License
 rpiRC4 = noticeLicense LicenseNameRefRPIRC4
 
--- | Henry Spencer's license, which also asks that altered versions are
--- plainly marked.
+-- | Henry Spencer's license, whose condition 2, that the origin of what it
+-- covers is not misrepresented by omission, asks for its notice, and which
+-- also asks that altered versions are plainly marked.
 spencer86 :: License
-spencer86 = noticeAndChangesLicense LicenseNameSpencer86 "condition 4" (clause "condition 3" (conveyed .&& modified) (obliges ObligationChangesMarked))
+spencer86 = noticeAndChangesLicense LicenseNameSpencer86 "condition 2" (clause "condition 3" (conveyed .&& modified) (obliges ObligationChangesMarked))
 
--- | Henry Spencer's later license, which asks that copies in source form
--- indicate the origin and nature of any modifications, which a summary of
--- them does.
+-- | Henry Spencer's later license, which numbers none of its conditions, and
+-- asks that copies in source form indicate the origin and nature of any
+-- modifications, which a summary of them does.
 spencer99 :: License
-spencer99 = noticeAndChangesLicense LicenseNameSpencer99 "condition 4" (clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesSummary))
+spencer99 = noticeAndChangesLicense LicenseNameSpencer99 "its permission notice" (clause "its permission notice" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesSummary))
 
 -- | The permission notice of Sun Microsystems on the math library of FreeBSD,
 -- which musl holds.

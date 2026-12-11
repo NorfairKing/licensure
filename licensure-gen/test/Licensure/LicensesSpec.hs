@@ -289,9 +289,9 @@ spec = do
                      (LicenseNameArtistic2, [("§4", ObligationChangesDiff)]),
                      (LicenseNameEUPL12, [("Article 5, Attribution right", ObligationChangesMarked), ("Article 5, Attribution right", ObligationChangesDated)]),
                      (LicenseNamePython2, [("§3", ObligationChangesSummary)]),
-                     (LicenseNameInfoZIP, [("condition 3", ObligationChangesMarked)]),
+                     (LicenseNameInfoZIP, [("its third restriction", ObligationChangesMarked)]),
                      (LicenseNameSpencer86, [("condition 3", ObligationChangesMarked)]),
-                     (LicenseNameSpencer99, [("condition 3", ObligationChangesSummary)]),
+                     (LicenseNameSpencer99, [("its permission notice", ObligationChangesSummary)]),
                      (LicenseNameBoehmGC, [("its permission notice", ObligationChangesMarked)]),
                      (LicenseNameBzip2106, [("condition 3", ObligationChangesMarked)]),
                      (LicenseNameZlib, [("condition 2", ObligationChangesMarked)]),
@@ -327,10 +327,10 @@ spec = do
         (\form -> evaluate (licenseUnder policy LicenseNameSpencer99) (activityOf SectionShipped form ModifiedChanged recipients))
         [FormSource, FormObject]
         `shouldBe` [ TermsPermitted
-                       [ Activation LicenseNameSpencer99 "condition 4" ObligationNotice,
-                         Activation LicenseNameSpencer99 "condition 3" ObligationChangesSummary
+                       [ Activation LicenseNameSpencer99 "its permission notice" ObligationNotice,
+                         Activation LicenseNameSpencer99 "its permission notice" ObligationChangesSummary
                        ],
-                     TermsPermitted [Activation LicenseNameSpencer99 "condition 4" ObligationNotice]
+                     TermsPermitted [Activation LicenseNameSpencer99 "its permission notice" ObligationNotice]
                    ]
 
     it "owes the notice of zlib, and that changes to it are marked, only for copies in source form, as its conditions 2 and 3 say" $

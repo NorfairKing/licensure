@@ -78,7 +78,7 @@ gplJointCombination = clause "§13" combined (permitsWholeUnder (WholeLicensesOn
 gpl3Clauses :: LicenseName -> [Clause]
 gpl3Clauses name =
   concat
-    [ permitsEverything "§2",
+    [ permitsEverything "§2, §4, §5 and §6",
       [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationNotice),
         clause "§6" (conveyed .&& objectForm) (obliges ObligationSource),
