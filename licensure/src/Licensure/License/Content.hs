@@ -1,7 +1,6 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Licenses for works other than code, which licensure takes as combining
--- into no whole under another license.
+-- | Licenses for works other than code.
 module Licensure.License.Content
   ( ccBY4,
     ofl11,
@@ -9,6 +8,7 @@ module Licensure.License.Content
 where
 
 import Licensure.License
+import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
 ccBY4 :: License
@@ -16,10 +16,12 @@ ccBY4 =
   License
     { licenseName = LicenseNameCCBY4,
       licenseClauses = permitsEverything "§2(a)" ++ [clause "§3(a)" conveyed (obliges ObligationNotice)],
-      licenseCombinesInto = CombinesIntoOnly [],
+      licenseCombinesInto = CombinesIntoOnly gpl2Family,
       licenseVersions = []
     }
 
+-- | The SIL Open Font License, which licensure takes as combining into no
+-- whole under another license.
 ofl11 :: License
 ofl11 =
   License

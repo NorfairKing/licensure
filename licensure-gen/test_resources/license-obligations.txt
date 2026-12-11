@@ -94,37 +94,37 @@ AGPL-3.0-or-later, embedded, modified, receiving: notice (§4) source (§6) chan
 AGPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (§4) source (§6) changes-stated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) installation-information (§6)
 AGPL-3.0-or-later, embedded, modified, over a network: notice (§4) source (§6) changes-stated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) network-source (§13)
 AGPL-3.0-or-later, embedded, modified, neither: nothing
-Apache-2.0, static, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0, static, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
+Apache-2.0, static, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0, static, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0, static, unmodified, over a network: nothing
 Apache-2.0, static, unmodified, neither: nothing
-Apache-2.0, static, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0, static, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0, static, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0, static, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0, static, modified, over a network: nothing
 Apache-2.0, static, modified, neither: nothing
-Apache-2.0, dynamic, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
+Apache-2.0, dynamic, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0, dynamic, unmodified, over a network: nothing
 Apache-2.0, dynamic, unmodified, neither: nothing
-Apache-2.0, dynamic, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0, dynamic, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0, dynamic, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0, dynamic, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0, dynamic, modified, over a network: nothing
 Apache-2.0, dynamic, modified, neither: nothing
-Apache-2.0, shipped, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
+Apache-2.0, shipped, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0, shipped, unmodified, over a network: nothing
 Apache-2.0, shipped, unmodified, neither: nothing
-Apache-2.0, shipped, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0, shipped, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0, shipped, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0, shipped, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0, shipped, modified, over a network: nothing
 Apache-2.0, shipped, modified, neither: nothing
-Apache-2.0, embedded, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
-Apache-2.0, embedded, unmodified, over a network: notice (§4(a) and §4(c))
+Apache-2.0, embedded, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
+Apache-2.0, embedded, unmodified, over a network: notice (§4(a) and §4(d))
 Apache-2.0, embedded, unmodified, neither: nothing
-Apache-2.0, embedded, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0, embedded, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0, embedded, modified, over a network: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0, embedded, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0, embedded, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0, embedded, modified, over a network: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0, embedded, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, static, unmodified, receiving: nothing
 Apache-2.0 WITH LLVM-exception, static, unmodified, receiving in an advertised consumer product: nothing
@@ -134,20 +134,20 @@ Apache-2.0 WITH LLVM-exception, static, modified, receiving: nothing
 Apache-2.0 WITH LLVM-exception, static, modified, receiving in an advertised consumer product: nothing
 Apache-2.0 WITH LLVM-exception, static, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, static, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
+Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0 WITH LLVM-exception, dynamic, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, dynamic, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, dynamic, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0 WITH LLVM-exception, dynamic, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, dynamic, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving: notice (§4(a) and §4(c))
-Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(c))
+Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0 WITH LLVM-exception, shipped, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, shipped, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, shipped, modified, receiving: notice (§4(a) and §4(c)) changes-stated (§4(b))
-Apache-2.0 WITH LLVM-exception, shipped, modified, receiving in an advertised consumer product: notice (§4(a) and §4(c)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, shipped, modified, receiving: notice (§4(a) and §4(d)) changes-stated (§4(b))
+Apache-2.0 WITH LLVM-exception, shipped, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changes-stated (§4(b))
 Apache-2.0 WITH LLVM-exception, shipped, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, shipped, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, embedded, unmodified, receiving: nothing
@@ -638,133 +638,133 @@ GPL-3.0-or-later, embedded, modified, receiving: notice (§4) source (§6) chang
 GPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (§4) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) installation-information (§6)
 GPL-3.0-or-later, embedded, modified, over a network: notice (§4) source (§6) changes-stated (§5(a)) combined-under GPL-3.0-or-later (§5(c))
 GPL-3.0-or-later, embedded, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, static, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, dynamic, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, receiving: notice (§4) source (§6)
+GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, receiving in an advertised consumer product: notice (§4) source (§6) installation-information (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, receiving: notice (§4) source (§6) changes-stated (§5(a))
+GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, receiving in an advertised consumer product: notice (§4) source (§6) changes-stated (§5(a)) installation-information (§6)
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, modified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, over a network: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, unmodified, neither: nothing
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, over a network: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, receiving: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, static, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, dynamic, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (§1) source (§3)
+GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§1) source (§3)
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, receiving: notice (§1) source (§3) changes-stated (§2(a))
+GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§3) changes-stated (§2(a))
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, modified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, over a network: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, unmodified, neither: nothing
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, over a network: notice (the notice the exception leaves)
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, receiving: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, static, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, static, modified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, static, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, dynamic, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (§1) source (§3)
+GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§1) source (§3)
 GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, shipped, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, receiving: notice (§1) source (§3) changes-stated (§2(a))
+GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§3) changes-stated (§2(a))
 GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, shipped, modified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, over a network: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, unmodified, neither: nothing
-GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, receiving: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, over a network: notice (the notice the exception leaves)
+GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, receiving: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: nothing
+GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, receiving in an advertised consumer product: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, dynamic, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving: notice (§1) source (§4)
+LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§1) source (§4)
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, receiving: notice (§1) source (§4) changes-stated (§2(b))
+LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, modified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, over a network: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, unmodified, neither: nothing
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, receiving: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, over a network: notice (the notice the exception leaves)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, receiving: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, receiving in an advertised consumer product: nothing
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, modified, neither: nothing
 LicenseRef-HP-SGI-STL, static, unmodified, receiving: notice (its permission notice)
 LicenseRef-HP-SGI-STL, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
@@ -894,37 +894,37 @@ LicenseRef-Costello-Punycode, embedded, modified, receiving: notice (its permiss
 LicenseRef-Costello-Punycode, embedded, modified, receiving in an advertised consumer product: notice (its permission notice)
 LicenseRef-Costello-Punycode, embedded, modified, over a network: notice (its permission notice)
 LicenseRef-Costello-Punycode, embedded, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, static, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, receiving in an advertised consumer product: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, dynamic, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, receiving: notice (§4) source (§6)
+GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, receiving in an advertised consumer product: notice (§4) source (§6) installation-information (§6)
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, receiving: notice (§4) source (§6) changes-stated (§5(a))
+GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, receiving in an advertised consumer product: notice (§4) source (§6) changes-stated (§5(a)) installation-information (§6)
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, modified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, over a network: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, unmodified, neither: nothing
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, receiving: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, receiving in an advertised consumer product: notice (the notice the exception leaves)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, over a network: notice (the notice the exception leaves)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, receiving: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, receiving in an advertised consumer product: nothing
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, modified, neither: nothing
 ICU, static, unmodified, receiving: notice (its permission notice)
 ICU, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
@@ -1054,20 +1054,20 @@ ISC, embedded, modified, receiving: notice (its permission notice)
 ISC, embedded, modified, receiving in an advertised consumer product: notice (its permission notice)
 ISC, embedded, modified, over a network: notice (its permission notice)
 ISC, embedded, modified, neither: nothing
-LGPL-2.0-only, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-only, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.0-only, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-only, static, unmodified, over a network: nothing
 LGPL-2.0-only, static, unmodified, neither: nothing
-LGPL-2.0-only, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-only, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.0-only, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-only, static, modified, over a network: nothing
 LGPL-2.0-only, static, modified, neither: nothing
-LGPL-2.0-only, dynamic, unmodified, receiving: notice (§1) source (§4)
-LGPL-2.0-only, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4)
+LGPL-2.0-only, dynamic, unmodified, receiving: notice (§1) source (§4) modification-permitted (§6)
+LGPL-2.0-only, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) modification-permitted (§6)
 LGPL-2.0-only, dynamic, unmodified, over a network: nothing
 LGPL-2.0-only, dynamic, unmodified, neither: nothing
-LGPL-2.0-only, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b))
-LGPL-2.0-only, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
+LGPL-2.0-only, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
+LGPL-2.0-only, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.0-only, dynamic, modified, over a network: nothing
 LGPL-2.0-only, dynamic, modified, neither: nothing
 LGPL-2.0-only, shipped, unmodified, receiving: notice (§1) source (§4)
@@ -1078,28 +1078,28 @@ LGPL-2.0-only, shipped, modified, receiving: notice (§1) source (§4) changes-s
 LGPL-2.0-only, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
 LGPL-2.0-only, shipped, modified, over a network: nothing
 LGPL-2.0-only, shipped, modified, neither: nothing
-LGPL-2.0-only, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-only, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-only, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.0-only, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-only, embedded, unmodified, neither: nothing
-LGPL-2.0-only, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-only, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-only, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.0-only, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-only, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-only, embedded, modified, neither: nothing
-LGPL-2.0-or-later, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-or-later, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.0-or-later, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-or-later, static, unmodified, over a network: nothing
 LGPL-2.0-or-later, static, unmodified, neither: nothing
-LGPL-2.0-or-later, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-or-later, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.0-or-later, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-or-later, static, modified, over a network: nothing
 LGPL-2.0-or-later, static, modified, neither: nothing
-LGPL-2.0-or-later, dynamic, unmodified, receiving: notice (§1) source (§4)
-LGPL-2.0-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4)
+LGPL-2.0-or-later, dynamic, unmodified, receiving: notice (§1) source (§4) modification-permitted (§6)
+LGPL-2.0-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) modification-permitted (§6)
 LGPL-2.0-or-later, dynamic, unmodified, over a network: nothing
 LGPL-2.0-or-later, dynamic, unmodified, neither: nothing
-LGPL-2.0-or-later, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b))
-LGPL-2.0-or-later, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
+LGPL-2.0-or-later, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
+LGPL-2.0-or-later, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.0-or-later, dynamic, modified, over a network: nothing
 LGPL-2.0-or-later, dynamic, modified, neither: nothing
 LGPL-2.0-or-later, shipped, unmodified, receiving: notice (§1) source (§4)
@@ -1110,28 +1110,28 @@ LGPL-2.0-or-later, shipped, modified, receiving: notice (§1) source (§4) chang
 LGPL-2.0-or-later, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
 LGPL-2.0-or-later, shipped, modified, over a network: nothing
 LGPL-2.0-or-later, shipped, modified, neither: nothing
-LGPL-2.0-or-later, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.0-or-later, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.0-or-later, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-or-later, embedded, unmodified, neither: nothing
-LGPL-2.0-or-later, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.0-or-later, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.0-or-later, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.0-or-later, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.0-or-later, embedded, modified, neither: nothing
-LGPL-2.1-only, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-only, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.1-only, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-only, static, unmodified, over a network: nothing
 LGPL-2.1-only, static, unmodified, neither: nothing
-LGPL-2.1-only, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-only, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.1-only, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-only, static, modified, over a network: nothing
 LGPL-2.1-only, static, modified, neither: nothing
-LGPL-2.1-only, dynamic, unmodified, receiving: notice (§1) source (§4)
-LGPL-2.1-only, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4)
+LGPL-2.1-only, dynamic, unmodified, receiving: notice (§1) source (§4) modification-permitted (§6)
+LGPL-2.1-only, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) modification-permitted (§6)
 LGPL-2.1-only, dynamic, unmodified, over a network: nothing
 LGPL-2.1-only, dynamic, unmodified, neither: nothing
-LGPL-2.1-only, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b))
-LGPL-2.1-only, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
+LGPL-2.1-only, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
+LGPL-2.1-only, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.1-only, dynamic, modified, over a network: nothing
 LGPL-2.1-only, dynamic, modified, neither: nothing
 LGPL-2.1-only, shipped, unmodified, receiving: notice (§1) source (§4)
@@ -1142,28 +1142,28 @@ LGPL-2.1-only, shipped, modified, receiving: notice (§1) source (§4) changes-s
 LGPL-2.1-only, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
 LGPL-2.1-only, shipped, modified, over a network: nothing
 LGPL-2.1-only, shipped, modified, neither: nothing
-LGPL-2.1-only, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-only, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-only, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.1-only, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-only, embedded, unmodified, neither: nothing
-LGPL-2.1-only, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-only, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-only, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.1-only, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-only, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-only, embedded, modified, neither: nothing
-LGPL-2.1-or-later, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-or-later, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.1-or-later, static, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, static, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later, static, unmodified, over a network: nothing
 LGPL-2.1-or-later, static, unmodified, neither: nothing
-LGPL-2.1-or-later, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-or-later, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.1-or-later, static, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, static, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later, static, modified, over a network: nothing
 LGPL-2.1-or-later, static, modified, neither: nothing
-LGPL-2.1-or-later, dynamic, unmodified, receiving: notice (§1) source (§4)
-LGPL-2.1-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4)
+LGPL-2.1-or-later, dynamic, unmodified, receiving: notice (§1) source (§4) modification-permitted (§6)
+LGPL-2.1-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) modification-permitted (§6)
 LGPL-2.1-or-later, dynamic, unmodified, over a network: nothing
 LGPL-2.1-or-later, dynamic, unmodified, neither: nothing
-LGPL-2.1-or-later, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b))
-LGPL-2.1-or-later, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
+LGPL-2.1-or-later, dynamic, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
+LGPL-2.1-or-later, dynamic, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) modification-permitted (§6)
 LGPL-2.1-or-later, dynamic, modified, over a network: nothing
 LGPL-2.1-or-later, dynamic, modified, neither: nothing
 LGPL-2.1-or-later, shipped, unmodified, receiving: notice (§1) source (§4)
@@ -1174,28 +1174,28 @@ LGPL-2.1-or-later, shipped, modified, receiving: notice (§1) source (§4) chang
 LGPL-2.1-or-later, shipped, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b))
 LGPL-2.1-or-later, shipped, modified, over a network: nothing
 LGPL-2.1-or-later, shipped, modified, neither: nothing
-LGPL-2.1-or-later, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a))
-LGPL-2.1-or-later, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a))
+LGPL-2.1-or-later, embedded, unmodified, receiving: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, embedded, unmodified, over a network: notice (§1) source (§4) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later, embedded, unmodified, neither: nothing
-LGPL-2.1-or-later, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-or-later, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
-LGPL-2.1-or-later, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a))
+LGPL-2.1-or-later, embedded, modified, receiving: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, embedded, modified, receiving in an advertised consumer product: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
+LGPL-2.1-or-later, embedded, modified, over a network: notice (§1) source (§4) changes-stated (§2(b)) relinkable (§6(a)) modification-permitted (§6)
 LGPL-2.1-or-later, embedded, modified, neither: nothing
-LGPL-3.0-only, static, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
-LGPL-3.0-only, static, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) installation-information (§4(e))
+LGPL-3.0-only, static, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-only, static, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-only, static, unmodified, over a network: nothing
 LGPL-3.0-only, static, unmodified, neither: nothing
-LGPL-3.0-only, static, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
-LGPL-3.0-only, static, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) installation-information (§4(e))
+LGPL-3.0-only, static, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-only, static, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-only, static, modified, over a network: nothing
 LGPL-3.0-only, static, modified, neither: nothing
-LGPL-3.0-only, dynamic, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6)
-LGPL-3.0-only, dynamic, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) installation-information (§4(e))
+LGPL-3.0-only, dynamic, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) modification-permitted (§4)
+LGPL-3.0-only, dynamic, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-only, dynamic, unmodified, over a network: nothing
 LGPL-3.0-only, dynamic, unmodified, neither: nothing
-LGPL-3.0-only, dynamic, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a))
-LGPL-3.0-only, dynamic, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) installation-information (§4(e))
+LGPL-3.0-only, dynamic, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) modification-permitted (§4)
+LGPL-3.0-only, dynamic, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-only, dynamic, modified, over a network: nothing
 LGPL-3.0-only, dynamic, modified, neither: nothing
 LGPL-3.0-only, shipped, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6)
@@ -1206,28 +1206,28 @@ LGPL-3.0-only, shipped, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.
 LGPL-3.0-only, shipped, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) installation-information (§4(e))
 LGPL-3.0-only, shipped, modified, over a network: nothing
 LGPL-3.0-only, shipped, modified, neither: nothing
-LGPL-3.0-only, embedded, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
-LGPL-3.0-only, embedded, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) installation-information (§4(e))
-LGPL-3.0-only, embedded, unmodified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
+LGPL-3.0-only, embedded, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-only, embedded, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
+LGPL-3.0-only, embedded, unmodified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
 LGPL-3.0-only, embedded, unmodified, neither: nothing
-LGPL-3.0-only, embedded, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
-LGPL-3.0-only, embedded, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) installation-information (§4(e))
-LGPL-3.0-only, embedded, modified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
+LGPL-3.0-only, embedded, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-only, embedded, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
+LGPL-3.0-only, embedded, modified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
 LGPL-3.0-only, embedded, modified, neither: nothing
-LGPL-3.0-or-later, static, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
-LGPL-3.0-or-later, static, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) installation-information (§4(e))
+LGPL-3.0-or-later, static, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-or-later, static, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-or-later, static, unmodified, over a network: nothing
 LGPL-3.0-or-later, static, unmodified, neither: nothing
-LGPL-3.0-or-later, static, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
-LGPL-3.0-or-later, static, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) installation-information (§4(e))
+LGPL-3.0-or-later, static, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-or-later, static, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-or-later, static, modified, over a network: nothing
 LGPL-3.0-or-later, static, modified, neither: nothing
-LGPL-3.0-or-later, dynamic, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6)
-LGPL-3.0-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) installation-information (§4(e))
+LGPL-3.0-or-later, dynamic, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) modification-permitted (§4)
+LGPL-3.0-or-later, dynamic, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-or-later, dynamic, unmodified, over a network: nothing
 LGPL-3.0-or-later, dynamic, unmodified, neither: nothing
-LGPL-3.0-or-later, dynamic, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a))
-LGPL-3.0-or-later, dynamic, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) installation-information (§4(e))
+LGPL-3.0-or-later, dynamic, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) modification-permitted (§4)
+LGPL-3.0-or-later, dynamic, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) modification-permitted (§4) installation-information (§4(e))
 LGPL-3.0-or-later, dynamic, modified, over a network: nothing
 LGPL-3.0-or-later, dynamic, modified, neither: nothing
 LGPL-3.0-or-later, shipped, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6)
@@ -1238,13 +1238,13 @@ LGPL-3.0-or-later, shipped, modified, receiving: notice (GPL-3.0 §4) source (GP
 LGPL-3.0-or-later, shipped, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) installation-information (§4(e))
 LGPL-3.0-or-later, shipped, modified, over a network: nothing
 LGPL-3.0-or-later, shipped, modified, neither: nothing
-LGPL-3.0-or-later, embedded, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
-LGPL-3.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) installation-information (§4(e))
-LGPL-3.0-or-later, embedded, unmodified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d))
+LGPL-3.0-or-later, embedded, unmodified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-or-later, embedded, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
+LGPL-3.0-or-later, embedded, unmodified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) relinkable (§4(d)) modification-permitted (§4)
 LGPL-3.0-or-later, embedded, unmodified, neither: nothing
-LGPL-3.0-or-later, embedded, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
-LGPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) installation-information (§4(e))
-LGPL-3.0-or-later, embedded, modified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d))
+LGPL-3.0-or-later, embedded, modified, receiving: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
+LGPL-3.0-or-later, embedded, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4) installation-information (§4(e))
+LGPL-3.0-or-later, embedded, modified, over a network: notice (GPL-3.0 §4) source (GPL-3.0 §6) changes-stated (GPL-3.0 §5(a)) relinkable (§4(d)) modification-permitted (§4)
 LGPL-3.0-or-later, embedded, modified, neither: nothing
 MIT, static, unmodified, receiving: notice (its permission notice)
 MIT, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
@@ -1968,7 +1968,7 @@ EUPL-1.2, dynamic, modified, over a network: network-source (Article 1, Distribu
 EUPL-1.2, dynamic, modified, neither: nothing
 EUPL-1.2, shipped, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code)
 EUPL-1.2, shipped, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code)
-EUPL-1.2, shipped, unmodified, over a network: nothing
+EUPL-1.2, shipped, unmodified, over a network: network-source (Article 1, Distribution or Communication)
 EUPL-1.2, shipped, unmodified, neither: nothing
 EUPL-1.2, shipped, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right)
 EUPL-1.2, shipped, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-stated (Article 5, Attribution right)
@@ -2046,37 +2046,37 @@ Info-ZIP, embedded, modified, receiving: notice (condition 2) changes-stated (co
 Info-ZIP, embedded, modified, receiving in an advertised consumer product: notice (condition 2) changes-stated (condition 3)
 Info-ZIP, embedded, modified, over a network: notice (condition 2) changes-stated (condition 3)
 Info-ZIP, embedded, modified, neither: nothing
-Python-2.0, static, unmodified, receiving: notice (its permission notice)
-Python-2.0, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, static, unmodified, receiving: notice (§2)
+Python-2.0, static, unmodified, receiving in an advertised consumer product: notice (§2)
 Python-2.0, static, unmodified, over a network: nothing
 Python-2.0, static, unmodified, neither: nothing
-Python-2.0, static, modified, receiving: notice (its permission notice)
-Python-2.0, static, modified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, static, modified, receiving: notice (§2) changes-stated (§3)
+Python-2.0, static, modified, receiving in an advertised consumer product: notice (§2) changes-stated (§3)
 Python-2.0, static, modified, over a network: nothing
 Python-2.0, static, modified, neither: nothing
-Python-2.0, dynamic, unmodified, receiving: notice (its permission notice)
-Python-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, dynamic, unmodified, receiving: notice (§2)
+Python-2.0, dynamic, unmodified, receiving in an advertised consumer product: notice (§2)
 Python-2.0, dynamic, unmodified, over a network: nothing
 Python-2.0, dynamic, unmodified, neither: nothing
-Python-2.0, dynamic, modified, receiving: notice (its permission notice)
-Python-2.0, dynamic, modified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, dynamic, modified, receiving: notice (§2) changes-stated (§3)
+Python-2.0, dynamic, modified, receiving in an advertised consumer product: notice (§2) changes-stated (§3)
 Python-2.0, dynamic, modified, over a network: nothing
 Python-2.0, dynamic, modified, neither: nothing
-Python-2.0, shipped, unmodified, receiving: notice (its permission notice)
-Python-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, shipped, unmodified, receiving: notice (§2)
+Python-2.0, shipped, unmodified, receiving in an advertised consumer product: notice (§2)
 Python-2.0, shipped, unmodified, over a network: nothing
 Python-2.0, shipped, unmodified, neither: nothing
-Python-2.0, shipped, modified, receiving: notice (its permission notice)
-Python-2.0, shipped, modified, receiving in an advertised consumer product: notice (its permission notice)
+Python-2.0, shipped, modified, receiving: notice (§2) changes-stated (§3)
+Python-2.0, shipped, modified, receiving in an advertised consumer product: notice (§2) changes-stated (§3)
 Python-2.0, shipped, modified, over a network: nothing
 Python-2.0, shipped, modified, neither: nothing
-Python-2.0, embedded, unmodified, receiving: notice (its permission notice)
-Python-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Python-2.0, embedded, unmodified, over a network: notice (its permission notice)
+Python-2.0, embedded, unmodified, receiving: notice (§2)
+Python-2.0, embedded, unmodified, receiving in an advertised consumer product: notice (§2)
+Python-2.0, embedded, unmodified, over a network: notice (§2)
 Python-2.0, embedded, unmodified, neither: nothing
-Python-2.0, embedded, modified, receiving: notice (its permission notice)
-Python-2.0, embedded, modified, receiving in an advertised consumer product: notice (its permission notice)
-Python-2.0, embedded, modified, over a network: notice (its permission notice)
+Python-2.0, embedded, modified, receiving: notice (§2) changes-stated (§3)
+Python-2.0, embedded, modified, receiving in an advertised consumer product: notice (§2) changes-stated (§3)
+Python-2.0, embedded, modified, over a network: notice (§2) changes-stated (§3)
 Python-2.0, embedded, modified, neither: nothing
 RSA-MD, static, unmodified, receiving: notice (that the notice is retained in copies)
 RSA-MD, static, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
@@ -2110,20 +2110,20 @@ RSA-MD, embedded, modified, receiving: notice (that the notice is retained in co
 RSA-MD, embedded, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, modified, over a network: notice (that the notice is retained in copies)
 RSA-MD, embedded, modified, neither: nothing
-Sleepycat, static, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, static, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, static, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, static, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, static, unmodified, over a network: nothing
 Sleepycat, static, unmodified, neither: nothing
-Sleepycat, static, modified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, static, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, static, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, static, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, static, modified, over a network: nothing
 Sleepycat, static, modified, neither: nothing
-Sleepycat, dynamic, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, dynamic, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, dynamic, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, dynamic, unmodified, over a network: nothing
 Sleepycat, dynamic, unmodified, neither: nothing
-Sleepycat, dynamic, modified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, dynamic, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, dynamic, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, dynamic, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, dynamic, modified, over a network: nothing
 Sleepycat, dynamic, modified, neither: nothing
 Sleepycat, shipped, unmodified, receiving: notice (conditions 1 and 2) source (condition 3)
@@ -2134,77 +2134,77 @@ Sleepycat, shipped, modified, receiving: notice (conditions 1 and 2) source (con
 Sleepycat, shipped, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3)
 Sleepycat, shipped, modified, over a network: nothing
 Sleepycat, shipped, modified, neither: nothing
-Sleepycat, embedded, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, embedded, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, embedded, unmodified, over a network: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, embedded, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, unmodified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, embedded, unmodified, neither: nothing
-Sleepycat, embedded, modified, receiving: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, embedded, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
-Sleepycat, embedded, modified, over a network: notice (conditions 1 and 2) source (condition 3) combined-under Sleepycat (condition 3)
+Sleepycat, embedded, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
+Sleepycat, embedded, modified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, embedded, modified, neither: nothing
-Spencer-86, static, unmodified, receiving: notice (its permission notice)
-Spencer-86, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, static, unmodified, receiving: notice (condition 4)
+Spencer-86, static, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-86, static, unmodified, over a network: nothing
 Spencer-86, static, unmodified, neither: nothing
-Spencer-86, static, modified, receiving: notice (its permission notice)
-Spencer-86, static, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, static, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-86, static, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-86, static, modified, over a network: nothing
 Spencer-86, static, modified, neither: nothing
-Spencer-86, dynamic, unmodified, receiving: notice (its permission notice)
-Spencer-86, dynamic, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, dynamic, unmodified, receiving: notice (condition 4)
+Spencer-86, dynamic, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-86, dynamic, unmodified, over a network: nothing
 Spencer-86, dynamic, unmodified, neither: nothing
-Spencer-86, dynamic, modified, receiving: notice (its permission notice)
-Spencer-86, dynamic, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, dynamic, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-86, dynamic, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-86, dynamic, modified, over a network: nothing
 Spencer-86, dynamic, modified, neither: nothing
-Spencer-86, shipped, unmodified, receiving: notice (its permission notice)
-Spencer-86, shipped, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, shipped, unmodified, receiving: notice (condition 4)
+Spencer-86, shipped, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-86, shipped, unmodified, over a network: nothing
 Spencer-86, shipped, unmodified, neither: nothing
-Spencer-86, shipped, modified, receiving: notice (its permission notice)
-Spencer-86, shipped, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-86, shipped, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-86, shipped, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-86, shipped, modified, over a network: nothing
 Spencer-86, shipped, modified, neither: nothing
-Spencer-86, embedded, unmodified, receiving: notice (its permission notice)
-Spencer-86, embedded, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Spencer-86, embedded, unmodified, over a network: notice (its permission notice)
+Spencer-86, embedded, unmodified, receiving: notice (condition 4)
+Spencer-86, embedded, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-86, embedded, unmodified, over a network: notice (condition 4)
 Spencer-86, embedded, unmodified, neither: nothing
-Spencer-86, embedded, modified, receiving: notice (its permission notice)
-Spencer-86, embedded, modified, receiving in an advertised consumer product: notice (its permission notice)
-Spencer-86, embedded, modified, over a network: notice (its permission notice)
+Spencer-86, embedded, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-86, embedded, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
+Spencer-86, embedded, modified, over a network: notice (condition 4) changes-stated (condition 3)
 Spencer-86, embedded, modified, neither: nothing
-Spencer-99, static, unmodified, receiving: notice (its permission notice)
-Spencer-99, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, static, unmodified, receiving: notice (condition 4)
+Spencer-99, static, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-99, static, unmodified, over a network: nothing
 Spencer-99, static, unmodified, neither: nothing
-Spencer-99, static, modified, receiving: notice (its permission notice)
-Spencer-99, static, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, static, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-99, static, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-99, static, modified, over a network: nothing
 Spencer-99, static, modified, neither: nothing
-Spencer-99, dynamic, unmodified, receiving: notice (its permission notice)
-Spencer-99, dynamic, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, dynamic, unmodified, receiving: notice (condition 4)
+Spencer-99, dynamic, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-99, dynamic, unmodified, over a network: nothing
 Spencer-99, dynamic, unmodified, neither: nothing
-Spencer-99, dynamic, modified, receiving: notice (its permission notice)
-Spencer-99, dynamic, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, dynamic, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-99, dynamic, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-99, dynamic, modified, over a network: nothing
 Spencer-99, dynamic, modified, neither: nothing
-Spencer-99, shipped, unmodified, receiving: notice (its permission notice)
-Spencer-99, shipped, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, shipped, unmodified, receiving: notice (condition 4)
+Spencer-99, shipped, unmodified, receiving in an advertised consumer product: notice (condition 4)
 Spencer-99, shipped, unmodified, over a network: nothing
 Spencer-99, shipped, unmodified, neither: nothing
-Spencer-99, shipped, modified, receiving: notice (its permission notice)
-Spencer-99, shipped, modified, receiving in an advertised consumer product: notice (its permission notice)
+Spencer-99, shipped, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-99, shipped, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
 Spencer-99, shipped, modified, over a network: nothing
 Spencer-99, shipped, modified, neither: nothing
-Spencer-99, embedded, unmodified, receiving: notice (its permission notice)
-Spencer-99, embedded, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Spencer-99, embedded, unmodified, over a network: notice (its permission notice)
+Spencer-99, embedded, unmodified, receiving: notice (condition 4)
+Spencer-99, embedded, unmodified, receiving in an advertised consumer product: notice (condition 4)
+Spencer-99, embedded, unmodified, over a network: notice (condition 4)
 Spencer-99, embedded, unmodified, neither: nothing
-Spencer-99, embedded, modified, receiving: notice (its permission notice)
-Spencer-99, embedded, modified, receiving in an advertised consumer product: notice (its permission notice)
-Spencer-99, embedded, modified, over a network: notice (its permission notice)
+Spencer-99, embedded, modified, receiving: notice (condition 4) changes-stated (condition 3)
+Spencer-99, embedded, modified, receiving in an advertised consumer product: notice (condition 4) changes-stated (condition 3)
+Spencer-99, embedded, modified, over a network: notice (condition 4) changes-stated (condition 3)
 Spencer-99, embedded, modified, neither: nothing
 TCL, static, unmodified, receiving: notice (its permission notice)
 TCL, static, unmodified, receiving in an advertised consumer product: notice (its permission notice)

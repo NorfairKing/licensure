@@ -13,10 +13,10 @@ import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
 -- | The EUPL, which counts giving access to what it covers over a network as
--- distributing it.
+-- distributing it, whether or not it is modified.
 eupl12 :: License
 eupl12 =
-  let usedOverNetwork = networkInteraction .&& (combined .|| modified)
+  let usedOverNetwork = networkInteraction
    in License
         { licenseName = LicenseNameEUPL12,
           licenseClauses =
@@ -36,7 +36,8 @@ eupl12 =
         }
 
 -- | Berkeley DB's license, which asks that everything that uses what it
--- covers comes with where to get its source.
+-- covers comes with where to get its source, but not that it is offered
+-- under this license.
 sleepycat :: License
 sleepycat =
   License
@@ -46,9 +47,9 @@ sleepycat =
           [ permitsEverything "its permission notice",
             [ clause "conditions 1 and 2" conveyed (obliges ObligationNotice),
               clause "condition 3" conveyed (obliges ObligationSource),
-              clause "condition 3" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameSleepycat))
+              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource)
             ]
           ],
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseCombinesInto = CombinesIntoAny,
       licenseVersions = []
     }

@@ -15,7 +15,7 @@ module Licensure.License.LGPL
 where
 
 import Licensure.License
-import Licensure.License.GPL (gpl2Family, gpl3Family)
+import Licensure.License.GPL (excepted, gpl2Family, gpl3Family)
 import Licensure.LicenseName
 
 -- | Versions 2 and 2.1, which number their clauses alike.
@@ -26,7 +26,8 @@ lgpl2Clauses =
       [ clause "§1" conveyed (obliges ObligationNotice),
         clause "§4" conveyed (obliges ObligationSource),
         clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesStated),
-        clause "§6(a)" (conveyed .&& compiledIn) (obliges ObligationRelinkable)
+        clause "§6(a)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
+        clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted)
       ]
     ]
 
@@ -66,6 +67,7 @@ lgpl3 name =
               clause "GPL-3.0 §6" conveyed (obliges ObligationSource),
               clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
               clause "§4(d)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
+              clause "§4" (conveyed .&& combined) (obliges ObligationModificationPermitted),
               clause "§4(e)" (conveyed .&& userProduct) (obliges ObligationInstallationInformation)
             ]
           ],
@@ -82,10 +84,4 @@ lgpl3OrLater = lgpl3 LicenseNameLGPL3OrLater
 -- | Code of the FSF that any program may link, such as glibc's soft-fp in
 -- libgcc.
 lgpl21OrLaterWithGCCException20 :: License
-lgpl21OrLaterWithGCCException20 =
-  License
-    { licenseName = LicenseNameLGPL21OrLaterWithGCCException20,
-      licenseClauses = permitsEverything "the license and its exception" ++ [clause "the notice the exception leaves" conveyed (obliges ObligationNotice)],
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
-      licenseVersions = []
-    }
+lgpl21OrLaterWithGCCException20 = excepted LicenseNameLGPL21OrLaterWithGCCException20 lgpl2Clauses

@@ -12,7 +12,8 @@
   },
   "declared": {
     "advertisingAcknowledgement": "Our advertising acknowledges what it mentions.",
-    "installationInformation": "We publish how to install a modified version."
+    "installationInformation": "We publish how to install a modified version.",
+    "modificationPermitted": "Our terms permit modifying it for one's own use, and reverse engineering to debug that."
   },
   "licenses": {
     "LicenseRef-Notice": {

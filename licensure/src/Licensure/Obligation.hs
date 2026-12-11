@@ -50,12 +50,14 @@ data Unmet
 data Declaration
   = DeclarationAdvertisingAcknowledgement
   | DeclarationInstallationInformation
+  | DeclarationModificationPermitted
   deriving (Show, Eq)
 
 renderDeclaration :: Declaration -> Text
 renderDeclaration = \case
   DeclarationAdvertisingAcknowledgement -> "advertisingAcknowledgement"
   DeclarationInstallationInformation -> "installationInformation"
+  DeclarationModificationPermitted -> "modificationPermitted"
 
 -- | Why we cannot meet an obligation towards an audience, if we cannot: a
 -- notice and a source licensure lists, and patches come with the source, but
@@ -74,8 +76,14 @@ unmetBy policy ourWork audience obligation =
         ObligationChangesStated -> Nothing
         ObligationRelinkable -> ownSource
         ObligationNetworkSource -> ownSource
+        ObligationWholeSource -> ownSource
         ObligationCombinedUnder license
           | mayBeCombinedUnder policy ourWork license -> ownSource
           | otherwise -> Just UnmetOurWorkIncompatible
         ObligationAdvertisingAcknowledgement -> declaredBy DeclarationAdvertisingAcknowledgement declaredAdvertisingAcknowledgement
         ObligationInstallationInformation -> declaredBy DeclarationInstallationInformation declaredInstallationInformation
+        -- Every free license permits modifying what it covers, and reverse
+        -- engineering it.
+        ObligationModificationPermitted -> case ourWork of
+          OurWorkLicensed _ -> Nothing
+          OurWorkProprietary -> declaredBy DeclarationModificationPermitted declaredModificationPermitted

@@ -4,6 +4,8 @@ a: the code of v it holds owes users that the whole of what it is compiled or lo
 a: it owes users its source, and that of what it is part of, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it owes users its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
 a: it owes users what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
+a: it owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.1-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
+a: it owes users the source of what it is compiled or loaded into (Sleepycat, condition 3), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it owes users its notice (MIT, its permission notice), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it owes users its source (GPL-2.0-only, §3), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
 a: it owes users notice of the changes made to it (Apache-2.0, §4(b)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
@@ -14,6 +16,7 @@ policy.licenses."LicenseRef-a": licensure knows that license, or no part or code
 a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be.
 policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
+policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
 a: it is in the runtime closure of what is distributed, under licenses that are not free, or none: unfree
 /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ourPaths.
 a: its cabal file could not be parsed, so what it compiles is unknown.

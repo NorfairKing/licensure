@@ -47,7 +47,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -117,7 +118,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
@@ -231,7 +233,8 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
@@ -261,7 +264,8 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "modification-permitted"
                         ]
                     }
                 }
@@ -430,7 +434,8 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
@@ -790,7 +795,7 @@
             "name": "gcc",
             "obligations": {
                 "notice": true,
-                "source": false
+                "source": true
             },
             "overridden": [
                 {
@@ -808,7 +813,9 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source",
+                    "changes-stated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -870,7 +877,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 },
@@ -882,7 +890,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 }
@@ -933,7 +942,7 @@
             "name": "xgcc",
             "obligations": {
                 "notice": true,
-                "source": false
+                "source": true
             },
             "overridden": [
                 {
@@ -951,7 +960,9 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source",
+                    "changes-stated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -1013,7 +1024,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 },
@@ -1025,7 +1037,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 }

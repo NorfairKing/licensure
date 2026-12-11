@@ -67,6 +67,7 @@ obligations = pkgs.licensure.obligations {
     declared = {
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       installationInformation = "We publish how to install a modified version.";
+      modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
     # notice, or nothing. One not declared permits nothing, so is refused.

@@ -48,6 +48,7 @@ module Licensure.License.Permissive
   )
 where
 
+import Data.Text (Text)
 import Licensure.License
 import Licensure.LicenseName
 
@@ -58,6 +59,23 @@ noticeLicense name =
   License
     { licenseName = name,
       licenseClauses = permitsEverything "its permission notice" ++ [clause "its permission notice" conveyed (obliges ObligationNotice)],
+      licenseCombinesInto = CombinesIntoAny,
+      licenseVersions = []
+    }
+
+-- | A license that permits everything and asks that its notice is kept in
+-- what is distributed, and that changes to it are stated.
+noticeAndChangesLicense :: LicenseName -> Text -> Text -> License
+noticeAndChangesLicense name noticeCitation changesCitation =
+  License
+    { licenseName = name,
+      licenseClauses =
+        concat
+          [ permitsEverything "its permission notice",
+            [ clause noticeCitation conveyed (obliges ObligationNotice),
+              clause changesCitation (conveyed .&& modified) (obliges ObligationChangesStated)
+            ]
+          ],
       licenseCombinesInto = CombinesIntoAny,
       licenseVersions = []
     }
@@ -114,19 +132,7 @@ icu = noticeLicense LicenseNameICU
 -- | The Info-ZIP license, which also asks that altered versions are plainly
 -- marked as such.
 infoZIP :: License
-infoZIP =
-  License
-    { licenseName = LicenseNameInfoZIP,
-      licenseClauses =
-        concat
-          [ permitsEverything "its permission notice",
-            [ clause "condition 2" conveyed (obliges ObligationNotice),
-              clause "condition 3" (conveyed .&& modified) (obliges ObligationChangesStated)
-            ]
-          ],
-      licenseCombinesInto = CombinesIntoAny,
-      licenseVersions = []
-    }
+infoZIP = noticeAndChangesLicense LicenseNameInfoZIP "condition 2" "condition 3"
 
 isc :: License
 isc = noticeLicense LicenseNameISC
@@ -144,8 +150,10 @@ ncsa = noticeLicense LicenseNameNCSA
 postgreSQL :: License
 postgreSQL = noticeLicense LicenseNamePostgreSQL
 
+-- | The PSF license, which also asks that a derivative version summarises
+-- its changes.
 python2 :: License
-python2 = noticeLicense LicenseNamePython2
+python2 = noticeAndChangesLicense LicenseNamePython2 "§2" "§3"
 
 -- | The RC4 of Rensselaer Polytechnic Institute in krb5, which states no
 -- license beside its copyright, and which krb5 distributes as part of
@@ -153,11 +161,13 @@ python2 = noticeLicense LicenseNamePython2
 rpiRC4 :: License
 rpiRC4 = noticeLicense LicenseNameRefRPIRC4
 
+-- | Henry Spencer's license, which also asks that altered versions are
+-- plainly marked.
 spencer86 :: License
-spencer86 = noticeLicense LicenseNameSpencer86
+spencer86 = noticeAndChangesLicense LicenseNameSpencer86 "condition 4" "condition 3"
 
 spencer99 :: License
-spencer99 = noticeLicense LicenseNameSpencer99
+spencer99 = noticeAndChangesLicense LicenseNameSpencer99 "condition 4" "condition 3"
 
 -- | The permission notice of Sun Microsystems on the math library of FreeBSD,
 -- which musl holds.

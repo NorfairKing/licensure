@@ -684,7 +684,8 @@
                         "users": [
                             "notice",
                             "source",
-                            "relinkable"
+                            "relinkable",
+                            "modification-permitted"
                         ]
                     }
                 },
@@ -2179,7 +2180,7 @@
             ],
             "name": "gcc",
             "obligations": {
-                "notice": true,
+                "notice": false,
                 "source": false
             },
             "overridden": [
@@ -2196,11 +2197,6 @@
                     "what": "use"
                 }
             ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
             "source": "/nix/store/vclnb6d6yja2m42pjw5jay5zinnh54y3-gcc-15.2.0.tar.xz",
             "sources": [
                 "/nix/store/vclnb6d6yja2m42pjw5jay5zinnh54y3-gcc-15.2.0.tar.xz",
@@ -2257,24 +2253,14 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 }
             ],
             "version": "15.2.0"
@@ -2298,7 +2284,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz",
@@ -2472,7 +2459,7 @@
             "name": "xgcc",
             "obligations": {
                 "notice": true,
-                "source": false
+                "source": true
             },
             "overridden": [
                 {
@@ -2490,7 +2477,9 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source",
+                    "changes-stated"
                 ]
             },
             "source": "/nix/store/vclnb6d6yja2m42pjw5jay5zinnh54y3-gcc-15.2.0.tar.xz",
@@ -2552,7 +2541,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 },
@@ -2564,7 +2554,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 }

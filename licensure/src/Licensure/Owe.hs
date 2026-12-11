@@ -465,7 +465,7 @@ bestChoice accepts obligationsBy hasLicenseFile choices =
               | ObligationNotice `elem` obligations = NoticeCostNamed
               | otherwise = NoticeCostNone
          in ( not (null [() | ObligationCombinedUnder _ <- obligations]),
-              any (`elem` [ObligationRelinkable, ObligationNetworkSource]) obligations,
+              any (`elem` [ObligationRelinkable, ObligationNetworkSource, ObligationWholeSource, ObligationModificationPermitted]) obligations,
               any ofSource obligations,
               noticeCost
             )
@@ -723,6 +723,8 @@ ofSource = \case
   ObligationNetworkSource -> True
   ObligationAdvertisingAcknowledgement -> False
   ObligationInstallationInformation -> False
+  ObligationWholeSource -> False
+  ObligationModificationPermitted -> False
 
 -- | The parts that ask that the whole of what they are compiled or loaded
 -- into is offered under their license, beside a part in that whole, or code
@@ -767,6 +769,10 @@ unneededDeclarationProblems policy parts =
           [ OweProblemDeclarationUnneeded DeclarationInstallationInformation
           | isJust (declaredInstallationInformation declared),
             ObligationInstallationInformation `notElem` owed
+          ],
+          [ OweProblemDeclarationUnneeded DeclarationModificationPermitted
+          | isJust (declaredModificationPermitted declared),
+            ObligationModificationPermitted `notElem` owed
           ]
         ]
 
@@ -1087,6 +1093,8 @@ renderOwedObligation = \case
   ObligationNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
   ObligationAdvertisingAcknowledgement -> "its acknowledgement in advertising that mentions what it does"
   ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
+  ObligationWholeSource -> "the source of what it is compiled or loaded into"
+  ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
 
 -- | Acts as a list in a sentence.
 renderActs :: NonEmpty Act -> String

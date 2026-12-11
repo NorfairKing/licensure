@@ -19,7 +19,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing,
+            policyDeclared = Declared Nothing Nothing Nothing,
             policyLicenses = Map.empty
           }
 
@@ -53,7 +53,14 @@ spec = do
 
   describe "unmetBy" $ do
     let declaring =
-          policy {policyDeclared = Declared (Just "Our advertising acknowledges it.") (Just "We publish how to install it.")}
+          policy
+            { policyDeclared =
+                Declared
+                  { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges it.",
+                    declaredInstallationInformation = Just "We publish how to install it.",
+                    declaredModificationPermitted = Just "Our terms permit it."
+                  }
+            }
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
 
@@ -72,8 +79,12 @@ spec = do
       unmetBy policy mit recipients (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just UnmetWithoutOwnSource
       unmetBy policy mit withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Nothing
 
+    it "takes the free licenses of what is ours to permit modifying it and reverse engineering it, and needs a declaration for what is proprietary" $ do
+      unmetBy policy mit recipients ObligationModificationPermitted `shouldBe` Nothing
+      unmetBy policy OurWorkProprietary recipients ObligationModificationPermitted `shouldBe` Just (UnmetUndeclared DeclarationModificationPermitted)
+
     it "needs a declaration of how we meet what no licenses page can" $ do
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation]
-        `shouldBe` [Just (UnmetUndeclared DeclarationAdvertisingAcknowledgement), Just (UnmetUndeclared DeclarationInstallationInformation)]
-      map (unmetBy declaring OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation]
-        `shouldBe` [Nothing, Nothing]
+      map (unmetBy policy OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
+        `shouldBe` [Just (UnmetUndeclared DeclarationAdvertisingAcknowledgement), Just (UnmetUndeclared DeclarationInstallationInformation), Just (UnmetUndeclared DeclarationModificationPermitted)]
+      map (unmetBy declaring OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
+        `shouldBe` [Nothing, Nothing, Nothing]

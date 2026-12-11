@@ -166,7 +166,12 @@ let
 
   # Those the fixtures are distributed to receive the programs, and not
   # their source.
-  policy.audiences.recipients.binaries = true;
+  # The fixtures are under no license, so their terms are declared to permit
+  # what the LGPL of the libraries they load asks.
+  policy = {
+    audiences.recipients.binaries = true;
+    declared.modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
+  };
 
   ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;

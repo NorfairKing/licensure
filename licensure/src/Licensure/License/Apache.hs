@@ -16,7 +16,7 @@ apache2Clauses :: Condition -> [Clause]
 apache2Clauses applies =
   concat
     [ permitsEverything "§2 and §3",
-      [ clause "§4(a) and §4(c)" (applies .&& conveyed) (obliges ObligationNotice),
+      [ clause "§4(a) and §4(d)" (applies .&& conveyed) (obliges ObligationNotice),
         clause "§4(b)" (applies .&& conveyed .&& modified) (obliges ObligationChangesStated)
       ]
     ]

@@ -31,7 +31,7 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec policy) `shouldBe` Right (policy :: Policy)
 
     it "is invalid without an audience" $
-      isValid (Policy Map.empty (Declared Nothing Nothing) Map.empty) `shouldBe` False
+      isValid (Policy Map.empty (Declared Nothing Nothing Nothing) Map.empty) `shouldBe` False
 
     it "is read only with an audience" $
       case eitherDecodeJSONViaCodec "{\"audiences\":{}}" of
@@ -54,7 +54,7 @@ spec = do
                       { audienceBinaries = BinariesWithheld,
                         audienceNetwork = NetworkInteraction
                       },
-                policyDeclared = Declared Nothing Nothing,
+                policyDeclared = Declared Nothing Nothing Nothing,
                 policyLicenses = Map.empty
               }
           )
@@ -85,7 +85,12 @@ spec = do
                             }
                         )
                       ],
-                  policyDeclared = Declared (Just "Our advertising acknowledges what it mentions.") (Just "We publish how to install a modified version."),
+                  policyDeclared =
+                    Declared
+                      { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges what it mentions.",
+                        declaredInstallationInformation = Just "We publish how to install a modified version.",
+                        declaredModificationPermitted = Just "Our terms permit modifying it for one's own use, and reverse engineering to debug that."
+                      },
                   policyLicenses = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
                 }
           )

@@ -80,6 +80,9 @@ data License = License
     licenseClauses :: ![Clause],
     -- | The licenses that the whole of something that holds code under it may
     -- be offered under, besides itself.
+    -- This is a different question from what the clauses oblige: a clause says
+    -- what a license asks of the whole its code is in, and this says which
+    -- wholes accept its code beside another license's demands.
     licenseCombinesInto :: !CombinesInto,
     -- | The licenses that a whole offered under it may be offered under
     -- instead, besides itself, such as the later versions an "or later"
@@ -168,7 +171,8 @@ instance Validity Modified
 data Act
   = -- | Running it, which is what everything is distributed for.
     ActRun
-  | -- | Changing it.
+  | -- | Running and conveying a version of it changed from what its authors
+    -- released, which we do with what nixpkgs or we patch.
     ActModify
   | -- | Giving others copies of it.
     ActConvey
@@ -197,6 +201,7 @@ renderAct = \case
   ActCombine -> "combining it with other code"
 
 -- | When a clause applies, in terms of facts about what we do.
+-- An empty ConditionAll holds always, and an empty ConditionAny never.
 data Condition
   = ConditionFact !Fact
   | ConditionNot !Condition
@@ -210,6 +215,9 @@ data Fact
     FactConveyed
   | -- | It is compiled into what is distributed, rather than loaded or
     -- handed on.
+    -- What is embedded counts, because it is built into the binary that is
+    -- distributed, whatever form it takes inside it, such as web assets a
+    -- server sends on.
     FactCompiledIn
   | -- | It is part of one program with other code: compiled in, or loaded.
     -- What is shipped alongside is only handed on.
@@ -282,6 +290,13 @@ data Obligation
   | -- | Give what is needed to install a modified version of it in the
     -- consumer product it comes in.
     ObligationInstallationInformation
+  | -- | Make the source of what it is compiled or loaded into available,
+    -- without that being offered under its license.
+    ObligationWholeSource
+  | -- | Offer what it is compiled or loaded into under terms that permit
+    -- modifying that for one's own use, and reverse engineering to debug
+    -- such modifications.
+    ObligationModificationPermitted
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Obligation
@@ -299,6 +314,8 @@ renderObligation = \case
   ObligationNetworkSource -> "network-source"
   ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
   ObligationInstallationInformation -> "installation-information"
+  ObligationWholeSource -> "whole-source"
+  ObligationModificationPermitted -> "modification-permitted"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
@@ -309,6 +326,8 @@ parseObligation = \case
   "network-source" -> Just ObligationNetworkSource
   "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
   "installation-information" -> Just ObligationInstallationInformation
+  "whole-source" -> Just ObligationWholeSource
+  "modification-permitted" -> Just ObligationModificationPermitted
   name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | What a license says of an activity.
@@ -350,7 +369,8 @@ clause = Clause
 permits :: Act -> Effect
 permits = EffectPermits
 
--- | The clause of a free license that grants every act, without condition.
+-- | The clauses of a free license that grant each act, without condition,
+-- all citing where it grants them.
 permitsEverything :: Text -> [Clause]
 permitsEverything citation = [clause citation always (permits act) | act <- [ActRun, ActModify, ActConvey, ActCombine]]
 

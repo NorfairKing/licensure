@@ -104,7 +104,8 @@ spec = do
     it "finds every static, dynamic, shipped and extra part, and what each owes" $
       run
         emptyManifest
-          { manifestPackages =
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestPackages =
               [ static "a",
                 (static "free") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameCC0 True)]},
                 package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
@@ -122,7 +123,7 @@ spec = do
           ( Obligations
               [ owed "a" "1" SectionStatic [LicenseNameMIT] True False,
                 owed "free" "1" SectionStatic [LicenseNameCC0] False False,
-                owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True,
+                (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]},
                 owed "s" "2" SectionShipped [LicenseNameGPL3Only] True True,
                 OwedPart "e" "3" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
@@ -245,7 +246,8 @@ spec = do
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"]
           }
         `shouldBe` Left
-          [ OweProblemUnmet "loaded" (Just "x") "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+          [ OweProblemUnmet "loaded" (Just "w") "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) (UnmetUndeclared DeclarationModificationPermitted),
+            OweProblemUnmet "loaded" (Just "x") "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
             OweProblemVendoredUndeclared "undeclared"
           ]
 
@@ -263,7 +265,8 @@ spec = do
     it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPackages = [cLibrary "loaded"],
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestPackages = [cLibrary "loaded"],
             manifestParts =
               Map.fromList
                 [("loaded", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "l" [LicenseNameLGPL21Only]] "Its lib holds l.")})]
@@ -276,7 +279,7 @@ spec = do
           ( Obligations
               [ (owed "loaded" "1" SectionDynamic [LicenseNameMIT] True True)
                   { owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
-                    owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource])],
+                    owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted])],
                     owedPartOverridden = [Overridden "vendored" (Just "Its lib holds l.")]
                   }
               ]
@@ -747,7 +750,8 @@ spec = do
     it "merges packages of the same name and version, loaded if either is" $
       run
         emptyManifest
-          { manifestPackages =
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestPackages =
               [ (package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)]) {packageSources = [StorePath "/src/l"]},
                 (package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)])
                   { packageSource = Nothing,
@@ -761,7 +765,14 @@ spec = do
           { oweInputsClosure = [StorePath "/nix/store/h-l-1", StorePath "/nix/store/h-l-1-lib"],
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-l-1-lib"]
           }
-        `shouldBe` Right (Obligations [(owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartSources = [StorePath "/src/l", StorePath "/patch/l"]}])
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True)
+                  { owedPartSources = [StorePath "/src/l", StorePath "/patch/l"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]
+                  }
+              ]
+          )
 
     it "merges packages of the same name and version that are compiled in" $
       run
@@ -980,7 +991,7 @@ spec = do
                             }
                         )
                     )
-                    (Declared Nothing Nothing)
+                    (Declared Nothing Nothing Nothing)
                     Map.empty,
                 manifestPackages =
                   [ (package "tool" "1" [ExpressionLeaf (PackageLicense LicenseNameEUPL12 True)])
@@ -1005,7 +1016,7 @@ spec = do
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing Nothing) Map.empty,
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseNameMIT True)])
@@ -1022,7 +1033,7 @@ spec = do
     it "takes the choice that does not make the whole its own over one that does" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing Nothing) Map.empty,
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseNameMIT True)])
@@ -1064,20 +1075,37 @@ spec = do
 
     it "reports a declaration of how we meet what nothing owed asks for" $
       run
-        emptyManifest {manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared (Just "Our advertising acknowledges it.") (Just "We publish it.")}}
+        emptyManifest
+          { manifestPolicy =
+              (manifestPolicy emptyManifest)
+                { policyDeclared =
+                    Declared
+                      { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges it.",
+                        declaredInstallationInformation = Just "We publish it.",
+                        declaredModificationPermitted = Just "Our terms permit it."
+                      }
+                }
+          }
         noInputs
-        `shouldBe` Left [OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement, OweProblemDeclarationUnneeded DeclarationInstallationInformation]
+        `shouldBe` Left
+          [ OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement,
+            OweProblemDeclarationUnneeded DeclarationInstallationInformation,
+            OweProblemDeclarationUnneeded DeclarationModificationPermitted
+          ]
 
     it "refuses a library under the LGPL compiled in for an audience that does not receive our source, to relink it with" $
       run
         emptyManifest {manifestPackages = [(static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL3Only True)]}]}
         noInputs
-        `shouldBe` Left [OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" ObligationRelinkable) UnmetWithoutOwnSource]
+        `shouldBe` Left
+          [ OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4" ObligationModificationPermitted) (UnmetUndeclared DeclarationModificationPermitted),
+            OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" ObligationRelinkable) UnmetWithoutOwnSource
+          ]
 
     it "accepts a library under the LGPL compiled in for an audience that receives our source" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing (Just "Our terms permit it.")) Map.empty,
             manifestPackages =
               [ (static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL3Only True)]},
                 static "mit",
@@ -1092,7 +1120,7 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"]}
         `shouldBe` Right
           ( Obligations
-              [ (owed "lgpl" "1" SectionStatic [LicenseNameLGPL3Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable]},
+              [ (owed "lgpl" "1" SectionStatic [LicenseNameLGPL3Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable, ObligationModificationPermitted]},
                 owed "mit" "1" SectionStatic [LicenseNameMIT] True False,
                 owed "our-mit" "1" SectionStatic [LicenseNameMIT] True False,
                 owed "app" "1" SectionShipped [LicenseNameMIT] True False,
@@ -1152,7 +1180,8 @@ spec = do
     it "holds every extra part to the policy for how it is used" $ do
       run
         emptyManifest
-          { manifestExtraParts =
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestExtraParts =
               [ ExtraPart "s" "1" [LicenseNameMIT] SectionStatic,
                 ExtraPart "d" "1" [LicenseNameLGPL21Only] SectionDynamic,
                 ExtraPart "sh" "1" [LicenseNameGPL3Only] SectionShipped,
@@ -1164,7 +1193,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ OwedPart "s" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed False False) Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic [LicenseNameLGPL21Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
+                OwedPart "d" "1" SectionDynamic [LicenseNameLGPL21Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
                 OwedPart "sh" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Owed True True) (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
                 OwedPart "e" "1" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
@@ -1214,7 +1243,8 @@ spec = do
     it "uses a part as the user's override of its use says, held to the policy for that, saying why" $
       run
         emptyManifest
-          { manifestPackages =
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestPackages =
               [ (static "test-only") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameGPL3Only True)]},
                 package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
                 package "loaded" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
@@ -1235,7 +1265,10 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "compiled" "1" SectionStatic [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is linked in statically.")]},
-                (owed "dlopened" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOverridden = [Overridden "use" (Just "The app loads it with dlopen.")]},
+                (owed "dlopened" "1" SectionDynamic [LicenseNameLGPL21Only] True True)
+                  { owedPartOverridden = [Overridden "use" (Just "The app loads it with dlopen.")],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]
+                  },
                 (owed "loaded" "1" SectionShipped [LicenseNameLGPL21Only] True True) {owedPartOverridden = [Overridden "use" (Just "Only a test loads it.")]}
               ]
           )
@@ -1257,7 +1290,8 @@ spec = do
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-dlopened-1"]}
         `shouldBe` Left
-          [ OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutOwnSource,
+          [ OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) (UnmetUndeclared DeclarationModificationPermitted),
+            OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutOwnSource,
             OweProblemUnmet "dlopened" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
             OweProblemUnfree "shipped" [LicenseNameOther "unfree"]
           ]
@@ -1321,7 +1355,8 @@ spec = do
     it "accepts a loaded package under the LGPL, but not a compiled one for an audience without our source" $
       run
         emptyManifest
-          { manifestPackages =
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.")},
+            manifestPackages =
               [ package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
                 (static "c") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)]}
               ]
@@ -1346,7 +1381,10 @@ spec = do
                 ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-shipped-1"]}
-        `shouldBe` Left [OweProblemUnmet "compiled" (Just "v") "recipients" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutOwnSource]
+        `shouldBe` Left
+          [ OweProblemUnmet "compiled" (Just "v") "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) (UnmetUndeclared DeclarationModificationPermitted),
+            OweProblemUnmet "compiled" (Just "v") "recipients" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutOwnSource
+          ]
 
     it "reports every problem of a part at once, though what it holds is unknown" $
       run
@@ -1490,7 +1528,7 @@ spec = do
     it "owes the source of a library whose copyright is held for the code of other projects it compiles, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing (Just "Our terms permit it.")) Map.empty,
             manifestPackages = [static "held"],
             manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameLGPL3Only] ["v.c"]] [])})],
             manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]
@@ -1500,7 +1538,7 @@ spec = do
           ( Obligations
               [ (owed "held" "1" SectionStatic [LicenseNameMIT] False True)
                   { owedPartOwedTo = Map.empty,
-                    owedPartVendored = [OwedVendored "v" [LicenseNameLGPL3Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable])],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameLGPL3Only] True (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationRelinkable, ObligationModificationPermitted])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
                   }
               ]
@@ -2026,6 +2064,8 @@ spec = do
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement) (UnmetUndeclared DeclarationAdvertisingAcknowledgement),
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" ObligationInstallationInformation) (UnmetUndeclared DeclarationInstallationInformation),
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) (UnmetUndeclared DeclarationModificationPermitted),
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSource) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameMIT "its permission notice" ObligationNotice) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL2Only "§3" ObligationSource) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameApache2 "§4(b)" ObligationChangesStated) UnmetWithoutOwnSource,
@@ -2036,6 +2076,7 @@ spec = do
               OweProblemCombinationRefused "a" LicenseNameGPL2Only "b" LicenseNameApache2,
               OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement,
               OweProblemDeclarationUnneeded DeclarationInstallationInformation,
+              OweProblemDeclarationUnneeded DeclarationModificationPermitted,
               OweProblemUnfree "a" [LicenseNameOther "unfree"],
               OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
               OweProblemUnparseableCabalFile "a",

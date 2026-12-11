@@ -20,7 +20,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing,
+            policyDeclared = Declared Nothing Nothing Nothing,
             policyLicenses = Map.empty
           }
 
@@ -104,7 +104,8 @@ spec = do
         `shouldBe` TermsPermitted
           [ Activation LicenseNameLGPL21Only "§1" ObligationNotice,
             Activation LicenseNameLGPL21Only "§4" ObligationSource,
-            Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable
+            Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable,
+            Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted
           ]
 
     it "owes those who use a modified program under the AGPL over a network its source, though it is only shipped" $
@@ -125,7 +126,7 @@ spec = do
       evaluate (licenseUnder policy LicenseNameApache2WithLLVMException) (activityOf SectionStatic ModifiedPatched recipients) `shouldBe` TermsPermitted []
       evaluate (licenseUnder policy LicenseNameApache2WithLLVMException) (activityOf SectionDynamic ModifiedPatched recipients)
         `shouldBe` TermsPermitted
-          [ Activation LicenseNameApache2WithLLVMException "§4(a) and §4(c)" ObligationNotice,
+          [ Activation LicenseNameApache2WithLLVMException "§4(a) and §4(d)" ObligationNotice,
             Activation LicenseNameApache2WithLLVMException "§4(b)" ObligationChangesStated
           ]
 

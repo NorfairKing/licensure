@@ -49,6 +49,7 @@ let
     };
   };
   gccFulfilments = {
+    sources.reason = "nixpkgs builds it from its src and patches alone; it unpacks newlibSrc beside it only for targets whose libc is newlib.";
     licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
     excludedLicenseFiles = [ "COPYING" "COPYING.LIB" "COPYING3.LIB" ];
     reason = "COPYING and COPYING.LIB are the notices of the code of others its runtime libraries hold, and COPYING3.LIB is about none of them.";
@@ -966,7 +967,6 @@ in
       };
     };
     bash.sources = srcAlone;
-    bison.licenseFiles = [ "COPYING" ];
     hello = {
       sources = srcAlone;
       vendored.gnulib = {

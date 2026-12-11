@@ -147,7 +147,8 @@ instance Validity UserProduct
 -- we do.
 data Declared = Declared
   { declaredAdvertisingAcknowledgement :: !(Maybe Text),
-    declaredInstallationInformation :: !(Maybe Text)
+    declaredInstallationInformation :: !(Maybe Text),
+    declaredModificationPermitted :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -159,6 +160,7 @@ instance HasCodec Declared where
       Declared
         <$> optionalField "advertisingAcknowledgement" "How our advertising acknowledges what licenses ask it to" .= declaredAdvertisingAcknowledgement
         <*> optionalField "installationInformation" "How we give the information needed to install a modified version in a consumer product" .= declaredInstallationInformation
+        <*> optionalField "modificationPermitted" "How the terms of what is ours permit modifying it for one's own use, and reverse engineering to debug that" .= declaredModificationPermitted
 
 -- | What a license licensure does not know asks, as someone who read it says.
 data LicenseTerms = LicenseTerms
@@ -188,4 +190,4 @@ instance HasCodec Asks where
   codec = stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
 
 noDeclarations :: Declared
-noDeclarations = Declared Nothing Nothing
+noDeclarations = Declared Nothing Nothing Nothing

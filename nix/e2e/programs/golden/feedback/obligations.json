@@ -3349,7 +3349,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/037wy49yyqiff9dh8g351wbdvlwz4v1y-elfutils-0.194.tar.bz2",
@@ -3372,7 +3373,8 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source"
+                            "source",
+                            "modification-permitted"
                         ]
                     }
                 }
@@ -3385,7 +3387,7 @@
             ],
             "name": "gcc",
             "obligations": {
-                "notice": true,
+                "notice": false,
                 "source": false
             },
             "overridden": [
@@ -3402,11 +3404,6 @@
                     "what": "use"
                 }
             ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
             "source": "/nix/store/bdnxgjaj28ga549imawzkassy3i1icxg-gcc-14.3.0.tar.xz",
             "sources": [
                 "/nix/store/bdnxgjaj28ga549imawzkassy3i1icxg-gcc-14.3.0.tar.xz",
@@ -3461,24 +3458,14 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 }
             ],
             "version": "14.3.0"
@@ -3502,7 +3489,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/l66b2j7crhj29wk7sx4nycbq55np9fvh-glibc-2.40.tar.xz",
@@ -3559,7 +3547,8 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source"
+                    "source",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2",
@@ -3657,7 +3646,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
@@ -4529,7 +4519,7 @@
             "name": "xgcc",
             "obligations": {
                 "notice": true,
-                "source": false
+                "source": true
             },
             "overridden": [
                 {
@@ -4547,7 +4537,9 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source",
+                    "changes-stated"
                 ]
             },
             "source": "/nix/store/bdnxgjaj28ga549imawzkassy3i1icxg-gcc-14.3.0.tar.xz",
@@ -4607,7 +4599,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 },
@@ -4619,7 +4612,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 }

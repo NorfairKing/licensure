@@ -904,7 +904,7 @@
             ],
             "name": "gcc",
             "obligations": {
-                "notice": true,
+                "notice": false,
                 "source": false
             },
             "overridden": [
@@ -921,11 +921,6 @@
                     "what": "use"
                 }
             ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
                 "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -982,24 +977,14 @@
                         "GPL-2.0-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "cp-demangle from libiberty",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 },
                 {
                     "licenses": [
                         "LGPL-2.1-or-later WITH GCC-exception-2.0"
                     ],
                     "name": "soft-fp from the GNU C Library",
-                    "notice": true,
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
+                    "notice": false
                 }
             ],
             "version": "16.2.0"
@@ -1023,7 +1008,8 @@
                 "users": [
                     "notice",
                     "source",
-                    "changes-stated"
+                    "changes-stated",
+                    "modification-permitted"
                 ]
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -1231,7 +1217,7 @@
             "name": "xgcc",
             "obligations": {
                 "notice": true,
-                "source": false
+                "source": true
             },
             "overridden": [
                 {
@@ -1249,7 +1235,9 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source",
+                    "changes-stated"
                 ]
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
@@ -1311,7 +1299,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 },
@@ -1323,7 +1312,8 @@
                     "notice": true,
                     "owedTo": {
                         "users": [
-                            "notice"
+                            "notice",
+                            "source"
                         ]
                     }
                 }
