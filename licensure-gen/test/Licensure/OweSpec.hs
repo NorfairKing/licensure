@@ -30,7 +30,7 @@ spec = do
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.empty,
               oweInputsRootFiles = Map.empty,
-              oweInputsChanged = Set.empty
+              oweInputsChanged = Map.empty
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
@@ -1149,7 +1149,7 @@ spec = do
       let inputs =
             noInputs
               { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
-                oweInputsChanged = Set.singleton (StorePath "/changes/tool")
+                oweInputsChanged = Map.singleton (StorePath "/changes/tool") ["tool.c"]
               }
       run manifest inputs
         `shouldBe` Left [OweProblemUnmet "tool" Nothing "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource]
@@ -1243,6 +1243,64 @@ spec = do
               ]
           )
 
+    it "takes the code of others a part holds to be modified where the changes made to the part change its files, and code whose files it does not know wherever the part is modified" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a") {packageChanges = [StorePath "/changes/a"]},
+                (cLibrary "c")
+                  { packageLinkedIn = True,
+                    packageChanges = [StorePath "/changes/c"]
+                  },
+                (static "ours")
+                  { packageOurs = True,
+                    packageChanges = [StorePath "/changes/ours"]
+                  }
+              ],
+            manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["cbits/v/"], VendoredSources "w" [LicenseNameApache2] ["cbits/w/"]] [])}),
+                  ("c", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "x" [LicenseNameApache2]] "It holds x.")}),
+                  ("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "y" [LicenseNameApache2] ["y.c"]] [])})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources =
+              Map.fromList
+                [ (StorePath "/src/a", ForeignSourceFiles ["cbits/v/v.c", "cbits/w/w.c"]),
+                  (StorePath "/src/ours", ForeignSourceFiles ["y.c"])
+                ],
+            oweInputsChanged =
+              Map.fromList
+                [ (StorePath "/changes/a", ["cbits/v/v.c"]),
+                  (StorePath "/changes/c", ["c.c"]),
+                  (StorePath "/changes/ours", ["y.c"])
+                ]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseNameMIT] True False)
+                  { owedPartChanges = [StorePath "/changes/a"],
+                    owedPartVendored =
+                      [ OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles]),
+                        OwedVendored "w" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice])
+                      ],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  },
+                (owed "c" "1" SectionStatic [LicenseNameMIT] True False)
+                  { owedPartChanges = [StorePath "/changes/c"],
+                    owedPartVendored = [OwedVendored "x" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles])],
+                    owedPartOverridden = [Overridden "vendored" (Just "It holds x.")]
+                  },
+                (owed "ours" "1" SectionStatic [LicenseNameMIT] False False)
+                  { owedPartChanges = [StorePath "/changes/ours"],
+                    owedPartVendored = [OwedVendored "y" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
+
     it "takes a part to be modified where the source of any package of its name and version is changed before it is built" $
       run
         emptyManifest
@@ -1255,7 +1313,7 @@ spec = do
                   }
               ]
           }
-        noInputs {oweInputsChanged = Set.singleton (StorePath "/changes/a")}
+        noInputs {oweInputsChanged = Map.singleton (StorePath "/changes/a") ["a.c"]}
         `shouldBe` Right
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameApache2] True True)

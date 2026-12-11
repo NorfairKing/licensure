@@ -255,7 +255,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
       pure (source, sortOn id (map (Text.pack . toFilePath . filename) files))
   changed <- fmap catMaybes $ forM (Set.toList (Set.fromList (concatMap packageChanges (manifestPackages manifest)))) $ \record -> do
     changes <- readChangesRecord record
-    pure (if null (changesRecordFiles changes) then Nothing else Just record)
+    pure (if null (changesRecordFiles changes) then Nothing else Just (record, changesRecordFiles changes))
   pure
     OweInputs
       { oweInputsClosure = closure,
@@ -266,7 +266,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsScripts = storeScanScripts scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
         oweInputsRootFiles = Map.fromList rootFiles,
-        oweInputsChanged = Set.fromList changed
+        oweInputsChanged = Map.fromList changed
       }
 
 -- | What a record of how stdenv changes the source of a package says.

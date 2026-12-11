@@ -225,11 +225,12 @@ fulfilPart inputs date (fulfilment, origin) part =
               }
         (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
 
--- | What the licenses of a part ask of the changes made to it, and only that,
--- from the records of them, where they ask anything.
+-- | What the licenses of a part, and of the code of others it holds, ask of
+-- the changes made to it, and only that, from the records of them, where they
+-- ask anything.
 changesFor :: FulfilInputs -> Maybe ChangesDate -> OwedPart -> Either [FulfilProblem] (Maybe Changes)
 changesFor inputs date part =
-  let owed = concat (Map.elems (owedPartOwedTo part))
+  let owed = concat (concatMap Map.elems (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part)))
       owes :: Obligation -> Bool
       owes = (`elem` owed)
       name = owedPartName part
@@ -410,9 +411,10 @@ isLicenseFile file =
 owesAnything :: OwedPart -> Bool
 owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part) || owesChanges part
 
--- | Whether any audience is owed anything of the changes made to a part.
+-- | Whether any audience is owed anything of the changes made to a part, for
+-- itself or for the code of others it holds, which they are made to as well.
 owesChanges :: OwedPart -> Bool
-owesChanges part = any (any (`elem` [ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary])) (owedPartOwedTo part)
+owesChanges part = any (any (any (`elem` [ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary]))) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
 -- | Whether any audience is owed a notice.
 owesNotice :: Map Text [Obligation] -> Bool

@@ -239,9 +239,9 @@ licenses = pkgs.licensure.licenses {
 with `<part>` being
 `{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources", "changes" }`.
 
-A part has `changes` only where it was modified and its licenses ask anything
-of that, which is then the notice that it was modified, holding only what they
-ask:
+A part has `changes` only where it was modified and its licenses, or those of
+the code of others it holds, ask anything of that, which is then the notice
+that it was modified, holding only what they ask:
 `{ "date", "files", "diff", "summary" }`.
 
 - `date`: the date by which every change was made, `modificationDate`, for
@@ -261,6 +261,9 @@ src as unpacked: licensure unpacks the src of every package whose derivation has
 patches or a postUnpack, prePatch, patchPhase or postPatch hook, runs its unpack
 and patch phases in its own build environment as stdenv would, without building
 it, and compares the two file by file.
+The code of others a part holds counts as modified where a file changed is
+under the paths that its cSources give it, and wherever the part is where
+those are not known, as for what its vendored declares.
 Edits made after the patch phase, such as in preConfigure, are not seen.
 Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`

@@ -720,6 +720,35 @@ spec = do
                 ]
             }
 
+    it "lists what the licenses of the code of others a part holds ask of the changes made to the part" $
+      fulfil
+        ( Obligations
+            [ (owing "holder" SectionStatic [LicenseNameMIT] True False)
+                { owedPartChanges = [StorePath "/r/a"],
+                  owedPartVendored = [OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles])]
+                }
+            ]
+        )
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("holder", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]})]}
+        noInputs
+          { fulfilInputsSources = Map.fromList [(StorePath "/src/holder", source [("LICENSE", "mit")] [])],
+            fulfilInputsChanges =
+              Map.fromList
+                [ ( StorePath "/r/a",
+                    RecordedChanges
+                      { recordedChangesRecord =
+                          ChangesRecord
+                            { changesRecordPatches = Just ["v.patch"],
+                              changesRecordFiles = ["v/v.c"],
+                              changesRecordEditedFiles = Just []
+                            },
+                        recordedChangesDiffs = ["--- a/v/v.c\n+++ b/v/v.c\n"]
+                      }
+                  )
+                ]
+          }
+        `shouldBe` Right noLicenses {licensesStatic = [Part "holder" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
+
     it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
       fulfil
         ( Obligations

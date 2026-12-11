@@ -152,7 +152,7 @@ spec =
                     (StorePath (storePathOf crateWithBuildScript), ["Cargo.toml", "LICENSE-MIT"]),
                     (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
                   ],
-              oweInputsChanged = Set.singleton (StorePath (storePathOf changedRecord))
+              oweInputsChanged = Map.singleton (StorePath (storePathOf changedRecord)) ["cbits/a.c"]
             }
 
     describe "gatherFulfilInputs" $

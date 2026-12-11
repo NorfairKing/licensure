@@ -70,8 +70,9 @@ data OweInputs = OweInputs
     -- by its store path, which can say which license each is the text of.
     oweInputsRootFiles :: !(Map StorePath [Text]),
     -- | The records of how stdenv changes the source of a package before
-    -- building it that list a file it changes. [ref:Changes]
-    oweInputsChanged :: !(Set StorePath)
+    -- building it that list a file it changes, with the files each lists.
+    -- [ref:Changes]
+    oweInputsChanged :: !(Map StorePath [Text])
   }
   deriving (Show, Eq)
 
@@ -121,13 +122,12 @@ obligationsOf manifest inputs =
                 (flip (<>))
                 [((nameAndVersion package, use), package :| []) | (package, Right use) <- decided]
         ]
-      foreignSources = oweInputsForeignSources inputs
       results = [partOf policy ourWork inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
       -- What we hold the whole copyright of binds us only for the code of
       -- other projects it holds, which, of any kind, must still be accounted
       -- for where it is linked against, distributed or shipped.
       heldUsed = [package | package <- packages, held package, inWhatIsDistributed package]
-      oursResults = [oursPart policy ourWork foreignSources (overrideOf package) package | package <- heldUsed]
+      oursResults = [oursPart policy ourWork inputs (overrideOf package) package | package <- heldUsed]
       (refusedParts, foundParts) = partitionEithers (results ++ oursResults)
       partProblems = concatMap refusedProblems refusedParts
       extraOverride :: ExtraPart -> (PartOverride, Origin)
@@ -361,7 +361,7 @@ modifiedIn inputs package = case changedRecords inputs package of
 -- | The records of how stdenv changes the source of a package that list a
 -- file it changes.
 changedRecords :: OweInputs -> Package -> [StorePath]
-changedRecords inputs package = filter (`Set.member` oweInputsChanged inputs) (packageChanges package)
+changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (packageChanges package)
 
 -- | The part that packages of one name and version make, used the given way,
 -- held to the policy for that.
@@ -404,16 +404,16 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
             -- The code of others a part holds comes along with the part's
             -- source, so where an override says that is not owed, it is not
             -- owed for that code either.
-            vendoredOwed :: VendoredCode -> Owing
-            vendoredOwed code =
-              let owing = owingTo (policyUnder override policy) partSection form ModifiedUnchanged (vendoredCodeLicenses code)
+            vendoredOwed :: HeldCode -> Owing
+            vendoredOwed held =
+              let owing = owingTo (policyUnder override policy) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held))
                in owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
                 concat
-                  [ vendoredCodeProblems policy ourWork name code (vendoredOwed code)
-                  | code <- vendored
+                  [ vendoredCodeProblems policy ourWork name (heldCodeCode held) (vendoredOwed held)
+                  | held <- vendored
                   ]
             choiceProblems = case chosen of
               Left problems -> problems
@@ -436,7 +436,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                                   owedPartSources = packageSources package,
                                   owedPartOwedTo = owed,
                                   owedPartChanges = changedRecords inputs package,
-                                  owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
+                                  owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
                                   owedPartOverridden = overriddenBy override
                                 }
                           )
@@ -448,7 +448,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                       refusedOwed =
                         concat
                           [ concat [obligations | choice <- NE.toList choices, obligations <- Map.elems (obligationsTo (owedUnder choice))],
-                            concat [obligations | Right vendored <- [vendoredResult], code <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed code)))]
+                            concat [obligations | Right vendored <- [vendoredResult], held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                           ]
                     }
    in case use of
@@ -576,9 +576,9 @@ data NoticeCost
 -- | A package whose whole copyright we hold that holds the code of other
 -- projects, which is listed for that code alone, as what is compiled in,
 -- owing what the licenses of that code ask.
-oursPart :: Policy -> OurWork -> Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either Refused (Maybe OwedPart)
-oursPart policy ourWork foreignSources (override, origin) package =
-  case vendoredOf foreignSources (override, origin) package of
+oursPart :: Policy -> OurWork -> OweInputs -> (PartOverride, Origin) -> Package -> Either Refused (Maybe OwedPart)
+oursPart policy ourWork inputs (override, origin) package =
+  case vendoredOf (oweInputsForeignSources inputs) (override, origin) package of
     Left problems ->
       Left
         Refused
@@ -587,9 +587,9 @@ oursPart policy ourWork foreignSources (override, origin) package =
           }
     Right [] -> Right Nothing
     Right vendored ->
-      let vendoredOwed :: VendoredCode -> Owing
-          vendoredOwed code = owingTo policy SectionStatic FormObject ModifiedUnchanged (vendoredCodeLicenses code)
-       in case concat [vendoredCodeProblems policy ourWork (packageName package) code (vendoredOwed code) | code <- vendored] of
+      let vendoredOwed :: HeldCode -> Owing
+          vendoredOwed held = owingTo policy SectionStatic FormObject (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
+       in case concat [vendoredCodeProblems policy ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
             [] ->
               Right
                 ( Just
@@ -603,8 +603,8 @@ oursPart policy ourWork foreignSources (override, origin) package =
                         owedPartSource = packageSource package,
                         owedPartSources = packageSources package,
                         owedPartOwedTo = Map.empty,
-                        owedPartChanges = [],
-                        owedPartVendored = [owedVendored code (obligationsTo (owingActivations (vendoredOwed code))) | code <- vendored],
+                        owedPartChanges = changedRecords inputs package,
+                        owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
                         owedPartOverridden = overriddenBy override
                       }
                 )
@@ -612,7 +612,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
               Left
                 Refused
                   { refusedProblems = problems,
-                    refusedOwed = concat [obligations | code <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed code)))]
+                    refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                   }
 
 owedVendored :: VendoredCode -> Map Text [Obligation] -> OwedVendored
@@ -623,14 +623,34 @@ owedVendored code owed =
       owedVendoredOwedTo = owed
     }
 
+-- | The code of another project a part holds, with the paths inside the
+-- part's source that it is in, where they are known.
+data HeldCode = HeldCode
+  { heldCodeCode :: !VendoredCode,
+    heldCodePaths :: !(Maybe [Text])
+  }
+
+-- | Whether the code of another project a part holds was changed from what
+-- its authors released: where the paths it is in are known, whether a file
+-- under them was changed, and otherwise whether the part was.
+heldModified :: [Text] -> Modified -> HeldCode -> Modified
+heldModified changedFiles partModified held = case heldCodePaths held of
+  Nothing -> partModified
+  Just paths -> if any (\file -> any (`matchesPath` file) paths) changedFiles then ModifiedChanged else ModifiedUnchanged
+
+-- | The files that the records of how stdenv changes the source of a package
+-- list.
+changedFilesOf :: OweInputs -> Package -> [Text]
+changedFilesOf inputs package = concat [files | record <- packageChanges package, Just files <- [Map.lookup record (oweInputsChanged inputs)]]
+
 -- | The code of other projects that a part holds: for a Haskell package, a
 -- boot library or a crate, as
 -- the classification of every foreign file of its source says, and for
 -- anything else, as someone who looked through its source declared.
-vendoredOf :: Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] [VendoredCode]
+vendoredOf :: Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] [HeldCode]
 vendoredOf foreignSources (override, origin) package =
   let name = packageName package
-      classified :: Either [OweProblem] [VendoredCode]
+      classified :: Either [OweProblem] [HeldCode]
       classified = case packageSource package >>= (`Map.lookup` foreignSources) of
         Nothing -> Left [OweProblemNoForeignSource name]
         Just source -> classifyForeign name (override, origin) source
@@ -643,14 +663,14 @@ vendoredOf foreignSources (override, origin) package =
         PackageKindCrate -> maybe (Left [OweProblemCrateSourceUnresolved name]) (const classified) (packageSource package)
         PackageKindNix -> case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
-          Just declaration -> Right (vendoredDeclarationCode declaration)
+          Just declaration -> Right [HeldCode code Nothing | code <- vendoredDeclarationCode declaration]
 
 -- | Whose each foreign file of a Haskell package or a crate is, as its
 -- classification says: every file must be classified, by the path that
 -- classifies it most specifically, so that code another project vendors
 -- inside it can be told apart; no two classes may classify a file as
 -- specifically; and every path the user classifies must classify a file.
-classifyForeign :: Text -> (PartOverride, Origin) -> ForeignSource -> Either [OweProblem] [VendoredCode]
+classifyForeign :: Text -> (PartOverride, Origin) -> ForeignSource -> Either [OweProblem] [HeldCode]
 classifyForeign name (override, origin) source =
   let classification = partOverrideCSources override
       byUser = case origin of
@@ -661,7 +681,7 @@ classifyForeign name (override, origin) source =
         (ForeignSourceSeveralCabalFiles files, _) -> Left [OweProblemSeveralCabalFiles name files]
         (ForeignSourceUnparseableCabalFile, Just _)
           -- What the user says it compiles is all there is to go on.
-          | byUser -> Right (maybe [] (map codeOf . cSourcesVendored) classification)
+          | byUser -> Right (maybe [] (map heldOf . cSourcesVendored) classification)
         (ForeignSourceUnparseableCabalFile, _) -> Left [OweProblemUnparseableCabalFile name]
         (ForeignSourceFiles [], Nothing) -> Right []
         (ForeignSourceFiles [], Just _)
@@ -669,12 +689,12 @@ classifyForeign name (override, origin) source =
           | otherwise -> Right []
         (ForeignSourceFiles files, Nothing) -> Left [OweProblemUnclassifiedCSources name files]
         (ForeignSourceFiles files, Just cSources) ->
-          let classes :: [(Int, Maybe VendoredCode, [Text])]
+          let classes :: [(Int, Maybe HeldCode, [Text])]
               classes =
                 zipWith
                   (\index (code, paths) -> (index, code, paths))
                   [0 ..]
-                  ((Nothing, cSourcesOwn cSources) : (Nothing, cSourcesUnused cSources) : [(Just (codeOf classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources])
+                  ((Nothing, cSourcesOwn cSources) : (Nothing, cSourcesUnused cSources) : [(Just (heldOf classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources])
               -- The paths of the classes that classify a file most
               -- specifically, which may be inside what another classifies.
               winnersOf :: Text -> [(Int, Text)]
@@ -698,6 +718,15 @@ classifyForeign name (override, origin) source =
            in case concat [[OweProblemUnclassifiedCSources name unclassified | not (null unclassified)], overlapping, unmatched] of
                 [] -> Right vendored
                 problems -> Left problems
+
+-- | The code of another project that a classification names, in the paths it
+-- classifies.
+heldOf :: VendoredSources -> HeldCode
+heldOf classified =
+  HeldCode
+    { heldCodeCode = codeOf classified,
+      heldCodePaths = Just (vendoredSourcesFiles classified)
+    }
 
 -- | The code of another project that a classification names.
 codeOf :: VendoredSources -> VendoredCode
@@ -818,7 +847,7 @@ unneededTermsProblems manifest packages =
 -- Whether a license permits that is a question of what is done with what it
 -- covers towards the audience the whole is owed to, which is how the part is
 -- used, and whether it is modified, which licensure takes the code of others
--- a part holds not to be, as it does for what that code owes.
+-- a part holds to be wherever the part is.
 combinationProblems :: Policy -> (OwedPart -> Modified) -> [OwedPart] -> [OweProblem]
 combinationProblems policy modifiedOf parts =
   let inWhole :: OwedPart -> Bool
@@ -839,7 +868,7 @@ combinationProblems policy modifiedOf parts =
       licensesOf :: OwedPart -> [(LicenseName, Modified)]
       licensesOf part =
         [(license, modifiedOf part) | license <- owedPartLicenses part]
-          ++ [(license, ModifiedUnchanged) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
+          ++ [(license, modifiedOf part) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
    in nubOrdOn
         renderOweProblem
         [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
