@@ -13,6 +13,7 @@ module Licensure.Policy
     Advertising (..),
     UserProduct (..),
     Declared (..),
+    noDeclarations,
     LicenseTerms (..),
     Asks (..),
   )

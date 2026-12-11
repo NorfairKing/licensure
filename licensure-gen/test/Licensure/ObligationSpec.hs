@@ -19,7 +19,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing Nothing Nothing,
+            policyDeclared = noDeclarations,
             policyLicenses = Map.empty
           }
 
@@ -70,7 +70,7 @@ spec = do
         `shouldBe` [Nothing, Nothing, Nothing]
 
     it "makes what is compiled in relinkable without our source where the policy declares how" $
-      unmetBy policy {policyDeclared = Declared Nothing Nothing Nothing (Just "We give them its object files.")} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
+      unmetBy policy {policyDeclared = noDeclarations {declaredRelinkable = Just "We give them its object files."}} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
 
     it "needs our source to make what is compiled in relinkable, or to offer it to those who use it over a network" $ do
       map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationNetworkSource]

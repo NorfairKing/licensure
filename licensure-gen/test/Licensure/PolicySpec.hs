@@ -31,7 +31,7 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec policy) `shouldBe` Right (policy :: Policy)
 
     it "is invalid without an audience" $
-      isValid (Policy Map.empty (Declared Nothing Nothing Nothing Nothing) Map.empty) `shouldBe` False
+      isValid (Policy Map.empty noDeclarations Map.empty) `shouldBe` False
 
     it "is read only with an audience" $
       case eitherDecodeJSONViaCodec "{\"audiences\":{}}" of
@@ -54,7 +54,7 @@ spec = do
                       { audienceBinaries = BinariesWithheld,
                         audienceNetwork = NetworkInteraction
                       },
-                policyDeclared = Declared Nothing Nothing Nothing Nothing,
+                policyDeclared = noDeclarations,
                 policyLicenses = Map.empty
               }
           )

@@ -104,7 +104,7 @@ spec = do
     it "finds every static, dynamic, shipped and extra part, and what each owes" $
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestPackages =
               [ static "a",
                 (static "free") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameCC0 True)]},
@@ -265,7 +265,7 @@ spec = do
     it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestPackages = [cLibrary "loaded"],
             manifestParts =
               Map.fromList
@@ -750,7 +750,7 @@ spec = do
     it "merges packages of the same name and version, loaded if either is" $
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestPackages =
               [ (package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)]) {packageSources = [StorePath "/src/l"]},
                 (package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)])
@@ -991,7 +991,7 @@ spec = do
                             }
                         )
                     )
-                    (Declared Nothing Nothing Nothing Nothing)
+                    noDeclarations
                     Map.empty,
                 manifestPackages =
                   [ (package "tool" "1" [ExpressionLeaf (PackageLicense LicenseNameAGPL3Only True)])
@@ -1016,7 +1016,7 @@ spec = do
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) noDeclarations Map.empty,
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseNameMIT True)])
@@ -1033,7 +1033,7 @@ spec = do
     it "takes the choice that does not make the whole its own over one that does" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing Nothing Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) noDeclarations Map.empty,
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf (PackageLicense LicenseNameMIT True)])
@@ -1107,7 +1107,7 @@ spec = do
     it "accepts a library under the LGPL compiled in for an audience that receives our source" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing (Just "Our terms permit it.") Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}) Map.empty,
             manifestPackages =
               [ (static "lgpl") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL3Only True)]},
                 static "mit",
@@ -1182,7 +1182,7 @@ spec = do
     it "holds every extra part to the policy for how it is used" $ do
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestExtraParts =
               [ ExtraPart "s" "1" [LicenseNameMIT] SectionStatic,
                 ExtraPart "d" "1" [LicenseNameLGPL21Only] SectionDynamic,
@@ -1245,7 +1245,7 @@ spec = do
     it "uses a part as the user's override of its use says, held to the policy for that, saying why" $
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestPackages =
               [ (static "test-only") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameGPL3Only True)]},
                 package "dlopened" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
@@ -1357,7 +1357,7 @@ spec = do
     it "accepts a loaded package under the LGPL, but not a compiled one for an audience without our source" $
       run
         emptyManifest
-          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = Declared Nothing Nothing (Just "Our terms permit it.") Nothing},
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyDeclared = noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}},
             manifestPackages =
               [ package "l" "1" [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)],
                 (static "c") {packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL21Only True)]}
@@ -1530,7 +1530,7 @@ spec = do
     it "owes the source of a library whose copyright is held for the code of other projects it compiles, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Declared Nothing Nothing (Just "Our terms permit it.") Nothing) Map.empty,
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (noDeclarations {declaredModificationPermitted = Just "Our terms permit it."}) Map.empty,
             manifestPackages = [static "held"],
             manifestParts = Map.fromList [("held", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameLGPL3Only] ["v.c"]] [])})],
             manifestCopyrightHeld = Map.fromList [("held", "Its author wrote all of it.")]

@@ -163,6 +163,7 @@ pkgs.licensure.fulfil {
     knownParts = { };
   };
   # Written for this check, under licensure's own license.
+  # [check:ref GccSources]
   # The sources of gcc's runtime are owed only where it is shipped without
   # being loaded, as by the C programs among the e2e programs, and here
   # licensure loads it, so that entry is left out.

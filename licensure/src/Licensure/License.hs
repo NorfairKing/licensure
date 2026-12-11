@@ -124,7 +124,7 @@ data Activity = Activity
     activityAdvertising :: !Advertising,
     activityUserProduct :: !UserProduct
   }
-  deriving (Show, Generic)
+  deriving (Show, Eq, Generic)
 
 instance Validity Activity
 

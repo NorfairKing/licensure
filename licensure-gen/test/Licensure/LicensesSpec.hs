@@ -20,7 +20,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Declared Nothing Nothing Nothing Nothing,
+            policyDeclared = noDeclarations,
             policyLicenses = Map.empty
           }
 
@@ -129,6 +129,23 @@ spec = do
           [ Activation LicenseNameApache2WithLLVMException "§4(a) and §4(d)" ObligationNotice,
             Activation LicenseNameApache2WithLLVMException "§4(b)" ObligationChangesStated
           ]
+
+    it "combines code under every license into a whole under that same license" $
+      forAllValid $ \name ->
+        combinesInto policy name name `shouldBe` True
+
+    it "names only licenses it knows as versions, or as wholes to combine into" $
+      [ (name, other)
+      | name <- knownLicenseNames,
+        Just license <- [licenseFor name],
+        other <-
+          licenseVersions license
+            ++ case licenseCombinesInto license of
+              CombinesIntoAny -> []
+              CombinesIntoOnly targets -> targets,
+        Nothing <- [licenseFor other]
+      ]
+        `shouldBe` []
 
   describe "licenseUnder" $ do
     it "permits nothing of what a license nobody read covers" $

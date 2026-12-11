@@ -49,6 +49,9 @@ let
     };
   };
   gccFulfilments = {
+    # [check:tag GccSources] The known check leaves these sources out by the
+    # names gcc and xgcc, because licensure loads gcc there, so keep those
+    # names in step.
     sources.reason = "nixpkgs builds it from its src and patches alone; it unpacks newlibSrc beside it only for targets whose libc is newlib.";
     licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
     excludedLicenseFiles = [ "COPYING" "COPYING.LIB" "COPYING3.LIB" ];

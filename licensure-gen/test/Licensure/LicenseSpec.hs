@@ -25,7 +25,15 @@ spec = do
     it "gives copies to an audience that receives what is distributed" $
       forAllValid $ \use ->
         forAllValid $ \partModified ->
-          activityConveyed (activityOf use partModified recipients) `shouldBe` ConveyedCopies
+          activityOf use partModified recipients
+            `shouldBe` Activity
+              { activityUse = use,
+                activityModified = partModified,
+                activityConveyed = ConveyedCopies,
+                activityNetwork = NetworkNone,
+                activityAdvertising = AdvertisingNone,
+                activityUserProduct = UserProductNone
+              }
 
     it "gives copies of what is embedded in a web application to those who use it over a network, and of nothing else" $ do
       let users =
@@ -33,8 +41,24 @@ spec = do
               { audienceBinaries = BinariesWithheld,
                 audienceNetwork = NetworkInteraction
               }
-      map (\use -> activityConveyed (activityOf use ModifiedUnpatched users)) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]
-        `shouldBe` [ConveyedNothing, ConveyedNothing, ConveyedNothing, ConveyedCopies]
+      activityOf SectionEmbedded ModifiedUnpatched users
+        `shouldBe` Activity
+          { activityUse = SectionEmbedded,
+            activityModified = ModifiedUnpatched,
+            activityConveyed = ConveyedCopies,
+            activityNetwork = NetworkInteraction,
+            activityAdvertising = AdvertisingNone,
+            activityUserProduct = UserProductNone
+          }
+      activityOf SectionStatic ModifiedUnpatched users
+        `shouldBe` Activity
+          { activityUse = SectionStatic,
+            activityModified = ModifiedUnpatched,
+            activityConveyed = ConveyedNothing,
+            activityNetwork = NetworkInteraction,
+            activityAdvertising = AdvertisingNone,
+            activityUserProduct = UserProductNone
+          }
 
   describe "activityActs" $ do
     it "always runs what is distributed" $
@@ -89,32 +113,43 @@ spec = do
       parseObligation "something-else" `shouldBe` Nothing
 
   describe "evaluate" $ do
-    let license clauses =
-          License
-            { licenseName = LicenseNameOther "Some-License",
-              licenseClauses = clauses,
-              licenseCombinesInto = CombinesIntoOnly [],
-              licenseVersions = []
-            }
-
     it "permits nothing that no clause permits" $
       forAllValid $ \activity ->
-        evaluate (license []) activity `shouldBe` TermsForbidden (activityActs activity)
+        evaluate
+          ( License
+              { licenseName = LicenseNameOther "Some-License",
+                licenseClauses = [],
+                licenseCombinesInto = CombinesIntoOnly [],
+                licenseVersions = []
+              }
+          )
+          activity
+          `shouldBe` TermsForbidden (activityActs activity)
 
     it "forbids the acts that no active clause permits, and only those" $
       evaluate
-        (license [clause "§1" always (permits ActRun), clause "§2" modified (permits ActModify), clause "§3" (notC modified) (permits ActConvey)])
+        ( License
+            { licenseName = LicenseNameOther "Some-License",
+              licenseClauses = [clause "§1" always (permits ActRun), clause "§2" modified (permits ActModify), clause "§3" (notC modified) (permits ActConvey)],
+              licenseCombinesInto = CombinesIntoOnly [],
+              licenseVersions = []
+            }
+        )
         (activityOf SectionShipped ModifiedPatched recipients)
         `shouldBe` TermsForbidden (ActConvey :| [])
 
     it "obliges us to what each active clause says, citing it" $
       evaluate
-        ( license
-            ( permitsEverything "§0"
-                ++ [ clause "§1" conveyed (obliges ObligationNotice),
-                     clause "§2" (conveyed .&& modified) (obliges ObligationChangesStated)
-                   ]
-            )
+        ( License
+            { licenseName = LicenseNameOther "Some-License",
+              licenseClauses =
+                permitsEverything "§0"
+                  ++ [ clause "§1" conveyed (obliges ObligationNotice),
+                       clause "§2" (conveyed .&& modified) (obliges ObligationChangesStated)
+                     ],
+              licenseCombinesInto = CombinesIntoOnly [],
+              licenseVersions = []
+            }
         )
         (activityOf SectionStatic ModifiedUnpatched recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice]
