@@ -35,12 +35,34 @@ spec = do
 
     it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified" $
       forAllValid $ \activity ->
-        [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone, activityModified = ModifiedUnchanged}]]
+        [ name
+        | name <- knownLicenseNames,
+          Just license <- [licenseFor name],
+          TermsForbidden _ <-
+            [ evaluate
+                license
+                activity
+                  { activityCommercial = CommercialNone,
+                    activityModified = ModifiedUnchanged
+                  }
+            ]
+        ]
           `shouldBe` []
 
     it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD covers, towards an audience we do not charge" $
       forAllValid $ \activity ->
-        [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialNone, activityModified = ModifiedChanged}]]
+        [ (name, acts)
+        | name <- knownLicenseNames,
+          Just license <- [licenseFor name],
+          TermsForbidden acts <-
+            [ evaluate
+                license
+                activity
+                  { activityCommercial = CommercialNone,
+                    activityModified = ModifiedChanged
+                  }
+            ]
+        ]
           `shouldSatisfy` all (\(name, acts) -> (name, acts) `elem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])])
 
     it "forbids towards an audience we charge only what it forbids towards one we do not, but for giving copies of what the Artistic licenses cover" $
@@ -620,6 +642,11 @@ spec = do
                    ]
 
     it "owes that the names a license reserves are not used to endorse what it covers to an audience it is advertised to, where its text forbids that" $ do
+      let advertisedFree =
+            recipients
+              { audienceAdvertising = AdvertisingDone,
+                audienceCommercial = CommercialNone
+              }
       [ (name, [activationCitation activation | activation <- activations, activationObligation activation == ObligationNoEndorsement])
         | name <-
             [ LicenseNameBSD3Clause,
@@ -644,7 +671,7 @@ spec = do
               LicenseNameMIT,
               LicenseNameBSD2Clause
             ],
-          TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject ModifiedUnchanged recipients {audienceAdvertising = AdvertisingDone, audienceCommercial = CommercialNone})]
+          TermsPermitted activations <- [evaluate (licenseUnder policy name) (activityOf SectionShipped FormObject ModifiedUnchanged advertisedFree)]
         ]
         `shouldBe` [ (LicenseNameBSD3Clause, ["condition 3"]),
                      (LicenseNameBSD4Clause, ["condition 4"]),
@@ -668,7 +695,7 @@ spec = do
                      (LicenseNameMIT, []),
                      (LicenseNameBSD2Clause, [])
                    ]
-      evaluate (licenseUnder policy LicenseNameOFL11) (activityOf SectionShipped FormObject ModifiedChanged recipients {audienceAdvertising = AdvertisingDone, audienceCommercial = CommercialNone})
+      evaluate (licenseUnder policy LicenseNameOFL11) (activityOf SectionShipped FormObject ModifiedChanged advertisedFree)
         `shouldBe` TermsPermitted
           [ Activation LicenseNameOFL11 "condition 2" ObligationNotice,
             Activation LicenseNameOFL11 "condition 3" ObligationDistinctName,
