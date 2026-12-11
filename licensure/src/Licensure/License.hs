@@ -15,9 +15,9 @@
 module Licensure.License
   ( -- * Licenses
     License (..),
-    CombinesInto (..),
     Clause (..),
     Effect (..),
+    WholeLicenses (..),
 
     -- * What we do
     Activity (..),
@@ -42,11 +42,14 @@ module Licensure.License
     Activation (..),
     evaluate,
     permitsEveryAct,
+    WholeGrant (..),
+    wholeGrants,
 
     -- * Writing a license
     clause,
     permits,
     permitsEverything,
+    permitsWholeUnder,
     obliges,
     always,
     conveyed,
@@ -77,26 +80,13 @@ data License = License
     -- | Every clause that permits something or obliges us to something.
     -- What no clause permits, the license does not permit.
     licenseClauses :: ![Clause],
-    -- | The licenses that the whole of something that holds code under it may
-    -- be offered under, besides itself and what its versions combine into.
-    -- This is a different question from what the clauses oblige: a clause says
-    -- what a license asks of the whole its code is in, and this says which
-    -- wholes accept its code beside another license's demands.
-    licenseCombinesInto :: !CombinesInto,
-    -- | The licenses that a whole offered under it may be offered under
+    -- | The licenses that what is offered under it may be offered under
     -- instead, besides itself, such as the later versions an "or later"
-    -- license names.
+    -- license names: a whole offered under it may be offered under any of
+    -- them, and what it covers may be part of any whole that one of them
+    -- permits.
     licenseVersions :: ![LicenseName]
   }
-  deriving (Show, Eq)
-
--- | Which licenses a whole may be offered under, when it holds code under a
--- license.
-data CombinesInto
-  = -- | Any, because the license asks nothing of the whole.
-    CombinesIntoAny
-  | -- | Only these.
-    CombinesIntoOnly ![LicenseName]
   deriving (Show, Eq)
 
 -- | One thing a license says: when it applies, and what it then does.
@@ -111,7 +101,19 @@ data Clause = Clause
 
 data Effect
   = EffectPermits !Act
+  | -- | Permits what it covers to be part of a whole offered under other
+    -- licenses, which a license that obliges us to offer the whole of what
+    -- its code is part of under it needs of every other part of that whole.
+    -- Offering it under the license itself needs no clause, because that is
+    -- what the license is.
+    EffectPermitsWholeUnder !WholeLicenses
   | EffectObliges !Obligation
+  deriving (Show, Eq)
+
+-- | Which licenses a whole may be offered under.
+data WholeLicenses
+  = WholeLicensesAny
+  | WholeLicensesOnly ![LicenseName]
   deriving (Show, Eq)
 
 -- | What we do with what a license covers, towards one audience.
@@ -299,6 +301,26 @@ evaluate license activity =
             | activeClause@Clause {clauseEffect = EffectObliges obligation} <- active
             ]
 
+-- | A clause of a license that permits what it covers, as we use it, to be
+-- part of a whole offered under other licenses.
+data WholeGrant = WholeGrant
+  { wholeGrantLicense :: !LicenseName,
+    wholeGrantCitation :: !Text,
+    wholeGrantLicenses :: !WholeLicenses
+  }
+  deriving (Show, Eq)
+
+wholeGrants :: License -> Activity -> [WholeGrant]
+wholeGrants license activity =
+  [ WholeGrant
+      { wholeGrantLicense = licenseName license,
+        wholeGrantCitation = clauseCitation licenseClause,
+        wholeGrantLicenses = wholes
+      }
+  | licenseClause@Clause {clauseEffect = EffectPermitsWholeUnder wholes} <- licenseClauses license,
+    satisfies activity (clauseCondition licenseClause)
+  ]
+
 clause :: Text -> Condition -> Effect -> Clause
 clause = Clause
 
@@ -318,6 +340,9 @@ permitsEveryAct license =
   all
     (\act -> any (\licenseClause -> clauseCondition licenseClause == always && clauseEffect licenseClause == permits act) (licenseClauses license))
     [minBound .. maxBound]
+
+permitsWholeUnder :: WholeLicenses -> Effect
+permitsWholeUnder = EffectPermitsWholeUnder
 
 obliges :: Obligation -> Effect
 obliges = EffectObliges

@@ -4,10 +4,12 @@ module Licensure.ObligationSpec (spec) where
 
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isNothing)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Gen ()
 import Licensure.License
+import Licensure.Licenses (Refusal (..))
 import Licensure.Obligation
 import Licensure.Policy
 import Licensure.TestUtils
@@ -23,33 +25,52 @@ spec = do
             policyLicenseTerms = Map.empty
           }
 
-  describe "mayBeCombinedUnder" $ do
-    it "knows what every license combines into" $
+  describe "ourWorkIncompatibility" $ do
+    it "knows what every license permits what it covers to be part of" $
       pureGoldenStringFile "test_resources/license-combinations.txt" $
         unlines
           [ unwords
               ( concat [Text.unpack (renderLicenseName license), ":"]
                   : [ Text.unpack (renderLicenseName target)
                     | target <- knownLicenseNames ++ [other],
-                      mayBeCombinedUnder policy (OurWorkLicensed (([license] :| []) :| [])) target
+                      isNothing (ourWorkIncompatibility policy (OurWorkLicensed (([license] :| []) :| [])) recipients target)
                     ]
               )
           | let other = LicenseNameOther "Some-License",
             license <- knownLicenseNames ++ [other]
           ]
 
-    it "combines nothing proprietary into anything" $
-      forAllValid $ \target ->
-        mayBeCombinedUnder policy OurWorkProprietary target `shouldBe` False
+    it "permits nothing proprietary to be part of anything" $
+      forAllValid $ \audience ->
+        forAllValid $ \target ->
+          ourWorkIncompatibility policy OurWorkProprietary audience target `shouldBe` Just IncompatibilityProprietary
 
-    it "combines what is ours only where every part of it combines" $
-      mayBeCombinedUnder policy (OurWorkLicensed (([LicenseNameMIT] :| []) :| [[LicenseNameOpenSSL] :| []])) LicenseNameGPL3Only `shouldBe` False
+    it "permits what is ours to be part of a whole only where every part of it permits that, citing what refuses" $
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT] :| []) :| [[LicenseNameOpenSSL] :| []])) recipients LicenseNameGPL3Only
+        `shouldBe` Just
+          ( IncompatibilityRefused
+              ( Refusal
+                  { refusalLicense = LicenseNameOpenSSL,
+                    refusalGrants = []
+                  }
+                  :| []
+              )
+          )
 
-    it "combines what is ours where any of its choices does" $
-      mayBeCombinedUnder policy (OurWorkLicensed (([LicenseNameOpenSSL] :| [[LicenseNameMIT]]) :| [])) LicenseNameGPL3Only `shouldBe` True
+    it "permits what is ours to be part of a whole where any of its choices does" $
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| [[LicenseNameMIT]]) :| [])) recipients LicenseNameGPL3Only `shouldBe` Nothing
 
-    it "combines a part of ours only where every license it is under at once does" $
-      mayBeCombinedUnder policy (OurWorkLicensed (([LicenseNameMIT, LicenseNameOpenSSL] :| []) :| [])) LicenseNameGPL3Only `shouldBe` False
+    it "permits a part of ours to be part of a whole only where every license it is under at once does" $
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT, LicenseNameOpenSSL] :| []) :| [])) recipients LicenseNameGPL3Only
+        `shouldBe` Just
+          ( IncompatibilityRefused
+              ( Refusal
+                  { refusalLicense = LicenseNameOpenSSL,
+                    refusalGrants = []
+                  }
+                  :| []
+              )
+          )
 
   describe "unmetBy" $ do
     let declaring =
@@ -79,7 +100,7 @@ spec = do
         `shouldBe` [Nothing, Nothing]
 
     it "offers what something is combined into under its license only where what is ours may be, and our source comes along" $ do
-      unmetBy policy OurWorkProprietary withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just UnmetOurWorkIncompatible
+      unmetBy policy OurWorkProprietary withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just (UnmetOurWorkIncompatible IncompatibilityProprietary)
       unmetBy policy mit recipients (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just UnmetWithoutOwnSource
       unmetBy policy mit withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Nothing
 

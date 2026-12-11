@@ -2,8 +2,8 @@
 
 -- | The original BSD license and its descendants, whose advertising clause
 -- binds all advertising that mentions what they cover, whoever sees it.
--- That clause is a further restriction than the GPL permits, so what they
--- cover combines into no whole under another license.
+-- That clause is a further restriction than the GPL permits, so none of
+-- them permits what it covers to be part of a whole under another license.
 module Licensure.License.Advertising
   ( bsd4Clause,
     bsd4ClauseUC,
@@ -28,7 +28,6 @@ advertisingLicense name noticeCitation advertisingCitation =
               clause advertisingCitation advertised (obliges ObligationAdvertisingAcknowledgement)
             ]
           ],
-      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = []
     }
 

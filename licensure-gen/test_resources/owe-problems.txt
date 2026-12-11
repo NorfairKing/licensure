@@ -10,7 +10,9 @@ a: it is under LicenseRef-a, which does not permit running it, modifying it, giv
 a: the code of v it holds is under LicenseRef-v, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-v".
 a: the code of v it holds names no license, so say under which it is.
 policy.licenseTerms."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
-a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be.
+a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be: Apache-2.0 permits that only under GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later (Apache-2.0, §4).
+a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but c is compiled or loaded into that too, under OpenSSL, which may not be: no clause of OpenSSL permits that.
+a: it owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license: no clause of OpenSSL permits that; no clause of GPL-2.0-only permits that.
 policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.

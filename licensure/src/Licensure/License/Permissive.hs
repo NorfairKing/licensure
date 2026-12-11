@@ -58,8 +58,13 @@ noticeLicense :: LicenseName -> License
 noticeLicense name =
   License
     { licenseName = name,
-      licenseClauses = permitsEverything "its permission notice" ++ [clause "its permission notice" conveyed (obliges ObligationNotice)],
-      licenseCombinesInto = CombinesIntoAny,
+      licenseClauses =
+        concat
+          [ permitsEverything "its permission notice",
+            [ clause "its permission notice" always (permitsWholeUnder WholeLicensesAny),
+              clause "its permission notice" conveyed (obliges ObligationNotice)
+            ]
+          ],
       licenseVersions = []
     }
 
@@ -72,11 +77,11 @@ noticeAndChangesLicense name noticeCitation changesCitation =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause noticeCitation conveyed (obliges ObligationNotice),
+            [ clause "its permission notice" always (permitsWholeUnder WholeLicensesAny),
+              clause noticeCitation conveyed (obliges ObligationNotice),
               clause changesCitation (conveyed .&& modified) (obliges ObligationChangesStated)
             ]
           ],
-      licenseCombinesInto = CombinesIntoAny,
       licenseVersions = []
     }
 
@@ -86,8 +91,7 @@ unconditional :: LicenseName -> License
 unconditional name =
   License
     { licenseName = name,
-      licenseClauses = permitsEverything "its permission notice",
-      licenseCombinesInto = CombinesIntoAny,
+      licenseClauses = permitsEverything "its permission notice" ++ [clause "its permission notice" always (permitsWholeUnder WholeLicensesAny)],
       licenseVersions = []
     }
 

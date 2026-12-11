@@ -37,7 +37,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
@@ -131,6 +131,9 @@ obligationsOf manifest inputs =
       unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths)]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
+      patched = Set.fromList [nameAndVersion package | package <- packages, packageModified package == ModifiedPatched]
+      modifiedOf :: OwedPart -> Modified
+      modifiedOf part = if Set.member (owedPartName part, owedPartVersion part) patched then ModifiedPatched else ModifiedUnpatched
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
       parts =
         sortOn
@@ -153,7 +156,7 @@ obligationsOf manifest inputs =
             staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
-            combinationProblems policy parts,
+            combinationProblems policy modifiedOf parts,
             unneededDeclarationProblems policy parts
           ]
    in case nubOrdOn renderOweProblem problems of
@@ -703,8 +706,12 @@ unneededTermsProblems manifest packages =
 -- into is offered under their license, beside a part in that whole, or code
 -- of others it holds, whose license may not be: licensure takes everything
 -- compiled or loaded into what is distributed as one whole.
-combinationProblems :: Policy -> [OwedPart] -> [OweProblem]
-combinationProblems policy parts =
+-- Whether a license permits that is a question of what is done with what it
+-- covers towards the audience the whole is owed to, which is how the part is
+-- used, and whether it is modified, which licensure takes the code of others
+-- a part holds not to be, as it does for what that code owes.
+combinationProblems :: Policy -> (OwedPart -> Modified) -> [OwedPart] -> [OweProblem]
+combinationProblems policy modifiedOf parts =
   let inWhole :: OwedPart -> Bool
       inWhole part = case owedPartUse part of
         SectionStatic -> True
@@ -712,20 +719,27 @@ combinationProblems policy parts =
         SectionEmbedded -> True
         SectionShipped -> False
       whole = filter inWhole parts
-      combinedUnder :: Map Text [Obligation] -> [LicenseName]
-      combinedUnder owed = [license | obligations <- Map.elems owed, ObligationCombinedUnder license <- obligations]
-      targetsOf :: OwedPart -> [LicenseName]
-      targetsOf part = nubOrd (combinedUnder (owedPartOwedTo part) ++ concatMap (combinedUnder . owedVendoredOwedTo) (owedPartVendored part))
-      licensesOf :: OwedPart -> [LicenseName]
-      licensesOf part = nubOrd (owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part))
+      targetsOf :: OwedPart -> [(Text, LicenseName)]
+      targetsOf part =
+        nubOrd
+          [ (audienceName, license)
+          | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
+            (audienceName, obligations) <- Map.toList owed,
+            ObligationCombinedUnder license <- obligations
+          ]
+      licensesOf :: OwedPart -> [(LicenseName, Modified)]
+      licensesOf part =
+        [(license, modifiedOf part) | license <- owedPartLicenses part]
+          ++ [(license, ModifiedUnpatched) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
    in nubOrdOn
         renderOweProblem
-        [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) license
+        [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
         | part <- whole,
-          target <- targetsOf part,
+          (audienceName, target) <- targetsOf part,
+          Just audience <- [Map.lookup audienceName (policyAudiences policy)],
           other <- whole,
-          license <- licensesOf other,
-          not (combinesInto policy license target)
+          (license, otherModified) <- licensesOf other,
+          Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) otherModified audience) license target]
         ]
 
 -- | The declarations of how we meet what no licenses page can that nothing
@@ -948,7 +962,7 @@ data OweProblem
   | OweProblemLicenseTermsUnneeded !Text
   | -- | A part asks that the whole is offered under a license, but another
     -- part in it is under a license that may not be.
-    OweProblemCombinationRefused !Text !LicenseName !Text !LicenseName
+    OweProblemCombinationRefused !Text !LicenseName !Text !Refusal
   | OweProblemDeclarationUnneeded !Obligation
   | OweProblemStaleVendored !Text
   | -- | Each choice, with why it is refused.
@@ -1034,8 +1048,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack path, "but no file it compiles or includes falls to that path rather than a more specific one, so that can go."]
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
-  OweProblemCombinationRefused name target other license ->
-    unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicenseName license), ","], "which may not be."]
+  OweProblemCombinationRefused name target other refusal ->
+    unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
   OweProblemDeclarationUnneeded obligation ->
     unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
@@ -1074,7 +1088,11 @@ renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
   UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared obligation, "."]]
-  UnmetOurWorkIncompatible -> "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license."
+  UnmetOurWorkIncompatible incompatibility ->
+    let ours = "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license"
+     in case incompatibility of
+          IncompatibilityProprietary -> concat [ours, "."]
+          IncompatibilityRefused refusals -> unwords [concat [ours, ":"], concat [List.intercalate "; " (map renderRefusal (NE.toList refusals)), "."]]
   UnmetUndeclared -> unwords ["no licenses page can meet it, so say how we do in", concat [renderDeclared obligation, "."]]
 
 renderUsedAs :: Section -> String
@@ -1102,3 +1120,21 @@ renderLicenses = \case
 -- | Where the policy declares how we meet an obligation.
 renderDeclared :: Obligation -> String
 renderDeclared obligation = concat ["policy.declared.", Text.unpack (fromMaybe (renderObligation obligation) (declarationName obligation))]
+
+-- | Why code under a license may not be part of a whole, citing the clauses
+-- that permit it to be part of others, as what follows "which may not be:"
+-- in a sentence.
+renderRefusal :: Refusal -> String
+renderRefusal refusal =
+  let license = Text.unpack (renderLicenseName (refusalLicense refusal))
+      renderGrant :: WholeGrant -> String
+      renderGrant grant =
+        unwords
+          [ case wholeGrantLicenses grant of
+              WholeLicensesAny -> "any license"
+              WholeLicensesOnly licenses -> renderLicenses licenses,
+            concat ["(", Text.unpack (renderLicenseName (wholeGrantLicense grant)), ", ", Text.unpack (wholeGrantCitation grant), ")"]
+          ]
+   in case refusalGrants refusal of
+        [] -> unwords ["no clause of", license, "permits that"]
+        grants -> unwords [license, "permits that only under", List.intercalate ", or under " (map renderGrant grants)]

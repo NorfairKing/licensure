@@ -1,16 +1,20 @@
 -- | Whether we can meet what a license obliges us to.
 module Licensure.Obligation
   ( OurWork (..),
-    mayBeCombinedUnder,
+    Incompatibility (..),
+    ourWorkIncompatibility,
     Unmet (..),
     unmetBy,
   )
 where
 
+import Data.Containers.ListUtils (nubOrdOn)
 import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
+import Data.Maybe (mapMaybe)
+import Licensure
 import Licensure.License
-import Licensure.LicenseName
 import Licensure.Licenses
 import Licensure.Policy
 
@@ -22,13 +26,35 @@ data OurWork
   = OurWorkLicensed !(NonEmpty (NonEmpty [LicenseName]))
   | OurWorkProprietary
 
--- | Whether what is ours may be offered under a license, as the whole of what
--- something under that license is compiled or loaded into: whether each part
--- of ours has a choice of licenses that each permit that.
-mayBeCombinedUnder :: Policy -> OurWork -> LicenseName -> Bool
-mayBeCombinedUnder policy ourWork target = case ourWork of
-  OurWorkProprietary -> False
-  OurWorkLicensed packages -> all (any (all (\license -> combinesInto policy license target))) packages
+-- | Why what is ours may not be offered under a license.
+data Incompatibility
+  = IncompatibilityProprietary
+  | -- | The licenses of a part of ours, of each choice it has, that may not.
+    IncompatibilityRefused !(NonEmpty Refusal)
+  deriving (Show, Eq)
+
+-- | Why what is ours may not be offered under a license towards an
+-- audience, as the whole of what something under that license is compiled
+-- or loaded into, if it may not: some part of ours has no choice of licenses
+-- that each permit that.
+-- What is ours is compiled into what is distributed, as the code its own
+-- authors release.
+ourWorkIncompatibility :: Policy -> OurWork -> Audience -> LicenseName -> Maybe Incompatibility
+ourWorkIncompatibility policy ourWork audience target = case ourWork of
+  OurWorkProprietary -> Just IncompatibilityProprietary
+  OurWorkLicensed packages ->
+    let refusalOf :: LicenseName -> Maybe Refusal
+        refusalOf license = combinationRefusal policy (activityOf SectionStatic ModifiedUnpatched audience) license target
+        refusalsOf :: [LicenseName] -> [Refusal]
+        refusalsOf = mapMaybe refusalOf
+        refused =
+          [ refusal
+          | choices <- NE.toList packages,
+            not (any (null . refusalsOf) choices),
+            choice <- NE.toList choices,
+            refusal <- refusalsOf choice
+          ]
+     in IncompatibilityRefused <$> NE.nonEmpty (nubOrdOn refusalLicense refused)
 
 -- | Why an obligation cannot be met for an audience.
 data Unmet
@@ -38,7 +64,7 @@ data Unmet
     -- the policy to declare how we give them what relinking needs.
     UnmetWithoutRelinking
   | -- | What is ours may not be offered under that license.
-    UnmetOurWorkIncompatible
+    UnmetOurWorkIncompatible !Incompatibility
   | -- | No licenses page can meet it, and the policy does not declare how we
     -- do.
     UnmetUndeclared
@@ -67,9 +93,9 @@ unmetBy policy ourWork audience obligation =
             OwnSourceWithheld -> Just UnmetWithoutRelinking
           ObligationNetworkSource -> ownSource
           ObligationWholeSource -> ownSource
-          ObligationCombinedUnder license
-            | mayBeCombinedUnder policy ourWork license -> ownSource
-            | otherwise -> Just UnmetOurWorkIncompatible
+          ObligationCombinedUnder license -> case ourWorkIncompatibility policy ourWork audience license of
+            Nothing -> ownSource
+            Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
           ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared
           ObligationInstallationInformation -> Just UnmetUndeclared
           -- What is ours is licensed only under licenses that permit every

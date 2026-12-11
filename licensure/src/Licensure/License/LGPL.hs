@@ -27,7 +27,10 @@ lgpl2Clauses =
         clause "§4" conveyed (obliges ObligationSource),
         clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesStated),
         clause "§6(a)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
-        clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted)
+        clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted),
+        -- It may be offered under the GPL 2 or a later version instead, which
+        -- the GPL 3 lets be combined with the AGPL 3.
+        clause "§3" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
       ]
     ]
 
@@ -38,7 +41,6 @@ lgpl2 name versions =
   License
     { licenseName = name,
       licenseClauses = lgpl2Clauses,
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
       licenseVersions = versions
     }
 
@@ -68,10 +70,10 @@ lgpl3 name versions =
               clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
               clause "§4(d)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
               clause "§4" (conveyed .&& combined) (obliges ObligationModificationPermitted),
-              clause "§4(e)" (conveyed .&& userProduct) (obliges ObligationInstallationInformation)
+              clause "§4(e)" (conveyed .&& userProduct) (obliges ObligationInstallationInformation),
+              clause "§2" always (permitsWholeUnder (WholeLicensesOnly gpl3Family))
             ]
           ],
-      licenseCombinesInto = CombinesIntoOnly gpl3Family,
       licenseVersions = versions
     }
 

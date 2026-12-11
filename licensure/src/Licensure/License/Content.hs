@@ -15,18 +15,22 @@ ccBY4 :: License
 ccBY4 =
   License
     { licenseName = LicenseNameCCBY4,
-      licenseClauses = permitsEverything "§2(a)" ++ [clause "§3(a)" conveyed (obliges ObligationNotice)],
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseClauses =
+        concat
+          [ permitsEverything "§2(a)",
+            [ clause "§3(a)" conveyed (obliges ObligationNotice),
+              clause "§2(a)(1)(B) and §3(a)(4)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+            ]
+          ],
       licenseVersions = []
     }
 
--- | The SIL Open Font License, which licensure takes as combining into no
--- whole under another license.
+-- | The SIL Open Font License, which licensure takes as permitting what it
+-- covers to be part of no whole under another license.
 ofl11 :: License
 ofl11 =
   License
     { licenseName = LicenseNameOFL11,
       licenseClauses = permitsEverything "its permission notice" ++ [clause "condition 2" conveyed (obliges ObligationNotice)],
-      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = []
     }

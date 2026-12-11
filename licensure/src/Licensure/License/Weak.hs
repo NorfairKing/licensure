@@ -22,11 +22,13 @@ mpl2 =
         concat
           [ permitsEverything "§2.1",
             [ clause "§3.4" conveyed (obliges ObligationNotice),
-              clause "§3.2(a)" conveyed (obliges ObligationSource)
+              clause "§3.2(a)" conveyed (obliges ObligationSource),
+              -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL
+              -- 3, or later versions of them, of which the LGPL asks nothing of
+              -- a whole, and so is left out.
+              clause "§3.3" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
           ],
-      -- §3.3 names the GPL as a secondary license.
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
       licenseVersions = []
     }
 
@@ -48,7 +50,6 @@ artistic1 =
   License
     { licenseName = LicenseNameArtistic1,
       licenseClauses = artistic1Clauses,
-      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = []
     }
 
@@ -57,7 +58,6 @@ artistic1Perl =
   License
     { licenseName = LicenseNameArtistic1Perl,
       licenseClauses = artistic1Clauses,
-      licenseCombinesInto = CombinesIntoOnly [],
       licenseVersions = []
     }
 
@@ -70,10 +70,10 @@ artistic2 =
           [ permitsEverything "§1 to §8",
             [ clause "§2" conveyed (obliges ObligationNotice),
               clause "§5 and §6" conveyed (obliges ObligationSource),
-              clause "§4" (conveyed .&& modified) (obliges ObligationChangesStated)
+              clause "§4" (conveyed .&& modified) (obliges ObligationChangesStated),
+              -- It lets a modified version be distributed under the GPL.
+              clause "§4(c)(ii)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
           ],
-      -- §4(c)(ii) lets a modified version be distributed under the GPL.
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
       licenseVersions = []
     }

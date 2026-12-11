@@ -7,7 +7,8 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act (..), Activation (..), Modified (..), Obligation (..))
+import Licensure.License (Act (..), Activation (..), Modified (..), Obligation (..), WholeGrant (..), WholeLicenses (..))
+import Licensure.Licenses (Refusal (..))
 import Licensure.Manifest
 import Licensure.Obligation
 import Licensure.Obligations
@@ -246,7 +247,7 @@ spec = do
           }
         `shouldBe` Left
           [ OweProblemUnmet "loaded" (Just "w") "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared,
-            OweProblemUnmet "loaded" (Just "x") "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+            OweProblemUnmet "loaded" (Just "x") "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemVendoredUndeclared "undeclared"
           ]
 
@@ -819,7 +820,7 @@ spec = do
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-d-1", StorePath "/nix/store/h-d-2"]
           }
         `shouldBe` Left
-          [ OweProblemUnmet "d" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+          [ OweProblemUnmet "d" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemForbidden "u" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey])
           ]
 
@@ -858,8 +859,8 @@ spec = do
           }
         noInputs
         `shouldBe` Left
-          [ OweProblemUnmet "a" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
-            OweProblemUnmet "b" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible
+          [ OweProblemUnmet "a" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+            OweProblemUnmet "b" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)
           ]
 
     it "takes a path of the runtime closure that is the source of a package found for part of that package" $
@@ -904,7 +905,7 @@ spec = do
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-gpl-1"]
           }
         `shouldBe` Left
-          [ OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+          [ OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemForbidden "unfree" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey]),
             OweProblemUnknownPath (StorePath "/nix/store/h-unknown-1"),
             OweProblemStale "c-library"
@@ -1075,7 +1076,16 @@ spec = do
               ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
-        `shouldBe` Left [OweProblemCombinationRefused "gpl" LicenseNameGPL2Only "apache" LicenseNameApache2]
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL2Only
+              "apache"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
 
     it "takes the choice that does not make the whole its own over one that does" $
       run
@@ -1280,10 +1290,10 @@ spec = do
           }
         noInputs
         `shouldBe` Left
-          [ OweProblemUnmet "s" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
-            OweProblemUnmet "d" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+          [ OweProblemUnmet "s" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+            OweProblemUnmet "d" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemUnlicensed "sh",
-            OweProblemUnmet "e" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible
+            OweProblemUnmet "e" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)
           ]
 
     it "refuses what is compiled in under no license at all" $
@@ -1363,7 +1373,7 @@ spec = do
         `shouldBe` Left
           [ OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared,
             OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutRelinking,
-            OweProblemUnmet "dlopened" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+            OweProblemUnmet "dlopened" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemForbidden "shipped" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey])
           ]
 
@@ -1475,7 +1485,7 @@ spec = do
         noInputs
         `shouldBe` Left
           [ OweProblemMembersDiffer "x" "1",
-            OweProblemUnmet "x" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+            OweProblemUnmet "x" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemVendoredUndeclared "x"
           ]
 
@@ -1890,14 +1900,14 @@ spec = do
           [ OweProblemNoChoiceAccepted
               "compiled"
               SectionStatic
-              [ ([LicenseNameGPL3Only], [OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible]),
-                ([LicenseNameGPL2Only], [OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationCombinedUnder LicenseNameGPL2Only)) UnmetOurWorkIncompatible])
+              [ ([LicenseNameGPL3Only], [OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
+                ([LicenseNameGPL2Only], [OweProblemUnmet "compiled" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationCombinedUnder LicenseNameGPL2Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)])
               ],
             OweProblemNoChoiceAccepted
               "loaded"
               SectionDynamic
-              [ ([LicenseNameGPL3Only], [OweProblemUnmet "loaded" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible]),
-                ([LicenseNameGPL2Only], [OweProblemUnmet "loaded" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationCombinedUnder LicenseNameGPL2Only)) UnmetOurWorkIncompatible])
+              [ ([LicenseNameGPL3Only], [OweProblemUnmet "loaded" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
+                ([LicenseNameGPL2Only], [OweProblemUnmet "loaded" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationCombinedUnder LicenseNameGPL2Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)])
               ],
             OweProblemNoChoiceAccepted
               "shipped"
@@ -1931,7 +1941,7 @@ spec = do
         noInputs
         `shouldBe` Left
           [ OweProblemNotAChoice "none" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
-            OweProblemUnmet "refused" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+            OweProblemUnmet "refused" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
             OweProblemChoiceUnneeded "taken"
           ]
 
@@ -2144,7 +2154,7 @@ spec = do
             renderOweProblem
             [ OweProblemOpaque "a",
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutRelinking,
-              OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible,
+              OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement) UnmetUndeclared,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" ObligationInstallationInformation) UnmetUndeclared,
@@ -2154,7 +2164,41 @@ spec = do
               OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
               OweProblemVendoredUnlicensed "a" "v",
               OweProblemLicenseTermsUnneeded "LicenseRef-a",
-              OweProblemCombinationRefused "a" LicenseNameGPL2Only "b" LicenseNameApache2,
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameGPL2Only
+                "b"
+                Refusal
+                  { refusalLicense = LicenseNameApache2,
+                    refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                  },
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameGPL2Only
+                "c"
+                Refusal
+                  { refusalLicense = LicenseNameOpenSSL,
+                    refusalGrants = []
+                  },
+              OweProblemUnmet
+                "a"
+                Nothing
+                "users"
+                (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only))
+                ( UnmetOurWorkIncompatible
+                    ( IncompatibilityRefused
+                        ( Refusal
+                            { refusalLicense = LicenseNameOpenSSL,
+                              refusalGrants = []
+                            }
+                            :| [ Refusal
+                                   { refusalLicense = LicenseNameGPL2Only,
+                                     refusalGrants = []
+                                   }
+                               ]
+                        )
+                    )
+                ),
               OweProblemDeclarationUnneeded ObligationAdvertisingAcknowledgement,
               OweProblemDeclarationUnneeded ObligationInstallationInformation,
               OweProblemDeclarationUnneeded ObligationModificationPermitted,
@@ -2189,7 +2233,7 @@ spec = do
               OweProblemNoChoiceAccepted
                 "a"
                 SectionStatic
-                [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) UnmetOurWorkIncompatible]),
+                [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
                   ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
                 ],
               OweProblemNoChoiceAccepted

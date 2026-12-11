@@ -104,7 +104,6 @@ spec = do
           ( License
               { licenseName = LicenseNameOther "Some-License",
                 licenseClauses = [],
-                licenseCombinesInto = CombinesIntoOnly [],
                 licenseVersions = []
               }
           )
@@ -116,7 +115,6 @@ spec = do
         ( License
             { licenseName = LicenseNameOther "Some-License",
               licenseClauses = [clause "§1" always (permits ActRun), clause "§2" modified (permits ActModify), clause "§3" (notC modified) (permits ActConvey)],
-              licenseCombinesInto = CombinesIntoOnly [],
               licenseVersions = []
             }
         )
@@ -132,7 +130,6 @@ spec = do
                   ++ [ clause "§1" conveyed (obliges ObligationNotice),
                        clause "§2" (conveyed .&& modified) (obliges ObligationChangesStated)
                      ],
-              licenseCombinesInto = CombinesIntoOnly [],
               licenseVersions = []
             }
         )

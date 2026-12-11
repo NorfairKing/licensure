@@ -7,7 +7,8 @@ module Licensure.Licenses
   ( licenseFor,
     licenseUnder,
     declaredLicense,
-    combinesInto,
+    Refusal (..),
+    combinationRefusal,
   )
 where
 
@@ -113,7 +114,6 @@ licenseUnder policy name = case licenseFor name of
       License
         { licenseName = name,
           licenseClauses = [],
-          licenseCombinesInto = CombinesIntoOnly [],
           licenseVersions = []
         }
 
@@ -126,24 +126,43 @@ declaredLicense name terms =
       licenseClauses =
         concat
           [ permitsEverything "the policy",
+            [clause "the policy" always (permitsWholeUnder WholeLicensesAny)],
             case licenseTermsAsks terms of
               AsksNotice -> [clause "the policy" conveyed (obliges ObligationNotice)]
               AsksNothing -> []
           ],
-      licenseCombinesInto = CombinesIntoAny,
       licenseVersions = []
     }
 
--- | Whether code under one license may be part of a whole offered under
--- another: under any version the code may be used under, into that license
--- or any version a whole under it may be offered under instead.
-combinesInto :: Policy -> LicenseName -> LicenseName -> Bool
-combinesInto policy name target =
+-- | That code under a license may not be part of a whole offered under
+-- another.
+data Refusal = Refusal
+  { refusalLicense :: !LicenseName,
+    -- | The clauses of its versions that permit a whole under other licenses,
+    -- none of them that one, which may be none.
+    refusalGrants :: ![WholeGrant]
+  }
+  deriving (Show, Eq)
+
+-- | Why code under one license, used as an activity, may not be part of a
+-- whole offered under another, if it may not: no clause of any version it
+-- may be used under permits that license, or any version a whole under that
+-- license may be offered under instead, and neither is one of those versions.
+combinationRefusal :: Policy -> Activity -> LicenseName -> LicenseName -> Maybe Refusal
+combinationRefusal policy activity name target =
   let versionsOf :: LicenseName -> [LicenseName]
       versionsOf license = license : licenseVersions (licenseUnder policy license)
-      into :: LicenseName -> LicenseName -> Bool
-      into version wholeVersion =
-        version == wholeVersion || case licenseCombinesInto (licenseUnder policy version) of
-          CombinesIntoAny -> True
-          CombinesIntoOnly targets -> wholeVersion `elem` targets
-   in or [into version wholeVersion | version <- versionsOf name, wholeVersion <- versionsOf target]
+      wholeVersions = versionsOf target
+      grants = concatMap (\version -> wholeGrants (licenseUnder policy version) activity) (versionsOf name)
+      grantsWhole :: WholeGrant -> Bool
+      grantsWhole grant = case wholeGrantLicenses grant of
+        WholeLicensesAny -> True
+        WholeLicensesOnly licenses -> any (`elem` licenses) wholeVersions
+   in if any (`elem` wholeVersions) (versionsOf name) || any grantsWhole grants
+        then Nothing
+        else
+          Just
+            Refusal
+              { refusalLicense = name,
+                refusalGrants = grants
+              }

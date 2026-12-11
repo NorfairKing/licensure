@@ -9,6 +9,7 @@ import qualified Data.Text as Text
 import Licensure
 import Licensure.Gen ()
 import Licensure.License
+import Licensure.License.GPL (gpl2Family, gpl3Family)
 import Licensure.Licenses
 import Licensure.Policy
 import Licensure.TestUtils
@@ -130,19 +131,13 @@ spec = do
             Activation LicenseNameApache2WithLLVMException "§4(b)" ObligationChangesStated
           ]
 
-    it "combines code under every license into a whole under that same license" $
-      forAllValid $ \name ->
-        combinesInto policy name name `shouldBe` True
-
-    it "names only licenses it knows as versions, or as wholes to combine into" $
+    it "names only licenses it knows as versions, or as wholes to permit what it covers to be part of" $
       [ (name, other)
       | name <- knownLicenseNames,
         Just license <- [licenseFor name],
         other <-
           licenseVersions license
-            ++ case licenseCombinesInto license of
-              CombinesIntoAny -> []
-              CombinesIntoOnly targets -> targets,
+            ++ [target | Clause {clauseEffect = EffectPermitsWholeUnder (WholeLicensesOnly targets)} <- licenseClauses license, target <- targets],
         Nothing <- [licenseFor other]
       ]
         `shouldBe` []
@@ -162,18 +157,69 @@ spec = do
       licenseUnder policy {policyLicenseTerms = Map.singleton "GPL-3.0-only" (LicenseTerms AsksNothing "Wrong.")} LicenseNameGPL3Only
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
-  describe "combinesInto" $ do
-    it "combines what a license the policy declares covers into anything" $
-      combinesInto policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
-        `shouldBe` True
+  describe "combinationRefusal" $ do
+    let combinedActivity = activityOf SectionStatic ModifiedUnpatched recipients
 
-    it "combines what a license nobody read covers into nothing but itself" $
-      map (combinesInto policy (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
-        `shouldBe` [False, False, True]
+    it "permits code under every license to be part of a whole under that same license" $
+      forAllValid $ \activity ->
+        forAllValid $ \name ->
+          combinationRefusal policy activity name name `shouldBe` Nothing
 
-    it "combines code under an or-later license into whatever a later version of it combines into" $
-      map (combinesInto policy LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
-        `shouldBe` [True, True]
+    it "permits what a license the policy declares covers to be part of any whole" $
+      combinationRefusal policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} combinedActivity (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
+        `shouldBe` Nothing
 
-    it "combines code under the GPL 2 or later into a whole under the GPL 1 or later, which may be offered under the GPL 2" $
-      combinesInto policy LicenseNameGPL2OrLater LicenseNameGPL1OrLater `shouldBe` True
+    it "permits what a license nobody read covers to be part of no whole but one under itself, as no clause of it permits that" $
+      map (combinationRefusal policy combinedActivity (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
+        `shouldBe` [ Just
+                       Refusal
+                         { refusalLicense = LicenseNameOther "Some-License",
+                           refusalGrants = []
+                         },
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameOther "Some-License",
+                           refusalGrants = []
+                         },
+                     Nothing
+                   ]
+
+    it "permits code under an or-later license to be part of whatever a later version of it permits" $
+      map (combinationRefusal policy combinedActivity LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
+        `shouldBe` [Nothing, Nothing]
+
+    it "permits code under the GPL 2 or later to be part of a whole under the GPL 1 or later, which may be offered under the GPL 2" $
+      combinationRefusal policy combinedActivity LicenseNameGPL2OrLater LicenseNameGPL1OrLater `shouldBe` Nothing
+
+    it "cites the clause that permits code to be part of other wholes, where it refuses one" $
+      combinationRefusal policy combinedActivity LicenseNameApache2 LicenseNameGPL2Only
+        `shouldBe` Just
+          Refusal
+            { refusalLicense = LicenseNameApache2,
+              refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+            }
+
+    it "cites the clauses of every version an or-later license may be used under, where it refuses a whole" $
+      combinationRefusal policy combinedActivity LicenseNameLGPL21OrLater LicenseNameEUPL12
+        `shouldBe` Just
+          Refusal
+            { refusalLicense = LicenseNameLGPL21OrLater,
+              refusalGrants =
+                [ WholeGrant LicenseNameLGPL21OrLater "§3" (WholeLicensesOnly gpl2Family),
+                  WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly gpl2Family),
+                  WholeGrant LicenseNameLGPL3Only "§2" (WholeLicensesOnly gpl3Family),
+                  WholeGrant LicenseNameLGPL3OrLater "§2" (WholeLicensesOnly gpl3Family)
+                ]
+            }
+
+    it "permits what an exception covers to be part of any whole only where it is combined, as the exception says" $
+      map
+        (\use -> combinationRefusal policy (activityOf use ModifiedUnpatched recipients) LicenseNameGPL2OnlyWithGCCException20 LicenseNameGPL3Only)
+        [SectionStatic, SectionShipped]
+        `shouldBe` [ Nothing,
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameGPL2OnlyWithGCCException20,
+                           refusalGrants = []
+                         }
+                   ]

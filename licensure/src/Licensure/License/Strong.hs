@@ -28,11 +28,12 @@ eupl12 =
               clause "Article 5, Attribution right, as Article 1 counts access over a network" networkInteraction (obliges ObligationNotice),
               clause "Article 5, Provision of Source Code, as Article 1 counts access over a network" networkInteraction (obliges ObligationSource),
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges ObligationNetworkSource),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
+              -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
+              -- compatible licenses.
+              clause "Article 5, Compatibility clause" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
             ]
           ],
-      -- Its appendix lists the GPL 2 and 3 as compatible licenses.
-      licenseCombinesInto = CombinesIntoOnly gpl2Family,
       licenseVersions = []
     }
 
@@ -48,9 +49,9 @@ sleepycat =
           [ permitsEverything "its permission notice",
             [ clause "conditions 1 and 2" conveyed (obliges ObligationNotice),
               clause "condition 3" conveyed (obliges ObligationSource),
-              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource)
+              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource),
+              clause "its permission notice" always (permitsWholeUnder WholeLicensesAny)
             ]
           ],
-      licenseCombinesInto = CombinesIntoAny,
       licenseVersions = []
     }
