@@ -9,7 +9,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Obligation (..))
+import Licensure.License (Form (..), Obligation (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Test.Syd
@@ -33,6 +33,7 @@ spec = do
                 { owedPartName = "hashable",
                   owedPartVersion = "1.5",
                   owedPartUse = SectionStatic,
+                  owedPartForm = FormObject,
                   owedPartLicenses = [LicenseNameBSD3Clause],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
@@ -45,6 +46,7 @@ spec = do
                 { owedPartName = "glibc",
                   owedPartVersion = "2.42",
                   owedPartUse = SectionDynamic,
+                  owedPartForm = FormObject,
                   owedPartLicenses = [LicenseNameLGPL21OrLater],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
@@ -57,6 +59,7 @@ spec = do
                 { owedPartName = "memchr",
                   owedPartVersion = "2.8.1",
                   owedPartUse = SectionStatic,
+                  owedPartForm = FormObject,
                   owedPartLicenses = [LicenseNameUnlicense],
                   owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])),
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),

@@ -12,7 +12,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Modified (..))
+import Licensure.License (Form (..), Modified (..))
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.TestUtils
@@ -28,6 +28,7 @@ spec = do
   genValidSpec @Output
   genValidSpec @PartOverride
   genValidSpec @UseOverride
+  genValidSpec @FormOverride
   genValidSpec @Use
   genValidSpec @CSources
   genValidSpec @PackageKind
@@ -131,6 +132,7 @@ spec = do
                     ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
+                    ("some-python-tool", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Only the bytecode compiled from its scripts is shipped.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],
               manifestKnown =

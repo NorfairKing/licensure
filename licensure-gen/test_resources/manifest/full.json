@@ -197,6 +197,12 @@
         "reason": "Its other users take it under MIT."
       }
     },
+    "some-python-tool": {
+      "form": {
+        "is": "object",
+        "reason": "Only the bytecode compiled from its scripts is shipped."
+      }
+    },
     "xz": {
       "licenses": [
         "0BSD"

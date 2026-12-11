@@ -22,7 +22,7 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
-import Licensure.License (Obligation)
+import Licensure.License (Form, Obligation)
 import Licensure.Manifest (StorePath)
 
 newtype Obligations = Obligations
@@ -44,6 +44,9 @@ data OwedPart = OwedPart
   { owedPartName :: !Text,
     owedPartVersion :: !Text,
     owedPartUse :: !Section,
+    -- | In which form it is in what is distributed, which some clauses of
+    -- licenses bind and others do not.
+    owedPartForm :: !Form,
     -- | The licenses it is used under, all of which apply.
     owedPartLicenses :: ![LicenseName],
     -- | The licenses it is under, where they leave a choice, which those it is
@@ -71,6 +74,7 @@ instance HasCodec OwedPart where
         <$> requiredField "name" "Name" .= owedPartName
         <*> requiredField "version" "Version" .= owedPartVersion
         <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
+        <*> requiredField "form" "In which form it is in what is distributed: source, object or both" .= owedPartForm
         <*> requiredField "licenses" "The licenses it is used under" .= owedPartLicenses
         <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
         <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource

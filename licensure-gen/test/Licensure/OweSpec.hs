@@ -7,7 +7,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act (..), Activation (..), Modified (..), Obligation (..), WholeGrant (..), WholeLicenses (..))
+import Licensure.License (Act (..), Activation (..), Form (..), Modified (..), Obligation (..), WholeGrant (..), WholeLicenses (..))
 import Licensure.Licenses (Refusal (..))
 import Licensure.Manifest
 import Licensure.Obligation
@@ -26,6 +26,8 @@ spec = do
               oweInputsLinked = Set.empty,
               oweInputsShared = Set.empty,
               oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.empty,
               oweInputsRootFiles = Map.empty
             }
@@ -57,15 +59,16 @@ spec = do
     let cLibrary name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
     let declaredNone = emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}
     -- Inputs in which every Haskell library of the manifest compiles nothing
-    -- but Haskell, and every package holds a static archive, unless the inputs
-    -- say otherwise.
+    -- but Haskell, and every package holds a static archive and object code,
+    -- unless the inputs say otherwise.
     let withSources manifest inputs =
           inputs
             { oweInputsForeignSources =
                 Map.union
                   (oweInputsForeignSources inputs)
                   (Map.fromList [(source, ForeignSourceFiles []) | p <- manifestPackages manifest, packageKind p == PackageKindHaskell, Just source <- [packageSource p]]),
-              oweInputsStatic = Set.union (oweInputsStatic inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p])
+              oweInputsStatic = Set.union (oweInputsStatic inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p]),
+              oweInputsObject = Set.union (oweInputsObject inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p])
             }
     let run manifest inputs = obligationsOf manifest (withSources manifest inputs)
     -- What licensure owes for a part found by the walk, used the given way,
@@ -76,6 +79,11 @@ spec = do
             { owedPartName = name,
               owedPartVersion = version,
               owedPartUse = use,
+              owedPartForm = case use of
+                SectionStatic -> FormObject
+                SectionDynamic -> FormObject
+                SectionShipped -> FormObject
+                SectionEmbedded -> FormBoth,
               owedPartLicenses = licenses,
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
@@ -125,7 +133,7 @@ spec = do
                 owed "free" "1" SectionStatic [LicenseNameCC0] False False,
                 (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]},
                 owed "s" "2" SectionShipped [LicenseNameGPL3Only] True True,
-                OwedPart "e" "3" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
+                OwedPart "e" "3" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
           )
 
@@ -137,6 +145,7 @@ spec = do
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-gpl-1"],
             oweInputsShared = Set.fromList [StorePath "/nix/store/h-gpl-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-gpl-1"],
             oweInputsForeignSources = Map.fromList [(StorePath "/src/gpl", ForeignSourceFiles [])]
           }
         `shouldBe` Right (Obligations [owed "gpl" "1" SectionShipped [LicenseNameGPL3Only] True True])
@@ -156,6 +165,7 @@ spec = do
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-shipped-1", StorePath "/nix/store/h-shared-1"],
             oweInputsShared = Set.fromList [StorePath "/nix/store/h-shared-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-shipped-1", StorePath "/nix/store/h-shared-1"],
             oweInputsForeignSources = Map.fromList [(StorePath "/src/shipped", ForeignSourceFiles []), (StorePath "/src/shared", ForeignSourceFiles [])]
           }
         `shouldBe` Right
@@ -164,6 +174,55 @@ spec = do
                 owed "shipped" "1" SectionShipped [LicenseNameMIT] True False
               ]
           )
+
+    it "takes what is shipped for source form where its outputs hold no object code, and for both where they hold scripts beside it, as what is loaded that holds scripts, and owes what its licenses ask of that form" $
+      obligationsOf
+        emptyManifest
+          { manifestPackages =
+              [ package "scripts" "1" [ExpressionLeaf LicenseNameGPL3Only],
+                package "program" "1" [ExpressionLeaf LicenseNameGPL3Only],
+                package "mixed" "1" [ExpressionLeaf LicenseNameGPL3Only],
+                (static "loaded") {packageLicenses = [ExpressionLeaf LicenseNameZlib]}
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-scripts-1", StorePath "/nix/store/h-program-1", StorePath "/nix/store/h-mixed-1", StorePath "/nix/store/h-loaded-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-program-1", StorePath "/nix/store/h-mixed-1", StorePath "/nix/store/h-loaded-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-scripts-1", StorePath "/nix/store/h-mixed-1", StorePath "/nix/store/h-loaded-1"],
+            oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles []) | name <- ["scripts", "program", "mixed", "loaded"]]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "loaded" "1" SectionDynamic [LicenseNameZlib] True False) {owedPartForm = FormBoth},
+                (owed "mixed" "1" SectionShipped [LicenseNameGPL3Only] True True) {owedPartForm = FormBoth},
+                owed "program" "1" SectionShipped [LicenseNameGPL3Only] True True,
+                (owed "scripts" "1" SectionShipped [LicenseNameGPL3Only] True False) {owedPartForm = FormSource}
+              ]
+          )
+
+    it "takes the form the user's override of a part says, saying why, but not where it is the form licensure finds" $ do
+      let compiledScripts = emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Its scripts are compiled to bytecode as they are installed.")}
+      let inputs =
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-compiled-scripts-1", StorePath "/nix/store/h-program-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-program-1"],
+                oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles []) | name <- ["compiled-scripts", "program"]]
+              }
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "compiled-scripts" "1" [ExpressionLeaf LicenseNameGPL3Only], package "program" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.fromList [("compiled-scripts", compiledScripts)]
+              }
+      obligationsOf manifest inputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "compiled-scripts" "1" SectionShipped [LicenseNameGPL3Only] True True) {owedPartOverridden = [Overridden "form" (Just "Its scripts are compiled to bytecode as they are installed.")]},
+                owed "program" "1" SectionShipped [LicenseNameMIT] True False
+              ]
+          )
+      obligationsOf manifest {manifestParts = Map.insert "program" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")} (manifestParts manifest)} inputs
+        `shouldBe` Left [OweProblemFormUnneeded "program" FormObject]
 
     it "loads a package that is linked against, in the closure and loaded" $
       run
@@ -1285,10 +1344,10 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart "s" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
-                OwedPart "sh" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
-                OwedPart "e" "1" SectionEmbedded [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
+              [ OwedPart "s" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] Map.empty [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
+                OwedPart "d" "1" SectionDynamic FormObject [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationModificationPermitted]) [] [],
+                OwedPart "sh" "1" SectionShipped FormBoth [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource]) [] [],
+                OwedPart "e" "1" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] []
               ]
           )
       run

@@ -37,7 +37,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
@@ -57,6 +57,12 @@ data OweInputs = OweInputs
     -- | The outputs of what is linked against that hold a static archive,
     -- which is all that can be compiled in.
     oweInputsStatic :: !(Set StorePath),
+    -- | The store paths of the runtime closure that hold object code: ELF
+    -- files, or bytecode such as Java's or Python's.
+    oweInputsObject :: !(Set StorePath),
+    -- | The store paths of the runtime closure that hold scripts: executable
+    -- files that name their interpreter, which are shipped as their source.
+    oweInputsScripts :: !(Set StorePath),
     -- | The foreign files of each Haskell package and crate, by the store path
     -- of its source, for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
@@ -122,8 +128,8 @@ obligationsOf manifest inputs =
       (partProblems, foundParts) = partitionResults (results ++ oursResults)
       extraOverride :: ExtraPart -> (PartOverride, Origin)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
-      extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy part) | part <- manifestExtraParts manifest]
-      extraProblems = concatMap (extraPartProblems policy ourWork) (manifestExtraParts manifest)
+      extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy (extraOverride part) part) | part <- manifestExtraParts manifest]
+      extraProblems = concatMap (\part -> extraPartProblems policy ourWork (extraOverride part) part) (manifestExtraParts manifest)
       -- A package whose outputs link to its source, such as a script it
       -- installs as it is, ships that source as part of itself.
       sourcePaths = Set.fromList (concatMap packageSources packages)
@@ -358,8 +364,11 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       -- each audience under how the part is used, as the part's own is.
       listed :: Section -> Either [OweProblem] (Maybe OwedPart)
       listed partSection =
-        let owingUnder :: [LicenseName] -> Owing
-            owingUnder = owingTo policy partSection modified
+        let derived = derivedForm inputs (first : rest) partSection
+            form = maybe derived formOverrideForm (partOverrideForm override)
+            formProblems = formUnneededProblems (override, origin) name derived
+            owingUnder :: [LicenseName] -> Owing
+            owingUnder = owingTo policy partSection form modified
             owedUnder :: [LicenseName] -> Map Text [Activation]
             owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
             -- A choice is accepted where it names a license, its licenses
@@ -374,7 +383,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                 ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
             vendoredOwed :: VendoredCode -> Owing
-            vendoredOwed code = owingTo policy partSection ModifiedUnpatched (vendoredCodeLicenses code)
+            vendoredOwed code = owingTo policy partSection form ModifiedUnpatched (vendoredCodeLicenses code)
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -385,7 +394,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
             choiceProblems = case chosen of
               Left problems -> problems
               Right (_, problems) -> problems
-         in case (concat [differ, choiceProblems, vendoredProblems], chosen, vendoredResult) of
+         in case (concat [differ, choiceProblems, vendoredProblems, formProblems], chosen, vendoredResult) of
               ([], Right (licenses, _), Right vendored) ->
                 let owed = obligationsTo (owedUnder licenses)
                  in Right
@@ -396,6 +405,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                                 { owedPartName = name,
                                   owedPartVersion = packageVersion package,
                                   owedPartUse = partSection,
+                                  owedPartForm = form,
                                   owedPartLicenses = licenses,
                                   owedPartChosenFrom = chosenFrom,
                                   owedPartSource = packageSource package,
@@ -412,6 +422,49 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
         UseStatic -> listed SectionStatic
         UseDynamic -> listed SectionDynamic
         UseShipped -> listed SectionShipped
+
+-- | In which form what packages of one part put into what is distributed is,
+-- used the given way: what is compiled in is object code, and what is
+-- embedded is taken to be both, because what a binary holds as it is, such
+-- as a web asset, can be source; what is loaded is object code, and what is
+-- shipped is object code if its outputs in the runtime closure hold any; and
+-- either is source as well if those hold scripts, and source alone otherwise.
+derivedForm :: OweInputs -> [Package] -> Section -> Form
+derivedForm inputs packages section =
+  let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
+      holdsObject = any (`Set.member` oweInputsObject inputs) outputs
+      holdsScripts = any (`Set.member` oweInputsScripts inputs) outputs
+   in case section of
+        SectionStatic -> FormObject
+        SectionEmbedded -> FormBoth
+        SectionDynamic -> if holdsScripts then FormBoth else FormObject
+        SectionShipped -> case (holdsObject, holdsScripts) of
+          (True, True) -> FormBoth
+          (True, False) -> FormObject
+          (False, _) -> FormSource
+
+-- | In which form an extra part is, which licensure cannot look at: what is
+-- compiled in or loaded is object code, and what is embedded or shipped may
+-- be either, so it is taken to be both.
+extraPartDerivedForm :: Section -> Form
+extraPartDerivedForm = \case
+  SectionStatic -> FormObject
+  SectionDynamic -> FormObject
+  SectionShipped -> FormBoth
+  SectionEmbedded -> FormBoth
+
+-- | In which form an extra part is: as its override says, or else as derived.
+extraPartForm :: PartOverride -> ExtraPart -> Form
+extraPartForm override part = maybe (extraPartDerivedForm (extraPartUse part)) formOverrideForm (partOverrideForm override)
+
+-- | That the user's form of a part is the one licensure derives.
+formUnneededProblems :: (PartOverride, Origin) -> Text -> Form -> [OweProblem]
+formUnneededProblems (override, origin) name derived =
+  [ OweProblemFormUnneeded name derived
+  | OriginUser <- [origin],
+    Just formOverride <- [partOverrideForm override],
+    formOverrideForm formOverride == derived
+  ]
 
 -- | Whether a license file at the root of a source is named for a license.
 namedByAny :: [Text] -> LicenseName -> Bool
@@ -496,7 +549,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
     Right [] -> Right Nothing
     Right vendored ->
       let vendoredOwed :: VendoredCode -> Owing
-          vendoredOwed code = owingTo policy SectionStatic ModifiedUnpatched (vendoredCodeLicenses code)
+          vendoredOwed code = owingTo policy SectionStatic FormObject ModifiedUnpatched (vendoredCodeLicenses code)
        in case concat [vendoredCodeProblems policy ourWork (packageName package) code (vendoredOwed code) | code <- vendored] of
             [] ->
               Right
@@ -505,6 +558,7 @@ oursPart policy ourWork foreignSources (override, origin) package =
                       { owedPartName = packageName package,
                         owedPartVersion = packageVersion package,
                         owedPartUse = SectionStatic,
+                        owedPartForm = FormObject,
                         owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
                         owedPartChosenFrom = Nothing,
                         owedPartSource = packageSource package,
@@ -652,13 +706,13 @@ data Owing = Owing
     owingActivations :: !(Map Text [Activation])
   }
 
--- | What licenses say of a part under how it is used and whether it is
--- modified, each evaluated once for each audience.
-owingTo :: Policy -> Section -> Modified -> [LicenseName] -> Owing
-owingTo policy section partModified licenses =
+-- | What licenses say of a part under how it is used, in which form and
+-- whether it is modified, each evaluated once for each audience.
+owingTo :: Policy -> Section -> Form -> Modified -> [LicenseName] -> Owing
+owingTo policy section form partModified licenses =
   let terms :: [(Text, LicenseName, Terms)]
       terms =
-        [ (audienceName, license, evaluate (licenseUnder policy license) (activityOf section partModified audience))
+        [ (audienceName, license, evaluate (licenseUnder policy license) (activityOf section form partModified audience))
         | (audienceName, audience) <- Map.toList (policyAudiences policy),
           license <- licenses
         ]
@@ -674,8 +728,8 @@ owingTo policy section partModified licenses =
 obligationsTo :: Map Text [Activation] -> Map Text [Obligation]
 obligationsTo = Map.map (nubOrd . List.sort . map activationObligation)
 
-owedTo :: Policy -> Section -> Modified -> [LicenseName] -> Map Text [Obligation]
-owedTo policy section partModified = obligationsTo . owingActivations . owingTo policy section partModified
+owedTo :: Policy -> Section -> Form -> Modified -> [LicenseName] -> Map Text [Obligation]
+owedTo policy section form partModified = obligationsTo . owingActivations . owingTo policy section form partModified
 
 -- | The licenses that do not permit what we do with a part, or with the code
 -- of another project it holds, towards an audience.
@@ -740,7 +794,7 @@ combinationProblems policy modifiedOf parts =
           Just audience <- [Map.lookup audienceName (policyAudiences policy)],
           other <- whole,
           (license, otherModified) <- licensesOf other,
-          Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) otherModified audience) license target]
+          Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) (owedPartForm other) otherModified audience) license target]
         ]
 
 -- | The declarations of how we meet what no licenses page can that nothing
@@ -798,16 +852,19 @@ overriddenBy override =
       [Overridden "cSources" (partOverrideReason override) | isJust (partOverrideCSources override)],
       [Overridden "vendored" (Just (vendoredDeclarationReason declaration)) | Just declaration <- [partOverrideVendored override]],
       [Overridden "use" (Just (useOverrideReason useOverride)) | Just useOverride <- [partOverrideUse override]],
+      [Overridden "form" (Just (formOverrideReason formOverride)) | Just formOverride <- [partOverrideForm override]],
       [Overridden "opaque" (Just reason) | Just reason <- [partOverrideOpaque override]]
     ]
 
-extraPart :: Policy -> ExtraPart -> OwedPart
-extraPart policy part =
-  let owed = owedTo policy (extraPartUse part) ModifiedUnpatched (extraPartLicenses part)
+extraPart :: Policy -> (PartOverride, Origin) -> ExtraPart -> OwedPart
+extraPart policy (override, _) part =
+  let form = extraPartForm override part
+      owed = owedTo policy (extraPartUse part) form ModifiedUnpatched (extraPartLicenses part)
    in OwedPart
         { owedPartName = extraPartName part,
           owedPartVersion = extraPartVersion part,
           owedPartUse = extraPartUse part,
+          owedPartForm = form,
           owedPartLicenses = extraPartLicenses part,
           owedPartChosenFrom = Nothing,
           owedPartSource = Nothing,
@@ -819,13 +876,14 @@ extraPart policy part =
 
 -- | A part someone declared owes what its licenses ask under how they say it
 -- is used.
-extraPartProblems :: Policy -> OurWork -> ExtraPart -> [OweProblem]
-extraPartProblems policy ourWork part =
+extraPartProblems :: Policy -> OurWork -> (PartOverride, Origin) -> ExtraPart -> [OweProblem]
+extraPartProblems policy ourWork (override, origin) part =
   let name = extraPartName part
       licenses = extraPartLicenses part
-      owing = owingTo policy (extraPartUse part) ModifiedUnpatched licenses
+      owing = owingTo policy (extraPartUse part) (extraPartForm override part) ModifiedUnpatched licenses
    in concat
         [ [OweProblemUnlicensed name | null licenses],
+          formUnneededProblems (override, origin) name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
           unmetProblems policy ourWork name Nothing (owingActivations owing)
         ]
@@ -973,6 +1031,7 @@ data OweProblem
   | OweProblemOurPathUnneeded !StorePath
   | OweProblemCopyrightHeldUnneeded !Text
   | OweProblemCrateSourceUnresolved !Text
+  | OweProblemFormUnneeded !Text !Form
   deriving (Show, Eq)
 
 renderOweProblem :: OweProblem -> String
@@ -1074,6 +1133,8 @@ renderOweProblem = \case
     unwords [Text.unpack (unStorePath path), "is among ours.paths, but is not in the runtime closure of what is distributed any more, so it can go."]
   OweProblemCopyrightHeldUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
+  OweProblemFormUnneeded name form ->
+    unwords [concat [Text.unpack name, ":"], "its form is overridden as", concat [renderForm form, ","], "which is the form licensure finds it in, so the override can go."]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
 
@@ -1105,6 +1166,12 @@ renderUsedAs = \case
 
 intercalateChoices :: [[LicenseName]] -> String
 intercalateChoices = List.intercalate "; or " . map (List.intercalate " AND " . map (Text.unpack . renderLicenseName))
+
+renderForm :: Form -> String
+renderForm = \case
+  FormSource -> "source"
+  FormObject -> "object"
+  FormBoth -> "both"
 
 renderUse :: Use -> String
 renderUse = \case

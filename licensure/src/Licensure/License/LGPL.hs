@@ -17,13 +17,16 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family, gpl3Family)
 import Licensure.LicenseName
 
--- | Versions 2 and 2.1, which number their clauses alike.
+-- | Versions 2 and 2.1, which number their clauses alike: §1 is about copies
+-- of its source, and §4 about copies in object form, which also come under
+-- §1, and which ask for their source.
 lgpl2Clauses :: [Clause]
 lgpl2Clauses =
   concat
-    [ permitsEverything "§1, §2 and §6",
-      [ clause "§1" conveyed (obliges ObligationNotice),
-        clause "§4" conveyed (obliges ObligationSource),
+    [ permitsEverything "§1, §2, §4 and §6",
+      [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
+        clause "§1 and §4" (conveyed .&& objectForm) (obliges ObligationNotice),
+        clause "§4" (conveyed .&& objectForm) (obliges ObligationSource),
         clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesStated),
         clause "§6(a)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
         clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted),
@@ -64,12 +67,13 @@ lgpl3 name versions =
       licenseClauses =
         concat
           [ permitsEverything "GPL-3.0 §2",
-            [ clause "GPL-3.0 §4" conveyed (obliges ObligationNotice),
-              clause "GPL-3.0 §6" conveyed (obliges ObligationSource),
+            [ clause "GPL-3.0 §4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
+              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationNotice),
+              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationSource),
               clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
               clause "§4(d)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
               clause "§4" (conveyed .&& combined) (obliges ObligationModificationPermitted),
-              clause "§4(e)" (conveyed .&& userProduct) (obliges ObligationInstallationInformation),
+              clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation),
               clause "§2" always (permitsWholeUnder (WholeLicensesOnly gpl3Family))
             ]
           ],

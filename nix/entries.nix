@@ -27,9 +27,10 @@ let
   entryOf = name: entry:
     let
       where = "parts.${name}";
-      checked = only where [ "versions" "onlyOutputs" "licenses" "choice" "use" "opaque" "obligations" "cSources" "vendored" "notice" "sources" ] entry;
+      checked = only where [ "versions" "onlyOutputs" "licenses" "choice" "use" "form" "opaque" "obligations" "cSources" "vendored" "notice" "sources" ] entry;
       licenses = only "${where}.licenses" [ "are" "reason" ] (checked.licenses or { });
       choice = only "${where}.choice" [ "are" "reason" ] (checked.choice or { });
+      form = only "${where}.form" [ "is" "reason" ] (checked.form or { });
       cSources = only "${where}.cSources" [ "own" "vendored" "unused" "reason" ] (checked.cSources or { });
       vendored = only "${where}.vendored" [ "code" "reason" ] (checked.vendored or { });
       notice = only "${where}.notice" [ "files" "excludedFiles" "text" "reason" ] (checked.notice or { });
@@ -43,6 +44,12 @@ let
         lib.filterAttrs (key: _: builtins.elem key [ "versions" "onlyOutputs" "use" "opaque" "obligations" ]) checked
         // lib.optionalAttrs (checked ? licenses) { licenses = licenses.are; }
         // lib.optionalAttrs (checked ? choice) { choice = { licenses = choice.are; reason = reasonOf "${where}.choice" choice; }; }
+        // lib.optionalAttrs (checked ? form) {
+          form = {
+            is = form.is or (throw "licensure: ${where}.form: say in its is which form it is in: source, object or both");
+            reason = reasonOf "${where}.form" form;
+          };
+        }
         // lib.optionalAttrs (checked ? cSources) {
           cSources = removeAttrs cSources [ "reason" "vendored" ]
           // { vendored = map (code: { inherit (code) name licenses files; }) cSourcesCode; };
@@ -76,11 +83,11 @@ let
   # A part no walk finds, with what its entry says of it besides.
   extraOf = name: extra:
     let
-      checked = only "extraParts.${name}" [ "version" "licenses" "use" "obligations" "notice" "sources" ] extra;
+      checked = only "extraParts.${name}" [ "version" "licenses" "use" "form" "obligations" "notice" "sources" ] extra;
     in
     {
       listed = { inherit name; inherit (checked) version licenses use; };
-      entry = entryOf name (lib.filterAttrs (key: _: builtins.elem key [ "obligations" "notice" "sources" ]) checked);
+      entry = entryOf name (lib.filterAttrs (key: _: builtins.elem key [ "form" "obligations" "notice" "sources" ]) checked);
     };
 
   extras = lib.mapAttrs extraOf extraParts;

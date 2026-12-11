@@ -15,6 +15,7 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   genValidSpec @Activity
+  genValidSpec @Form
   genValidSpec @Conveyed
   genValidSpec @Modified
   genValidSpec @Act
@@ -22,16 +23,18 @@ spec = do
   describe "activityOf" $ do
     it "gives copies to an audience that receives what is distributed" $
       forAllValid $ \use ->
-        forAllValid $ \partModified ->
-          activityOf use partModified recipients
-            `shouldBe` Activity
-              { activityUse = use,
-                activityModified = partModified,
-                activityConveyed = ConveyedCopies,
-                activityNetwork = NetworkNone,
-                activityAdvertising = AdvertisingNone,
-                activityUserProduct = UserProductNone
-              }
+        forAllValid $ \form ->
+          forAllValid $ \partModified ->
+            activityOf use form partModified recipients
+              `shouldBe` Activity
+                { activityUse = use,
+                  activityForm = form,
+                  activityModified = partModified,
+                  activityConveyed = ConveyedCopies,
+                  activityNetwork = NetworkNone,
+                  activityAdvertising = AdvertisingNone,
+                  activityUserProduct = UserProductNone
+                }
 
     it "gives copies of what is embedded in a web application to those who use it over a network, and of nothing else" $ do
       let users =
@@ -39,18 +42,20 @@ spec = do
               { audienceBinaries = BinariesWithheld,
                 audienceNetwork = NetworkInteraction
               }
-      activityOf SectionEmbedded ModifiedUnpatched users
+      activityOf SectionEmbedded FormBoth ModifiedUnpatched users
         `shouldBe` Activity
           { activityUse = SectionEmbedded,
+            activityForm = FormBoth,
             activityModified = ModifiedUnpatched,
             activityConveyed = ConveyedCopies,
             activityNetwork = NetworkInteraction,
             activityAdvertising = AdvertisingNone,
             activityUserProduct = UserProductNone
           }
-      activityOf SectionStatic ModifiedUnpatched users
+      activityOf SectionStatic FormObject ModifiedUnpatched users
         `shouldBe` Activity
           { activityUse = SectionStatic,
+            activityForm = FormObject,
             activityModified = ModifiedUnpatched,
             activityConveyed = ConveyedNothing,
             activityNetwork = NetworkInteraction,
@@ -64,13 +69,14 @@ spec = do
         ActRun `elem` activityActs activity `shouldBe` True
 
     it "consists of every act a part used every way asks permission for" $
-      activityActs (activityOf SectionStatic ModifiedPatched recipients)
+      activityActs (activityOf SectionStatic FormObject ModifiedPatched recipients)
         `shouldBe` ActRun :| [ActModify, ActConvey, ActCombine]
 
     it "consists of running alone what is shipped, unmodified, to nobody" $
       activityActs
         ( activityOf
             SectionShipped
+            FormObject
             ModifiedUnpatched
             recipients
               { audienceBinaries = BinariesWithheld,
@@ -118,7 +124,7 @@ spec = do
               licenseVersions = []
             }
         )
-        (activityOf SectionShipped ModifiedPatched recipients)
+        (activityOf SectionShipped FormObject ModifiedPatched recipients)
         `shouldBe` TermsForbidden (ActConvey :| [])
 
     it "obliges us to what each active clause says, citing it" $
@@ -133,5 +139,5 @@ spec = do
               licenseVersions = []
             }
         )
-        (activityOf SectionStatic ModifiedUnpatched recipients)
+        (activityOf SectionStatic FormObject ModifiedUnpatched recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice]

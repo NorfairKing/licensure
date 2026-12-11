@@ -27,13 +27,16 @@ gpl2Family = LicenseNameGPL2Only : LicenseNameGPL2OrLater : gpl3Family
 gpl3Family :: [LicenseName]
 gpl3Family = [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]
 
--- | Versions 1 and 2 of the GPL, which number their clauses alike.
+-- | Versions 1 and 2 of the GPL, which number their clauses alike: §1 is
+-- about copies of its source, and §3 about copies in object form, which
+-- also come under §1, and which ask for their source.
 gpl2Clauses :: LicenseName -> [Clause]
 gpl2Clauses name =
   concat
-    [ permitsEverything "§0, §1 and §2",
-      [ clause "§1" conveyed (obliges ObligationNotice),
-        clause "§3" conveyed (obliges ObligationSource),
+    [ permitsEverything "§0 to §3",
+      [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
+        clause "§1 and §3" (conveyed .&& objectForm) (obliges ObligationNotice),
+        clause "§3" (conveyed .&& objectForm) (obliges ObligationSource),
         clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
         clause "§2(b)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name))
       ]
@@ -68,16 +71,19 @@ gpl2OrLater =
 gplJointCombination :: Clause
 gplJointCombination = clause "§13" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]))
 
--- | Version 3 of the GPL, which the AGPL numbers its clauses like.
+-- | Version 3 of the GPL, which the AGPL numbers its clauses like: §4 and §5
+-- are about copies of its source, and §6 about copies in object form, which
+-- it asks the source of besides what §4 and §5 ask.
 gpl3Clauses :: LicenseName -> [Clause]
 gpl3Clauses name =
   concat
     [ permitsEverything "§2",
-      [ clause "§4" conveyed (obliges ObligationNotice),
-        clause "§6" conveyed (obliges ObligationSource),
+      [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
+        clause "§6" (conveyed .&& objectForm) (obliges ObligationNotice),
+        clause "§6" (conveyed .&& objectForm) (obliges ObligationSource),
         clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesStated),
         clause "§5(c)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
-        clause "§6" (conveyed .&& userProduct) (obliges ObligationInstallationInformation)
+        clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation)
       ]
     ]
 

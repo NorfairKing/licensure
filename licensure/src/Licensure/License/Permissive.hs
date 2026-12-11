@@ -95,6 +95,10 @@ unconditional name =
       licenseVersions = []
     }
 
+-- | A license with clauses besides those it has.
+withClauses :: [Clause] -> License -> License
+withClauses clauses license = license {licenseClauses = licenseClauses license ++ clauses}
+
 beerware :: License
 beerware = noticeLicense LicenseNameBeerware
 
@@ -113,8 +117,10 @@ bsd2ClauseViews = noticeLicense LicenseNameBSD2ClauseViews
 bsd3Clause :: License
 bsd3Clause = noticeLicense LicenseNameBSD3Clause
 
+-- | The license of bzip2, which also asks that altered versions of its
+-- source are plainly marked as such.
 bzip2106 :: License
-bzip2106 = noticeLicense LicenseNameBzip2106
+bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesStated)] (noticeLicense LicenseNameBzip2106)
 
 -- | The permission notice of Adam M. Costello's Punycode code in libidn2.
 costelloPunycode :: License
@@ -202,9 +208,10 @@ blessing = unconditional LicenseNameBlessing
 bsd0Clause :: License
 bsd0Clause = unconditional LicenseName0BSD
 
--- | The Boost Software License, which asks for its notice only in source.
+-- | The Boost Software License, which asks for its notice in every copy but
+-- those solely in object form.
 bsl1 :: License
-bsl1 = unconditional LicenseNameBSL1
+bsl1 = withClauses [clause "its permission notice" (conveyed .&& sourceForm) (obliges ObligationNotice)] (unconditional LicenseNameBSL1)
 
 cc0 :: License
 cc0 = unconditional LicenseNameCC0
@@ -226,7 +233,13 @@ unlicense = unconditional LicenseNameUnlicense
 wtfpl :: License
 wtfpl = unconditional LicenseNameWTFPL
 
--- | The zlib license, which asks only that the notice is not removed from
--- source distributions.
+-- | The zlib license, which asks only of distributions of its source: that
+-- altered versions are plainly marked as such, and that its notice is not
+-- removed.
 zlib :: License
-zlib = unconditional LicenseNameZlib
+zlib =
+  withClauses
+    [ clause "condition 2" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesStated),
+      clause "condition 3" (conveyed .&& sourceForm) (obliges ObligationNotice)
+    ]
+    (unconditional LicenseNameZlib)

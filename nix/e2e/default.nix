@@ -238,6 +238,11 @@ let
     inherit obligations;
   };
 
+  # A program under the GPL shipped as a script, which is its own source.
+  scriptTool = (pkgs.writeShellScriptBin "script-tool" "echo script-tool").overrideAttrs (old: {
+    meta = (old.meta or { }) // { license = lib.licenses.gpl3Only; };
+  });
+
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
   perlTermsTool = tool.overrideAttrs (old: {
     meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
@@ -379,6 +384,27 @@ in
       jq --exit-status 'any(.parts[]; .name == "haskell-app" and .use == "shipped" and .licenses == ["MIT"] and ([.owedTo[][]] | index("notice") != null))' ${haskellObligations}
       touch $out
     '';
+
+  # What is shipped as ELF files is in object form, and owes its source under
+  # the GPL; what is shipped as a script is in source form, and does not.
+  forms = pkgs.runCommand "e2e-forms" { nativeBuildInputs = [ pkgs.jq ]; } ''
+    jq --exit-status '.parts[] | select(.name == "tool") | .form == "object" and .owedTo.recipients == ["notice", "source"]' ${obligations}
+    jq --exit-status '.parts[] | select(.name == "script-tool") | .form == "source" and .owedTo.recipients == ["notice"]' ${obligationsOf {
+      packages = [ app scriptTool ];
+      # Its shebang names bash, which no input leads to.
+      extraRoots = [ tool pkgs.runtimeShellPackage ];
+      parts.script-tool = fixturePart;
+      # Not looked through: this is only about the form of a script.
+      parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
+    }}
+    touch $out
+  '';
+
+  stale-form = failsWith "stale-form" "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."
+    (obligationsOf {
+      packages = [ app ];
+      parts.tool.form = { is = "object"; reason = "It is a program."; };
+    });
 
   stale-use = failsWith "stale-use" "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."
     (obligationsOf {

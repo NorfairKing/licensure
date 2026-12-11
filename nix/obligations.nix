@@ -298,9 +298,15 @@ runCommand "obligations.json"
   # what loads it finds, so every one of the closure is known by its file
   # name, to find such a one where the loader's search finds none, and all of
   # them where several share that name.
+  # Every store path of the closure that holds object code, ELF files or the
+  # bytecode of a virtual machine, and every one that holds scripts, which
+  # are shipped as their own source, is known as well, for the form each part
+  # is in.
   declare -A traced=(${lib.concatMapStrings (path: " [${lib.escapeShellArg path}]=1") (walk.distributedOutputs ++ map (path: builtins.unsafeDiscardStringContext "${path}") ourPaths)} )
   queue=()
   declare -A inClosure
+  declare -A objectCode
+  declare -A scripts
   for path in $(cat ${closure}/store-paths)
   do
     trace=''${traced[$path]:-}
@@ -308,8 +314,18 @@ runCommand "obligations.json"
     do
       if ! header=$(readelf --wide --file-header "$file" 2> /dev/null)
       then
+        case "$file" in
+          *.jar|*.class|*.pyc|*.pyo|*.wasm|*.beam|*.elc) objectCode[$path]=1 ;;
+          *)
+            if [ -x "$file" ] && [ "$(head -c 2 "$file" | tr -d '\0')" = '#!' ]
+            then
+              scripts[$path]=1
+            fi
+            ;;
+        esac
         continue
       fi
+      objectCode[$path]=1
       case "$(sed -n 's/^ *Type: *\([A-Z]*\).*/\1/p' <<< "$header")" in
         EXEC|DYN) if [ -n "$trace" ]; then queue+=("$(realpath "$file")"'||'); fi ;;
       esac
@@ -471,12 +487,23 @@ runCommand "obligations.json"
     fi
   done > static-paths
 
+  for path in "''${!objectCode[@]}"
+  do
+    echo "$path"
+  done > object-paths
+  for path in "''${!scripts[@]}"
+  do
+    echo "$path"
+  done > script-paths
+
   licensure obligations \
     --manifest-file "$manifestPath" \
     --closure-file ${closure}/store-paths \
     --linked-file "$PWD/linked-paths" \
     --shared-file "$PWD/shared-paths" \
     --static-file "$PWD/static-paths" \
+    --object-file "$PWD/object-paths" \
+    --script-file "$PWD/script-paths" \
     --sources-dir ${sources} \
     --out-file "$out"
 ''

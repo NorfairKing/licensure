@@ -994,7 +994,7 @@ in
       "inet_net_ntop from BIND".noticeFiles = [ "src/port/inet_net_ntop.c" ];
       "timingsafe_bcmp from OpenBSD".noticeFiles = [ "src/port/timingsafe_bcmp.c" ];
     };
-    libpsl.sources.reason = "nixpkgs builds it from its src and patches, and the Public Suffix List of publicsuffix-list, a part of its own whose source comes along.";
+    libpsl.sources.reason = "nixpkgs builds it from its src and patches, and the Public Suffix List of publicsuffix-list, a part of its own that is shipped beside it as the list itself, which is its own source.";
     libpsl.vendored = {
       "The DAFSA lookup of Chromium".licenseFiles = [ "src/LICENSE.chromium" ];
       # Its header names its license, and no holder of its copyright.
@@ -1022,7 +1022,6 @@ in
     };
     openssl.vendored."SEED of KISA".noticeFiles = [ "crypto/seed/seed.c" ];
     openssl.sources = srcAlone;
-    publicsuffix-list.sources = srcAlone;
 
     # [ref:RustStd]
     rustc = {

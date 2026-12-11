@@ -1,6 +1,7 @@
 {
   "parts": [
     {
+      "form": "object",
       "licenses": [
         "BSD-3-Clause"
       ],
@@ -33,6 +34,7 @@
       "version": "1.5"
     },
     {
+      "form": "object",
       "licenses": [
         "LGPL-2.1-or-later"
       ],
@@ -66,6 +68,7 @@
           "MIT"
         ]
       },
+      "form": "object",
       "licenses": [
         "Unlicense"
       ],

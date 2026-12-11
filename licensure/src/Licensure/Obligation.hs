@@ -38,13 +38,13 @@ data Incompatibility
 -- or loaded into, if it may not: some part of ours has no choice of licenses
 -- that each permit that.
 -- What is ours is compiled into what is distributed, as the code its own
--- authors release.
+-- authors release, in object form.
 ourWorkIncompatibility :: Policy -> OurWork -> Audience -> LicenseName -> Maybe Incompatibility
 ourWorkIncompatibility policy ourWork audience target = case ourWork of
   OurWorkProprietary -> Just IncompatibilityProprietary
   OurWorkLicensed packages ->
     let refusalOf :: LicenseName -> Maybe Refusal
-        refusalOf license = combinationRefusal policy (activityOf SectionStatic ModifiedUnpatched audience) license target
+        refusalOf license = combinationRefusal policy (activityOf SectionStatic FormObject ModifiedUnpatched audience) license target
         refusalsOf :: [LicenseName] -> [Refusal]
         refusalsOf = mapMaybe refusalOf
         refused =

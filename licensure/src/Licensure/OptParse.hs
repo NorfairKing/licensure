@@ -35,6 +35,8 @@ data ObligationsSettings = ObligationsSettings
     obligationsSettingsLinkedFile :: !(Path Abs File),
     obligationsSettingsSharedFile :: !(Path Abs File),
     obligationsSettingsStaticFile :: !(Path Abs File),
+    obligationsSettingsObjectFile :: !(Path Abs File),
+    obligationsSettingsScriptFile :: !(Path Abs File),
     obligationsSettingsSourcesDir :: !(Path Abs Dir),
     obligationsSettingsOutFile :: !(Path Abs File)
   }
@@ -66,6 +68,16 @@ parseObligationsSettings = do
       [ help "The store paths of what is linked against that hold a static archive, one per line",
         name "static-file"
       ]
+  objectFile <-
+    filePathSetting
+      [ help "The store paths of the runtime closure that hold object code, one per line",
+        name "object-file"
+      ]
+  scriptFile <-
+    filePathSetting
+      [ help "The store paths of the runtime closure that hold scripts, one per line",
+        name "script-file"
+      ]
   sourcesDir <- sourcesDirSetting
   outFile <-
     filePathSetting
@@ -79,6 +91,8 @@ parseObligationsSettings = do
         obligationsSettingsLinkedFile = linkedFile,
         obligationsSettingsSharedFile = sharedFile,
         obligationsSettingsStaticFile = staticFile,
+        obligationsSettingsObjectFile = objectFile,
+        obligationsSettingsScriptFile = scriptFile,
         obligationsSettingsSourcesDir = sourcesDir,
         obligationsSettingsOutFile = outFile
       }

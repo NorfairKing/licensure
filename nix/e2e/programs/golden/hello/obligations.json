@@ -1,6 +1,7 @@
 {
     "parts": [
         {
+            "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -82,6 +83,7 @@
             "version": "16.2.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -143,6 +145,7 @@
             "version": "2.44"
         },
         {
+            "form": "object",
             "licenses": [
                 "GPL-3.0-or-later"
             ],
@@ -184,6 +187,7 @@
             "version": "2.12.3"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -237,6 +241,7 @@
             "version": "2.3.8"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -261,6 +266,7 @@
             "version": "1.4.2"
         },
         {
+            "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],

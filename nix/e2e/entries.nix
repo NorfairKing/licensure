@@ -27,9 +27,10 @@ let
         reason = "Its cbits are its own.";
       };
       crate.choice = { are = [ "MIT" ]; reason = "It is taken under MIT."; };
+      scripts.form = { is = "object"; reason = "Its scripts are compiled to bytecode as they are installed."; };
       only-notice.notice.text = ./entries.nix;
     };
-    extraParts.bulma = { version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; notice.text = ./entries.nix; };
+    extraParts.bulma = { version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; form = { is = "source"; reason = "It is served as it is."; }; notice.text = ./entries.nix; };
   };
 
   cases = {
@@ -45,6 +46,8 @@ let
         reason = "Its cbits are its own.";
       };
       crate.choice = { licenses = [ "MIT" ]; reason = "It is taken under MIT."; };
+      scripts.form = { is = "object"; reason = "Its scripts are compiled to bytecode as they are installed."; };
+      bulma.form = { is = "source"; reason = "It is served as it is."; };
     };
     "an entry's notices and sources go to the second stage, scoped to its versions" = full.fulfilments == {
       lib = {
@@ -66,6 +69,8 @@ let
     "a key it does not know fails in a nested declaration" = fails (entries { parts.lib.notice.file = [ "LICENSE" ]; }).fulfilments;
     "a key it does not know fails in ours" = fails (entries { ours.copyright = { }; }).copyrightHeld;
     "licenses without why fail" = fails (entries { parts.lib.licenses.are = [ "MIT" ]; }).parts;
+    "a form without why fails" = fails (entries { parts.lib.form.is = "source"; }).parts;
+    "a key it does not know fails in a form" = fails (entries { parts.lib.form = { is = "source"; reason = "It is."; was = "object"; }; }).parts;
   };
   failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
 in

@@ -29,6 +29,7 @@ module Licensure.License
     -- * What we do
     Activity (..),
     activityOf,
+    Form (..),
     Conveyed (..),
     Modified (..),
     Act (..),
@@ -63,6 +64,8 @@ module Licensure.License
     conveyed,
     compiledIn,
     combined,
+    sourceForm,
+    objectForm,
     modified,
     networkInteraction,
     advertised,
@@ -73,6 +76,7 @@ module Licensure.License
   )
 where
 
+import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
@@ -154,6 +158,7 @@ data WholeLicenses
 -- | What we do with what a license covers, towards one audience.
 data Activity = Activity
   { activityUse :: !Section,
+    activityForm :: !Form,
     activityModified :: !Modified,
     activityConveyed :: !Conveyed,
     activityNetwork :: !Network,
@@ -164,11 +169,12 @@ data Activity = Activity
 
 instance Validity Activity
 
--- | What we do with a part used one way towards an audience.
-activityOf :: Section -> Modified -> Audience -> Activity
-activityOf use partModified audience =
+-- | What we do with a part used one way, in one form, towards an audience.
+activityOf :: Section -> Form -> Modified -> Audience -> Activity
+activityOf use form partModified audience =
   Activity
     { activityUse = use,
+      activityForm = form,
       activityModified = partModified,
       activityConveyed = conveyedTo use audience,
       activityNetwork = audienceNetwork audience,
@@ -184,6 +190,31 @@ conveyedTo use audience = case (audienceBinaries audience, audienceNetwork audie
   (BinariesReceived, _, _) -> ConveyedCopies
   (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> ConveyedCopies
   (BinariesWithheld, _, _) -> ConveyedNothing
+
+-- | In which form a part is in what is distributed: licenses tell copies in
+-- source form apart from those in object form, and bind one with some of
+-- their clauses but not the other.
+data Form
+  = -- | As scripts, data or source code, which is read rather than run as
+    -- machine code.
+    FormSource
+  | -- | As machine code or bytecode, which a compiler made out of its source.
+    FormObject
+  | -- | As both, such as a program shipped with scripts, or web assets
+    -- compiled into a binary, which a server sends on as they are.
+    FormBoth
+  deriving (Show, Eq, Generic)
+
+instance Validity Form
+
+instance HasCodec Form where
+  codec =
+    stringConstCodec
+      ( (FormSource, "source")
+          :| [ (FormObject, "object"),
+               (FormBoth, "both")
+             ]
+      )
 
 -- | Whether we give an audience copies, which is what most licenses call
 -- distributing or conveying.
@@ -258,6 +289,10 @@ data Fact
   | -- | It is part of one program with other code: compiled in, or loaded.
     -- What is shipped alongside is only handed on.
     FactCombined
+  | -- | A copy of it is in source form.
+    FactSourceForm
+  | -- | A copy of it is in object form.
+    FactObjectForm
   | FactModified
   | -- | The audience interacts with it over a network.
     FactNetworkInteraction
@@ -283,6 +318,14 @@ holds activity = \case
     SectionDynamic -> True
     SectionEmbedded -> True
     SectionShipped -> False
+  FactSourceForm -> case activityForm activity of
+    FormSource -> True
+    FormObject -> False
+    FormBoth -> True
+  FactObjectForm -> case activityForm activity of
+    FormSource -> False
+    FormObject -> True
+    FormBoth -> True
   FactModified -> case activityModified activity of
     ModifiedPatched -> True
     ModifiedUnpatched -> False
@@ -406,6 +449,12 @@ compiledIn = ConditionFact FactCompiledIn
 
 combined :: Condition
 combined = ConditionFact FactCombined
+
+sourceForm :: Condition
+sourceForm = ConditionFact FactSourceForm
+
+objectForm :: Condition
+objectForm = ConditionFact FactObjectForm
 
 modified :: Condition
 modified = ConditionFact FactModified

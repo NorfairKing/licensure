@@ -24,7 +24,7 @@ spec = do
     it "refuses an AND of fewer than two operands" $
       -- [allow:HsNoStringError] autodocodec reports why JSON does not decode as
       -- a String.
-      (eitherDecodeJSONViaCodec "{\"parts\": [{\"name\": \"a\", \"version\": \"1\", \"use\": \"static\", \"licenses\": [\"MIT\"], \"chosenFrom\": {\"and\": [\"MIT\"]}, \"obligations\": {\"notice\": true, \"source\": false}}]}" :: Either String Obligations)
+      (eitherDecodeJSONViaCodec "{\"parts\": [{\"name\": \"a\", \"version\": \"1\", \"use\": \"static\", \"form\": \"object\", \"licenses\": [\"MIT\"], \"chosenFrom\": {\"and\": [\"MIT\"]}, \"obligations\": {\"notice\": true, \"source\": false}}]}" :: Either String Obligations)
         `shouldBe` Left "Error in $.parts[0].chosenFrom: \n  Previous branch failure: Error in $.and: An AND or an OR needs at least two operands.\n  Previous branch failure: Error in $: key \"or\" not found\nparsing Text failed, expected String, but encountered Object"
 
   describe "alternatives" $ do

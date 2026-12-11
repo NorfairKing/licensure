@@ -20,6 +20,7 @@ module Licensure.Manifest
     emptyPartOverride,
     UseOverride (..),
     Use (..),
+    FormOverride (..),
     Origin (..),
     CSources (..),
     VendoredSources (..),
@@ -41,7 +42,7 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
-import Licensure.License (Modified (..))
+import Licensure.License (Form, Modified (..))
 import Licensure.Policy (Policy)
 
 data Manifest = Manifest
@@ -319,6 +320,8 @@ data PartOverride = PartOverride
     partOverrideVendored :: !(Maybe VendoredDeclaration),
     partOverrideObligations :: !(Maybe ObligationsOverride),
     partOverrideUse :: !(Maybe UseOverride),
+    -- | In which form it is in what is distributed, where licensure is wrong.
+    partOverrideForm :: !(Maybe FormOverride),
     -- | How the dependencies it vendors where no walk can see are accounted
     -- for, such as by extraParts.
     partOverrideOpaque :: !(Maybe Text),
@@ -340,6 +343,7 @@ emptyPartOverride =
       partOverrideVendored = Nothing,
       partOverrideObligations = Nothing,
       partOverrideUse = Nothing,
+      partOverrideForm = Nothing,
       partOverrideOpaque = Nothing,
       partOverrideReason = Nothing
     }
@@ -356,6 +360,7 @@ instance HasCodec PartOverride where
         <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
         <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
         <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
+        <*> optionalField "form" "In which form it is in what is distributed, where licensure is wrong" .= partOverrideForm
         <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
         <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
 
@@ -417,6 +422,24 @@ instance HasCodec Use where
                (UseNone, "none")
              ]
       )
+
+-- | A judgement about the form a part is in, where what its outputs hold
+-- does not tell, such as a program that holds its scripts compiled into it,
+-- so it says why.
+data FormOverride = FormOverride
+  { formOverrideForm :: !Form,
+    formOverrideReason :: !Text
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity FormOverride
+
+instance HasCodec FormOverride where
+  codec =
+    object "FormOverride" $
+      FormOverride
+        <$> requiredField "is" "In which form it is: source, object or both" .= formOverrideForm
+        <*> requiredField "reason" "Why" .= formOverrideReason
 
 -- | Who said what an override or a fulfilment says.
 data Origin

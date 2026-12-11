@@ -11,6 +11,7 @@ module Licensure.Run
     runObligations,
     runFulfil,
     LicensureFailure (..),
+    StoreScan (..),
     gatherOweInputs,
     gatherFulfilInputs,
   )
@@ -88,7 +89,17 @@ runObligations settings = do
   linked <- Set.fromList <$> readStorePaths (obligationsSettingsLinkedFile settings)
   shared <- Set.fromList <$> readStorePaths (obligationsSettingsSharedFile settings)
   static <- Set.fromList <$> readStorePaths (obligationsSettingsStaticFile settings)
-  inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure linked shared static
+  objectCode <- Set.fromList <$> readStorePaths (obligationsSettingsObjectFile settings)
+  scripts <- Set.fromList <$> readStorePaths (obligationsSettingsScriptFile settings)
+  let scan =
+        StoreScan
+          { storeScanLinked = linked,
+            storeScanShared = shared,
+            storeScanStatic = static,
+            storeScanObject = objectCode,
+            storeScanScripts = scripts
+          }
+  inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure scan
   case obligationsOf manifest {manifestPackages = resolveGraph (Set.fromList closure) (manifestPackages manifest)} inputs of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
@@ -187,12 +198,22 @@ readDirectUnits manifest = do
     pure (packageKey package, Set.fromList (concatMap unitDepends units))
   pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
 
+-- | What the nix build found the store paths it looked at to be, each as in
+-- 'OweInputs'.
+data StoreScan = StoreScan
+  { storeScanLinked :: !(Set StorePath),
+    storeScanShared :: !(Set StorePath),
+    storeScanStatic :: !(Set StorePath),
+    storeScanObject :: !(Set StorePath),
+    storeScanScripts :: !(Set StorePath)
+  }
+
 -- | What the source of every Haskell package that was unpacked says it
 -- compiles besides Haskell, the foreign files of every crate with a build
 -- script, given the sources of those, and the names of the files at the root
 -- of every source.
-gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> Set StorePath -> Set StorePath -> Set StorePath -> IO OweInputs
-gatherOweInputs manifest buildScripts sourcesDir closure linked shared static = do
+gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
+gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   let sourcesOf :: PackageKind -> Set StorePath
       sourcesOf kind = Set.fromList [source | package <- manifestPackages manifest, packageKind package == kind, Just source <- [packageSource package]]
   let inClosure = Set.fromList closure
@@ -225,9 +246,11 @@ gatherOweInputs manifest buildScripts sourcesDir closure linked shared static = 
   pure
     OweInputs
       { oweInputsClosure = closure,
-        oweInputsLinked = linked,
-        oweInputsShared = shared,
-        oweInputsStatic = static,
+        oweInputsLinked = storeScanLinked scan,
+        oweInputsShared = storeScanShared scan,
+        oweInputsStatic = storeScanStatic scan,
+        oweInputsObject = storeScanObject scan,
+        oweInputsScripts = storeScanScripts scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
         oweInputsRootFiles = Map.fromList rootFiles
       }

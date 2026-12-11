@@ -12,7 +12,7 @@ import Licensure
 import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
-import Licensure.License (Modified (..), Obligation (..))
+import Licensure.License (Form (..), Modified (..), Obligation (..))
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
@@ -105,13 +105,23 @@ spec =
                       (package "l" (storePathOf crateWithout)) {packageKind = PackageKindCrate}
                     ]
                 }
-        inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] (Set.singleton (StorePath "/nix/store/h-x")) (Set.singleton (StorePath "/nix/store/h-y")) (Set.singleton (StorePath "/nix/store/h-z"))
+        let scan =
+              StoreScan
+                { storeScanLinked = Set.singleton (StorePath "/nix/store/h-x"),
+                  storeScanShared = Set.singleton (StorePath "/nix/store/h-y"),
+                  storeScanStatic = Set.singleton (StorePath "/nix/store/h-z"),
+                  storeScanObject = Set.singleton (StorePath "/nix/store/h-o"),
+                  storeScanScripts = Set.singleton (StorePath "/nix/store/h-s")
+                }
+        inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] scan
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
               oweInputsLinked = Set.singleton (StorePath "/nix/store/h-x"),
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
+              oweInputsObject = Set.singleton (StorePath "/nix/store/h-o"),
+              oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
               oweInputsForeignSources =
                 Map.fromList
                   [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
@@ -170,6 +180,7 @@ spec =
                 { owedPartName = name,
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
+                  owedPartForm = FormObject,
                   owedPartLicenses = [LicenseNameMIT],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath src),
@@ -239,7 +250,7 @@ spec =
             }
 
     describe "runObligations" $ do
-      it "writes what is owed for what is distributed, from what is loaded, what holds shared libraries and what holds static archives" $ \tmp -> do
+      it "writes what is owed for what is distributed, from what is loaded, what holds shared libraries, static archives, object code and scripts" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let manifestFile = tmp </> [relfile|manifest.json|]
@@ -292,6 +303,10 @@ spec =
         writeFile (fromAbsFile sharedFile) "/nix/store/h-shared-1\n"
         let staticFile = tmp </> [relfile|static|]
         writeFile (fromAbsFile staticFile) "/nix/store/h-loaded-1\n/nix/store/h-compiled-1\n"
+        let objectFile = tmp </> [relfile|object|]
+        writeFile (fromAbsFile objectFile) "/nix/store/h-loaded-1\n/nix/store/h-shared-1\n"
+        let scriptFile = tmp </> [relfile|script|]
+        writeFile (fromAbsFile scriptFile) "/nix/store/h-shared-1\n"
         let outFile = tmp </> [relfile|obligations.json|]
         runObligations
           ObligationsSettings
@@ -300,6 +315,8 @@ spec =
               obligationsSettingsLinkedFile = linkedFile,
               obligationsSettingsSharedFile = sharedFile,
               obligationsSettingsStaticFile = staticFile,
+              obligationsSettingsObjectFile = objectFile,
+              obligationsSettingsScriptFile = scriptFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
@@ -308,9 +325,9 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "compiled" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "loaded" "1" SectionDynamic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "shared" "1" SectionDynamic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden
+                [ OwedPart "compiled" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "shared" "1" SectionDynamic FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden
                 ]
             )
 
@@ -391,6 +408,8 @@ spec =
               obligationsSettingsLinkedFile = emptyFile,
               obligationsSettingsSharedFile = emptyFile,
               obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsObjectFile = emptyFile,
+              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
@@ -508,22 +527,24 @@ spec =
               obligationsSettingsLinkedFile = emptyFile,
               obligationsSettingsSharedFile = emptyFile,
               obligationsSettingsStaticFile = staticFile,
+              obligationsSettingsObjectFile = staticFile,
+              obligationsSettingsScriptFile = staticFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart name dir =
-              OwedPart name "1" SectionStatic [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationNotice]) [] []
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationNotice]) [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
                 [ bootPart "base" [reldir|base|],
                   bootPart "exeonly" [reldir|exeonly|],
-                  OwedPart "lib" "1" SectionStatic [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] [],
-                  OwedPart "libffi" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "ncurses" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "notlib" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "lib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] [],
+                  OwedPart "libffi" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "ncurses" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "notlib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] overridden,
                   bootPart "rts" [reldir|rts|],
                   bootPart "terminfo" [reldir|terminfo|]
                 ]
@@ -542,6 +563,8 @@ spec =
               obligationsSettingsLinkedFile = emptyFile,
               obligationsSettingsSharedFile = emptyFile,
               obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsObjectFile = emptyFile,
+              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
@@ -564,6 +587,8 @@ spec =
               obligationsSettingsLinkedFile = emptyFile,
               obligationsSettingsSharedFile = emptyFile,
               obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsObjectFile = emptyFile,
+              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
@@ -582,6 +607,8 @@ spec =
               obligationsSettingsLinkedFile = emptyFile,
               obligationsSettingsSharedFile = emptyFile,
               obligationsSettingsStaticFile = emptyFile,
+              obligationsSettingsObjectFile = emptyFile,
+              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
@@ -597,6 +624,8 @@ spec =
               obligationsSettingsLinkedFile = manifestFile,
               obligationsSettingsSharedFile = manifestFile,
               obligationsSettingsStaticFile = manifestFile,
+              obligationsSettingsObjectFile = manifestFile,
+              obligationsSettingsScriptFile = manifestFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
@@ -614,6 +643,8 @@ spec =
               obligationsSettingsLinkedFile = closureFile,
               obligationsSettingsSharedFile = closureFile,
               obligationsSettingsStaticFile = closureFile,
+              obligationsSettingsObjectFile = closureFile,
+              obligationsSettingsScriptFile = closureFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
@@ -626,7 +657,7 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -643,7 +674,7 @@ spec =
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationSource]) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationSource]) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

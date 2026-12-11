@@ -7,6 +7,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Unlicense"
             ],
@@ -25,6 +26,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -48,6 +50,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -71,6 +74,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -94,6 +98,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -117,6 +122,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -140,6 +146,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -163,6 +170,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -186,6 +194,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -209,6 +218,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -232,6 +242,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -255,6 +266,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -278,6 +290,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -295,6 +308,7 @@
             "version": "0.3.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -312,6 +326,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -329,6 +344,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -346,6 +362,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -363,6 +380,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -380,6 +398,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -397,6 +416,7 @@
             "version": "2.4.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -420,6 +440,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -443,6 +464,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -466,6 +488,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -489,6 +512,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -512,6 +536,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -535,6 +560,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -704,6 +730,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -791,6 +818,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -828,6 +856,7 @@
             "version": "1.1.33"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -851,6 +880,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -868,6 +898,7 @@
             "version": "0.4.35"
         },
         {
+            "form": "object",
             "licenses": [
                 "AGPL-3.0-or-later"
             ],
@@ -905,6 +936,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Unlicense"
             ],
@@ -923,6 +955,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -940,6 +973,7 @@
             "version": "0.1.6"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -969,6 +1003,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -986,6 +1021,7 @@
             "version": "2.3.2"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1009,6 +1045,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1032,6 +1069,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1055,6 +1093,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1072,6 +1111,7 @@
             "version": "0.8.12"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1268,6 +1308,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1291,6 +1332,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1314,6 +1356,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1337,6 +1380,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1360,6 +1404,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1383,6 +1428,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1400,6 +1446,7 @@
             "version": "0.1.9"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1417,6 +1464,7 @@
             "version": "0.11.1"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1434,6 +1482,7 @@
             "version": "0.8.5"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1470,6 +1519,7 @@
             "version": "0.24.7"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1493,6 +1543,7 @@
             "version": "0.23.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1516,6 +1567,7 @@
             "version": "0.23.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1539,6 +1591,7 @@
             "version": "0.23.1"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1562,6 +1615,7 @@
             "version": "0.23.1"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1585,6 +1639,7 @@
             "version": "0.1.9"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1608,6 +1663,7 @@
             "version": "0.0.2"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1631,6 +1687,7 @@
             "version": "0.23.6"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1654,6 +1711,7 @@
             "version": "0.23.3"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1683,6 +1741,7 @@
                     "Apache-2.0"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1706,6 +1765,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1729,6 +1789,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1752,6 +1813,7 @@
                     "MIT"
                 ]
             },
+            "form": "object",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1769,6 +1831,7 @@
             "version": "1.0.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1786,6 +1849,7 @@
             "version": "0.6.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1803,6 +1867,7 @@
             "version": "0.8.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1820,6 +1885,7 @@
             "version": "0.1.8"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1837,6 +1903,7 @@
             "version": "0.2.5"
         },
         {
+            "form": "object",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1854,6 +1921,7 @@
             "version": "0.11.9"
         },
         {
+            "form": "object",
             "licenses": [
                 "MIT"
             ],
@@ -1871,6 +1939,7 @@
             "version": "1.0.23"
         },
         {
+            "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1952,6 +2021,7 @@
             "version": "16.2.0"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -2013,6 +2083,7 @@
             "version": "2.44"
         },
         {
+            "form": "object",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -2053,6 +2124,7 @@
             "version": "3.5.9"
         },
         {
+            "form": "object",
             "licenses": [
                 "Zlib"
             ],
@@ -2072,6 +2144,7 @@
             "version": "1.4"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -2125,6 +2198,7 @@
             "version": "2.3.8"
         },
         {
+            "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -2149,6 +2223,7 @@
             "version": "1.4.2"
         },
         {
+            "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],

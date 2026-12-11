@@ -9,6 +9,7 @@ import qualified Data.Text as Text
 import Licensure
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.License (Form (..))
 import Licensure.License.Obligation (Obligation (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
@@ -143,6 +144,11 @@ spec = do
             { owedPartName = name,
               owedPartVersion = "1",
               owedPartUse = use,
+              owedPartForm = case use of
+                SectionStatic -> FormObject
+                SectionDynamic -> FormObject
+                SectionShipped -> FormObject
+                SectionEmbedded -> FormBoth,
               owedPartLicenses = licenses,
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
