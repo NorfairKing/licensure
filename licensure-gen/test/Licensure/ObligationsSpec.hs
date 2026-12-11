@@ -9,8 +9,8 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
+import Licensure.License (Obligation (..))
 import Licensure.Manifest (StorePath (..))
-import Licensure.Obligation (Obligation (..))
 import Licensure.Obligations
 import Test.Syd
 import Test.Syd.Validity
@@ -34,20 +34,20 @@ spec = do
                 { owedPartName = "hashable",
                   owedPartVersion = "1.5",
                   owedPartUse = SectionStatic,
-                  owedPartLicenses = [LicenseBSD3Clause],
+                  owedPartLicenses = [LicenseNameBSD3Clause],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
                   owedPartOwed = Owed True False,
                   owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
-                  owedPartVendored = [OwedVendored "xxHash" [LicenseBSD2Clause] True (Map.singleton "recipients" [ObligationNotice])],
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] True (Map.singleton "recipients" [ObligationNotice])],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
                 { owedPartName = "glibc",
                   owedPartVersion = "2.42",
                   owedPartUse = SectionDynamic,
-                  owedPartLicenses = [LicenseLGPL21OrLater],
+                  owedPartLicenses = [LicenseNameLGPL21OrLater],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
@@ -60,8 +60,8 @@ spec = do
                 { owedPartName = "memchr",
                   owedPartVersion = "2.8.1",
                   owedPartUse = SectionStatic,
-                  owedPartLicenses = [LicenseUnlicense],
-                  owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseUnlicense) (ExpressionLeaf LicenseMIT :| [])),
+                  owedPartLicenses = [LicenseNameUnlicense],
+                  owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])),
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                   owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                   owedPartOwed = Owed False False,

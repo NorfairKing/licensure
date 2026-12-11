@@ -23,8 +23,8 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
+import Licensure.License (Obligation)
 import Licensure.Manifest (StorePath)
-import Licensure.Obligation (Obligation)
 
 newtype Obligations = Obligations
   { unObligations :: [OwedPart]
@@ -46,10 +46,10 @@ data OwedPart = OwedPart
     owedPartVersion :: !Text,
     owedPartUse :: !Section,
     -- | The licenses it is used under, all of which apply.
-    owedPartLicenses :: ![License],
+    owedPartLicenses :: ![LicenseName],
     -- | The licenses it is under, where they leave a choice, which those it is
     -- used under are.
-    owedPartChosenFrom :: !(Maybe (Expression License)),
+    owedPartChosenFrom :: !(Maybe (Expression LicenseName)),
     -- | Where its license files are.
     owedPartSource :: !(Maybe StorePath),
     -- | Everything it is built from, with the patches applied to it.
@@ -100,7 +100,7 @@ instance HasCodec Owed where
 
 data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,
-    owedVendoredLicenses :: ![License],
+    owedVendoredLicenses :: ![LicenseName],
     owedVendoredNotice :: !Bool,
     -- | What it obliges us to towards each audience that is owed anything.
     owedVendoredOwedTo :: !(Map Text [Obligation])

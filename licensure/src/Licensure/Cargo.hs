@@ -22,8 +22,8 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Licensure.License (Modified (..))
 import Licensure.Manifest
-import Licensure.Obligation (Modified (..))
 
 -- | What licensure reads of what cargo metadata writes.
 -- [tag:CargoMetadata] licensure's build adds the store path of each

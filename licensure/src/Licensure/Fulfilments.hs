@@ -23,7 +23,7 @@ import Data.Validity.Containers ()
 import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
-import Licensure.License (License)
+import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath)
 import Path
 
@@ -128,7 +128,7 @@ instance HasCodec SourcesFulfilment where
 data VendoredFulfilment = VendoredFulfilment
   { vendoredFulfilmentLicenseFiles :: ![Path Rel File],
     vendoredFulfilmentNoticeFiles :: ![Path Rel File],
-    vendoredFulfilmentSpdxTexts :: ![License],
+    vendoredFulfilmentSpdxTexts :: ![LicenseName],
     -- | Its notice given outright, as files.
     vendoredFulfilmentTexts :: ![StorePath],
     vendoredFulfilmentInPartLicenseFiles :: !Bool

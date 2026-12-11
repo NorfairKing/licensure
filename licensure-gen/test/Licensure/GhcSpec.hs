@@ -8,8 +8,8 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Licensure
 import Licensure.Ghc
+import Licensure.License (Modified (..))
 import Licensure.Manifest
-import Licensure.Obligation (Modified (..))
 import Test.Syd
 
 spec :: Spec
@@ -101,7 +101,7 @@ spec = do
               { packageKey = bootKey "/drv/ghc" uid,
                 packageName = uid,
                 packageVersion = "1",
-                packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True)],
+                packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameBSD3Clause True)],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
                 packageSources = [StorePath "/nix/store/h-ghc-src"],
                 packageModified = ModifiedUnpatched,

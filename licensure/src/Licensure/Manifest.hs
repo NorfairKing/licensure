@@ -41,7 +41,7 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
-import Licensure.Obligation (Modified (..))
+import Licensure.License (Modified (..))
 import Licensure.Policy (Policy)
 
 data Manifest = Manifest
@@ -289,7 +289,7 @@ instance HasCodec Output where
 
 -- | A license as nixpkgs knows it.
 data PackageLicense = PackageLicense
-  { packageLicense :: !License,
+  { packageLicense :: !LicenseName,
     -- | Whether nixpkgs counts it as free.
     packageLicenseFree :: !Bool
   }
@@ -309,10 +309,10 @@ instance HasCodec PackageLicense where
 -- expression that does not parse as one license licensure does not know.
 spdxPackageLicenses :: Text -> Expression PackageLicense
 spdxPackageLicenses expression =
-  let leaf :: License -> PackageLicense
-      leaf license = PackageLicense license (license `elem` knownLicenses)
+  let leaf :: LicenseName -> PackageLicense
+      leaf license = PackageLicense license (license `elem` knownLicenseNames)
    in case parseLicenseExpression expression of
-        Left _ -> ExpressionLeaf (leaf (LicenseOther expression))
+        Left _ -> ExpressionLeaf (leaf (LicenseNameOther expression))
         Right parsed -> mapLeaves leaf parsed
 
 data PartOverride = PartOverride
@@ -327,7 +327,7 @@ data PartOverride = PartOverride
     partOverrideOnlyOutputs :: !(Maybe [Text]),
     -- | The licenses it is used under, where nixpkgs is wrong or lists a
     -- choice as if all of it applied.
-    partOverrideLicenses :: !(Maybe [License]),
+    partOverrideLicenses :: !(Maybe [LicenseName]),
     -- | Which choice its licenses leave it is used under, where it is not the
     -- one licensure would take.
     partOverrideChoice :: !(Maybe ChoiceOverride),
@@ -382,7 +382,7 @@ instance HasCodec PartOverride where
 -- where licensure would take another, so it says why.
 data ChoiceOverride = ChoiceOverride
   { -- | The licenses of the choice, all of which then apply.
-    choiceOverrideLicenses :: ![License],
+    choiceOverrideLicenses :: ![LicenseName],
     choiceOverrideReason :: !Text
   }
   deriving (Show, Eq, Generic)
@@ -470,7 +470,7 @@ instance HasCodec CSources where
 -- | Code of another project among the foreign sources of a Haskell package.
 data VendoredSources = VendoredSources
   { vendoredSourcesName :: !Text,
-    vendoredSourcesLicenses :: ![License],
+    vendoredSourcesLicenses :: ![LicenseName],
     -- | Its foreign sources, by path, as in 'CSources'.
     vendoredSourcesFiles :: ![Text]
   }
@@ -506,7 +506,7 @@ instance HasCodec VendoredDeclaration where
 -- | Code of another project that a part holds.
 data VendoredCode = VendoredCode
   { vendoredCodeName :: !Text,
-    vendoredCodeLicenses :: ![License]
+    vendoredCodeLicenses :: ![LicenseName]
   }
   deriving (Show, Eq, Generic)
 
@@ -544,7 +544,7 @@ instance HasCodec ObligationsOverride where
 data ExtraPart = ExtraPart
   { extraPartName :: !Text,
     extraPartVersion :: !Text,
-    extraPartLicenses :: ![License],
+    extraPartLicenses :: ![LicenseName],
     extraPartUse :: !Section
   }
   deriving (Show, Eq, Generic)

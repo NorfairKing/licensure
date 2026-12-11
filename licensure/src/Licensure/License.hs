@@ -2,345 +2,394 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The licenses licensure knows, by the names nixpkgs and SPDX give them.
--- What each obliges us to is in "Licensure.Obligation".
+-- | What a license is: clauses, each of which what we do with what it covers
+-- activates, and which then permit some of what we do or oblige us to
+-- something.
+-- What we do is permitted exactly when an active clause permits each act it
+-- consists of, and then we owe what every active clause obliges us to.
+--
+-- The licenses licensure knows are values of 'License', written down in the
+-- modules under "Licensure.License", one per family, and looked up by name in
+-- "Licensure.Licenses".
 module Licensure.License
-  ( License (..),
-    knownLicenses,
-    renderLicense,
-    parseLicense,
-    licensesNamedBy,
+  ( -- * Licenses
+    License (..),
+    CombinesInto (..),
+    Clause (..),
+    Effect (..),
+
+    -- * What we do
+    Activity (..),
+    activityOf,
+    Conveyed (..),
+    Modified (..),
+    Act (..),
+    activityActs,
+    renderAct,
+
+    -- * Conditions
+    Condition (..),
+    Fact (..),
+    holds,
+    satisfies,
+
+    -- * Obligations
+    Obligation (..),
+    renderObligation,
+    parseObligation,
+
+    -- * Evaluating a license
+    Terms (..),
+    Activation (..),
+    evaluate,
+
+    -- * Writing a license
+    clause,
+    permits,
+    permitsEverything,
+    obliges,
+    always,
+    conveyed,
+    compiledIn,
+    combined,
+    modified,
+    networkInteraction,
+    advertised,
+    userProduct,
+    (.&&),
+    (.||),
+    notC,
   )
 where
 
 import Autodocodec
-import Data.Char (isAlphaNum, toUpper)
-import Data.List (stripPrefix)
-import Data.Map.Strict (Map)
-import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe)
+import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
-import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure
+import Licensure.Policy
 
--- | A license by its SPDX identifier, or by nixpkgs' name where it has none.
-data License
-  = License0BSD
-  | LicenseAGPL3Only
-  | LicenseAGPL3OrLater
-  | LicenseApache2
-  | -- | Apache 2.0 with LLVM's exception, which waives the attribution it
-    -- asks for of what is compiled from it; licensure asks for the notice
-    -- anyway, which costs nothing.
-    LicenseApache2WithLLVMException
-  | LicenseBeerware
-  | LicenseBrianGladman3Clause
-  | LicenseBSD2Clause
-  | LicenseBSD3Clause
-  | LicenseBSD4Clause
-  | LicenseBSD4ClauseUC
-  | LicenseBSL1
-  | LicenseBzip2106
-  | LicenseCC0
-  | LicenseCCBY4
-  | LicenseCurl
-  | LicenseGPL2Only
-  | LicenseGPL2OrLater
-  | LicenseGPL3Only
-  | LicenseGPL3OrLater
-  | -- | The runtime of GCC, which compiled programs may carry under any terms.
-    LicenseGPL3OrLaterWithGCCException31
-  | -- | Code of the FSF that any program may link, such as libiberty's
-    -- demangler in libstdc++.
-    LicenseGPL2OrLaterWithGCCException20
-  | -- | Code that any program may link, under GPL 2 alone, such as libgit2.
-    LicenseGPL2OnlyWithGCCException20
-  | -- | Code of the FSF that any program may link, such as glibc's soft-fp in
-    -- libgcc.
-    LicenseLGPL21OrLaterWithGCCException20
-  | -- | The permission notice of the STL of HP and SGI in libstdc++, which has
-    -- no SPDX identifier.
-    LicenseRefHPSGISTL
-  | -- | The permission notice of the com_err of MIT's SIPB in krb5, which has
-    -- no SPDX identifier.
-    LicenseRefMITSIPB
-  | -- | The RC4 of Rensselaer Polytechnic Institute in krb5, which states no
-    -- license beside its copyright, and which krb5 distributes as part of
-    -- itself, under its own permissive terms.
-    LicenseRefRPIRC4
-  | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
-    -- which has no SPDX identifier.
-    LicenseRefCostelloPunycode
-  | -- | The skeleton of Bison, which the parsers it generates carry, and
-    -- which any program may hold under any terms.
-    LicenseGPL3OrLaterWithBisonException22
-  | LicenseICU
-  | LicenseDtoa
-  | -- | The permission notice of Markus Kuhn's wcwidth, which asks for
-    -- nothing.
-    LicenseHPNDMarkusKuhn
-  | LicenseISC
-  | LicenseLGPL2Only
-  | LicenseLGPL2OrLater
-  | LicenseLGPL21Only
-  | LicenseLGPL21OrLater
-  | LicenseLGPL3Only
-  | LicenseLGPL3OrLater
-  | LicenseMIT
-  | LicenseMIT0
-  | LicenseMPL2
-  | LicenseNCSA
-  | LicenseOFL11
-  | -- | The licenses of OpenSSL and of SSLeay together, which ask for an
-    -- acknowledgement in what advertises what holds their code.
-    LicenseOpenSSL
-  | LicensePostgreSQL
-  | -- | nixpkgs' name for code dedicated to the public domain, which has no
-    -- SPDX identifier.
-    LicensePublicDomain
-  | -- | The permission notice of Sun Microsystems on the math library of
-    -- FreeBSD, which musl holds.
-    LicenseSunPro
-  | LicenseUnicode3
-  | LicenseUnicodeDFS2016
-  | LicenseUnlicense
-  | LicenseWTFPL
-  | LicenseX11
-  | LicenseZlib
-  | LicenseArtistic1
-  | LicenseArtistic1Perl
-  | LicenseArtistic2
-  | LicenseBlessing
-  | LicenseBoehmGC
-  | LicenseBSD2ClauseViews
-  | LicenseBSD43Tahoe
-  | LicenseEUPL12
-  | LicenseGPL1OrLater
-  | LicenseInfoZIP
-  | LicensePython2
-  | LicenseRSAMD
-  | LicenseSleepycat
-  | LicenseSpencer86
-  | LicenseSpencer99
-  | LicenseTCL
-  | LicenseTTWL
-  | LicenseUnicodeDFS2015
-  | -- | Any other license or SPDX expression, by how nixpkgs or the user
-    -- spells it, which is never how a known one is spelled.
-    LicenseOther !Text
+-- | A license, as what its text says.
+data License = License
+  { licenseName :: !LicenseName,
+    -- | Every clause that permits something or obliges us to something.
+    -- What no clause permits, the license does not permit.
+    licenseClauses :: ![Clause],
+    -- | The licenses that the whole of something that holds code under it may
+    -- be offered under, besides itself.
+    licenseCombinesInto :: !CombinesInto,
+    -- | The licenses that a whole offered under it may be offered under
+    -- instead, besides itself, such as the later versions an "or later"
+    -- license names.
+    licenseVersions :: ![LicenseName]
+  }
+  deriving (Show, Eq)
+
+-- | Which licenses a whole may be offered under, when it holds code under a
+-- license.
+data CombinesInto
+  = -- | Any, because the license asks nothing of the whole.
+    CombinesIntoAny
+  | -- | Only these.
+    CombinesIntoOnly ![LicenseName]
+  deriving (Show, Eq)
+
+-- | One thing a license says: when it applies, and what it then does.
+data Clause = Clause
+  { -- | Where the license says it, such as "§2(b)", or what it says, where
+    -- its text has no sections, so that a refusal can point there.
+    clauseCitation :: !Text,
+    clauseCondition :: !Condition,
+    clauseEffect :: !Effect
+  }
+  deriving (Show, Eq)
+
+data Effect
+  = EffectPermits !Act
+  | EffectObliges !Obligation
+  deriving (Show, Eq)
+
+-- | What we do with what a license covers, towards one audience.
+data Activity = Activity
+  { activityUse :: !Section,
+    activityModified :: !Modified,
+    activityConveyed :: !Conveyed,
+    activityNetwork :: !Network,
+    activityAdvertising :: !Advertising,
+    activityUserProduct :: !UserProduct
+  }
+  deriving (Show, Generic)
+
+instance Validity Activity
+
+-- | What we do with a part used one way towards an audience.
+activityOf :: Section -> Modified -> Audience -> Activity
+activityOf use partModified audience =
+  Activity
+    { activityUse = use,
+      activityModified = partModified,
+      activityConveyed = conveyedTo use audience,
+      activityNetwork = audienceNetwork audience,
+      activityAdvertising = audienceAdvertising audience,
+      activityUserProduct = audienceUserProduct audience
+    }
+
+-- | Whether an audience receives a copy of a part: what is distributed, if it
+-- receives that, and what is embedded in a web application, which is sent to
+-- the browser of everyone who uses it.
+conveyedTo :: Section -> Audience -> Conveyed
+conveyedTo use audience = case (audienceBinaries audience, audienceNetwork audience, use) of
+  (BinariesReceived, _, _) -> ConveyedCopies
+  (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> ConveyedCopies
+  (BinariesWithheld, _, _) -> ConveyedNothing
+
+-- | Whether we give an audience copies, which is what most licenses call
+-- distributing or conveying.
+data Conveyed
+  = ConveyedCopies
+  | ConveyedNothing
+  deriving (Show, Eq, Generic)
+
+instance Validity Conveyed
+
+-- | Whether a part was changed from what its authors released, such as by the
+-- patches nixpkgs applies.
+data Modified
+  = ModifiedPatched
+  | ModifiedUnpatched
+  deriving (Show, Eq, Generic)
+
+instance Validity Modified
+
+-- | What we need a license's permission for.
+data Act
+  = -- | Running it, which is what everything is distributed for.
+    ActRun
+  | -- | Changing it.
+    ActModify
+  | -- | Giving others copies of it.
+    ActConvey
+  | -- | Making it part of one program with other code, by compiling it in or
+    -- loading it.
+    ActCombine
+  deriving (Show, Eq, Generic)
+
+instance Validity Act
+
+-- | The acts an activity consists of.
+activityActs :: Activity -> NonEmpty Act
+activityActs activity =
+  ActRun
+    :| concat
+      [ [ActModify | holds activity FactModified],
+        [ActConvey | holds activity FactConveyed],
+        [ActCombine | holds activity FactCombined]
+      ]
+
+renderAct :: Act -> Text
+renderAct = \case
+  ActRun -> "running it"
+  ActModify -> "modifying it"
+  ActConvey -> "giving copies of it"
+  ActCombine -> "combining it with other code"
+
+-- | When a clause applies, in terms of facts about what we do.
+data Condition
+  = ConditionFact !Fact
+  | ConditionNot !Condition
+  | ConditionAll ![Condition]
+  | ConditionAny ![Condition]
+  deriving (Show, Eq)
+
+-- | What licenses condition their clauses on.
+data Fact
+  = -- | The audience receives a copy.
+    FactConveyed
+  | -- | It is compiled into what is distributed, rather than loaded or
+    -- handed on.
+    FactCompiledIn
+  | -- | It is part of one program with other code: compiled in, or loaded.
+    -- What is shipped alongside is only handed on.
+    FactCombined
+  | FactModified
+  | -- | The audience interacts with it over a network.
+    FactNetworkInteraction
+  | -- | We advertise what holds it to the audience.
+    FactAdvertised
+  | -- | The audience receives it in a consumer product, as the GPL 3 calls a
+    -- User Product.
+    FactUserProduct
+  deriving (Show, Eq)
+
+holds :: Activity -> Fact -> Bool
+holds activity = \case
+  FactConveyed -> case activityConveyed activity of
+    ConveyedCopies -> True
+    ConveyedNothing -> False
+  FactCompiledIn -> case activityUse activity of
+    SectionStatic -> True
+    SectionEmbedded -> True
+    SectionDynamic -> False
+    SectionShipped -> False
+  FactCombined -> case activityUse activity of
+    SectionStatic -> True
+    SectionDynamic -> True
+    SectionEmbedded -> True
+    SectionShipped -> False
+  FactModified -> case activityModified activity of
+    ModifiedPatched -> True
+    ModifiedUnpatched -> False
+  FactNetworkInteraction -> case activityNetwork activity of
+    NetworkInteraction -> True
+    NetworkNone -> False
+  FactAdvertised -> case activityAdvertising activity of
+    AdvertisingDone -> True
+    AdvertisingNone -> False
+  FactUserProduct -> case activityUserProduct activity of
+    UserProductIncluded -> True
+    UserProductNone -> False
+
+satisfies :: Activity -> Condition -> Bool
+satisfies activity = \case
+  ConditionFact fact -> holds activity fact
+  ConditionNot condition -> not (satisfies activity condition)
+  ConditionAll conditions -> all (satisfies activity) conditions
+  ConditionAny conditions -> any (satisfies activity) conditions
+
+-- | What a license can oblige us to towards an audience.
+data Obligation
+  = -- | Show its notice: its copyright and license text.
+    ObligationNotice
+  | -- | Make its corresponding source available.
+    ObligationSource
+  | -- | Make what was changed in it known, which its patches, shipped with its
+    -- source, do.
+    ObligationChangesStated
+  | -- | Make it possible to relink what it is compiled into with a modified
+    -- version of it.
+    ObligationRelinkable
+  | -- | Offer the whole of what it is compiled into or loaded into under this
+    -- license.
+    ObligationCombinedUnder !LicenseName
+  | -- | Offer its source, and that of what it is part of, to those who use it
+    -- over a network.
+    ObligationNetworkSource
+  | -- | Acknowledge it in advertising that mentions what it does.
+    ObligationAdvertisingAcknowledgement
+  | -- | Give what is needed to install a modified version of it in the
+    -- consumer product it comes in.
+    ObligationInstallationInformation
   deriving (Show, Eq, Ord, Generic)
 
--- [allow:HsValidateExtendsGeneric] Its only field is a Text, which nothing
--- outside the text library can make invalid, so genericValidate would check
--- nothing that a test, or a mutant, could ever tell apart.
-instance Validity License where
-  validate license =
-    declare "It is spelled the one way it is parsed" $
-      parseLicense (renderLicense license) == license
+instance Validity Obligation
 
-instance HasCodec License where
-  codec = dimapCodec parseLicense renderLicense codec
+instance HasCodec Obligation where
+  codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
 
-knownLicenses :: [License]
-knownLicenses =
-  [ License0BSD,
-    LicenseAGPL3Only,
-    LicenseAGPL3OrLater,
-    LicenseApache2,
-    LicenseApache2WithLLVMException,
-    LicenseBeerware,
-    LicenseBrianGladman3Clause,
-    LicenseBSD2Clause,
-    LicenseBSD3Clause,
-    LicenseBSD4Clause,
-    LicenseBSD4ClauseUC,
-    LicenseBSL1,
-    LicenseBzip2106,
-    LicenseCC0,
-    LicenseCCBY4,
-    LicenseCurl,
-    LicenseGPL2Only,
-    LicenseGPL2OrLater,
-    LicenseGPL3Only,
-    LicenseGPL3OrLater,
-    LicenseGPL3OrLaterWithGCCException31,
-    LicenseGPL2OrLaterWithGCCException20,
-    LicenseGPL2OnlyWithGCCException20,
-    LicenseLGPL21OrLaterWithGCCException20,
-    LicenseRefHPSGISTL,
-    LicenseRefMITSIPB,
-    LicenseRefRPIRC4,
-    LicenseRefCostelloPunycode,
-    LicenseGPL3OrLaterWithBisonException22,
-    LicenseICU,
-    LicenseDtoa,
-    LicenseHPNDMarkusKuhn,
-    LicenseISC,
-    LicenseLGPL2Only,
-    LicenseLGPL2OrLater,
-    LicenseLGPL21Only,
-    LicenseLGPL21OrLater,
-    LicenseLGPL3Only,
-    LicenseLGPL3OrLater,
-    LicenseMIT,
-    LicenseMIT0,
-    LicenseMPL2,
-    LicenseNCSA,
-    LicenseOFL11,
-    LicenseOpenSSL,
-    LicensePostgreSQL,
-    LicensePublicDomain,
-    LicenseSunPro,
-    LicenseUnicode3,
-    LicenseUnicodeDFS2016,
-    LicenseUnlicense,
-    LicenseWTFPL,
-    LicenseX11,
-    LicenseZlib,
-    LicenseArtistic1,
-    LicenseArtistic1Perl,
-    LicenseArtistic2,
-    LicenseBlessing,
-    LicenseBoehmGC,
-    LicenseBSD2ClauseViews,
-    LicenseBSD43Tahoe,
-    LicenseEUPL12,
-    LicenseGPL1OrLater,
-    LicenseInfoZIP,
-    LicensePython2,
-    LicenseRSAMD,
-    LicenseSleepycat,
-    LicenseSpencer86,
-    LicenseSpencer99,
-    LicenseTCL,
-    LicenseTTWL,
-    LicenseUnicodeDFS2015
-  ]
+renderObligation :: Obligation -> Text
+renderObligation = \case
+  ObligationNotice -> "notice"
+  ObligationSource -> "source"
+  ObligationChangesStated -> "changes-stated"
+  ObligationRelinkable -> "relinkable"
+  ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
+  ObligationNetworkSource -> "network-source"
+  ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
+  ObligationInstallationInformation -> "installation-information"
 
-knownByName :: Map Text License
-knownByName = Map.fromList [(renderLicense license, license) | license <- knownLicenses]
+parseObligation :: Text -> Maybe Obligation
+parseObligation = \case
+  "notice" -> Just ObligationNotice
+  "source" -> Just ObligationSource
+  "changes-stated" -> Just ObligationChangesStated
+  "relinkable" -> Just ObligationRelinkable
+  "network-source" -> Just ObligationNetworkSource
+  "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
+  "installation-information" -> Just ObligationInstallationInformation
+  name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
-renderLicense :: License -> Text
-renderLicense = \case
-  License0BSD -> "0BSD"
-  LicenseAGPL3Only -> "AGPL-3.0-only"
-  LicenseAGPL3OrLater -> "AGPL-3.0-or-later"
-  LicenseApache2 -> "Apache-2.0"
-  LicenseApache2WithLLVMException -> "Apache-2.0 WITH LLVM-exception"
-  LicenseBeerware -> "Beerware"
-  LicenseBrianGladman3Clause -> "Brian-Gladman-3-Clause"
-  LicenseBSD2Clause -> "BSD-2-Clause"
-  LicenseBSD3Clause -> "BSD-3-Clause"
-  LicenseBSD4Clause -> "BSD-4-Clause"
-  LicenseBSD4ClauseUC -> "BSD-4-Clause-UC"
-  LicenseBSL1 -> "BSL-1.0"
-  LicenseBzip2106 -> "bzip2-1.0.6"
-  LicenseCC0 -> "CC0-1.0"
-  LicenseCCBY4 -> "CC-BY-4.0"
-  LicenseCurl -> "curl"
-  LicenseGPL2Only -> "GPL-2.0-only"
-  LicenseGPL2OrLater -> "GPL-2.0-or-later"
-  LicenseGPL3Only -> "GPL-3.0-only"
-  LicenseGPL3OrLater -> "GPL-3.0-or-later"
-  LicenseGPL3OrLaterWithGCCException31 -> "GPL-3.0-or-later WITH GCC-exception-3.1"
-  LicenseGPL2OrLaterWithGCCException20 -> "GPL-2.0-or-later WITH GCC-exception-2.0"
-  LicenseGPL2OnlyWithGCCException20 -> "GPL-2.0-only WITH GCC-exception-2.0"
-  LicenseLGPL21OrLaterWithGCCException20 -> "LGPL-2.1-or-later WITH GCC-exception-2.0"
-  LicenseRefHPSGISTL -> "LicenseRef-HP-SGI-STL"
-  LicenseRefMITSIPB -> "LicenseRef-MIT-SIPB"
-  LicenseRefRPIRC4 -> "LicenseRef-RPI-RC4"
-  LicenseRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
-  LicenseGPL3OrLaterWithBisonException22 -> "GPL-3.0-or-later WITH Bison-exception-2.2"
-  LicenseICU -> "ICU"
-  LicenseDtoa -> "dtoa"
-  LicenseHPNDMarkusKuhn -> "HPND-Markus-Kuhn"
-  LicenseISC -> "ISC"
-  LicenseLGPL2Only -> "LGPL-2.0-only"
-  LicenseLGPL2OrLater -> "LGPL-2.0-or-later"
-  LicenseLGPL21Only -> "LGPL-2.1-only"
-  LicenseLGPL21OrLater -> "LGPL-2.1-or-later"
-  LicenseLGPL3Only -> "LGPL-3.0-only"
-  LicenseLGPL3OrLater -> "LGPL-3.0-or-later"
-  LicenseMIT -> "MIT"
-  LicenseMIT0 -> "MIT-0"
-  LicenseMPL2 -> "MPL-2.0"
-  LicenseNCSA -> "NCSA"
-  LicenseOFL11 -> "OFL-1.1"
-  LicenseOpenSSL -> "OpenSSL"
-  LicensePostgreSQL -> "PostgreSQL"
-  LicensePublicDomain -> "publicDomain"
-  LicenseSunPro -> "SunPro"
-  LicenseUnicode3 -> "Unicode-3.0"
-  LicenseUnicodeDFS2016 -> "Unicode-DFS-2016"
-  LicenseUnlicense -> "Unlicense"
-  LicenseWTFPL -> "WTFPL"
-  LicenseX11 -> "X11"
-  LicenseZlib -> "Zlib"
-  LicenseArtistic1 -> "Artistic-1.0"
-  LicenseArtistic1Perl -> "Artistic-1.0-Perl"
-  LicenseArtistic2 -> "Artistic-2.0"
-  LicenseBlessing -> "blessing"
-  LicenseBoehmGC -> "Boehm-GC"
-  LicenseBSD2ClauseViews -> "BSD-2-Clause-Views"
-  LicenseBSD43Tahoe -> "BSD-4.3TAHOE"
-  LicenseEUPL12 -> "EUPL-1.2"
-  LicenseGPL1OrLater -> "GPL-1.0-or-later"
-  LicenseInfoZIP -> "Info-ZIP"
-  LicensePython2 -> "Python-2.0"
-  LicenseRSAMD -> "RSA-MD"
-  LicenseSleepycat -> "Sleepycat"
-  LicenseSpencer86 -> "Spencer-86"
-  LicenseSpencer99 -> "Spencer-99"
-  LicenseTCL -> "TCL"
-  LicenseTTWL -> "TTWL"
-  LicenseUnicodeDFS2015 -> "Unicode-DFS-2015"
-  LicenseOther name -> name
+-- | What a license says of an activity.
+data Terms
+  = -- | It does not permit these acts of it.
+    TermsForbidden !(NonEmpty Act)
+  | -- | It permits all of it, and obliges us to what these clauses say.
+    TermsPermitted ![Activation]
+  deriving (Show, Eq)
 
--- | Total: what licensure does not know is another license.
-parseLicense :: Text -> License
-parseLicense name =
-  let -- Identifiers SPDX deprecated, for the licenses they meant.
-      deprecated :: [(Text, License)]
-      deprecated =
-        [ ("GPL-2.0", LicenseGPL2Only),
-          ("GPL-3.0", LicenseGPL3Only),
-          ("LGPL-2.0", LicenseLGPL2Only),
-          ("LGPL-2.1", LicenseLGPL21Only),
-          ("LGPL-3.0", LicenseLGPL3Only)
-        ]
-   in Map.findWithDefault (fromMaybe (LicenseOther name) (lookup name deprecated)) name knownByName
+-- | An obligation, with the clause of which license it comes from.
+data Activation = Activation
+  { activationLicense :: !LicenseName,
+    activationCitation :: !Text,
+    activationObligation :: !Obligation
+  }
+  deriving (Show, Eq, Ord)
 
--- | The licenses that a license file's name says it is the text of, such as
--- LICENSE-MIT or UNLICENSE, where a source holds one for each license it
--- leaves a choice of.
--- A name like LICENSE or COPYING says none.
-licensesNamedBy :: Text -> [License]
-licensesNamedBy file =
-  let normalise :: String -> String
-      normalise = map (\c -> if isAlphaNum c then toUpper c else '-')
-      withoutExtension :: String -> String
-      withoutExtension name = foldr (\extension rest -> maybe rest reverse (stripPrefix (reverse extension) (reverse name))) name ["-MD", "-TXT"]
-      withoutWord :: String -> String
-      withoutWord name =
-        let stripped =
-              [rest | word <- ["LICENSE-", "LICENCE-", "COPYING-"], Just rest <- [stripPrefix word name]]
-                ++ [reverse rest | word <- ["ESNECIL-", "ECNECIL-"], Just rest <- [stripPrefix word (reverse name)]]
-         in case stripped of
-              rest : _ -> rest
-              [] -> name
-      spelled = withoutWord (withoutExtension (normalise (Text.unpack file)))
-      aliases :: [(String, [License])]
-      aliases =
-        [ ("APACHE", [LicenseApache2]),
-          ("APACHE2", [LicenseApache2]),
-          ("APACHE-2", [LicenseApache2]),
-          ("BOOST", [LicenseBSL1]),
-          ("BSL", [LicenseBSL1]),
-          ("MPL", [LicenseMPL2]),
-          ("UNICODE", [LicenseUnicode3, LicenseUnicodeDFS2016])
-        ]
-   in case lookup spelled aliases of
-        Just licenses -> licenses
-        Nothing -> [license | license <- knownLicenses, normalise (Text.unpack (renderLicense license)) == spelled]
+evaluate :: License -> Activity -> Terms
+evaluate license activity =
+  let active = filter (satisfies activity . clauseCondition) (licenseClauses license)
+      permitted = [act | Clause {clauseEffect = EffectPermits act} <- active]
+      forbidden = NE.filter (`notElem` permitted) (activityActs activity)
+   in case NE.nonEmpty forbidden of
+        Just acts -> TermsForbidden acts
+        Nothing ->
+          TermsPermitted
+            [ Activation
+                { activationLicense = licenseName license,
+                  activationCitation = clauseCitation activeClause,
+                  activationObligation = obligation
+                }
+            | activeClause@Clause {clauseEffect = EffectObliges obligation} <- active
+            ]
+
+clause :: Text -> Condition -> Effect -> Clause
+clause = Clause
+
+permits :: Act -> Effect
+permits = EffectPermits
+
+-- | The clause of a free license that grants every act, without condition.
+permitsEverything :: Text -> [Clause]
+permitsEverything citation = [clause citation always (permits act) | act <- [ActRun, ActModify, ActConvey, ActCombine]]
+
+obliges :: Obligation -> Effect
+obliges = EffectObliges
+
+always :: Condition
+always = ConditionAll []
+
+conveyed :: Condition
+conveyed = ConditionFact FactConveyed
+
+compiledIn :: Condition
+compiledIn = ConditionFact FactCompiledIn
+
+combined :: Condition
+combined = ConditionFact FactCombined
+
+modified :: Condition
+modified = ConditionFact FactModified
+
+networkInteraction :: Condition
+networkInteraction = ConditionFact FactNetworkInteraction
+
+advertised :: Condition
+advertised = ConditionFact FactAdvertised
+
+userProduct :: Condition
+userProduct = ConditionFact FactUserProduct
+
+infixr 3 .&&
+
+(.&&) :: Condition -> Condition -> Condition
+a .&& b = ConditionAll [a, b]
+
+infixr 2 .||
+
+(.||) :: Condition -> Condition -> Condition
+a .|| b = ConditionAny [a, b]
+
+notC :: Condition -> Condition
+notC = ConditionNot

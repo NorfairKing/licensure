@@ -30,8 +30,8 @@ import Distribution.Pretty (prettyShow)
 import Distribution.Types.PackageId (PackageIdentifier (..))
 import Distribution.Types.PackageName (unPackageName)
 import Distribution.Types.UnitId (unUnitId)
+import Licensure.License (Modified)
 import Licensure.Manifest
-import Licensure.Obligation (Modified)
 
 -- | What licensure reads of a unit of a package database.
 data Unit = Unit

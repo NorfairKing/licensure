@@ -1,12 +1,14 @@
 a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
-a: it owes users that what it is compiled into can be relinked with a modified version of it, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: the code of v it holds owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only, which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
-a: it owes users its source, and that of what it is part of, as they use it over a network, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users its acknowledgement in advertising that mentions what it does, which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
-a: it owes users what is needed to install a modified version of it in the consumer product it comes in, which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
-a: it owes users its notice, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users its source, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
-a: it owes users notice of the changes made to it, which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it owes users that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: the code of v it holds owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
+a: it owes users its source, and that of what it is part of, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it owes users its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
+a: it owes users what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
+a: it owes users its notice (MIT, its permission notice), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it owes users its source (GPL-2.0-only, §3), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it owes users notice of the changes made to it (Apache-2.0, §4(b)), which cannot be met: they do not receive the source of what is ours; if they do, say so in policy.audiences.users.ourSource.
+a: it is under LicenseRef-a, which does not permit running it, modifying it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenses."LicenseRef-a".
+a: the code of v it holds is under MIT, which does not permit giving copies of it, as we do towards users. So it may not be used that way.
 a: the code of v it holds names no license, so say under which it is.
 policy.licenses."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
 a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be.

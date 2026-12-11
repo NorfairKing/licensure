@@ -12,8 +12,8 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
+import Licensure.License (Modified (..))
 import Licensure.Manifest
-import Licensure.Obligation (Modified (..))
 import Licensure.Policy
 import Licensure.TestUtils
 import Path
@@ -59,7 +59,7 @@ spec = do
                       packageCompiledInWith = ["/nix/store/h-libunistring.drv"],
                       packageBuiltWith = ["/nix/store/h-gcc.drv"],
                       packageVersion = "2.42",
-                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseLGPL21OrLater True)],
+                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameLGPL21OrLater True)],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
                       packageModified = ModifiedUnpatched,
@@ -79,7 +79,7 @@ spec = do
                       packageCompiledInWith = [],
                       packageBuiltWith = [],
                       packageVersion = "1.5",
-                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseOther "unfree") False)],
+                      packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameBSD3Clause True), ExpressionLeaf (PackageLicense (LicenseNameOther "unfree") False)],
                       packageSource = Nothing,
                       packageSources = [],
                       packageModified = ModifiedUnpatched,
@@ -99,7 +99,7 @@ spec = do
                       packageCompiledInWith = [],
                       packageBuiltWith = [],
                       packageVersion = "2.8.1",
-                      packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseUnlicense True)) (ExpressionLeaf (PackageLicense LicenseMIT True) :| [])],
+                      packageLicenses = [ExpressionOr (ExpressionLeaf (PackageLicense LicenseNameUnlicense True)) (ExpressionLeaf (PackageLicense LicenseNameMIT True) :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                       packageModified = ModifiedUnpatched,
@@ -116,13 +116,13 @@ spec = do
                 Map.fromList
                   [ ( "xz",
                       emptyPartOverride
-                        { partOverrideLicenses = Just [License0BSD],
+                        { partOverrideLicenses = Just [LicenseName0BSD],
                           partOverrideReason = Just "liblzma is 0BSD."
                         }
                     ),
-                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
-                    ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseMIT] "Its other users take it under MIT.")}),
-                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
+                    ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseNameBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
+                    ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "Its other users take it under MIT.")}),
+                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just True) (Just False) Nothing "We ship it as object files.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
@@ -133,11 +133,11 @@ spec = do
                       emptyPartOverride
                         { partOverrideVersions = Just ["5.8.4"],
                           partOverrideOnlyOutputs = Just ["out"],
-                          partOverrideLicenses = Just [License0BSD]
+                          partOverrideLicenses = Just [LicenseName0BSD]
                         }
                     )
                   ],
-              manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseMIT] SectionEmbedded],
+              manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionEmbedded],
               manifestOpaque = ["a-rust-program"],
               manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
               manifestOurPaths = [StorePath "/nix/store/h-app.desktop"],

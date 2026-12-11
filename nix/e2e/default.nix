@@ -263,7 +263,7 @@ in
 
   # A library under the GPL compiled into what is ours, which is under no
   # license the GPL may be offered under.
-  combined-under-gpl = failsWith "combined-under-gpl" "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only, which cannot be met"
+  combined-under-gpl = failsWith "combined-under-gpl" "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"
     (obligationsOf {
       packages = [
         (mkApp {
@@ -274,7 +274,7 @@ in
 
   # A library under the LGPL compiled into what is ours, for recipients who
   # do not receive our source to relink it with.
-  relinkable = failsWith "relinkable" "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it, which cannot be met"
+  relinkable = failsWith "relinkable" "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"
     (obligationsOf {
       packages = [
         (mkApp {

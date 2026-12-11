@@ -69,7 +69,7 @@ obligations = pkgs.licensure.obligations {
       installationInformation = "We publish how to install a modified version.";
     };                                                      # default { }
     # What licenses licensure does not know ask, where you read them: a
-    # notice, or nothing. One not declared is taken to ask everything.
+    # notice, or nothing. One not declared permits nothing, so is refused.
     licenses."LicenseRef-Rich-Salz" = {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";

@@ -51,7 +51,7 @@ data FulfilInputs = FulfilInputs
   { -- | By the store path of each source.
     fulfilInputsSources :: !(Map StorePath Source),
     -- | The standard license texts that vendored code asks for and exist.
-    fulfilInputsSpdxTexts :: !(Map License SB.ByteString),
+    fulfilInputsSpdxTexts :: !(Map LicenseName SB.ByteString),
     -- | The notices given outright, by their store path.
     fulfilInputsTexts :: !(Map StorePath SB.ByteString)
   }
@@ -219,7 +219,7 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
       spdxTexts =
         [ case Map.lookup license (fulfilInputsSpdxTexts inputs) of
             Nothing -> Left (FulfilProblemUnknownSpdxText name part license)
-            Just contents -> decodeFile name (renderLicense license) contents
+            Just contents -> decodeFile name (renderLicenseName license) contents
         | license <- vendoredFulfilmentSpdxTexts vendoredFulfilment
         ]
       givenTexts =
@@ -374,7 +374,7 @@ data FulfilProblem
   | FulfilProblemNoSource !Section !Text
   | FulfilProblemVendoredFileMissing !Text !Text !(Path Rel File)
   | FulfilProblemNoNoticeComment !Text !Text !(Path Rel File)
-  | FulfilProblemUnknownSpdxText !Text !Text !License
+  | FulfilProblemUnknownSpdxText !Text !Text !LicenseName
   | FulfilProblemAmbiguous !Text ![Text]
   | FulfilProblemChoiceUnneeded !Text
   | FulfilProblemChoiceMissing !Text !Text ![Text]
@@ -402,7 +402,7 @@ renderFulfilProblem = \case
   FulfilProblemNoNoticeComment name part file ->
     unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be in a comment of", fromRelFile file, "about its copyright, which has none."]
   FulfilProblemUnknownSpdxText name part license ->
-    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "takes the standard text of", Text.unpack (renderLicense license), "which has none."]
+    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "takes the standard text of", Text.unpack (renderLicenseName license), "which has none."]
   FulfilProblemAmbiguous name candidates ->
     unwords [concat [Text.unpack name, ":"], "its source holds several different license files, so choose which make its notice in its fulfilment's licenseFiles:", unwords (map Text.unpack candidates)]
   FulfilProblemChoiceUnneeded name ->

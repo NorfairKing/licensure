@@ -36,7 +36,7 @@ data Policy = Policy
     policyDeclared :: !Declared,
     -- | What licenses licensure does not know ask, by the names parts give
     -- them, each with why, where someone read them.
-    -- One that is not declared is taken to ask everything it could.
+    -- One that is not declared is taken to permit nothing.
     policyLicenses :: !(Map Text LicenseTerms)
   }
   deriving (Show, Eq, Generic)

@@ -328,7 +328,7 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
         )
   let spdxLicenses = Set.fromList [license | fulfilment <- inEffect, vendored <- Map.elems (fulfilmentVendored fulfilment), license <- vendoredFulfilmentSpdxTexts vendored]
   spdxTexts <- forM (Set.toList spdxLicenses) $ \license ->
-    case parseRelFile (concat [Text.unpack (renderLicense license), ".txt"]) of
+    case parseRelFile (concat [Text.unpack (renderLicenseName license), ".txt"]) of
       Nothing -> pure Nothing
       Just file -> fmap ((,) license) <$> readFileIfExists (fulfilmentsSpdxDir fulfilments </> file)
   let givenFiles =

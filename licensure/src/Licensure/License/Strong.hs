@@ -1,0 +1,54 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | Licenses besides the GPL family that make the whole of what their code is
+-- part of their own.
+module Licensure.License.Strong
+  ( eupl12,
+    sleepycat,
+  )
+where
+
+import Licensure.License
+import Licensure.License.GPL (gpl2Family)
+import Licensure.LicenseName
+
+-- | The EUPL, which counts giving access to what it covers over a network as
+-- distributing it.
+eupl12 :: License
+eupl12 =
+  let usedOverNetwork = networkInteraction .&& (combined .|| modified)
+   in License
+        { licenseName = LicenseNameEUPL12,
+          licenseClauses =
+            concat
+              [ permitsEverything "Article 2",
+                [ clause "Article 5, Attribution right" conveyed (obliges ObligationNotice),
+                  clause "Article 5, Provision of Source Code" conveyed (obliges ObligationSource),
+                  clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesStated),
+                  clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
+                  clause "Article 1, Distribution or Communication" usedOverNetwork (obliges ObligationNetworkSource),
+                  clause "Article 1, Distribution or Communication" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
+                ]
+              ],
+          -- Its appendix lists the GPL 2 and 3 as compatible licenses.
+          licenseCombinesInto = CombinesIntoOnly gpl2Family,
+          licenseVersions = []
+        }
+
+-- | Berkeley DB's license, which asks that everything that uses what it
+-- covers comes with where to get its source.
+sleepycat :: License
+sleepycat =
+  License
+    { licenseName = LicenseNameSleepycat,
+      licenseClauses =
+        concat
+          [ permitsEverything "its permission notice",
+            [ clause "conditions 1 and 2" conveyed (obliges ObligationNotice),
+              clause "condition 3" conveyed (obliges ObligationSource),
+              clause "condition 3" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameSleepycat))
+            ]
+          ],
+      licenseCombinesInto = CombinesIntoOnly gpl2Family,
+      licenseVersions = []
+    }

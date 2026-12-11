@@ -25,7 +25,7 @@ exampleLicenses =
         [ Part
             { partName = "aeson",
               partVersion = "2.2.3.0",
-              partLicenses = [LicenseBSD3Clause],
+              partLicenses = [LicenseNameBSD3Clause],
               partText = Just "Copyright (c) 2011, MailRank, Inc.",
               partVendored = [],
               partSources = []
@@ -33,12 +33,12 @@ exampleLicenses =
           Part
             { partName = "libyaml-clib",
               partVersion = "0.2.5",
-              partLicenses = [LicenseMIT],
+              partLicenses = [LicenseNameMIT],
               partText = Just "Copyright (c) 2015 Kazu Yamamoto",
               partVendored =
                 [ VendoredPart
                     { vendoredPartName = "libyaml",
-                      vendoredPartLicenses = [LicenseMIT],
+                      vendoredPartLicenses = [LicenseNameMIT],
                       vendoredPartText = Just "Copyright (c) 2006-2016 Kirill Simonov"
                     }
                 ],
@@ -49,7 +49,7 @@ exampleLicenses =
         [ Part
             { partName = "glibc",
               partVersion = "2.42",
-              partLicenses = [LicenseLGPL21OrLater],
+              partLicenses = [LicenseNameLGPL21OrLater],
               partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
               partVendored = [],
               partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
@@ -59,7 +59,7 @@ exampleLicenses =
         [ Part
             { partName = "bash",
               partVersion = "5.3p9",
-              partLicenses = [LicenseGPL3OrLater],
+              partLicenses = [LicenseNameGPL3OrLater],
               partText = Just "GNU GENERAL PUBLIC LICENSE",
               partVendored = [],
               partSources =
@@ -70,7 +70,7 @@ exampleLicenses =
           Part
             { partName = "zlib",
               partVersion = "1.3.1",
-              partLicenses = [LicenseZlib],
+              partLicenses = [LicenseNameZlib],
               partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
               partVendored = [],
               partSources = []
@@ -78,7 +78,7 @@ exampleLicenses =
           Part
             { partName = "zlib",
               partVersion = "1.3.2",
-              partLicenses = [LicenseZlib],
+              partLicenses = [LicenseNameZlib],
               partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
               partVendored = [],
               partSources = []
@@ -88,7 +88,7 @@ exampleLicenses =
         [ Part
             { partName = "bulma",
               partVersion = "1.0.4",
-              partLicenses = [LicenseMIT],
+              partLicenses = [LicenseNameMIT],
               partText = Just "Copyright (c) 2023 Jeremy Thomas",
               partVendored = [],
               partSources = []

@@ -12,8 +12,8 @@ import Licensure
 import Licensure.Cargo
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.License (Modified (..), Obligation (..))
 import Licensure.Manifest
-import Licensure.Obligation (Modified (..), Obligation (..))
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
@@ -170,7 +170,7 @@ spec =
                 { owedPartName = name,
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
-                  owedPartLicenses = [LicenseMIT],
+                  owedPartLicenses = [LicenseNameMIT],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath src),
                   owedPartSources = [],
@@ -194,14 +194,14 @@ spec =
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsParts =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseMIT, LicenseApache2, LicenseOther "NOT-SPDX"] [] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [] False)]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ],
                   fulfilmentsKnown =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseISC] [] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseNameISC] [] False)]}),
                         ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] [] False)]}),
                         ("absent", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ]
@@ -235,7 +235,7 @@ spec =
                         }
                     )
                   ],
-              fulfilInputsSpdxTexts = Map.fromList [(LicenseApache2, "Apache text"), (LicenseMIT, "MIT text")],
+              fulfilInputsSpdxTexts = Map.fromList [(LicenseNameApache2, "Apache text"), (LicenseNameMIT, "MIT text")],
               fulfilInputsTexts = Map.fromList [(storePath givenFile, "bulma license")]
             }
 
@@ -253,7 +253,7 @@ spec =
                   packageCompiledInWith = [],
                   packageBuiltWith = [],
                   packageVersion = "1",
-                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
                   packageModified = ModifiedUnpatched,
@@ -309,9 +309,9 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "compiled" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "loaded" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "shared" "1" SectionDynamic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden
+                [ OwedPart "compiled" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "shared" "1" SectionDynamic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden
                 ]
             )
 
@@ -456,7 +456,7 @@ spec =
                   packageCompiledInWith = [],
                   packageBuiltWith = [],
                   packageVersion = "1",
-                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseMIT True)],
+                  packageLicenses = [ExpressionLeaf (PackageLicense LicenseNameMIT True)],
                   packageSource = Nothing,
                   packageSources = [],
                   packageModified = ModifiedUnpatched,
@@ -514,17 +514,17 @@ spec =
             }
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart name dir =
-              OwedPart name "1" SectionStatic [LicenseBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
+              OwedPart name "1" SectionStatic [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
                 [ bootPart "base" [reldir|base|],
                   bootPart "exeonly" [reldir|exeonly|],
-                  OwedPart "lib" "1" SectionStatic [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] [],
-                  OwedPart "libffi" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "ncurses" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
-                  OwedPart "notlib" "1" SectionStatic [LicenseMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "lib" "1" SectionStatic [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] [],
+                  OwedPart "libffi" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "ncurses" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
+                  OwedPart "notlib" "1" SectionStatic [LicenseNameMIT] Nothing Nothing [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] overridden,
                   bootPart "rts" [reldir|rts|],
                   bootPart "terminfo" [reldir|terminfo|]
                 ]
@@ -627,7 +627,7 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Owed True False) (Map.singleton "recipients" [ObligationNotice]) [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -639,12 +639,12 @@ spec =
               fulfilSettingsOutFile = outFile
             }
         readLicenses outFile
-          `shouldReturn` Right (Licenses [] [] [Part "s" "1" [LicenseMIT] (Just "s license") [] []] [])
+          `shouldReturn` Right (Licenses [] [] [Part "s" "1" [LicenseNameMIT] (Just "s license") [] []] [])
 
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseGPL3Only] Nothing Nothing [] (Owed False True) Map.empty [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped [LicenseNameGPL3Only] Nothing Nothing [] (Owed False True) Map.empty [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

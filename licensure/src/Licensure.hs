@@ -13,7 +13,7 @@ module Licensure
     parseSection,
     Part (..),
     VendoredPart (..),
-    module Licensure.License,
+    module Licensure.LicenseName,
     module Licensure.LicenseExpression,
     ReadLicensesError (..),
     renderReadLicensesError,
@@ -29,8 +29,8 @@ import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
-import Licensure.License
 import Licensure.LicenseExpression
+import Licensure.LicenseName
 import Path
 
 -- | The parts of each section, by their name and then their version.
@@ -104,7 +104,7 @@ parseSection = \case
 data Part = Part
   { partName :: !Text,
     partVersion :: !Text,
-    partLicenses :: ![License],
+    partLicenses :: ![LicenseName],
     -- | The license files in its own source, if it ships any.
     partText :: !(Maybe Text),
     -- | The code of other projects it compiles in.
@@ -130,7 +130,7 @@ instance HasCodec Part where
 
 data VendoredPart = VendoredPart
   { vendoredPartName :: !Text,
-    vendoredPartLicenses :: ![License],
+    vendoredPartLicenses :: ![LicenseName],
     -- | None when its notice is among the license files of the part that
     -- vendors it, or when it owes none.
     vendoredPartText :: !(Maybe Text)

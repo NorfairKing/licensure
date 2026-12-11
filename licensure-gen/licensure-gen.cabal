@@ -112,7 +112,9 @@ test-suite licensure-test
       Licensure.FulfilSpec
       Licensure.GhcSpec
       Licensure.LicenseExpressionSpec
+      Licensure.LicenseNameSpec
       Licensure.LicenseSpec
+      Licensure.LicensesSpec
       Licensure.ManifestSpec
       Licensure.ObligationSpec
       Licensure.ObligationsSpec

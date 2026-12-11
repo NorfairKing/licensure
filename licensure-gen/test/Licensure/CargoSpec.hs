@@ -8,8 +8,8 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Cargo
+import Licensure.License (Modified (..))
 import Licensure.Manifest
-import Licensure.Obligation (Modified (..))
 import Test.Syd
 
 spec :: Spec
@@ -164,9 +164,9 @@ spec = do
       withCrates [("/drv/rust", metadata)] [rust, other]
         `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:odd", "crate:/drv/rust:unknown"]},
                      other,
-                     crateOf "dual" [ExpressionOr (ExpressionLeaf (PackageLicense LicenseMIT True)) (ExpressionLeaf (PackageLicense LicenseApache2 True) :| [])],
-                     crateOf "odd" [ExpressionLeaf (PackageLicense (LicenseOther "MIT OR") False)],
-                     crateOf "unknown" [ExpressionLeaf (PackageLicense (LicenseOther "Some-License") False)]
+                     crateOf "dual" [ExpressionOr (ExpressionLeaf (PackageLicense LicenseNameMIT True)) (ExpressionLeaf (PackageLicense LicenseNameApache2 True) :| [])],
+                     crateOf "odd" [ExpressionLeaf (PackageLicense (LicenseNameOther "MIT OR") False)],
+                     crateOf "unknown" [ExpressionLeaf (PackageLicense (LicenseNameOther "Some-License") False)]
                    ]
 
     it "adds a crate without a license under none" $

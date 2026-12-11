@@ -10,8 +10,8 @@ import Data.GenValidity.Text ()
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Fulfilments
+import Licensure.License
 import Licensure.Manifest
-import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Policy
 import Test.QuickCheck (oneof, scale, sized)
@@ -34,7 +34,7 @@ instance GenValid Section where
 
 -- | Checked, because an other license spelled like a known one is invalid,
 -- which is what the default does.
-instance GenValid License
+instance GenValid LicenseName
 
 instance GenValid Manifest where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -77,6 +77,18 @@ instance GenValid LicenseTerms where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Asks where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Activity where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Conveyed where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Act where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

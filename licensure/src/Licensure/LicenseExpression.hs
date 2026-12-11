@@ -28,7 +28,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
 import GHC.Generics (Generic)
-import Licensure.License
+import Licensure.LicenseName
 
 -- | An expression over leaves of some type, such as licenses.
 -- A conjunction or disjunction joins at least two, so that each is spelled
@@ -152,7 +152,7 @@ data Token
 -- | An SPDX license expression, as a Cargo manifest's license field holds
 -- one, with a slash between licenses read as OR, as Cargo once had them.
 -- A license with an exception is one license, which licensure may know.
-parseLicenseExpression :: Text -> Either LicenseExpressionError (Expression License)
+parseLicenseExpression :: Text -> Either LicenseExpressionError (Expression LicenseName)
 parseLicenseExpression input = do
   tokens <- tokenize input
   (expression, rest) <- orExpression tokens
@@ -186,16 +186,16 @@ tokenize input =
 
 type Parser b = [Token] -> Either LicenseExpressionError (b, [Token])
 
-orExpression :: Parser (Expression License)
+orExpression :: Parser (Expression LicenseName)
 orExpression = joined TokenOr ExpressionOr andExpression
 
-andExpression :: Parser (Expression License)
+andExpression :: Parser (Expression LicenseName)
 andExpression = joined TokenAnd ExpressionAnd withExpression
 
-joined :: Token -> (Expression License -> NonEmpty (Expression License) -> Expression License) -> Parser (Expression License) -> Parser (Expression License)
+joined :: Token -> (Expression LicenseName -> NonEmpty (Expression LicenseName) -> Expression LicenseName) -> Parser (Expression LicenseName) -> Parser (Expression LicenseName)
 joined operator join operandParser tokens = do
   (first, rest) <- operandParser tokens
-  let more :: Parser [Expression License]
+  let more :: Parser [Expression LicenseName]
       more = \case
         token : after
           | token == operator -> do
@@ -208,10 +208,10 @@ joined operator join operandParser tokens = do
     [] -> (first, rest')
     second : others -> (join first (second :| others), rest')
 
-withExpression :: Parser (Expression License)
+withExpression :: Parser (Expression LicenseName)
 withExpression = \case
-  TokenId license : TokenWith : TokenId exception : rest -> Right (ExpressionLeaf (parseLicense (Text.unwords [license, "WITH", exception])), rest)
-  TokenId license : rest -> Right (ExpressionLeaf (parseLicense license), rest)
+  TokenId license : TokenWith : TokenId exception : rest -> Right (ExpressionLeaf (parseLicenseName (Text.unwords [license, "WITH", exception])), rest)
+  TokenId license : rest -> Right (ExpressionLeaf (parseLicenseName license), rest)
   TokenOpen : rest -> do
     (expression, rest') <- orExpression rest
     case rest' of

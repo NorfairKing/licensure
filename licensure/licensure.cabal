@@ -36,7 +36,17 @@ library
       Licensure.Fulfilments
       Licensure.Ghc
       Licensure.License
+      Licensure.License.Advertising
+      Licensure.License.Apache
+      Licensure.License.Content
+      Licensure.License.GPL
+      Licensure.License.LGPL
+      Licensure.License.Permissive
+      Licensure.License.Strong
+      Licensure.License.Weak
       Licensure.LicenseExpression
+      Licensure.LicenseName
+      Licensure.Licenses
       Licensure.Manifest
       Licensure.Obligation
       Licensure.Obligations
