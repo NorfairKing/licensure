@@ -52,6 +52,9 @@ data Obligation
     ObligationNetworkSource
   | -- | Acknowledge it in advertising that mentions what it does.
     ObligationAdvertisingAcknowledgement
+  | -- | Acknowledge it, worded as its license asks, in the documentation and
+    -- other material that comes with what it is part of or mentions it.
+    ObligationMaterialsAcknowledgement
   | -- | Give what is needed to install a modified version of it in the
     -- consumer product it comes in.
     ObligationInstallationInformation
@@ -91,6 +94,7 @@ renderObligation = \case
   ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
   ObligationNetworkSource -> "network-source"
   ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
+  ObligationMaterialsAcknowledgement -> "materials-acknowledgement"
   ObligationInstallationInformation -> "installation-information"
   ObligationWholeSource -> "whole-source"
   ObligationModificationPermitted -> "modification-permitted"
@@ -109,6 +113,7 @@ parseObligation = \case
   "relinkable" -> Just ObligationRelinkable
   "network-source" -> Just ObligationNetworkSource
   "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
+  "materials-acknowledgement" -> Just ObligationMaterialsAcknowledgement
   "installation-information" -> Just ObligationInstallationInformation
   "whole-source" -> Just ObligationWholeSource
   "modification-permitted" -> Just ObligationModificationPermitted
@@ -134,6 +139,7 @@ metBySource = \case
   ObligationCombinedUnder _ -> False
   ObligationNetworkSource -> True
   ObligationAdvertisingAcknowledgement -> False
+  ObligationMaterialsAcknowledgement -> False
   ObligationInstallationInformation -> False
   ObligationWholeSource -> False
   ObligationModificationPermitted -> False
@@ -164,6 +170,7 @@ obligationReach = \case
   ObligationCombinedUnder _ -> ReachWhole
   ObligationNetworkSource -> ReachOurs
   ObligationAdvertisingAcknowledgement -> ReachPart
+  ObligationMaterialsAcknowledgement -> ReachPart
   ObligationInstallationInformation -> ReachPart
   ObligationWholeSource -> ReachOurs
   ObligationModificationPermitted -> ReachOurs
@@ -185,6 +192,7 @@ renderOwedObligation = \case
   ObligationCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
   ObligationNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
   ObligationAdvertisingAcknowledgement -> "its acknowledgement in advertising that mentions what it does"
+  ObligationMaterialsAcknowledgement -> "its acknowledgement, worded as its license asks, in the documentation and other material that comes with what it is part of or mentions it"
   ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
   ObligationWholeSource -> "the source of what it is compiled or loaded into"
   ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
@@ -207,6 +215,7 @@ declarationName = \case
   ObligationCombinedUnder _ -> Nothing
   ObligationNetworkSource -> Nothing
   ObligationAdvertisingAcknowledgement -> Just "advertisingAcknowledgement"
+  ObligationMaterialsAcknowledgement -> Just "materialsAcknowledgement"
   ObligationInstallationInformation -> Just "installationInformation"
   ObligationWholeSource -> Nothing
   ObligationModificationPermitted -> Just "modificationPermitted"
@@ -217,6 +226,7 @@ parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
   "relinkable" -> Just ObligationRelinkable
   "advertisingAcknowledgement" -> Just ObligationAdvertisingAcknowledgement
+  "materialsAcknowledgement" -> Just ObligationMaterialsAcknowledgement
   "installationInformation" -> Just ObligationInstallationInformation
   "modificationPermitted" -> Just ObligationModificationPermitted
   "eligibleCompilation" -> Just ObligationEligibleCompilation

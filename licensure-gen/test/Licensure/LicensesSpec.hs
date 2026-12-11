@@ -33,15 +33,24 @@ spec = do
     it "knows no license by another name" $
       fmap licenseName (licenseFor (LicenseNameOther "Some-License")) `shouldBe` Nothing
 
-    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge" $
+    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified" $
       forAllValid $ \activity ->
-        [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone}]]
+        [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone, activityModified = ModifiedUnchanged}]]
           `shouldBe` []
 
-    it "forbids only giving copies, of what only the Artistic licenses cover, towards an audience we charge" $
+    it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD covers, towards an audience we do not charge" $
+      forAllValid $ \activity ->
+        [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialNone, activityModified = ModifiedChanged}]]
+          `shouldSatisfy` all (\(name, acts) -> (name, acts) `elem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])])
+
+    it "forbids towards an audience we charge only what it forbids towards one we do not, but for giving copies of what the Artistic licenses cover" $
       forAllValid $ \activity ->
         [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}]]
-          `shouldSatisfy` all (\(name, acts) -> name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl, LicenseNameArtistic2] && acts == ActConvey :| [])
+          `shouldSatisfy` all
+            ( \(name, acts) ->
+                (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl, LicenseNameArtistic2] && ActConvey `elem` acts)
+                  || Just (TermsForbidden acts) == fmap (\license -> evaluate license activity {activityCommercial = CommercialNone}) (licenseFor name)
+            )
 
     it "knows a license with an exception only where the exception's text names that license" $
       map
@@ -186,6 +195,51 @@ spec = do
               )
           )
           `shouldBe` TermsPermitted [Activation LicenseNameBSD4Clause "condition 3" ObligationAdvertisingAcknowledgement]
+
+    it "forbids modifying what BSD-4.3TAHOE covers, as its text grants only redistribution and use" $
+      map
+        (\partModified -> evaluate (licenseUnder policy LicenseNameBSD43Tahoe) (activityOf SectionShipped FormObject partModified recipients))
+        [ModifiedUnchanged, ModifiedChanged]
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameBSD43Tahoe "that the notice is duplicated in all forms" ObligationNotice,
+                         Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" ObligationMaterialsAcknowledgement
+                       ],
+                     TermsForbidden (ActModify :| [])
+                   ]
+
+    it "owes the acknowledgement BSD-4.3TAHOE asks in the documentation and other materials of what it is part of to those who receive it or use it over a network" $
+      evaluate
+        (licenseUnder policy LicenseNameBSD43Tahoe)
+        ( activityOf
+            SectionStatic
+            FormObject
+            ModifiedUnchanged
+            recipients
+              { audienceBinaries = BinariesWithheld,
+                audienceNetwork = NetworkInteraction
+              }
+        )
+        `shouldBe` TermsPermitted [Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" ObligationMaterialsAcknowledgement]
+
+    it "owes the identification RSA-MD asks in all material mentioning what it covers, and forbids giving copies of a derived work, which it grants only to make and use" $
+      map
+        (\(partModified, audience) -> evaluate (licenseUnder policy LicenseNameRSAMD) (activityOf SectionStatic FormObject partModified audience))
+        [ (ModifiedUnchanged, recipients),
+          (ModifiedChanged, recipients),
+          ( ModifiedChanged,
+            recipients
+              { audienceBinaries = BinariesWithheld,
+                audienceNetwork = NetworkInteraction
+              }
+          )
+        ]
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameRSAMD "that the notice is retained in copies" ObligationNotice,
+                         Activation LicenseNameRSAMD "that material mentioning it identifies it as RSA's" ObligationMaterialsAcknowledgement
+                       ],
+                     TermsForbidden (ActConvey :| []),
+                     TermsPermitted [Activation LicenseNameRSAMD "that material mentioning a derived work identifies it as derived from RSA's" ObligationMaterialsAcknowledgement]
+                   ]
 
     it "asks that what is embedded under the LGPL can be relinked, as what is compiled in" $
       evaluate (licenseUnder policy LicenseNameLGPL21Only) (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients)

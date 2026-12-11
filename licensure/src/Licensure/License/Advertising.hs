@@ -37,8 +37,24 @@ bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "cond
 bsd4ClauseUC :: License
 bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3"
 
+-- | The license of 4.3BSD Tahoe, which grants redistribution and use, but
+-- not modification, and asks that the documentation and other materials
+-- related to that, which licensure takes those of everyone who receives or
+-- uses what it covers to be, acknowledge the University of California.
 bsd43Tahoe :: License
-bsd43Tahoe = advertisingLicense LicenseNameBSD43Tahoe "that the notice is duplicated in all forms" "that advertising materials acknowledge the University"
+bsd43Tahoe =
+  License
+    { licenseName = LicenseNameBSD43Tahoe,
+      licenseClauses =
+        [ clause "its permission notice" always (permits ActRun),
+          clause "its permission notice" always (permits ActConvey),
+          clause "its permission notice" always (permits ActCombine),
+          clause "that the notice is duplicated in all forms" conveyed (obliges ObligationNotice),
+          clause "that documentation and other materials acknowledge the University" (conveyed .|| networkInteraction) (obliges ObligationMaterialsAcknowledgement),
+          clause "that advertising materials acknowledge the University" advertised (obliges ObligationAdvertisingAcknowledgement)
+        ],
+      licenseVersions = []
+    }
 
 -- | The licenses of OpenSSL and of SSLeay together.
 -- OpenSSL's condition 6 asks every copy to retain its acknowledgement, which
@@ -48,5 +64,24 @@ bsd43Tahoe = advertisingLicense LicenseNameBSD43Tahoe "that the notice is duplic
 openSSL :: License
 openSSL = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3"
 
+-- | The license of RSA's MD5, which grants copying and using what it covers,
+-- which licensure takes to grant giving copies of it, and making and using
+-- works derived from it, but not giving copies of those,
+-- each as long as all material mentioning it identifies it as RSA's, in
+-- words that differ for a derived work.
 rsaMD :: License
-rsaMD = advertisingLicense LicenseNameRSAMD "that the notice is retained in copies" "that material mentioning it identifies it as RSA's"
+rsaMD =
+  License
+    { licenseName = LicenseNameRSAMD,
+      licenseClauses =
+        [ clause "its license to copy and use it" always (permits ActRun),
+          clause "its license to make and use derivative works" always (permits ActModify),
+          clause "its license to copy and use it" always (permits ActCombine),
+          clause "its license to copy and use it" (notC modified) (permits ActConvey),
+          clause "that the notice is retained in copies" conveyed (obliges ObligationNotice),
+          clause "that material mentioning it identifies it as RSA's" ((conveyed .|| networkInteraction) .&& notC modified) (obliges ObligationMaterialsAcknowledgement),
+          clause "that material mentioning a derived work identifies it as derived from RSA's" ((conveyed .|| networkInteraction) .&& modified) (obliges ObligationMaterialsAcknowledgement),
+          clause "that material mentioning it identifies it as RSA's" advertised (obliges ObligationAdvertisingAcknowledgement)
+        ],
+      licenseVersions = []
+    }

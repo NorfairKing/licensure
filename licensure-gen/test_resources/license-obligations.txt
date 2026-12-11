@@ -4198,76 +4198,76 @@ BSD-2-Clause-Views, embedded, both, modified, receiving in an advertised consume
 BSD-2-Clause-Views, embedded, both, modified, over a network: notice (its permission notice)
 BSD-2-Clause-Views, embedded, both, modified, neither: nothing
 BSD-2-Clause-Views, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
-BSD-4.3TAHOE, static, object, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, static, object, unmodified, over a network: nothing
+BSD-4.3TAHOE, static, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, static, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, static, object, unmodified, neither: nothing
-BSD-4.3TAHOE, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, static, object, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, static, object, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, static, object, modified, over a network: nothing
-BSD-4.3TAHOE, static, object, modified, neither: nothing
-BSD-4.3TAHOE, static, object, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, object, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, object, unmodified, over a network: nothing
+BSD-4.3TAHOE, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, static, object, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, static, object, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, static, object, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, static, object, modified, neither: forbids modifying it
+BSD-4.3TAHOE, static, object, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, dynamic, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, dynamic, object, unmodified, neither: nothing
-BSD-4.3TAHOE, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, object, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, dynamic, object, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, object, modified, over a network: nothing
-BSD-4.3TAHOE, dynamic, object, modified, neither: nothing
-BSD-4.3TAHOE, dynamic, object, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, with scripts, unmodified, over a network: nothing
+BSD-4.3TAHOE, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, object, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, dynamic, object, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, dynamic, object, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, dynamic, object, modified, neither: forbids modifying it
+BSD-4.3TAHOE, dynamic, object, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, with scripts, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, dynamic, with scripts, unmodified, neither: nothing
-BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, with scripts, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, dynamic, with scripts, modified, over a network: nothing
-BSD-4.3TAHOE, dynamic, with scripts, modified, neither: nothing
-BSD-4.3TAHOE, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, object, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, object, unmodified, over a network: nothing
+BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, with scripts, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, dynamic, with scripts, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, dynamic, with scripts, modified, neither: forbids modifying it
+BSD-4.3TAHOE, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, shipped, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, object, unmodified, neither: nothing
-BSD-4.3TAHOE, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, object, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, object, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, object, modified, over a network: nothing
-BSD-4.3TAHOE, shipped, object, modified, neither: nothing
-BSD-4.3TAHOE, shipped, object, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, source, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, source, unmodified, over a network: nothing
+BSD-4.3TAHOE, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, object, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, shipped, object, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, shipped, object, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, shipped, object, modified, neither: forbids modifying it
+BSD-4.3TAHOE, shipped, object, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, shipped, source, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, source, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, source, unmodified, neither: nothing
-BSD-4.3TAHOE, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, source, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, source, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, source, modified, over a network: nothing
-BSD-4.3TAHOE, shipped, source, modified, neither: nothing
-BSD-4.3TAHOE, shipped, source, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, with scripts, unmodified, over a network: nothing
+BSD-4.3TAHOE, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, source, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, shipped, source, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, shipped, source, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, shipped, source, modified, neither: forbids modifying it
+BSD-4.3TAHOE, shipped, source, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, with scripts, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, with scripts, unmodified, neither: nothing
-BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, with scripts, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, shipped, with scripts, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, shipped, with scripts, modified, over a network: nothing
-BSD-4.3TAHOE, shipped, with scripts, modified, neither: nothing
-BSD-4.3TAHOE, shipped, with scripts, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, embedded, both, unmodified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, embedded, both, unmodified, over a network: notice (that the notice is duplicated in all forms)
+BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, shipped, with scripts, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, shipped, with scripts, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, shipped, with scripts, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, shipped, with scripts, modified, neither: forbids modifying it
+BSD-4.3TAHOE, shipped, with scripts, modified, receiving without being charged, advertised to: forbids modifying it
+BSD-4.3TAHOE, embedded, both, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, unmodified, over a network: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, embedded, both, unmodified, neither: nothing
-BSD-4.3TAHOE, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, embedded, both, modified, receiving: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, embedded, both, modified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
-BSD-4.3TAHOE, embedded, both, modified, over a network: notice (that the notice is duplicated in all forms)
-BSD-4.3TAHOE, embedded, both, modified, neither: nothing
-BSD-4.3TAHOE, embedded, both, modified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, modified, receiving: forbids modifying it
+BSD-4.3TAHOE, embedded, both, modified, receiving in an advertised consumer product: forbids modifying it
+BSD-4.3TAHOE, embedded, both, modified, over a network: forbids modifying it
+BSD-4.3TAHOE, embedded, both, modified, neither: forbids modifying it
+BSD-4.3TAHOE, embedded, both, modified, receiving without being charged, advertised to: forbids modifying it
 EUPL-1.2, static, object, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, static, object, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause)
 EUPL-1.2, static, object, unmodified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
@@ -4548,76 +4548,76 @@ Python-2.0, embedded, both, modified, receiving in an advertised consumer produc
 Python-2.0, embedded, both, modified, over a network: notice (§2) changes-summary (§3)
 Python-2.0, embedded, both, modified, neither: nothing
 Python-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§2) changes-summary (§3)
-RSA-MD, static, object, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, static, object, unmodified, over a network: nothing
+RSA-MD, static, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, static, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, static, object, unmodified, neither: nothing
-RSA-MD, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, static, object, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, static, object, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, static, object, modified, over a network: nothing
+RSA-MD, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, static, object, modified, receiving: forbids giving copies of it
+RSA-MD, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, static, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, static, object, modified, neither: nothing
-RSA-MD, static, object, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, object, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, object, unmodified, over a network: nothing
+RSA-MD, static, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, dynamic, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, object, unmodified, neither: nothing
-RSA-MD, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, object, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, dynamic, object, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, object, modified, over a network: nothing
+RSA-MD, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, object, modified, receiving: forbids giving copies of it
+RSA-MD, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, dynamic, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, dynamic, object, modified, neither: nothing
-RSA-MD, dynamic, object, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, with scripts, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, with scripts, unmodified, over a network: nothing
+RSA-MD, dynamic, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, dynamic, with scripts, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, with scripts, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, with scripts, unmodified, neither: nothing
-RSA-MD, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, with scripts, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, with scripts, modified, over a network: nothing
+RSA-MD, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, with scripts, modified, receiving: forbids giving copies of it
+RSA-MD, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, dynamic, with scripts, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, dynamic, with scripts, modified, neither: nothing
-RSA-MD, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, object, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, object, unmodified, over a network: nothing
+RSA-MD, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, shipped, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, object, unmodified, neither: nothing
-RSA-MD, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, object, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, object, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, object, modified, over a network: nothing
+RSA-MD, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, object, modified, receiving: forbids giving copies of it
+RSA-MD, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, shipped, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, shipped, object, modified, neither: nothing
-RSA-MD, shipped, object, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, source, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, source, unmodified, over a network: nothing
+RSA-MD, shipped, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, shipped, source, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, source, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, source, unmodified, neither: nothing
-RSA-MD, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, source, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, source, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, source, modified, over a network: nothing
+RSA-MD, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, source, modified, receiving: forbids giving copies of it
+RSA-MD, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, shipped, source, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, shipped, source, modified, neither: nothing
-RSA-MD, shipped, source, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, with scripts, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, with scripts, unmodified, over a network: nothing
+RSA-MD, shipped, source, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, shipped, with scripts, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, with scripts, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, with scripts, unmodified, neither: nothing
-RSA-MD, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, with scripts, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, shipped, with scripts, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, with scripts, modified, over a network: nothing
+RSA-MD, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, with scripts, modified, receiving: forbids giving copies of it
+RSA-MD, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, shipped, with scripts, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, shipped, with scripts, modified, neither: nothing
-RSA-MD, shipped, with scripts, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, unmodified, receiving: notice (that the notice is retained in copies)
-RSA-MD, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, unmodified, over a network: notice (that the notice is retained in copies)
+RSA-MD, shipped, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+RSA-MD, embedded, both, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, unmodified, over a network: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, unmodified, neither: nothing
-RSA-MD, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, modified, receiving: notice (that the notice is retained in copies)
-RSA-MD, embedded, both, modified, receiving in an advertised consumer product: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, modified, over a network: notice (that the notice is retained in copies)
+RSA-MD, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, modified, receiving: forbids giving copies of it
+RSA-MD, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
+RSA-MD, embedded, both, modified, over a network: forbids giving copies of it
 RSA-MD, embedded, both, modified, neither: nothing
-RSA-MD, embedded, both, modified, receiving without being charged, advertised to: notice (that the notice is retained in copies) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
 Sleepycat, static, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3)
 Sleepycat, static, object, unmodified, over a network: nothing

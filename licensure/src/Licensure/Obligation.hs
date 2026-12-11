@@ -101,6 +101,7 @@ unmetBy policy ourWork audience obligation =
             Nothing -> ownSource
             Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
           ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared
+          ObligationMaterialsAcknowledgement -> Just UnmetUndeclared
           ObligationInstallationInformation -> Just UnmetUndeclared
           ObligationEligibleCompilation -> Just UnmetUndeclared
           ObligationNoParserGenerator -> Just UnmetUndeclared

@@ -66,6 +66,10 @@ licenses = pkgs.licensure.licenses {
       relinkable = "We give those without our source its object files to relink it with.";
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
       advertisingAcknowledgement = "Our advertising acknowledges it.";
+      # The acknowledgement that BSD-4.3TAHOE and RSA-MD ask, worded as each
+      # does, in the documentation and other material that comes with what is
+      # distributed or mentions it.
+      materialsAcknowledgement = "Our documentation acknowledges it as its license words that.";
       installationInformation = "We publish how to install a modified version.";
       # What an exception to a license holds under only on a condition that
       # licensure cannot see: GCC's runtime exception, only where what its
