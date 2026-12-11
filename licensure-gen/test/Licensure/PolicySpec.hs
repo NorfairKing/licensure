@@ -7,6 +7,7 @@ import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.Map.Strict as Map
 import Licensure.Gen ()
+import Licensure.License.Obligation (Obligation (..))
 import Licensure.Policy
 import Licensure.TestUtils
 import Test.Syd
@@ -21,7 +22,6 @@ spec = do
   genValidSpec @Network
   genValidSpec @Advertising
   genValidSpec @UserProduct
-  genValidSpec @Declared
   genValidSpec @LicenseTerms
   genValidSpec @Asks
 
@@ -31,7 +31,7 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec policy) `shouldBe` Right (policy :: Policy)
 
     it "is invalid without an audience" $
-      isValid (Policy Map.empty noDeclarations Map.empty) `shouldBe` False
+      isValid (Policy Map.empty Map.empty Map.empty) `shouldBe` False
 
     it "is read only with an audience" $
       case eitherDecodeJSONViaCodec "{\"audiences\":{}}" of
@@ -41,6 +41,11 @@ spec = do
     it "is read only with audiences that receive, use or are advertised something, which a misspelling leaves none of" $
       case eitherDecodeJSONViaCodec "{\"audiences\":{\"customers\":{\"binary\":true}}}" of
         Left _ -> pure ()
+        Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
+
+    it "refuses a declaration of what no obligation needs, which a misspelling makes" $
+      case eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"network\":true}},\"declared\":{\"relinkabel\":\"We give them its object files.\"}}" of
+        Left err -> err `shouldContain` "relinkabel"
         Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
 
     it "reads what an audience leaves out as what it does not receive or do" $
@@ -54,7 +59,7 @@ spec = do
                       { audienceBinaries = BinariesWithheld,
                         audienceNetwork = NetworkInteraction
                       },
-                policyDeclared = noDeclarations,
+                policyDeclared = Map.empty,
                 policyLicenseTerms = Map.empty
               }
           )
@@ -86,12 +91,12 @@ spec = do
                         )
                       ],
                   policyDeclared =
-                    Declared
-                      { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges what it mentions.",
-                        declaredInstallationInformation = Just "We publish how to install a modified version.",
-                        declaredModificationPermitted = Just "Our terms permit modifying it for one's own use, and reverse engineering to debug that.",
-                        declaredRelinkable = Just "We give them its object files."
-                      },
+                    Map.fromList
+                      [ (ObligationAdvertisingAcknowledgement, "Our advertising acknowledges what it mentions."),
+                        (ObligationInstallationInformation, "We publish how to install a modified version."),
+                        (ObligationModificationPermitted, "Our terms permit modifying it for one's own use, and reverse engineering to debug that."),
+                        (ObligationRelinkable, "We give them its object files.")
+                      ],
                   policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
                 }
           )

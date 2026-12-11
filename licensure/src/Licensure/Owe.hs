@@ -38,7 +38,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.License (Act, Activation (..), Modified (..), Obligation (..), Terms (..), activityOf, evaluate, permitsEveryAct, renderAct)
-import Licensure.License.Obligation (Reach (..), metBySource, obligationReach, renderOwedObligation)
+import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -747,25 +747,10 @@ combinationProblems policy parts =
 unneededDeclarationProblems :: Policy -> [OwedPart] -> [OweProblem]
 unneededDeclarationProblems policy parts =
   let owed = concat [obligations | part <- parts, byAudience <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part), obligations <- Map.elems byAudience]
-      declared = policyDeclared policy
-   in concat
-        [ [ OweProblemDeclarationUnneeded DeclarationAdvertisingAcknowledgement
-          | isJust (declaredAdvertisingAcknowledgement declared),
-            ObligationAdvertisingAcknowledgement `notElem` owed
-          ],
-          [ OweProblemDeclarationUnneeded DeclarationInstallationInformation
-          | isJust (declaredInstallationInformation declared),
-            ObligationInstallationInformation `notElem` owed
-          ],
-          [ OweProblemDeclarationUnneeded DeclarationModificationPermitted
-          | isJust (declaredModificationPermitted declared),
-            ObligationModificationPermitted `notElem` owed
-          ],
-          [ OweProblemDeclarationUnneeded DeclarationRelinkable
-          | isJust (declaredRelinkable declared),
-            ObligationRelinkable `notElem` owed
-          ]
-        ]
+   in [ OweProblemDeclarationUnneeded obligation
+      | obligation <- Map.keys (policyDeclared policy),
+        obligation `notElem` owed
+      ]
 
 -- | The obligations of a part, or of the code of another project it holds,
 -- that cannot be met for the audience they are owed to.
@@ -969,7 +954,7 @@ data OweProblem
   | -- | A part asks that the whole is offered under a license, but another
     -- part in it is under a license that may not be.
     OweProblemCombinationRefused !Text !LicenseName !Text !LicenseName
-  | OweProblemDeclarationUnneeded !Declaration
+  | OweProblemDeclarationUnneeded !Obligation
   | OweProblemStaleVendored !Text
   | -- | Each choice, with why it is refused.
     OweProblemNoChoiceAccepted !Text !Section ![([LicenseName], [OweProblem])]
@@ -993,7 +978,7 @@ renderOweProblem = \case
         renderOwedObligation (activationObligation activation),
         concat ["(", Text.unpack (renderLicenseName (activationLicense activation)), ", ", Text.unpack (activationCitation activation), "),"],
         "which cannot be met:",
-        renderUnmet audience unmet
+        renderUnmet audience (activationObligation activation) unmet
       ]
   OweProblemForbidden name vendored audience license acts ->
     unwords
@@ -1056,8 +1041,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemCombinationRefused name target other license ->
     unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicenseName license), ","], "which may not be."]
-  OweProblemDeclarationUnneeded declaration ->
-    unwords [concat ["policy.declared.", Text.unpack (renderDeclaration declaration), ":"], "nothing owed asks for it any more, so it can go."]
+  OweProblemDeclarationUnneeded obligation ->
+    unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
     unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->
@@ -1090,12 +1075,12 @@ renderActs acts =
         [] -> NE.last rendered
         before -> unwords [List.intercalate ", " before, "and", NE.last rendered]
 
-renderUnmet :: Text -> Unmet -> String
-renderUnmet audience = \case
+renderUnmet :: Text -> Obligation -> Unmet -> String
+renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
-  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable."]
+  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared obligation, "."]]
   UnmetOurWorkIncompatible -> "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license."
-  UnmetUndeclared declaration -> unwords ["no licenses page can meet it, so say how we do in", concat ["policy.declared.", Text.unpack (renderDeclaration declaration), "."]]
+  UnmetUndeclared -> unwords ["no licenses page can meet it, so say how we do in", concat [renderDeclared obligation, "."]]
 
 renderUsedAs :: Section -> String
 renderUsedAs = \case
@@ -1118,3 +1103,7 @@ renderLicenses :: [LicenseName] -> String
 renderLicenses = \case
   [] -> "none"
   licenses -> Text.unpack (Text.intercalate ", " (map renderLicenseName licenses))
+
+-- | Where the policy declares how we meet an obligation.
+renderDeclared :: Obligation -> String
+renderDeclared obligation = concat ["policy.declared.", Text.unpack (fromMaybe (renderObligation obligation) (declarationName obligation))]

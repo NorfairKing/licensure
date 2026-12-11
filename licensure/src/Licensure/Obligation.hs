@@ -1,19 +1,14 @@
-{-# LANGUAGE LambdaCase #-}
-{-# LANGUAGE OverloadedStrings #-}
-
 -- | Whether we can meet what a license obliges us to.
 module Licensure.Obligation
   ( OurWork (..),
     mayBeCombinedUnder,
     Unmet (..),
-    Declaration (..),
-    renderDeclaration,
     unmetBy,
   )
 where
 
 import Data.List.NonEmpty (NonEmpty (..))
-import Data.Text (Text)
+import qualified Data.Map.Strict as Map
 import Licensure.License
 import Licensure.LicenseName
 import Licensure.Licenses
@@ -46,55 +41,39 @@ data Unmet
     UnmetOurWorkIncompatible
   | -- | No licenses page can meet it, and the policy does not declare how we
     -- do.
-    UnmetUndeclared !Declaration
+    UnmetUndeclared
   deriving (Show, Eq)
-
--- | An obligation no licenses page can meet, which the policy declares how we
--- meet.
-data Declaration
-  = DeclarationAdvertisingAcknowledgement
-  | DeclarationInstallationInformation
-  | DeclarationModificationPermitted
-  | DeclarationRelinkable
-  deriving (Show, Eq)
-
-renderDeclaration :: Declaration -> Text
-renderDeclaration = \case
-  DeclarationAdvertisingAcknowledgement -> "advertisingAcknowledgement"
-  DeclarationInstallationInformation -> "installationInformation"
-  DeclarationModificationPermitted -> "modificationPermitted"
-  DeclarationRelinkable -> "relinkable"
 
 -- | Why we cannot meet an obligation towards an audience, if we cannot: a
 -- notice and a source licensure lists, and patches come with the source, but
 -- relinking and offering the whole of what something is part of needs that
--- audience to have the source of what is ours.
+-- audience to have the source of what is ours, and what no licenses page can
+-- meet needs the policy to declare how we do, which then meets it.
 unmetBy :: Policy -> OurWork -> Audience -> Obligation -> Maybe Unmet
 unmetBy policy ourWork audience obligation =
   let ownSource = case audienceOwnSource audience of
         OwnSourceReceived -> Nothing
         OwnSourceWithheld -> Just UnmetWithoutOwnSource
-      declaredBy :: Declaration -> (Declared -> Maybe Text) -> Maybe Unmet
-      declaredBy declaration field = maybe (Just (UnmetUndeclared declaration)) (const Nothing) (field (policyDeclared policy))
-   in case obligation of
-        ObligationNotice -> Nothing
-        ObligationSource -> Nothing
-        ObligationChangesStated -> Nothing
-        -- The LGPL lets what is compiled in be relinked from its object files
-        -- as well as from its source.
-        ObligationRelinkable -> case (audienceOwnSource audience, declaredRelinkable (policyDeclared policy)) of
-          (OwnSourceReceived, _) -> Nothing
-          (OwnSourceWithheld, Just _) -> Nothing
-          (OwnSourceWithheld, Nothing) -> Just UnmetWithoutRelinking
-        ObligationNetworkSource -> ownSource
-        ObligationWholeSource -> ownSource
-        ObligationCombinedUnder license
-          | mayBeCombinedUnder policy ourWork license -> ownSource
-          | otherwise -> Just UnmetOurWorkIncompatible
-        ObligationAdvertisingAcknowledgement -> declaredBy DeclarationAdvertisingAcknowledgement declaredAdvertisingAcknowledgement
-        ObligationInstallationInformation -> declaredBy DeclarationInstallationInformation declaredInstallationInformation
-        -- What is ours is licensed only under licenses that permit every
-        -- act, which lets anyone modify it and reverse engineer it.
-        ObligationModificationPermitted -> case ourWork of
-          OurWorkLicensed _ -> Nothing
-          OurWorkProprietary -> declaredBy DeclarationModificationPermitted declaredModificationPermitted
+   in case Map.lookup obligation (policyDeclared policy) of
+        Just _ -> Nothing
+        Nothing -> case obligation of
+          ObligationNotice -> Nothing
+          ObligationSource -> Nothing
+          ObligationChangesStated -> Nothing
+          -- The LGPL lets what is compiled in be relinked from its object
+          -- files as well as from its source.
+          ObligationRelinkable -> case audienceOwnSource audience of
+            OwnSourceReceived -> Nothing
+            OwnSourceWithheld -> Just UnmetWithoutRelinking
+          ObligationNetworkSource -> ownSource
+          ObligationWholeSource -> ownSource
+          ObligationCombinedUnder license
+            | mayBeCombinedUnder policy ourWork license -> ownSource
+            | otherwise -> Just UnmetOurWorkIncompatible
+          ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared
+          ObligationInstallationInformation -> Just UnmetUndeclared
+          -- What is ours is licensed only under licenses that permit every
+          -- act, which lets anyone modify it and reverse engineer it.
+          ObligationModificationPermitted -> case ourWork of
+            OurWorkLicensed _ -> Nothing
+            OurWorkProprietary -> Just UnmetUndeclared

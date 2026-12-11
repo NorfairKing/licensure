@@ -20,7 +20,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = noDeclarations,
+            policyDeclared = Map.empty,
             policyLicenseTerms = Map.empty
           }
 

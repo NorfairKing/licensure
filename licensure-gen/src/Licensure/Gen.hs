@@ -8,6 +8,7 @@ import Data.GenValidity.Containers ()
 import Data.GenValidity.Path ()
 import Data.GenValidity.Text ()
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
 import Licensure
 import Licensure.Fulfilments
 import Licensure.License
@@ -40,9 +41,10 @@ instance GenValid Manifest where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
--- | With at least one audience, as every policy has.
+-- | With at least one audience, as every policy has, and declarations only
+-- of what a declaration can meet.
 instance GenValid Policy where
-  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> genValid <*> genValid
+  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid
 
 -- | Checked, because an audience must receive, use or be advertised
 -- something.
@@ -65,10 +67,6 @@ instance GenValid Advertising where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid UserProduct where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid Declared where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

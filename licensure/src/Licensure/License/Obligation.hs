@@ -13,6 +13,8 @@ module Licensure.License.Obligation
     Reach (..),
     obligationReach,
     renderOwedObligation,
+    declarationName,
+    parseDeclarationName,
   )
 where
 
@@ -140,3 +142,27 @@ renderOwedObligation = \case
   ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
   ObligationWholeSource -> "the source of what it is compiled or loaded into"
   ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
+
+-- | The name under policy.declared by which the policy says how we meet an
+-- obligation, for one that no licenses page can meet in every case, and that
+-- a declaration can.
+declarationName :: Obligation -> Maybe Text
+declarationName = \case
+  ObligationNotice -> Nothing
+  ObligationSource -> Nothing
+  ObligationChangesStated -> Nothing
+  ObligationRelinkable -> Just "relinkable"
+  ObligationCombinedUnder _ -> Nothing
+  ObligationNetworkSource -> Nothing
+  ObligationAdvertisingAcknowledgement -> Just "advertisingAcknowledgement"
+  ObligationInstallationInformation -> Just "installationInformation"
+  ObligationWholeSource -> Nothing
+  ObligationModificationPermitted -> Just "modificationPermitted"
+
+parseDeclarationName :: Text -> Maybe Obligation
+parseDeclarationName = \case
+  "relinkable" -> Just ObligationRelinkable
+  "advertisingAcknowledgement" -> Just ObligationAdvertisingAcknowledgement
+  "installationInformation" -> Just ObligationInstallationInformation
+  "modificationPermitted" -> Just ObligationModificationPermitted
+  _ -> Nothing

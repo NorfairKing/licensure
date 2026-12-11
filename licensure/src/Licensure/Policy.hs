@@ -12,8 +12,6 @@ module Licensure.Policy
     Network (..),
     Advertising (..),
     UserProduct (..),
-    Declared (..),
-    noDeclarations,
     LicenseTerms (..),
     Asks (..),
   )
@@ -23,18 +21,22 @@ import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
 import Data.Text (Text)
+import qualified Data.Text as Text
 import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure.License.Obligation
 
 data Policy = Policy
   { -- | Everyone who receives or uses what is distributed, by a name of our
     -- choosing, each with what they receive and how they use it.
     policyAudiences :: !(Map Text Audience),
-    -- | How we meet the obligations no licenses page can, each with how.
-    policyDeclared :: !Declared,
+    -- | How we meet the obligations no licenses page can, each with how, by
+    -- the obligation.
+    policyDeclared :: !(Map Obligation Text),
     -- | What licenses licensure does not know ask, by the names parts give
     -- them, each with why, where someone read them.
     -- One that is not declared is taken to permit nothing.
@@ -46,7 +48,8 @@ instance Validity Policy where
   validate policy =
     mconcat
       [ genericValidate policy,
-        declare "There is an audience" $ not (Map.null (policyAudiences policy))
+        declare "There is an audience" $ not (Map.null (policyAudiences policy)),
+        declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
       ]
 
 instance HasCodec Policy where
@@ -62,7 +65,7 @@ instance HasCodec Policy where
           )
           "Everyone who receives or uses what is distributed, by name"
           .= policyAudiences
-        <*> optionalFieldWithOmittedDefault "declared" noDeclarations "How we meet the obligations no licenses page can" .= policyDeclared
+        <*> optionalFieldWithOmittedDefaultWith "declared" declaredCodec mempty "How we meet the obligations no licenses page can, by the name of each" .= policyDeclared
         <*> optionalFieldWithOmittedDefault "licenseTerms" mempty "What licenses licensure does not know ask, by name" .= policyLicenseTerms
 
 data Audience = Audience
@@ -144,27 +147,6 @@ data UserProduct
 
 instance Validity UserProduct
 
--- | How we meet the obligations no licenses page can, each with how, where
--- we do.
-data Declared = Declared
-  { declaredAdvertisingAcknowledgement :: !(Maybe Text),
-    declaredInstallationInformation :: !(Maybe Text),
-    declaredModificationPermitted :: !(Maybe Text),
-    declaredRelinkable :: !(Maybe Text)
-  }
-  deriving (Show, Eq, Generic)
-
-instance Validity Declared
-
-instance HasCodec Declared where
-  codec =
-    object "Declared" $
-      Declared
-        <$> optionalField "advertisingAcknowledgement" "How our advertising acknowledges what licenses ask it to" .= declaredAdvertisingAcknowledgement
-        <*> optionalField "installationInformation" "How we give the information needed to install a modified version in a consumer product" .= declaredInstallationInformation
-        <*> optionalField "modificationPermitted" "How the terms of what is ours permit modifying it for one's own use, and reverse engineering to debug that" .= declaredModificationPermitted
-        <*> optionalField "relinkable" "How we give those who do not receive our source what they need to relink what is ours with a modified version of what it compiles in, such as its object files" .= declaredRelinkable
-
 -- | What a license licensure does not know asks, as someone who read it says.
 data LicenseTerms = LicenseTerms
   { licenseTermsAsks :: !Asks,
@@ -192,5 +174,28 @@ instance Validity Asks
 instance HasCodec Asks where
   codec = stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
 
-noDeclarations :: Declared
-noDeclarations = Declared Nothing Nothing Nothing Nothing
+-- | Declarations by the name of what each declares we meet, of which one
+-- that names nothing a declaration can meet is refused, because it would
+-- change nothing, as a misspelt one does.
+declaredCodec :: JSONCodec (Map Obligation Text)
+declaredCodec =
+  let parseDeclaration :: (Text, Text) -> Either DeclaredError (Obligation, Text)
+      parseDeclaration (name, reason) = case parseDeclarationName name of
+        Nothing -> Left (DeclaredErrorUnknownName name)
+        Just obligation -> Right (obligation, reason)
+   in bimapCodec
+        ( \byName -> case traverse parseDeclaration (Map.toList byName) of
+            Left err -> Left (renderDeclaredError err)
+            Right declared -> Right (Map.fromList declared)
+        )
+        (\declared -> Map.fromList [(name, reason) | (obligation, reason) <- Map.toList declared, Just name <- [declarationName obligation]])
+        codec
+
+-- | Why the declarations of a policy cannot be read.
+newtype DeclaredError
+  = -- | A declaration names no obligation that a declaration can meet.
+    DeclaredErrorUnknownName Text
+
+renderDeclaredError :: DeclaredError -> String
+renderDeclaredError = \case
+  DeclaredErrorUnknownName name -> unwords [concat ["policy.declared.", Text.unpack name, ":"], "it names no obligation that a declaration can meet."]

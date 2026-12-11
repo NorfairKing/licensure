@@ -19,7 +19,7 @@ spec = do
   let policy =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = noDeclarations,
+            policyDeclared = Map.empty,
             policyLicenseTerms = Map.empty
           }
 
@@ -55,12 +55,12 @@ spec = do
     let declaring =
           policy
             { policyDeclared =
-                Declared
-                  { declaredAdvertisingAcknowledgement = Just "Our advertising acknowledges it.",
-                    declaredInstallationInformation = Just "We publish how to install it.",
-                    declaredModificationPermitted = Just "Our terms permit it.",
-                    declaredRelinkable = Just "We give them its object files."
-                  }
+                Map.fromList
+                  [ (ObligationAdvertisingAcknowledgement, "Our advertising acknowledges it."),
+                    (ObligationInstallationInformation, "We publish how to install it."),
+                    (ObligationModificationPermitted, "Our terms permit it."),
+                    (ObligationRelinkable, "We give them its object files.")
+                  ]
             }
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
@@ -70,7 +70,7 @@ spec = do
         `shouldBe` [Nothing, Nothing, Nothing]
 
     it "makes what is compiled in relinkable without our source where the policy declares how" $
-      unmetBy policy {policyDeclared = noDeclarations {declaredRelinkable = Just "We give them its object files."}} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
+      unmetBy policy {policyDeclared = Map.singleton ObligationRelinkable "We give them its object files."} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
 
     it "needs our source to make what is compiled in relinkable, or to offer it to those who use it over a network" $ do
       map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationNetworkSource]
@@ -85,10 +85,10 @@ spec = do
 
     it "takes the free licenses of what is ours to permit modifying it and reverse engineering it, and needs a declaration for what is proprietary" $ do
       unmetBy policy mit recipients ObligationModificationPermitted `shouldBe` Nothing
-      unmetBy policy OurWorkProprietary recipients ObligationModificationPermitted `shouldBe` Just (UnmetUndeclared DeclarationModificationPermitted)
+      unmetBy policy OurWorkProprietary recipients ObligationModificationPermitted `shouldBe` Just UnmetUndeclared
 
     it "needs a declaration of how we meet what no licenses page can" $ do
       map (unmetBy policy OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
-        `shouldBe` [Just (UnmetUndeclared DeclarationAdvertisingAcknowledgement), Just (UnmetUndeclared DeclarationInstallationInformation), Just (UnmetUndeclared DeclarationModificationPermitted)]
+        `shouldBe` [Just UnmetUndeclared, Just UnmetUndeclared, Just UnmetUndeclared]
       map (unmetBy declaring OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
         `shouldBe` [Nothing, Nothing, Nothing]
