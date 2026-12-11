@@ -40,13 +40,19 @@ licenses = pkgs.licensure.licenses {
   # What we do with what is distributed, and for whom.
   policy = {
     audiences = {
-      # What each receives and how it uses what is distributed; all default
-      # to false.
+      # What each receives and how it uses what is distributed; all but
+      # commercial default to false.
       customers = {
         binaries = true;     # receives what is distributed
         ourSource = true;    # receives the source of what is ours
         advertising = false; # we advertise what is distributed to them
         userProduct = false; # receives it in a consumer device (GPL 3)
+        # We charge them for what is distributed, or use it in commerce
+        # towards them, which some licenses permit only under conditions,
+        # such as the Artistic licenses' on charging for what they cover.
+        # It defaults to true, so that such a license refuses until you say
+        # it is not, rather than passing where it should not.
+        commercial = true;
       };
       # Uses it over a network without receiving it, and receives what is
       # embedded in web pages.

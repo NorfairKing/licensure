@@ -3,6 +3,7 @@
 module Licensure.LicensesSpec (spec) where
 
 import qualified Data.List as List
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
@@ -32,19 +33,24 @@ spec = do
     it "knows no license by another name" $
       fmap licenseName (licenseFor (LicenseNameOther "Some-License")) `shouldBe` Nothing
 
-    it "permits every act of what every license it knows covers, which are all free" $
+    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge" $
       forAllValid $ \activity ->
-        [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity]]
+        [name | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone}]]
           `shouldBe` []
+
+    it "forbids only giving copies, of what only the Artistic licenses cover, towards an audience we charge" $
+      forAllValid $ \activity ->
+        [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}]]
+          `shouldSatisfy` all (\(name, acts) -> name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl, LicenseNameArtistic2] && acts == ActConvey :| [])
 
     it "knows a license with an exception exactly where it knows the license" $
       map (fmap licenseName . licenseFor) [LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31, LicenseNameWith (LicenseNameOther "Some-License") ExceptionNameLLVM]
         `shouldBe` [Just (LicenseNameWith LicenseNameGPL3Only ExceptionNameGCC31), Nothing]
 
-    it "permits every act of what every license it knows covers with any exception it knows" $
+    it "permits every act of what every license it knows covers with any exception it knows, towards an audience we do not charge" $
       forAllValid $ \activity ->
         forAllValid $ \exception ->
-          [name | name <- knownLicenseNames, Just license <- [licenseFor (LicenseNameWith name exception)], TermsForbidden _ <- [evaluate license activity]]
+          [name | name <- knownLicenseNames, Just license <- [licenseFor (LicenseNameWith name exception)], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone}]]
             `shouldBe` []
 
     it "knows what every license obliges us to towards every kind of audience, and where it says so" $
@@ -90,7 +96,13 @@ spec = do
                       audienceNetwork = NetworkInteraction
                     }
                 ),
-                ("neither", recipients {audienceBinaries = BinariesWithheld})
+                ("neither", recipients {audienceBinaries = BinariesWithheld}),
+                ( "receiving without being charged, advertised to",
+                  recipients
+                    { audienceCommercial = CommercialNone,
+                      audienceAdvertising = AdvertisingDone
+                    }
+                )
               ]
           ]
 
@@ -145,6 +157,29 @@ spec = do
             )
         )
         `shouldBe` TermsPermitted [Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource]
+
+    it "permits giving copies of what Artistic 1.0 covers to an audience we charge only where we do not advertise it, which may advertise it as our own product, as its §5 forbids" $
+      map
+        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic1) (activityOf SectionShipped FormSource ModifiedUnpatched audience))
+        [ recipients,
+          recipients {audienceAdvertising = AdvertisingDone},
+          recipients
+            { audienceAdvertising = AdvertisingDone,
+              audienceCommercial = CommercialNone
+            }
+        ]
+        `shouldBe` [ TermsPermitted [Activation LicenseNameArtistic1 "§1" ObligationNotice],
+                     TermsForbidden (ActConvey :| []),
+                     TermsPermitted [Activation LicenseNameArtistic1 "§1" ObligationNotice]
+                   ]
+
+    it "permits giving copies of what Artistic 2.0 covers only to an audience we do not charge, as its §7 forbids a licensing fee for it" $
+      map
+        (\audience -> evaluate (licenseUnder policy LicenseNameArtistic2) (activityOf SectionShipped FormSource ModifiedUnpatched audience))
+        [recipients, recipients {audienceCommercial = CommercialNone}]
+        `shouldBe` [ TermsForbidden (ActConvey :| []),
+                     TermsPermitted [Activation LicenseNameArtistic2 "§2" ObligationNotice]
+                   ]
 
     it "owes the source of what the GPL covers only for copies in object form, which are not their own source" $
       map

@@ -12,6 +12,7 @@ module Licensure.Policy
     Network (..),
     Advertising (..),
     UserProduct (..),
+    Commercial (..),
     LicenseTerms (..),
     Asks (..),
   )
@@ -73,7 +74,8 @@ data Audience = Audience
     audienceOwnSource :: !OwnSource,
     audienceNetwork :: !Network,
     audienceAdvertising :: !Advertising,
-    audienceUserProduct :: !UserProduct
+    audienceUserProduct :: !UserProduct,
+    audienceCommercial :: !Commercial
   }
   deriving (Show, Eq, Generic)
 
@@ -104,6 +106,7 @@ instance HasCodec Audience where
         <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they use what is distributed over a network" .= audienceNetwork
         <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
         <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
+        <*> optionalFieldWithOmittedDefaultWith "commercial" (flag CommercialUse CommercialNone) CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
 
 -- | A codec of a two-constructor type as a boolean.
 flag :: (Eq a) => a -> a -> JSONCodec a
@@ -146,6 +149,18 @@ data UserProduct
   deriving (Show, Eq, Generic)
 
 instance Validity UserProduct
+
+-- | Whether we charge an audience for what is distributed, or use it in
+-- commerce towards them, on which some licenses condition what they permit.
+-- What a policy does not say is taken to be commercial, so that such a
+-- license refuses until someone says otherwise, rather than passing where it
+-- should not.
+data Commercial
+  = CommercialUse
+  | CommercialNone
+  deriving (Show, Eq, Generic)
+
+instance Validity Commercial
 
 -- | What a license licensure does not know asks, as someone who read it says.
 data LicenseTerms = LicenseTerms

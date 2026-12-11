@@ -36,11 +36,17 @@ mpl2 =
 -- | Version 1 of the Artistic License, which lets what it covers be
 -- distributed in object form with its source, which comes along with it
 -- here, as one of the ways §4 offers.
+-- §5 forbids charging a fee for it itself, but lets it be distributed in a
+-- commercial aggregate that does not advertise it as a product of our own;
+-- licensure takes what is distributed to be such an aggregate, and any
+-- advertising of it to possibly advertise it as our own.
 artistic1Clauses :: [Clause]
 artistic1Clauses =
   concat
-    [ permitsEverything "§1, §3 and §4",
-      [ clause "§1" conveyed (obliges ObligationNotice),
+    [ [clause "§1, §3 and §4" always (permits act) | act <- [ActRun, ActModify, ActCombine]],
+      [ clause "§1 and §4" (notC commercial) (permits ActConvey),
+        clause "§5" (commercial .&& notC advertised) (permits ActConvey),
+        clause "§1" conveyed (obliges ObligationNotice),
         clause "§4(b)" (conveyed .&& objectForm) (obliges ObligationSource),
         clause "§3" (conveyed .&& modified) (obliges ObligationChangesStated)
       ]
@@ -68,8 +74,12 @@ artistic2 =
     { licenseName = LicenseNameArtistic2,
       licenseClauses =
         concat
-          [ permitsEverything "§1 to §8",
-            [ clause "§2" conveyed (obliges ObligationNotice),
+          [ [clause "§1 to §8" always (permits act) | act <- [ActRun, ActModify, ActCombine]],
+            [ -- §7 forbids a licensing fee for it, which licensure cannot
+              -- tell apart from a Distributor Fee, which it permits, so it
+              -- takes any charge for what holds it to be one.
+              clause "§2 to §7" (notC commercial) (permits ActConvey),
+              clause "§2" conveyed (obliges ObligationNotice),
               clause "§5 and §6" (conveyed .&& objectForm) (obliges ObligationSource),
               clause "§4" (conveyed .&& modified) (obliges ObligationChangesStated),
               -- It lets a modified version be distributed under the GPL.

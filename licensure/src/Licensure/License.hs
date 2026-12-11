@@ -70,6 +70,7 @@ module Licensure.License
     networkInteraction,
     advertised,
     userProduct,
+    commercial,
     (.&&),
     (.||),
     notC,
@@ -163,7 +164,8 @@ data Activity = Activity
     activityConveyed :: !Conveyed,
     activityNetwork :: !Network,
     activityAdvertising :: !Advertising,
-    activityUserProduct :: !UserProduct
+    activityUserProduct :: !UserProduct,
+    activityCommercial :: !Commercial
   }
   deriving (Show, Eq, Generic)
 
@@ -179,7 +181,8 @@ activityOf use form partModified audience =
       activityConveyed = conveyedTo use audience,
       activityNetwork = audienceNetwork audience,
       activityAdvertising = audienceAdvertising audience,
-      activityUserProduct = audienceUserProduct audience
+      activityUserProduct = audienceUserProduct audience,
+      activityCommercial = audienceCommercial audience
     }
 
 -- | Whether an audience receives a copy of a part: what is distributed, if it
@@ -301,6 +304,9 @@ data Fact
   | -- | The audience receives it in a consumer product, as the GPL 3 calls a
     -- User Product.
     FactUserProduct
+  | -- | We charge the audience for what holds it, or use that in commerce
+    -- towards them.
+    FactCommercial
   deriving (Show, Eq)
 
 holds :: Activity -> Fact -> Bool
@@ -338,6 +344,9 @@ holds activity = \case
   FactUserProduct -> case activityUserProduct activity of
     UserProductIncluded -> True
     UserProductNone -> False
+  FactCommercial -> case activityCommercial activity of
+    CommercialUse -> True
+    CommercialNone -> False
 
 satisfies :: Activity -> Condition -> Bool
 satisfies activity = \case
@@ -467,6 +476,9 @@ advertised = ConditionFact FactAdvertised
 
 userProduct :: Condition
 userProduct = ConditionFact FactUserProduct
+
+commercial :: Condition
+commercial = ConditionFact FactCommercial
 
 infixr 3 .&&
 

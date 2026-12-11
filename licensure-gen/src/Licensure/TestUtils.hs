@@ -129,7 +129,8 @@ emptyFulfilments =
       fulfilmentsKnown = Map.empty
     }
 
--- | An audience that receives what is distributed, without our source, for a
+-- | An audience that receives what is distributed, without our source, and is
+-- charged for it, as a policy takes an audience to be by default, for a
 -- test to change what it is about.
 recipients :: Audience
 recipients =
@@ -138,5 +139,6 @@ recipients =
       audienceOwnSource = OwnSourceWithheld,
       audienceNetwork = NetworkNone,
       audienceAdvertising = AdvertisingNone,
-      audienceUserProduct = UserProductNone
+      audienceUserProduct = UserProductNone,
+      audienceCommercial = CommercialUse
     }

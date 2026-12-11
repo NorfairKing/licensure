@@ -22,6 +22,7 @@ spec = do
   genValidSpec @Network
   genValidSpec @Advertising
   genValidSpec @UserProduct
+  genValidSpec @Commercial
   genValidSpec @LicenseTerms
   genValidSpec @Asks
 
@@ -64,6 +65,20 @@ spec = do
               }
           )
 
+    it "takes an audience that does not say it is not charged to be charged, so that what permits only what is not commercial refuses" $
+      eitherDecodeJSONViaCodec "{\"audiences\":{\"customers\":{\"binaries\":true},\"donors\":{\"binaries\":true,\"commercial\":false}}}"
+        `shouldBe` Right
+          ( Policy
+              { policyAudiences =
+                  Map.fromList
+                    [ ("customers", recipients),
+                      ("donors", recipients {audienceCommercial = CommercialNone})
+                    ],
+                policyDeclared = Map.empty,
+                policyLicenseTerms = Map.empty
+              }
+          )
+
     it "writes a policy as it always has" $
       pureGoldenLazyByteStringFile "test_resources/policy/example.json" $
         JSON.encodePretty'
@@ -86,7 +101,8 @@ spec = do
                         ( "users",
                           recipients
                             { audienceBinaries = BinariesWithheld,
-                              audienceNetwork = NetworkInteraction
+                              audienceNetwork = NetworkInteraction,
+                              audienceCommercial = CommercialNone
                             }
                         )
                       ],

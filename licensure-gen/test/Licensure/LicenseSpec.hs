@@ -33,7 +33,8 @@ spec = do
                   activityConveyed = ConveyedCopies,
                   activityNetwork = NetworkNone,
                   activityAdvertising = AdvertisingNone,
-                  activityUserProduct = UserProductNone
+                  activityUserProduct = UserProductNone,
+                  activityCommercial = CommercialUse
                 }
 
     it "gives copies of what is embedded in a web application to those who use it over a network, and of nothing else" $ do
@@ -50,7 +51,8 @@ spec = do
             activityConveyed = ConveyedCopies,
             activityNetwork = NetworkInteraction,
             activityAdvertising = AdvertisingNone,
-            activityUserProduct = UserProductNone
+            activityUserProduct = UserProductNone,
+            activityCommercial = CommercialUse
           }
       activityOf SectionStatic FormObject ModifiedUnpatched users
         `shouldBe` Activity
@@ -60,7 +62,8 @@ spec = do
             activityConveyed = ConveyedNothing,
             activityNetwork = NetworkInteraction,
             activityAdvertising = AdvertisingNone,
-            activityUserProduct = UserProductNone
+            activityUserProduct = UserProductNone,
+            activityCommercial = CommercialUse
           }
 
   describe "activityActs" $ do
@@ -126,6 +129,21 @@ spec = do
         )
         (activityOf SectionShipped FormObject ModifiedPatched recipients)
         `shouldBe` TermsForbidden (ActConvey :| [])
+
+    it "forbids conveying what a license that permits only what is not commercial covers to an audience we charge, and permits it to one we do not" $ do
+      let nonCommercial =
+            License
+              { licenseName = LicenseNameOther "Some-NonCommercial-License",
+                licenseClauses =
+                  [ clause "§1" always (permits ActRun),
+                    clause "§2" (notC commercial) (permits ActConvey)
+                  ],
+                licenseVersions = []
+              }
+      map
+        (\audience -> evaluate nonCommercial (activityOf SectionShipped FormObject ModifiedUnpatched audience))
+        [recipients, recipients {audienceCommercial = CommercialNone}]
+        `shouldBe` [TermsForbidden (ActConvey :| []), TermsPermitted []]
 
     it "obliges us to what each active clause says, citing it" $
       evaluate
