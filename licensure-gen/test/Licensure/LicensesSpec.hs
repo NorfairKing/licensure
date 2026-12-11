@@ -684,14 +684,8 @@ spec = do
             Activation LicenseNameApache2 "§4(c)" ObligationNotice
           ]
 
-    it "waives what Apache 2.0 asks of what LLVM's exception covers only for what is compiled into object code, and not for what is embedded, which may be source" $ do
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients)
-        `shouldBe` TermsPermitted
-          [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
-            Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(c)" ObligationNotice
-          ]
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic FormObject ModifiedChanged recipients) `shouldBe` TermsPermitted []
-      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionDynamic FormObject ModifiedChanged recipients)
+    it "waives nothing Apache 2.0 asks of what LLVM's exception covers, as licensure cannot tell the portions compiling embeds in object code, which it is about, from a library of LLVM compiled in" $
+      evaluate (licenseUnder policy (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted
           [ Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(a) and §4(d)" ObligationNotice,
             Activation (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4(b)" ObligationChangedFiles
@@ -788,16 +782,14 @@ spec = do
                          }
                    ]
 
-    it "permits code under Apache 2.0 with LLVM's exception to be part of a whole under the GPL 2, as the exception says, but not of one under a license neither names" $
-      map (combinationRefusal policy combinedActivity (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL2Only, LicenseNameEUPL12]
+    it "permits code under Apache 2.0 with LLVM's exception to be part of no whole under the GPL 2, as the exception permits that only where a court finds the two conflict" $
+      map (combinationRefusal policy combinedActivity (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL3Only, LicenseNameGPL2Only]
         `shouldBe` [ Nothing,
                      Just
                        Refusal
                          { refusalLicense = LicenseNameWith LicenseNameApache2 ExceptionNameLLVM,
                            refusalGrants =
-                             [ WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4" (WholeLicensesOnly gpl3Family),
-                               WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "its exception for combining with the GPLv2" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater])
-                             ]
+                             [WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4" (WholeLicensesOnly gpl3Family)]
                          }
                    ]
 

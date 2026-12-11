@@ -278,16 +278,16 @@ Apache-2.0, embedded, both, modified, receiving in an advertised consumer produc
 Apache-2.0, embedded, both, modified, over a network: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0, embedded, both, modified, neither: nothing
 Apache-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
-Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving: nothing
-Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving in an advertised consumer product: nothing
+Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving: notice (§4(a) and §4(d))
+Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0 WITH LLVM-exception, static, object, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, static, object, unmodified, neither: nothing
-Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving without being charged, advertised to: nothing
-Apache-2.0 WITH LLVM-exception, static, object, modified, receiving: nothing
-Apache-2.0 WITH LLVM-exception, static, object, modified, receiving in an advertised consumer product: nothing
+Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving without being charged, advertised to: notice (§4(a) and §4(d))
+Apache-2.0 WITH LLVM-exception, static, object, modified, receiving: notice (§4(a) and §4(d)) changed-files (§4(b))
+Apache-2.0 WITH LLVM-exception, static, object, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) changed-files (§4(b))
 Apache-2.0 WITH LLVM-exception, static, object, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, static, object, modified, neither: nothing
-Apache-2.0 WITH LLVM-exception, static, object, modified, receiving without being charged, advertised to: nothing
+Apache-2.0 WITH LLVM-exception, static, object, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) changed-files (§4(b))
 Apache-2.0 WITH LLVM-exception, dynamic, object, unmodified, receiving: notice (§4(a) and §4(d))
 Apache-2.0 WITH LLVM-exception, dynamic, object, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d))
 Apache-2.0 WITH LLVM-exception, dynamic, object, unmodified, over a network: nothing

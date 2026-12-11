@@ -72,21 +72,20 @@ gccException31 =
         ]
     }
 
--- | LLVM's exception to Apache 2.0, which waives what the license asks of
--- the portions of what it covers that compiling embeds in object code, and
--- lets what it covers be combined with code under the GPL 2.
--- licensure takes what is compiled in as object code alone to be such
--- portions, and not what is embedded, which may be source, such as a web
--- asset; it cannot tell a library of LLVM that is linked statically from
--- what compiling embeds, and takes both to be such portions.
+-- | LLVM's exception to Apache 2.0, which licensure takes to add nothing to
+-- it.
+-- It waives §4(a), §4(b) and §4(d) for the portions of what it covers that
+-- compiling one's own source embeds in object code, which licensure cannot
+-- tell from a library of LLVM that is compiled in, so it waives none of
+-- them, and a part where only such portions are compiled in can say in its
+-- obligations that its notice is not owed.
+-- It lets what it covers be combined with code under the GPL 2 only where a
+-- court finds that Apache 2.0 conflicts with that, which licensure cannot
+-- know either, so it permits that only as Apache 2.0 does.
 llvmException :: Exception
 llvmException =
   Exception
     { exceptionName = ExceptionNameLLVM,
       exceptionLicenses = [LicenseNameApache2],
-      exceptionClauses =
-        [ -- It waives §4(a), §4(b) and §4(d).
-          clause "its exception for embedded portions" (compiledIn .&& objectForm .&& notC sourceForm) (waives (WaiverOnly [ObligationNotice, ObligationChangedFiles])),
-          clause "its exception for combining with the GPLv2" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater]))
-        ]
+      exceptionClauses = []
     }
