@@ -282,9 +282,7 @@ readRecordedChanges record = do
   dir <- storePathDir record
   changes <- readChangesRecord record
   diffs <- forM (zipWith const [0 :: Int ..] (changesRecordFiles changes)) $ \index ->
-    case parseRelFile (show index) of
-      Nothing -> throwIO (LicensureFailure (unwords ["Not a file name:", show index]))
-      Just file -> SB.readFile (fromAbsFile (dir </> [reldir|diffs|] </> file))
+    SB.readFile (fromAbsDir (dir </> [reldir|diffs|]) ++ show index)
   pure
     RecordedChanges
       { recordedChangesRecord = changes,

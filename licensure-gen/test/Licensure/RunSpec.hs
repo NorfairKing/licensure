@@ -185,6 +185,8 @@ spec =
         writeFile (fromAbsFile givenFile) "bulma license"
         let givenOtherFile = tmp </> [relfile|other-LICENSE|]
         writeFile (fromAbsFile givenOtherFile) "other license"
+        let givenVendoredFile = tmp </> [relfile|v-NOTICE|]
+        writeFile (fromAbsFile givenVendoredFile) "v notice"
         writeFile (fromAbsFile (spdxDir </> [relfile|ISC.txt|])) "ISC text"
         let storePath path = StorePath (Text.pack (fromAbsFile path))
         let part name src =
@@ -218,7 +220,7 @@ spec =
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsParts =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] False)]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
@@ -260,7 +262,7 @@ spec =
                     )
                   ],
               fulfilInputsSpdxTexts = Map.fromList [(LicenseNameApache2, "Apache text"), (LicenseNameMIT, "MIT text")],
-              fulfilInputsTexts = Map.fromList [(storePath givenFile, "bulma license")],
+              fulfilInputsTexts = Map.fromList [(storePath givenFile, "bulma license"), (storePath givenVendoredFile, "v notice")],
               fulfilInputsChanges =
                 Map.singleton
                   recordPath
@@ -313,16 +315,17 @@ spec =
                       },
                     cPackage "loaded",
                     cPackage "compiled",
-                    cPackage "shared"
+                    cPackage "shared",
+                    cPackage "tool"
                   ],
                 manifestKnown =
                   Map.fromList
                     [ (name, emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})
-                    | name <- ["app", "loaded", "compiled", "shared"]
+                    | name <- ["app", "loaded", "compiled", "shared", "tool"]
                     ]
               }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-loaded-1\n/nix/store/h-shared-1\n"
+        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-loaded-1\n/nix/store/h-shared-1\n/nix/store/h-tool-1\n"
         let linkedFile = tmp </> [relfile|linked|]
         writeFile (fromAbsFile linkedFile) "/nix/store/h-loaded-1\n"
         let sharedFile = tmp </> [relfile|shared|]
@@ -330,7 +333,7 @@ spec =
         let staticFile = tmp </> [relfile|static|]
         writeFile (fromAbsFile staticFile) "/nix/store/h-loaded-1\n/nix/store/h-compiled-1\n"
         let objectFile = tmp </> [relfile|object|]
-        writeFile (fromAbsFile objectFile) "/nix/store/h-loaded-1\n/nix/store/h-shared-1\n"
+        writeFile (fromAbsFile objectFile) "/nix/store/h-loaded-1\n/nix/store/h-shared-1\n/nix/store/h-tool-1\n"
         let scriptFile = tmp </> [relfile|script|]
         writeFile (fromAbsFile scriptFile) "/nix/store/h-shared-1\n"
         let outFile = tmp </> [relfile|obligations.json|]
@@ -353,7 +356,8 @@ spec =
             ( Obligations
                 [ OwedPart "compiled" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
                   OwedPart "loaded" "1" SectionDynamic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "shared" "1" SectionDynamic FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden
+                  OwedPart "shared" "1" SectionDynamic FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
+                  OwedPart "tool" "1" SectionShipped FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden
                 ]
             )
 
@@ -469,6 +473,7 @@ spec =
         write (boot </> [relfile|package.conf.d/exeonly.conf|]) (conf "exeonly" "BSD-3-Clause" ["base-1"] [])
         write (boot </> [relfile|package.conf.d/README|]) "version: not a version\n"
         write (boot </> [relfile|package.conf.d/rts.conf.copy|]) "version: not a version\n"
+        write (boot </> [relfile|changes/base/changes.json|]) "{\"files\": [\"GHC/Base.hs\"]}"
         mapM_
           ( \name -> do
               dir <- parseRelDir name
@@ -565,7 +570,7 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ bootPart "base" [reldir|base|],
+                [ (bootPart "base" [reldir|base|]) {owedPartChanges = [storePathOf (boot </> [reldir|changes/base|])]},
                   bootPart "exeonly" [reldir|exeonly|],
                   OwedPart "lib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] [] [],
                   OwedPart "libffi" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
