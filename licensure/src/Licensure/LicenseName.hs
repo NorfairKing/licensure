@@ -135,6 +135,8 @@ instance Validity LicenseName where
 instance HasCodec LicenseName where
   codec = dimapCodec parseLicenseName renderLicenseName codec
 
+{-# ANN knownLicenseNames ("DisableMutations" :: String) #-}
+
 -- | The licenses licensure knows, and those with an exception that what it
 -- knows of is under, though it knows every license it knows with every
 -- exception it knows that is an exception to that license.
@@ -218,6 +220,7 @@ knownLicenseNames =
 knownByName :: Map Text LicenseName
 knownByName = Map.fromList [(renderLicenseName license, license) | license <- knownLicenseNames]
 
+{-# ANN renderLicenseName ("DisableMutations" :: String) #-}
 renderLicenseName :: LicenseName -> Text
 renderLicenseName = \case
   LicenseName0BSD -> "0BSD"

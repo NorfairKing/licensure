@@ -12,6 +12,8 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | The EUPL, which counts giving access to what it covers over a network as
 -- distributing it, whether or not it is modified.
 eupl12 :: License

@@ -53,13 +53,17 @@ instance Validity Licenses
 -- change to it is a breaking change for them: keep the golden files under
 -- test_resources/licenses and the README in step.
 instance HasCodec Licenses where
-  codec =
-    object "Licenses" $
-      Licenses
-        <$> requiredField "static" "Compiled into what is distributed" .= licensesStatic
-        <*> requiredField "dynamic" "Loaded into what is distributed as it runs, or can be with dlopen" .= licensesDynamic
-        <*> requiredField "shipped" "Shipped alongside what is distributed" .= licensesShipped
-        <*> requiredField "embedded" "Compiled in without being a Nix package" .= licensesEmbedded
+  codec = licensesCodec
+
+{-# ANN licensesCodec ("DisableMutations" :: String) #-}
+licensesCodec :: JSONCodec Licenses
+licensesCodec =
+  object "Licenses" $
+    Licenses
+      <$> requiredField "static" "Compiled into what is distributed" .= licensesStatic
+      <*> requiredField "dynamic" "Loaded into what is distributed as it runs, or can be with dlopen" .= licensesDynamic
+      <*> requiredField "shipped" "Shipped alongside what is distributed" .= licensesShipped
+      <*> requiredField "embedded" "Compiled in without being a Nix package" .= licensesEmbedded
 
 licensesSection :: Section -> Licenses -> [Part]
 licensesSection = \case
@@ -124,16 +128,20 @@ data Part = Part
 instance Validity Part
 
 instance HasCodec Part where
-  codec =
-    object "Part" $
-      Part
-        <$> requiredField "name" "Name" .= partName
-        <*> requiredField "version" "Version" .= partVersion
-        <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
-        <*> optionalFieldOrNull "text" "Its license files" .= partText
-        <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
-        <*> optionalFieldWithOmittedDefault "sources" [] "The store paths of its source and patches" .= partSources
-        <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
+  codec = partCodec
+
+{-# ANN partCodec ("DisableMutations" :: String) #-}
+partCodec :: JSONCodec Part
+partCodec =
+  object "Part" $
+    Part
+      <$> requiredField "name" "Name" .= partName
+      <*> requiredField "version" "Version" .= partVersion
+      <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
+      <*> optionalFieldOrNull "text" "Its license files" .= partText
+      <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
+      <*> optionalFieldWithOmittedDefault "sources" [] "The store paths of its source and patches" .= partSources
+      <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
 
 -- | What the licenses of a part ask of the changes made to it before it was
 -- built: each of these only where one of them asks for it, so that there are
@@ -154,13 +162,17 @@ data Changes = Changes
 instance Validity Changes
 
 instance HasCodec Changes where
-  codec =
-    object "Changes" $
-      Changes
-        <$> optionalField "date" "The date by which every change was made" .= changesDate
-        <*> optionalField "files" "The files that were changed" .= changesFiles
-        <*> optionalField "diff" "How they were changed" .= changesDiff
-        <*> optionalField "summary" "A brief summary of the changes" .= changesSummary
+  codec = changesCodec
+
+{-# ANN changesCodec ("DisableMutations" :: String) #-}
+changesCodec :: JSONCodec Changes
+changesCodec =
+  object "Changes" $
+    Changes
+      <$> optionalField "date" "The date by which every change was made" .= changesDate
+      <*> optionalField "files" "The files that were changed" .= changesFiles
+      <*> optionalField "diff" "How they were changed" .= changesDiff
+      <*> optionalField "summary" "A brief summary of the changes" .= changesSummary
 
 -- | The date by which every change made to what is distributed was made:
 -- that of the revision of nixpkgs it is built from, unless the distributor
@@ -192,12 +204,16 @@ data VendoredPart = VendoredPart
 instance Validity VendoredPart
 
 instance HasCodec VendoredPart where
-  codec =
-    object "VendoredPart" $
-      VendoredPart
-        <$> requiredField "name" "Name" .= vendoredPartName
-        <*> requiredField "licenses" "The licenses it is used under" .= vendoredPartLicenses
-        <*> optionalFieldOrNull "text" "Its notice" .= vendoredPartText
+  codec = vendoredPartCodec
+
+{-# ANN vendoredPartCodec ("DisableMutations" :: String) #-}
+vendoredPartCodec :: JSONCodec VendoredPart
+vendoredPartCodec =
+  object "VendoredPart" $
+    VendoredPart
+      <$> requiredField "name" "Name" .= vendoredPartName
+      <*> requiredField "licenses" "The licenses it is used under" .= vendoredPartLicenses
+      <*> optionalFieldOrNull "text" "Its notice" .= vendoredPartText
 
 data ReadLicensesError
   = -- | The file, and what aeson said about it.

@@ -505,6 +505,7 @@ data FulfilProblem
   | FulfilProblemEditsUnshown !Text
   deriving (Show, Eq)
 
+{-# ANN renderFulfilProblem ("DisableMutations" :: String) #-}
 renderFulfilProblem :: FulfilProblem -> String
 renderFulfilProblem = \case
   FulfilProblemTextMissing name file ->

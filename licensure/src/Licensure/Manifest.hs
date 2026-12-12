@@ -85,20 +85,24 @@ instance Validity Manifest
 -- [check:tag ManifestFormat] nix/obligations.nix writes this with
 -- builtins.toJSON, so the two must stay in step.
 instance HasCodec Manifest where
-  codec =
-    object "Manifest" $
-      Manifest
-        <$> requiredField "policy" "What we do with what is distributed, and for whom" .= manifestPolicy
-        <*> requiredField "packages" "Every package found" .= manifestPackages
-        <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
-        <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
-        <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
-        <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
-        <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
-        <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
-        <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
-        <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
-        <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
+  codec = manifestCodec
+
+{-# ANN manifestCodec ("DisableMutations" :: String) #-}
+manifestCodec :: JSONCodec Manifest
+manifestCodec =
+  object "Manifest" $
+    Manifest
+      <$> requiredField "policy" "What we do with what is distributed, and for whom" .= manifestPolicy
+      <*> requiredField "packages" "Every package found" .= manifestPackages
+      <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
+      <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
+      <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
+      <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
+      <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
+      <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
+      <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
+      <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
+      <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
 
 -- | A store path, by which a package is known here rather than a file to open.
 newtype StorePath = StorePath {unStorePath :: Text}
@@ -157,27 +161,31 @@ data Package = Package
 instance Validity Package
 
 instance HasCodec Package where
-  codec =
-    object "Package" $
-      Package
-        <$> requiredField "key" "Its derivation" .= packageKey
-        <*> requiredField "name" "Name" .= packageName
-        <*> requiredField "version" "Version" .= packageVersion
-        <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
-        <*> optionalFieldOrNull "src" "Source" .= packageSource
-        <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
-        <*> optionalFieldWithOmittedDefault "changes" [] "The records of how stdenv changes its source before building it" .= packageChanges
-        <*> requiredField "outputs" "Its outputs" .= packageOutputs
-        <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
-        <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
-        <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
-        <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
-        <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
-        <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
-        <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
-        <*> requiredField "kind" "What kind of code it is" .= packageKind
-        <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
-        <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
+  codec = packageCodec
+
+{-# ANN packageCodec ("DisableMutations" :: String) #-}
+packageCodec :: JSONCodec Package
+packageCodec =
+  object "Package" $
+    Package
+      <$> requiredField "key" "Its derivation" .= packageKey
+      <*> requiredField "name" "Name" .= packageName
+      <*> requiredField "version" "Version" .= packageVersion
+      <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
+      <*> optionalFieldOrNull "src" "Source" .= packageSource
+      <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
+      <*> optionalFieldWithOmittedDefault "changes" [] "The records of how stdenv changes its source before building it" .= packageChanges
+      <*> requiredField "outputs" "Its outputs" .= packageOutputs
+      <*> optionalFieldWithOmittedDefault "linksAgainst" [] "What it links against" .= packageLinksAgainst
+      <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
+      <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
+      <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
+      <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
+      <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
+      <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
+      <*> requiredField "kind" "What kind of code it is" .= packageKind
+      <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
+      <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
 
 -- | What kind of code a package is, which says how licensure finds the code
 -- of other projects it compiles in.
@@ -199,14 +207,18 @@ data PackageKind
 instance Validity PackageKind
 
 instance HasCodec PackageKind where
-  codec =
-    stringConstCodec
-      ( (PackageKindNix, "nix")
-          :| [ (PackageKindHaskell, "haskell"),
-               (PackageKindCrate, "crate"),
-               (PackageKindBoot, "boot")
-             ]
-      )
+  codec = packageKindCodec
+
+{-# ANN packageKindCodec ("DisableMutations" :: String) #-}
+packageKindCodec :: JSONCodec PackageKind
+packageKindCodec =
+  stringConstCodec
+    ( (PackageKindNix, "nix")
+        :| [ (PackageKindHaskell, "haskell"),
+             (PackageKindCrate, "crate"),
+             (PackageKindBoot, "boot")
+           ]
+    )
 
 -- | Where what Cargo says of the crates of a Rust package is.
 data CargoMetadata = CargoMetadata
@@ -221,11 +233,15 @@ data CargoMetadata = CargoMetadata
 instance Validity CargoMetadata
 
 instance HasCodec CargoMetadata where
-  codec =
-    object "CargoMetadata" $
-      CargoMetadata
-        <$> requiredField "key" "The key of the Rust package" .= cargoMetadataKey
-        <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
+  codec = cargoMetadataCodec
+
+{-# ANN cargoMetadataCodec ("DisableMutations" :: String) #-}
+cargoMetadataCodec :: JSONCodec CargoMetadata
+cargoMetadataCodec =
+  object "CargoMetadata" $
+    CargoMetadata
+      <$> requiredField "key" "The key of the Rust package" .= cargoMetadataKey
+      <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
 
 -- | Where Cabal says which units the components of a Haskell package depend
 -- on, but for its test suites and benchmarks.
@@ -240,11 +256,15 @@ data HaskellUnits = HaskellUnits
 instance Validity HaskellUnits
 
 instance HasCodec HaskellUnits where
-  codec =
-    object "HaskellUnits" $
-      HaskellUnits
-        <$> requiredField "key" "The key of the Haskell package" .= haskellUnitsKey
-        <*> requiredField "file" "The ids of the units, one per line" .= haskellUnitsFile
+  codec = haskellUnitsCodec
+
+{-# ANN haskellUnitsCodec ("DisableMutations" :: String) #-}
+haskellUnitsCodec :: JSONCodec HaskellUnits
+haskellUnitsCodec =
+  object "HaskellUnits" $
+    HaskellUnits
+      <$> requiredField "key" "The key of the Haskell package" .= haskellUnitsKey
+      <*> requiredField "file" "The ids of the units, one per line" .= haskellUnitsFile
 
 -- | A GHC that builds Haskell code that can be shipped.
 data Ghc = Ghc
@@ -266,13 +286,17 @@ data Ghc = Ghc
 instance Validity Ghc
 
 instance HasCodec Ghc where
-  codec =
-    object "Ghc" $
-      Ghc
-        <$> requiredField "key" "Its key" .= ghcKey
-        <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
-        <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
-        <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
+  codec = ghcCodec
+
+{-# ANN ghcCodec ("DisableMutations" :: String) #-}
+ghcCodec :: JSONCodec Ghc
+ghcCodec =
+  object "Ghc" $
+    Ghc
+      <$> requiredField "key" "Its key" .= ghcKey
+      <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
+      <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
+      <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
 
 data Output = Output
   { outputName :: !Text,
@@ -283,11 +307,15 @@ data Output = Output
 instance Validity Output
 
 instance HasCodec Output where
-  codec =
-    object "Output" $
-      Output
-        <$> requiredField "name" "Name, such as out or bin" .= outputName
-        <*> requiredField "path" "Store path" .= outputPath
+  codec = outputCodec
+
+{-# ANN outputCodec ("DisableMutations" :: String) #-}
+outputCodec :: JSONCodec Output
+outputCodec =
+  object "Output" $
+    Output
+      <$> requiredField "name" "Name, such as out or bin" .= outputName
+      <*> requiredField "path" "Store path" .= outputPath
 
 -- | The licenses of an SPDX expression that a package states itself, rather
 -- than nixpkgs, and an expression that does not parse as one license
@@ -350,20 +378,24 @@ emptyPartOverride =
     }
 
 instance HasCodec PartOverride where
-  codec =
-    object "PartOverride" $
-      PartOverride
-        <$> optionalField "versions" "The versions it is about" .= partOverrideVersions
-        <*> optionalField "onlyOutputs" "The outputs it is about" .= partOverrideOnlyOutputs
-        <*> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
-        <*> optionalField "choice" "Which choice its licenses leave it is used under" .= partOverrideChoice
-        <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
-        <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
-        <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
-        <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
-        <*> optionalField "form" "In which form it is in what is distributed, where licensure is wrong" .= partOverrideForm
-        <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
-        <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
+  codec = partOverrideCodec
+
+{-# ANN partOverrideCodec ("DisableMutations" :: String) #-}
+partOverrideCodec :: JSONCodec PartOverride
+partOverrideCodec =
+  object "PartOverride" $
+    PartOverride
+      <$> optionalField "versions" "The versions it is about" .= partOverrideVersions
+      <*> optionalField "onlyOutputs" "The outputs it is about" .= partOverrideOnlyOutputs
+      <*> optionalField "licenses" "The licenses it is used under" .= partOverrideLicenses
+      <*> optionalField "choice" "Which choice its licenses leave it is used under" .= partOverrideChoice
+      <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
+      <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
+      <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
+      <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
+      <*> optionalField "form" "In which form it is in what is distributed, where licensure is wrong" .= partOverrideForm
+      <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque
+      <*> optionalField "reason" "Why its licenses or foreign sources are as it says" .= partOverrideReason
 
 -- | A choice among the licenses of a part, which is the recipient's to make,
 -- where licensure would take another, so it says why.
@@ -377,11 +409,15 @@ data ChoiceOverride = ChoiceOverride
 instance Validity ChoiceOverride
 
 instance HasCodec ChoiceOverride where
-  codec =
-    object "ChoiceOverride" $
-      ChoiceOverride
-        <$> requiredField "licenses" "The licenses of the choice" .= choiceOverrideLicenses
-        <*> requiredField "reason" "Why" .= choiceOverrideReason
+  codec = choiceOverrideCodec
+
+{-# ANN choiceOverrideCodec ("DisableMutations" :: String) #-}
+choiceOverrideCodec :: JSONCodec ChoiceOverride
+choiceOverrideCodec =
+  object "ChoiceOverride" $
+    ChoiceOverride
+      <$> requiredField "licenses" "The licenses of the choice" .= choiceOverrideLicenses
+      <*> requiredField "reason" "Why" .= choiceOverrideReason
 
 -- | A judgement about how a part is used, where the walk and the dynamic
 -- loader cannot tell, such as a library only a test suite takes, or one
@@ -395,11 +431,15 @@ data UseOverride = UseOverride
 instance Validity UseOverride
 
 instance HasCodec UseOverride where
-  codec =
-    object "UseOverride" $
-      UseOverride
-        <$> requiredField "is" "How it is used" .= useOverrideUse
-        <*> requiredField "reason" "Why" .= useOverrideReason
+  codec = useOverrideCodec
+
+{-# ANN useOverrideCodec ("DisableMutations" :: String) #-}
+useOverrideCodec :: JSONCodec UseOverride
+useOverrideCodec =
+  object "UseOverride" $
+    UseOverride
+      <$> requiredField "is" "How it is used" .= useOverrideUse
+      <*> requiredField "reason" "Why" .= useOverrideReason
 
 -- | How a package licensure found is used: in one section of what is
 -- distributed, or not at all.
@@ -415,14 +455,18 @@ data Use
 instance Validity Use
 
 instance HasCodec Use where
-  codec =
-    stringConstCodec
-      ( (UseStatic, "static")
-          :| [ (UseDynamic, "dynamic"),
-               (UseShipped, "shipped"),
-               (UseNone, "none")
-             ]
-      )
+  codec = useCodec
+
+{-# ANN useCodec ("DisableMutations" :: String) #-}
+useCodec :: JSONCodec Use
+useCodec =
+  stringConstCodec
+    ( (UseStatic, "static")
+        :| [ (UseDynamic, "dynamic"),
+             (UseShipped, "shipped"),
+             (UseNone, "none")
+           ]
+    )
 
 -- | A judgement about the form a part is in, where what its outputs hold
 -- does not tell, such as a program that holds its scripts compiled into it,
@@ -436,11 +480,15 @@ data FormOverride = FormOverride
 instance Validity FormOverride
 
 instance HasCodec FormOverride where
-  codec =
-    object "FormOverride" $
-      FormOverride
-        <$> requiredField "is" "In which form it is: source, object or both" .= formOverrideForm
-        <*> requiredField "reason" "Why" .= formOverrideReason
+  codec = formOverrideCodec
+
+{-# ANN formOverrideCodec ("DisableMutations" :: String) #-}
+formOverrideCodec :: JSONCodec FormOverride
+formOverrideCodec =
+  object "FormOverride" $
+    FormOverride
+      <$> requiredField "is" "In which form it is: source, object or both" .= formOverrideForm
+      <*> requiredField "reason" "Why" .= formOverrideReason
 
 -- | Who said what an override or a fulfilment says.
 data Origin
@@ -465,12 +513,16 @@ data CSources = CSources
 instance Validity CSources
 
 instance HasCodec CSources where
-  codec =
-    object "CSources" $
-      CSources
-        <$> optionalFieldWithOmittedDefault "own" [] "Its own, by path" .= cSourcesOwn
-        <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
-        <*> optionalFieldWithOmittedDefault "unused" [] "Those its build never compiles, by path" .= cSourcesUnused
+  codec = cSourcesCodec
+
+{-# ANN cSourcesCodec ("DisableMutations" :: String) #-}
+cSourcesCodec :: JSONCodec CSources
+cSourcesCodec =
+  object "CSources" $
+    CSources
+      <$> optionalFieldWithOmittedDefault "own" [] "Its own, by path" .= cSourcesOwn
+      <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
+      <*> optionalFieldWithOmittedDefault "unused" [] "Those its build never compiles, by path" .= cSourcesUnused
 
 -- | Code of another project among the foreign sources of a Haskell package.
 data VendoredSources = VendoredSources
@@ -484,12 +536,16 @@ data VendoredSources = VendoredSources
 instance Validity VendoredSources
 
 instance HasCodec VendoredSources where
-  codec =
-    object "VendoredSources" $
-      VendoredSources
-        <$> requiredField "name" "Name" .= vendoredSourcesName
-        <*> requiredField "licenses" "Licenses" .= vendoredSourcesLicenses
-        <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
+  codec = vendoredSourcesCodec
+
+{-# ANN vendoredSourcesCodec ("DisableMutations" :: String) #-}
+vendoredSourcesCodec :: JSONCodec VendoredSources
+vendoredSourcesCodec =
+  object "VendoredSources" $
+    VendoredSources
+      <$> requiredField "name" "Name" .= vendoredSourcesName
+      <*> requiredField "licenses" "Licenses" .= vendoredSourcesLicenses
+      <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
 
 -- | What someone found looking through the source of a part that is no
 -- Haskell package, which licensure cannot look into, so it says why.
@@ -502,11 +558,15 @@ data VendoredDeclaration = VendoredDeclaration
 instance Validity VendoredDeclaration
 
 instance HasCodec VendoredDeclaration where
-  codec =
-    object "VendoredDeclaration" $
-      VendoredDeclaration
-        <$> requiredField "code" "The code of other projects it holds" .= vendoredDeclarationCode
-        <*> requiredField "reason" "How that was found" .= vendoredDeclarationReason
+  codec = vendoredDeclarationCodec
+
+{-# ANN vendoredDeclarationCodec ("DisableMutations" :: String) #-}
+vendoredDeclarationCodec :: JSONCodec VendoredDeclaration
+vendoredDeclarationCodec =
+  object "VendoredDeclaration" $
+    VendoredDeclaration
+      <$> requiredField "code" "The code of other projects it holds" .= vendoredDeclarationCode
+      <*> requiredField "reason" "How that was found" .= vendoredDeclarationReason
 
 -- | Code of another project that a part holds.
 data VendoredCode = VendoredCode
@@ -518,11 +578,15 @@ data VendoredCode = VendoredCode
 instance Validity VendoredCode
 
 instance HasCodec VendoredCode where
-  codec =
-    object "VendoredCode" $
-      VendoredCode
-        <$> requiredField "name" "Name" .= vendoredCodeName
-        <*> requiredField "licenses" "Licenses" .= vendoredCodeLicenses
+  codec = vendoredCodeCodec
+
+{-# ANN vendoredCodeCodec ("DisableMutations" :: String) #-}
+vendoredCodeCodec :: JSONCodec VendoredCode
+vendoredCodeCodec =
+  object "VendoredCode" $
+    VendoredCode
+      <$> requiredField "name" "Name" .= vendoredCodeName
+      <*> requiredField "licenses" "Licenses" .= vendoredCodeLicenses
 
 -- | A legal judgement someone made, so it says why.
 data ObligationsOverride = ObligationsOverride
@@ -538,13 +602,17 @@ data ObligationsOverride = ObligationsOverride
 instance Validity ObligationsOverride
 
 instance HasCodec ObligationsOverride where
-  codec =
-    object "ObligationsOverride" $
-      ObligationsOverride
-        <$> optionalField "notice" "That a notice is not owed, as false" .= obligationsOverrideNotice
-        <*> optionalField "source" "That the source is not owed, as false" .= obligationsOverrideSource
-        <*> optionalField "networkSource" "That its source is not owed to those who use what is distributed over a network, as false" .= obligationsOverrideNetworkSource
-        <*> requiredField "reason" "Why" .= obligationsOverrideReason
+  codec = obligationsOverrideCodec
+
+{-# ANN obligationsOverrideCodec ("DisableMutations" :: String) #-}
+obligationsOverrideCodec :: JSONCodec ObligationsOverride
+obligationsOverrideCodec =
+  object "ObligationsOverride" $
+    ObligationsOverride
+      <$> optionalField "notice" "That a notice is not owed, as false" .= obligationsOverrideNotice
+      <*> optionalField "source" "That the source is not owed, as false" .= obligationsOverrideSource
+      <*> optionalField "networkSource" "That its source is not owed to those who use what is distributed over a network, as false" .= obligationsOverrideNetworkSource
+      <*> requiredField "reason" "Why" .= obligationsOverrideReason
 
 -- | That an obligation licensure derives is not owed, written as false: an
 -- override can only waive what is owed, never add to it.
@@ -571,10 +639,14 @@ data ExtraPart = ExtraPart
 instance Validity ExtraPart
 
 instance HasCodec ExtraPart where
-  codec =
-    object "ExtraPart" $
-      ExtraPart
-        <$> requiredField "name" "Name" .= extraPartName
-        <*> requiredField "version" "Version" .= extraPartVersion
-        <*> requiredField "licenses" "Licenses" .= extraPartLicenses
-        <*> requiredField "use" "How it ends up in what is distributed" .= extraPartUse
+  codec = extraPartCodec
+
+{-# ANN extraPartCodec ("DisableMutations" :: String) #-}
+extraPartCodec :: JSONCodec ExtraPart
+extraPartCodec =
+  object "ExtraPart" $
+    ExtraPart
+      <$> requiredField "name" "Name" .= extraPartName
+      <*> requiredField "version" "Version" .= extraPartVersion
+      <*> requiredField "licenses" "Licenses" .= extraPartLicenses
+      <*> requiredField "use" "How it ends up in what is distributed" .= extraPartUse

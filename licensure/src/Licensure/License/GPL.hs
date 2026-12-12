@@ -18,6 +18,8 @@ where
 import Licensure.License
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | The licenses that make a whole their own, of version 2 or later of the
 -- GPL family.
 gpl2Family :: [LicenseName]

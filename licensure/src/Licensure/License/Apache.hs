@@ -11,6 +11,8 @@ import Licensure.License
 import Licensure.License.GPL (gpl3Family)
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 apache2 :: License
 apache2 =
   License

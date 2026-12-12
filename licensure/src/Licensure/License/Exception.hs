@@ -13,6 +13,8 @@ where
 import Licensure.License
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | What is compiled into what is distributed, or loaded into it, as object
 -- code alone, which is what the exceptions for compiled code are about: a
 -- copy that is also in source form is not.

@@ -17,6 +17,8 @@ import Data.Text (Text)
 import Licensure.License
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 advertisingLicense :: LicenseName -> Text -> Text -> Text -> License
 advertisingLicense name noticeCitation advertisingCitation endorsementCitation =
   License

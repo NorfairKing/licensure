@@ -50,13 +50,17 @@ instance Validity Fulfilments
 -- [check:tag FulfilmentsFormat] nix/fulfil.nix writes this with
 -- builtins.toJSON, so the two must stay in step.
 instance HasCodec Fulfilments where
-  codec =
-    object "Fulfilments" $
-      Fulfilments
-        <$> requiredFieldWith "spdxDir" absDirCodec "The standard license texts" .= fulfilmentsSpdxDir
-        <*> optionalFieldWithOmittedDefault "parts" mempty "By part name" .= fulfilmentsParts
-        <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
-        <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
+  codec = fulfilmentsCodec
+
+{-# ANN fulfilmentsCodec ("DisableMutations" :: String) #-}
+fulfilmentsCodec :: JSONCodec Fulfilments
+fulfilmentsCodec =
+  object "Fulfilments" $
+    Fulfilments
+      <$> requiredFieldWith "spdxDir" absDirCodec "The standard license texts" .= fulfilmentsSpdxDir
+      <*> optionalFieldWithOmittedDefault "parts" mempty "By part name" .= fulfilmentsParts
+      <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
+      <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
 
 absDirCodec :: JSONCodec (Path Abs Dir)
 absDirCodec = bimapCodec (\s -> maybe (Left (unwords ["Not an absolute directory:", s])) Right (parseAbsDir s)) fromAbsDir stringCodec
@@ -101,16 +105,20 @@ emptyFulfilment =
     }
 
 instance HasCodec Fulfilment where
-  codec =
-    object "Fulfilment" $
-      Fulfilment
-        <$> optionalField "versions" "The versions of the part it is about, if not all" .= fulfilmentVersions
-        <*> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
-        <*> optionalFieldWithOmittedDefault "excludedLicenseFiles" [] "Which license files at the root of its source are not about what is distributed" .= fulfilmentExcludedLicenseFiles
-        <*> optionalField "text" "Its notice, as a file" .= fulfilmentText
-        <*> optionalField "sources" "Its source" .= fulfilmentSources
-        <*> optionalFieldWithOmittedDefault "vendored" mempty "Where the notices of the code it vendors are" .= fulfilmentVendored
-        <*> optionalField "reason" "Why" .= fulfilmentReason
+  codec = fulfilmentCodec
+
+{-# ANN fulfilmentCodec ("DisableMutations" :: String) #-}
+fulfilmentCodec :: JSONCodec Fulfilment
+fulfilmentCodec =
+  object "Fulfilment" $
+    Fulfilment
+      <$> optionalField "versions" "The versions of the part it is about, if not all" .= fulfilmentVersions
+      <*> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
+      <*> optionalFieldWithOmittedDefault "excludedLicenseFiles" [] "Which license files at the root of its source are not about what is distributed" .= fulfilmentExcludedLicenseFiles
+      <*> optionalField "text" "Its notice, as a file" .= fulfilmentText
+      <*> optionalField "sources" "Its source" .= fulfilmentSources
+      <*> optionalFieldWithOmittedDefault "vendored" mempty "Where the notices of the code it vendors are" .= fulfilmentVendored
+      <*> optionalField "reason" "Why" .= fulfilmentReason
 
 -- | That the source of a part is complete, as someone who looked judged, so
 -- it says why: licensure only knows what nixpkgs builds it from.
@@ -124,11 +132,15 @@ data SourcesFulfilment = SourcesFulfilment
 instance Validity SourcesFulfilment
 
 instance HasCodec SourcesFulfilment where
-  codec =
-    object "SourcesFulfilment" $
-      SourcesFulfilment
-        <$> optionalField "paths" "Its source, where nixpkgs' src and patches are not all of it" .= sourcesFulfilmentPaths
-        <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
+  codec = sourcesFulfilmentCodec
+
+{-# ANN sourcesFulfilmentCodec ("DisableMutations" :: String) #-}
+sourcesFulfilmentCodec :: JSONCodec SourcesFulfilment
+sourcesFulfilmentCodec =
+  object "SourcesFulfilment" $
+    SourcesFulfilment
+      <$> optionalField "paths" "Its source, where nixpkgs' src and patches are not all of it" .= sourcesFulfilmentPaths
+      <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
 -- | Where the notice of code of another project is, inside the source of the
 -- library that vendors it: whole files, every comment about its copyright
@@ -157,11 +169,15 @@ emptyVendoredFulfilment =
     }
 
 instance HasCodec VendoredFulfilment where
-  codec =
-    object "VendoredFulfilment" $
-      VendoredFulfilment
-        <$> optionalFieldWithOmittedDefaultWith "licenseFiles" (listCodec relFileCodec) [] "License files" .= vendoredFulfilmentLicenseFiles
-        <*> optionalFieldWithOmittedDefaultWith "noticeFiles" (listCodec relFileCodec) [] "Source files with the notice" .= vendoredFulfilmentNoticeFiles
-        <*> optionalFieldWithOmittedDefault "spdxTexts" [] "Standard license texts" .= vendoredFulfilmentSpdxTexts
-        <*> optionalFieldWithOmittedDefault "texts" [] "Its notice given outright, as files" .= vendoredFulfilmentTexts
-        <*> optionalFieldWithOmittedDefault "inPartLicenseFiles" False "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles
+  codec = vendoredFulfilmentCodec
+
+{-# ANN vendoredFulfilmentCodec ("DisableMutations" :: String) #-}
+vendoredFulfilmentCodec :: JSONCodec VendoredFulfilment
+vendoredFulfilmentCodec =
+  object "VendoredFulfilment" $
+    VendoredFulfilment
+      <$> optionalFieldWithOmittedDefaultWith "licenseFiles" (listCodec relFileCodec) [] "License files" .= vendoredFulfilmentLicenseFiles
+      <*> optionalFieldWithOmittedDefaultWith "noticeFiles" (listCodec relFileCodec) [] "Source files with the notice" .= vendoredFulfilmentNoticeFiles
+      <*> optionalFieldWithOmittedDefault "spdxTexts" [] "Standard license texts" .= vendoredFulfilmentSpdxTexts
+      <*> optionalFieldWithOmittedDefault "texts" [] "Its notice given outright, as files" .= vendoredFulfilmentTexts
+      <*> optionalFieldWithOmittedDefault "inPartLicenseFiles" False "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles

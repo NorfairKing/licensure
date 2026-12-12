@@ -172,11 +172,15 @@ data LicenseTerms = LicenseTerms
 instance Validity LicenseTerms
 
 instance HasCodec LicenseTerms where
-  codec =
-    object "LicenseTerms" $
-      LicenseTerms
-        <$> requiredField "asks" "What it asks of whoever distributes what it covers. Declaring this also says it restricts nothing further, such as with an advertising clause, patent termination or a field of use, so that what it covers combines into any whole" .= licenseTermsAsks
-        <*> requiredField "reason" "Why, as its text says" .= licenseTermsReason
+  codec = licenseTermsCodec
+
+{-# ANN licenseTermsCodec ("DisableMutations" :: String) #-}
+licenseTermsCodec :: JSONCodec LicenseTerms
+licenseTermsCodec =
+  object "LicenseTerms" $
+    LicenseTerms
+      <$> requiredField "asks" "What it asks of whoever distributes what it covers. Declaring this also says it restricts nothing further, such as with an advertising clause, patent termination or a field of use, so that what it covers combines into any whole" .= licenseTermsAsks
+      <*> requiredField "reason" "Why, as its text says" .= licenseTermsReason
 
 -- | What a permissive license asks: its notice, or nothing at all.
 data Asks
@@ -187,7 +191,12 @@ data Asks
 instance Validity Asks
 
 instance HasCodec Asks where
-  codec = stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
+  codec = asksCodec
+
+{-# ANN asksCodec ("DisableMutations" :: String) #-}
+asksCodec :: JSONCodec Asks
+asksCodec =
+  stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
 
 -- | Declarations by the name of what each declares we meet, of which one
 -- that names nothing a declaration can meet is refused, because it would

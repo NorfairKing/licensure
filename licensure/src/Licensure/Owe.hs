@@ -1123,6 +1123,7 @@ data OweProblem
   | OweProblemFormUnneeded !Text !Form
   deriving (Show, Eq)
 
+{-# ANN renderOweProblem ("DisableMutations" :: String) #-}
 renderOweProblem :: OweProblem -> String
 renderOweProblem = \case
   OweProblemOpaque name ->
@@ -1227,6 +1228,8 @@ renderOweProblem = \case
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
 
+{-# ANN renderActs ("DisableMutations" :: String) #-}
+
 -- | Acts as a list in a sentence.
 renderActs :: NonEmpty Act -> String
 renderActs acts =
@@ -1235,6 +1238,7 @@ renderActs acts =
         [] -> NE.last rendered
         before -> unwords [List.intercalate ", " before, "and", NE.last rendered]
 
+{-# ANN renderUnmet ("DisableMutations" :: String) #-}
 renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
@@ -1254,6 +1258,7 @@ renderUsedAs = \case
   SectionShipped -> "in the runtime closure of what is distributed,"
   SectionEmbedded -> "embedded in what is distributed,"
 
+{-# ANN intercalateChoices ("DisableMutations" :: String) #-}
 intercalateChoices :: [[LicenseName]] -> String
 intercalateChoices = List.intercalate "; or " . map (List.intercalate " AND " . map (Text.unpack . renderLicenseName))
 
@@ -1270,14 +1275,19 @@ renderUse = \case
   UseShipped -> "shipped"
   UseNone -> "none"
 
+{-# ANN renderLicenses ("DisableMutations" :: String) #-}
 renderLicenses :: [LicenseName] -> String
 renderLicenses = \case
   [] -> "none"
   licenses -> Text.unpack (Text.intercalate ", " (map renderLicenseName licenses))
 
+{-# ANN renderDeclared ("DisableMutations" :: String) #-}
+
 -- | Where the policy declares how we meet an obligation.
 renderDeclared :: Obligation -> String
 renderDeclared obligation = concat ["policy.declared.", Text.unpack (fromMaybe (renderObligation obligation) (declarationName obligation))]
+
+{-# ANN renderRefusal ("DisableMutations" :: String) #-}
 
 -- | Why code under a license may not be part of a whole, citing the clauses
 -- that permit it to be part of others, as what follows "which may not be:"

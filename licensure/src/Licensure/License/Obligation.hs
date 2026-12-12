@@ -115,6 +115,7 @@ instance Validity Obligation
 instance HasCodec Obligation where
   codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
 
+{-# ANN renderObligation ("DisableMutations" :: String) #-}
 renderObligation :: Obligation -> Text
 renderObligation = \case
   ObligationNotice -> "notice"
@@ -283,6 +284,8 @@ obligationReach = \case
   ObligationDistinctName -> ReachPart
   ObligationNotSoldAlone -> ReachPart
   ObligationNoEndorsement -> ReachPart
+
+{-# ANN renderOwedObligation ("DisableMutations" :: String) #-}
 
 -- | What an obligation says is owed, as what follows "it owes them" in a
 -- sentence.

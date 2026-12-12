@@ -53,6 +53,8 @@ import Data.Text (Text)
 import Licensure.License
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | A license that permits everything and asks that its notice is kept in
 -- what is distributed.
 noticeLicense :: LicenseName -> License

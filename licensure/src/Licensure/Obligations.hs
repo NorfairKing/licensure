@@ -35,10 +35,14 @@ instance Validity Obligations
 -- [check:tag ObligationsFormat] People read this file to see why something is
 -- owed, so keep test_resources/obligations and the README in step with it.
 instance HasCodec Obligations where
-  codec =
-    object "Obligations" $
-      Obligations
-        <$> requiredField "parts" "Every part that is distributed" .= unObligations
+  codec = obligationsCodec
+
+{-# ANN obligationsCodec ("DisableMutations" :: String) #-}
+obligationsCodec :: JSONCodec Obligations
+obligationsCodec =
+  object "Obligations" $
+    Obligations
+      <$> requiredField "parts" "Every part that is distributed" .= unObligations
 
 data OwedPart = OwedPart
   { owedPartName :: !Text,
@@ -71,21 +75,25 @@ data OwedPart = OwedPart
 instance Validity OwedPart
 
 instance HasCodec OwedPart where
-  codec =
-    object "OwedPart" $
-      OwedPart
-        <$> requiredField "name" "Name" .= owedPartName
-        <*> requiredField "version" "Version" .= owedPartVersion
-        <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
-        <*> requiredField "form" "In which form it is in what is distributed: source, object or both" .= owedPartForm
-        <*> requiredField "licenses" "The licenses it is used under" .= owedPartLicenses
-        <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
-        <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
-        <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
-        <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedPartOwedTo
-        <*> optionalFieldWithOmittedDefault "changes" [] "The records of how its source was changed before it was built" .= owedPartChanges
-        <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
-        <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
+  codec = owedPartCodec
+
+{-# ANN owedPartCodec ("DisableMutations" :: String) #-}
+owedPartCodec :: JSONCodec OwedPart
+owedPartCodec =
+  object "OwedPart" $
+    OwedPart
+      <$> requiredField "name" "Name" .= owedPartName
+      <*> requiredField "version" "Version" .= owedPartVersion
+      <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
+      <*> requiredField "form" "In which form it is in what is distributed: source, object or both" .= owedPartForm
+      <*> requiredField "licenses" "The licenses it is used under" .= owedPartLicenses
+      <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
+      <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
+      <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
+      <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedPartOwedTo
+      <*> optionalFieldWithOmittedDefault "changes" [] "The records of how its source was changed before it was built" .= owedPartChanges
+      <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
+      <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
 
 data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,
@@ -98,12 +106,16 @@ data OwedVendored = OwedVendored
 instance Validity OwedVendored
 
 instance HasCodec OwedVendored where
-  codec =
-    object "OwedVendored" $
-      OwedVendored
-        <$> requiredField "name" "Name" .= owedVendoredName
-        <*> requiredField "licenses" "The licenses it is used under" .= owedVendoredLicenses
-        <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
+  codec = owedVendoredCodec
+
+{-# ANN owedVendoredCodec ("DisableMutations" :: String) #-}
+owedVendoredCodec :: JSONCodec OwedVendored
+owedVendoredCodec =
+  object "OwedVendored" $
+    OwedVendored
+      <$> requiredField "name" "Name" .= owedVendoredName
+      <*> requiredField "licenses" "The licenses it is used under" .= owedVendoredLicenses
+      <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
 
 data Overridden = Overridden
   { -- | Which of what licensure derived was decided by hand instead.
@@ -115,8 +127,12 @@ data Overridden = Overridden
 instance Validity Overridden
 
 instance HasCodec Overridden where
-  codec =
-    object "Overridden" $
-      Overridden
-        <$> requiredField "what" "What was overridden" .= overriddenWhat
-        <*> optionalFieldOrNull "reason" "Why" .= overriddenReason
+  codec = overriddenCodec
+
+{-# ANN overriddenCodec ("DisableMutations" :: String) #-}
+overriddenCodec :: JSONCodec Overridden
+overriddenCodec =
+  object "Overridden" $
+    Overridden
+      <$> requiredField "what" "What was overridden" .= overriddenWhat
+      <*> optionalFieldOrNull "reason" "Why" .= overriddenReason

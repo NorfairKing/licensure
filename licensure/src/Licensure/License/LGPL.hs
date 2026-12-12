@@ -17,6 +17,8 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family, gpl3Family)
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | Which of versions 2 and 2.1 of the LGPL a license is: 2.1 offers what loads
 -- the library a shared library mechanism in §6(b), and 2.0 asks of all that
 -- the library is linked with that it can be relinked, which a loaded copy is

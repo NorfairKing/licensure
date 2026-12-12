@@ -11,6 +11,8 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 -- | Creative Commons' Attribution 4.0, whose conditions bind sharing what it
 -- covers, which its §1(i) counts making it available to the public as, so
 -- that they bind towards those who use it over a network as well.

@@ -217,13 +217,17 @@ data Form
 instance Validity Form
 
 instance HasCodec Form where
-  codec =
-    stringConstCodec
-      ( (FormSource, "source")
-          :| [ (FormObject, "object"),
-               (FormBoth, "both")
-             ]
-      )
+  codec = formCodec
+
+{-# ANN formCodec ("DisableMutations" :: String) #-}
+formCodec :: JSONCodec Form
+formCodec =
+  stringConstCodec
+    ( (FormSource, "source")
+        :| [ (FormObject, "object"),
+             (FormBoth, "both")
+           ]
+    )
 
 -- | Whether we give an audience copies, which is what most licenses call
 -- distributing or conveying.

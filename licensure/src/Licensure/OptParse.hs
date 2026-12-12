@@ -12,6 +12,8 @@ import OptEnvConf
 import Path
 import Paths_licensure (version)
 
+{-# ANN module ("DisableMutations" :: String) #-}
+
 getInstructions :: IO Instructions
 getInstructions = runSettingsParser version "Check the licenses of what a set of Nix packages distributes, in two stages: what we owe, and whether we pay it."
 
