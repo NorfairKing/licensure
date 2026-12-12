@@ -2265,6 +2265,379 @@ spec = do
         noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/plain", ForeignSourceFiles [])]}
         `shouldBe` Right (Obligations [owed "plain" "1" SectionStatic [LicenseNameMIT] True False])
 
+    it "refuses each part in the whole a part asks to be offered under its license, however it is in it, and the code of others a part holds, but not what is only shipped beside it" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- ObligationDistinctName : gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
+                (static "holder") {packageKind = PackageKindNix},
+                package "loaded" "1" [ExpressionLeaf LicenseNameOpenSSL],
+                package "shipped" "1" [ExpressionLeaf LicenseNameOpenSSL]
+              ],
+            manifestParts = Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "ssl" [LicenseNameOpenSSL]] "Its lib holds ssl.")},
+            manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameOpenSSL] SectionEmbedded]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-loaded-1", StorePath "/nix/store/h-shipped-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-loaded-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL3Only
+              "holder"
+              Refusal
+                { refusalLicense = LicenseNameOpenSSL,
+                  refusalGrants = []
+                },
+            OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL3Only
+              "loaded"
+              Refusal
+                { refusalLicense = LicenseNameOpenSSL,
+                  refusalGrants = []
+                },
+            OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL3Only
+              "asset"
+              Refusal
+                { refusalLicense = LicenseNameOpenSSL,
+                  refusalGrants = []
+                }
+          ]
+
+    it "refuses a part in the whole that the code of others a part holds asks to be offered under its license" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "holder") {packageKind = PackageKindNix},
+                (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
+              ],
+            manifestParts = Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "g" [LicenseNameGPL2Only]] "Its lib holds g.")}
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "holder"
+              LicenseNameGPL2Only
+              "apache"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
+
+    it "refuses the code of others a part holds under a license that does not permit what we do with it" $
+      run
+        emptyManifest
+          { manifestPackages = [(static "holder") {packageKind = PackageKindNix}],
+            manifestParts = Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "u" [LicenseNameOther "LicenseRef-Unknown"]] "Its lib holds u.")}
+          }
+        noInputs
+        `shouldBe` Left [OweProblemForbidden "holder" (Just "u") "recipients" (LicenseNameOther "LicenseRef-Unknown") (ActRun :| [ActConvey, ActCombine])]
+
+    it "refuses an extra part under a license that does not permit what we do with it" $
+      run emptyManifest {manifestExtraParts = [ExtraPart "unread" "1" [LicenseNameOther "LicenseRef-Unknown"] SectionShipped]} noInputs
+        `shouldBe` Left [OweProblemForbidden "unread" Nothing "recipients" (LicenseNameOther "LicenseRef-Unknown") (ActRun :| [ActConvey])]
+
+    it "takes what licenses the policy declares to be used by the code of others parts hold, as the user or licensure declares or classifies it, and by extra parts, and reports one licensure knows though a part is under it" $
+      run
+        emptyManifest
+          { manifestPolicy = (manifestPolicy emptyManifest) {policyLicenseTerms = Map.fromList [(name, LicenseTerms AsksNotice "It asks that its notice be kept.") | name <- ["LicenseRef-Declared", "LicenseRef-Known", "LicenseRef-Classified", "LicenseRef-Extra", "MIT"]]},
+            manifestPackages =
+              [ (static "declared") {packageKind = PackageKindNix},
+                (static "known") {packageKind = PackageKindNix},
+                static "classified"
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("declared", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "d" [LicenseNameOther "LicenseRef-Declared"]] "Its lib holds d.")}),
+                  ("classified", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "c" [LicenseNameOther "LicenseRef-Classified"] ["cbits/"]] [])})
+                ],
+            manifestKnown = Map.singleton "known" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "k" [LicenseNameOther "LicenseRef-Known"]] "Its lib holds k.")},
+            manifestExtraParts = [ExtraPart "extra" "1" [LicenseNameOther "LicenseRef-Extra"] SectionStatic]
+          }
+        noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/classified") (ForeignSourceFiles ["cbits/c.c"])}
+        `shouldBe` Left [OweProblemLicenseTermsUnneeded "MIT"]
+
+    it "keeps every declaration that something owed asks for, though nothing owed asks for what the GPL asks" $
+      run
+        emptyManifest
+          { manifestPolicy =
+              Policy
+                (Map.singleton "readers" recipients {audienceAdvertising = AdvertisingDone})
+                (Map.fromList [(ObligationAdvertisingAcknowledgement, "Our advertising acknowledges it."), (ObligationNoEndorsement, "Our advertising names no one.")])
+                Map.empty,
+            manifestPackages = [(static "adv") {packageLicenses = [ExpressionLeaf LicenseNameBSD4Clause]}]
+          }
+        noInputs
+        `shouldBe` Right (Obligations [(owed "adv" "1" SectionStatic [LicenseNameBSD4Clause] True False) {owedPartOwedTo = Map.singleton "readers" [ObligationNotice, ObligationAdvertisingAcknowledgement, ObligationNoEndorsement]}])
+
+    it "waives only the notice of a part where an override says its notice is not owed" $
+      run
+        emptyManifest
+          { manifestPolicy = declaring gplDeclared,
+            manifestPackages = [package "s" "2" [ExpressionLeaf LicenseNameGPL3Only]],
+            manifestParts = Map.singleton "s" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "Its notice is in the documentation we ship.")}
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-2"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "s" "2" SectionShipped [LicenseNameGPL3Only] False True)
+                  { owedPartOwedTo = Map.singleton "recipients" (ObligationSource : gplDeclared),
+                    owedPartOverridden = [Overridden "obligations.notice" (Just "Its notice is in the documentation we ship.")]
+                  }
+              ]
+          )
+
+    it "refuses a part that asks for the whole to be offered under its license, where a license of what is ours, which permits everything, may not be" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameGPL2Only])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "agpl") {packageLicenses = [ExpressionLeaf LicenseNameAGPL3Only]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left
+          [ OweProblemUnmet
+              "agpl"
+              Nothing
+              "recipients"
+              (Activation LicenseNameAGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameAGPL3Only))
+              ( UnmetOurWorkIncompatible
+                  ( IncompatibilityRefused
+                      ( Refusal
+                          { refusalLicense = LicenseNameGPL2Only,
+                            refusalGrants = []
+                          }
+                          :| []
+                      )
+                  )
+              )
+          ]
+
+    it "takes no one to use an extra part, or the code of others a part holds, over a network where an override says they never interact with it" $ do
+      let neverInteract = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
+      run
+        emptyManifest
+          { manifestPolicy =
+              Policy
+                ( Map.singleton
+                    "users"
+                    recipients
+                      { audienceBinaries = BinariesWithheld,
+                        audienceNetwork = NetworkInteraction
+                      }
+                )
+                Map.empty
+                Map.empty,
+            manifestPackages = [(static "holder") {packageKind = PackageKindNix}],
+            manifestParts =
+              Map.fromList
+                [ ( "holder",
+                    emptyPartOverride
+                      { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only]] "Its lib holds a."),
+                        partOverrideObligations = neverInteract
+                      }
+                  ),
+                  ("web", emptyPartOverride {partOverrideObligations = neverInteract})
+                ],
+            manifestExtraParts = [ExtraPart "web" "1" [LicenseNameAGPL3Only] SectionStatic]
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "holder" "1" SectionStatic [LicenseNameMIT] False False)
+                  { owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] Map.empty],
+                    owedPartOverridden =
+                      [ Overridden "vendored" (Just "Its lib holds a."),
+                        Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")
+                      ]
+                  },
+                OwedPart "web" "1" SectionStatic FormObject [LicenseNameAGPL3Only] Nothing Nothing [] Map.empty [] [] [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")]
+              ]
+          )
+
+    it "takes the form the user's override of a part says, and what of it the packages of its name and version hold, and says nothing of a form licensure knows that is the one it finds" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ static "sources",
+                static "known",
+                package "dup" "1" [ExpressionLeaf LicenseNameMIT],
+                (package "dup" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageKey = "/drv/dup-scripts",
+                    packageOutputs = [Output "out" (StorePath "/nix/store/h-dup-scripts")]
+                  }
+              ],
+            manifestParts = Map.singleton "sources" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Its headers are all it compiles in.")},
+            manifestKnown = Map.singleton "known" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a library.")}
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-dup-1", StorePath "/nix/store/h-dup-scripts"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-dup-scripts"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "known" "1" SectionStatic [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "form" (Just "It is a library.")]},
+                (owed "sources" "1" SectionStatic [LicenseNameMIT] True False)
+                  { owedPartForm = FormSource,
+                    owedPartOverridden = [Overridden "form" (Just "Its headers are all it compiles in.")]
+                  },
+                (owed "dup" "1" SectionShipped [LicenseNameMIT] True False) {owedPartForm = FormBoth}
+              ]
+          )
+
+    it "takes the form of an extra part the user's override says, and reports one that is the form licensure takes, but not one licensure knows" $ do
+      let manifest =
+            emptyManifest
+              { manifestPolicy = declaring [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations],
+                manifestParts = Map.singleton "fonts" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "They are font sources.")},
+                manifestKnown = Map.singleton "known" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It is a bundle.")},
+                manifestExtraParts =
+                  [ ExtraPart "fonts" "1" [LicenseNameGPL3Only] SectionShipped,
+                    ExtraPart "known" "1" [LicenseNameMIT] SectionShipped
+                  ]
+              }
+      run manifest noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart "fonts" "1" SectionShipped FormSource [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations]) [] [] [],
+                OwedPart "known" "1" SectionShipped FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] []
+              ]
+          )
+      run
+        manifest
+          { manifestParts = Map.singleton "same" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It is a bundle.")},
+            manifestExtraParts =
+              [ ExtraPart "same" "1" [LicenseNameMIT] SectionShipped,
+                ExtraPart "gpl" "1" [LicenseNameGPL3Only] SectionShipped
+              ]
+          }
+        noInputs
+        `shouldBe` Left
+          [ OweProblemFormUnneeded "same" FormBoth,
+            OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL3Only "§1 and §6" ObligationBuildScripts) UnmetUndeclared
+          ]
+
+    it "holds the code of others a part holds, in the form its override says, and an extra part, to what is ours being offered under its licenses" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "holder") {packageKind = PackageKindNix}
+              ],
+            manifestParts =
+              Map.singleton
+                "holder"
+                emptyPartOverride
+                  { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "g" [LicenseNameGPL3Only]] "Its lib holds g."),
+                    partOverrideForm = Just (FormOverride FormSource "It compiles g in from its headers.")
+                  },
+            manifestExtraParts = [ExtraPart "e" "1" [LicenseNameGPL3Only] SectionStatic]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart "e" "1" SectionStatic FormObject [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationCombinedUnder LicenseNameGPL3Only, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts]) [] [] [],
+                (owed "holder" "1" SectionStatic [LicenseNameMIT] True False)
+                  { owedPartForm = FormSource,
+                    owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationNotice, ObligationCombinedUnder LicenseNameGPL3Only, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices])],
+                    owedPartOverridden =
+                      [ Overridden "vendored" (Just "Its lib holds g."),
+                        Overridden "form" (Just "It compiles g in from its headers.")
+                      ]
+                  }
+              ]
+          )
+
+    it "holds the code of others in what is ours to what its licenses ask of object code compiled into it, modified where what is ours is, and given to those it is given to" $ do
+      let manifest =
+            emptyManifest
+              { manifestPolicy = declaring [ObligationEligibleCompilation],
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (cLibrary "app")
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageChanges = [StorePath "/changes/app"]
+                      }
+                  ],
+                manifestParts = Map.singleton "app" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "apache" [LicenseNameApache2], VendoredCode "gccrt" [LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31]] "It holds them.")}
+              }
+      let inputs =
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-app-1"],
+                oweInputsChanged = Map.singleton (StorePath "/changes/app") ["app.c"]
+              }
+      run manifest inputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "app" "1" SectionStatic [LicenseNameMIT] False False)
+                  { owedPartChanges = [StorePath "/changes/app"],
+                    owedPartVendored =
+                      [ OwedVendored "apache" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice, ObligationChangedFiles]),
+                        OwedVendored "gccrt" [LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31] (Map.singleton "recipients" [ObligationEligibleCompilation])
+                      ],
+                    owedPartOverridden = [Overridden "vendored" (Just "It holds them.")]
+                  }
+              ]
+          )
+      run
+        manifest
+          { manifestPolicy =
+              Policy
+                ( Map.fromList
+                    [ ("recipients", recipients),
+                      ( "users",
+                        recipients
+                          { audienceBinaries = BinariesWithheld,
+                            audienceNetwork = NetworkInteraction
+                          }
+                      )
+                    ]
+                )
+                (Map.singleton ObligationEligibleCompilation "Only GCC compiles it.")
+                Map.empty
+          }
+        inputs {oweInputsChanged = Map.empty}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "app" "1" SectionStatic [LicenseNameMIT] False False)
+                  { owedPartVendored =
+                      [ OwedVendored "apache" [LicenseNameApache2] (Map.singleton "recipients" [ObligationNotice]),
+                        OwedVendored "gccrt" [LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31] (Map.singleton "recipients" [ObligationEligibleCompilation])
+                      ],
+                    owedPartOverridden = [Overridden "vendored" (Just "It holds them.")]
+                  }
+              ]
+          )
+
   describe "bestChoice" $ do
     -- What each choice owes: the GPL its source and notice, MIT and Apache
     -- their notice, and CC0 nothing.
@@ -2279,6 +2652,22 @@ spec = do
         (== LicenseNameApache2)
         ([LicenseNameGPL3Only] :| [[LicenseNameMIT], [LicenseNameApache2], [LicenseNameCC0]])
         `shouldBe` Just [LicenseNameApache2]
+
+    it "takes one that asks nothing of the whole a part is in over one that does, then nothing of what is ours, then nothing of its own source, before what its notices cost" $ do
+      let reaching licenses =
+            concat
+              [ [ObligationCombinedUnder LicenseNameGPL3Only | LicenseNameGPL3Only `elem` licenses],
+                [ObligationRelinkable | LicenseNameLGPL3Only `elem` licenses],
+                [ObligationSource | LicenseNameMPL2 `elem` licenses],
+                [ObligationNotice | LicenseNameMIT `elem` licenses]
+              ]
+      map
+        (bestChoice (const True) reaching (const True))
+        [ [LicenseNameGPL3Only] :| [[LicenseNameLGPL3Only]],
+          [LicenseNameLGPL3Only] :| [[LicenseNameMPL2]],
+          [LicenseNameMPL2] :| [[LicenseNameMIT]]
+        ]
+        `shouldBe` [Just [LicenseNameLGPL3Only], Just [LicenseNameMPL2], Just [LicenseNameMIT]]
 
   describe "resolveGraph" $ do
     let node key =
@@ -2436,6 +2825,7 @@ spec = do
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(b)" ObligationReplaceable) UnmetWithoutReplacing,
               OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
               OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
+              OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
               OweProblemVendoredUnlicensed "a" "v",
               OweProblemLicenseTermsUnneeded "LicenseRef-a",
               OweProblemCombinationRefused
@@ -2453,6 +2843,14 @@ spec = do
                 Refusal
                   { refusalLicense = LicenseNameOpenSSL,
                     refusalGrants = []
+                  },
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameEUPL12
+                "d"
+                Refusal
+                  { refusalLicense = LicenseNameLGPL21Only,
+                    refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
                   },
               OweProblemUnmet
                 "a"
@@ -2519,5 +2917,6 @@ spec = do
               OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
               OweProblemChoiceUnneeded "a",
               OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
-              OweProblemCopyrightHeldUnneeded "a"
+              OweProblemCopyrightHeldUnneeded "a",
+              OweProblemFormUnneeded "a" FormBoth
             ]
