@@ -34,9 +34,9 @@ bisonException22 =
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
         [ clause "its special exception" (conveyed .&& combined) (obliges ObligationNoParserGenerator),
-          clause "its special exception" combined (waives (WaiverAllBut [ObligationNoParserGenerator])),
-          clause "its special exception" combined (permitsWholeUnder WholeLicensesAny)
-        ]
+          clause "its special exception" combined (waives (WaiverAllBut [ObligationNoParserGenerator]))
+        ],
+      exceptionWholeGrants = [permitsWholeUnder "its special exception" WholeFormsAny WholeLicensesAny]
     }
 
 -- | The exception of the FSF that lets any program link the compiled file it
@@ -51,9 +51,9 @@ gccException20 =
     { exceptionName = ExceptionNameGCC20,
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater],
       exceptionClauses =
-        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated, ObligationChangesLicensed])),
-          clause "its permission to link the compiled file into combinations" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
-        ]
+        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated, ObligationChangesLicensed]))
+        ],
+      exceptionWholeGrants = [permitsWholeUnder "its permission to link the compiled file into combinations" WholeFormsObjectCode WholeLicensesAny]
     }
 
 -- | The exception for the runtime of GCC, under version 3 of the GPL, which
@@ -69,9 +69,9 @@ gccException31 =
       exceptionLicenses = [LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
         [ clause "§1" (conveyed .&& combinedObjectCode) (obliges ObligationEligibleCompilation),
-          clause "§1" combinedObjectCode (waives (WaiverAllBut [ObligationEligibleCompilation])),
-          clause "§1" combinedObjectCode (permitsWholeUnder WholeLicensesAny)
-        ]
+          clause "§1" combinedObjectCode (waives (WaiverAllBut [ObligationEligibleCompilation]))
+        ],
+      exceptionWholeGrants = [permitsWholeUnder "§1" WholeFormsObjectCode WholeLicensesAny]
     }
 
 -- | LLVM's exception to Apache 2.0, which licensure takes to add nothing to
@@ -89,5 +89,6 @@ llvmException =
   Exception
     { exceptionName = ExceptionNameLLVM,
       exceptionLicenses = [LicenseNameApache2],
-      exceptionClauses = []
+      exceptionClauses = [],
+      exceptionWholeGrants = []
     }

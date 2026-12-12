@@ -19,6 +19,8 @@ module Licensure.License
     License (..),
     Clause (..),
     Effect (..),
+    WholeClause (..),
+    WholeForms (..),
     WholeLicenses (..),
     Waiver (..),
 
@@ -93,6 +95,13 @@ data License = License
     -- | Every clause that permits something or obliges us to something.
     -- What no clause permits, the license does not permit.
     licenseClauses :: ![Clause],
+    -- | Every clause that permits what it covers to be part of a whole offered
+    -- under other licenses, which a license that obliges us to offer the whole
+    -- of what its code is part of under it needs of every other part of that
+    -- whole.
+    -- Offering it under the license itself needs no clause, because that is
+    -- what the license is.
+    licenseWholeGrants :: ![WholeClause],
     -- | The licenses that what is offered under it may be offered under
     -- instead, besides itself, such as the later versions an "or later"
     -- license names: a whole offered under it may be offered under any of
@@ -114,16 +123,30 @@ data Clause = Clause
 
 data Effect
   = EffectPermits !Act
-  | -- | Permits what it covers to be part of a whole offered under other
-    -- licenses, which a license that obliges us to offer the whole of what
-    -- its code is part of under it needs of every other part of that whole.
-    -- Offering it under the license itself needs no clause, because that is
-    -- what the license is.
-    EffectPermitsWholeUnder !WholeLicenses
   | EffectObliges !Obligation
   | -- | Waives obligations that other clauses oblige us to, which is what
     -- an exception to a license does.
     EffectWaives !Waiver
+  deriving (Show, Eq)
+
+-- | A clause that permits what a license covers, in some form, to be part of
+-- a whole offered under other licenses.
+data WholeClause = WholeClause
+  { wholeClauseCitation :: !Text,
+    wholeClauseForms :: !WholeForms,
+    wholeClauseLicenses :: !WholeLicenses
+  }
+  deriving (Show, Eq)
+
+-- | In which forms what is part of a whole may be for a clause to permit
+-- that.
+-- That it is combined into the whole is what being part of it is, so its
+-- form is all else a clause can ask of it.
+data WholeForms
+  = WholeFormsAny
+  | -- | As object code alone, which is what the exceptions for compiled code
+    -- are about: a copy that is also in source form is not.
+    WholeFormsObjectCode
   deriving (Show, Eq)
 
 -- | Which obligations a clause waives.
@@ -142,7 +165,8 @@ data Exception = Exception
     -- | The licenses its text is an exception to, with which alone it means
     -- what its clauses say.
     exceptionLicenses :: ![LicenseName],
-    exceptionClauses :: ![Clause]
+    exceptionClauses :: ![Clause],
+    exceptionWholeGrants :: ![WholeClause]
   }
 
 -- | A license with an exception, which a whole offered under it may be
@@ -153,6 +177,7 @@ withException license exception =
   License
     { licenseName = LicenseNameWith (licenseName license) (exceptionName exception),
       licenseClauses = licenseClauses license ++ exceptionClauses exception,
+      licenseWholeGrants = licenseWholeGrants license ++ exceptionWholeGrants exception,
       licenseVersions = [LicenseNameWith version (exceptionName exception) | version <- licenseVersions license, version `elem` exceptionLicenses exception]
     }
 
@@ -418,16 +443,25 @@ data WholeGrant = WholeGrant
   }
   deriving (Show, Eq)
 
-wholeGrants :: License -> Activity -> [WholeGrant]
-wholeGrants license activity =
-  [ WholeGrant
-      { wholeGrantLicense = licenseName license,
-        wholeGrantCitation = clauseCitation licenseClause,
-        wholeGrantLicenses = wholes
-      }
-  | licenseClause@Clause {clauseEffect = EffectPermitsWholeUnder wholes} <- licenseClauses license,
-    satisfies activity (clauseCondition licenseClause)
-  ]
+-- | The clauses of a license that permit what it covers, in a form, to be
+-- part of a whole offered under other licenses.
+wholeGrants :: License -> Form -> [WholeGrant]
+wholeGrants license form =
+  let inForm :: WholeForms -> Bool
+      inForm = \case
+        WholeFormsAny -> True
+        WholeFormsObjectCode -> case form of
+          FormObject -> True
+          FormSource -> False
+          FormBoth -> False
+   in [ WholeGrant
+          { wholeGrantLicense = licenseName license,
+            wholeGrantCitation = wholeClauseCitation wholeClause,
+            wholeGrantLicenses = wholeClauseLicenses wholeClause
+          }
+      | wholeClause <- licenseWholeGrants license,
+        inForm (wholeClauseForms wholeClause)
+      ]
 
 clause :: Text -> Condition -> Effect -> Clause
 clause = Clause
@@ -449,8 +483,8 @@ permitsEveryAct license =
     (\act -> any (\licenseClause -> clauseCondition licenseClause == always && clauseEffect licenseClause == permits act) (licenseClauses license))
     [minBound .. maxBound]
 
-permitsWholeUnder :: WholeLicenses -> Effect
-permitsWholeUnder = EffectPermitsWholeUnder
+permitsWholeUnder :: Text -> WholeForms -> WholeLicenses -> WholeClause
+permitsWholeUnder = WholeClause
 
 obliges :: Obligation -> Effect
 obliges = EffectObliges

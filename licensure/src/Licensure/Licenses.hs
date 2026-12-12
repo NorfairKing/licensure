@@ -125,6 +125,7 @@ licenseUnder policy name = case licenseFor name of
       License
         { licenseName = name,
           licenseClauses = [],
+          licenseWholeGrants = [],
           licenseVersions = []
         }
 
@@ -137,11 +138,11 @@ declaredLicense name terms =
       licenseClauses =
         concat
           [ permitsEverything "the policy",
-            [clause "the policy" always (permitsWholeUnder WholeLicensesAny)],
             case licenseTermsAsks terms of
               AsksNotice -> [clause "the policy" conveyed (obliges ObligationNotice)]
               AsksNothing -> []
           ],
+      licenseWholeGrants = [permitsWholeUnder "the policy" WholeFormsAny WholeLicensesAny],
       licenseVersions = []
     }
 
@@ -155,12 +156,12 @@ data Refusal = Refusal
   }
   deriving (Show, Eq)
 
--- | Why code under one license, used as an activity, may not be part of a
--- whole offered under another, if it may not: no clause of any version it
+-- | Why code under one license, in a form, may not be part of a whole offered
+-- under another, if it may not: no clause of any version it
 -- may be used under permits that license, or any version a whole under that
 -- license may be offered under instead, and neither is one of those versions.
-combinationRefusal :: Policy -> Activity -> LicenseName -> LicenseName -> Maybe Refusal
-combinationRefusal policy activity name target =
+combinationRefusal :: Policy -> Form -> LicenseName -> LicenseName -> Maybe Refusal
+combinationRefusal policy form name target =
   let versionsOf :: LicenseName -> [LicenseName]
       versionsOf license = license : licenseVersions (licenseUnder policy license)
       wholeVersions = versionsOf target
@@ -172,7 +173,7 @@ combinationRefusal policy activity name target =
           -- [allow:HsNoCatchAllOwnSum] Only a license with an exception has one
           -- without it, whatever licenses are added.
           _ -> []
-      grants = concatMap (\version -> wholeGrants (licenseUnder policy version) activity) (versionsOf name)
+      grants = concatMap (\version -> wholeGrants (licenseUnder policy version) form) (versionsOf name)
       grantsWhole :: WholeGrant -> Bool
       grantsWhole grant = case wholeGrantLicenses grant of
         WholeLicensesAny -> True

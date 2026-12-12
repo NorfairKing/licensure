@@ -33,7 +33,7 @@ spec = do
               ( concat [Text.unpack (renderLicenseName license), ":"]
                   : [ Text.unpack (renderLicenseName target)
                     | target <- knownLicenseNames ++ [other],
-                      isNothing (ourWorkIncompatibility policy (OurWorkLicensed (([license] :| []) :| [])) recipients target)
+                      isNothing (ourWorkIncompatibility policy (OurWorkLicensed (([license] :| []) :| [])) target)
                     ]
               )
           | let other = LicenseNameOther "Some-License",
@@ -41,12 +41,11 @@ spec = do
           ]
 
     it "permits nothing proprietary to be part of anything" $
-      forAllValid $ \audience ->
-        forAllValid $ \target ->
-          ourWorkIncompatibility policy OurWorkProprietary audience target `shouldBe` Just IncompatibilityProprietary
+      forAllValid $ \target ->
+        ourWorkIncompatibility policy OurWorkProprietary target `shouldBe` Just IncompatibilityProprietary
 
     it "permits what is ours to be part of a whole only where every part of it permits that, citing what refuses" $
-      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT] :| []) :| [[LicenseNameOpenSSL] :| []])) recipients LicenseNameGPL3Only
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT] :| []) :| [[LicenseNameOpenSSL] :| []])) LicenseNameGPL3Only
         `shouldBe` Just
           ( IncompatibilityRefused
               ( Refusal
@@ -57,11 +56,14 @@ spec = do
               )
           )
 
+    it "takes what is ours to be compiled in as object code, which an exception for object code lets be part of any whole" $
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20] :| []) :| [])) LicenseNameGPL3Only `shouldBe` Nothing
+
     it "permits what is ours to be part of a whole where any of its choices does" $
-      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| [[LicenseNameMIT]]) :| [])) recipients LicenseNameGPL3Only `shouldBe` Nothing
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| [[LicenseNameMIT]]) :| [])) LicenseNameGPL3Only `shouldBe` Nothing
 
     it "cites each license that refuses once, however many parts of ours are under it" $
-      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| []) :| [[LicenseNameOther "Some-License"] :| [], [LicenseNameOpenSSL] :| []])) recipients LicenseNameGPL3Only
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| []) :| [[LicenseNameOther "Some-License"] :| [], [LicenseNameOpenSSL] :| []])) LicenseNameGPL3Only
         `shouldBe` Just
           ( IncompatibilityRefused
               ( Refusal
@@ -77,7 +79,7 @@ spec = do
           )
 
     it "permits a part of ours to be part of a whole only where every license it is under at once does" $
-      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT, LicenseNameOpenSSL] :| []) :| [])) recipients LicenseNameGPL3Only
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT, LicenseNameOpenSSL] :| []) :| [])) LicenseNameGPL3Only
         `shouldBe` Just
           ( IncompatibilityRefused
               ( Refusal

@@ -797,7 +797,7 @@ spec = do
         Just license <- [licenseFor name],
         other <-
           licenseVersions license
-            ++ [target | Clause {clauseEffect = EffectPermitsWholeUnder (WholeLicensesOnly targets)} <- licenseClauses license, target <- targets],
+            ++ [target | WholeClause {wholeClauseLicenses = WholeLicensesOnly targets} <- licenseWholeGrants license, target <- targets],
         Nothing <- [licenseFor other]
       ]
         `shouldBe` []
@@ -824,6 +824,7 @@ spec = do
         `shouldBe` License
           { licenseName = LicenseNameOther "Some-License",
             licenseClauses = [],
+            licenseWholeGrants = [],
             licenseVersions = []
           }
 
@@ -832,19 +833,17 @@ spec = do
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
   describe "combinationRefusal" $ do
-    let combinedActivity = activityOf SectionStatic FormObject ModifiedUnchanged recipients
-
     it "permits code under every license to be part of a whole under that same license" $
-      forAllValid $ \activity ->
+      forAllValid $ \form ->
         forAllValid $ \name ->
-          combinationRefusal policy activity name name `shouldBe` Nothing
+          combinationRefusal policy form name name `shouldBe` Nothing
 
     it "permits what a license the policy declares covers to be part of any whole" $
-      combinationRefusal policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} combinedActivity (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
+      combinationRefusal policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} FormObject (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
         `shouldBe` Nothing
 
     it "permits what a license nobody read covers to be part of no whole but one under itself, as no clause of it permits that" $
-      map (combinationRefusal policy combinedActivity (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
+      map (combinationRefusal policy FormObject (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
         `shouldBe` [ Just
                        Refusal
                          { refusalLicense = LicenseNameOther "Some-License",
@@ -859,14 +858,14 @@ spec = do
                    ]
 
     it "permits code under an or-later license to be part of whatever a later version of it permits" $
-      map (combinationRefusal policy combinedActivity LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
+      map (combinationRefusal policy FormObject LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
         `shouldBe` [Nothing, Nothing]
 
     it "permits code under the GPL 2 or later to be part of a whole under the GPL 1 or later, which may be offered under the GPL 2" $
-      combinationRefusal policy combinedActivity LicenseNameGPL2OrLater LicenseNameGPL1OrLater `shouldBe` Nothing
+      combinationRefusal policy FormObject LicenseNameGPL2OrLater LicenseNameGPL1OrLater `shouldBe` Nothing
 
     it "cites the clause that permits code to be part of other wholes, where it refuses one" $
-      combinationRefusal policy combinedActivity LicenseNameApache2 LicenseNameGPL2Only
+      combinationRefusal policy FormObject LicenseNameApache2 LicenseNameGPL2Only
         `shouldBe` Just
           Refusal
             { refusalLicense = LicenseNameApache2,
@@ -874,7 +873,7 @@ spec = do
             }
 
     it "cites the clauses of every version an or-later license may be used under, where it refuses a whole" $
-      combinationRefusal policy combinedActivity LicenseNameLGPL21OrLater LicenseNameEUPL12
+      combinationRefusal policy FormObject LicenseNameLGPL21OrLater LicenseNameEUPL12
         `shouldBe` Just
           Refusal
             { refusalLicense = LicenseNameLGPL21OrLater,
@@ -887,7 +886,7 @@ spec = do
             }
 
     it "cites the clauses of every version an or-later license of the GPL family may be used under, where it refuses a whole" $
-      map (\name -> combinationRefusal policy combinedActivity name LicenseNameMIT) [LicenseNameGPL1OrLater, LicenseNameGPL2OrLater, LicenseNameGPL3OrLater, LicenseNameAGPL3OrLater, LicenseNameLGPL2OrLater]
+      map (\name -> combinationRefusal policy FormObject name LicenseNameMIT) [LicenseNameGPL1OrLater, LicenseNameGPL2OrLater, LicenseNameGPL3OrLater, LicenseNameAGPL3OrLater, LicenseNameLGPL2OrLater]
         `shouldBe` [ Just
                        Refusal
                          { refusalLicense = LicenseNameGPL1OrLater,
@@ -935,7 +934,7 @@ spec = do
                    ]
 
     it "permits code under MPL 2.0 to be part of a whole under a secondary license, but not code that its Exhibit B says is incompatible with them" $
-      map (\name -> combinationRefusal policy combinedActivity name LicenseNameGPL2Only) [LicenseNameMPL2, LicenseNameMPL2NoCopyleftException]
+      map (\name -> combinationRefusal policy FormObject name LicenseNameGPL2Only) [LicenseNameMPL2, LicenseNameMPL2NoCopyleftException]
         `shouldBe` [ Nothing,
                      Just
                        Refusal
@@ -945,7 +944,7 @@ spec = do
                    ]
 
     it "permits code under Apache 2.0 with LLVM's exception to be part of no whole under the GPL 2, as the exception permits that only where a court finds the two conflict" $
-      map (combinationRefusal policy combinedActivity (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL3Only, LicenseNameGPL2Only]
+      map (combinationRefusal policy FormObject (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM)) [LicenseNameGPL3Only, LicenseNameGPL2Only]
         `shouldBe` [ Nothing,
                      Just
                        Refusal
@@ -955,10 +954,10 @@ spec = do
                          }
                    ]
 
-    it "permits what an exception covers to be part of any whole only where it is combined, as the exception says" $
+    it "permits what an exception for object code covers to be part of any whole only as object code alone, as the exception says" $
       map
-        (\use -> combinationRefusal policy (activityOf use FormObject ModifiedUnchanged recipients) (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
-        [SectionStatic, SectionShipped]
+        (\form -> combinationRefusal policy form (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
+        [FormObject, FormBoth]
         `shouldBe` [ Nothing,
                      Just
                        Refusal
@@ -969,7 +968,7 @@ spec = do
 
     it "permits what a license with an exception covers to be part of whatever the license without it permits, as the exception only adds permissions" $
       map
-        (\(name, target) -> combinationRefusal policy (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients) name target)
+        (\(name, target) -> combinationRefusal policy FormBoth name target)
         [ (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, LicenseNameGPL2Only),
           (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, LicenseNameGPL3Only),
           (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31, LicenseNameAGPL3Only)

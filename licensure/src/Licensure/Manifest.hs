@@ -622,11 +622,21 @@ data Waived = Waived
 instance Validity Waived
 
 instance HasCodec Waived where
-  codec =
-    bimapCodec
-      (\owed -> if owed then Left "An override can only say that an obligation is not owed, as false; true would change nothing." else Right Waived)
-      (const False)
-      codec
+  codec = waivedCodec
+
+-- Waived has one value, which is written as false, so a mutant of how it is
+-- written that still writes false is the same codec.
+{-# ANN waivedCodec ("DisableMutation: ConstBool" :: String) #-}
+waivedCodec :: JSONCodec Waived
+waivedCodec = bimapCodec readWaived writtenWaived codec
+
+-- | That an obligation is not owed, as an override can only say, as false.
+-- [allow:HsNoStringError] bimapCodec takes what it cannot read as a String.
+readWaived :: Bool -> Either String Waived
+readWaived owed = if owed then Left "An override can only say that an obligation is not owed, as false; true would change nothing." else Right Waived
+
+writtenWaived :: Waived -> Bool
+writtenWaived Waived = False
 
 data ExtraPart = ExtraPart
   { extraPartName :: !Text,

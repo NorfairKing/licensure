@@ -72,6 +72,7 @@ gpl1OrLater =
   License
     { licenseName = LicenseNameGPL1OrLater,
       licenseClauses = gpl2Clauses GplVersion1 LicenseNameGPL1OrLater,
+      licenseWholeGrants = [],
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
@@ -80,6 +81,7 @@ gpl2Only =
   License
     { licenseName = LicenseNameGPL2Only,
       licenseClauses = gpl2Clauses GplVersion2 LicenseNameGPL2Only,
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -88,13 +90,14 @@ gpl2OrLater =
   License
     { licenseName = LicenseNameGPL2OrLater,
       licenseClauses = gpl2Clauses GplVersion2 LicenseNameGPL2OrLater,
+      licenseWholeGrants = [],
       licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameGPL3OrLater]
     }
 
 -- | That §13 of the GPL 3 permits its code to be combined with code under
 -- the AGPL 3 into one work.
-gplJointCombination :: Clause
-gplJointCombination = clause "§13" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]))
+gplJointCombination :: WholeClause
+gplJointCombination = permitsWholeUnder "§13" WholeFormsAny (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
 
 -- | Version 3 of the GPL, which the AGPL numbers its clauses like: §4 and §5
 -- are about copies of its source, and §6 about copies in object form, which
@@ -130,7 +133,8 @@ gpl3Only :: License
 gpl3Only =
   License
     { licenseName = LicenseNameGPL3Only,
-      licenseClauses = gpl3Clauses LicenseNameGPL3Only ++ [gplJointCombination],
+      licenseClauses = gpl3Clauses LicenseNameGPL3Only,
+      licenseWholeGrants = [gplJointCombination],
       licenseVersions = []
     }
 
@@ -138,7 +142,8 @@ gpl3OrLater :: License
 gpl3OrLater =
   License
     { licenseName = LicenseNameGPL3OrLater,
-      licenseClauses = gpl3Clauses LicenseNameGPL3OrLater ++ [gplJointCombination],
+      licenseClauses = gpl3Clauses LicenseNameGPL3OrLater,
+      licenseWholeGrants = [gplJointCombination],
       licenseVersions = [LicenseNameGPL3Only]
     }
 
@@ -155,18 +160,21 @@ agpl3Clauses name =
             clause "§5(c), as §13 conveys its source to them" (usedOverNetwork .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
             clause "§10, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
             clause "§11 and §12, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoConflictingObligations),
-            clause "§13" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder name)),
-            -- What the GPL 3 says of combining its code with the AGPL's, the
-            -- other way around.
-            clause "§13" combined (permitsWholeUnder (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater]))
+            clause "§13" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder name))
           ]
         ]
+
+-- | What the GPL 3 says of combining its code with the AGPL's, the other way
+-- around.
+agplJointCombination :: WholeClause
+agplJointCombination = permitsWholeUnder "§13" WholeFormsAny (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater])
 
 agpl3Only :: License
 agpl3Only =
   License
     { licenseName = LicenseNameAGPL3Only,
       licenseClauses = agpl3Clauses LicenseNameAGPL3Only,
+      licenseWholeGrants = [agplJointCombination],
       licenseVersions = []
     }
 
@@ -175,5 +183,6 @@ agpl3OrLater =
   License
     { licenseName = LicenseNameAGPL3OrLater,
       licenseClauses = agpl3Clauses LicenseNameAGPL3OrLater,
+      licenseWholeGrants = [agplJointCombination],
       licenseVersions = [LicenseNameAGPL3Only]
     }

@@ -31,6 +31,7 @@ advertisingLicense name noticeCitation advertisingCitation endorsementCitation =
               clause endorsementCitation advertised (obliges ObligationNoEndorsement)
             ]
           ],
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -57,6 +58,7 @@ bsd43Tahoe =
           clause "that advertising materials acknowledge the University" advertised (obliges ObligationAdvertisingAcknowledgement),
           clause "its permission notice" advertised (obliges ObligationNoEndorsement)
         ],
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -92,5 +94,6 @@ rsaMD =
           clause "that material mentioning a derived work identifies it as derived from RSA's" ((conveyed .|| networkInteraction) .&& modified) (obliges ObligationMaterialsAcknowledgement),
           clause "that material mentioning it identifies it as RSA's" advertised (obliges ObligationAdvertisingAcknowledgement)
         ],
+      licenseWholeGrants = [],
       licenseVersions = []
     }

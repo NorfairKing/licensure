@@ -33,18 +33,16 @@ data Incompatibility
     IncompatibilityRefused !(NonEmpty Refusal)
   deriving (Show, Eq)
 
--- | Why what is ours may not be offered under a license towards an
--- audience, as the whole of what something under that license is compiled
--- or loaded into, if it may not: some part of ours has no choice of licenses
--- that each permit that.
--- What is ours is compiled into what is distributed, as the code its own
--- authors release, in object form.
-ourWorkIncompatibility :: Policy -> OurWork -> Audience -> LicenseName -> Maybe Incompatibility
-ourWorkIncompatibility policy ourWork audience target = case ourWork of
+-- | Why what is ours may not be offered under a license, as the whole of what
+-- something under that license is compiled or loaded into, if it may not:
+-- some part of ours has no choice of licenses that each permit that.
+-- What is ours is compiled into what is distributed in object form.
+ourWorkIncompatibility :: Policy -> OurWork -> LicenseName -> Maybe Incompatibility
+ourWorkIncompatibility policy ourWork target = case ourWork of
   OurWorkProprietary -> Just IncompatibilityProprietary
   OurWorkLicensed packages ->
     let refusalOf :: LicenseName -> Maybe Refusal
-        refusalOf license = combinationRefusal policy (activityOf SectionStatic FormObject ModifiedUnchanged audience) license target
+        refusalOf license = combinationRefusal policy FormObject license target
         refusalsOf :: [LicenseName] -> [Refusal]
         refusalsOf = mapMaybe refusalOf
         refused =
@@ -100,7 +98,7 @@ unmetBy policy ourWork audience obligation =
             OwnSourceWithheld -> Just UnmetWithoutRelinking
           ObligationNetworkSource -> ownSource
           ObligationWholeSource -> ownSource
-          ObligationCombinedUnder license -> case ourWorkIncompatibility policy ourWork audience license of
+          ObligationCombinedUnder license -> case ourWorkIncompatibility policy ourWork license of
             Nothing -> ownSource
             Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
           ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared

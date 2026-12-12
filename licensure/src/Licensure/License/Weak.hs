@@ -39,13 +39,11 @@ mpl2 :: License
 mpl2 =
   License
     { licenseName = LicenseNameMPL2,
-      licenseClauses =
-        mpl2Clauses
-          ++ [ -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL
-               -- 3, or later versions of them, of which the LGPL asks nothing of
-               -- a whole, and so is left out.
-               clause "§3.3" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
-             ],
+      licenseClauses = mpl2Clauses,
+      -- Its secondary licenses are the GPL 2, the LGPL 2.1 and the AGPL 3, or
+      -- later versions of them, of which the LGPL asks nothing of a whole, and
+      -- so is left out.
+      licenseWholeGrants = [permitsWholeUnder "§3.3" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = []
     }
 
@@ -57,6 +55,7 @@ mpl2NoCopyleftException =
   License
     { licenseName = LicenseNameMPL2NoCopyleftException,
       licenseClauses = mpl2Clauses,
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -90,6 +89,7 @@ artistic1 =
   License
     { licenseName = LicenseNameArtistic1,
       licenseClauses = artistic1Clauses "§8",
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -98,6 +98,7 @@ artistic1Perl =
   License
     { licenseName = LicenseNameArtistic1Perl,
       licenseClauses = artistic1Clauses "§9",
+      licenseWholeGrants = [],
       licenseVersions = []
     }
 
@@ -117,10 +118,10 @@ artistic2 =
               clause "§4" (conveyed .&& modified) (obliges ObligationChangesDiff),
               -- Such as letting every recipient distribute its source under
               -- this license, or giving it a name of its own.
-              clause "§4 and §6, one of (a) to (c)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-              -- It lets a modified version be distributed under the GPL.
-              clause "§4(c)(ii)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+              clause "§4 and §6, one of (a) to (c)" (conveyed .&& modified) (obliges ObligationChangesLicensed)
             ]
           ],
+      -- It lets a modified version be distributed under the GPL.
+      licenseWholeGrants = [permitsWholeUnder "§4(c)(ii)" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = []
     }

@@ -28,10 +28,10 @@ ccBY4 =
               clause "§3(a), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNotice),
               clause "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction .&& modified) (obliges ObligationChangesMarked),
               clause "§2(a)(5)(B) and §3(a)(4)" conveyed (obliges ObligationNoFurtherRestrictions),
-              clause "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNoFurtherRestrictions),
-              clause "§2(a)(1)(B) and §3(a)(4)" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+              clause "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNoFurtherRestrictions)
             ]
           ],
+      licenseWholeGrants = [permitsWholeUnder "§2(a)(1)(B) and §3(a)(4)" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = []
     }
 
@@ -55,5 +55,6 @@ ofl11 =
               clause "condition 5" conveyed (obliges ObligationNoFurtherRestrictions)
             ]
           ],
+      licenseWholeGrants = [],
       licenseVersions = []
     }

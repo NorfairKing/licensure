@@ -55,10 +55,7 @@ lgpl2Clauses version =
         clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted),
         clause "§6" (conveyed .&& combined) (obliges ObligationRuntimeNotices),
         clause "§10" conveyed (obliges ObligationNoFurtherRestrictions),
-        clause "§11" conveyed (obliges ObligationNoConflictingObligations),
-        -- It may be offered under the GPL 2 or a later version instead, which
-        -- the GPL 3 lets be combined with the AGPL 3.
-        clause "§3" always (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+        clause "§11" conveyed (obliges ObligationNoConflictingObligations)
       ]
     ]
 
@@ -69,6 +66,9 @@ lgpl2 version name versions =
   License
     { licenseName = name,
       licenseClauses = lgpl2Clauses version,
+      -- It may be offered under the GPL 2 or a later version instead, which
+      -- the GPL 3 lets be combined with the AGPL 3.
+      licenseWholeGrants = [permitsWholeUnder "§3" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = versions
     }
 
@@ -110,10 +110,10 @@ lgpl3 name versions =
               clause "§4" (conveyed .&& combined) (obliges ObligationModificationPermitted),
               clause "GPL-3.0 §10" conveyed (obliges ObligationNoFurtherRestrictions),
               clause "GPL-3.0 §11 and §12" conveyed (obliges ObligationNoConflictingObligations),
-              clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation),
-              clause "§2" always (permitsWholeUnder (WholeLicensesOnly gpl3Family))
+              clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation)
             ]
           ],
+      licenseWholeGrants = [permitsWholeUnder "§2" WholeFormsAny (WholeLicensesOnly gpl3Family)],
       licenseVersions = versions
     }
 

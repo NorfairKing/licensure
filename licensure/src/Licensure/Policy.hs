@@ -79,12 +79,12 @@ data Audience = Audience
   }
   deriving (Show, Eq, Generic)
 
+-- [allow:HsValidateExtendsGeneric] Every field of it is a flag whose
+-- constructors have no fields, which is always valid, so genericValidate would
+-- check nothing that a test, or a mutant, could ever tell apart.
 instance Validity Audience where
   validate audience =
-    mconcat
-      [ genericValidate audience,
-        declare "It receives, uses or is advertised something" $ owedAnything audience
-      ]
+    declare "It receives, uses or is advertised something" $ owedAnything audience
 
 -- | Whether an audience can be owed anything: whether it receives what is
 -- distributed, uses it over a network, or is advertised it.

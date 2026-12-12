@@ -141,9 +141,6 @@ obligationsOf manifest inputs =
       unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths)]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
-      patched = Set.fromList [nameAndVersion package | package <- packages, modifiedIn inputs package == ModifiedChanged]
-      modifiedOf :: OwedPart -> Modified
-      modifiedOf part = if Set.member (owedPartName part, owedPartVersion part) patched then ModifiedChanged else ModifiedUnchanged
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
       parts =
         sortOn
@@ -166,7 +163,7 @@ obligationsOf manifest inputs =
             staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
-            combinationProblems policy modifiedOf parts,
+            combinationProblems policy parts,
             unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
    in case nubOrdOn renderOweProblem problems of
@@ -381,10 +378,9 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
       modified = modifiedIn inputs package
       -- The code of others a part holds is held to what its licenses ask of
       -- each audience under how the part is used, as the part's own is.
-      listed :: Section -> Either Refused (Maybe OwedPart)
-      listed partSection =
-        let derived = derivedForm inputs (first : rest) partSection
-            form = maybe derived formOverrideForm (partOverrideForm override)
+      listed :: Section -> Form -> Either Refused (Maybe OwedPart)
+      listed partSection derived =
+        let form = maybe derived formOverrideForm (partOverrideForm override)
             formProblems = formUnneededProblems (override, origin) name derived
             owingUnder :: [LicenseName] -> Owing
             owingUnder = owingTo (policyUnder override policy) partSection form modified
@@ -451,31 +447,31 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
                             concat [obligations | Right vendored <- [vendoredResult], held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                           ]
                     }
-   in case use of
-        UseNone -> Right Nothing
-        UseStatic -> listed SectionStatic
-        UseDynamic -> listed SectionDynamic
-        UseShipped -> listed SectionShipped
+   in maybe (Right Nothing) (uncurry listed) (sectionAndForm inputs (first : rest) use)
 
--- | In which form what packages of one part put into what is distributed is,
--- used the given way: what is compiled in is object code, and what is
--- embedded is taken to be both, because what a binary holds as it is, such
--- as a web asset, can be source; what is loaded is object code, and what is
+-- | In which section what packages of one part put into what is distributed
+-- is listed, used the given way, if at all, and in which form it is: what
+-- is compiled in is object code; what is loaded is object code, and what is
 -- shipped is object code if its outputs in the runtime closure hold any; and
 -- either is source as well if those hold scripts, and source alone otherwise.
-derivedForm :: OweInputs -> [Package] -> Section -> Form
-derivedForm inputs packages section =
+-- Only an extra part is embedded.
+sectionAndForm :: OweInputs -> [Package] -> Use -> Maybe (Section, Form)
+sectionAndForm inputs packages use =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
       holdsObject = any (`Set.member` oweInputsObject inputs) outputs
       holdsScripts = any (`Set.member` oweInputsScripts inputs) outputs
-   in case section of
-        SectionStatic -> FormObject
-        SectionEmbedded -> FormBoth
-        SectionDynamic -> if holdsScripts then FormBoth else FormObject
-        SectionShipped -> case (holdsObject, holdsScripts) of
-          (True, True) -> FormBoth
-          (True, False) -> FormObject
-          (False, _) -> FormSource
+   in case use of
+        UseNone -> Nothing
+        UseStatic -> Just (SectionStatic, FormObject)
+        UseDynamic -> Just (SectionDynamic, if holdsScripts then FormBoth else FormObject)
+        UseShipped ->
+          Just
+            ( SectionShipped,
+              case (holdsObject, holdsScripts) of
+                (True, True) -> FormBoth
+                (True, False) -> FormObject
+                (False, _) -> FormSource
+            )
 
 -- | In which form an extra part is, which licensure cannot look at: what is
 -- compiled in or loaded is object code, and what is embedded or shipped may
@@ -848,12 +844,11 @@ unneededTermsProblems manifest packages =
 -- into is offered under their license, beside a part in that whole, or code
 -- of others it holds, whose license may not be: licensure takes everything
 -- compiled or loaded into what is distributed as one whole.
--- Whether a license permits that is a question of what is done with what it
--- covers towards the audience the whole is owed to, which is how the part is
--- used, and whether it is modified, which licensure takes the code of others
--- a part holds to be wherever the part is.
-combinationProblems :: Policy -> (OwedPart -> Modified) -> [OwedPart] -> [OweProblem]
-combinationProblems policy modifiedOf parts =
+-- Whether a license permits that is a question of the form what it covers is
+-- in, which licensure takes the code of others a part holds to be in
+-- wherever the part is.
+combinationProblems :: Policy -> [OwedPart] -> [OweProblem]
+combinationProblems policy parts =
   let inWhole :: OwedPart -> Bool
       inWhole part = case owedPartUse part of
         SectionStatic -> True
@@ -861,24 +856,21 @@ combinationProblems policy modifiedOf parts =
         SectionEmbedded -> True
         SectionShipped -> False
       whole = filter inWhole parts
-      targetsOf :: OwedPart -> [(Text, LicenseName)]
+      targetsOf :: OwedPart -> [LicenseName]
       targetsOf part =
-        [ (audienceName, license)
+        [ license
         | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
-          (audienceName, obligations) <- Map.toList owed,
+          obligations <- Map.elems owed,
           ObligationCombinedUnder license <- obligations
         ]
-      licensesOf :: OwedPart -> [(LicenseName, Modified)]
-      licensesOf part =
-        [(license, modifiedOf part) | license <- owedPartLicenses part]
-          ++ [(license, modifiedOf part) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
+      licensesOf :: OwedPart -> [LicenseName]
+      licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
       | part <- whole,
-        (audienceName, target) <- targetsOf part,
-        Just audience <- [Map.lookup audienceName (policyAudiences policy)],
+        target <- targetsOf part,
         other <- whole,
-        (license, otherModified) <- licensesOf other,
-        Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) (owedPartForm other) otherModified audience) license target]
+        license <- licensesOf other,
+        Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
 
 -- | The declarations of how we meet what no licenses page can that nothing

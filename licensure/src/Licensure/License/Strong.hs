@@ -37,12 +37,12 @@ eupl12 =
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges ObligationNetworkSource),
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
-              -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
-              -- compatible licenses.
-              clause "Article 5, Compatibility clause" combined (permitsWholeUnder (WholeLicensesOnly gpl2Family))
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
             ]
           ],
+      -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
+      -- compatible licenses.
+      licenseWholeGrants = [permitsWholeUnder "Article 5, Compatibility clause" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = []
     }
 
@@ -64,9 +64,9 @@ sleepycat =
               clause "condition 3" conveyed (obliges ObligationSource),
               clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource),
               clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSourceRedistributable),
-              clause "the conditions of its University notices" advertised (obliges ObligationNoEndorsement),
-              clause "its permission notice" always (permitsWholeUnder WholeLicensesAny)
+              clause "the conditions of its University notices" advertised (obliges ObligationNoEndorsement)
             ]
           ],
+      licenseWholeGrants = [permitsWholeUnder "its permission notice" WholeFormsAny WholeLicensesAny],
       licenseVersions = []
     }
