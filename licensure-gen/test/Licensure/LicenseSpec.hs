@@ -159,3 +159,49 @@ spec = do
         )
         (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice]
+
+    it "waives what an active clause says it waives, either only what it names or all but what it keeps" $
+      map
+        ( \waiver ->
+            evaluate
+              ( License
+                  { licenseName = LicenseNameOther "Some-License",
+                    licenseClauses =
+                      permitsEverything "§0"
+                        ++ [ clause "§1" conveyed (obliges ObligationNotice),
+                             clause "§1" conveyed (obliges ObligationSource),
+                             clause "§1" conveyed (obliges ObligationBuildScripts),
+                             clause "§2" combined (waives waiver),
+                             clause "§3" (notC combined) (waives (WaiverAllBut []))
+                           ],
+                    licenseVersions = []
+                  }
+              )
+              (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
+        )
+        [WaiverOnly [ObligationSource, ObligationBuildScripts], WaiverAllBut [ObligationSource, ObligationBuildScripts]]
+        `shouldBe` [ TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice],
+                     TermsPermitted
+                       [ Activation (LicenseNameOther "Some-License") "§1" ObligationSource,
+                         Activation (LicenseNameOther "Some-License") "§1" ObligationBuildScripts
+                       ]
+                   ]
+
+  describe "permitsEveryAct" $
+    it "takes a license to permit every act only where it permits each without condition" $
+      map
+        ( \clauses ->
+            permitsEveryAct
+              License
+                { licenseName = LicenseNameOther "Some-License",
+                  licenseClauses = clauses,
+                  licenseVersions = []
+                }
+        )
+        [ permitsEverything "§1",
+          clause "§1" always (obliges ObligationNotice) : permitsEverything "§2",
+          [clause "§1" always (permits act) | act <- [ActRun, ActModify, ActConvey]],
+          [clause "§1" (if act == ActConvey then notC commercial else always) (permits act) | act <- [minBound .. maxBound]],
+          [clause "§1" always (obliges ObligationNotice) | _ <- [minBound .. maxBound :: Act]]
+        ]
+        `shouldBe` [True, True, False, False, False]

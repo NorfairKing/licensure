@@ -100,6 +100,16 @@ spec = do
                      Nothing
                    ]
 
+    it "knows each exception with exactly the licenses its text is an exception to" $
+      [ (exception, [name | name <- knownLicenseNames, Just _ <- [licenseFor (LicenseNameWith name exception)]])
+      | exception <- [ExceptionNameBison22, ExceptionNameGCC20, ExceptionNameGCC31, ExceptionNameLLVM]
+      ]
+        `shouldBe` [ (ExceptionNameBison22, [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater]),
+                     (ExceptionNameGCC20, [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater]),
+                     (ExceptionNameGCC31, [LicenseNameGPL3Only, LicenseNameGPL3OrLater]),
+                     (ExceptionNameLLVM, [LicenseNameApache2])
+                   ]
+
     it "offers what an or-later license with an exception covers under only those later versions the exception names" $
       fmap licenseVersions (licenseFor (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20))
         `shouldBe` Just [LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20]
@@ -803,6 +813,20 @@ spec = do
         (activityOf SectionStatic FormObject ModifiedChanged recipients)
         `shouldBe` TermsPermitted [Activation (LicenseNameOther "LicenseRef-Notice") "the policy" ObligationNotice]
 
+    it "takes a license the policy declares to ask nothing as permitting everything, for nothing" $
+      evaluate
+        (licenseUnder policy {policyLicenseTerms = Map.singleton "LicenseRef-Nothing" (LicenseTerms AsksNothing "It asks nothing.")} (LicenseNameOther "LicenseRef-Nothing"))
+        (activityOf SectionStatic FormObject ModifiedChanged recipients)
+        `shouldBe` TermsPermitted []
+
+    it "takes a license nobody read to be one of that name without a clause" $
+      licenseUnder policy (LicenseNameOther "Some-License")
+        `shouldBe` License
+          { licenseName = LicenseNameOther "Some-License",
+            licenseClauses = [],
+            licenseVersions = []
+          }
+
     it "takes what licensure knows of a license over what the policy declares of it" $
       licenseUnder policy {policyLicenseTerms = Map.singleton "GPL-3.0-only" (LicenseTerms AsksNothing "Wrong.")} LicenseNameGPL3Only
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
@@ -861,6 +885,54 @@ spec = do
                   WholeGrant LicenseNameLGPL3OrLater "§2" (WholeLicensesOnly gpl3Family)
                 ]
             }
+
+    it "cites the clauses of every version an or-later license of the GPL family may be used under, where it refuses a whole" $
+      map (\name -> combinationRefusal policy combinedActivity name LicenseNameMIT) [LicenseNameGPL1OrLater, LicenseNameGPL2OrLater, LicenseNameGPL3OrLater, LicenseNameAGPL3OrLater, LicenseNameLGPL2OrLater]
+        `shouldBe` [ Just
+                       Refusal
+                         { refusalLicense = LicenseNameGPL1OrLater,
+                           refusalGrants =
+                             [ WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameGPL3OrLater "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
+                             ]
+                         },
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameGPL2OrLater,
+                           refusalGrants =
+                             [ WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameGPL3OrLater "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
+                             ]
+                         },
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameGPL3OrLater,
+                           refusalGrants =
+                             [ WholeGrant LicenseNameGPL3OrLater "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
+                             ]
+                         },
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameAGPL3OrLater,
+                           refusalGrants =
+                             [ WholeGrant LicenseNameAGPL3OrLater "§13" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater]),
+                               WholeGrant LicenseNameAGPL3Only "§13" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater])
+                             ]
+                         },
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameLGPL2OrLater,
+                           refusalGrants =
+                             [ WholeGrant LicenseNameLGPL2OrLater "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL2Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL21OrLater "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL3Only "§2" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL3OrLater "§2" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
+                             ]
+                         }
+                   ]
 
     it "permits code under MPL 2.0 to be part of a whole under a secondary license, but not code that its Exhibit B says is incompatible with them" $
       map (\name -> combinationRefusal policy combinedActivity name LicenseNameGPL2Only) [LicenseNameMPL2, LicenseNameMPL2NoCopyleftException]

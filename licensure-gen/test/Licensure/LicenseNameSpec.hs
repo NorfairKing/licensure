@@ -52,6 +52,14 @@ spec = do
     it "spells every known license differently" $
       map (parseLicenseName . renderLicenseName) knownLicenseNames `shouldBe` knownLicenseNames
 
+  describe "parseExceptionName" $ do
+    it "reads back every exception renderExceptionName writes" $
+      forAllValid $ \exception ->
+        parseExceptionName (renderExceptionName exception) `shouldBe` Just exception
+
+    it "reads no exception it does not know" $
+      parseExceptionName "Classpath-exception-2.0" `shouldBe` Nothing
+
   describe "licensesNamedBy" $ do
     it "reads the license a license file is named for, before or after the word license, without its extension" $
       map
