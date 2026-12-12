@@ -60,6 +60,22 @@ spec = do
     it "permits what is ours to be part of a whole where any of its choices does" $
       ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| [[LicenseNameMIT]]) :| [])) recipients LicenseNameGPL3Only `shouldBe` Nothing
 
+    it "cites each license that refuses once, however many parts of ours are under it" $
+      ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameOpenSSL] :| []) :| [[LicenseNameOther "Some-License"] :| [], [LicenseNameOpenSSL] :| []])) recipients LicenseNameGPL3Only
+        `shouldBe` Just
+          ( IncompatibilityRefused
+              ( Refusal
+                  { refusalLicense = LicenseNameOpenSSL,
+                    refusalGrants = []
+                  }
+                  :| [ Refusal
+                         { refusalLicense = LicenseNameOther "Some-License",
+                           refusalGrants = []
+                         }
+                     ]
+              )
+          )
+
     it "permits a part of ours to be part of a whole only where every license it is under at once does" $
       ourWorkIncompatibility policy (OurWorkLicensed (([LicenseNameMIT, LicenseNameOpenSSL] :| []) :| [])) recipients LicenseNameGPL3Only
         `shouldBe` Just
@@ -93,16 +109,33 @@ spec = do
     it "makes what is compiled in relinkable without our source where the policy declares how" $
       unmetBy policy {policyDeclared = Map.singleton ObligationRelinkable "We give them its object files."} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
 
-    it "needs our source to make what is compiled in relinkable, or to offer it to those who use it over a network" $ do
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationNetworkSource]
-        `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutOwnSource]
-      map (unmetBy policy OurWorkProprietary withOwnSource) [ObligationRelinkable, ObligationNetworkSource]
-        `shouldBe` [Nothing, Nothing]
+    it "needs our source to make what is compiled in relinkable, what is loaded replaceable, or to offer it, or that of what a part is in, to those who use it over a network" $ do
+      map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationReplaceable, ObligationNetworkSource, ObligationWholeSource]
+        `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutReplacing, Just UnmetWithoutOwnSource, Just UnmetWithoutOwnSource]
+      map (unmetBy policy OurWorkProprietary withOwnSource) [ObligationRelinkable, ObligationReplaceable, ObligationNetworkSource, ObligationWholeSource]
+        `shouldBe` [Nothing, Nothing, Nothing, Nothing]
 
     it "offers what something is combined into under its license only where what is ours may be, and our source comes along" $ do
       unmetBy policy OurWorkProprietary withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just (UnmetOurWorkIncompatible IncompatibilityProprietary)
       unmetBy policy mit recipients (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just UnmetWithoutOwnSource
       unmetBy policy mit withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Nothing
+
+    it "offers what something is combined into under the license it asks for, citing what of ours may not be" $ do
+      let gpl2 = OurWorkLicensed (([LicenseNameGPL2Only] :| []) :| [])
+      map (unmetBy policy gpl2 withOwnSource . ObligationCombinedUnder) [LicenseNameGPL2Only, LicenseNameAGPL3Only]
+        `shouldBe` [ Nothing,
+                     Just
+                       ( UnmetOurWorkIncompatible
+                           ( IncompatibilityRefused
+                               ( Refusal
+                                   { refusalLicense = LicenseNameGPL2Only,
+                                     refusalGrants = []
+                                   }
+                                   :| []
+                               )
+                           )
+                       )
+                   ]
 
     it "takes the free licenses of what is ours to permit modifying it and reverse engineering it, and needs a declaration for what is proprietary" $ do
       unmetBy policy mit recipients ObligationModificationPermitted `shouldBe` Nothing
@@ -113,3 +146,22 @@ spec = do
         `shouldBe` [Just UnmetUndeclared, Just UnmetUndeclared, Just UnmetUndeclared]
       map (unmetBy declaring OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
         `shouldBe` [Nothing, Nothing, Nothing]
+
+    it "needs a declaration of how we meet what no licenses page can, however free what is ours and whatever its audience receives" $ do
+      let undeclared =
+            [ ObligationMaterialsAcknowledgement,
+              ObligationEligibleCompilation,
+              ObligationNoParserGenerator,
+              ObligationNoFurtherRestrictions,
+              ObligationNoConflictingObligations,
+              ObligationRuntimeNotices,
+              ObligationChangesLicensed,
+              ObligationBuildScripts,
+              ObligationDistinctName,
+              ObligationNotSoldAlone,
+              ObligationNoEndorsement
+            ]
+      map (unmetBy policy mit withOwnSource) undeclared
+        `shouldBe` map (const (Just UnmetUndeclared)) undeclared
+      map (unmetBy policy {policyDeclared = Map.fromList [(obligation, "We do.") | obligation <- undeclared]} mit withOwnSource) undeclared
+        `shouldBe` map (const Nothing) undeclared
