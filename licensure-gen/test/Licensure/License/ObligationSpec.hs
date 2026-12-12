@@ -52,6 +52,11 @@ spec = do
       forAllValid $ \obligation ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec obligation) `shouldBe` Right (obligation :: Obligation)
 
+    it "reads no obligation it does not know, naming it" $
+      case eitherDecodeJSONViaCodec "\"something-else\"" of
+        Left err -> err `shouldBe` "Error in $: Unknown obligation: something-else"
+        Right obligation -> expectationFailure (unwords ["Expected a failure, but read:", show (obligation :: Obligation)])
+
     it "is, but for the license a whole is asked to be under, among those the tables here are of" $
       forAllValid $ \obligation -> case obligation of
         ObligationCombinedUnder _ -> pure ()
