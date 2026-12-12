@@ -593,6 +593,7 @@ spec = do
         ( Obligations
             [ (owing "nosource" SectionDynamic [LicenseNameLGPL21Only] False True) {owedPartSources = []},
               (owing "shipped-nosource" SectionShipped [LicenseNameGPL3Only] False True) {owedPartSources = []},
+              owing "given-nosource" SectionDynamic [LicenseNameLGPL21Only] False True,
               owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] False True,
               owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] False True,
               owing "unowed-sources" SectionStatic [LicenseNameMIT] True False,
@@ -601,7 +602,7 @@ spec = do
               owing "garbled-text" SectionEmbedded [LicenseNameMIT] True False,
               owing "unnoticed" SectionStatic [LicenseNameMIT] True False,
               owing "excluding" SectionStatic [LicenseNameMIT] True False,
-              (owing "v" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "y" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
+              (owing "v" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "y" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
               (owing "vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationNotice])]},
               owing "free" SectionStatic [LicenseNameCC0] False False
             ]
@@ -611,6 +612,7 @@ spec = do
               Map.fromList
                 [ ("nosource", confirmed),
                   ("shipped-nosource", confirmed),
+                  ("given-nosource", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
                   ("unowed-sources", confirmed),
                   ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]}),
                   ("missing-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-gone")}),
@@ -622,6 +624,7 @@ spec = do
                           Map.fromList
                             [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseNameOther "NOT-SPDX"] [] False),
                               ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseNameISC, LicenseNameBSD2Clause] [] False),
+                              ("w", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-w-garbled"]}),
                               ("gone", emptyVendoredFulfilment)
                             ]
                       }
@@ -640,12 +643,13 @@ spec = do
                   (StorePath "/src/excluding", source [("LICENSE", "one")] []),
                   (StorePath "/src/v", source [] [([relfile|x.c|], "/* no notice */"), ([relfile|z.c|], "\xff")])
                 ],
-            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-garbled", "\xfe")],
+            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-garbled", "\xfe"), (StorePath "/nix/store/h-w-garbled", "\xfb")],
             fulfilInputsSpdxTexts = Map.fromList [(LicenseNameISC, "\xfd"), (LicenseNameBSD2Clause, "\xfc")]
           }
         `shouldBe` Left
           [ FulfilProblemNoSource SectionDynamic "nosource",
             FulfilProblemNoSource SectionShipped "shipped-nosource",
+            FulfilProblemNoSource SectionDynamic "given-nosource",
             FulfilProblemSourcesUnconfirmed SectionShipped "unconfirmed",
             FulfilProblemSourcesUnconfirmed SectionDynamic "unconfirmed-loaded",
             FulfilProblemSourcesUnneeded "unowed-sources",
@@ -661,6 +665,7 @@ spec = do
             FulfilProblemNotUtf8 "v" "z.c",
             FulfilProblemNotUtf8 "v" "ISC",
             FulfilProblemNotUtf8 "v" "BSD-2-Clause",
+            FulfilProblemNotUtf8 "v" "/nix/store/h-w-garbled",
             FulfilProblemNoPartTextForVendored "vendoring" "z",
             FulfilProblemStale "free",
             FulfilProblemStale "nowhere",
