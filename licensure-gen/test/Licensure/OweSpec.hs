@@ -2314,6 +2314,41 @@ spec = do
                 }
           ]
 
+    it "permits code under an exception for object code to be part of any whole only in the form that exception is about" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
+                (static "object") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]}
+              ],
+            manifestExtraParts = [ExtraPart "embedded" "1" [LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20] SectionEmbedded]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL3Only
+              "embedded"
+              Refusal
+                { refusalLicense = LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
+                  refusalGrants = []
+                },
+            OweProblemCombinationRefused
+              "embedded"
+              LicenseNameGPL2Only
+              "gpl"
+              Refusal
+                { refusalLicense = LicenseNameGPL3Only,
+                  refusalGrants = [WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
+
     it "refuses a part in the whole that the code of others a part holds asks to be offered under its license" $
       run
         emptyManifest
