@@ -2528,15 +2528,21 @@ spec = do
           )
       run
         manifest
-          { manifestParts = Map.singleton "same" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It is a bundle.")},
+          { manifestParts =
+              Map.fromList
+                [ ("same", emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It is a bundle.")}),
+                  ("lib", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a library.")})
+                ],
             manifestExtraParts =
               [ ExtraPart "same" "1" [LicenseNameMIT] SectionShipped,
+                ExtraPart "lib" "1" [LicenseNameMIT] SectionStatic,
                 ExtraPart "gpl" "1" [LicenseNameGPL3Only] SectionShipped
               ]
           }
         noInputs
         `shouldBe` Left
           [ OweProblemFormUnneeded "same" FormBoth,
+            OweProblemFormUnneeded "lib" FormObject,
             OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL3Only "§1 and §6" ObligationBuildScripts) UnmetUndeclared
           ]
 

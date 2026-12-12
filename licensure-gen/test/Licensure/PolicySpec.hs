@@ -104,7 +104,7 @@ spec = do
           )
 
     it "reads that an audience receives binaries, our source, a consumer product and advertising" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"buyers\":{\"binaries\":true,\"ourSource\":true,\"advertising\":true,\"userProduct\":true}}}"
+      eitherDecodeJSONViaCodec "{\"audiences\":{\"buyers\":{\"binaries\":true,\"ourSource\":true,\"network\":false,\"advertising\":true,\"userProduct\":true}}}"
         `shouldBe` Right
           ( Policy
               { policyAudiences =

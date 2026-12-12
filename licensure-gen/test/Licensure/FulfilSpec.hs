@@ -593,7 +593,7 @@ spec = do
         ( Obligations
             [ (owing "nosource" SectionDynamic [LicenseNameLGPL21Only] False True) {owedPartSources = []},
               (owing "shipped-nosource" SectionShipped [LicenseNameGPL3Only] False True) {owedPartSources = []},
-              owing "given-nosource" SectionDynamic [LicenseNameLGPL21Only] False True,
+              owing "given-nosource" SectionShipped [LicenseNameGPL3Only] False True,
               owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] False True,
               owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] False True,
               owing "unowed-sources" SectionStatic [LicenseNameMIT] True False,
@@ -649,7 +649,7 @@ spec = do
         `shouldBe` Left
           [ FulfilProblemNoSource SectionDynamic "nosource",
             FulfilProblemNoSource SectionShipped "shipped-nosource",
-            FulfilProblemNoSource SectionDynamic "given-nosource",
+            FulfilProblemNoSource SectionShipped "given-nosource",
             FulfilProblemSourcesUnconfirmed SectionShipped "unconfirmed",
             FulfilProblemSourcesUnconfirmed SectionDynamic "unconfirmed-loaded",
             FulfilProblemSourcesUnneeded "unowed-sources",
