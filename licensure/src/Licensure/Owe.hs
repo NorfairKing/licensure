@@ -818,9 +818,6 @@ owingTo policy section form partModified licenses =
 obligationsTo :: Map Text [Activation] -> Map Text [Obligation]
 obligationsTo = Map.map (nubOrd . List.sort . map activationObligation)
 
-owedTo :: Policy -> Section -> Form -> Modified -> [LicenseName] -> Map Text [Obligation]
-owedTo policy section form partModified = obligationsTo . owingActivations . owingTo policy section form partModified
-
 -- | The licenses that do not permit what we do with a part, or with the code
 -- of another project it holds, towards an audience.
 forbiddenProblems :: Text -> Maybe Text -> Owing -> [OweProblem]
@@ -866,26 +863,23 @@ combinationProblems policy modifiedOf parts =
       whole = filter inWhole parts
       targetsOf :: OwedPart -> [(Text, LicenseName)]
       targetsOf part =
-        nubOrd
-          [ (audienceName, license)
-          | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
-            (audienceName, obligations) <- Map.toList owed,
-            ObligationCombinedUnder license <- obligations
-          ]
+        [ (audienceName, license)
+        | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
+          (audienceName, obligations) <- Map.toList owed,
+          ObligationCombinedUnder license <- obligations
+        ]
       licensesOf :: OwedPart -> [(LicenseName, Modified)]
       licensesOf part =
         [(license, modifiedOf part) | license <- owedPartLicenses part]
           ++ [(license, modifiedOf part) | vendored <- owedPartVendored part, license <- owedVendoredLicenses vendored]
-   in nubOrdOn
-        renderOweProblem
-        [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
-        | part <- whole,
-          (audienceName, target) <- targetsOf part,
-          Just audience <- [Map.lookup audienceName (policyAudiences policy)],
-          other <- whole,
-          (license, otherModified) <- licensesOf other,
-          Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) (owedPartForm other) otherModified audience) license target]
-        ]
+   in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
+      | part <- whole,
+        (audienceName, target) <- targetsOf part,
+        Just audience <- [Map.lookup audienceName (policyAudiences policy)],
+        other <- whole,
+        (license, otherModified) <- licensesOf other,
+        Just refusal <- [combinationRefusal policy (activityOf (owedPartUse other) (owedPartForm other) otherModified audience) license target]
+      ]
 
 -- | The declarations of how we meet what no licenses page can that nothing
 -- owed asks for: no part listed, and no part refused, under any choice its
@@ -951,7 +945,7 @@ overriddenBy override =
 extraPart :: Policy -> (PartOverride, Origin) -> ExtraPart -> OwedPart
 extraPart policy (override, _) part =
   let form = extraPartForm override part
-      owed = owedTo (policyUnder override policy) (extraPartUse part) form ModifiedUnchanged (extraPartLicenses part)
+      owed = obligationsTo (owingActivations (owingTo (policyUnder override policy) (extraPartUse part) form ModifiedUnchanged (extraPartLicenses part)))
    in OwedPart
         { owedPartName = extraPartName part,
           owedPartVersion = extraPartVersion part,
@@ -994,11 +988,13 @@ without :: (a -> Bool) -> Map Text [a] -> Map Text [a]
 without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 
 -- | Whether an override says a part does not owe an obligation.
+-- Where it says that its source is not owed to those who use what is
+-- distributed over a network, 'policyUnder' takes none of them to, so that
+-- nothing asks for it, and nothing here needs to waive it.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
   (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationNotice)
     || sourceWaivedBy obligations obligation
-    || (obligationsOverrideNetworkSource obligations == Just Waived && obligation == ObligationNetworkSource)
 
 -- | Whether an override says a part does not owe its source, which an
 -- obligation is part of.
@@ -1242,8 +1238,8 @@ renderActs acts =
 renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
-  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared obligation, "."]]
-  UnmetWithoutReplacing -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if they can replace the copy of it that what is ours loads with a modified version of it otherwise, say how in", concat [renderDeclared obligation, "."]]
+  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared ObligationRelinkable, "."]]
+  UnmetWithoutReplacing -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if they can replace the copy of it that what is ours loads with a modified version of it otherwise, say how in", concat [renderDeclared ObligationReplaceable, "."]]
   UnmetOurWorkIncompatible incompatibility ->
     let ours = "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license"
      in case incompatibility of
