@@ -164,12 +164,20 @@ combinationRefusal policy activity name target =
   let versionsOf :: LicenseName -> [LicenseName]
       versionsOf license = license : licenseVersions (licenseUnder policy license)
       wholeVersions = versionsOf target
+      -- An exception only adds permissions to the license it is an exception
+      -- to, so what it covers may be used under that license without it.
+      usedUnder =
+        versionsOf name ++ case name of
+          LicenseNameWith base _ -> versionsOf base
+          -- [allow:HsNoCatchAllOwnSum] Only a license with an exception has one
+          -- without it, whatever licenses are added.
+          _ -> []
       grants = concatMap (\version -> wholeGrants (licenseUnder policy version) activity) (versionsOf name)
       grantsWhole :: WholeGrant -> Bool
       grantsWhole grant = case wholeGrantLicenses grant of
         WholeLicensesAny -> True
         WholeLicensesOnly licenses -> any (`elem` licenses) wholeVersions
-   in if any (`elem` wholeVersions) (versionsOf name) || any grantsWhole grants
+   in if any (`elem` wholeVersions) usedUnder || any grantsWhole grants
         then Nothing
         else
           Just

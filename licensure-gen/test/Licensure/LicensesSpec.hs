@@ -966,3 +966,12 @@ spec = do
                            refusalGrants = []
                          }
                    ]
+
+    it "permits what a license with an exception covers to be part of whatever the license without it permits, as the exception only adds permissions" $
+      map
+        (\(name, target) -> combinationRefusal policy (activityOf SectionEmbedded FormBoth ModifiedUnchanged recipients) name target)
+        [ (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, LicenseNameGPL2Only),
+          (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, LicenseNameGPL3Only),
+          (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31, LicenseNameAGPL3Only)
+        ]
+        `shouldBe` [Nothing, Nothing, Nothing]
