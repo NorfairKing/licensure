@@ -838,9 +838,11 @@ spec = do
         forAllValid $ \name ->
           combinationRefusal policy form name name `shouldBe` Nothing
 
-    it "permits what a license the policy declares covers to be part of any whole" $
-      combinationRefusal policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} FormObject (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only
-        `shouldBe` Nothing
+    it "permits what a license the policy declares covers to be part of any whole, in any form" $
+      map
+        (\form -> combinationRefusal policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")} form (LicenseNameOther "LicenseRef-Notice") LicenseNameGPL2Only)
+        [FormObject, FormSource, FormBoth]
+        `shouldBe` [Nothing, Nothing, Nothing]
 
     it "permits what a license nobody read covers to be part of no whole but one under itself, as no clause of it permits that" $
       map (combinationRefusal policy FormObject (LicenseNameOther "Some-License")) [LicenseNameGPL2Only, LicenseNameMIT, LicenseNameOther "Some-License"]
@@ -957,8 +959,13 @@ spec = do
     it "permits what an exception for object code covers to be part of any whole only as object code alone, as the exception says" $
       map
         (\form -> combinationRefusal policy form (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) LicenseNameGPL3Only)
-        [FormObject, FormBoth]
+        [FormObject, FormSource, FormBoth]
         `shouldBe` [ Nothing,
+                     Just
+                       Refusal
+                         { refusalLicense = LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
+                           refusalGrants = []
+                         },
                      Just
                        Refusal
                          { refusalLicense = LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
