@@ -49,6 +49,38 @@
       "version": "5.3p9"
     },
     {
+      "changes": {
+        "date": "2026-11-30",
+        "diff": "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n"
+      },
+      "licenses": [
+        "Artistic-2.0"
+      ],
+      "name": "perl",
+      "sources": [
+        "/nix/store/q2zqlbqb0a9pj2lb3vhgdk3dvqv0b6ic-perl-5.40.0.tar.gz"
+      ],
+      "text": "The Artistic License 2.0",
+      "vendored": [],
+      "version": "5.40.0"
+    },
+    {
+      "changes": {
+        "date": "2026-11-30",
+        "summary": "Applied no-ldconfig.patch."
+      },
+      "licenses": [
+        "Python-2.0"
+      ],
+      "name": "python3",
+      "sources": [
+        "/nix/store/3m8b4kfbdl5w6pzrnjv0cq6phq4m5zr1-Python-3.13.9.tar.xz"
+      ],
+      "text": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+      "vendored": [],
+      "version": "3.13.9"
+    },
+    {
       "licenses": [
         "Zlib"
       ],

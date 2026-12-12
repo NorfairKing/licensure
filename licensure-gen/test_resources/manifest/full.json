@@ -205,6 +205,13 @@
         "reason": "Only the bytecode compiled from its scripts is shipped."
       }
     },
+    "some-web-library": {
+      "obligations": {
+        "networkSource": false,
+        "notice": false,
+        "reason": "Its notice is in the documentation we ship, and the users of our service never interact with it."
+      }
+    },
     "xz": {
       "licenses": [
         "0BSD"

@@ -87,6 +87,38 @@ exampleLicenses =
                 ]
             },
           Part
+            { partName = "perl",
+              partVersion = "5.40.0",
+              partLicenses = [LicenseNameArtistic2],
+              partText = Just "The Artistic License 2.0",
+              partVendored = [],
+              partChanges =
+                Just
+                  Changes
+                    { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                      changesFiles = Nothing,
+                      changesDiff = Just "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n",
+                      changesSummary = Nothing
+                    },
+              partSources = ["/nix/store/q2zqlbqb0a9pj2lb3vhgdk3dvqv0b6ic-perl-5.40.0.tar.gz"]
+            },
+          Part
+            { partName = "python3",
+              partVersion = "3.13.9",
+              partLicenses = [LicenseNamePython2],
+              partText = Just "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+              partVendored = [],
+              partChanges =
+                Just
+                  Changes
+                    { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                      changesFiles = Nothing,
+                      changesDiff = Nothing,
+                      changesSummary = Just "Applied no-ldconfig.patch."
+                    },
+              partSources = ["/nix/store/3m8b4kfbdl5w6pzrnjv0cq6phq4m5zr1-Python-3.13.9.tar.xz"]
+            },
+          Part
             { partName = "zlib",
               partVersion = "1.3.1",
               partLicenses = [LicenseNameZlib],

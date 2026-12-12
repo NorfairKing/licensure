@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | How stdenv changes the source of a package before building it, as the
@@ -9,6 +10,9 @@ where
 
 import Autodocodec
 import Data.Text (Text)
+import Data.Validity
+import Data.Validity.Text ()
+import GHC.Generics (Generic)
 
 -- | What changes.json in a record holds, beside which the record holds the
 -- diff of the n-th of its files in diffs/n.
@@ -23,7 +27,9 @@ data ChangesRecord = ChangesRecord
     -- where which did is not known.
     changesRecordEditedFiles :: !(Maybe [Text])
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity ChangesRecord
 
 -- [check:tag ChangesRecordFormat] nix/changes.nix writes this, and
 -- nix/obligations.nix that of each boot library of GHC, so the three must stay

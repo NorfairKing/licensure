@@ -131,6 +131,7 @@ spec = do
                     ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "Its other users take it under MIT.")}),
                     ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "We ship it as object files.")}),
+                    ("some-web-library", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing (Just Waived) "Its notice is in the documentation we ship, and the users of our service never interact with it.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
                     ("some-python-tool", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Only the bytecode compiled from its scripts is shipped.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})

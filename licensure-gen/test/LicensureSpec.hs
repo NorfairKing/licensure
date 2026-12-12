@@ -6,6 +6,7 @@ module LicensureSpec (spec) where
 
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
+import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
 import Licensure.TestUtils
@@ -38,6 +39,11 @@ spec = do
               JSON.confTrailingNewline = True
             }
           (toJSONViaCodec exampleLicenses)
+
+  describe "ChangesDate" $
+    it "is valid only in a year of four digits" $
+      map (\year -> isValid (ChangesDate (fromGregorian year 1 1))) [-1, 0, 9999, 10000]
+        `shouldBe` [False, True, True, False]
 
   describe "licensesSection" $
     it "picks each section" $

@@ -11,6 +11,7 @@ import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust)
 import Data.Time.Calendar (Day (..), fromGregorian)
 import Licensure
+import Licensure.Changes
 import Licensure.Fulfilments
 import Licensure.License
 import Licensure.Manifest
@@ -33,6 +34,10 @@ instance GenValid Changes where
 instance GenValid ChangesDate where
   genValid = ChangesDate . ModifiedJulianDay <$> choose (toModifiedJulianDay (fromGregorian 0 1 1), toModifiedJulianDay (fromGregorian 9999 12 31))
   shrinkValid = filter isValid . map (ChangesDate . ModifiedJulianDay) . shrinkValid . toModifiedJulianDay . unChangesDate
+
+instance GenValid ChangesRecord where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid VendoredPart where
   genValid = genValidStructurallyWithoutExtraChecking
