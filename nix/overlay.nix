@@ -3,6 +3,7 @@ let
   overrides = final.callPackage ./overrides.nix { };
   addOverrides = old: { overrides = final.lib.composeExtensions (old.overrides or (_: _: { })) overrides; };
   licensureExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure;
+  licensureRecordsExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure-records;
 in
 {
   haskell = prev.haskell // {
@@ -18,7 +19,7 @@ in
   licensure = licensureExe.overrideAttrs (old: {
     passthru = (old.passthru or { }) // rec {
       stages = {
-        obligations = final.callPackage ./obligations.nix { licensure = licensureExe; };
+        obligations = final.callPackage ./obligations.nix { licensure = licensureExe; licensure-records = licensureRecordsExe; };
         fulfil = final.callPackage ./fulfil.nix { licensure = licensureExe; };
         entries = import ./entries.nix { inherit (final) lib; };
       };

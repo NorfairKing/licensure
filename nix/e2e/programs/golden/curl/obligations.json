@@ -30,7 +30,8 @@
         },
         {
             "changes": [
-                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes"
+                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes",
+                "/nix/store/3al5mqxkj57pdzgg9fdlsh4g2hpchqr4-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -102,7 +103,8 @@
         },
         {
             "changes": [
-                "/nix/store/4vvcrdq5103bi5rybzxrw0g8jswka7nl-keyutils-changes"
+                "/nix/store/4vvcrdq5103bi5rybzxrw0g8jswka7nl-keyutils-changes",
+                "/nix/store/nimf8vkwn8smxw35v6h2w486h1nbwra5-keyutils-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -147,7 +149,8 @@
         },
         {
             "changes": [
-                "/nix/store/hpxcx0776z031haidcbn4y5hjh1fr93n-krb5-changes"
+                "/nix/store/hpxcx0776z031haidcbn4y5hjh1fr93n-krb5-changes",
+                "/nix/store/ghxnv0my3gn3x94dq4llymgpr53yknn7-krb5-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -568,7 +571,8 @@
         },
         {
             "changes": [
-                "/nix/store/rhsxr6qim7hk3fqdlk9zmczf1g4yc7a0-openssl-changes"
+                "/nix/store/rhsxr6qim7hk3fqdlk9zmczf1g4yc7a0-openssl-changes",
+                "/nix/store/2k8a0fhixnvvg90xmqgbdf5qy4zkdaz5-openssl-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -638,7 +642,8 @@
         },
         {
             "changes": [
-                "/nix/store/0pbkb65ml6n42fs4j2akxk9mzjj92yba-zstd-changes"
+                "/nix/store/0pbkb65ml6n42fs4j2akxk9mzjj92yba-zstd-changes",
+                "/nix/store/f8dzpmjpsf8727xhsg2lizh5cnzlcr3a-zstd-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -683,7 +688,8 @@
         },
         {
             "changes": [
-                "/nix/store/20lngbmy3amgr5rbysqpamhhv770is5v-bash-changes"
+                "/nix/store/20lngbmy3amgr5rbysqpamhhv770is5v-bash-changes",
+                "/nix/store/ww2b94qv1ph677cic8wllgqirbfnpvdn-bash-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -739,7 +745,8 @@
         },
         {
             "changes": [
-                "/nix/store/705sq4pr0xlhq8zbnb81a23q1nxk86b8-curl-changes"
+                "/nix/store/705sq4pr0xlhq8zbnb81a23q1nxk86b8-curl-changes",
+                "/nix/store/lyrx6p4s3g74cly0p54w6avppijvrg3v-curl-late-changes"
             ],
             "form": "both",
             "licenses": [

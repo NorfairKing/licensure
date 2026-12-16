@@ -2049,7 +2049,8 @@
         },
         {
             "changes": [
-                "/nix/store/a4cjz1ar5719fdvhgjp57y52l4kka9zs-glibc-changes"
+                "/nix/store/a4cjz1ar5719fdvhgjp57y52l4kka9zs-glibc-changes",
+                "/nix/store/afg5bbx8b4vjk98h0zmvhxgj53d2ii6h-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -2121,7 +2122,8 @@
         },
         {
             "changes": [
-                "/nix/store/my90kay4d42vgh02fvfi85910pcs2wbq-openssl-changes"
+                "/nix/store/my90kay4d42vgh02fvfi85910pcs2wbq-openssl-changes",
+                "/nix/store/hjmas2rimzj30c6xmk35qpdzirlb4h7h-openssl-late-changes"
             ],
             "form": "object",
             "licenses": [

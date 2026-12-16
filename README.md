@@ -259,7 +259,8 @@ that it was modified, holding only what they ask:
 
 - `date`: the date by which every change was made, `modificationDate`, for
   the GPL, the LGPL, the EUPL and the Artistic License 1.0.
-- `files`: the files that were changed, by their path inside its source, for
+- `files`: the files that were changed, by their path inside its source, or
+  for a script edited after it was built, inside the output that holds it, for
   version 2 of the GPL and the LGPL, and Apache 2.0.
 - `diff`: how they were changed, a unified diff of each, for the Artistic
   Licenses, with the hashes of store paths in it replaced by e's.
@@ -277,7 +278,12 @@ it, and compares the two file by file.
 The code of others a part holds counts as modified where a file changed is
 under the paths that its cSources give it, and wherever the part is where
 those are not known, as for what its vendored declares.
-Edits made after the patch phase, such as in preConfigure, are not seen.
+Edits made after the patch phase, such as in preConfigure, are not seen, but
+for those to the scripts it installs: a script it installs that names a path
+in the Nix store, as the fixup phase makes every interpreter line, counts as
+modified as well, listed by where it is installed, such as `$out/bin/hello`,
+with a diff that adds it as it is installed, because what it was before is
+not kept.
 Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.

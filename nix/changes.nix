@@ -2,8 +2,10 @@
 # unpacked: what nixpkgs' stdenv does to it before configuring it, in the
 # hooks after unpacking it and in its patch phase, which is where nixpkgs
 # changes what it builds.
-# Edits a derivation makes later, such as in preConfigure, are not seen.
-{ lib, jq }:
+# Edits a derivation makes later, such as in preConfigure, are not seen, but
+# for those to the scripts it installs that name paths in the Nix store, which
+# lateChangesOf records from what it installs.
+{ lib, jq, runCommand, licensure-records }:
 let
   isSet = value: value != null && value != false && value != "";
   isBlank = text: builtins.match "[[:space:]]*" text != null;
@@ -12,6 +14,26 @@ let
   recordOutput = pkg: if builtins.elem "out" (pkg.outputs or [ "out" ]) then "out" else builtins.head pkg.outputs;
 in
 {
+  # Whether a package is built from a source of its own, which its build can
+  # edit, rather than written out by its derivation, such as a script that
+  # writeShellScriptBin writes, whose source is that derivation.
+  hasSource = pkg: !(isSet (pkg.buildCommand or null)) && !(isSet (pkg.dontUnpack or null));
+
+  # The record of what nixpkgs edits in what a package installs after building
+  # it, such as the interpreters its fixup phase writes into its scripts,
+  # which licensure-records writes in the format of changesOf, from its
+  # outputs alone.
+  # [check:ref ChangesRecordFormat]
+  lateChangesOf = pkg:
+    runCommand "${pkg.pname or (builtins.parseDrvName pkg.name).name}-late-changes"
+      {
+        nativeBuildInputs = [ licensure-records ];
+        outputsList = lib.concatMapStrings (output: "${output}\t${pkg.${output}}\n") (pkg.outputs or [ "out" ]);
+        passAsFile = [ "outputsList" ];
+      } ''
+      licensure-records late --outputs-file "$outputsListPath" --store-dir "$NIX_STORE" --out-dir "$out"
+    '';
+
   # Whether stdenv can change a package's source before building it, by what
   # its derivation says: a patch, or a hook of its own after unpacking it or in
   # its patch phase, whose edits only running it tells.

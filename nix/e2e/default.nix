@@ -283,6 +283,26 @@ let
     meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
   });
 
+  # A script under the GPL that the fixup phase edits after it is built,
+  # naming its interpreter by its path in the store, as nixpkgs does.
+  greet = stdenv.mkDerivation {
+    pname = "greet";
+    version = "6.0";
+    src = ./fixtures/script;
+    dontBuild = true;
+    buildInputs = [ pkgs.runtimeShellPackage ];
+    installPhase = "install -D greet.sh $out/bin/greet";
+    meta.license = lib.licenses.gpl3Only;
+  };
+  greetApache = greet.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.asl20; }; });
+  greetObligationsOf = script: obligationsOf {
+    packages = [ app script ];
+    extraRoots = [ tool pkgs.runtimeShellPackage ];
+    parts.greet = fixturePart;
+    # Not looked through: this is only about what the fixup phase edits.
+    parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of edits after the build alone."; };
+  };
+
   # Fails to build, and says why.
   failsWith = name: message: drv:
     pkgs.runCommand "e2e-${name}" { failed = pkgs.testers.testBuildFailure drv; } ''
@@ -318,6 +338,11 @@ let
         extraRoots = [ editedApacheTool ];
       };
       fulfilments.tool = { };
+    };
+    "edited-after-build/obligations.json" = greetObligationsOf greet;
+    "edited-after-build/licenses.json" = fulfilOf {
+      obligations = greetObligationsOf greetApache;
+      fulfilments.greet = { };
     };
     # The tool is in the runtime closure, but say the app never runs it.
     "use/obligations.json" = obligationsOf {

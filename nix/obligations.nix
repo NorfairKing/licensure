@@ -18,6 +18,7 @@
 , libidn2
 , libunistring
 , licensure
+, licensure-records
 }:
 {
   # What is distributed, which is listed as shipped, as it is handed on.
@@ -57,7 +58,7 @@
 , knownParts ? (import ./known.nix).parts
 }:
 let
-  changes = import ./changes.nix { inherit lib jq; };
+  changes = import ./changes.nix { inherit lib jq runCommand licensure-records; };
 
   walk = import ./walk.nix { inherit lib changes; } {
     inherit packages isOurs;

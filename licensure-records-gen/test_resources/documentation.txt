@@ -1,0 +1,62 @@
+[36mUsage: [m[33mlicensure-records[m COMMAND
+
+[36mAll settings[m:
+  [34mShow this help text[m
+  switch: [37m-h[m[36m|[m[37m--help[m
+
+  [34mOutput version information[m
+  switch: [37m--version[m
+
+[36mAll commands[m:
+  [34mRecord what nixpkgs edits in what a package installs after building it.[m
+  command: [35mlate[m
+    [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+    option: [37m--outputs-file[m [33mFILE_PATH[m
+    env: [37mOUTPUTS_FILE[m [33mFILE_PATH[m
+    config:
+      [37moutputs-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe directory of the Nix store[m
+    option: [37m--store-dir[m [33mDIRECTORY_PATH[m
+    env: [37mSTORE_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mstore-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write the record[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+
+[36mOptions[m:
+  [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
+  [37m--version[m [34mOutput version information[m
+  [35mlate[m [34mRecord what nixpkgs edits in what a package installs after building it.[m
+      [37m--outputs-file[m [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+      [37m--store-dir[m    [34mThe directory of the Nix store[m                                                       
+      [37m--out-dir[m      [34mWhere to write the record[m                                                            
+
+[36mEnvironment Variables[m:
+  [37mOUTPUTS_FILE[m [33mFILE_PATH[m     [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m   [34mThe directory of the Nix store[m                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m     [34mWhere to write the record[m                                                            
+
+[36mConfiguration Values[m:
+  [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+  [37moutputs-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe directory of the Nix store[m
+  [37mstore-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write the record[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+

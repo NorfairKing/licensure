@@ -106,7 +106,8 @@
         },
         {
             "changes": [
-                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes"
+                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes",
+                "/nix/store/3al5mqxkj57pdzgg9fdlsh4g2hpchqr4-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [

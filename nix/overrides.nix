@@ -19,6 +19,10 @@ let
     # The generators and the test suite live here, so this is the package
     # whose checks run.
     licensure-gen = licensurePkg "licensure-gen";
+    # Only what writes the records of changes, which are store paths that
+    # change whenever it does.
+    licensure-records = licensurePkg "licensure-records";
+    licensure-records-gen = licensurePkg "licensure-records-gen";
   };
 in
 {

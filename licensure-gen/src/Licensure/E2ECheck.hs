@@ -126,6 +126,35 @@ spec resultsDir modificationDate = do
                          }
                    ]
 
+  describe "edited-after-build" $ do
+    it "takes a script that the fixup phase edits after it is built to be modified" $ do
+      parts <- obligationsAt [relfile|edited-after-build/obligations.json|]
+      [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "greet"]
+        `shouldBe` [ [ ( "recipients",
+                         [ ObligationNotice,
+                           ObligationChangesMarked,
+                           ObligationChangesDated,
+                           ObligationNoFurtherRestrictions,
+                           ObligationNoConflictingObligations,
+                           ObligationRuntimeNotices,
+                           ObligationChangesLicensed
+                         ]
+                       )
+                     ]
+                   ]
+
+    it "lists the files the fixup phase edits as it installs them" $ do
+      licenses <- licensesAt [relfile|edited-after-build/licenses.json|]
+      [partChanges part | part <- licensesShipped licenses, partName part == "greet"]
+        `shouldBe` [ Just
+                       Changes
+                         { changesDate = Nothing,
+                           changesFiles = Just ["$out/bin/greet"],
+                           changesDiff = Nothing,
+                           changesSummary = Nothing
+                         }
+                   ]
+
   it "lists nothing that an override says is not used" $ do
     parts <- obligationsAt [relfile|use/obligations.json|]
     [owedPartName part | part <- parts, owedPartName part == "tool"] `shouldBe` []

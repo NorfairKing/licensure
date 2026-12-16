@@ -132,7 +132,7 @@ let
     "nugetDeps"
   ];
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
-  changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}";
+  changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}" ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
 
   # [check:ref ManifestFormat]
   packageOf = it:

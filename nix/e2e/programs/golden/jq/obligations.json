@@ -1,6 +1,9 @@
 {
     "parts": [
         {
+            "changes": [
+                "/nix/store/ms0vnlmdpzh6rhfplspgzf54a14ivmrh-bison-late-changes"
+            ],
             "form": "object",
             "licenses": [
                 "GPL-3.0-or-later WITH Bison-exception-2.2"
@@ -138,7 +141,8 @@
         },
         {
             "changes": [
-                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes"
+                "/nix/store/ssa6wd998f70pmjlrxd6csdg6c0v9c9v-glibc-changes",
+                "/nix/store/3al5mqxkj57pdzgg9fdlsh4g2hpchqr4-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -209,6 +213,9 @@
             "version": "2.44"
         },
         {
+            "changes": [
+                "/nix/store/964kh27a7js61c1jl1pf30ccdq8nyayh-oniguruma-late-changes"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"

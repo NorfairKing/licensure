@@ -1,0 +1,56 @@
+name: licensure-records
+version: 0.0.0.0
+github: NorfairKing/licensure
+synopsis: Write records of how nixpkgs changes what it builds, for licensure
+description: ! 'Write the records of the changes nixpkgs makes to what it builds,
+  which <https://hackage.haskell.org/package/licensure licensure> reads.
+  It is a package of its own so that the records, which are store paths,
+  change only when it does.
+
+
+  For more info, see <https://github.com/NorfairKing/licensure the readme>.'
+category: Nix
+author: Tom Sydney Kerckhove
+maintainer: syd@cs-syd.eu
+copyright: Copyright (c) 2026 Tom Sydney Kerckhove
+license: MIT
+license-file: LICENSE
+
+extra-source-files:
+- LICENSE
+- CHANGELOG.md
+
+dependencies:
+- base >= 4.7 && < 5
+
+library:
+  source-dirs: src/
+  ghc-options:
+  - -Wall
+  - -Wincomplete-uni-patterns
+  - -Wincomplete-record-updates
+  - -Wpartial-fields
+  - -Widentities
+  - -Wredundant-constraints
+  - -Wcpp-undef
+  - -Wunused-packages
+  dependencies:
+  - autodocodec
+  - bytestring
+  - opt-env-conf
+  - path
+  - path-io
+  - text
+
+executables:
+  licensure-records:
+    main: Main.hs
+    source-dirs: app/
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    - -Wall
+    dependencies:
+    - licensure-records
+
