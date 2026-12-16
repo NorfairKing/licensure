@@ -76,7 +76,11 @@ data Manifest = Manifest
     -- know, so that their own licenses do not bind us.
     -- Nothing is by default, because others usually contribute to free
     -- software under its license.
-    manifestCopyrightHeld :: !(Map Text Text)
+    manifestCopyrightHeld :: !(Map Text Text),
+    -- | The libraries that are needed from outside the search path of the
+    -- dynamic loader, because the system it runs on provides them, by
+    -- soname, each with why.
+    manifestSystemLibraries :: !(Map Text Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -103,6 +107,7 @@ manifestCodec =
       <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
       <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
       <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
+      <*> optionalFieldWithOmittedDefault "systemLibraries" mempty "The libraries the system it runs on provides, by soname, with why" .= manifestSystemLibraries
 
 -- | A store path, by which a package is known here rather than a file to open.
 newtype StorePath = StorePath {unStorePath :: Text}
@@ -141,6 +146,10 @@ data Package = Package
     -- | Whether what is shipped links against it, which licensure decides once
     -- it knows the runtime closure, see 'Licensure.Owe.resolveGraph'.
     packageLinkedIn :: !Bool,
+    -- | The programs and libraries of others in the runtime closure that it can
+    -- be compiled into, by key, which licensure decides once it knows the
+    -- runtime closure, see 'Licensure.Owe.resolveGraph'.
+    packageCompiledInto :: ![Text],
     -- | Whether isOurs says it is of ours, so that what it is built with is
     -- ours to account for.
     packageOurs :: !Bool,
@@ -181,6 +190,7 @@ packageCodec =
       <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
       <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
       <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
+      <*> optionalFieldWithOmittedDefault "compiledInto" [] "The programs of others it can be compiled into, by key" .= packageCompiledInto
       <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
       <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
       <*> requiredField "kind" "What kind of code it is" .= packageKind

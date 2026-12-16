@@ -6,16 +6,21 @@ module Licensure.TestUtils
     emptyManifest,
     recipients,
     emptyFulfilments,
+    readStorePathLines,
+    readStoreScan,
   )
 where
 
 import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
+import qualified Data.Text as Text
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Fulfilments
 import Licensure.Manifest
 import Licensure.Policy
-import Path (absdir)
+import Licensure.Run (StoreScan (..))
+import Path (Abs, File, Path, absdir, fromAbsFile)
 
 -- | A short list of the kind the check writes, for a program that reads one
 -- to test against, because a real one moves whenever nixpkgs does.
@@ -171,7 +176,8 @@ emptyManifest =
       manifestOurPaths = [],
       manifestHaskellUnits = [],
       manifestGhcs = [],
-      manifestCopyrightHeld = Map.empty
+      manifestCopyrightHeld = Map.empty,
+      manifestSystemLibraries = Map.empty
     }
 
 -- | Fulfilments that say nothing, for a test to add what it is about to.
@@ -197,3 +203,29 @@ recipients =
       audienceUserProduct = UserProductNone,
       audienceCommercial = CommercialUse
     }
+
+-- | The store paths a file lists, one per line.
+readStorePathLines :: Path Abs File -> IO [StorePath]
+readStorePathLines file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
+
+-- | What the files of the runtime closure are, as files list the store paths
+-- of each kind: those loaded, those holding shared libraries, static archives,
+-- object code, and scripts.
+readStoreScan :: Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> IO StoreScan
+readStoreScan linked shared static objectCode scripts = do
+  let readSet :: Path Abs File -> IO (Set.Set StorePath)
+      readSet file = Set.fromList <$> readStorePathLines file
+  linkedPaths <- readSet linked
+  sharedPaths <- readSet shared
+  staticPaths <- readSet static
+  objectPaths <- readSet objectCode
+  scriptPaths <- readSet scripts
+  pure
+    StoreScan
+      { storeScanLinked = linkedPaths,
+        storeScanShared = sharedPaths,
+        storeScanStatic = staticPaths,
+        storeScanObject = objectPaths,
+        storeScanScripts = scriptPaths,
+        storeScanLoads = Map.empty
+      }

@@ -50,6 +50,7 @@ library
       Licensure.LicenseExpression
       Licensure.LicenseName
       Licensure.Licenses
+      Licensure.Loader
       Licensure.Manifest
       Licensure.Obligation
       Licensure.Obligations
@@ -57,6 +58,7 @@ library
       Licensure.Owe
       Licensure.Policy
       Licensure.Run
+      Licensure.Scan
   other-modules:
       Paths_licensure
   hs-source-dirs:
@@ -73,6 +75,7 @@ library
     , path-io
     , text
     , time
+    , typed-process
     , validity
     , validity-containers
     , validity-path

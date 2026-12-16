@@ -72,6 +72,7 @@ spec = do
                       packageChanges = [StorePath "/nix/store/h-glibc-changes"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = False,
+                      packageCompiledInto = [],
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindNix,
@@ -92,6 +93,7 @@ spec = do
                       packageChanges = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = True,
+                      packageCompiledInto = [],
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindHaskell,
@@ -112,6 +114,7 @@ spec = do
                       packageChanges = [],
                       packageOutputs = [],
                       packageLinkedIn = False,
+                      packageCompiledInto = [],
                       packageOurs = False,
                       packageDistributed = False,
                       packageKind = PackageKindCrate,
@@ -158,7 +161,8 @@ spec = do
                     ["/nix/store/h-libffi.drv"]
                     [StorePath "/nix/store/h-ghc-9.10.3-source"]
                 ],
-              manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")]
+              manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+              manifestSystemLibraries = Map.fromList [("libGL.so.1", "The graphics driver of the system it runs on provides it.")]
             }
     -- [check:ref ManifestFormat]
     it "writes a manifest as nix/obligations.nix does" $

@@ -4185,6 +4185,34 @@
         },
         {
             "changes": [
+                "/nix/store/zy0bkyxbf4xfydg84pqqgi6im4gwq0jm-sqlite-changes",
+                "/nix/store/axr13l2655h4iyncw1wlps599l93hrkm-sqlite-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "publicDomain"
+            ],
+            "name": "sqlite",
+            "overridden": [
+                {
+                    "reason": "Its LICENSE.md says that all of it that is built is in the public domain; nixpkgs calls that blessing, after the blessing its files carry in place of a notice.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/83nb5swnryanlvb4igqi21zna0ya0jax-sqlite-src-3540000.zip",
+            "sources": [
+                "/nix/store/83nb5swnryanlvb4igqi21zna0ya0jax-sqlite-src-3540000.zip",
+                "/nix/store/6lsgg84b6hxpka0v7hds98si52cfb5j6-sqlite-3.53.3-fix-fts3corrupt4-test.patch"
+            ],
+            "use": "shipped",
+            "version": "3.54.0"
+        },
+        {
+            "changes": [
                 "/nix/store/fnnx4fmgm5rrdss316viqh9na84f55hz-xgcc-changes"
             ],
             "form": "object",
@@ -4305,6 +4333,29 @@
                 }
             ],
             "version": "16.2.0"
+        },
+        {
+            "changes": [
+                "/nix/store/miaxhdzahcl6h0dk4gq7f93dw6rwzc3a-zlib-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+            "sources": [
+                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+            ],
+            "use": "shipped",
+            "version": "1.4"
         }
     ]
 }

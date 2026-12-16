@@ -88,6 +88,7 @@ spec =
                   packageChanges = [],
                   packageOutputs = [],
                   packageLinkedIn = True,
+                  packageCompiledInto = [],
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = PackageKindHaskell,
@@ -116,7 +117,8 @@ spec =
                   storeScanShared = Set.singleton (StorePath "/nix/store/h-y"),
                   storeScanStatic = Set.singleton (StorePath "/nix/store/h-z"),
                   storeScanObject = Set.singleton (StorePath "/nix/store/h-o"),
-                  storeScanScripts = Set.singleton (StorePath "/nix/store/h-s")
+                  storeScanScripts = Set.singleton (StorePath "/nix/store/h-s"),
+                  storeScanLoads = Map.singleton (StorePath "/nix/store/h-o") (Set.singleton (StorePath "/nix/store/h-x"))
                 }
         inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] scan
         inputs
@@ -127,6 +129,7 @@ spec =
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsObject = Set.singleton (StorePath "/nix/store/h-o"),
               oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
+              oweInputsLoads = Map.singleton (StorePath "/nix/store/h-o") (Set.singleton (StorePath "/nix/store/h-x")),
               oweInputsForeignSources =
                 Map.fromList
                   [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
@@ -277,7 +280,7 @@ spec =
                     }
             }
 
-    describe "runObligations" $ do
+    describe "writeObligations" $ do
       it "writes what is owed for what is distributed, from what is loaded, what holds shared libraries, static archives, object code and scripts" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
@@ -297,6 +300,7 @@ spec =
                   packageChanges = [],
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
                   packageLinkedIn = False,
+                  packageCompiledInto = [],
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = PackageKindNix,
@@ -324,30 +328,24 @@ spec =
                     | name <- ["app", "loaded", "compiled", "shared", "tool"]
                     ]
               }
-        let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-loaded-1\n/nix/store/h-shared-1\n/nix/store/h-tool-1\n"
-        let linkedFile = tmp </> [relfile|linked|]
-        writeFile (fromAbsFile linkedFile) "/nix/store/h-loaded-1\n"
-        let sharedFile = tmp </> [relfile|shared|]
-        writeFile (fromAbsFile sharedFile) "/nix/store/h-shared-1\n"
-        let staticFile = tmp </> [relfile|static|]
-        writeFile (fromAbsFile staticFile) "/nix/store/h-loaded-1\n/nix/store/h-compiled-1\n"
-        let objectFile = tmp </> [relfile|object|]
-        writeFile (fromAbsFile objectFile) "/nix/store/h-loaded-1\n/nix/store/h-shared-1\n/nix/store/h-tool-1\n"
-        let scriptFile = tmp </> [relfile|script|]
-        writeFile (fromAbsFile scriptFile) "/nix/store/h-shared-1\n"
         let outFile = tmp </> [relfile|obligations.json|]
-        runObligations
+        let storePaths :: [Text.Text] -> Set.Set StorePath
+            storePaths = Set.fromList . map (\name -> StorePath (Text.concat ["/nix/store/h-", name, "-1"]))
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
-              obligationsSettingsClosureFile = closureFile,
-              obligationsSettingsLinkedFile = linkedFile,
-              obligationsSettingsSharedFile = sharedFile,
-              obligationsSettingsStaticFile = staticFile,
-              obligationsSettingsObjectFile = objectFile,
-              obligationsSettingsScriptFile = scriptFile,
+              obligationsSettingsClosureFile = tmp </> [relfile|closure|],
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
+            }
+          (Set.toList (storePaths ["app", "loaded", "shared", "tool"]))
+          StoreScan
+            { storeScanLinked = storePaths ["loaded"],
+              storeScanShared = storePaths ["shared"],
+              storeScanStatic = storePaths ["loaded", "compiled"],
+              storeScanObject = storePaths ["loaded", "shared", "tool"],
+              storeScanScripts = storePaths ["shared"],
+              storeScanLoads = Map.empty
             }
         written <- LB.readFile (fromAbsFile outFile)
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
@@ -417,6 +415,7 @@ spec =
                         packageChanges = [],
                         packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
                         packageLinkedIn = False,
+                        packageCompiledInto = [],
                         packageOurs = True,
                         packageDistributed = True,
                         packageKind = PackageKindNix,
@@ -431,18 +430,17 @@ spec =
         writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        runObligations
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePathLines closureFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
-              obligationsSettingsLinkedFile = emptyFile,
-              obligationsSettingsSharedFile = emptyFile,
-              obligationsSettingsStaticFile = emptyFile,
-              obligationsSettingsObjectFile = emptyFile,
-              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n")
 
       it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
@@ -511,6 +509,7 @@ spec =
                   packageChanges = [],
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
                   packageLinkedIn = False,
+                  packageCompiledInto = [],
                   packageOurs = False,
                   packageDistributed = False,
                   packageKind = kind,
@@ -551,18 +550,17 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         let outFile = tmp </> [relfile|obligations.json|]
-        runObligations
+        scan <- readStoreScan emptyFile emptyFile staticFile staticFile staticFile
+        closure <- readStorePathLines closureFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
-              obligationsSettingsLinkedFile = emptyFile,
-              obligationsSettingsSharedFile = emptyFile,
-              obligationsSettingsStaticFile = staticFile,
-              obligationsSettingsObjectFile = staticFile,
-              obligationsSettingsScriptFile = staticFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
+          closure
+          scan
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart name dir =
               OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationNotice]) [] [] []
@@ -587,18 +585,17 @@ spec =
           encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        runObligations
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePathLines emptyFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = emptyFile,
-              obligationsSettingsLinkedFile = emptyFile,
-              obligationsSettingsSharedFile = emptyFile,
-              obligationsSettingsStaticFile = emptyFile,
-              obligationsSettingsObjectFile = emptyFile,
-              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure "Not a directory: relative")
 
       it "fails on a unit of GHC's package database it cannot read" $ \tmp -> do
@@ -611,18 +608,17 @@ spec =
           encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        runObligations
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePathLines emptyFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = emptyFile,
-              obligationsSettingsLinkedFile = emptyFile,
-              obligationsSettingsSharedFile = emptyFile,
-              obligationsSettingsStaticFile = emptyFile,
-              obligationsSettingsObjectFile = emptyFile,
-              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile confFile, ":"], ".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n\n"]))
 
       it "fails on cargo metadata that is not at an absolute path" $ \tmp -> do
@@ -631,35 +627,33 @@ spec =
           encodeJSONViaCodec emptyManifest {manifestCargoMetadata = [CargoMetadata "app" (StorePath "relative")]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        runObligations
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePathLines emptyFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = emptyFile,
-              obligationsSettingsLinkedFile = emptyFile,
-              obligationsSettingsSharedFile = emptyFile,
-              obligationsSettingsStaticFile = emptyFile,
-              obligationsSettingsObjectFile = emptyFile,
-              obligationsSettingsScriptFile = emptyFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure "Not a file: relative")
 
       it "fails on a manifest it cannot read" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         writeFile (fromAbsFile manifestFile) "{}"
-        runObligations
+        scan <- readStoreScan manifestFile manifestFile manifestFile manifestFile manifestFile
+        closure <- readStorePathLines manifestFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = manifestFile,
-              obligationsSettingsLinkedFile = manifestFile,
-              obligationsSettingsSharedFile = manifestFile,
-              obligationsSettingsStaticFile = manifestFile,
-              obligationsSettingsObjectFile = manifestFile,
-              obligationsSettingsScriptFile = manifestFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure (unwords ["Could not parse the manifest in", concat [fromAbsFile manifestFile, ":"], "Error in $: key \"policy\" not found"]))
 
       it "fails on a problem" $ \tmp -> do
@@ -667,18 +661,17 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) (encodeJSONViaCodec emptyManifest)
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) "/nix/store/h-unknown-1\n"
-        runObligations
+        scan <- readStoreScan closureFile closureFile closureFile closureFile closureFile
+        closure <- readStorePathLines closureFile
+        writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
               obligationsSettingsClosureFile = closureFile,
-              obligationsSettingsLinkedFile = closureFile,
-              obligationsSettingsSharedFile = closureFile,
-              obligationsSettingsStaticFile = closureFile,
-              obligationsSettingsObjectFile = closureFile,
-              obligationsSettingsScriptFile = closureFile,
               obligationsSettingsSourcesDir = tmp,
               obligationsSettingsOutFile = tmp </> [relfile|out.json|]
             }
+          closure
+          scan
           `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.\n")
 
     describe "runFulfil" $ do

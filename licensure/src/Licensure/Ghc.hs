@@ -147,6 +147,7 @@ withBootLibraries boots directUnits packages =
                 packageCompiledInWith = [],
                 packageBuiltWith = [],
                 packageLinkedIn = False,
+                packageCompiledInto = [],
                 packageOurs = False,
                 packageDistributed = False,
                 packageKind = PackageKindBoot,

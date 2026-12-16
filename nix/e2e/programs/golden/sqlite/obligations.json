@@ -445,6 +445,32 @@
                 }
             ],
             "version": "16.2.0"
+        },
+        {
+            "changes": [
+                "/nix/store/7pbxnm1jn9yp7jq0mmc8jw4llimz8ykg-zlib-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "overridden": [
+                {
+                    "what": "cSources"
+                },
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+            "sources": [
+                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+            ],
+            "use": "shipped",
+            "version": "1.4"
         }
     ]
 }

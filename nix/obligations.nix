@@ -240,7 +240,7 @@ let
 
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
-    inherit policy parts extraParts copyrightHeld;
+    inherit policy parts extraParts copyrightHeld systemLibraries;
     known = knownParts;
     inherit (walk) packages;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
@@ -304,8 +304,6 @@ let
       fi
     done
   '';
-
-  shellSet = attrs: lib.concatMapStrings (name: " [${lib.escapeShellArg name}]=1") (builtins.attrNames attrs);
 in
 runCommand "obligations.json"
 {
@@ -313,225 +311,14 @@ runCommand "obligations.json"
   passAsFile = [ "manifest" ];
   inherit manifest;
   passthru = { inherit sources; inherit (walk) packages; };
+  # Every output of every package found, built, which licensure looks in for
+  # static archives, because one found only as a dependency of a tool can
+  # still be linked against.
+  packageOutputs = walk.packageOutputs;
 } ''
-  declare -A systemLibraries=(${shellSet systemLibraries} )
-  declare -A used
-  problems=()
-
-  # Every ELF file of what is distributed and of what is ours is traced,
-  # because what those load is what is loaded into what is distributed.
-  # What the rest of the runtime closure loads is handed on with it, as
-  # nixpkgs builds it, so it is only shipped.
-  # A shared library traced on its own can need one that only the RPATH of
-  # what loads it finds, so every one of the closure is known by its file
-  # name, to find such a one where the loader's search finds none, and all of
-  # them where several share that name.
-  # Every store path of the closure that holds object code, ELF files or the
-  # bytecode of a virtual machine, and every one that holds scripts, which
-  # are shipped as their own source, is known as well, for the form each part
-  # is in.
-  declare -A traced=(${lib.concatMapStrings (path: " [${lib.escapeShellArg path}]=1") (walk.distributedOutputs ++ map (path: builtins.unsafeDiscardStringContext "${path}") ourPaths)} )
-  queue=()
-  declare -A inClosure
-  declare -A objectCode
-  declare -A scripts
-  for path in $(cat ${closure}/store-paths)
-  do
-    trace=''${traced[$path]:-}
-    while IFS= read -r -d $'\0' file
-    do
-      if ! header=$(readelf --wide --file-header "$file" 2> /dev/null)
-      then
-        case "$file" in
-          *.jar|*.class|*.pyc|*.pyo|*.wasm|*.beam|*.elc) objectCode[$path]=1 ;;
-          *)
-            if [ -x "$file" ] && [ "$(head -c 2 "$file" | tr -d '\0')" = '#!' ]
-            then
-              scripts[$path]=1
-            fi
-            ;;
-        esac
-        continue
-      fi
-      objectCode[$path]=1
-      case "$(sed -n 's/^ *Type: *\([A-Z]*\).*/\1/p' <<< "$header")" in
-        EXEC|DYN) if [ -n "$trace" ]; then queue+=("$(realpath "$file")"'||'); fi ;;
-      esac
-      case "$file" in
-        *.so|*.so.*)
-          name=$(basename "$file")
-          real=$(realpath "$file")
-          case " ''${inClosure[$name]:-} " in
-            *" $real "*) ;;
-            *) inClosure[$name]="''${inClosure[$name]:-} $real" ;;
-          esac
-          ;;
-      esac
-    done < <(find -L "$path" -type f -print0)
-  done
-
-  # Every shared object that the dynamic loader loads into what is shipped,
-  # by its store path, searching as the loader does: an object already
-  # loaded by its soname, then the DT_RPATH of an object without a
-  # DT_RUNPATH and of those that loaded it, then its DT_RUNPATH, then the
-  # directory of the program interpreter.
-  # Each entry of the queue is a file, the DT_RPATH it inherits and the
-  # directory of its interpreter, separated by bars.
-  declare -A seen
-  declare -A loaded
-  declare -A sonames
-  while [ ''${#queue[@]} -gt 0 ]
-  do
-    unresolved=()
-    while [ ''${#queue[@]} -gt 0 ]
-    do
-      IFS='|' read -r file inherited defaults <<< "''${queue[0]}"
-      queue=("''${queue[@]:1}")
-      if [ -n "''${seen[$file]:-}" ]; then continue; fi
-      seen[$file]=1
-      if ! dynamic=$(readelf --wide --dynamic "$file" 2>&1)
-      then
-        problems+=("readelf could not read the dynamic section of $file, so what it makes the dynamic loader load cannot be found: $dynamic")
-        continue
-      fi
-      if ! headers=$(readelf --wide --program-headers "$file" 2>&1)
-      then
-        problems+=("readelf could not read the program headers of $file, so what it makes the dynamic loader load cannot be found: $headers")
-        continue
-      fi
-      interpreter=$(sed -n 's/.*\[Requesting program interpreter: \(.*\)\]/\1/p' <<< "$headers")
-      if [ -n "$interpreter" ]
-      then
-        defaults=$(dirname "$interpreter")
-        loaded[$(realpath "$interpreter")]=1
-        queue+=("$(realpath "$interpreter")"'||'"$defaults")
-      fi
-      origin=$(dirname "$file")
-      runpath=$(sed -n 's/.*(RUNPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-      rpath=$(sed -n 's/.*(RPATH).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-      soname=$(sed -n 's/.*(SONAME).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-      runpath=''${runpath//\$\{ORIGIN\}/$origin}; runpath=''${runpath//\$ORIGIN/$origin}
-      rpath=''${rpath//\$\{ORIGIN\}/$origin}; rpath=''${rpath//\$ORIGIN/$origin}
-      if [ -n "$soname" ]; then sonames[$soname]=$file; fi
-      if [ -z "$runpath" ]
-      then
-        search="$rpath:$inherited:$defaults"
-        passed="$rpath:$inherited"
-      else
-        search="$runpath:$defaults"
-        passed="$inherited"
-      fi
-      for needed in $(sed -n 's/.*(NEEDED).*\[\(.*\)\]/\1/p' <<< "$dynamic")
-      do
-        found=
-        if [[ "$needed" == */* ]]
-        then
-          if [ -e "$needed" ]; then found=$(realpath "$needed"); fi
-        elif [ -n "''${sonames[$needed]:-}" ]
-        then
-          found=''${sonames[$needed]}
-        else
-          IFS=: read -r -a dirs <<< "$search"
-          for dir in "''${dirs[@]}"
-          do
-            if [ -n "$dir" ] && [ -e "$dir/$needed" ]
-            then
-              found=$(realpath "$dir/$needed")
-              break
-            fi
-          done
-        fi
-        if [ -n "$found" ]
-        then
-          loaded[$found]=1
-          queue+=("$found"'|'"$passed"'|'"$defaults")
-        else
-          unresolved+=("$file"'|'"$needed"'|'"$search"'|'"$defaults")
-        fi
-      done
-    done
-    # One loaded later, by its soname, is what the loader finds first, and
-    # failing that, every one of the closure by that name, each traced in turn
-    # for what it needs.
-    for entry in "''${unresolved[@]}"
-    do
-      IFS='|' read -r file needed search defaults <<< "$entry"
-      if [ -n "''${sonames[$needed]:-}" ]; then continue; fi
-      if [ -n "''${inClosure[$needed]:-}" ]
-      then
-        read -r -a candidates <<< "''${inClosure[$needed]}"
-        for candidate in "''${candidates[@]}"
-        do
-          loaded[$candidate]=1
-          queue+=("$candidate"'||'"$defaults")
-        done
-        continue
-      fi
-      if [ -n "''${systemLibraries[$needed]:-}" ]
-      then
-        used[systemLibraries.$needed]=1
-      else
-        problems+=("$file needs $needed, which is in none of: $search. If the system it runs on provides it, say why in systemLibraries.\"$needed\".")
-      fi
-    done
-  done
-
-  for name in "''${!systemLibraries[@]}"
-  do
-    if [ -z "''${used[systemLibraries.$name]:-}" ]
-    then
-      problems+=("systemLibraries.\"$name\": nothing needs it from outside the search path of the dynamic loader any more, so it can go.")
-    fi
-  done
-  if [ ''${#problems[@]} -gt 0 ]
-  then
-    printf '%s\n' "''${problems[@]}"
-    exit 1
-  fi
-
-  for file in "''${!loaded[@]}"
-  do
-    cut -d/ -f1-4 <<< "$file"
-  done | sort -u > linked-paths
-
-  # Every store path of the runtime closure that holds a shared library,
-  # which a program that links against it can load with dlopen without the
-  # dynamic loader showing it.
-  for path in $(cat ${closure}/store-paths)
-  do
-    if [ -n "$(find -L "$path" -type f \( -name '*.so' -o -name '*.so.*' \) -print -quit)" ]
-    then
-      echo "$path"
-    fi
-  done > shared-paths
-
-  # Every output of a package found that holds a static archive, so that only
-  # what can be is taken for compiled in.
-  for path in ${lib.escapeShellArgs walk.packageOutputs}
-  do
-    if [ -n "$(find -L "$path" -type f -name '*.a' -print -quit 2> /dev/null)" ]
-    then
-      echo "$path"
-    fi
-  done > static-paths
-
-  for path in "''${!objectCode[@]}"
-  do
-    echo "$path"
-  done > object-paths
-  for path in "''${!scripts[@]}"
-  do
-    echo "$path"
-  done > script-paths
-
   licensure obligations \
     --manifest-file "$manifestPath" \
     --closure-file ${closure}/store-paths \
-    --linked-file "$PWD/linked-paths" \
-    --shared-file "$PWD/shared-paths" \
-    --static-file "$PWD/static-paths" \
-    --object-file "$PWD/object-paths" \
-    --script-file "$PWD/script-paths" \
     --sources-dir ${sources} \
     --out-file "$out"
 ''

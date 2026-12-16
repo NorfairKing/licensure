@@ -163,6 +163,7 @@ crateOf rustKey crate =
       packageCompiledInWith = [],
       packageBuiltWith = [],
       packageLinkedIn = False,
+      packageCompiledInto = [],
       packageOurs = False,
       packageDistributed = False,
       packageKind = PackageKindCrate,

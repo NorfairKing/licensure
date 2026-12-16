@@ -303,6 +303,43 @@ let
     parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of edits after the build alone."; };
   };
 
+  libapache = stdenv.mkDerivation {
+    pname = "libapache";
+    version = "7.0";
+    src = ./fixtures/libapache;
+    buildPhase = ''
+      $CC -shared -fPIC apache.c -o libapache.so
+    '';
+    installPhase = ''
+      install -D libapache.so $out/lib/libapache.so
+    '';
+    meta.license = lib.licenses.asl20;
+  };
+
+  # A program of others under version 2 of the GPL alone, which loads a
+  # library under Apache 2.0, which that version does not let be part of a
+  # whole under it.
+  gpl2Tool = stdenv.mkDerivation {
+    pname = "tool";
+    version = "8.0";
+    src = ./fixtures/gpl2tool;
+    buildInputs = [ libapache ];
+    buildPhase = ''
+      $CC gpl2tool.c -o gpl2tool -L${libapache}/lib -lapache -Wl,-rpath,${libapache}/lib
+    '';
+    installPhase = ''
+      install -D gpl2tool $out/bin/gpl2tool
+    '';
+    meta.license = lib.licenses.gpl2Only;
+  };
+  # The same program, under version 3 of the GPL, which does.
+  gpl3Tool = gpl2Tool.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
+  toolObligationsOf = programOfOthers: obligationsOf {
+    packages = [ (mkApp { spliced = programOfOthers; }) ];
+    extraRoots = [ programOfOthers ];
+    parts.libapache = fixturePart;
+  };
+
   # Fails to build, and says why.
   failsWith = name: message: drv:
     pkgs.runCommand "e2e-${name}" { failed = pkgs.testers.testBuildFailure drv; } ''
@@ -454,6 +491,13 @@ in
       packages = [ app ];
       parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
     });
+
+  # A program of others shipped beside what is ours is a whole of its own
+  # with what it loads, which we hand on, and which its license binds.
+  program-of-others-combined = failsWith "program-of-others-combined" "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:"
+    (toolObligationsOf gpl2Tool);
+
+  program-of-others-permitted = toolObligationsOf gpl3Tool;
 
   # The license files at the root of a source are found whatever its tarball
   # names its members from, and nothing below them is unpacked.

@@ -293,6 +293,7 @@ in
     bzip2 = noneOfOthers "1.0.8" "Its source holds no code of other projects.";
     bash = noneOfOthers "5.3p20" "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
     sqlite = noneOfOthers "3.54.1" "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline." // {
+      versions = [ "3.54.0" "3.54.1" ];
       licenses = [ "publicDomain" ];
       reason = "Its LICENSE.md says that all of it that is built is in the public domain; nixpkgs calls that blessing, after the blessing its files carry in place of a notice.";
     };

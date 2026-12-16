@@ -9,6 +9,7 @@
 module Licensure.Run
   ( runLicensure,
     runObligations,
+    writeObligations,
     runFulfil,
     LicensureFailure (..),
     StoreScan (..),
@@ -24,6 +25,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
 import qualified Data.List.NonEmpty as NE
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
 import Data.Set (Set)
@@ -38,10 +40,12 @@ import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Ghc
+import Licensure.Loader (renderLoadProblem)
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
+import Licensure.Scan
 import Path
 import Path.IO (doesDirExist, doesFileExist, forgivingAbsence, listDir, listDirRecur)
 import System.Exit (die)
@@ -71,6 +75,44 @@ instance Exception LicensureFailure
 
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
+  manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
+  closure <- readStorePaths (obligationsSettingsClosureFile settings)
+  let traced =
+        Set.fromList
+          ( manifestOurPaths manifest
+              ++ [outputPath output | package <- manifestPackages manifest, packageDistributed package || packageOurs package, output <- packageOutputs package]
+          )
+  closureScan <-
+    scanStore
+      ScanInputs
+        { scanInputsClosure = closure,
+          scanInputsTraced = traced,
+          scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
+          scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
+        }
+  let systemLibraryProblems =
+        [ concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
+        | name <- Map.keys (manifestSystemLibraries manifest),
+          not (Set.member name (closureScanUsedSystemLibraries closureScan))
+        ]
+  case map renderLoadProblem (closureScanProblems closureScan) ++ systemLibraryProblems of
+    [] -> pure ()
+    problems -> throwIO (LicensureFailure (unlines problems))
+  writeObligations
+    settings
+    closure
+    StoreScan
+      { storeScanLinked = closureScanLinked closureScan,
+        storeScanShared = closureScanShared closureScan,
+        storeScanStatic = closureScanStatic closureScan,
+        storeScanObject = closureScanObject closureScan,
+        storeScanScripts = closureScanScripts closureScan,
+        storeScanLoads = closureScanLoads closureScan
+      }
+
+-- | Writes what is owed, given the runtime closure and what its files are.
+writeObligations :: ObligationsSettings -> [StorePath] -> StoreScan -> IO ()
+writeObligations settings closure scan = do
   readManifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   metadatas <- forM (manifestCargoMetadata readManifest) $ \cargo -> do
     file <- storePathFile (cargoMetadataFile cargo)
@@ -86,20 +128,6 @@ runObligations settings = do
             any ("custom-build" `elem`) (metadataPackageTargetKinds crate),
             Just source <- [metadataPackageSource crate]
           ]
-  closure <- readStorePaths (obligationsSettingsClosureFile settings)
-  linked <- Set.fromList <$> readStorePaths (obligationsSettingsLinkedFile settings)
-  shared <- Set.fromList <$> readStorePaths (obligationsSettingsSharedFile settings)
-  static <- Set.fromList <$> readStorePaths (obligationsSettingsStaticFile settings)
-  objectCode <- Set.fromList <$> readStorePaths (obligationsSettingsObjectFile settings)
-  scripts <- Set.fromList <$> readStorePaths (obligationsSettingsScriptFile settings)
-  let scan =
-        StoreScan
-          { storeScanLinked = linked,
-            storeScanShared = shared,
-            storeScanStatic = static,
-            storeScanObject = objectCode,
-            storeScanScripts = scripts
-          }
   inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure scan
   case obligationsOf manifest {manifestPackages = resolveGraph (Set.fromList closure) (manifestPackages manifest)} inputs of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
@@ -215,7 +243,8 @@ data StoreScan = StoreScan
     storeScanShared :: !(Set StorePath),
     storeScanStatic :: !(Set StorePath),
     storeScanObject :: !(Set StorePath),
-    storeScanScripts :: !(Set StorePath)
+    storeScanScripts :: !(Set StorePath),
+    storeScanLoads :: !(Map StorePath (Set StorePath))
   }
 
 -- | What the source of every Haskell package that was unpacked says it
@@ -264,6 +293,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsStatic = storeScanStatic scan,
         oweInputsObject = storeScanObject scan,
         oweInputsScripts = storeScanScripts scan,
+        oweInputsLoads = storeScanLoads scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
         oweInputsRootFiles = Map.fromList rootFiles,
         oweInputsChanged = Map.fromList changed

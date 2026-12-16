@@ -42,6 +42,7 @@ library:
   - path-io
   - text
   - time
+  - typed-process
   - validity
   - validity-containers
   - validity-path

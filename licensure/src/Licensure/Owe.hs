@@ -63,6 +63,9 @@ data OweInputs = OweInputs
     -- | The store paths of the runtime closure that hold scripts: executable
     -- files that name their interpreter, which are shipped as their source.
     oweInputsScripts :: !(Set StorePath),
+    -- | The store paths that the dynamic loader loads into the programs and
+    -- libraries of each store path of the runtime closure.
+    oweInputsLoads :: !(Map StorePath (Set StorePath)),
     -- | The foreign files of each Haskell package and crate, by the store path
     -- of its source, for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
@@ -164,6 +167,7 @@ obligationsOf manifest inputs =
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
             combinationProblems policy parts,
+            programCombinationProblems policy (oweInputsLoads inputs) byOutput theirs parts,
             unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
    in case nubOrdOn renderOweProblem problems of
@@ -209,8 +213,23 @@ resolveGraph inClosure packages =
             Set.fromList (concatMap packageCompiledInWith compilable),
             Set.fromList (concatMap packageBuiltWith (distributed ++ compilable))
           ]
+      -- What each program or library of others in the runtime closure links
+      -- against, and what a static build of that compiles in besides it, of
+      -- which what is not in the runtime closure can only be compiled in.
+      others = [package | package <- packages, inRuntimeClosure package, not (packageDistributed package || packageOurs package)]
+      compiledInto :: Map Text [Text]
+      compiledInto =
+        Map.fromListWith
+          (++)
+          [ (key, [packageKey other])
+          | other <- others,
+            let linkedByOther = named (Set.toList (reach (named (packageLinksAgainst other)))),
+            key <- Set.toList (Set.fromList (map packageKey linkedByOther ++ concatMap packageCompiledInWith (filter (not . inRuntimeClosure) linkedByOther))),
+            maybe False (not . inRuntimeClosure) (Map.lookup key byKey)
+          ]
    in [ package
           { packageLinkedIn = Set.member (packageKey package) linked,
+            packageCompiledInto = Map.findWithDefault [] (packageKey package) compiledInto,
             packageDirect = Set.member (packageKey package) direct
           }
       | package <- packages
@@ -288,6 +307,9 @@ data SharedLibraries
 -- * undecided, if it is linked against and in the runtime closure otherwise,
 --   and holds a static archive, so that it may be compiled in as well;
 -- * shipped, if it is in the runtime closure otherwise;
+-- * shipped, if it is not, but is linked against by a program or library of
+--   others that is, and holds a static archive, so that it is compiled into
+--   that, which is shipped;
 -- * compiled in, if something distributed links against it, and it holds a
 --   static archive, without which it cannot be, or is a crate, which Cargo
 --   compiles in from source, or a boot library, which GHC compiles in from
@@ -319,7 +341,9 @@ derivedUse inClosure linked shared static packages package =
         (False, False, _, True, _)
           | archived -> DerivedUse UseStatic
           | otherwise -> DerivedUse UseNone
-        (False, False, _, False, _) -> DerivedUse UseNone
+        (False, False, _, False, _)
+          | archived && not (null (packageCompiledInto package)) -> DerivedUse UseShipped
+          | otherwise -> DerivedUse UseNone
 
 -- | How a package is used: as the user's override says, or else as derived,
 -- or else, where that leaves it undecided, or unused though what is
@@ -453,13 +477,16 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
 -- is listed, used the given way, if at all, and in which form it is: what
 -- is compiled in is object code; what is loaded is object code, and what is
 -- shipped is object code if its outputs in the runtime closure hold any; and
--- either is source as well if those hold scripts, and source alone otherwise.
+-- either is source as well if those hold scripts, and source alone otherwise,
+-- but for what is shipped only compiled into a program of others, which is
+-- object code.
 -- Only an extra part is embedded.
 sectionAndForm :: OweInputs -> [Package] -> Use -> Maybe (Section, Form)
 sectionAndForm inputs packages use =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
       holdsObject = any (`Set.member` oweInputsObject inputs) outputs
       holdsScripts = any (`Set.member` oweInputsScripts inputs) outputs
+      inClosure = any (`elem` oweInputsClosure inputs) outputs
    in case use of
         UseNone -> Nothing
         UseStatic -> Just (SectionStatic, FormObject)
@@ -467,10 +494,13 @@ sectionAndForm inputs packages use =
         UseShipped ->
           Just
             ( SectionShipped,
-              case (holdsObject, holdsScripts) of
-                (True, True) -> FormBoth
-                (True, False) -> FormObject
-                (False, _) -> FormSource
+              case (holdsObject, holdsScripts, inClosure) of
+                (True, True, _) -> FormBoth
+                (True, False, _) -> FormObject
+                (False, _, True) -> FormSource
+                -- What is shipped none of whose outputs are is compiled into
+                -- a program of others.
+                (False, _, False) -> FormObject
             )
 
 -- | In which form an extra part is, which licensure cannot look at: what is
@@ -873,6 +903,46 @@ combinationProblems policy parts =
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
 
+-- | The parts that ask that the whole of what they are compiled or loaded
+-- into is offered under their license, where that is a program or library of
+-- others in the runtime closure with what is compiled into it and what the
+-- dynamic loader loads into it,
+-- beside a part in that whole whose license may not be.
+-- We hand each such whole on as nixpkgs builds it, so what its licenses ask
+-- of it as a whole binds us too, as what they ask of ours does.
+programCombinationProblems :: Policy -> Map StorePath (Set StorePath) -> Map StorePath Package -> [Package] -> [OwedPart] -> [OweProblem]
+programCombinationProblems policy loads byOutput packages parts =
+  let partsOf :: Package -> [OwedPart]
+      partsOf package = [part | part <- parts, owedPartName part == packageName package, owedPartVersion part == packageVersion package]
+      licensesOf :: OwedPart -> [LicenseName]
+      licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
+      -- What a part asks of a whole it is combined into, whichever way it is
+      -- used in what is ours.
+      targetsOf :: OwedPart -> [LicenseName]
+      targetsOf part =
+        nubOrd
+          [ license
+          | licenses <- owedPartLicenses part : map owedVendoredLicenses (owedPartVendored part),
+            obligations <- Map.elems (obligationsTo (owingActivations (owingTo policy SectionDynamic (owedPartForm part) ModifiedUnchanged licenses))),
+            ObligationCombinedUnder license <- obligations
+          ]
+      wholes :: [(Package, [OwedPart])]
+      wholes =
+        [ (program, nubOrdOn (\part -> (owedPartName part, owedPartVersion part)) (concatMap partsOf (program : loaded ++ compiledIn)))
+        | program <- packages,
+          not (packageDistributed program || packageOurs program),
+          let loaded = mapMaybe (`Map.lookup` byOutput) (Set.toList (Set.unions [Map.findWithDefault Set.empty (outputPath output) loads | output <- packageOutputs program])),
+          let compiledIn = [package | package <- packages, packageKey program `elem` packageCompiledInto package]
+        ]
+   in [ OweProblemProgramCombinationRefused (packageName program) (owedPartName part) target (owedPartName other) refusal
+      | (program, members) <- wholes,
+        part <- members,
+        target <- targetsOf part,
+        other <- members,
+        license <- licensesOf other,
+        Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
+      ]
+
 -- | The declarations of how we meet what no licenses page can that nothing
 -- owed asks for: no part listed, and no part refused, under any choice its
 -- licenses leave, so that a declaration such a part needs once it is
@@ -1103,6 +1173,8 @@ data OweProblem
   | -- | A part asks that the whole is offered under a license, but another
     -- part in it is under a license that may not be.
     OweProblemCombinationRefused !Text !LicenseName !Text !Refusal
+  | -- | In the program or library of others named first, with what it loads.
+    OweProblemProgramCombinationRefused !Text !Text !LicenseName !Text !Refusal
   | OweProblemDeclarationUnneeded !Obligation
   | OweProblemStaleVendored !Text
   | -- | Each choice, with why it is refused.
@@ -1192,6 +1264,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemCombinationRefused name target other refusal ->
     unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
+  OweProblemProgramCombinationRefused program name target other refusal ->
+    unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but in", Text.unpack program, "as nixpkgs builds it,", Text.unpack other, "is loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
   OweProblemDeclarationUnneeded obligation ->
     unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->

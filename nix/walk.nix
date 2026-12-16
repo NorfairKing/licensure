@@ -195,12 +195,6 @@ in
       changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
-  # Every output of what is distributed and of what is ours, whose programs
-  # and libraries are what the dynamic loader loads anything into that is
-  # held to what is accepted for what is loaded.
-  distributedOutputs = lib.concatMap
-    (it: map (output: builtins.unsafeDiscardStringContext it.pkg.${output}.outPath) (it.pkg.outputs or [ "out" ]))
-    (builtins.filter (it: isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg)) (builtins.attrValues byKey));
   # Every output of every package found, built, to look in for static
   # archives, because one found only as a dependency of a tool can still be
   # linked against.

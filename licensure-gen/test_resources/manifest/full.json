@@ -226,5 +226,8 @@
         "ourSource": true
       }
     }
+  },
+  "systemLibraries": {
+    "libGL.so.1": "The graphics driver of the system it runs on provides it."
   }
 }
