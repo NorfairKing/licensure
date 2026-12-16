@@ -59,6 +59,7 @@ library
       Licensure.Policy
       Licensure.Run
       Licensure.Scan
+      Licensure.Unpack
   other-modules:
       Paths_licensure
   hs-source-dirs:

@@ -5,7 +5,7 @@
 # Edits a derivation makes later, such as in preConfigure, are not seen, but
 # for those to the scripts it installs that name paths in the Nix store, which
 # lateChangesOf records from what it installs.
-{ lib, jq, runCommand, licensure-records }:
+{ lib, runCommand, licensure-records }:
 let
   isSet = value: value != null && value != false && value != "";
   isBlank = text: builtins.match "[[:space:]]*" text != null;
@@ -66,40 +66,23 @@ in
       output = recordOutput pkg;
       record = pkg.overrideAttrs (old: {
         name = "${pkg.pname or (builtins.parseDrvName pkg.name).name}-changes";
-        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ jq ];
+        nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
         phases = [ "licensurePristinePhase" "unpackPhase" "patchPhase" "licensureChangesPhase" ];
         postPatch = "licensureFingerprint \"$NIX_BUILD_TOP\" after-patches\n" + toString (old.postPatch or "");
         licensureRecordOutput = output;
         licensurePristinePhase = ''
           licensureDir="$NIX_BUILD_TOP/.licensure"
           mkdir -p "$licensureDir/pristine"
-          # Every file under the source root of a tree, NUL-separated, each as
-          # the hash of its contents, or of its target for a symbolic link,
-          # two spaces, and its path.
           # Only what unpacking leaves is compared: where that is the build
           # directory itself, the files of the build and of this record are
           # left out.
           licensureFingerprint() {
-            (
-              cd "$1/$licensureRoot"
-              local -a tops=()
-              local top
-              for top in "''${licensureTops[@]}"
-              do
-                if [ -e "$top" ] || [ -L "$top" ]
-                then
-                  tops+=("$top")
-                fi
-              done
-              if [ ''${#tops[@]} -gt 0 ]
-              then
-                find "''${tops[@]}" -type f -print0 | LC_ALL=C sort -z | xargs -0 -r sha256sum -z --
-                find "''${tops[@]}" -type l -print0 | LC_ALL=C sort -z | while IFS= read -r -d "" link
-                do
-                  printf 'link-%s  %s\0' "$(readlink -- "$link" | sha256sum | cut -c1-64)" "$link"
-                done
-              fi
-            ) > "$licensureDir/$2"
+            if [ "$licensureRoot" = . ]
+            then
+              licensure-records fingerprint --dir "$1" --tops-from "$licensureDir/pristine" --out-file "$licensureDir/$2"
+            else
+              licensure-records fingerprint --dir "$1/$licensureRoot" --out-file "$licensureDir/$2"
+            fi
           }
           # Its src as unpacking alone leaves it, without the hooks that run
           # after that, in a build directory of its own, for what the hooks
@@ -113,12 +96,6 @@ in
             realpath --relative-to="$licensureDir/pristine" . > "$licensureDir/root"
           )
           licensureRoot=$(cat "$licensureDir/root")
-          if [ "$licensureRoot" = . ]
-          then
-            mapfile -d "" -t licensureTops < <(find "$licensureDir/pristine" -mindepth 1 -maxdepth 1 -printf '%P\0')
-          else
-            licensureTops=(.)
-          fi
           licensureFingerprint "$licensureDir/pristine" unpacked
           licensureBeforePatches() {
             licensureFingerprint "$NIX_BUILD_TOP" before-patches
@@ -149,54 +126,17 @@ in
               licensurePatches+=("$(stripHash "$patch")")
             done
           fi
-          attributed=false
-          if [ -e "$licensureDir/before-patches" ] && [ -e "$licensureDir/after-patches" ]
-          then
-            attributed=true
-          fi
-          touch "$licensureDir/before-patches" "$licensureDir/after-patches"
-          jq --null-input \
-            --rawfile unpacked "$licensureDir/unpacked" \
-            --rawfile beforePatches "$licensureDir/before-patches" \
-            --rawfile afterPatches "$licensureDir/after-patches" \
-            --rawfile patched "$licensureDir/patched" \
-            --argjson attributed "$attributed" \
-            '
-              def fingerprints: split("\u0000") | map(select(. != "") | index("  ") as $i | { key: (.[$i + 2:] | ltrimstr("./")), value: .[:$i] }) | from_entries;
-              ($unpacked | fingerprints) as $unpacked
-              | ($patched | fingerprints) as $patched
-              | ($beforePatches | fingerprints) as $beforePatches
-              | ($afterPatches | fingerprints) as $afterPatches
-              # The backup GNU patch makes of a file that a patch applies to
-              # with fuzz: a file beside it, named for it, that applying the
-              # patches made and nothing changed after, or without hooks to
-              # tell when, a copy of it as unpacking left it.
-              | def isBackup:
-                  endswith(".orig") and $unpacked[.] == null
-                  and (rtrimstr(".orig") as $original
-                    | if $attributed
-                      then $beforePatches[.] == null and $afterPatches[.] != null and $afterPatches[.] == $patched[.] and $beforePatches[$original] != null
-                      else $unpacked[$original] == $patched[.]
-                      end);
-                def changed($from; $to): [($from + $to) | keys[] | select($from[.] != $to[.] and (isBackup | not))];
-                {
-                  patches: $ARGS.positional,
-                  files: changed($unpacked; $patched),
-                  editedFiles: (if $attributed then (changed($unpacked; $beforePatches) + changed($afterPatches; $patched)) | unique else null end)
-                }
-            ' --args "''${licensurePatches[@]}" > "$record/changes.json"
-          index=0
-          while IFS= read -r -d "" file
-          do
-            status=0
-            diff -uN --no-dereference --label "a/$file" --label "b/$file" "$licensureDir/pristine/$licensureRoot/$file" "$licensureRoot/$file" > "$licensureDir/diff" || status=$?
-            if [ "$status" -gt 1 ]
-            then
-              printf 'Files a/%s and b/%s differ\n' "$file" "$file" > "$licensureDir/diff"
-            fi
-            sed -E "s|$NIX_STORE/[0-9a-z]{32}-|$NIX_STORE/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-|g" "$licensureDir/diff" > "$record/diffs/$index"
-            index=$((index + 1))
-          done < <(jq --join-output '.files[] | (., "\u0000")' "$record/changes.json")
+          printf '%s\n' "''${licensurePatches[@]}" > "$licensureDir/patches"
+          licensure-records patched \
+            --unpacked-file "$licensureDir/unpacked" \
+            --before-patches-file "$licensureDir/before-patches" \
+            --after-patches-file "$licensureDir/after-patches" \
+            --patched-file "$licensureDir/patched" \
+            --patches-file "$licensureDir/patches" \
+            --pristine-dir "$(realpath "$licensureDir/pristine/$licensureRoot")" \
+            --root-dir "$(realpath "$licensureRoot")" \
+            --store-dir "$NIX_STORE" \
+            --out-dir "$record"
         '';
       });
     in

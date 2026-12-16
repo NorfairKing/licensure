@@ -4,7 +4,6 @@
 # that fulfils nothing.
 { lib
 , runCommand
-, jq
 , zstd
 , lzip
 , unzip
@@ -69,39 +68,14 @@ let
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) (knownFulfilments // fulfilments)));
   sources = runCommand "licensure-sources-with-named-files"
     {
-      nativeBuildInputs = [ jq zstd lzip unzip ];
+      nativeBuildInputs = [ licensure zstd lzip unzip ];
       passAsFile = [ "extractions" ];
       extractions = builtins.toJSON extractions;
     } ''
     mkdir $out
     cp -as ${obligations.sources}/. $out/
     chmod -R u+w $out
-    # A file that is not there is left out here and reported by licensure.
-    jq -c '.[]' "$extractionsPath" | while read -r extraction
-    do
-      src=$(jq -r '.src' <<< "$extraction")
-      dest="$out/$(basename "$src")"
-      mkdir -p "$dest"
-      mapfile -t files < <(jq -r '.files[]' <<< "$extraction")
-      if [ -d "$src" ]
-      then
-        for file in "''${files[@]}"
-        do
-          if [ -e "$src/$file" ] && [ ! -e "$dest/$file" ]
-          then
-            mkdir -p "$dest/$(dirname "$file")"
-            cp -L "$src/$file" "$dest/$file"
-          fi
-        done
-      elif [[ "$src" == *.zip ]]
-      then
-        unzip -q -n "$src" "''${files[@]}" -d "$dest" || true
-      else
-        patterns=()
-        for file in "''${files[@]}"; do patterns+=("*/$file"); done
-        tar -xf "$src" -C "$dest" --skip-old-files --wildcards "''${patterns[@]}" || true
-      fi
-    done
+    licensure extract --extractions-file "$extractionsPath" --out-dir "$out"
   '';
 in
 runCommand "licenses.json"

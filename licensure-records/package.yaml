@@ -35,12 +35,17 @@ library:
   - -Wcpp-undef
   - -Wunused-packages
   dependencies:
+  - aeson
   - autodocodec
   - bytestring
+  - containers
+  - cryptohash-sha256
   - opt-env-conf
   - path
   - path-io
   - text
+  - typed-process
+  - unix
 
 executables:
   licensure-records:

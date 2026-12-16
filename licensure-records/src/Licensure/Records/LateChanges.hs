@@ -16,7 +16,6 @@ import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
-import Data.Word (Word8)
 import Licensure.Records
 
 -- | An executable file that a package installs.
@@ -62,19 +61,4 @@ addedDiff storePrefix file =
                   ]
               )
           )
-   in SB.concat (header : [SB.concat ["+", withoutHashes storePrefix line, "\n"] | line <- fileLines])
-
--- | A line with the hash of every store path in it replaced by e's.
-withoutHashes :: SB.ByteString -> SB.ByteString -> SB.ByteString
-withoutHashes storePrefix line =
-  let isHashByte :: Word8 -> Bool
-      isHashByte byte = (byte >= 48 && byte <= 57) || (byte >= 97 && byte <= 122)
-   in case SB.breakSubstring storePrefix line of
-        (before, rest)
-          | SB.null rest -> before
-          | otherwise ->
-              let afterPrefix = SB.drop (SB.length storePrefix) rest
-                  (hash, afterHash) = SB.splitAt 32 afterPrefix
-               in if SB.length hash == 32 && SB.all isHashByte hash && "-" `SB.isPrefixOf` afterHash
-                    then SB.concat [before, storePrefix, SB.replicate 32 101, withoutHashes storePrefix afterHash]
-                    else SB.concat [before, storePrefix, withoutHashes storePrefix afterPrefix]
+   in SB.concat (header : [SB.concat ["+", withoutStoreHashes storePrefix line, "\n"] | line <- fileLines])

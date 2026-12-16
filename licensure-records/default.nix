@@ -1,5 +1,6 @@
-{ mkDerivation, autodocodec, base, bytestring, lib, opt-env-conf
-, path, path-io, text
+{ mkDerivation, aeson, autodocodec, base, bytestring, containers
+, cryptohash-sha256, lib, opt-env-conf, path, path-io, text
+, typed-process, unix
 }:
 mkDerivation {
   pname = "licensure-records";
@@ -8,7 +9,8 @@ mkDerivation {
   isLibrary = true;
   isExecutable = true;
   libraryHaskellDepends = [
-    autodocodec base bytestring opt-env-conf path path-io text
+    aeson autodocodec base bytestring containers cryptohash-sha256
+    opt-env-conf path path-io text typed-process unix
   ];
   executableHaskellDepends = [ base ];
   homepage = "https://github.com/NorfairKing/licensure#readme";

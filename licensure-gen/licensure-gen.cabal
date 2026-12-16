@@ -137,6 +137,7 @@ test-suite licensure-test
       Licensure.OweSpec
       Licensure.PolicySpec
       Licensure.RunSpec
+      Licensure.UnpackSpec
       LicensureSpec
       Paths_licensure_gen
   hs-source-dirs:

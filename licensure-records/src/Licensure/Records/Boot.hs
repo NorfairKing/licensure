@@ -1,0 +1,57 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | GHC's boot libraries laid out as licensure reads them: GHC's package
+-- database, the source of each boot library where its cabal file is, and the
+-- record of how GHC's build changes that source, which is the part of GHC's
+-- own records about the files under it, without the names of the patches,
+-- because which of them change which library is not known.
+module Licensure.Records.Boot
+  ( fromCabalTemplate,
+    bootRecord,
+    isLicenseFileName,
+  )
+where
+
+import qualified Data.ByteString as SB
+import Data.Text (Text)
+import qualified Data.Text as Text
+import Licensure.Records
+
+-- | A cabal file from the template GHC's build fills in for the libraries it
+-- ships, with the versions, name suffix and source root it leaves to that,
+-- for which licensure takes the versions from the package database.
+fromCabalTemplate :: Text -> Text
+fromCabalTemplate =
+  let withoutProjectVersions :: Text -> Text
+      withoutProjectVersions template = case Text.breakOn "@ProjectVersion" template of
+        (before, rest)
+          | Text.null rest -> before
+          | otherwise ->
+              let afterName = Text.dropWhile (`elem` ['A' .. 'Z'] ++ ['a' .. 'z']) (Text.drop (Text.length "@ProjectVersion") rest)
+               in case Text.stripPrefix "@" afterName of
+                    Just afterVariable -> Text.concat [before, "0", withoutProjectVersions afterVariable]
+                    Nothing -> Text.concat [before, "@ProjectVersion", withoutProjectVersions (Text.drop (Text.length "@ProjectVersion") rest)]
+   in Text.replace "@SourceRoot@" "." . Text.replace "@Suffix@" "" . withoutProjectVersions
+
+-- | The record of how GHC's build changes the source of a boot library, given
+-- the directory of its cabal file inside GHC's source, . for the top of it,
+-- and GHC's records, each with its diffs.
+bootRecord :: Text -> [(Record, [SB.ByteString])] -> (Record, [SB.ByteString])
+bootRecord dir records =
+  let under :: Text -> Bool
+      under file = dir == "." || Text.isPrefixOf (Text.concat [dir, "/"]) file
+      entries = [(file, diff) | (record, diffs) <- records, (file, diff) <- zip (recordFiles record) diffs, under file]
+   in ( Record
+          { recordPatches = Nothing,
+            recordFiles = map fst entries,
+            recordEditedFiles = Nothing
+          },
+        map snd entries
+      )
+
+-- | Whether a file at the top of a source is a license file, by its name, as
+-- licen[cs]e* or copying* in any case.
+isLicenseFileName :: Text -> Bool
+isLicenseFileName name =
+  let lower = Text.toLower name
+   in any (`Text.isPrefixOf` lower) ["licence", "license", "copying"]

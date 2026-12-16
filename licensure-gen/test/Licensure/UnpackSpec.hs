@@ -1,0 +1,52 @@
+{-# LANGUAGE OverloadedStrings #-}
+
+module Licensure.UnpackSpec (spec) where
+
+import qualified Data.Set as Set
+import qualified Data.Text as Text
+import Licensure.Manifest
+import Licensure.Unpack
+import Test.Syd
+
+spec :: Spec
+spec =
+  describe "sourcesToUnpack" $
+    it "unpacks the source of every Haskell package whole, and of every other package that can be a part, as code, in the runtime closure or used by an override, its top alone" $
+      let package name kind =
+            Package
+              { packageKey = Text.concat ["/drv/", name],
+                packageName = name,
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [],
+                packageSource = Just (StorePath (Text.concat ["/nix/store/h-", name, "-src"])),
+                packageSources = [],
+                packageChanges = [],
+                packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name]))],
+                packageLinkedIn = False,
+                packageCompiledInto = [],
+                packageOurs = False,
+                packageDistributed = False,
+                packageKind = kind,
+                packageCompiler = Nothing,
+                packageDirect = False
+              }
+       in sourcesToUnpack
+            (Set.fromList ["/drv/code", "/drv/haskell-code"])
+            (Set.fromList [StorePath "/nix/store/h-shipped"])
+            (Set.fromList ["used"])
+            [ package "haskell-tool" PackageKindHaskell,
+              package "haskell-code" PackageKindHaskell,
+              package "code" PackageKindNix,
+              package "shipped" PackageKindNix,
+              package "used" PackageKindNix,
+              package "tool" PackageKindNix,
+              (package "unpacked" PackageKindNix) {packageSource = Nothing}
+            ]
+            `shouldBe` Unpacking
+              { unpackingWhole = Set.fromList [StorePath "/nix/store/h-haskell-tool-src", StorePath "/nix/store/h-haskell-code-src"],
+                unpackingTop = Set.fromList [StorePath "/nix/store/h-code-src", StorePath "/nix/store/h-shipped-src", StorePath "/nix/store/h-used-src"]
+              }

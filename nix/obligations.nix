@@ -11,7 +11,6 @@
 , runCommand
 , closureInfo
 , binutils
-, jq
 , zstd
 , lzip
 , unzip
@@ -58,7 +57,7 @@
 , knownParts ? (import ./known.nix).parts
 }:
 let
-  changes = import ./changes.nix { inherit lib jq runCommand licensure-records; };
+  changes = import ./changes.nix { inherit lib runCommand licensure-records; };
 
   walk = import ./walk.nix { inherit lib changes; } {
     inherit packages isOurs;
@@ -90,54 +89,16 @@ let
       name = "${nameOf pkg}-cargo-metadata.json";
       outputs = [ "out" ];
       separateDebugInfo = false;
-      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ jq ];
+      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
       buildPhase = ''
         if [ -n "''${buildAndTestSubdir:-}" ]; then cd "$buildAndTestSubdir"; fi
-        flags=()
-        # nixpkgs' buildRustPackage
-        if [ -n "''${cargoBuildFeatures:-}" ]; then flags+=("--features=''${cargoBuildFeatures// /,}"); fi
-        if [ -n "''${cargoBuildNoDefaultFeatures:-}" ]; then flags+=(--no-default-features); fi
-        # crane
-        set -- ''${cargoExtraArgs:-}
-        while [ $# -gt 0 ]
-        do
-          case "$1" in
-            --features|-F) flags+=(--features "$2"); shift ;;
-            --features=*|--all-features|--no-default-features) flags+=("$1") ;;
-          esac
-          shift
-        done
-        cargo metadata --format-version 1 --offline --filter-platform ${target} "''${flags[@]}" > metadata.json
-        # Each vendored crate is in a store path: one of its own, which the
-        # vendor directory links to, or the vendor directory that nixpkgs'
-        # cargoSetupHook copies into the top of the build, under its name.
-        # One left in the build is reported, as a crate from a registry or a
-        # git repository whose source licensure does not find.
-        vendorCopy=
-        if [ -d "''${cargoDeps:-}" ]; then vendorCopy=$(realpath -m "$NIX_BUILD_TOP/$(stripHash "$cargoDeps")"); fi
-        jq -r '.packages[].manifest_path' metadata.json | while IFS= read -r manifest
-        do
-          dir=$(dirname "$manifest")
-          src=$(realpath "$dir")
-          if [[ "$src" != /nix/store/* ]] && [ -n "$vendorCopy" ] && [[ "$src" == "$vendorCopy"/* ]]
-          then
-            src=$(realpath "$cargoDeps/''${src#"$vendorCopy"/}")
-          fi
-          for vendor in "''${cargoDeps:-}" "''${cargoVendorDir:-}"
-          do
-            if [[ "$src" != /nix/store/* ]] && [ -n "$vendor" ] && [ -e "$vendor/$(basename "$dir")" ]
-            then
-              src=$(realpath "$vendor/$(basename "$dir")")
-            fi
-          done
-          if [[ "$src" == /nix/store/* ]]
-          then
-            printf '%s\t%s\n' "$manifest" "$src"
-          fi
-        done > sources.tsv
-        jq --rawfile sources sources.tsv \
-          '($sources | split("\n") | map(select(. != "") | split("\t") | {key: .[0], value: .[1]}) | from_entries) as $src | .packages |= map(. + {src: $src[.manifest_path]})' \
-          metadata.json > $out
+        args=()
+        if [ -n "''${cargoBuildFeatures:-}" ]; then args+=(--cargo-build-features "$cargoBuildFeatures"); fi
+        if [ -n "''${cargoBuildNoDefaultFeatures:-}" ]; then args+=(--cargo-build-no-default-features "$cargoBuildNoDefaultFeatures"); fi
+        if [ -n "''${cargoExtraArgs:-}" ]; then args+=(--cargo-extra-args "$cargoExtraArgs"); fi
+        if [ -n "''${cargoDeps:-}" ]; then args+=(--cargo-deps "$cargoDeps"); fi
+        if [ -n "''${cargoVendorDir:-}" ]; then args+=(--cargo-vendor-dir "$cargoVendorDir"); fi
+        licensure-records cargo-metadata --target ${target} --build-top "$NIX_BUILD_TOP" "''${args[@]}" --out-file "$out"
       '';
       doCheck = false;
       doInstallCheck = false;
@@ -187,55 +148,16 @@ let
     runCommand "${ghc.name}-boot"
       {
         inherit (ghc) src;
-        nativeBuildInputs = [ jq ];
-        changes = compiler.changes;
+        nativeBuildInputs = [ licensure-records ];
+        records = lib.concatMapStrings (record: "${record}\n") compiler.changes;
+        passAsFile = [ "records" ];
       } ''
-      if [ -d "$src" ]
-      then
-        root=$src
-      else
-        mkdir unpacked
-        tar -xf "$src" -C unpacked
-        root=$(echo unpacked/*)
-      fi
-      mkdir -p $out/package.conf.d $out/sources
-      for conf in ${ghc}/lib/ghc-*/lib/package.conf.d/*.conf
-      do
-        cp "$conf" $out/package.conf.d/
-        name=$(sed -n 's/^name: *//p' "$conf")
-        # A unit without Haskell libraries, such as system-cxx-std-lib, holds no
-        # code, and only stands for what it links against.
-        if ! grep -q "^hs-libraries:" "$conf"; then continue; fi
-        mapfile -t found < <(find "$root" \( -name "*testsuite" -o -name "*tests" -o -path "$root/nofib" -o -path "$root/hadrian" -o -path "$root/linters" -o -path "$root/.gitlab" \) -prune -o \( -name "$name.cabal" -o -name "$name.cabal.in" \) -print)
-        if [ ''${#found[@]} -ne 1 ]
-        then
-          echo "The boot library $name of ${ghc.name} should have one cabal file in GHC's source, but has ''${#found[@]}: ''${found[*]}"
-          exit 1
-        fi
-        cp -r --no-preserve=mode "$(dirname "''${found[0]}")" "$out/sources/$name"
-        if [[ "''${found[0]}" == *.in ]]
-        then
-          rm "$out/sources/$name/$name.cabal.in"
-          sed -e 's/@ProjectVersion[A-Za-z]*@/0/g' -e 's/@Suffix@//g' -e 's/@SourceRoot@/./g' "''${found[0]}" > "$out/sources/$name/$name.cabal"
-        fi
-        if [ -z "$(find "$out/sources/$name" -maxdepth 1 -type f \( -iname 'licen[cs]e*' -o -iname 'copying*' \) -print -quit)" ]
-        then
-          cp "$root/LICENSE" "$out/sources/$name/LICENSE"
-        fi
-        for record in $changes
-        do
-          dir=$(realpath --relative-to="$root" "$(dirname "''${found[0]}")")
-          mkdir -p "$out/changes/$name/diffs"
-          jq --arg dir "$dir/" '[.files | to_entries[] | select($dir == "./" or (.value | startswith($dir)))]' "$record/changes.json" > entries.json
-          jq '{ patches: null, files: map(.value), editedFiles: null }' entries.json > "$out/changes/$name/changes.json"
-          index=0
-          for file in $(jq '.[].key' entries.json)
-          do
-            cp "$record/diffs/$file" "$out/changes/$name/diffs/$index"
-            index=$((index + 1))
-          done
-        done
-      done
+      licensure-records boot \
+        --ghc-dir ${ghc} \
+        --source "$src" \
+        --records-file "$recordsPath" \
+        --work-dir "$PWD" \
+        --out-dir "$out"
     '';
 
   # [check:ref ManifestFormat]
@@ -266,43 +188,19 @@ let
   # closure, and what an override says is used.
   sources = runCommand "licensure-sources"
     {
-      nativeBuildInputs = [ jq zstd lzip unzip ];
-      passAsFile = [ "manifest" ];
+      nativeBuildInputs = [ licensure zstd lzip unzip ];
+      passAsFile = [ "manifest" "usedByOverride" "codeKeys" ];
       inherit manifest;
       usedByOverride = builtins.toJSON usedByOverride;
       codeKeys = builtins.toJSON walk.codeKeys;
     } ''
-    unpack() {
-      mkdir -p "$2"
-      if [ -d "$1" ]
-      then
-        case "$3" in
-          full) cp -rL --no-preserve=mode "$1"/. "$2" ;;
-          top) find -L "$1" -maxdepth 1 -type f -exec cp -L --no-preserve=mode -t "$2" {} + ;;
-        esac
-      elif [[ "$1" == *.zip ]]
-      then
-        unzip -q "$1" -d "$2"
-      else
-        case "$3" in
-          full) tar -xf "$1" -C "$2" ;;
-          # A tarball can name its members from ./, which is no level of its own.
-          top) tar -xf "$1" -C "$2" --wildcards --exclude="[!.]*/*/*" --exclude="./*/*/*" ;;
-        esac
-      fi
-    }
     mkdir $out
-    for src in $(jq -r '.packages[] | select(.kind == "haskell") | .src // empty' "$manifestPath" | sort -u)
-    do
-      unpack "$src" "$out/$(basename "$src")" full
-    done
-    for src in $(jq -r --argjson codeKeys "$codeKeys" --argjson used "$usedByOverride" --rawfile closure ${closure}/store-paths '($closure | split("\n")) as $inClosure | .packages[] | select((.key as $key | $codeKeys | index($key)) or any(.outputs[]; .path as $path | $inClosure | index($path)) or (.name as $name | $used | index($name))) | .src // empty' "$manifestPath" | sort -u)
-    do
-      if [ ! -e "$out/$(basename "$src")" ]
-      then
-        unpack "$src" "$out/$(basename "$src")" top
-      fi
-    done
+    licensure unpack \
+      --manifest-file "$manifestPath" \
+      --closure-file ${closure}/store-paths \
+      --code-keys-file "$codeKeysPath" \
+      --used-file "$usedByOverridePath" \
+      --out-dir "$out"
   '';
 in
 runCommand "obligations.json"

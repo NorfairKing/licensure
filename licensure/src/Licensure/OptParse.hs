@@ -5,6 +5,8 @@ module Licensure.OptParse
     Instructions (..),
     ObligationsSettings (..),
     FulfilSettings (..),
+    UnpackSettings (..),
+    ExtractSettings (..),
   )
 where
 
@@ -20,6 +22,8 @@ getInstructions = runSettingsParser version "Check the licenses of what a set of
 data Instructions
   = InstructionsObligations !ObligationsSettings
   | InstructionsFulfil !FulfilSettings
+  | InstructionsUnpack !UnpackSettings
+  | InstructionsExtract !ExtractSettings
 
 instance HasParser Instructions where
   settingsParser =
@@ -28,7 +32,11 @@ instance HasParser Instructions where
         [ command "obligations" "Find what is distributed, how, under which licenses, and so what we owe for it." $
             InstructionsObligations <$> parseObligationsSettings,
           command "fulfil" "Find what fulfils every obligation, and write what a licenses page lists." $
-            InstructionsFulfil <$> parseFulfilSettings
+            InstructionsFulfil <$> parseFulfilSettings,
+          command "unpack" "Unpack the sources of the packages that can be parts, for both stages to read." $
+            InstructionsUnpack <$> parseUnpackSettings,
+          command "extract" "Unpack the files that fulfilments name, beside what is unpacked of each source already." $
+            InstructionsExtract <$> parseExtractSettings
         ]
 
 data ObligationsSettings = ObligationsSettings
@@ -103,3 +111,70 @@ sourcesDirSetting =
     [ help "The unpacked sources, each in a directory named for its store path",
       name "sources-dir"
     ]
+
+data UnpackSettings = UnpackSettings
+  { unpackSettingsManifestFile :: !(Path Abs File),
+    unpackSettingsClosureFile :: !(Path Abs File),
+    unpackSettingsCodeKeysFile :: !(Path Abs File),
+    unpackSettingsUsedFile :: !(Path Abs File),
+    unpackSettingsOutDir :: !(Path Abs Dir)
+  }
+
+parseUnpackSettings :: Parser UnpackSettings
+parseUnpackSettings = do
+  manifestFile <-
+    filePathSetting
+      [ help "What the nix build knows: the packages, their licenses, the policy and the overrides",
+        name "manifest-file"
+      ]
+  closureFile <-
+    filePathSetting
+      [ help "The store paths of the runtime closure of what is distributed, one per line",
+        name "closure-file"
+      ]
+  codeKeysFile <-
+    filePathSetting
+      [ help "The keys of the packages found as code, whose code can be shipped, as a JSON list",
+        name "code-keys-file"
+      ]
+  usedFile <-
+    filePathSetting
+      [ help "The names of the parts that an override says are used, as a JSON list",
+        name "used-file"
+      ]
+  outDir <-
+    directoryPathSetting
+      [ help "Where to unpack each source, in a directory named for its store path",
+        name "out-dir"
+      ]
+  pure
+    UnpackSettings
+      { unpackSettingsManifestFile = manifestFile,
+        unpackSettingsClosureFile = closureFile,
+        unpackSettingsCodeKeysFile = codeKeysFile,
+        unpackSettingsUsedFile = usedFile,
+        unpackSettingsOutDir = outDir
+      }
+
+data ExtractSettings = ExtractSettings
+  { extractSettingsExtractionsFile :: !(Path Abs File),
+    extractSettingsOutDir :: !(Path Abs Dir)
+  }
+
+parseExtractSettings :: Parser ExtractSettings
+parseExtractSettings = do
+  extractionsFile <-
+    filePathSetting
+      [ help "The files to unpack of each source, as a JSON list of objects with its src and files",
+        name "extractions-file"
+      ]
+  outDir <-
+    directoryPathSetting
+      [ help "The unpacked sources, each in a directory named for its store path, to unpack them beside",
+        name "out-dir"
+      ]
+  pure
+    ExtractSettings
+      { extractSettingsExtractionsFile = extractionsFile,
+        extractSettingsOutDir = outDir
+      }

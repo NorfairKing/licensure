@@ -906,10 +906,11 @@ combinationProblems policy parts =
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
 
--- | A program or library of others in the runtime closure, with the parts of
--- what is compiled into it and what the dynamic loader loads into it.
--- We hand each on as nixpkgs builds it, so what the licenses of those parts
--- ask of it as a whole binds us, as what they ask of what is ours does.
+-- | A program or library in the runtime closure that we do not hold the whole
+-- copyright of, with the parts of what is compiled into it and what the
+-- dynamic loader loads into it.
+-- We hand each on, so what the licenses of those parts ask of it as a whole
+-- binds us, as what they ask of what is ours does.
 data ProgramWhole = ProgramWhole
   { programWholeProgram :: !Package,
     -- | The parts the program or library itself makes.
@@ -928,25 +929,25 @@ programWholes loads byOutput packages parts =
           { programWholeProgram = program,
             programWholeOwn = partsOf program,
             programWholeMembers =
-              nubOrdOn
-                (\(_, part) -> (owedPartName part, owedPartVersion part))
-                ( [(SectionStatic, part) | package <- compiledIn, part <- partsOf package, not (sameAs program part)]
-                    ++ [(SectionDynamic, part) | package <- loaded, part <- partsOf package, not (sameAs program part)]
-                )
+              [(SectionStatic, part) | package <- compiledIn, part <- partsOf package, not (sameAs program part)]
+                ++ [(SectionDynamic, part) | package <- loaded, part <- partsOf package, not (sameAs program part)]
           }
       | program <- packages,
-        not (packageDistributed program || packageOurs program),
         let loaded = mapMaybe (`Map.lookup` byOutput) (Set.toList (Set.unions [Map.findWithDefault Set.empty (outputPath output) loads | output <- packageOutputs program])),
         let compiledIn = [package | package <- packages, packageKey program `elem` packageCompiledInto package]
       ]
 
--- | What each part of a program of others asks of the whole it is in, as it
--- is in it, beyond what it owes as shipped.
+-- | What a part of a program, and the code of others it holds, owe as it is
+-- in that whole.
+-- What it owes for being modified it owes as it is shipped as well, so that is
+-- left to that.
 programOwed :: Policy -> Section -> OwedPart -> Map Text [Activation]
 programOwed policy section part =
-  let modified = if null (owedPartChanges part) then ModifiedUnchanged else ModifiedChanged
-      owed = owingActivations (owingTo policy section (owedPartForm part) modified (owedPartLicenses part))
-   in Map.filter (not . null) (Map.mapWithKey (\audience activations -> [activation | activation <- activations, activationObligation activation `notElem` Map.findWithDefault [] audience (owedPartOwedTo part)]) owed)
+  Map.unionsWith
+    (++)
+    [ owingActivations (owingTo policy section (owedPartForm part) ModifiedUnchanged licenses)
+    | licenses <- owedPartLicenses part : map owedVendoredLicenses (owedPartVendored part)
+    ]
 
 -- | The parts that ask that the whole of what they are compiled or loaded
 -- into is offered under their license, where that is a program or library of

@@ -1,5 +1,6 @@
-{ mkDerivation, base, bytestring, lib, licensure-records
-, opt-env-conf-test, QuickCheck, sydtest, sydtest-discover, text
+{ mkDerivation, base, bytestring, containers, lib
+, licensure-records, opt-env-conf-test, QuickCheck, sydtest
+, sydtest-discover, text
 }:
 mkDerivation {
   pname = "licensure-records-gen";
@@ -7,8 +8,8 @@ mkDerivation {
   src = ./.;
   libraryHaskellDepends = [ base licensure-records QuickCheck text ];
   testHaskellDepends = [
-    base bytestring licensure-records opt-env-conf-test QuickCheck
-    sydtest
+    base bytestring containers licensure-records opt-env-conf-test
+    QuickCheck sydtest
   ];
   testToolDepends = [ sydtest-discover ];
   homepage = "https://github.com/NorfairKing/licensure#readme";

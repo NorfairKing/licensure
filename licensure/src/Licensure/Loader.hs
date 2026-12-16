@@ -193,7 +193,7 @@ traceObject inputs current object state =
         | "/" `Text.isInfixOf` needed = resolve needed
         | otherwise =
             Map.lookup needed sonames
-              <|> foldr (\dir later -> if Text.null dir then later else resolve (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
+              <|> foldr (\dir later -> resolve (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
       results = [(needed, find needed) | needed <- elfObjectNeeded object]
       interpreterPending = [Pending resolved "" defaults | Just (_, resolved) <- [interpreter]]
       foundPending = [Pending resolved passed defaults | (_, Just resolved) <- results]

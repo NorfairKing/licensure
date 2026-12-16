@@ -31,9 +31,9 @@ data ChangesRecord = ChangesRecord
 
 instance Validity ChangesRecord
 
--- [check:tag ChangesRecordFormat] nix/changes.nix writes this, and
--- nix/obligations.nix that of each boot library of GHC, so the three must stay
--- in step.
+-- [check:tag ChangesRecordFormat] licensure-records writes this, with a
+-- codec of its own, because it depends on nothing of licensure, so the two
+-- must stay in step.
 instance HasCodec ChangesRecord where
   codec =
     object "ChangesRecord" $

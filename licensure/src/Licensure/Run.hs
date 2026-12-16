@@ -46,6 +46,7 @@ import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Scan
+import Licensure.Unpack
 import Path
 import Path.IO (doesDirExist, doesFileExist, forgivingAbsence, listDir, listDirRecur)
 import System.Exit (die)
@@ -65,6 +66,8 @@ runLicensure = do
     getInstructions >>= \case
       InstructionsObligations settings -> runObligations settings
       InstructionsFulfil settings -> runFulfil settings
+      InstructionsUnpack settings -> runUnpack settings
+      InstructionsExtract settings -> runExtract settings
 
 -- | Why licensure stops, as it tells the person who ran it, which it prints
 -- before it exits with failure, without a backtrace.
@@ -135,6 +138,23 @@ writeObligations settings closure scan = do
   case obligationsOf manifest {manifestPackages = resolveGraph (Set.fromList closure) (manifestPackages manifest)} inputs of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
+
+-- | Unpacks the sources of the packages that can be parts.
+{-# ANN runUnpack ("DisableMutations" :: String) #-}
+runUnpack :: UnpackSettings -> IO ()
+runUnpack settings = do
+  manifest <- readJSONFile "manifest" (unpackSettingsManifestFile settings)
+  closure <- Set.fromList <$> readStorePaths (unpackSettingsClosureFile settings)
+  codeKeys <- readJSONFile "keys of the packages found as code" (unpackSettingsCodeKeysFile settings)
+  used <- readJSONFile "names of the parts used" (unpackSettingsUsedFile settings)
+  unpackSources (unpackSettingsOutDir settings) (sourcesToUnpack (Set.fromList codeKeys) closure (Set.fromList used) (manifestPackages manifest))
+
+-- | Unpacks the files that fulfilments name.
+{-# ANN runExtract ("DisableMutations" :: String) #-}
+runExtract :: ExtractSettings -> IO ()
+runExtract settings = do
+  extractions <- readJSONFile "files to unpack" (extractSettingsExtractionsFile settings)
+  extractNamedFiles (extractSettingsOutDir settings) extractions
 
 runFulfil :: FulfilSettings -> IO ()
 runFulfil settings = do
