@@ -289,22 +289,66 @@ let
       grep --fixed-strings ${lib.escapeShellArg message} $failed/testBuildFailure.log
       touch $out
     '';
+
+  # What licensure makes of the fixtures, each in a file named for what
+  # licensure-e2e-check asserts of it.
+  results = pkgs.linkFarm "licensure-e2e-results" {
+    "sections/obligations.json" = obligations;
+    "sections/licenses.json" = licenses;
+    # What the program a wrapper script runs loads and compiles in is found as
+    # though that program were distributed, because it is shipped, and is
+    # ours.
+    "wrapper/obligations.json" = wrapped;
+    "perl-terms/obligations.json" = obligationsOf {
+      packages = [ (mkApp { spliced = perlTermsTool; }) ];
+      extraRoots = [ perlTermsTool ];
+    };
+    "linked-and-tool/licenses.json" = fulfilOf {
+      obligations = obligationsOf { packages = [ appAlsoBuiltWithLibrary ]; };
+    };
+    "modified-by-hooks/edited.json" = editedObligations;
+    "modified-by-hooks/idle.json" = obligationsOf {
+      packages = [ (mkApp { spliced = idleHookTool; }) ];
+      extraRoots = [ idleHookTool ];
+    };
+    "changes-listed/gpl.json" = fulfilOf { obligations = editedObligations; };
+    "changes-listed/apache.json" = fulfilOf {
+      obligations = obligationsOf {
+        packages = [ (mkApp { spliced = editedApacheTool; }) ];
+        extraRoots = [ editedApacheTool ];
+      };
+      fulfilments.tool = { };
+    };
+    # The tool is in the runtime closure, but say the app never runs it.
+    "use/obligations.json" = obligationsOf {
+      packages = [ app ];
+      parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
+    };
+    "haskell/obligations.json" = haskellObligations;
+    "forms/obligations.json" = obligationsOf {
+      packages = [ app scriptTool ];
+      # Its shebang names bash, which no input leads to.
+      extraRoots = [ tool pkgs.runtimeShellPackage ];
+      parts.script-tool = fixturePart;
+      # Not looked through: this is only about the form of a script.
+      parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
+    };
+    "closure-fallback-loads/obligations.json" = pluginObligations;
+  };
+
 in
 {
   # What the app owes and what its licenses page lists, to read.
   inherit obligations licenses;
 
-  # Each part lands in the section of how it is used.
-  sections = pkgs.runCommand "e2e-sections" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status 'any(.static[]; .name == "libstatic")' ${licenses}
-    jq --exit-status 'any(.dynamic[]; .name == "libdynamic")' ${licenses}
-    jq --exit-status 'any(.shipped[]; .name == "tool")' ${licenses}
-    jq --exit-status '.shipped[] | select(.name == "tool") | .sources | length > 0' ${licenses}
-    jq --exit-status '.static[] | select(.name == "libstatic") | .text | startswith("Copyright (c) 2026 Static Author")' ${licenses}
-    jq --exit-status '[.. | objects | select(has("name")) | .name] | index("app") == null' ${obligations}
-    jq --exit-status 'any(.parts[]; .name == "xgcc" and .overridden[0].what == "licenses")' ${obligations}
-    touch $out
-  '';
+  inherit results;
+
+  checks = pkgs.runCommand "e2e-checks"
+    {
+      nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
+      LICENSURE_E2E_RESULTS = results;
+      LICENSURE_E2E_MODIFICATION_DATE = modificationDate;
+    } "licensure-e2e-check && touch $out";
 
   # A library under the GPL compiled into what is ours, which is under no
   # license the GPL may be offered under.
@@ -352,32 +396,6 @@ in
       fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
     });
 
-  # What the program a wrapper script runs loads and compiles in is found as
-  # though that program were distributed, because it is shipped, and is ours.
-  wrapper = pkgs.runCommand "e2e-wrapper" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status 'any(.parts[]; .name == "libdynamic" and .use == "dynamic")' ${wrapped}
-    jq --exit-status 'any(.parts[]; .name == "libstatic" and .use == "static")' ${wrapped}
-    touch $out
-  '';
-
-  # Perl's own terms let the recipient choose either license.
-  perl-terms = pkgs.runCommand "e2e-perl-terms" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .licenses == ["Artistic-1.0"] and .chosenFrom == { "or": ["Artistic-1.0", "GPL-1.0-or-later"] }' ${obligationsOf {
-      packages = [ (mkApp { spliced = perlTermsTool; }) ];
-      extraRoots = [ perlTermsTool ];
-    }}
-    touch $out
-  '';
-
-  # A package found both as what is linked against and as a tool is taken
-  # for what is linked against, whose license files are looked for.
-  linked-and-tool = pkgs.runCommand "e2e-linked-and-tool" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.dynamic[] | select(.name == "libdynamic") | .text | startswith("libdynamic is free software")' ${fulfilOf {
-      obligations = obligationsOf { packages = [ appAlsoBuiltWithLibrary ]; };
-    }}
-    touch $out
-  '';
-
   missing-library = failsWith "missing-library" "needs libGL.so.1, which is in none of:"
     (obligationsOf {
       packages = [ appWithSystemLibrary ];
@@ -394,78 +412,11 @@ in
       systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
     });
 
-  # A part whose derivation edits its source in its patch phase, without a
-  # patch, is modified, and one whose hooks there change no file is not.
-  modified-by-hooks = pkgs.runCommand "e2e-modified-by-hooks" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "changes-marked", "changes-dated", "no-further-restrictions", "no-conflicting-obligations", "runtime-notices", "changes-licensed", "build-scripts"]' ${editedObligations}
-    jq --exit-status '.parts[] | select(.name == "tool") | .owedTo.recipients == ["notice", "source", "no-further-restrictions", "no-conflicting-obligations", "build-scripts"]' ${obligationsOf {
-      packages = [ (mkApp { spliced = idleHookTool; }) ];
-      extraRoots = [ idleHookTool ];
-    }}
-    touch $out
-  '';
-
-  # A modified part is listed with what its licenses ask of its changes, and
-  # only that: the GPL 3 a notice that it was modified, with the date of the
-  # changes, and Apache 2.0 the files changed.
-  changes-listed = pkgs.runCommand "e2e-changes-listed" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status --arg date ${modificationDate} '.shipped[] | select(.name == "tool") | .changes == { date: $date }' ${fulfilOf { obligations = editedObligations; }}
-    jq --exit-status '.shipped[] | select(.name == "tool") | .changes == { files: ["tool.c"] }' ${fulfilOf {
-      obligations = obligationsOf {
-        packages = [ (mkApp { spliced = editedApacheTool; }) ];
-        extraRoots = [ editedApacheTool ];
-      };
-      fulfilments.tool = { };
-    }}
-    touch $out
-  '';
-
   undated-changes = failsWith "undated-changes" "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"
     (fulfilOf {
       obligations = editedObligations;
       modificationDate = null;
     });
-
-  # The tool is in the runtime closure, but say the app never runs it.
-  use = pkgs.runCommand "e2e-use" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '[.parts[] | select(.name == "tool")] == []' ${obligationsOf {
-      packages = [ app ];
-      parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
-    }}
-    touch $out
-  '';
-
-  # Exactly the boot libraries of GHC that a Haskell program links are
-  # listed, each as a part of its own, and GHC itself is not.
-  haskell-boot-libraries =
-    pkgs.runCommand "e2e-haskell-boot-libraries" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq --exit-status 'any(.parts[]; .name == "containers" and .use == "static")' ${haskellObligations}
-      jq --exit-status '[.parts[] | select(.name == "haskeline" or .name == "ghc")] == []' ${haskellObligations}
-      touch $out
-    '';
-
-  # A program of ours owes what its own license asks, as any other does,
-  # without anyone saying it holds its whole copyright.
-  ours-owes =
-    pkgs.runCommand "e2e-ours-owes" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq --exit-status 'any(.parts[]; .name == "haskell-app" and .use == "shipped" and .licenses == ["MIT"] and ([.owedTo[][]] | index("notice") != null))' ${haskellObligations}
-      touch $out
-    '';
-
-  # What is shipped as ELF files is in object form, and owes its source under
-  # the GPL; what is shipped as a script is in source form, and does not.
-  forms = pkgs.runCommand "e2e-forms" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status '.parts[] | select(.name == "tool") | .form == "object" and .owedTo.recipients == ["notice", "source", "no-further-restrictions", "no-conflicting-obligations", "build-scripts"]' ${obligations}
-    jq --exit-status '.parts[] | select(.name == "script-tool") | .form == "source" and .owedTo.recipients == ["notice", "no-further-restrictions", "no-conflicting-obligations"]' ${obligationsOf {
-      packages = [ app scriptTool ];
-      # Its shebang names bash, which no input leads to.
-      extraRoots = [ tool pkgs.runtimeShellPackage ];
-      parts.script-tool = fixturePart;
-      # Not looked through: this is only about the form of a script.
-      parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
-    }}
-    touch $out
-  '';
 
   stale-form = failsWith "stale-form" "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."
     (obligationsOf {
@@ -478,15 +429,6 @@ in
       packages = [ app ];
       parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
     });
-
-  # What a library that the dynamic loader finds only by its file name in the
-  # runtime closure needs is loaded too, as is every one of that name.
-  closure-fallback-loads = pkgs.runCommand "e2e-closure-fallback-loads" { nativeBuildInputs = [ pkgs.jq ]; } ''
-    jq --exit-status 'any(.parts[]; .name == "libchained" and .use == "dynamic")' ${pluginObligations}
-    jq --exit-status 'any(.parts[]; .name == "libchained-other" and .use == "dynamic")' ${pluginObligations}
-    jq --exit-status 'any(.parts[]; .name == "libgpl" and .use == "dynamic")' ${pluginObligations}
-    touch $out
-  '';
 
   # The license files at the root of a source are found whatever its tarball
   # names its members from, and nothing below them is unpacked.

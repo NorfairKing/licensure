@@ -42,17 +42,32 @@ library:
   - genvalidity-text
   - licensure
   - path
+  - autodocodec
   - aeson
   - aeson-pretty
   - bytestring
   - path-io
   - sydtest
+  - text
   - time
 
 executables:
   licensure-e2e-golden:
     main: E2EGolden.hs
     source-dirs: app/
+    other-modules: []
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    - -Wall
+    dependencies:
+    - licensure-gen
+
+  licensure-e2e-check:
+    main: E2ECheck.hs
+    source-dirs: app/
+    other-modules: []
     ghc-options:
     - -threaded
     - -rtsopts

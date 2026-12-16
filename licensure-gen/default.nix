@@ -11,9 +11,10 @@ mkDerivation {
   isLibrary = true;
   isExecutable = true;
   libraryHaskellDepends = [
-    aeson aeson-pretty base bytestring containers genvalidity
-    genvalidity-containers genvalidity-path genvalidity-text licensure
-    path path-io QuickCheck sydtest time
+    aeson aeson-pretty autodocodec base bytestring containers
+    genvalidity genvalidity-containers genvalidity-path
+    genvalidity-text licensure path path-io QuickCheck sydtest text
+    time
   ];
   executableHaskellDepends = [ base ];
   testHaskellDepends = [
@@ -25,5 +26,4 @@ mkDerivation {
   homepage = "https://github.com/NorfairKing/licensure#readme";
   description = "Generators for licensure";
   license = lib.licenses.mit;
-  mainProgram = "licensure-e2e-golden";
 }
