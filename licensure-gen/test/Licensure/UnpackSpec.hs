@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.UnpackSpec (spec) where
 
@@ -6,10 +7,11 @@ import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure.Manifest
 import Licensure.Unpack
+import Path (relfile)
 import Test.Syd
 
 spec :: Spec
-spec =
+spec = do
   describe "sourcesToUnpack" $
     it "unpacks the source of every Haskell package whole, and of every other package that can be a part, as code, in the runtime closure or used by an override, its top alone" $
       let package name kind =
@@ -50,3 +52,8 @@ spec =
               { unpackingWhole = Set.fromList [StorePath "/nix/store/h-haskell-tool-src", StorePath "/nix/store/h-haskell-code-src"],
                 unpackingTop = Set.fromList [StorePath "/nix/store/h-code-src", StorePath "/nix/store/h-shipped-src", StorePath "/nix/store/h-used-src"]
               }
+
+  describe "namedFiles" $
+    it "takes what a fulfilment names that is a file below the root of a source, and leaves out the rest" $
+      namedFiles ["docs/LICENSE", "./COPYING", "docs/../LICENSE", "docs/", "/etc/passwd", ""]
+        `shouldBe` [[relfile|docs/LICENSE|], [relfile|COPYING|]]

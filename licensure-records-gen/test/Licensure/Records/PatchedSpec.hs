@@ -8,7 +8,7 @@ import Licensure.Records.Patched
 import Test.Syd
 
 spec :: Spec
-spec =
+spec = do
   describe "patchedRecord" $ do
     it "lists every file that differs but the backup of one patched with fuzz, and cannot tell what hooks edited without the fingerprints around the patches" $
       patchedRecord
@@ -41,3 +41,14 @@ spec =
             recordFiles = ["a", "b", "d", "d.orig"],
             recordEditedFiles = Just ["b", "d", "d.orig"]
           }
+
+  describe "replacedDiff" $
+    it "diffs what is described of a path before and after, line by line, as one hunk" $
+      [ replacedDiff "ext/lib" [] ["symbolic link to ../lib"],
+        replacedDiff "ext/lib" ["symbolic link to old", "second"] ["symbolic link to new"],
+        replacedDiff "gone" ["symbolic link to x"] []
+      ]
+        `shouldBe` [ "--- a/ext/lib\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
+                     "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
+                     "--- a/gone\n+++ b/gone\n@@ -1 +0,0 @@\n-symbolic link to x\n"
+                   ]

@@ -148,6 +148,7 @@ test-suite licensure-test
       Licensure.OweSpec
       Licensure.PolicySpec
       Licensure.RunSpec
+      Licensure.ScanSpec
       Licensure.UnpackSpec
       LicensureSpec
       Paths_licensure_gen

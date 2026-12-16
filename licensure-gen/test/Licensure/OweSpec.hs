@@ -1636,6 +1636,60 @@ spec = do
         )
         `shouldBe` Right ["lib", "tool"]
 
+    it "takes what is said to be shipped, none of whose outputs are in the runtime closure, and which nothing compiles in, to be in source form" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
+        ( obligationsOf
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix
+                      },
+                    (package "docs" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
+                  ],
+                manifestParts =
+                  Map.fromList
+                    [ ("app", declaredNone),
+                      ("docs", declaredNone {partOverrideUse = Just (UseOverride UseShipped "Its pages are copied into ours.")})
+                    ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right [("docs", FormSource)]
+
+    it "takes what is compiled into a program of others, but has outputs of its own in the runtime closure, to be in the form those hold" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
+        ( obligationsOf
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix
+                      },
+                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                    (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageCompiledInto = ["/drv/tool-1"],
+                        packageKind = PackageKindNix
+                      }
+                  ],
+                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-slib-1"],
+                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
+                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
+              }
+        )
+        `shouldBe` Right [("slib", FormSource), ("tool", FormSource)]
+
     it "takes what is shipped only compiled into a program of others to be in object form, whatever its outputs hold" $
       fmap
         (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)

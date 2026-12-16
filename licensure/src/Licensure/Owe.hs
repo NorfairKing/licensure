@@ -488,7 +488,7 @@ sectionAndForm inputs packages use =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
       holdsObject = any (`Set.member` oweInputsObject inputs) outputs
       holdsScripts = any (`Set.member` oweInputsScripts inputs) outputs
-      inClosure = any (`elem` oweInputsClosure inputs) outputs
+      compiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
    in case use of
         UseNone -> Nothing
         UseStatic -> Just (SectionStatic, FormObject)
@@ -496,13 +496,11 @@ sectionAndForm inputs packages use =
         UseShipped ->
           Just
             ( SectionShipped,
-              case (holdsObject, holdsScripts, inClosure) of
+              case (holdsObject, holdsScripts, compiledIntoOthers) of
                 (True, True, _) -> FormBoth
                 (True, False, _) -> FormObject
-                (False, _, True) -> FormSource
-                -- What is shipped none of whose outputs are is compiled into
-                -- a program of others.
-                (False, _, False) -> FormObject
+                (False, _, True) -> FormObject
+                (False, _, False) -> FormSource
             )
 
 -- | In which form an extra part is, which licensure cannot look at: what is

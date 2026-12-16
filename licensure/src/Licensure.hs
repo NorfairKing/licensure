@@ -82,7 +82,7 @@ data Section
     -- library, which it can load with dlopen.
     SectionDynamic
   | -- | In the runtime closure, without being loaded into what is distributed
-    -- or ours.
+    -- or ours, or compiled into a program or library of others that is.
     SectionShipped
   | -- | Compiled in without being a Nix package, such as a fetched web asset.
     SectionEmbedded

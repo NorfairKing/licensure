@@ -4,6 +4,7 @@
 module Licensure.RunSpec (spec) where
 
 import Autodocodec
+import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
@@ -21,7 +22,7 @@ import Licensure.Owe
 import Licensure.Run
 import Licensure.TestUtils
 import Path
-import Path.IO (ensureDir)
+import Path.IO (createFileLink, ensureDir)
 import Test.Syd
 import Test.Syd.Path
 
@@ -709,3 +710,17 @@ spec =
               fulfilSettingsOutFile = tmp </> [relfile|licenses.json|]
             }
           `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.\n")
+
+    describe "readFileIfExists" $ do
+      it "reads a file, and takes what is not there or is a directory for no file" $ \tmp -> do
+        let file = tmp </> [relfile|file|]
+        SB.writeFile (fromAbsFile file) "contents"
+        ensureDir (tmp </> [reldir|dir|])
+        let dirAsFile = tmp </> [relfile|dir|]
+        mapM readFileIfExists [file, tmp </> [relfile|missing|], dirAsFile]
+          `shouldReturn` [Just "contents", Nothing, Nothing]
+
+      it "fails on what it cannot read for another reason, such as a link that leads back to itself" $ \tmp -> do
+        let loop = tmp </> [relfile|loop|]
+        createFileLink loop loop
+        readFileIfExists loop `shouldThrow` anyIOException

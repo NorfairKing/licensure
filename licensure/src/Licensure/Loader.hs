@@ -4,11 +4,12 @@
 -- | What the dynamic loader loads into a program, found as it searches: an
 -- object already loaded by its soname, then the DT_RPATH of an object without
 -- a DT_RUNPATH and of those that loaded it, then its DT_RUNPATH, then the
--- directory of the program interpreter.
--- Where it would find nothing, a library of that file name anywhere in the
--- runtime closure is taken to be what it loads, and every one of them where
--- several share it, because whatever loads a plugin can find its libraries
--- for it, or else a library the system it runs on provides.
+-- directory of the program interpreter, or of every one the runtime closure
+-- names for a library traced alone.
+-- Each program is traced alone, as the loader loads each into a process of
+-- its own.
+-- What it would find nothing for is a library the system it runs on provides,
+-- or else a problem: in what nixpkgs builds, that is a bug.
 module Licensure.Loader
   ( ElfObject (..),
     ElfReadError (..),
@@ -21,6 +22,7 @@ module Licensure.Loader
 where
 
 import Control.Applicative ((<|>))
+import Data.Containers.ListUtils (nubOrd)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Set (Set)
@@ -38,6 +40,7 @@ data ElfObject = ElfObject
     elfObjectSoname :: !(Maybe Text),
     elfObjectInterpreter :: !(Maybe Text)
   }
+  deriving (Show, Eq)
 
 -- | Why what the dynamic loader reads of an ELF file could not be read.
 data ElfReadError
@@ -45,7 +48,7 @@ data ElfReadError
     ElfReadErrorDynamicSection !Text
   | -- | What readelf said, failing on its program headers.
     ElfReadErrorProgramHeaders !Text
-  deriving (Show, Eq)
+  deriving (Show, Eq, Ord)
 
 -- | What the dynamic loader can find, in the runtime closure.
 data LoaderInputs = LoaderInputs
@@ -55,8 +58,6 @@ data LoaderInputs = LoaderInputs
     -- | What the dynamic loader reads of each ELF file of the runtime closure
     -- that it can load, by the file it is, or why that could not be read.
     loaderInputsObjects :: !(Map (Path Abs File) (Either ElfReadError ElfObject)),
-    -- | The shared libraries of the runtime closure, by their file name.
-    loaderInputsLibraries :: !(Map Text [Path Abs File]),
     -- | The libraries that the system it runs on provides, by soname.
     loaderInputsSystemLibraries :: !(Set Text)
   }
@@ -72,9 +73,12 @@ data Loaded = Loaded
 data LoadProblem
   = LoadProblemUnreadable !(Path Abs File) !ElfReadError
   | LoadProblemNotLoadable !(Path Abs File)
+  | -- | What has which program interpreter, which is no file of the runtime
+    -- closure.
+    LoadProblemInterpreterNotFound !(Path Abs File) !Text
   | -- | What needs what, and where the loader looked for it.
     LoadProblemNotFound !(Path Abs File) !Text !Text
-  deriving (Show, Eq)
+  deriving (Show, Eq, Ord)
 
 renderLoadProblem :: LoadProblem -> String
 renderLoadProblem = \case
@@ -87,6 +91,7 @@ renderLoadProblem = \case
           ElfReadErrorDynamicSection message -> message
           ElfReadErrorProgramHeaders message -> message
       ]
+  LoadProblemInterpreterNotFound file interpreter -> unwords [concat [toFilePath file, " has the program interpreter ", Text.unpack interpreter, ", which is no file of the runtime closure."], concat ["If the system it runs on provides it, say why in systemLibraries.\"", Text.unpack (fileNameOf interpreter), "\"."]]
   LoadProblemNotLoadable file -> unwords [toFilePath file, "is loaded, but is no ELF file of the runtime closure that the dynamic loader can load."]
   LoadProblemNotFound file needed search -> unwords [concat [toFilePath file, " needs ", Text.unpack needed, ", which is in none of: ", Text.unpack search, "."], concat ["If the system it runs on provides it, say why in systemLibraries.\"", Text.unpack needed, "\"."]]
 
@@ -96,13 +101,6 @@ data Pending = Pending
   { pendingFile :: !(Path Abs File),
     pendingInherited :: !Text,
     pendingDefaults :: !Text
-  }
-
-data Unresolved = Unresolved
-  { unresolvedFile :: !(Path Abs File),
-    unresolvedNeeded :: !Text,
-    unresolvedSearch :: !Text,
-    unresolvedDefaults :: !Text
   }
 
 data TraceState = TraceState
@@ -115,69 +113,76 @@ data TraceState = TraceState
 -- the files they are.
 traceLoads :: LoaderInputs -> [Path Abs File] -> Loaded
 traceLoads inputs roots =
+  let interpreterDirs =
+        Text.intercalate
+          ":"
+          ( Set.toList
+              ( Set.fromList
+                  [ directoryOf interpreter
+                  | Right object <- Map.elems (loaderInputsObjects inputs),
+                    Just interpreter <- [elfObjectInterpreter object],
+                    Just _ <- [parseAbsFile (Text.unpack (withoutDotDots interpreter)) >>= (`Map.lookup` loaderInputsFiles inputs)]
+                  ]
+              )
+          )
+      traced = [traceRoot inputs interpreterDirs root | root <- Set.toList (Set.fromList roots)]
+   in Loaded
+        { loadedFiles = Set.unions (map loadedFiles traced),
+          loadedSystemLibraries = Set.unions (map loadedSystemLibraries traced),
+          loadedProblems = nubOrd (concatMap loadedProblems traced)
+        }
+
+-- | What the loader loads into a program or library alone, searching the
+-- directories given last, where it has no program interpreter of its own: those
+-- of the interpreters of what can load it.
+traceRoot :: LoaderInputs -> Text -> Path Abs File -> Loaded
+traceRoot inputs interpreterDirs root =
   let start =
         TraceState
           { traceStateSeen = Set.empty,
             traceStateSonames = Map.empty,
             traceStateLoaded = Loaded Set.empty Set.empty []
           }
-   in traceStateLoaded (rounds inputs [Pending root "" "" | root <- roots] start)
-
--- | Traces what is pending, and then where what it needs is not found, as the
--- loader falls back, what that brings in, until nothing more is.
-rounds :: LoaderInputs -> [Pending] -> TraceState -> TraceState
-rounds inputs pending state = case pending of
-  [] -> state
-  _ : _ ->
-    let (unresolved, traced) = drain inputs pending [] state
-        (next, fallenBack) = foldl' (fallBack inputs) ([], traced) unresolved
-     in rounds inputs next fallenBack
+   in traceStateLoaded (drain inputs [Pending root "" interpreterDirs] start)
 
 withLoaded :: (Loaded -> Loaded) -> TraceState -> TraceState
 withLoaded change state = state {traceStateLoaded = change (traceStateLoaded state)}
 
-fallBack :: LoaderInputs -> ([Pending], TraceState) -> Unresolved -> ([Pending], TraceState)
-fallBack inputs (next, state) entry =
-  let needed = unresolvedNeeded entry
-   in if Map.member needed (traceStateSonames state)
-        then (next, state)
-        else case Map.lookup needed (loaderInputsLibraries inputs) of
-          Just candidates ->
-            ( next ++ [Pending candidate "" (unresolvedDefaults entry) | candidate <- candidates],
-              withLoaded (\loaded -> loaded {loadedFiles = Set.union (Set.fromList candidates) (loadedFiles loaded)}) state
-            )
-          Nothing
-            | Set.member needed (loaderInputsSystemLibraries inputs) ->
-                (next, withLoaded (\loaded -> loaded {loadedSystemLibraries = Set.insert needed (loadedSystemLibraries loaded)}) state)
-            | otherwise ->
-                (next, withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [LoadProblemNotFound (unresolvedFile entry) needed (unresolvedSearch entry)]}) state)
-
--- | Traces every file pending, and what each loads in turn, collecting what
--- the search finds nowhere.
-drain :: LoaderInputs -> [Pending] -> [Unresolved] -> TraceState -> ([Unresolved], TraceState)
-drain inputs pending unresolved state = case pending of
-  [] -> (unresolved, state)
+-- | Traces every file pending, and what each loads in turn, breadth first, as
+-- the loader does.
+drain :: LoaderInputs -> [Pending] -> TraceState -> TraceState
+drain inputs pending state = case pending of
+  [] -> state
   current : rest
-    | Set.member (pendingFile current) (traceStateSeen state) -> drain inputs rest unresolved state
+    | Set.member (pendingFile current) (traceStateSeen state) -> drain inputs rest state
     | otherwise ->
         let file = pendingFile current
             seenState = state {traceStateSeen = Set.insert file (traceStateSeen state)}
             withProblem :: LoadProblem -> TraceState
             withProblem problem = withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [problem]}) seenState
          in case Map.lookup file (loaderInputsObjects inputs) of
-              Nothing -> drain inputs rest unresolved (withProblem (LoadProblemNotLoadable file))
-              Just (Left err) -> drain inputs rest unresolved (withProblem (LoadProblemUnreadable file err))
+              Nothing -> drain inputs rest (withProblem (LoadProblemNotLoadable file))
+              Just (Left err) -> drain inputs rest (withProblem (LoadProblemUnreadable file err))
               Just (Right object) ->
-                let (newPending, newUnresolved, newState) = traceObject inputs current object seenState
-                 in drain inputs (rest ++ newPending) (unresolved ++ newUnresolved) newState
+                let (newPending, newState) = traceObject inputs current object seenState
+                 in drain inputs (rest ++ newPending) newState
 
-traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], [Unresolved], TraceState)
+-- | What an object makes the loader load, searched for one needed library
+-- after the other, so that a library loaded for an earlier one is found by
+-- its soname for a later one, but not the other way around.
+-- The loader reads the soname of a library as it maps it, before it loads
+-- what that needs in turn.
+traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], TraceState)
 traceObject inputs current object state =
   let file = pendingFile current
       resolve :: Text -> Maybe (Path Abs File)
       resolve path = parseAbsFile (Text.unpack (withoutDotDots path)) >>= (`Map.lookup` loaderInputsFiles inputs)
-      interpreter = elfObjectInterpreter object >>= \path -> (,) path <$> resolve path
-      defaults = maybe (pendingDefaults current) (directoryOf . fst) interpreter
+      loadable :: Text -> Maybe (Path Abs File)
+      loadable path = resolve path >>= \resolved -> if Map.member resolved (loaderInputsObjects inputs) then Just resolved else Nothing
+      interpreter = (\path -> (path, resolve path)) <$> elfObjectInterpreter object
+      defaults = case interpreter of
+        Just (path, Just _) -> directoryOf path
+        _ -> pendingDefaults current
       origin = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (parent file)))
       withOrigin :: Text -> Text
       withOrigin = Text.replace "$ORIGIN" origin . Text.replace "${ORIGIN}" origin
@@ -187,31 +192,42 @@ traceObject inputs current object state =
         if Text.null runpath
           then (Text.intercalate ":" [rpath, pendingInherited current, defaults], Text.intercalate ":" [rpath, pendingInherited current])
           else (Text.intercalate ":" [runpath, defaults], pendingInherited current)
-      sonames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateSonames state)
-      find :: Text -> Maybe (Path Abs File)
-      find needed
+      find :: Map Text (Path Abs File) -> Text -> Maybe (Path Abs File)
+      find sonames needed
         | "/" `Text.isInfixOf` needed = resolve needed
         | otherwise =
             Map.lookup needed sonames
-              <|> foldr (\dir later -> resolve (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
-      results = [(needed, find needed) | needed <- elfObjectNeeded object]
-      interpreterPending = [Pending resolved "" defaults | Just (_, resolved) <- [interpreter]]
-      foundPending = [Pending resolved passed defaults | (_, Just resolved) <- results]
-      newUnresolved = [Unresolved file needed search defaults | (needed, Nothing) <- results]
-      found =
-        Set.unions
-          [ Set.fromList [resolved | Just (_, resolved) <- [interpreter]],
-            Set.fromList [resolved | (_, Just resolved) <- results]
-          ]
-      newState = withLoaded (\loaded -> loaded {loadedFiles = Set.union found (loadedFiles loaded)}) state
-   in ( interpreterPending ++ foundPending,
-        newUnresolved,
-        newState {traceStateSonames = sonames}
-      )
+              <|> foldr (\dir later -> loadable (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
+      missing :: Text -> LoadProblem -> TraceState -> TraceState
+      missing name problem =
+        if Set.member name (loaderInputsSystemLibraries inputs)
+          then withLoaded (\loaded -> loaded {loadedSystemLibraries = Set.insert name (loadedSystemLibraries loaded)})
+          else withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [problem]})
+      withFound :: Path Abs File -> TraceState -> TraceState
+      withFound resolved traced =
+        let sonames = case Map.lookup resolved (loaderInputsObjects inputs) of
+              Just (Right found) -> maybe id (`Map.insert` resolved) (elfObjectSoname found) (traceStateSonames traced)
+              _ -> traceStateSonames traced
+         in withLoaded (\loaded -> loaded {loadedFiles = Set.insert resolved (loadedFiles loaded)}) traced {traceStateSonames = sonames}
+      withSoname :: TraceState -> TraceState
+      withSoname traced = traced {traceStateSonames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateSonames traced)}
+      (interpreterPending, interpreted) = case interpreter of
+        Nothing -> ([], withSoname state)
+        Just (_, Just resolved) -> ([Pending resolved "" defaults], withFound resolved (withSoname state))
+        Just (path, Nothing) -> ([], missing (fileNameOf path) (LoadProblemInterpreterNotFound file path) (withSoname state))
+      step :: ([Pending], TraceState) -> Text -> ([Pending], TraceState)
+      step (found, traced) needed = case find (traceStateSonames traced) needed of
+        Just resolved -> (found ++ [Pending resolved passed defaults], withFound resolved traced)
+        Nothing -> (found, missing needed (LoadProblemNotFound file needed search) traced)
+   in foldl' step (interpreterPending, interpreted) (elfObjectNeeded object)
 
 -- | The directory a path names a file in, as it is written.
 directoryOf :: Text -> Text
 directoryOf = Text.dropEnd 1 . fst . Text.breakOnEnd "/"
+
+-- | The name of the file a path names, as it is written.
+fileNameOf :: Text -> Text
+fileNameOf = snd . Text.breakOnEnd "/"
 
 -- | A path with each directory followed by .. left out, as the file system
 -- takes it where no directory on the way is a symbolic link, and without the

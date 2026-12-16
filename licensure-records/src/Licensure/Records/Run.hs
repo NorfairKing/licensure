@@ -5,16 +5,18 @@
 module Licensure.Records.Run (runLicensureRecords) where
 
 import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
+import Control.Exception (try)
 import Control.Monad (forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (isPrefixOf, sortOn)
 import Data.Map.Strict (Map)
-import Data.Maybe (catMaybes)
+import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
 import Licensure.Records (Record (..), withoutStoreHashes)
 import Licensure.Records.Boot
 import Licensure.Records.CargoSources
@@ -23,12 +25,19 @@ import Licensure.Records.LateChanges
 import Licensure.Records.OptParse
 import Licensure.Records.Patched
 import Path
-import Path.IO (copyFile, doesDirExist, ensureDir, executable, forgivingAbsence, getPermissions, isSymlink, listDir, listDirRecur, removeFile)
+import Path.IO (copyFile, doesDirExist, ensureDir, forgivingAbsence, isSymlink, listDir, removeFile)
 import System.Exit (ExitCode (..), die)
+import System.IO.Error (isDoesNotExistError)
+import qualified System.Posix.Files as Files
 import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_, setWorkingDir)
 
 runLicensureRecords :: IO ()
-runLicensureRecords =
+runLicensureRecords = do
+  -- A build runs without a locale, in which file names, and the arguments of
+  -- the programs it runs, would be ASCII alone.
+  mkTextEncoding "UTF-8//ROUNDTRIP" >>= setFileSystemEncoding
+  mkTextEncoding "UTF-8//ROUNDTRIP" >>= setForeignEncoding
+  setLocaleEncoding utf8
   getInstructions >>= \case
     InstructionsLate settings -> runLate settings
     InstructionsPatched settings -> runPatched settings
@@ -46,18 +55,7 @@ runLate settings = do
   outputLines <- lines <$> readFile (fromAbsFile (lateSettingsOutputsFile settings))
   files <- fmap concat $ forM outputLines $ \outputLine ->
     case break (== '\t') outputLine of
-      (outputName, '\t' : outputPath) -> do
-        root <- parseAbsDir outputPath
-        (_, installed) <- listDirRecur root
-        fmap catMaybes $ forM installed $ \file -> do
-          isLink <- isSymlink file
-          isExecutable <- executable <$> getPermissions file
-          if isLink || not isExecutable
-            then pure Nothing
-            else do
-              contents <- SB.readFile (fromAbsFile file)
-              relative <- stripProperPrefix root file
-              pure (Just (InstalledFile (Text.pack (concat ["$", outputName, "/", fromRelFile relative])) contents))
+      (outputName, '\t' : outputPath) -> parseAbsFile outputPath >>= readInstalledFiles (Text.pack outputName)
       _ -> die (unwords ["Not an output name, a tab and a store path:", outputLine])
   let (record, diffs) = lateChanges (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir (lateSettingsStoreDir settings)))) files
   let outDir = lateSettingsOutDir settings
@@ -151,24 +149,62 @@ runPatched settings = do
   let storePrefix = TE.encodeUtf8 (Text.concat [Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir (patchedSettingsStoreDir settings))), "/"])
   forM_ (zip [0 :: Int ..] (recordFiles record)) $ \(index, file) -> do
     let path = Text.unpack file
-    (exitCode, out, _) <-
-      readProcess
-        ( proc
-            "diff"
-            [ "-uN",
-              "--no-dereference",
-              "--label",
-              concat ["a/", path],
-              "--label",
-              concat ["b/", path],
-              concat [fromAbsDir pristineRootDir, path],
-              concat [fromAbsDir rootDir, path]
-            ]
-        )
-    let diff = case exitCode of
-          ExitFailure status | status > 1 -> TE.encodeUtf8 (Text.pack (unwords ["Files", concat ["a/", path], "and", concat ["b/", path], "differ\n"]))
-          _ -> LB.toStrict out
+    let pristinePath = concat [fromAbsDir pristineRootDir, path]
+    let patchedPath = concat [fromAbsDir rootDir, path]
+    pristineLink <- linkTarget pristinePath
+    patchedLink <- linkTarget patchedPath
+    diff <- case (pristineLink, patchedLink) of
+      (Nothing, Nothing) -> diffFiles path pristinePath patchedPath
+      _ -> replacedDiff file <$> describe pristinePath pristineLink <*> describe patchedPath patchedLink
     SB.writeFile (fromAbsDir diffsDir ++ show index) (withoutStoreHashes storePrefix diff)
+
+-- | What diff makes of a file before and after the patch phase.
+{-# ANN diffFiles ("DisableMutations" :: String) #-}
+diffFiles :: String -> String -> String -> IO SB.ByteString
+diffFiles path pristinePath patchedPath = do
+  (exitCode, out, err) <-
+    readProcess
+      ( proc
+          "diff"
+          [ "-uN",
+            "--no-dereference",
+            "--label",
+            concat ["a/", path],
+            "--label",
+            concat ["b/", path],
+            pristinePath,
+            patchedPath
+          ]
+      )
+  case exitCode of
+    ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
+    _ -> pure (LB.toStrict out)
+
+-- | Where a path is a symbolic link to, if it is one.
+{-# ANN linkTarget ("DisableMutations" :: String) #-}
+linkTarget :: String -> IO (Maybe SB.ByteString)
+linkTarget path = do
+  status <- try (Files.getSymbolicLinkStatus path)
+  case status of
+    Right found | Files.isSymbolicLink found -> Just . TE.encodeUtf8 . Text.pack <$> Files.readSymbolicLink path
+    Right _ -> pure Nothing
+    Left err
+      | isDoesNotExistError err -> pure Nothing
+      | otherwise -> ioError err
+
+-- | The lines of a path, as a diff of it shows them: a symbolic link by where
+-- it is to, a file by its lines, and nothing by none.
+{-# ANN describe ("DisableMutations" :: String) #-}
+describe :: String -> Maybe SB.ByteString -> IO [SB.ByteString]
+describe path = \case
+  Just target -> pure [SB.concat ["symbolic link to ", target]]
+  Nothing -> do
+    contents <- try (SB.readFile path)
+    case contents of
+      Right found -> pure (SB.split 10 (fromMaybe found (SB.stripSuffix "\n" found)))
+      Left err
+        | isDoesNotExistError err -> pure []
+        | otherwise -> ioError err
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src.

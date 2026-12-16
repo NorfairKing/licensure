@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | How the source a package is built from differs from its src as unpacked,
@@ -7,14 +8,17 @@
 module Licensure.Records.Patched
   ( Fingerprinted (..),
     patchedRecord,
+    replacedDiff,
   )
 where
 
+import qualified Data.ByteString as SB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Records
 
 -- | The fingerprints of a source root, each by the path of a file under it:
@@ -65,3 +69,21 @@ patchedRecord patches fingerprinted =
             (\(before, after) -> Set.toAscList (Set.fromList (changed unpacked before ++ changed after patched)))
               <$> fingerprintedAroundPatches fingerprinted
         }
+
+-- | A unified diff of a path, as one hunk that takes away every line of what
+-- it was and adds every line of what it is, for what diff cannot compare,
+-- such as a symbolic link to where it cannot follow.
+replacedDiff :: Text -> [SB.ByteString] -> [SB.ByteString] -> SB.ByteString
+replacedDiff path before after =
+  let range :: [SB.ByteString] -> String
+      range = \case
+        [] -> "0,0"
+        [_] -> "1"
+        several -> concat ["1,", show (length several)]
+      header =
+        unlines
+          [ concat ["--- a/", Text.unpack path],
+            concat ["+++ b/", Text.unpack path],
+            concat ["@@ -", range before, " +", range after, " @@"]
+          ]
+   in SB.concat (TE.encodeUtf8 (Text.pack header) : [SB.concat [sign, line, "\n"] | (sign, side) <- [("-", before), ("+", after)], line <- side])

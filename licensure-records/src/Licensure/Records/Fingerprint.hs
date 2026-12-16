@@ -3,8 +3,9 @@
 -- | Fingerprints of a source root, to tell what a build changes in it: every
 -- file under it by its path, with the hash of its contents, or of its target
 -- for a symbolic link, which is not followed.
--- Paths are bytes, as the file system has them, so that a name that is no
--- UTF-8 is read all the same.
+-- Paths are read as bytes, as the file system has them, and a name that is no
+-- UTF-8 fails, because the records name files in JSON text, in which two
+-- such names could not be told apart.
 module Licensure.Records.Fingerprint
   ( fingerprintTree,
     entriesOf,
@@ -50,7 +51,8 @@ fingerprintsUnder root relative = do
     Right found
       | Files.isSymbolicLink found -> do
           target <- Files.readSymbolicLink path
-          pure [(TE.decodeUtf8Lenient relative, Text.concat ["link-", hex (SHA256.hash target)])]
+          name <- nameOf relative
+          pure [(name, Text.concat ["link-", hex (SHA256.hash target)])]
       | Files.isDirectory found -> do
           entries <- entriesOf path
           concat <$> forM entries (\entry -> fingerprintsUnder root (SB.concat [relative, "/", entry]))
@@ -58,7 +60,8 @@ fingerprintsUnder root relative = do
           handle <- PosixIO.openFd path PosixIO.ReadOnly PosixIO.defaultFileFlags >>= PosixIO.fdToHandle
           contents <- SB.hGetContents handle
           hClose handle
-          pure [(TE.decodeUtf8Lenient relative, hex (SHA256.hash contents))]
+          name <- nameOf relative
+          pure [(name, hex (SHA256.hash contents))]
       | otherwise -> pure []
 
 -- | The names in a directory, but for . and ...
@@ -81,3 +84,8 @@ hex =
   let byteHex :: Word8 -> String
       byteHex byte = let digits = showHex byte "" in replicate (2 - length digits) '0' ++ digits
    in Text.pack . concatMap byteHex . SB.unpack
+
+nameOf :: RawFilePath -> IO Text
+nameOf relative = case TE.decodeUtf8' relative of
+  Right name -> pure name
+  Left _ -> ioError (userError (unwords ["licensure-records: the name of", show relative, "is no UTF-8, which a record of changes cannot name."]))

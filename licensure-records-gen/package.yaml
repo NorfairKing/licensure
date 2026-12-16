@@ -62,4 +62,8 @@ tests:
     - licensure-records
     - licensure-records-gen
     - opt-env-conf-test
+    - path
+    - path-io
     - sydtest
+    - text
+    - unix

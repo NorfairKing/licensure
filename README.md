@@ -191,7 +191,9 @@ licenses = pkgs.licensure.licenses {
     # that nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
-    # static, dynamic, shipped, or none.
+    # static, dynamic, shipped, or none, such as for a library only an output
+    # of a program of others that is not shipped links against, which
+    # licensure takes to be compiled into what is shipped of it.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # In which form it is in what is distributed, where what its outputs hold
     # does not tell: source, object or both.
@@ -202,6 +204,7 @@ licenses = pkgs.licensure.licenses {
     # embedded for both, and what is shipped for object code where its outputs
     # in the runtime closure hold ELF files or bytecode, and for source where
     # they hold neither; either is both where they hold scripts as well.
+    # What is shipped only compiled into a program of others is object code.
     some-python-tool.form = { is = "object"; reason = "Only the bytecode compiled from its scripts is shipped."; };
     # How the dependencies it vendors where no walk can see are accounted for.
     a-rust-tool.opaque = "Its crates are listed in extraParts.";

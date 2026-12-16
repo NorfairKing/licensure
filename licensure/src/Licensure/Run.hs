@@ -15,11 +15,12 @@ module Licensure.Run
     StoreScan (..),
     gatherOweInputs,
     gatherFulfilInputs,
+    readFileIfExists,
   )
 where
 
 import Autodocodec
-import Control.Exception (Exception, handle, throwIO)
+import Control.Exception (Exception, handle, throwIO, try)
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
@@ -32,7 +33,8 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import GHC.IO.Encoding (setLocaleEncoding, utf8)
+import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
+import GHC.IO.Exception (IOErrorType (InappropriateType))
 import Licensure
 import Licensure.Cabal
 import Licensure.Cargo
@@ -48,9 +50,10 @@ import Licensure.Owe
 import Licensure.Scan
 import Licensure.Unpack
 import Path
-import Path.IO (doesDirExist, doesFileExist, forgivingAbsence, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
 import System.Exit (die)
 import System.IO (hSetEncoding, stderr, stdout)
+import System.IO.Error (ioeGetErrorType, isDoesNotExistError)
 
 -- | A build has no locale, so what licensure reads, writes and reports, all of
 -- which can hold what is not ASCII, is UTF-8 whatever the locale says.
@@ -59,6 +62,10 @@ import System.IO (hSetEncoding, stderr, stdout)
 {-# ANN runLicensure ("DisableMutations" :: String) #-}
 runLicensure :: IO ()
 runLicensure = do
+  -- A build runs without a locale, in which file names, and the arguments of
+  -- the programs it runs, would be ASCII alone.
+  mkTextEncoding "UTF-8//ROUNDTRIP" >>= setFileSystemEncoding
+  mkTextEncoding "UTF-8//ROUNDTRIP" >>= setForeignEncoding
   setLocaleEncoding utf8
   hSetEncoding stdout utf8
   hSetEncoding stderr utf8
@@ -374,7 +381,7 @@ foreignFiles root foreignCode = do
   let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
       filesIn recursive dir = do
         let absDir = root </> dir
-        listed <- forgivingAbsence (if recursive then listDirRecur absDir else listDir absDir)
+        listed <- whereThere (if recursive then listDirRecur absDir else listDir absDir)
         pure [relFile | Just (_, files) <- [listed], file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
   let existing :: Path Rel File -> IO [Path Rel File]
       existing file = do
@@ -423,11 +430,11 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
           | vendored <- Map.elems (fulfilmentVendored (fulfilmentOf part))
           ]
   let sourcesByPath = Map.fromListWith (++) [(source, namedFilesOf part) | part <- unObligations obligations, Just source <- [owedPartSource part]]
-  sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, namedFiles) -> do
+  sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, fulfilmentFiles) -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> do
       rootFiles <- readRootFiles root
-      namedContents <- forM namedFiles $ \file -> fmap ((,) file) <$> readFileIfExists (root </> file)
+      namedContents <- forM fulfilmentFiles $ \file -> fmap ((,) file) <$> readFileIfExists (root </> file)
       pure
         ( source,
           Source
@@ -465,7 +472,7 @@ sourceRoot sourcesDir source =
     Nothing -> pure Nothing
     Just name -> do
       let dir = sourcesDir </> name
-      listed <- forgivingAbsence (listDir dir)
+      listed <- whereThere (listDir dir)
       case listed of
         Just ([only], []) -> pure (Just only)
         Just _ -> pure (Just dir)
@@ -491,4 +498,16 @@ readRootFiles root = do
     (,) (Text.pack (toFilePath (filename file))) <$> SB.readFile (fromAbsFile file)
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)
-readFileIfExists file = forgivingAbsence (SB.readFile (fromAbsFile file))
+readFileIfExists file = whereThere (SB.readFile (fromAbsFile file))
+
+-- | What an action on a path gives, or nothing where nothing of the type it
+-- expects is there: nothing at all, or a file where it expects a directory,
+-- or the other way around.
+whereThere :: IO a -> IO (Maybe a)
+whereThere action = do
+  result <- try action
+  case result of
+    Right found -> pure (Just found)
+    Left err
+      | isDoesNotExistError err || ioeGetErrorType err == InappropriateType -> pure Nothing
+      | otherwise -> ioError err

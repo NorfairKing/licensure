@@ -39,15 +39,17 @@ instance HasCodec Record where
 -- nixpkgs' nuke-refs does, given the store directory with a slash after it,
 -- so that a record does not refer to what the build used.
 withoutStoreHashes :: SB.ByteString -> SB.ByteString -> SB.ByteString
-withoutStoreHashes storePrefix bytes =
+withoutStoreHashes storePrefix =
   let isHashByte :: Word8 -> Bool
       isHashByte byte = (byte >= 48 && byte <= 57) || (byte >= 97 && byte <= 122)
-   in case SB.breakSubstring storePrefix bytes of
+      chunks :: SB.ByteString -> [SB.ByteString]
+      chunks bytes = case SB.breakSubstring storePrefix bytes of
         (before, rest)
-          | SB.null rest -> before
+          | SB.null rest -> [before]
           | otherwise ->
               let afterPrefix = SB.drop (SB.length storePrefix) rest
                   (hash, afterHash) = SB.splitAt 32 afterPrefix
                in if SB.length hash == 32 && SB.all isHashByte hash && "-" `SB.isPrefixOf` afterHash
-                    then SB.concat [before, storePrefix, SB.replicate 32 101, withoutStoreHashes storePrefix afterHash]
-                    else SB.concat [before, storePrefix, withoutStoreHashes storePrefix afterPrefix]
+                    then before : storePrefix : SB.replicate 32 101 : chunks afterHash
+                    else before : storePrefix : chunks afterPrefix
+   in SB.concat . chunks

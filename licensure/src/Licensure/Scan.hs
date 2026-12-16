@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the files of the runtime closure are: which hold object code, scripts
@@ -7,15 +8,20 @@ module Licensure.Scan
   ( ScanInputs (..),
     ClosureScan (..),
     scanStore,
+    Kind (..),
+    kindOf,
+    isSharedLibrary,
+    storePathOf,
+    elfObjectFrom,
   )
 where
 
-import Control.Monad (forM)
+import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes, mapMaybe)
+import Data.Maybe (mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -28,10 +34,6 @@ import Path.IO (canonicalizePath, doesDirExist, executable, forgivingAbsence, ge
 import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, readProcess)
-
--- It reads the store, which only the checks of nix/e2e have, and which
--- they cover; what it hands on is checked in Licensure.Loader.
-{-# ANN module ("DisableMutations" :: String) #-}
 
 data ScanInputs = ScanInputs
   { scanInputsClosure :: ![StorePath],
@@ -79,30 +81,30 @@ data Kind
   | KindBytecode
   | KindScript
   | KindOther
-  deriving (Eq)
+  deriving (Show, Eq)
 
+-- It reads the store, which only the checks of nix/e2e have, and which
+-- they cover; what it hands on is checked in Licensure.Loader.
+{-# ANN scanStore ("DisableMutations" :: String) #-}
 scanStore :: ScanInputs -> IO ClosureScan
 scanStore inputs = do
   found <- fmap concat $ forM (scanInputsClosure inputs) $ \storePath ->
     map (\(path, file) -> Reached storePath path file) <$> filesOfStorePath storePath
   kinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM (Set.toList (Set.fromList (map reachedFile found))) $ \file ->
-    (,) file <$> forgivingAbsence (kindOf file)
+    (,) file <$> forgivingAbsence (readKind file)
   -- A link to nothing is no file of the runtime closure.
   let reached = [it | it <- found, Map.member (reachedFile it) kinds]
   let kindAt :: Path Abs File -> Kind
       kindAt file = Map.findWithDefault KindOther file kinds
   objects <- fmap Map.fromList $ forM [file | (file, KindLoadableElf) <- Map.toList kinds] $ \file ->
     (,) file <$> readElfObject file
-  staticPaths <- fmap catMaybes $ forM (scanInputsPackageOutputs inputs) $ \storePath -> do
-    files <- filesOfStorePath storePath
-    pure (if any ((== Just ".a") . fileExtension . fst) files then Just storePath else Nothing)
+  staticPaths <- filterM holdsStaticArchive (scanInputsPackageOutputs inputs)
   let holding :: (Reached -> Bool) -> Set StorePath
       holding predicate = Set.fromList [reachedStorePath it | it <- reached, predicate it]
   let loaderInputs =
         LoaderInputs
           { loaderInputsFiles = Map.fromList [(reachedPath it, reachedFile it) | it <- reached],
             loaderInputsObjects = objects,
-            loaderInputsLibraries = Map.fromListWith (flip (++)) [(Text.pack (toFilePath (filename (reachedPath it))), [reachedFile it]) | it <- reached, isSharedLibrary (reachedPath it)],
             loaderInputsSystemLibraries = scanInputsSystemLibraries inputs
           }
   let rootsOf :: StorePath -> [Path Abs File]
@@ -136,6 +138,7 @@ isSharedLibrary path =
 
 -- | Every file a store path holds, or is, following symbolic links, as
 -- reached and as the file it is.
+{-# ANN filesOfStorePath ("DisableMutations" :: String) #-}
 filesOfStorePath :: StorePath -> IO [(Path Abs File, Path Abs File)]
 filesOfStorePath storePath = do
   let path = Text.unpack (unStorePath storePath)
@@ -156,6 +159,7 @@ filesOfStorePath storePath = do
 -- the file it is.
 -- A link to a directory it is already in is not followed, as find -L does
 -- not, because that leads back to where it came from.
+{-# ANN filesUnder ("DisableMutations" :: String) #-}
 filesUnder :: Set (Path Abs Dir) -> Path Abs Dir -> IO [(Path Abs File, Path Abs File)]
 filesUnder ancestors dir = do
   real <- canonicalizePath dir
@@ -167,43 +171,85 @@ filesUnder ancestors dir = do
       reached <- forM files $ \file -> (,) file <$> canonicalizePath file
       pure (reached ++ inDirs)
 
-kindOf :: Path Abs File -> IO Kind
-kindOf file = do
+{-# ANN readKind ("DisableMutations" :: String) #-}
+readKind :: Path Abs File -> IO Kind
+readKind file = do
   start <- withBinaryFile (toFilePath file) ReadMode (`SB.hGet` 18)
-  if "\DELELF" `SB.isPrefixOf` start
-    then pure $ case SB.unpack (SB.drop 16 start) of
+  isExecutable <- executable <$> getPermissions file
+  pure (kindOf file isExecutable start)
+
+-- | What kind of file a file is, by its name, whether it is executable, and
+-- the start of it: the ELF header up to its type, or a script's #!.
+kindOf :: Path Abs File -> Bool -> SB.ByteString -> Kind
+kindOf file isExecutable start
+  | "\DELELF" `SB.isPrefixOf` start = case SB.unpack (SB.drop 16 start) of
       [2, 0] -> KindLoadableElf
       [3, 0] -> KindLoadableElf
       _ -> KindOtherElf
-    else
-      if fileExtension file `elem` map Just [".jar", ".class", ".pyc", ".pyo", ".wasm", ".beam", ".elc"]
-        then pure KindBytecode
-        else do
-          isExecutable <- executable <$> getPermissions file
-          pure (if isExecutable && "#!" `SB.isPrefixOf` SB.filter (/= 0) (SB.take 2 start) then KindScript else KindOther)
+  | fileExtension file `elem` map Just [".jar", ".class", ".pyc", ".pyo", ".wasm", ".beam", ".elc"] = KindBytecode
+  | isExecutable && "#!" `SB.isPrefixOf` start = KindScript
+  | otherwise = KindOther
+
+-- | Whether a store path holds a static archive, looked for only until one is
+-- found.
+{-# ANN holdsStaticArchive ("DisableMutations" :: String) #-}
+holdsStaticArchive :: StorePath -> IO Bool
+holdsStaticArchive storePath =
+  case parseAbsDir (Text.unpack (unStorePath storePath)) of
+    Nothing -> pure False
+    Just dir -> do
+      -- [allow:HsFileExistenceToctou] A store path is a directory or a file,
+      -- which nothing changes while it is read.
+      isDirectory <- doesDirExist dir
+      if isDirectory then anyArchiveUnder Set.empty dir else pure False
+
+{-# ANN anyArchiveUnder ("DisableMutations" :: String) #-}
+anyArchiveUnder :: Set (Path Abs Dir) -> Path Abs Dir -> IO Bool
+anyArchiveUnder ancestors dir = do
+  real <- canonicalizePath dir
+  if Set.member real ancestors
+    then pure False
+    else do
+      (dirs, files) <- listDir dir
+      if any ((== Just ".a") . fileExtension) files
+        then pure True
+        else anyM (anyArchiveUnder (Set.insert real ancestors)) dirs
+
+{-# ANN anyM ("DisableMutations" :: String) #-}
+anyM :: (a -> IO Bool) -> [a] -> IO Bool
+anyM predicate = \case
+  [] -> pure False
+  x : rest -> do
+    found <- predicate x
+    if found then pure True else anyM predicate rest
 
 -- | What readelf says the dynamic loader reads of an ELF file.
+{-# ANN readElfObject ("DisableMutations" :: String) #-}
 readElfObject :: Path Abs File -> IO (Either ElfReadError ElfObject)
 readElfObject file = do
   (dynamicExit, dynamicOut, dynamicErr) <- readProcess (proc "readelf" ["--wide", "--dynamic", toFilePath file])
   (headersExit, headersOut, headersErr) <- readProcess (proc "readelf" ["--wide", "--program-headers", toFilePath file])
   let decoded :: LB.ByteString -> Text
       decoded = TE.decodeUtf8Lenient . LB.toStrict
-  let bracketed :: Text -> [Text]
-      bracketed tag = [Text.takeWhile (/= ']') (Text.drop 1 rest) | line <- Text.lines (decoded dynamicOut), tag `Text.isInfixOf` line, let rest = Text.dropWhile (/= '[') line, not (Text.null rest)]
   pure $ case (dynamicExit, headersExit) of
-    (ExitSuccess, ExitSuccess) ->
-      Right
-        ElfObject
-          { elfObjectNeeded = bracketed "(NEEDED)",
-            elfObjectRunpath = Text.concat (bracketed "(RUNPATH)"),
-            elfObjectRpath = Text.concat (bracketed "(RPATH)"),
-            elfObjectSoname = case bracketed "(SONAME)" of
-              [] -> Nothing
-              soname : _ -> Just soname,
-            elfObjectInterpreter = case [Text.takeWhile (/= ']') rest | line <- Text.lines (decoded headersOut), Just rest <- [Text.stripPrefix "[Requesting program interpreter: " (Text.stripStart line)]] of
-              [] -> Nothing
-              interpreter : _ -> Just interpreter
-          }
+    (ExitSuccess, ExitSuccess) -> Right (elfObjectFrom (decoded dynamicOut) (decoded headersOut))
     (ExitSuccess, _) -> Left (ElfReadErrorProgramHeaders (decoded headersErr))
     _ -> Left (ElfReadErrorDynamicSection (decoded dynamicErr))
+
+-- | What the dynamic loader reads of an ELF file, from what readelf --wide
+-- says of its dynamic section and of its program headers.
+elfObjectFrom :: Text -> Text -> ElfObject
+elfObjectFrom dynamic headers =
+  let bracketed :: Text -> [Text]
+      bracketed tag = [Text.takeWhile (/= ']') (Text.drop 1 rest) | line <- Text.lines dynamic, tag `Text.isInfixOf` line, let rest = Text.dropWhile (/= '[') line, not (Text.null rest)]
+   in ElfObject
+        { elfObjectNeeded = bracketed "(NEEDED)",
+          elfObjectRunpath = Text.concat (bracketed "(RUNPATH)"),
+          elfObjectRpath = Text.concat (bracketed "(RPATH)"),
+          elfObjectSoname = case bracketed "(SONAME)" of
+            [] -> Nothing
+            soname : _ -> Just soname,
+          elfObjectInterpreter = case [Text.takeWhile (/= ']') rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix "[Requesting program interpreter: " (Text.stripStart line)]] of
+            [] -> Nothing
+            interpreter : _ -> Just interpreter
+        }

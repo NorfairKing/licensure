@@ -81,6 +81,10 @@ spec resultsDir modificationDate = do
     [fmap (Text.isPrefixOf "libdynamic is free software") (partText part) | part <- licensesDynamic licenses, partName part == "libdynamic"] `shouldBe` [Just True]
 
   describe "modified-by-hooks" $ do
+    it "diffs a file whose name is no ASCII, though the build runs without a locale" $ do
+      diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
+      diff `shouldBe` "--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
+
     it "takes a part whose patch phase edits its source without a patch to be modified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
@@ -184,11 +188,6 @@ spec resultsDir modificationDate = do
       [(owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "script-tool"]
         `shouldBe` [(FormSource, [("recipients", [ObligationNotice, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations])])]
 
-  it "loads what a library that the dynamic loader finds only by its file name in the runtime closure needs, and every one of that name" $ do
-    parts <- obligationsAt [relfile|closure-fallback-loads/obligations.json|]
-    [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["libchained", "libchained-other", "libgpl"]]
-      `shouldBe` [("libchained", SectionDynamic), ("libchained-other", SectionDynamic), ("libgpl", SectionDynamic)]
-
   describe "failures"
     $ forM_
       [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
@@ -203,7 +202,7 @@ spec resultsDir modificationDate = do
         ("stale-form", "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."),
         ("stale-use", "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."),
         ("program-of-others-combined", "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:"),
-        ("program-of-others-combined", "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:")
+        ("plugin-library-not-found", "/lib/libplugin.so needs libchained.so, which is in none of:")
       ]
     $ \(failure, message) ->
       it (unwords ["refuses", failure, "saying why"]) $ do

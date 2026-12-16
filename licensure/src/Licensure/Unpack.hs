@@ -13,11 +13,13 @@ module Licensure.Unpack
     unpackSources,
     linkSources,
     extractNamedFiles,
+    namedFiles,
   )
 where
 
 import Autodocodec
 import Control.Monad (filterM, forM_, void, when)
+import Data.Maybe (mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -130,14 +132,15 @@ extractNamedFiles outDir extractions =
   forM_ extractions $ \extraction -> do
     let source = extractionSource extraction
     let path = Text.unpack (unStorePath source)
-    let files = map Text.unpack (extractionFiles extraction)
+    let files = namedFiles (extractionFiles extraction)
     dest <- (outDir </>) <$> parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source)))
     ensureDir dest
-    isDirectory <- maybe (pure False) doesDirExist (parseAbsDir path)
-    if isDirectory
-      then forM_ files $ \file -> do
-        from <- parseAbsFile (concat [path, "/", file])
-        to <- (dest </>) <$> parseRelFile file
+    let sourceDir = parseAbsDir path
+    isDirectory <- maybe (pure False) doesDirExist sourceDir
+    case (isDirectory, sourceDir) of
+      (True, Just dir) -> forM_ files $ \file -> do
+        let from = dir </> file
+        let to = dest </> file
         -- [allow:HsFileExistenceToctou] Nothing changes the store, nor this
         -- directory while it is filled, and a file not there is left out.
         exists <- doesFileExist from
@@ -146,10 +149,15 @@ extractNamedFiles outDir extractions =
         when (exists && not already) $ do
           ensureDir (parent to)
           runProcess_ (proc "cp" ["-L", toFilePath from, toFilePath to])
-      else do
+      _ -> do
         -- A file that is not there is left out here and reported by
         -- licensure, so neither fails where it is not.
         void $
           if ".zip" `Text.isSuffixOf` unStorePath source
-            then runProcess (proc "unzip" (["-q", "-n", path] ++ files ++ ["-d", toFilePath dest]))
-            else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map ("*/" ++) files))
+            then runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
+            else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (("*/" ++) . toFilePath) files))
+
+-- | What a fulfilment names that is a file below the root of a source: not a
+-- directory, nor a path that leaves it.
+namedFiles :: [Text] -> [Path Rel File]
+namedFiles = mapMaybe (parseRelFile . Text.unpack)

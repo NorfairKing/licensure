@@ -1,16 +1,20 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.Records.LateChangesSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import Licensure.Records
 import Licensure.Records.Gen
 import Licensure.Records.LateChanges
+import Path
+import Path.IO (createFileLink, emptyPermissions, ensureDir, setOwnerExecutable, setOwnerReadable, setPermissions, withSystemTempDir)
 import Test.QuickCheck (forAll, listOf)
 import Test.Syd
 
 spec :: Spec
-spec =
+spec = do
   describe "lateChanges" $ do
     it "records nothing where no script names a path in the store" $
       lateChanges
@@ -62,3 +66,39 @@ spec =
                        "#!" `SB.isPrefixOf` installedFileContents file,
                        "/nix/store/" `SB.isInfixOf` installedFileContents file
                      ]
+
+  describe "readInstalledFiles" $ do
+    it "reads an output that is a single script as the output itself" $
+      withSystemTempDir "late" $ \dir -> do
+        let script = dir </> [relfile|out|]
+        SB.writeFile (fromAbsFile script) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho out\n"
+        setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
+        lateChanges "/nix/store" <$> readInstalledFiles "out" script
+          `shouldReturn` ( Record
+                             { recordPatches = Just [],
+                               recordFiles = ["$out"],
+                               recordEditedFiles = Just ["$out"]
+                             },
+                           ["--- /dev/null\n+++ b/$out\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo out\n"]
+                         )
+
+    it "reads the executable files of an output that is a directory, but not a link or what is not executable" $
+      withSystemTempDir "late" $ \dir -> do
+        let output = dir </> [relfile|bin|]
+        let executableScript = dir </> [relfile|bin/bin/greet|]
+        let plainScript = dir </> [relfile|bin/share/greet.sh|]
+        let link = dir </> [relfile|bin/bin/link|]
+        ensureDir (parent executableScript)
+        ensureDir (parent plainScript)
+        forM_ [executableScript, plainScript] $ \file ->
+          SB.writeFile (fromAbsFile file) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
+        setPermissions executableScript (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
+        createFileLink executableScript link
+        lateChanges "/nix/store" <$> readInstalledFiles "bin" output
+          `shouldReturn` ( Record
+                             { recordPatches = Just [],
+                               recordFiles = ["$bin/bin/greet"],
+                               recordEditedFiles = Just ["$bin/bin/greet"]
+                             },
+                           ["--- /dev/null\n+++ b/$bin/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"]
+                         )

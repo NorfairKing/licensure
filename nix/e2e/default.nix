@@ -73,13 +73,8 @@ let
     meta.license = lib.licenses.mit;
   };
 
-  # Another library of the same file name as libchained.
-  libchainedOther = libchained.overrideAttrs { pname = "libchained-other"; };
-
   # Ships a plugin that needs libchained without any search path that finds
-  # it, as one that whatever loads it is meant to find its libraries for.
-  # It names the libraries it may be loaded beside only by their paths, so
-  # that nothing it links against loads them.
+  # it, which licensure refuses: the dynamic loader would not load it.
   pluginApp = stdenv.mkDerivation {
     name = "plugin-app";
     # Under the GPL, as what loads a library under it must be.
@@ -90,8 +85,6 @@ let
     '';
     installPhase = ''
       install -D libplugin.so $out/lib/libplugin.so
-      mkdir -p $out/share
-      echo ${libchained}/lib ${libchainedOther}/lib > $out/share/plugin-search-path
     '';
     postFixup = "patchelf --remove-rpath $out/lib/libplugin.so";
   };
@@ -231,8 +224,8 @@ let
       declared = { inherit eligibleCompilation; } // fixtureDeclared;
     };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
-    extraRoots = [ libchained libchainedOther ];
-    parts = lib.genAttrs [ "plugin-app" "libchained" "libchained-other" "libgpl" ] (_: fixturePart);
+    extraRoots = [ libchained ];
+    parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
   };
 
   fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args // {
@@ -273,6 +266,11 @@ let
     packages = [ (mkApp { spliced = editedTool; }) ];
     extraRoots = [ editedTool ];
   };
+
+  # The tool, with a file whose name is no ASCII added after it is unpacked,
+  # where the build runs without a locale.
+  nonAsciiTool = tool.overrideAttrs { postPatch = "echo '/* edited */' > naïve.c"; };
+  changes = pkgs.callPackage ../changes.nix { licensure-records = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records; };
 
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
@@ -343,6 +341,8 @@ let
   # What licensure refuses, each of which licensure-e2e-check reads the
   # failure of, for what licensure says.
   failures = {
+    # A plugin whose library the dynamic loader cannot find.
+    plugin-library-not-found = pluginObligations;
     # A program of others shipped beside what is ours is a whole of its own
     # with what it loads, which we hand on, and which its license binds.
     program-of-others-combined = toolObligationsOf gpl2Tool;
@@ -429,6 +429,7 @@ let
       obligations = obligationsOf { packages = [ appAlsoBuiltWithLibrary ]; };
     };
     "modified-by-hooks/edited.json" = editedObligations;
+    "modified-by-hooks/non-ascii" = changes.changesOf nonAsciiTool;
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
@@ -460,7 +461,6 @@ let
       # Not looked through: this is only about the form of a script.
       parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
     };
-    "closure-fallback-loads/obligations.json" = pluginObligations;
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
     "dotted-source" = "${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
