@@ -115,3 +115,113 @@ spec =
             loadedSystemLibraries = Set.empty,
             loadedProblems = [LoadProblemUnreadable [absfile|/nix/store/h-app/bin/app|] (ElfReadErrorDynamicSection "truncated")]
           }
+
+    it "hands the DT_RPATH of what has no DT_RUNPATH on to what it loads, but not its DT_RUNPATH" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles =
+              Map.fromList
+                [ ([absfile|/nix/store/h-a/lib/liba.so|], [absfile|/nix/store/h-a/lib/liba.so|]),
+                  ([absfile|/nix/store/h-a/lib/libb.so|], [absfile|/nix/store/h-a/lib/libb.so|]),
+                  ([absfile|/nix/store/h-c/lib/libc2.so|], [absfile|/nix/store/h-c/lib/libc2.so|]),
+                  ([absfile|/nix/store/h-c/lib/libd.so|], [absfile|/nix/store/h-c/lib/libd.so|])
+                ],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so"] "" "/nix/store/h-a/lib" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject ["libb.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libb.so|], Right (ElfObject [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-other/bin/other|], Right (ElfObject ["libc2.so"] "/nix/store/h-c/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-c/lib/libc2.so|], Right (ElfObject ["libd.so"] "" "" Nothing Nothing))
+                ],
+            loaderInputsLibraries = Map.empty,
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|], [absfile|/nix/store/h-other/bin/other|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-a/lib/liba.so|], [absfile|/nix/store/h-a/lib/libb.so|], [absfile|/nix/store/h-c/lib/libc2.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = [LoadProblemNotFound [absfile|/nix/store/h-c/lib/libc2.so|] "libd.so" "::"]
+          }
+
+    it "searches the directory of the program interpreter last, finds what is named by its path, and takes ${ORIGIN} and . and .. as the file system does" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles =
+              Map.fromList
+                [ ([absfile|/nix/store/h-glibc/lib/ld.so|], [absfile|/nix/store/h-glibc/lib/ld.so|]),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], [absfile|/nix/store/h-glibc/lib/libc.so.6|]),
+                  ([absfile|/nix/store/h-app/lib/libown.so|], [absfile|/nix/store/h-app/lib/libown.so|]),
+                  ([absfile|/nix/store/h-x/lib/libx.so|], [absfile|/nix/store/h-x/lib/libx.so|])
+                ],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libc.so.6", "libown.so", "/nix/store/h-x/./lib/libx.so"] "${ORIGIN}/../lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-app/lib/libown.so|], Right (ElfObject [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-x/lib/libx.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                ],
+            loaderInputsLibraries = Map.empty,
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-glibc/lib/ld.so|], [absfile|/nix/store/h-glibc/lib/libc.so.6|], [absfile|/nix/store/h-app/lib/libown.so|], [absfile|/nix/store/h-x/lib/libx.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = []
+          }
+
+    it "says where it looked for what it finds nowhere: the DT_RPATH, what it inherits, and the directory of the program interpreter" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-glibc/lib/ld.so|], [absfile|/nix/store/h-glibc/lib/ld.so|])],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libmissing.so"] "" "/nix/store/h-a/lib" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                ],
+            loaderInputsLibraries = Map.empty,
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-glibc/lib/ld.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = [LoadProblemNotFound [absfile|/nix/store/h-app/bin/app|] "libmissing.so" "/nix/store/h-a/lib::/nix/store/h-glibc/lib"]
+          }
+
+    it "takes what a library loaded after it has as its soname to be what was needed by that name, rather than every library of the runtime closure of that name" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-y/lib/liby.so|], [absfile|/nix/store/h-y/lib/liby.so|])],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libx.so", "liby.so"] "/nix/store/h-y/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-y/lib/liby.so|], Right (ElfObject [] "" "" (Just "libx.so") Nothing)),
+                  ([absfile|/nix/store/h-other/lib/libx.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                ],
+            loaderInputsLibraries = Map.fromList [("libx.so", [[absfile|/nix/store/h-other/lib/libx.so|]])],
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-y/lib/liby.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = []
+          }
+
+    it "says which file it is asked to load that is no ELF file it can load" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles = Map.empty,
+            loaderInputsObjects = Map.empty,
+            loaderInputsLibraries = Map.empty,
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.empty,
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = [LoadProblemNotLoadable [absfile|/nix/store/h-app/bin/app|]]
+          }

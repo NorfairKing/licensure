@@ -29,6 +29,10 @@ import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, readProcess)
 
+-- It reads the store, which only the checks of nix/e2e have, and which
+-- they cover; what it hands on is checked in Licensure.Loader.
+{-# ANN module ("DisableMutations" :: String) #-}
+
 data ScanInputs = ScanInputs
   { scanInputsClosure :: ![StorePath],
     -- | The store paths of what is distributed and of what is ours, what the

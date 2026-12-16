@@ -347,7 +347,7 @@ declarationName = \case
   ObligationRuntimeNotices -> Just "runtimeNotices"
   ObligationChangesLicensed -> Just "changesLicensed"
   ObligationBuildScripts -> Just "buildScripts"
-  ObligationReplaceable -> Just "replaceable"
+  ObligationReplaceable -> Nothing
   ObligationDistinctName -> Just "distinctName"
   ObligationNotSoldAlone -> Just "notSoldAlone"
   ObligationNoEndorsement -> Just "noEndorsement"
@@ -367,7 +367,6 @@ parseDeclarationName = \case
   "runtimeNotices" -> Just ObligationRuntimeNotices
   "changesLicensed" -> Just ObligationChangesLicensed
   "buildScripts" -> Just ObligationBuildScripts
-  "replaceable" -> Just ObligationReplaceable
   "distinctName" -> Just ObligationDistinctName
   "notSoldAlone" -> Just ObligationNotSoldAlone
   "noEndorsement" -> Just ObligationNoEndorsement

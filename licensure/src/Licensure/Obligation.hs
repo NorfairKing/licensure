@@ -61,9 +61,6 @@ data Unmet
   | -- | It needs that audience to receive the source of what is ours, or
     -- the policy to declare how we give them what relinking needs.
     UnmetWithoutRelinking
-  | -- | It needs that audience to receive the source of what is ours, or
-    -- the policy to declare how they can replace a loaded copy otherwise.
-    UnmetWithoutReplacing
   | -- | What is ours may not be offered under that license.
     UnmetOurWorkIncompatible !Incompatibility
   | -- | No licenses page can meet it, and the policy does not declare how we
@@ -114,12 +111,10 @@ unmetBy policy ourWork audience obligation =
           ObligationDistinctName -> Just UnmetUndeclared
           ObligationNotSoldAlone -> Just UnmetUndeclared
           ObligationNoEndorsement -> Just UnmetUndeclared
-          -- With the source of what is ours, what loads it can be rebuilt
-          -- against a modified version of it, as the LGPL lets what is
-          -- compiled in be relinked.
-          ObligationReplaceable -> case audienceOwnSource audience of
-            OwnSourceReceived -> Nothing
-            OwnSourceWithheld -> Just UnmetWithoutReplacing
+          -- What nixpkgs builds loads a library from a file of its own,
+          -- which LD_LIBRARY_PATH, or a rebuild with a modified version of
+          -- it, replaces.
+          ObligationReplaceable -> Nothing
           -- What is ours is licensed only under licenses that permit every
           -- act, which lets anyone modify it and reverse engineer it.
           ObligationModificationPermitted -> case ourWork of

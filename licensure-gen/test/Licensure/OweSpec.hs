@@ -112,7 +112,7 @@ spec = do
     let gplCombinedDeclared = [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts]
     -- What the LGPL asks of what it covers that what is ours loads, towards an
     -- audience without our source, which only a declaration meets.
-    let lgplLoadedDeclared = [ObligationModificationPermitted, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts, ObligationReplaceable]
+    let lgplLoadedDeclared = [ObligationModificationPermitted, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts]
 
     it "takes nothing for compiled in that holds no static archive, though it is linked against" $
       obligationsOf
@@ -131,7 +131,7 @@ spec = do
     it "finds every static, dynamic, shipped and extra part, and what each owes" $
       run
         emptyManifest
-          { manifestPolicy = declaring (ObligationModificationPermitted : ObligationRuntimeNotices : ObligationReplaceable : gplDeclared),
+          { manifestPolicy = declaring (ObligationModificationPermitted : ObligationRuntimeNotices : gplDeclared),
             manifestPackages =
               [ static "a",
                 (static "free") {packageLicenses = [ExpressionLeaf LicenseNameCC0]},
@@ -320,7 +320,7 @@ spec = do
     it "asks what code of other projects a part that is no Haskell library holds, and lists what is declared" $
       run
         emptyManifest
-          { manifestPolicy = declaring [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts, ObligationReplaceable],
+          { manifestPolicy = declaring [ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts],
             manifestPackages =
               [ (cLibrary "undeclared") {packageLinkedIn = True},
                 (cLibrary "declared") {packageLinkedIn = True},
@@ -356,7 +356,7 @@ spec = do
     it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
       run
         emptyManifest
-          { manifestPolicy = declaring [ObligationModificationPermitted, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts, ObligationReplaceable],
+          { manifestPolicy = declaring [ObligationModificationPermitted, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationRuntimeNotices, ObligationBuildScripts],
             manifestPackages = [cLibrary "loaded"],
             manifestParts =
               Map.fromList
@@ -879,7 +879,7 @@ spec = do
           ( Obligations
               [ (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True)
                   { owedPartSources = [StorePath "/src/l", StorePath "/patch/l"],
-                    owedPartOwedTo = Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared)
+                    owedPartOwedTo = Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared ++ [ObligationReplaceable])
                   }
               ]
           )
@@ -1311,6 +1311,83 @@ spec = do
             ("tool", SectionShipped, FormObject, Map.singleton "recipients" [ObligationNotice])
           ]
 
+    it "owes nothing of the source of a program of others for what under the LGPL it loads, which a file of its own holds, so that it can be replaced" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartOwedTo part)) . unObligations)
+        ( run
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients) (Map.fromList [(obligation, "We do.") | obligation <- ObligationRuntimeNotices : gplDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                    package "lib" "1" [ExpressionLeaf LicenseNameLGPL21Only]
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+                oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-lib-1"))
+              }
+        )
+        `shouldBe` Right
+          [ ("lib", Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationBuildScripts]),
+            ("tool", Map.singleton "recipients" [ObligationNotice])
+          ]
+
+    it "owes the source of a program of others that what is under the LGPL is compiled into, so that it can be relinked" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartOwedTo part)) . unObligations)
+        ( run
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients) (Map.fromList [(obligation, "We do.") | obligation <- ObligationRuntimeNotices : gplDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                    (package "lib" "1" [ExpressionLeaf LicenseNameLGPL21Only]) {packageCompiledInto = ["/drv/tool-1"]}
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"],
+                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-lib-1"]
+              }
+        )
+        `shouldBe` Right
+          [ ("lib", Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationBuildScripts]),
+            ("tool", Map.singleton "recipients" [ObligationNotice, ObligationSource])
+          ]
+
+    it "refuses what a program of others loads where its terms ask that the program may be modified, and the licenses of the program do not permit every act" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceCommercial = CommercialNone}) (Map.fromList [(obligation, "We do.") | obligation <- ObligationRuntimeNotices : gplDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameArtistic1],
+                package "lib" "1" [ExpressionLeaf LicenseNameLGPL21Only]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+            oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-lib-1"))
+          }
+        `shouldBe` Left
+          [ OweProblemProgramUnmet "tool" "lib" "recipients" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared
+          ]
+
     it "accepts a program of others shipped beside what is ours whose license permits what it loads to be offered whole with it" $
       fmap
         (map owedPartName . unObligations)
@@ -1647,7 +1724,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ OwedPart "s" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] Map.empty [] [] [Overridden "obligations.notice" (Just "Shown elsewhere.")],
-                OwedPart "d" "1" SectionDynamic FormObject [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared)) [] [] [],
+                OwedPart "d" "1" SectionDynamic FormObject [LicenseNameLGPL21Only] Nothing Nothing [] (Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared ++ [ObligationReplaceable])) [] [] [],
                 OwedPart "sh" "1" SectionShipped FormBoth [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" gplOwed) [] [] [],
                 OwedPart "e" "1" SectionEmbedded FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] []
               ]
@@ -1722,7 +1799,7 @@ spec = do
               [ (owed "compiled" "1" SectionStatic [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is linked in statically.")]},
                 (owed "dlopened" "1" SectionDynamic [LicenseNameLGPL21Only] True True)
                   { owedPartOverridden = [Overridden "use" (Just "The app loads it with dlopen.")],
-                    owedPartOwedTo = Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared)
+                    owedPartOwedTo = Map.singleton "recipients" (ObligationNotice : ObligationSource : lgplLoadedDeclared ++ [ObligationReplaceable])
                   },
                 (owed "loaded" "1" SectionShipped [LicenseNameLGPL21Only] True True)
                   { owedPartOverridden = [Overridden "use" (Just "Only a test loads it.")],
@@ -3009,7 +3086,12 @@ spec = do
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSource) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" ObligationWholeSourceRedistributable) UnmetUndeclared,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(b)" ObligationReplaceable) UnmetWithoutReplacing,
+              OweProblemProgramUnmet "p" "a" "users" (Activation LicenseNameLGPL21Only "§6" ObligationModificationPermitted) UnmetUndeclared,
+              OweProblemProgramUnmet "p" "a" "users" (Activation LicenseNameLGPL21Only "§6(a)" ObligationRelinkable) UnmetWithoutRelinking,
+              OweProblemProgramUnmet "p" "a" "users" (Activation LicenseNameAGPL3Only "§13" ObligationNetworkSource) UnmetWithoutOwnSource,
+              OweProblemProgramUnmet "p" "a" "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+              OweProblemProgramUnmet "p" "a" "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationCombinedUnder LicenseNameGPL3Only)) (UnmetOurWorkIncompatible (IncompatibilityRefused (Refusal LicenseNameApache2 [] :| []))),
+              OweProblemProgramCombinationRefused "p" "a" LicenseNameGPL2Only "b" (Refusal LicenseNameApache2 []),
               OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
               OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
               OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),

@@ -211,10 +211,7 @@ traceObject inputs current object state =
 
 -- | The directory a path names a file in, as it is written.
 directoryOf :: Text -> Text
-directoryOf path = case Text.breakOnEnd "/" path of
-  ("", _) -> "."
-  ("/", _) -> "/"
-  (directory, _) -> Text.dropEnd 1 directory
+directoryOf = Text.dropEnd 1 . fst . Text.breakOnEnd "/"
 
 -- | A path with each directory followed by .. left out, as the file system
 -- takes it where no directory on the way is a symbolic link, and without the
@@ -222,10 +219,9 @@ directoryOf path = case Text.breakOnEnd "/" path of
 withoutDotDots :: Text -> Text
 withoutDotDots path =
   let collapse :: [Text] -> Text -> [Text]
-      collapse kept part = case (part, kept) of
-        ("..", _ : rest) -> rest
-        ("..", []) -> []
-        (".", _) -> kept
-        ("", _) -> kept
-        _ -> part : kept
+      collapse kept = \case
+        ".." -> drop 1 kept
+        "." -> kept
+        "" -> kept
+        part -> part : kept
    in Text.concat ["/", Text.intercalate "/" (reverse (foldl' collapse [] (Text.splitOn "/" path)))]

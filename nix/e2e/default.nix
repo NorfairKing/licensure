@@ -184,7 +184,6 @@ let
     runtimeNotices = "The fixtures show no copyright notices as they run, and read no commands interactively.";
     changesLicensed = "Every change made to a part the fixtures are built with is nixpkgs' own, under its MIT license, or one these checks make to a fixture, which they offer under its license.";
     buildScripts = "These checks distribute nothing, and are built from licensure's flake, which pins the nixpkgs that builds every part.";
-    replaceable = "The fixtures load their libraries from where the dynamic loader finds them, which LD_LIBRARY_PATH changes.";
   };
 
   # nixpkgs' GCC compiles every fixture, which GCC's runtime is compiled
@@ -229,7 +228,7 @@ let
     # Its recipients receive its source too, as the GPL asks.
     policy = {
       audiences.recipients = { binaries = true; ourSource = true; };
-      declared = { inherit eligibleCompilation; } // removeAttrs fixtureDeclared [ "replaceable" ];
+      declared = { inherit eligibleCompilation; } // fixtureDeclared;
     };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained libchainedOther ];

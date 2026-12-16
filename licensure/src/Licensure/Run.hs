@@ -73,6 +73,9 @@ newtype LicensureFailure = LicensureFailure String
 
 instance Exception LicensureFailure
 
+-- It scans the store, which only the checks of nix/e2e have, and which they
+-- cover; what it writes is checked in writeObligations.
+{-# ANN runObligations ("DisableMutations" :: String) #-}
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)

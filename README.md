@@ -59,16 +59,13 @@ licenses = pkgs.licensure.licenses {
       visitors.network = true;
     };
     # How we meet what no licenses page can, where a license asks for it.
-    # Relinking, and replacing what is loaded, are met by an audience
-    # receiving our source, or by this, and permitting modification and
-    # reverse engineering by our own licenses permitting everything, or by
-    # this.
+    # Relinking what is compiled in is met by an audience receiving our
+    # source, or by this, and permitting modification and reverse engineering
+    # by our own licenses permitting everything, or by this.
+    # Replacing a library under the LGPL that a program loads needs nothing,
+    # because what nixpkgs builds loads it from a file of its own.
     declared = {
       relinkable = "We give those without our source its object files to relink it with.";
-      # That what is ours loads a copy of a library under the LGPL from the
-      # system it runs on, which its user can replace with a modified version,
-      # as the LGPL's shared library mechanism asks.
-      replaceable = "It loads its libraries from where the dynamic loader finds them, which LD_LIBRARY_PATH changes.";
       modificationPermitted = "Our terms permit modifying it for one's own use, and reverse engineering it to debug that.";
       advertisingAcknowledgement = "Our advertising acknowledges it.";
       # The acknowledgement that BSD-4.3TAHOE and RSA-MD ask, worded as each
@@ -288,6 +285,32 @@ Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.
 
+## Wholes
+
+Some licenses ask something of the whole their code is part of: that it is
+offered under them, as the GPL does, that it can be relinked with a modified
+version of their code, or that its terms permit modifying it, as the LGPL
+does.
+licensure takes what is ours, with everything compiled into it or loaded into
+it, for one whole, and each program or library of others in the runtime
+closure, with what is compiled into it and what the dynamic loader loads into
+it, for a whole of its own, because we hand each on, and the licenses of what
+is in it bind whoever does.
+
+- What a program of others compiles in is a library it links against that is
+  not in the runtime closure and holds a static archive. It is listed as
+  shipped, in object form. Where only an output of a package that is not
+  shipped links against it, it is taken to be compiled in all the same, and
+  its `use` can say it is not.
+- A library under the LGPL that a program loads can be replaced with a
+  modified version of it, because what nixpkgs builds loads it from a file of
+  its own, so that is owed of no whole.
+- Relinking what is compiled into a program of others, and its source where
+  what is in it asks for that, is met by that program's source, which is then
+  owed and listed.
+- Terms that permit modifying a program of others are met where its licenses
+  permit every act, as for what is ours, and else need a declaration.
+
 ## What licensure does not check
 
 licensure checks what licenses ask of whoever copies, modifies, combines or
@@ -302,7 +325,11 @@ It does not check:
 - what a licensor may ask later, such as CC-BY 4.0's §3(a)(3), which asks
   that an attribution be removed where the licensor asks;
 - terms a notice adds to its license, such as additional terms under §7 of
-  the GPL 3, beyond showing that notice.
+  the GPL 3, beyond showing that notice;
+- what is compiled into a program of others by what builds it rather than
+  from what it links against, such as the boot libraries of GHC in a Haskell
+  program of others, or the runtime of its compiler, which it does check of
+  what is ours.
 
 It takes the licenses nixpkgs or an entry gives a part to be all of them, so
 code that carries a notice its license names nowhere, such as MPL 2.0's

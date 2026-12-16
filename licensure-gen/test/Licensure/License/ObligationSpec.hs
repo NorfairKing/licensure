@@ -136,7 +136,6 @@ spec = do
                      ObligationRuntimeNotices,
                      ObligationChangesLicensed,
                      ObligationBuildScripts,
-                     ObligationReplaceable,
                      ObligationDistinctName,
                      ObligationNotSoldAlone,
                      ObligationNoEndorsement

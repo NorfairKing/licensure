@@ -21,5 +21,6 @@
     runtimeNotices = "No program of ours shows copyright notices as it runs. Programs of others shipped as nixpkgs builds them, such as GNU hello, bash or libpsl's psl, show their own alone with --version, and load the libraries under the LGPL they use from files of their own, which we take not to make them works holding those libraries, whose notices the LGPL would ask among theirs. Where a program of others that nixpkgs modifies reads commands interactively, as bash does, it shows the legal notices its authors' release shows, which nixpkgs' changes keep.";
     changesLicensed = "Every change made to a part before it is built is nixpkgs' own, which nixpkgs offers under its MIT license, which lets it be offered under the part's license, or one its upstream or Hackage publishes with the part.";
     buildScripts = "The flake that what is distributed is built from is published with it, with the revision of nixpkgs it pins, whose expressions and stdenv are the scripts that control the compilation and installation of every part.";
+    eligibleCompilation = "nixpkgs' compilers compile all of what is distributed and of what it loads, GCC, GHC and rustc, which are GPL-compatible free software, without any plugin.";
   };
 }
