@@ -109,11 +109,11 @@ artistic2 =
       licenseClauses =
         concat
           [ [clause "§1 to §8" always (permits act) | act <- [ActRun, ActModify, ActCombine]],
-            [ -- §7 forbids a licensing fee for it, which licensure cannot
-              -- tell apart from a Distributor Fee, which it permits, so it
-              -- takes any charge for what holds it to be one.
-              clause "§2 to §7" (notC commercial) (permits ActConvey),
+            [ clause "§2 to §7" always (permits ActConvey),
               clause "§2" conveyed (obliges ObligationNotice),
+              -- §7 lets it be distributed in an aggregate that others are
+              -- charged for, as long as no licensing fee is charged for it.
+              clause "§7" (conveyed .&& commercial) (obliges ObligationNotSoldAlone),
               clause "§5 and §6" (conveyed .&& objectForm) (obliges ObligationSource),
               clause "§4" (conveyed .&& modified) (obliges ObligationChangesDiff),
               -- Such as letting every recipient distribute its source under

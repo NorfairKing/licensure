@@ -103,7 +103,7 @@ data Obligation
     -- or labelled so as to be taken for the original, by the names its license
     -- reserves.
     ObligationDistinctName
-  | -- | That it is not sold by itself.
+  | -- | That it is not sold by itself, nor licensed for a fee of its own.
     ObligationNotSoldAlone
   | -- | That the names its license reserves are not used to endorse or promote
     -- what holds it without permission.
@@ -316,7 +316,7 @@ renderOwedObligation = \case
   ObligationBuildScripts -> "the scripts that control its compilation and installation, with its source"
   ObligationReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
   ObligationDistinctName -> "that a modified version of it, or what is derived from it, is not named or labelled so as to be taken for the original, by the names its license reserves"
-  ObligationNotSoldAlone -> "that it is not sold by itself"
+  ObligationNotSoldAlone -> "that it is not sold by itself, nor licensed for a fee of its own"
   ObligationNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
 
 -- | The name under policy.declared by which the policy says how we meet an

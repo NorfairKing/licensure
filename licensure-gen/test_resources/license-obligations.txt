@@ -3988,74 +3988,74 @@ Artistic-1.0-Perl, embedded, both, modified, receiving in an advertised consumer
 Artistic-1.0-Perl, embedded, both, modified, over a network: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, embedded, both, modified, neither: nothing
 Artistic-1.0-Perl, embedded, both, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-2.0, static, object, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, static, object, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, static, object, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, static, object, unmodified, over a network: nothing
 Artistic-2.0, static, object, unmodified, neither: nothing
 Artistic-2.0, static, object, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, static, object, modified, receiving: forbids giving copies of it
-Artistic-2.0, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, static, object, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, static, object, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, static, object, modified, over a network: nothing
 Artistic-2.0, static, object, modified, neither: nothing
 Artistic-2.0, static, object, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, dynamic, object, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, dynamic, object, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, dynamic, object, unmodified, over a network: nothing
 Artistic-2.0, dynamic, object, unmodified, neither: nothing
 Artistic-2.0, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, dynamic, object, modified, receiving: forbids giving copies of it
-Artistic-2.0, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, dynamic, object, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, dynamic, object, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, dynamic, object, modified, over a network: nothing
 Artistic-2.0, dynamic, object, modified, neither: nothing
 Artistic-2.0, dynamic, object, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, dynamic, with scripts, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, dynamic, with scripts, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, dynamic, with scripts, unmodified, over a network: nothing
 Artistic-2.0, dynamic, with scripts, unmodified, neither: nothing
 Artistic-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, dynamic, with scripts, modified, receiving: forbids giving copies of it
-Artistic-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, dynamic, with scripts, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, dynamic, with scripts, modified, over a network: nothing
 Artistic-2.0, dynamic, with scripts, modified, neither: nothing
 Artistic-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, shipped, object, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, object, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, shipped, object, unmodified, over a network: nothing
 Artistic-2.0, shipped, object, unmodified, neither: nothing
 Artistic-2.0, shipped, object, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, shipped, object, modified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, object, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, shipped, object, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, shipped, object, modified, over a network: nothing
 Artistic-2.0, shipped, object, modified, neither: nothing
 Artistic-2.0, shipped, object, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, shipped, source, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, source, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, source, unmodified, receiving: notice (§2) not-sold-alone (§7)
+Artistic-2.0, shipped, source, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7)
 Artistic-2.0, shipped, source, unmodified, over a network: nothing
 Artistic-2.0, shipped, source, unmodified, neither: nothing
 Artistic-2.0, shipped, source, unmodified, receiving without being charged, advertised to: notice (§2)
-Artistic-2.0, shipped, source, modified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, source, modified, receiving: notice (§2) not-sold-alone (§7) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, shipped, source, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, shipped, source, modified, over a network: nothing
 Artistic-2.0, shipped, source, modified, neither: nothing
 Artistic-2.0, shipped, source, modified, receiving without being charged, advertised to: notice (§2) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, shipped, with scripts, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, with scripts, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, shipped, with scripts, unmodified, over a network: nothing
 Artistic-2.0, shipped, with scripts, unmodified, neither: nothing
 Artistic-2.0, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, shipped, with scripts, modified, receiving: forbids giving copies of it
-Artistic-2.0, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+Artistic-2.0, shipped, with scripts, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, shipped, with scripts, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, shipped, with scripts, modified, over a network: nothing
 Artistic-2.0, shipped, with scripts, modified, neither: nothing
 Artistic-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, embedded, both, unmodified, receiving: forbids giving copies of it
-Artistic-2.0, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-2.0, embedded, both, unmodified, over a network: forbids giving copies of it
+Artistic-2.0, embedded, both, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, embedded, both, unmodified, over a network: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, embedded, both, unmodified, neither: nothing
 Artistic-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
-Artistic-2.0, embedded, both, modified, receiving: forbids giving copies of it
-Artistic-2.0, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-2.0, embedded, both, modified, over a network: forbids giving copies of it
+Artistic-2.0, embedded, both, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, embedded, both, modified, over a network: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, embedded, both, modified, neither: nothing
 Artistic-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 blessing, static, object, unmodified, receiving: nothing

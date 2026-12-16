@@ -65,12 +65,12 @@ spec = do
         ]
           `shouldSatisfy` all (\(name, acts) -> (name, acts) `elem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])])
 
-    it "forbids towards an audience we charge only what it forbids towards one we do not, but for giving copies of what the Artistic licenses cover" $
+    it "forbids towards an audience we charge only what it forbids towards one we do not, but for giving copies of what version 1 of the Artistic License covers" $
       forAllValid $ \activity ->
         [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}]]
           `shouldSatisfy` all
             ( \(name, acts) ->
-                (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl, LicenseNameArtistic2] && ActConvey `elem` acts)
+                (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl] && ActConvey `elem` acts)
                   || Just (TermsForbidden acts) == fmap (\license -> evaluate license activity {activityCommercial = CommercialNone}) (licenseFor name)
             )
 
@@ -337,11 +337,14 @@ spec = do
                        ]
                    ]
 
-    it "permits giving copies of what Artistic 2.0 covers only to an audience we do not charge, as its §7 forbids a licensing fee for it" $
+    it "permits giving copies of what Artistic 2.0 covers to an audience we charge, owing that it is not sold by itself, as its §7 forbids a licensing fee for it alone" $
       map
         (\audience -> evaluate (licenseUnder policy LicenseNameArtistic2) (activityOf SectionShipped FormSource ModifiedUnchanged audience))
         [recipients, recipients {audienceCommercial = CommercialNone}]
-        `shouldBe` [ TermsForbidden (ActConvey :| []),
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameArtistic2 "§2" ObligationNotice,
+                         Activation LicenseNameArtistic2 "§7" ObligationNotSoldAlone
+                       ],
                      TermsPermitted [Activation LicenseNameArtistic2 "§2" ObligationNotice]
                    ]
 

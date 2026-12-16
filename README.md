@@ -110,9 +110,10 @@ licenses = pkgs.licensure.licenses {
       # or what OpenSSL's code is combined with, is not named or labelled as
       # the original, by the names its license reserves.
       distinctName = "Nothing we distribute is called OpenSSL, Info-ZIP or by a Reserved Font Name.";
-      # That a font under the OFL is not sold by itself, where we charge for
-      # what is distributed.
-      notSoldAlone = "We sell no font by itself.";
+      # That a font under the OFL, or what Artistic 2.0 covers, is not sold by
+      # itself, nor licensed for a fee of its own, where we charge for what is
+      # distributed.
+      notSoldAlone = "We charge only for what is ours, and sell nothing else by itself.";
       # That advertising does not use the names that a license reserves, such
       # as BSD-3-Clause's condition 3 or X11's, to endorse or promote what
       # is distributed without permission, where it is advertised.
