@@ -69,6 +69,7 @@ let
   };
 
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
+  isSet = value: value != null && value != false && value != "" && value != [ ];
   keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
 
   # A Rust package whose crates the user accounts for some other way, with
@@ -81,24 +82,32 @@ let
   # platform it is built for and with the features it is built with, and with
   # the store path of each vendored crate's source.
   # [ref:CargoMetadata]
-  cargoMetadataOf = pkg:
+  # How a Rust package's build builds its crates, and where it keeps those it
+  # vendors, by what its derivation says, as nixpkgs' buildRustPackage and
+  # crane set it: the derivation as it is built, because renaming it renames
+  # the crates it vendors as well.
+  cargoMetadataArgs = pkg: attrs:
     let
-      target = (pkg.stdenv or { inherit (lib.systems.elaborate "x86_64-linux") hostPlatform; }).hostPlatform.rust.rustcTarget;
+      setTo = value: if isSet value then toString value else null;
     in
-    pkg.overrideAttrs (old: {
+    lib.cli.toGNUCommandLineShell { } {
+      target = (pkg.stdenv or { inherit (lib.systems.elaborate "x86_64-linux") hostPlatform; }).hostPlatform.rust.rustcTarget;
+      subdir = setTo (attrs.buildAndTestSubdir or null);
+      cargo-build-features = setTo (attrs.cargoBuildFeatures or null);
+      cargo-build-no-default-features = setTo (attrs.cargoBuildNoDefaultFeatures or null);
+      cargo-extra-args = setTo (attrs.cargoExtraArgs or null);
+      cargo-deps = if attrs ? cargoDeps && attrs.cargoDeps != null then "${attrs.cargoDeps}" else null;
+      cargo-vendor-dir = if attrs ? cargoVendorDir && attrs.cargoVendorDir != null then "${attrs.cargoVendorDir}" else null;
+    };
+
+  cargoMetadataOf = pkg:
+    pkg.overrideAttrs (finalAttrs: old: {
       name = "${nameOf pkg}-cargo-metadata.json";
       outputs = [ "out" ];
       separateDebugInfo = false;
       nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
       buildPhase = ''
-        if [ -n "''${buildAndTestSubdir:-}" ]; then cd "$buildAndTestSubdir"; fi
-        args=()
-        if [ -n "''${cargoBuildFeatures:-}" ]; then args+=(--cargo-build-features "$cargoBuildFeatures"); fi
-        if [ -n "''${cargoBuildNoDefaultFeatures:-}" ]; then args+=(--cargo-build-no-default-features "$cargoBuildNoDefaultFeatures"); fi
-        if [ -n "''${cargoExtraArgs:-}" ]; then args+=(--cargo-extra-args "$cargoExtraArgs"); fi
-        if [ -n "''${cargoDeps:-}" ]; then args+=(--cargo-deps "$cargoDeps"); fi
-        if [ -n "''${cargoVendorDir:-}" ]; then args+=(--cargo-vendor-dir "$cargoVendorDir"); fi
-        licensure-records cargo-metadata --target ${target} --build-top "$NIX_BUILD_TOP" "''${args[@]}" --out-file "$out"
+        licensure-records cargo-metadata ${cargoMetadataArgs pkg finalAttrs} --build-top "$NIX_BUILD_TOP" --out-file "$out"
       '';
       doCheck = false;
       doInstallCheck = false;
@@ -117,7 +126,7 @@ let
     separateDebugInfo = false;
     buildPhase = ''
       ghc $setupCompileFlags -o licensure-haskell-units -odir "$TMPDIR" -hidir "$TMPDIR" ${./HaskellUnits.hs}
-      ./licensure-haskell-units | sort -u > $out
+      ./licensure-haskell-units > $out
     '';
     haddockPhase = "true";
     doCheck = false;

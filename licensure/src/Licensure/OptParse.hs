@@ -157,12 +157,14 @@ parseUnpackSettings = do
       }
 
 data ExtractSettings = ExtractSettings
-  { extractSettingsExtractionsFile :: !(Path Abs File),
+  { extractSettingsSourcesDir :: !(Path Abs Dir),
+    extractSettingsExtractionsFile :: !(Path Abs File),
     extractSettingsOutDir :: !(Path Abs Dir)
   }
 
 parseExtractSettings :: Parser ExtractSettings
 parseExtractSettings = do
+  sourcesDir <- sourcesDirSetting
   extractionsFile <-
     filePathSetting
       [ help "The files to unpack of each source, as a JSON list of objects with its src and files",
@@ -170,11 +172,12 @@ parseExtractSettings = do
       ]
   outDir <-
     directoryPathSetting
-      [ help "The unpacked sources, each in a directory named for its store path, to unpack them beside",
+      [ help "Where to put the unpacked sources with the files that fulfilments name beside them",
         name "out-dir"
       ]
   pure
     ExtractSettings
-      { extractSettingsExtractionsFile = extractionsFile,
+      { extractSettingsSourcesDir = sourcesDir,
+        extractSettingsExtractionsFile = extractionsFile,
         extractSettingsOutDir = outDir
       }

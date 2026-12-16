@@ -83,10 +83,9 @@ let
     ({ mkDerivation }: mkDerivation {
       pname = "licensure-known-check";
       version = "0";
-      src = pkgs.runCommand "licensure-known-check-src" { } ''
-        mkdir $out
-        cp ${./program/Main.hs} $out/Main.hs
-        cat > $out/licensure-known-check.cabal <<CABAL
+      src = pkgs.linkFarm "licensure-known-check-src" {
+        "Main.hs" = ./program/Main.hs;
+        "licensure-known-check.cabal" = pkgs.writeText "licensure-known-check.cabal" ''
         cabal-version: 2.4
         name: licensure-known-check
         version: 0
@@ -94,8 +93,8 @@ let
           main-is: Main.hs
           default-language: Haskell2010
           build-depends: base, ${lib.concatStringsSep ", " libraries}
-        CABAL
-      '';
+        '';
+      };
       isLibrary = false;
       isExecutable = true;
       executableHaskellDepends = [ haskellPackages.base ] ++ map (name: haskellPackages.${name}) libraries;

@@ -64,79 +64,49 @@ in
   changesOf = pkg:
     let
       output = recordOutput pkg;
+      # The name of a patch, without the hash of the store path it is at.
+      patchName = patch:
+        let
+          base = baseNameOf (toString patch);
+          unhashed = builtins.match "[0-9a-z]{32}-(.*)" base;
+        in
+        if unhashed == null then base else builtins.head unhashed;
+      patchNames = lib.optionals (!(isSet (pkg.dontPatch or null))) (map patchName (lib.toList (pkg.patches or [ ])));
+      work = ''--work-dir "$NIX_BUILD_TOP/.licensure"'';
+      outputDirs = lib.concatMapStringsSep " " (name: "--output-dir \"\$${name}\"") (pkg.outputs or [ "out" ]);
       record = pkg.overrideAttrs (old: {
         name = "${pkg.pname or (builtins.parseDrvName pkg.name).name}-changes";
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
         phases = [ "licensurePristinePhase" "unpackPhase" "patchPhase" "licensureChangesPhase" ];
-        postPatch = "licensureFingerprint \"$NIX_BUILD_TOP\" after-patches\n" + toString (old.postPatch or "");
-        licensureRecordOutput = output;
+        postPatch = "licensure-records fingerprint ${work} --build-dir \"$NIX_BUILD_TOP\" --name after-patches\n" + toString (old.postPatch or "");
+        # Its src as unpacking alone leaves it, in a build directory of its own,
+        # without the hooks that run after unpacking, for what the hooks before
+        # it make there.
         licensurePristinePhase = ''
-          licensureDir="$NIX_BUILD_TOP/.licensure"
-          mkdir -p "$licensureDir/pristine"
-          # Only what unpacking leaves is compared: where that is the build
-          # directory itself, the files of the build and of this record are
-          # left out.
-          licensureFingerprint() {
-            if [ "$licensureRoot" = . ]
-            then
-              licensure-records fingerprint --dir "$1" --tops-from "$licensureDir/pristine" --out-file "$licensureDir/$2"
-            else
-              licensure-records fingerprint --dir "$1/$licensureRoot" --out-file "$licensureDir/$2"
-            fi
-          }
-          # Its src as unpacking alone leaves it, without the hooks that run
-          # after that, in a build directory of its own, for what the hooks
-          # before it make there.
+          licensureWork="$NIX_BUILD_TOP/.licensure"
+          mkdir -p "$licensureWork/pristine"
           (
-            NIX_BUILD_TOP="$licensureDir/pristine"
+            NIX_BUILD_TOP="$licensureWork/pristine"
             cd "$NIX_BUILD_TOP"
             postUnpack=
             postUnpackHooks=()
             runPhase unpackPhase
-            realpath --relative-to="$licensureDir/pristine" . > "$licensureDir/root"
+            licensure-records pristine --work-dir "$licensureWork" --source-root "$PWD"
           )
-          licensureRoot=$(cat "$licensureDir/root")
-          licensureFingerprint "$licensureDir/pristine" unpacked
+          # Right before the patches are applied, after every hook before that.
           licensureBeforePatches() {
-            licensureFingerprint "$NIX_BUILD_TOP" before-patches
+            licensure-records fingerprint --work-dir "$licensureWork" --build-dir "$NIX_BUILD_TOP" --name before-patches
           }
           prePatchHooks+=(licensureBeforePatches)
         '';
         licensureChangesPhase = ''
-          cd "$NIX_BUILD_TOP"
-          if [ ! -d "$licensureRoot" ]
-          then
-            echo "licensure: the source root $licensureRoot that unpacking the src of ${pkg.name} leaves is not there after its patch phase, so what changed in it cannot be told."
-            exit 1
-          fi
-          licensureFingerprint "$NIX_BUILD_TOP" patched
-          record=''${!licensureRecordOutput}
-          mkdir -p "$record/diffs"
-          for outputName in $(getAllOutputNames)
-          do
-            mkdir -p "''${!outputName}"
-          done
-          local -a licensurePatches=()
-          if [ -z "''${dontPatch:-}" ]
-          then
-            local -a patchesArray=()
-            concatTo patchesArray patches
-            for patch in "''${patchesArray[@]}"
-            do
-              licensurePatches+=("$(stripHash "$patch")")
-            done
-          fi
-          printf '%s\n' "''${licensurePatches[@]}" > "$licensureDir/patches"
-          licensure-records patched \
-            --unpacked-file "$licensureDir/unpacked" \
-            --before-patches-file "$licensureDir/before-patches" \
-            --after-patches-file "$licensureDir/after-patches" \
-            --patched-file "$licensureDir/patched" \
-            --patches-file "$licensureDir/patches" \
-            --pristine-dir "$(realpath "$licensureDir/pristine/$licensureRoot")" \
-            --root-dir "$(realpath "$licensureRoot")" \
+          licensure-records patched ${work} \
+            --build-dir "$NIX_BUILD_TOP" \
+            --package ${lib.escapeShellArg pkg.name} \
+            ${lib.concatMapStringsSep " " (patch: "--patch ${lib.escapeShellArg patch}") patchNames} \
             --store-dir "$NIX_STORE" \
-            --out-dir "$record"
+            ${outputDirs} \
+            --out-dir "''$${output}"
         '';
       });
     in

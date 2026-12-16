@@ -339,16 +339,82 @@ let
     parts.libapache = fixturePart;
   };
 
-  # Fails to build, and says why.
-  failsWith = name: message: drv:
-    pkgs.runCommand "e2e-${name}" { failed = pkgs.testers.testBuildFailure drv; } ''
-      grep --fixed-strings ${lib.escapeShellArg message} $failed/testBuildFailure.log
-      touch $out
-    '';
+
+  # What licensure refuses, each of which licensure-e2e-check reads the
+  # failure of, for what licensure says.
+  failures = {
+    # A program of others shipped beside what is ours is a whole of its own
+    # with what it loads, which we hand on, and which its license binds.
+    program-of-others-combined = toolObligationsOf gpl2Tool;
+    # A library under the GPL compiled into what is ours, which is under no
+    # license the GPL may be offered under.
+    combined-under-gpl =
+      (obligationsOf {
+        packages = [
+          (mkApp {
+            static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
+          })
+        ];
+      });
+    # A library under the LGPL compiled into what is ours, for recipients who
+    # do not receive our source to relink it with.
+    relinkable =
+      (obligationsOf {
+        packages = [
+          (mkApp {
+            static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.lgpl21Only; }; });
+          })
+        ];
+      });
+    unknown-path =
+      (obligationsOf {
+        packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
+      });
+    stale-override =
+      (obligationsOf {
+        packages = [ app ];
+        parts.nothing-like-it.licenses = [ "MIT" ];
+      });
+    # A build has no locale, and a problem can name what is not ASCII.
+    non-ascii-problem =
+      (obligationsOf {
+        packages = [ app ];
+        parts."naïve-part".licenses = [ "MIT" ];
+      });
+    stale-fulfilment =
+      (fulfilOf {
+        inherit obligations;
+        fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
+      });
+    missing-library =
+      (obligationsOf {
+        packages = [ appWithSystemLibrary ];
+      });
+    stale-system-library =
+      (obligationsOf {
+        packages = [ app ];
+        systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
+      });
+    undated-changes =
+      (fulfilOf {
+        obligations = editedObligations;
+        modificationDate = null;
+      });
+    stale-form =
+      (obligationsOf {
+        packages = [ app ];
+        parts.tool.form = { is = "object"; reason = "It is a program."; };
+      });
+    stale-use =
+      (obligationsOf {
+        packages = [ app ];
+        parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
+      });
+  };
 
   # What licensure makes of the fixtures, each in a file named for what
   # licensure-e2e-check asserts of it.
-  results = pkgs.linkFarm "licensure-e2e-results" {
+  results = pkgs.linkFarm "licensure-e2e-results" ({
     "sections/obligations.json" = obligations;
     "sections/licenses.json" = licenses;
     # What the program a wrapper script runs loads and compiles in is found as
@@ -395,7 +461,10 @@ let
       parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
     };
     "closure-fallback-loads/obligations.json" = pluginObligations;
-  };
+    # The license files at the root of a source are found whatever its
+    # tarball names its members from, and nothing below them is unpacked.
+    "dotted-source" = "${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
+  } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}.log" "${pkgs.testers.testBuildFailure drv}/testBuildFailure.log") failures);
 
 in
 {
@@ -411,101 +480,12 @@ in
       LICENSURE_E2E_MODIFICATION_DATE = modificationDate;
     } "licensure-e2e-check && touch $out";
 
-  # A library under the GPL compiled into what is ours, which is under no
-  # license the GPL may be offered under.
-  combined-under-gpl = failsWith "combined-under-gpl" "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"
-    (obligationsOf {
-      packages = [
-        (mkApp {
-          static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
-        })
-      ];
-    });
-
-  # A library under the LGPL compiled into what is ours, for recipients who
-  # do not receive our source to relink it with.
-  relinkable = failsWith "relinkable" "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"
-    (obligationsOf {
-      packages = [
-        (mkApp {
-          static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.lgpl21Only; }; });
-        })
-      ];
-    });
-
-  unknown-path = failsWith "unknown-path" "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."
-    (obligationsOf {
-      packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
-    });
-
-  stale-override = failsWith "stale-override" "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."
-    (obligationsOf {
-      packages = [ app ];
-      parts.nothing-like-it.licenses = [ "MIT" ];
-    });
-
-  # A build has no locale, and a problem can name what is not ASCII.
-  non-ascii-problem = failsWith "non-ascii-problem" "naïve-part: it is overridden, but is not part of what is distributed any more"
-    (obligationsOf {
-      packages = [ app ];
-      parts."naïve-part".licenses = [ "MIT" ];
-    });
-
-  stale-fulfilment = failsWith "stale-fulfilment" "nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."
-    (fulfilOf {
-      inherit obligations;
-      fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
-    });
-
-  missing-library = failsWith "missing-library" "needs libGL.so.1, which is in none of:"
-    (obligationsOf {
-      packages = [ appWithSystemLibrary ];
-    });
-
   system-library = obligationsOf {
     packages = [ appWithSystemLibrary ];
     systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
   };
 
-  stale-system-library = failsWith "stale-system-library" "systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."
-    (obligationsOf {
-      packages = [ app ];
-      systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
-    });
-
-  undated-changes = failsWith "undated-changes" "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"
-    (fulfilOf {
-      obligations = editedObligations;
-      modificationDate = null;
-    });
-
-  stale-form = failsWith "stale-form" "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."
-    (obligationsOf {
-      packages = [ app ];
-      parts.tool.form = { is = "object"; reason = "It is a program."; };
-    });
-
-  stale-use = failsWith "stale-use" "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."
-    (obligationsOf {
-      packages = [ app ];
-      parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
-    });
-
-  # A program of others shipped beside what is ours is a whole of its own
-  # with what it loads, which we hand on, and which its license binds.
-  program-of-others-combined = failsWith "program-of-others-combined" "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:"
-    (toolObligationsOf gpl2Tool);
-
   program-of-others-permitted = toolObligationsOf gpl3Tool;
 
-  # The license files at the root of a source are found whatever its tarball
-  # names its members from, and nothing below them is unpacked.
   entries = import ./entries.nix { inherit pkgs; };
-
-  dotted-source = pkgs.runCommand "e2e-dotted-source" { } ''
-    root=${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0
-    test -f $root/LICENSE
-    test ! -e $root/sub/deeper
-    touch $out
-  '';
 }

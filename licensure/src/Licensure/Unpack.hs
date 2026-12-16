@@ -11,6 +11,7 @@ module Licensure.Unpack
     sourcesToUnpack,
     Extraction (..),
     unpackSources,
+    linkSources,
     extractNamedFiles,
   )
 where
@@ -88,6 +89,17 @@ unpackSources outDir unpacking =
             -- A tarball can name its members from ./, which is no level of its own.
             DepthTop -> runProcess_ (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
 
+-- | Lays out the sources the first stage unpacked again, as links to them in
+-- directories that can be written to, to unpack more beside them.
+-- It is to be run in the store, which only the checks of nix/e2e have, and
+-- which they cover.
+{-# ANN linkSources ("DisableMutations" :: String) #-}
+linkSources :: Path Abs Dir -> Path Abs Dir -> IO ()
+linkSources sourcesDir outDir = do
+  ensureDir outDir
+  runProcess_ (proc "cp" ["-as", concat [fromAbsDir sourcesDir, "."], toFilePath outDir])
+  runProcess_ (proc "chmod" ["-R", "u+w", toFilePath outDir])
+
 -- | Files below the top of a source that a fulfilment names, to unpack as
 -- well.
 data Extraction = Extraction
@@ -116,8 +128,6 @@ extractNamedFiles outDir extractions =
     let files = map Text.unpack (extractionFiles extraction)
     dest <- (outDir </>) <$> parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source)))
     ensureDir dest
-    -- [allow:HsFileExistenceToctou] A source is a directory or a file, which
-    -- nothing in the store changes, and only from a directory are files copied.
     isDirectory <- maybe (pure False) doesDirExist (parseAbsDir path)
     if isDirectory
       then forM_ files $ \file -> do

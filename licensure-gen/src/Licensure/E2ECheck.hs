@@ -8,16 +8,19 @@
 module Licensure.E2ECheck (runE2ECheck) where
 
 import Autodocodec (HasCodec, eitherDecodeJSONViaCodec)
+import Control.Monad (forM_)
+import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
 import Licensure.License (Form (..), Obligation (..))
 import Licensure.Obligations
 import Path
-import Path.IO (resolveDir')
+import Path.IO (doesFileExist, resolveDir')
 import System.Environment (getEnv)
 import Test.Syd
 
@@ -185,6 +188,33 @@ spec resultsDir modificationDate = do
     parts <- obligationsAt [relfile|closure-fallback-loads/obligations.json|]
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["libchained", "libchained-other", "libgpl"]]
       `shouldBe` [("libchained", SectionDynamic), ("libchained-other", SectionDynamic), ("libgpl", SectionDynamic)]
+
+  describe "failures"
+    $ forM_
+      [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
+        ("relinkable", "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"),
+        ("unknown-path", "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."),
+        ("stale-override", "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."),
+        ("non-ascii-problem", "naïve-part: it is overridden, but is not part of what is distributed any more"),
+        ("stale-fulfilment", "nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."),
+        ("missing-library", "needs libGL.so.1, which is in none of:"),
+        ("stale-system-library", "systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."),
+        ("undated-changes", "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"),
+        ("stale-form", "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."),
+        ("stale-use", "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."),
+        ("program-of-others-combined", "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:"),
+        ("program-of-others-combined", "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:")
+      ]
+    $ \(failure, message) ->
+      it (unwords ["refuses", failure, "saying why"]) $ do
+        logFile <- parseRelFile (concat ["failures/", failure, ".log"])
+        logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> logFile))
+        Text.unpack logged `shouldContain` message
+
+  it "unpacks the license files at the root of a source whatever its tarball names its members from, and nothing below them" $ do
+    license <- doesFileExist (resultsDir </> [relfile|dotted-source/LICENSE|])
+    deeper <- doesFileExist (resultsDir </> [relfile|dotted-source/sub/deeper|])
+    (license, deeper) `shouldBe` (True, False)
 
 readResult :: (HasCodec a) => Path Abs File -> IO a
 readResult file = do

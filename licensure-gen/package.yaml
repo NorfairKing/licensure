@@ -64,6 +64,18 @@ executables:
     dependencies:
     - licensure-gen
 
+  licensure-e2e-known:
+    main: E2EKnown.hs
+    source-dirs: app/
+    other-modules: []
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    - -Wall
+    dependencies:
+    - licensure-gen
+
   licensure-e2e-check:
     main: E2ECheck.hs
     source-dirs: app/

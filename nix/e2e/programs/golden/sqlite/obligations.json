@@ -2,7 +2,7 @@
     "parts": [
         {
             "changes": [
-                "/nix/store/hs299r5lvhvnidah7h0dqs9lzy33kp7n-gcc-changes"
+                "/nix/store/rzps9zxvsahdskmxsqgp0iax71wx1263-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -106,8 +106,8 @@
         },
         {
             "changes": [
-                "/nix/store/5g1qk70rj4rr6j17sy8ghjr7xnnxx7va-glibc-changes",
-                "/nix/store/5xi12y64bq17kjlkhb9akklshr6b4763-glibc-late-changes"
+                "/nix/store/dgdv3033j57a71k672gw6lxqyni32wfq-glibc-changes",
+                "/nix/store/ban42v49kjzfwalp3342pa7002d8irf7-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -179,7 +179,7 @@
         },
         {
             "changes": [
-                "/nix/store/nagdwg39mqqsky2dxb60kxi0kqj1nq33-zlib-changes"
+                "/nix/store/rhnvcy9i89nzlbgzb0z5s3g7jlvdjsfi-zlib-changes"
             ],
             "form": "object",
             "licenses": [
@@ -293,8 +293,8 @@
         },
         {
             "changes": [
-                "/nix/store/8ygdjs3j11pc0c7qhwcvaphqyhvljm3v-sqlite-changes",
-                "/nix/store/lk9mdz9q0scrbvzf4i5jnff3zr86rm5z-sqlite-late-changes"
+                "/nix/store/lazij59d68bn3a1ajv6mmgi015716ymc-sqlite-changes",
+                "/nix/store/qn6acd89zidj07x026asz2da0y85maxx-sqlite-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -325,7 +325,7 @@
         },
         {
             "changes": [
-                "/nix/store/xa7lh17lqcpw74bfhp21012wrh24nbc6-xgcc-changes"
+                "/nix/store/sqiph8sgx27scajaqsrxdrkjy4yz63y4-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -448,7 +448,7 @@
         },
         {
             "changes": [
-                "/nix/store/ljvla8fxh8qvgirr26acmxh9c53xvpfc-zlib-changes"
+                "/nix/store/v5ldgd7drsdsg69jf82vap7z38jfh4s5-zlib-changes"
             ],
             "form": "object",
             "licenses": [

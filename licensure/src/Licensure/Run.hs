@@ -154,6 +154,7 @@ runUnpack settings = do
 runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
   extractions <- readJSONFile "files to unpack" (extractSettingsExtractionsFile settings)
+  linkSources (extractSettingsSourcesDir settings) (extractSettingsOutDir settings)
   extractNamedFiles (extractSettingsOutDir settings) extractions
 
 runFulfil :: FulfilSettings -> IO ()

@@ -25,7 +25,7 @@ import Licensure.Records.Patched
 import Path
 import Path.IO (copyFile, doesDirExist, ensureDir, executable, forgivingAbsence, getPermissions, isSymlink, listDir, listDirRecur, removeFile)
 import System.Exit (ExitCode (..), die)
-import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_)
+import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_, setWorkingDir)
 
 runLicensureRecords :: IO ()
 runLicensureRecords =
@@ -35,6 +35,7 @@ runLicensureRecords =
     InstructionsCargoSources settings -> runCargoSources settings
     InstructionsBoot settings -> runBoot settings
     InstructionsFingerprint settings -> runFingerprint settings
+    InstructionsPristine settings -> runPristine settings
 
 -- | Writes the record of what nixpkgs edited after building a package in what
 -- it installs: changes.json, and the diff of the n-th file it lists in
@@ -66,25 +67,78 @@ runLate settings = do
   forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) ->
     SB.writeFile (fromAbsDir diffsDir ++ show index) diff
 
+-- | Notes the source root that unpacking alone leaves, in the directory
+-- pristine of the work directory, and fingerprints it.
+runPristine :: PristineSettings -> IO ()
+runPristine settings = do
+  let workDir = pristineSettingsWorkDir settings
+  let pristineDir = workDir </> [reldir|pristine|]
+  let root = maybe "." (Text.dropWhileEnd (== '/') . Text.pack . toFilePath) (stripProperPrefix pristineDir (pristineSettingsSourceRoot settings))
+  SB.writeFile (fromAbsFile (workDir </> [relfile|root|])) (TE.encodeUtf8 root)
+  writeFingerprints workDir pristineDir "unpacked"
+
+-- | Fingerprints the source root of the build.
+runFingerprint :: FingerprintSettings -> IO ()
+runFingerprint settings =
+  writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsBuildDir settings) (fingerprintSettingsName settings)
+
+-- | The source root of the build, as runPristine noted it, from the top of
+-- the build directory.
+sourceRootIn :: Path Abs Dir -> IO Text
+sourceRootIn workDir = TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (workDir </> [relfile|root|]))
+
+-- | The fingerprints of the source root of a build directory.
+-- Only what unpacking leaves is fingerprinted: where that is the build
+-- directory itself, the files of the build, and those of the work directory
+-- in it, are left out.
+fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
+fingerprintsOf workDir buildDir = do
+  root <- sourceRootIn workDir
+  let buildPath = Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir buildDir))
+  if root == "."
+    then do
+      tops <- entriesOf (TE.encodeUtf8 (Text.pack (fromAbsDir (workDir </> [reldir|pristine|]))))
+      fingerprintTree (TE.encodeUtf8 buildPath) (Just tops)
+    else fingerprintTree (TE.encodeUtf8 (Text.intercalate "/" [buildPath, root])) Nothing
+
+writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
+writeFingerprints workDir buildDir fingerprintsName = do
+  fingerprints <- fingerprintsOf workDir buildDir
+  file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
+  JSON.encodeFile (fromAbsFile file) fingerprints
+
 -- | Writes the record of how the patch phase changed a package's source:
 -- changes.json, and the unified diff of the n-th file it lists in diffs/n,
 -- with the hashes of the store paths in it replaced.
 -- [check:ref ChangesRecordFormat]
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
-  let fingerprintsIn :: Path Abs File -> IO (Map Text Text)
-      fingerprintsIn file = do
+  let workDir = patchedSettingsWorkDir settings
+  let buildDir = patchedSettingsBuildDir settings
+  root <- sourceRootIn workDir
+  rootDir <- if root == "." then pure buildDir else (buildDir </>) <$> parseRelDir (Text.unpack root)
+  pristineRootDir <- if root == "." then pure (workDir </> [reldir|pristine|]) else ((workDir </> [reldir|pristine|]) </>) <$> parseRelDir (Text.unpack root)
+  -- [allow:HsFileExistenceToctou] Nothing but the build changes its source
+  -- root, and it is done.
+  rootThere <- doesDirExist rootDir
+  when (not rootThere) $
+    die (unwords ["licensure: the source root", Text.unpack root, "that unpacking the src of", Text.unpack (patchedSettingsPackage settings), "leaves is not there after its patch phase, so what changed in it cannot be told."])
+  mapM_ ensureDir (patchedSettingsOutputDirs settings)
+  let fingerprintsIn :: Text -> IO (Map Text Text)
+      fingerprintsIn fingerprintsName = do
+        file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
         decoded <- JSON.eitherDecodeFileStrict (fromAbsFile file)
-        either (\err -> die (unwords ["Could not read the fingerprints in", fromAbsFile file, err])) pure decoded
-  unpacked <- fingerprintsIn (patchedSettingsUnpackedFile settings)
-  patched <- fingerprintsIn (patchedSettingsPatchedFile settings)
+        case decoded of
+          Left err -> die (unwords ["Could not read the fingerprints in", fromAbsFile file, err])
+          Right fingerprints -> pure fingerprints
+  unpacked <- fingerprintsIn "unpacked"
+  patched <- fingerprintsOf workDir buildDir
   -- Either is missing where the patch phase of the package runs no hooks.
-  before <- forgivingAbsence (fingerprintsIn (patchedSettingsBeforePatchesFile settings))
-  after <- forgivingAbsence (fingerprintsIn (patchedSettingsAfterPatchesFile settings))
-  patches <- filter (not . Text.null) . Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (patchedSettingsPatchesFile settings))
+  before <- forgivingAbsence (fingerprintsIn "before-patches")
+  after <- forgivingAbsence (fingerprintsIn "after-patches")
   let record =
         patchedRecord
-          patches
+          (patchedSettingsPatches settings)
           Fingerprinted
             { fingerprintedUnpacked = unpacked,
               fingerprintedPatched = patched,
@@ -107,8 +161,8 @@ runPatched settings = do
               concat ["a/", path],
               "--label",
               concat ["b/", path],
-              concat [fromAbsDir (patchedSettingsPristineDir settings), path],
-              concat [fromAbsDir (patchedSettingsRootDir settings), path]
+              concat [fromAbsDir pristineRootDir, path],
+              concat [fromAbsDir rootDir, path]
             ]
         )
     let diff = case exitCode of
@@ -127,7 +181,7 @@ runCargoSources settings = do
               cargoFeaturesNoDefaultFeatures = cargoSourcesSettingsNoDefaultFeatures settings,
               cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings
             }
-  output <- readProcessStdout_ (proc "cargo" (["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)] ++ map Text.unpack flags))
+  output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)] ++ map Text.unpack flags)))
   case JSON.eitherDecode output of
     Left err -> die (unwords ["cargo metadata wrote what is no JSON:", err])
     Right metadata -> do
@@ -231,10 +285,3 @@ cabalFilesUnder root =
           if isLink then pure [] else go sub
         pure (filter (\file -> any (`Text.isSuffixOf` Text.pack (toFilePath (filename file))) [".cabal", ".cabal.in"]) files ++ concat walked)
    in go root
-
--- | Writes the fingerprints of every file of a source root.
-runFingerprint :: FingerprintSettings -> IO ()
-runFingerprint settings = do
-  tops <- traverse (entriesOf . TE.encodeUtf8) (fingerprintSettingsTopsFrom settings)
-  fingerprints <- fingerprintTree (TE.encodeUtf8 (fingerprintSettingsDir settings)) tops
-  JSON.encodeFile (fromAbsFile (fingerprintSettingsOutFile settings)) fingerprints

@@ -72,10 +72,7 @@ let
       passAsFile = [ "extractions" ];
       extractions = builtins.toJSON extractions;
     } ''
-    mkdir $out
-    cp -as ${obligations.sources}/. $out/
-    chmod -R u+w $out
-    licensure extract --extractions-file "$extractionsPath" --out-dir "$out"
+    licensure extract --sources-dir ${obligations.sources} --extractions-file "$extractionsPath" --out-dir "$out"
   '';
 in
 runCommand "licenses.json"

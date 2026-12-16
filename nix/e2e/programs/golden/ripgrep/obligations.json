@@ -800,7 +800,7 @@
         },
         {
             "changes": [
-                "/nix/store/hs299r5lvhvnidah7h0dqs9lzy33kp7n-gcc-changes"
+                "/nix/store/rzps9zxvsahdskmxsqgp0iax71wx1263-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -904,8 +904,8 @@
         },
         {
             "changes": [
-                "/nix/store/5g1qk70rj4rr6j17sy8ghjr7xnnxx7va-glibc-changes",
-                "/nix/store/5xi12y64bq17kjlkhb9akklshr6b4763-glibc-late-changes"
+                "/nix/store/dgdv3033j57a71k672gw6lxqyni32wfq-glibc-changes",
+                "/nix/store/ban42v49kjzfwalp3342pa7002d8irf7-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -977,7 +977,7 @@
         },
         {
             "changes": [
-                "/nix/store/w96qkpaf59vmaw9s7d9i0s98qdkn537q-pcre2-late-changes"
+                "/nix/store/kjpm37lsvirxi6g5cmnyfx24sppkwhqw-pcre2-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -1128,7 +1128,7 @@
         },
         {
             "changes": [
-                "/nix/store/xa7lh17lqcpw74bfhp21012wrh24nbc6-xgcc-changes"
+                "/nix/store/sqiph8sgx27scajaqsrxdrkjy4yz63y4-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -1251,8 +1251,8 @@
         },
         {
             "changes": [
-                "/nix/store/nagdwg39mqqsky2dxb60kxi0kqj1nq33-zlib-changes",
-                "/nix/store/ljvla8fxh8qvgirr26acmxh9c53xvpfc-zlib-changes"
+                "/nix/store/rhnvcy9i89nzlbgzb0z5s3g7jlvdjsfi-zlib-changes",
+                "/nix/store/v5ldgd7drsdsg69jf82vap7z38jfh4s5-zlib-changes"
             ],
             "form": "object",
             "licenses": [

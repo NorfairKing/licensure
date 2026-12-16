@@ -94,7 +94,8 @@ let
         "obligations.json" = ran.obligations;
         "licenses.json" = ran.licenses;
       };
-      knownCheck = ran.knownLicenses;
+      # With its known file as its own, what licensure makes of it.
+      knownResult = { name = "licenses.json"; path = ran.knownLicenses; };
     };
 
   # A program licensure rejects, with what it says is wrong, none of which is
@@ -107,15 +108,9 @@ let
       files."problems.txt" = pkgs.runCommand "problems.txt"
         { failed = pkgs.testers.testBuildFailure ran.obligations; }
         "cp $failed/testBuildFailure.log $out";
-      knownCheck = pkgs.runCommand "known-check"
-        { failed = pkgs.testers.testBuildFailure ran.knownObligations; }
-        ''
-          if grep --fixed-strings "can go" $failed/testBuildFailure.log
-          then
-            exit 1
-          fi
-          touch $out
-        '';
+      # With its known file as its own, what licensure says is wrong, none of
+      # which licensure-e2e-known checks is that an entry can go.
+      knownResult = { name = "refused.log"; path = "${pkgs.testers.testBuildFailure ran.knownObligations}/testBuildFailure.log"; };
     };
 
   none = reason: { use = { is = "none"; inherit reason; }; };
@@ -406,7 +401,9 @@ in
     programs));
 
   # That every entry of each program's known file still applies.
-  knownChecks = pkgs.linkFarm "licensure-e2e-programs-known" (pkgs.lib.mapAttrsToList
-    (name: program: { inherit name; path = program.knownCheck; })
+  # What licensure makes of every program with its known file as its own, for
+  # licensure-e2e-known.
+  knownResults = pkgs.linkFarm "licensure-e2e-programs-known" (pkgs.lib.mapAttrsToList
+    (name: program: { name = "${name}/${program.knownResult.name}"; inherit (program.knownResult) path; })
     programs);
 }

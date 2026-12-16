@@ -8,6 +8,7 @@ module Licensure.Records.OptParse
     CargoSourcesSettings (..),
     BootSettings (..),
     FingerprintSettings (..),
+    PristineSettings (..),
   )
 where
 
@@ -27,6 +28,7 @@ data Instructions
   | InstructionsCargoSources !CargoSourcesSettings
   | InstructionsBoot !BootSettings
   | InstructionsFingerprint !FingerprintSettings
+  | InstructionsPristine !PristineSettings
 
 instance HasParser Instructions where
   settingsParser =
@@ -34,14 +36,16 @@ instance HasParser Instructions where
       commands
         [ command "late" "Record what nixpkgs edits in what a package installs after building it." $
             InstructionsLate <$> parseLateSettings,
-          command "patched" "Record how the patch phase of a package changed its source, from fingerprints of it." $
+          command "patched" "Record how the patch phase of a package changed its source, from the fingerprints taken of it." $
             InstructionsPatched <$> parsePatchedSettings,
           command "cargo-metadata" "Ask cargo metadata about the crates of a Rust package, as its build builds them, and say where the source of each is in the store." $
             InstructionsCargoSources <$> parseCargoSourcesSettings,
           command "boot" "Lay out the boot libraries of a GHC, their sources and the records of how its build changes them." $
             InstructionsBoot <$> parseBootSettings,
-          command "fingerprint" "Fingerprint every file of a source root, to tell what a build changes in it." $
-            InstructionsFingerprint <$> parseFingerprintSettings
+          command "fingerprint" "Fingerprint every file of the source root of a build, to tell what it changes in it." $
+            InstructionsFingerprint <$> parseFingerprintSettings,
+          command "pristine" "Note the source root that unpacking alone leaves, in a build directory of its own, and fingerprint it." $
+            InstructionsPristine <$> parsePristineSettings
         ]
 
 data LateSettings = LateSettings
@@ -74,60 +78,110 @@ parseLateSettings = do
         lateSettingsOutDir = outDir
       }
 
+-- | Where the records of a package's build keep what they find as it goes:
+-- the source root that unpacking leaves, and the fingerprints of it.
+workDirSetting :: Parser (Path Abs Dir)
+workDirSetting =
+  directoryPathSetting
+    [ help "Where to keep what is found of the build as it goes",
+      name "work-dir"
+    ]
+
+buildDirSetting :: Parser (Path Abs Dir)
+buildDirSetting =
+  directoryPathSetting
+    [ help "The build directory, that the source root is in",
+      name "build-dir"
+    ]
+
+data PristineSettings = PristineSettings
+  { pristineSettingsWorkDir :: !(Path Abs Dir),
+    pristineSettingsSourceRoot :: !(Path Abs Dir)
+  }
+
+parsePristineSettings :: Parser PristineSettings
+parsePristineSettings = do
+  workDir <- workDirSetting
+  sourceRoot <-
+    directoryPathSetting
+      [ help "The source root that unpacking left, in the directory pristine of the work directory",
+        name "source-root"
+      ]
+  pure
+    PristineSettings
+      { pristineSettingsWorkDir = workDir,
+        pristineSettingsSourceRoot = sourceRoot
+      }
+
+data FingerprintSettings = FingerprintSettings
+  { fingerprintSettingsWorkDir :: !(Path Abs Dir),
+    fingerprintSettingsBuildDir :: !(Path Abs Dir),
+    fingerprintSettingsName :: !Text
+  }
+
+parseFingerprintSettings :: Parser FingerprintSettings
+parseFingerprintSettings = do
+  workDir <- workDirSetting
+  buildDir <- buildDirSetting
+  fingerprintName <-
+    setting
+      [ help "What to call these fingerprints, by when they are taken",
+        reader str,
+        option,
+        long "name",
+        metavar "NAME"
+      ]
+  pure
+    FingerprintSettings
+      { fingerprintSettingsWorkDir = workDir,
+        fingerprintSettingsBuildDir = buildDir,
+        fingerprintSettingsName = fingerprintName
+      }
+
 data PatchedSettings = PatchedSettings
-  { patchedSettingsUnpackedFile :: !(Path Abs File),
-    patchedSettingsBeforePatchesFile :: !(Path Abs File),
-    patchedSettingsAfterPatchesFile :: !(Path Abs File),
-    patchedSettingsPatchedFile :: !(Path Abs File),
-    patchedSettingsPatchesFile :: !(Path Abs File),
-    patchedSettingsPristineDir :: !(Path Abs Dir),
-    patchedSettingsRootDir :: !(Path Abs Dir),
+  { patchedSettingsWorkDir :: !(Path Abs Dir),
+    patchedSettingsBuildDir :: !(Path Abs Dir),
+    patchedSettingsPackage :: !Text,
+    patchedSettingsPatches :: ![Text],
     patchedSettingsStoreDir :: !(Path Abs Dir),
+    patchedSettingsOutputDirs :: ![Path Abs Dir],
     patchedSettingsOutDir :: !(Path Abs Dir)
   }
 
 parsePatchedSettings :: Parser PatchedSettings
 parsePatchedSettings = do
-  unpackedFile <-
-    filePathSetting
-      [ help "The fingerprints of the source root as unpacking alone leaves it",
-        name "unpacked-file"
+  workDir <- workDirSetting
+  buildDir <- buildDirSetting
+  package <-
+    setting
+      [ help "The name of the package, to say which one a problem is with",
+        reader str,
+        option,
+        long "package",
+        metavar "NAME"
       ]
-  beforePatchesFile <-
-    filePathSetting
-      [ help "The fingerprints of the source root right before the patches are applied, if they were taken",
-        name "before-patches-file"
-      ]
-  afterPatchesFile <-
-    filePathSetting
-      [ help "The fingerprints of the source root right after the patches are applied, if they were taken",
-        name "after-patches-file"
-      ]
-  patchedFile <-
-    filePathSetting
-      [ help "The fingerprints of the source root after the patch phase",
-        name "patched-file"
-      ]
-  patchesFile <-
-    filePathSetting
-      [ help "The names of the patches applied, one per line",
-        name "patches-file"
-      ]
-  pristineDir <-
-    directoryPathSetting
-      [ help "The source root as unpacking alone leaves it",
-        name "pristine-dir"
-      ]
-  rootDir <-
-    directoryPathSetting
-      [ help "The source root after the patch phase",
-        name "root-dir"
-      ]
+  patches <-
+    many $
+      setting
+        [ help "The name of a patch applied, in the order they are",
+          reader str,
+          option,
+          long "patch",
+          metavar "NAME"
+        ]
   storeDir <-
     directoryPathSetting
       [ help "The directory of the Nix store",
         name "store-dir"
       ]
+  outputDirs <-
+    many $
+      directoryPathSetting
+        [ help "An output of the build, which is to be made, though the record is written to one of them alone",
+          option,
+          long "output-dir",
+          metavar "DIR"
+        ]
   outDir <-
     directoryPathSetting
       [ help "Where to write the record",
@@ -135,19 +189,18 @@ parsePatchedSettings = do
       ]
   pure
     PatchedSettings
-      { patchedSettingsUnpackedFile = unpackedFile,
-        patchedSettingsBeforePatchesFile = beforePatchesFile,
-        patchedSettingsAfterPatchesFile = afterPatchesFile,
-        patchedSettingsPatchedFile = patchedFile,
-        patchedSettingsPatchesFile = patchesFile,
-        patchedSettingsPristineDir = pristineDir,
-        patchedSettingsRootDir = rootDir,
+      { patchedSettingsWorkDir = workDir,
+        patchedSettingsBuildDir = buildDir,
+        patchedSettingsPackage = package,
+        patchedSettingsPatches = patches,
         patchedSettingsStoreDir = storeDir,
+        patchedSettingsOutputDirs = outputDirs,
         patchedSettingsOutDir = outDir
       }
 
 data CargoSourcesSettings = CargoSourcesSettings
   { cargoSourcesSettingsTarget :: !Text,
+    cargoSourcesSettingsSubdir :: !(Maybe Text),
     cargoSourcesSettingsBuildFeatures :: !(Maybe Text),
     cargoSourcesSettingsNoDefaultFeatures :: !(Maybe Text),
     cargoSourcesSettingsExtraArgs :: !(Maybe Text),
@@ -167,6 +220,7 @@ parseCargoSourcesSettings = do
         long "target",
         metavar "TRIPLE"
       ]
+  subdir <- optionalText "subdir" "The directory of the build that cargo is run in, as buildAndTestSubdir says"
   buildFeatures <- optionalText "cargo-build-features" "The cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it"
   noDefaultFeatures <- optionalText "cargo-build-no-default-features" "The cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it"
   extraArgs <- optionalText "cargo-extra-args" "The cargoExtraArgs of the package, as crane sets it"
@@ -204,6 +258,7 @@ parseCargoSourcesSettings = do
   pure
     CargoSourcesSettings
       { cargoSourcesSettingsTarget = target,
+        cargoSourcesSettingsSubdir = subdir,
         cargoSourcesSettingsBuildFeatures = buildFeatures,
         cargoSourcesSettingsNoDefaultFeatures = noDefaultFeatures,
         cargoSourcesSettingsExtraArgs = extraArgs,
@@ -258,43 +313,6 @@ parseBootSettings = do
         bootSettingsRecordsFile = recordsFile,
         bootSettingsWorkDir = workDir,
         bootSettingsOutDir = outDir
-      }
-
-data FingerprintSettings = FingerprintSettings
-  { fingerprintSettingsDir :: !Text,
-    fingerprintSettingsTopsFrom :: !(Maybe Text),
-    fingerprintSettingsOutFile :: !(Path Abs File)
-  }
-
-parseFingerprintSettings :: Parser FingerprintSettings
-parseFingerprintSettings = do
-  dir <-
-    setting
-      [ help "The source root",
-        reader str,
-        option,
-        long "dir",
-        metavar "PATH"
-      ]
-  topsFrom <-
-    optional $
-      setting
-        [ help "A directory whose entries name the only tops of the source root to fingerprint, where it is the build directory itself, so that the files of the build are left out",
-          reader str,
-          option,
-          long "tops-from",
-          metavar "PATH"
-        ]
-  outFile <-
-    filePathSetting
-      [ help "Where to write the fingerprints",
-        name "out-file"
-      ]
-  pure
-    FingerprintSettings
-      { fingerprintSettingsDir = dir,
-        fingerprintSettingsTopsFrom = topsFrom,
-        fingerprintSettingsOutFile = outFile
       }
 
 optionalText :: String -> String -> Parser (Maybe Text)

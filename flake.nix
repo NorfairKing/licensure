@@ -103,7 +103,11 @@
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs modificationDate; });
         self = import ./nix/self.nix { inherit pkgs modificationDate; };
         known = import ./nix/known-check { inherit pkgs modificationDate; };
-        e2e-programs-known = e2ePrograms.knownChecks;
+        e2e-programs-known = pkgs.runCommand "e2e-programs-known"
+          {
+            nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
+            LICENSURE_E2E_KNOWN_RESULTS = e2ePrograms.knownResults;
+          } "licensure-e2e-known && touch $out";
         e2e-programs = pkgs.runCommand "e2e-programs"
           {
             nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
