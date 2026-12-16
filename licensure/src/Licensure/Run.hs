@@ -43,7 +43,7 @@ import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Path
-import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, forgivingAbsence, listDir, listDirRecur)
 import System.Exit (die)
 import System.IO (hSetEncoding, stderr, stdout)
 
@@ -318,12 +318,8 @@ foreignFiles root foreignCode = do
   let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
       filesIn recursive dir = do
         let absDir = root </> dir
-        exists <- doesDirExist absDir
-        if not exists
-          then pure []
-          else do
-            (_, files) <- if recursive then listDirRecur absDir else listDir absDir
-            pure [relFile | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
+        listed <- forgivingAbsence (if recursive then listDirRecur absDir else listDir absDir)
+        pure [relFile | Just (_, files) <- [listed], file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
   let existing :: Path Rel File -> IO [Path Rel File]
       existing file = do
         exists <- doesFileExist (root </> file)
@@ -413,23 +409,18 @@ sourceRoot sourcesDir source =
     Nothing -> pure Nothing
     Just name -> do
       let dir = sourcesDir </> name
-      exists <- doesDirExist dir
-      if exists
-        then do
-          (dirs, files) <- listDir dir
-          pure $ Just $ case (dirs, files) of
-            ([only], []) -> only
-            _ -> dir
-        else storeDirectory
+      listed <- forgivingAbsence (listDir dir)
+      case listed of
+        Just ([only], []) -> pure (Just only)
+        Just _ -> pure (Just dir)
+        Nothing -> storeDirectory
   where
     -- A source that is a directory of the store, such as a vendored crate,
     -- needs no unpacking, so it is read where it is.
     storeDirectory :: IO (Maybe (Path Abs Dir))
     storeDirectory = case parseAbsDir (Text.unpack (unStorePath source)) of
       Nothing -> pure Nothing
-      Just dir -> do
-        exists <- doesDirExist dir
-        pure (if exists then Just dir else Nothing)
+      Just dir -> fmap (const dir) <$> forgivingAbsence (listDir dir)
 
 -- | By name, rather than in whatever order the file system lists them.
 readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
@@ -439,8 +430,4 @@ readRootFiles root = do
     (,) (Text.pack (toFilePath (filename file))) <$> SB.readFile (fromAbsFile file)
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)
-readFileIfExists file = do
-  exists <- doesFileExist file
-  if exists
-    then Just <$> SB.readFile (fromAbsFile file)
-    else pure Nothing
+readFileIfExists file = forgivingAbsence (SB.readFile (fromAbsFile file))
