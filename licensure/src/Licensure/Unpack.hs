@@ -108,11 +108,16 @@ data Extraction = Extraction
   }
 
 instance HasCodec Extraction where
-  codec =
-    object "Extraction" $
-      Extraction
-        <$> requiredField "src" "The source to unpack them from" .= extractionSource
-        <*> requiredField "files" "The files to unpack, by their path inside its root" .= extractionFiles
+  codec = extractionCodec
+
+-- nix/fulfil.nix writes this, which only the checks of nix/e2e run.
+{-# ANN extractionCodec ("DisableMutations" :: String) #-}
+extractionCodec :: JSONCodec Extraction
+extractionCodec =
+  object "Extraction" $
+    Extraction
+      <$> requiredField "src" "The source to unpack them from" .= extractionSource
+      <*> requiredField "files" "The files to unpack, by their path inside its root" .= extractionFiles
 
 -- | Unpacks the files that fulfilments name into the directory of each
 -- source, beside what is unpacked of it already, leaving out what is not

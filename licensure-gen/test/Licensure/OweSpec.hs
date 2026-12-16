@@ -1431,16 +1431,17 @@ spec = do
                       { packageOutputs = [Output "out" (StorePath "/nix/store/h-tool-1"), Output "lib" (StorePath "/nix/store/h-tool-1-lib")]
                       },
                     package "lib" "1" [ExpressionLeaf LicenseNameMIT],
-                    package "lib" "2" [ExpressionLeaf LicenseNameApache2]
+                    package "lib" "2" [ExpressionLeaf LicenseNameApache2],
+                    package "other" "1" [ExpressionLeaf LicenseNameApache2]
                   ]
               }
             noInputs
-              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-tool-1-lib", "/nix/store/h-lib-1", "/nix/store/h-lib-2"],
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-tool-1-lib", "/nix/store/h-lib-1", "/nix/store/h-lib-2", "/nix/store/h-other-1"],
                 oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-tool-1", "/nix/store/h-tool-1-lib", "/nix/store/h-lib-1", "/nix/store/h-lib-2"]),
                 oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.fromList (map StorePath ["/nix/store/h-tool-1-lib", "/nix/store/h-lib-1"]))
               }
         )
-        `shouldBe` Right ["lib", "lib", "tool"]
+        `shouldBe` Right ["lib", "lib", "other", "tool"]
 
     it "owes nothing of what is compiled into a program of others to those who only use it over a network, where its license asks nothing of that" $
       fmap
@@ -1634,6 +1635,257 @@ spec = do
               }
         )
         `shouldBe` Right ["lib", "tool"]
+
+    it "takes what is shipped only compiled into a program of others to be in object form, whatever its outputs hold" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
+        ( obligationsOf
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix
+                      },
+                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                    (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageCompiledInto = ["/drv/tool-1"],
+                        packageKind = PackageKindNix
+                      }
+                  ],
+                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
+                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
+              }
+        )
+        `shouldBe` Right [("slib", FormObject), ("tool", FormSource)]
+
+    it "takes what a program of others links against to be compiled into it only where it holds a static archive" $
+      fmap
+        (map owedPartName . unObligations)
+        ( obligationsOf
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix
+                      },
+                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                    (package "headers" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageCompiledInto = ["/drv/tool-1"],
+                        packageKind = PackageKindNix
+                      }
+                  ],
+                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool"]]
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"]
+              }
+        )
+        `shouldBe` Right ["tool"]
+
+    it "takes another version of a program that it loads to be in its whole" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
+                package "tool" "2" [ExpressionLeaf LicenseNameApache2]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-tool-2"],
+            oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-tool-2"))
+          }
+        `shouldBe` Left
+          [ OweProblemProgramCombinationRefused
+              "tool"
+              "tool"
+              LicenseNameGPL2Only
+              "tool"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
+
+    it "refuses in a program of others what a part in it, or the code of others a part holds, asks of the whole that another part or the code of others it holds may not be" $
+      run
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- ObligationDistinctName : ObligationRuntimeNotices : gplDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                (package "holder" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                (package "other" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("holder", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameGPL3Only]] "Its lib holds v.")}),
+                  ("other", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "w" [LicenseNameOpenSSL]] "Its lib holds w.")})
+                ]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-holder-1", "/nix/store/h-other-1"],
+            oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.fromList (map StorePath ["/nix/store/h-holder-1", "/nix/store/h-other-1"]))
+          }
+        `shouldBe` Left
+          [ OweProblemProgramCombinationRefused
+              "tool"
+              "holder"
+              LicenseNameGPL3Only
+              "other"
+              Refusal
+                { refusalLicense = LicenseNameOpenSSL,
+                  refusalGrants = []
+                }
+          ]
+
+    it "owes the source of a program of others that what it loads asks that of, where the policy declares how what is compiled in is relinked" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartOwedTo part)) . unObligations)
+        ( run
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients) (Map.fromList [(obligation, "We do.") | obligation <- ObligationRelinkable : ObligationWholeSourceRedistributable : ObligationRuntimeNotices : gplDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                    package "db" "1" [ExpressionLeaf LicenseNameSleepycat],
+                    (package "lib" "1" [ExpressionLeaf LicenseNameLGPL21Only]) {packageCompiledInto = ["/drv/tool-1"]}
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-db-1"],
+                oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-db-1"))
+              }
+        )
+        `shouldBe` Right
+          [ ("db", Map.singleton "recipients" [ObligationNotice, ObligationSource]),
+            ("lib", Map.singleton "recipients" [ObligationNotice, ObligationSource, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationBuildScripts]),
+            ("tool", Map.singleton "recipients" [ObligationNotice, ObligationSource])
+          ]
+
+    it "holds what is in a program of others in source form to what its license asks of that form alone" $
+      fmap
+        (map owedPartName . unObligations)
+        ( obligationsOf
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients) (Map.fromList [(obligation, "We do.") | obligation <- [ObligationRuntimeNotices, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations]]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True,
+                        packageKind = PackageKindNix
+                      },
+                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                    (package "module" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageKind = PackageKindNix}
+                  ],
+                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "module"]]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-module-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"],
+                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-module-1"],
+                oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-module-1"))
+              }
+        )
+        `shouldBe` Right ["module", "tool"]
+
+    it "permits what a program of others loads in object form to be part of its whole where an exception permits that of object code alone" $
+      fmap
+        (map owedPartName . unObligations)
+        ( run
+            emptyManifest
+              { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only],
+                    package "runtime" "1" [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-runtime-1"],
+                oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-runtime-1"))
+              }
+        )
+        `shouldBe` Right ["runtime", "tool"]
+
+    it "refuses what a program of others loads in source form where an exception permits that of object code alone" $
+      obligationsOf
+        emptyManifest
+          { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageKind = PackageKindNix
+                  },
+                (package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageKind = PackageKindNix},
+                (package "runtime" "1" [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]) {packageKind = PackageKindNix}
+              ],
+            manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "runtime"]]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-runtime-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-runtime-1"],
+            oweInputsLoads = Map.singleton (StorePath "/nix/store/h-tool-1") (Set.singleton (StorePath "/nix/store/h-runtime-1"))
+          }
+        `shouldBe` Left
+          [ OweProblemProgramCombinationRefused
+              "tool"
+              "tool"
+              LicenseNameGPL3Only
+              "runtime"
+              Refusal
+                { refusalLicense = LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20,
+                  refusalGrants = []
+                },
+            OweProblemProgramUnmet
+              "tool"
+              "runtime"
+              "recipients"
+              (Activation (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) "§2(b)" (ObligationCombinedUnder LicenseNameGPL2Only))
+              ( UnmetOurWorkIncompatible
+                  ( IncompatibilityRefused
+                      ( Refusal
+                          { refusalLicense = LicenseNameGPL3Only,
+                            refusalGrants = [WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                          }
+                          :| []
+                      )
+                  )
+              ),
+            OweProblemProgramUnmet "tool" "runtime" "recipients" (Activation (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) "§2(c)" ObligationRuntimeNotices) UnmetUndeclared
+          ]
 
     it "accepts a program of others shipped beside what is ours whose license permits what it loads to be offered whole with it" $
       fmap
@@ -3178,15 +3430,24 @@ spec = do
       [ (packageKey package, packageCompiledInto package)
       | package <-
           resolveGraph
-            (Set.fromList [StorePath "/nix/store/h-tool", StorePath "/nix/store/h-shared"])
+            (Set.fromList [StorePath "/nix/store/h-tool", StorePath "/nix/store/h-tool2", StorePath "/nix/store/h-shared", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-ours-shipped"])
             [ (node "tool") {packageLinksAgainst = ["static", "shared"]},
+              (node "tool2") {packageLinksAgainst = ["static"]},
+              (node "ours-shipped")
+                { packageOurs = True,
+                  packageLinksAgainst = ["only-ours-shipped"]
+                },
+              node "only-ours-shipped",
               (node "static")
                 { packagePropagates = ["handed-on"],
                   packageCompiledInWith = ["with-it"]
                 },
               node "handed-on",
               node "with-it",
-              node "shared",
+              (node "shared") {packageCompiledInWith = ["with-shared"]},
+              node "with-shared",
+              (node "not-shipped") {packageLinksAgainst = ["only-not-shipped"]},
+              node "only-not-shipped",
               (node "ours")
                 { packageOurs = True,
                   packageDistributed = True,
@@ -3196,10 +3457,16 @@ spec = do
             ]
       ]
         `shouldBe` [ ("tool", []),
-                     ("static", ["tool"]),
-                     ("handed-on", ["tool"]),
-                     ("with-it", ["tool"]),
+                     ("tool2", []),
+                     ("ours-shipped", []),
+                     ("only-ours-shipped", []),
+                     ("static", ["tool2", "tool"]),
+                     ("handed-on", ["tool2", "tool"]),
+                     ("with-it", ["tool2", "tool"]),
                      ("shared", []),
+                     ("with-shared", []),
+                     ("not-shipped", []),
+                     ("only-not-shipped", []),
                      ("ours", []),
                      ("only-ours", [])
                    ]

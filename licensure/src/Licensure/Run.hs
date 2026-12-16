@@ -183,6 +183,8 @@ storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
   Nothing -> throwIO (LicensureFailure (unwords ["Not a file:", Text.unpack (unStorePath path)]))
   Just file -> pure file
 
+-- Only what reads the store, which the checks of nix/e2e cover, reads these.
+{-# ANN readStorePaths ("DisableMutations" :: String) #-}
 readStorePaths :: Path Abs File -> IO [StorePath]
 readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
 

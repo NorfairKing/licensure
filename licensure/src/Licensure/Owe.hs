@@ -149,7 +149,7 @@ obligationsOf manifest inputs =
         sortOn
           (\part -> (owedPartUse part, owedPartName part, owedPartVersion part))
           (catMaybes foundParts ++ extraParts)
-      wholes = programWholes (oweInputsLoads inputs) byOutput theirs parts
+      wholes = programWholes policy (oweInputsLoads inputs) byOutput theirs parts
       (programUnmet, programSources, programOwedObligations) = programObligations policy wholes
       problems =
         concat
@@ -227,8 +227,7 @@ resolveGraph inClosure packages =
           [ (key, [packageKey other])
           | other <- others,
             let linkedByOther = named (Set.toList (reach (named (packageLinksAgainst other)))),
-            key <- Set.toList (Set.fromList (map packageKey linkedByOther ++ concatMap packageCompiledInWith (filter (not . inRuntimeClosure) linkedByOther))),
-            maybe False (not . inRuntimeClosure) (Map.lookup key byKey)
+            key <- Set.toList (Set.fromList [packageKey package | package <- linkedByOther ++ named (concatMap packageCompiledInWith (filter (not . inRuntimeClosure) linkedByOther)), not (inRuntimeClosure package)])
           ]
    in [ package
           { packageLinkedIn = Set.member (packageKey package) linked,
@@ -913,29 +912,39 @@ combinationProblems policy parts =
 -- binds us, as what they ask of what is ours does.
 data ProgramWhole = ProgramWhole
   { programWholeProgram :: !Package,
-    -- | The parts the program or library itself makes.
-    programWholeOwn :: ![OwedPart],
-    -- | The parts of others in it, each with how it is in it.
-    programWholeMembers :: ![(Section, OwedPart)]
+    -- | The parts the program or library itself makes, with what each owes as
+    -- what the rest is compiled and loaded into.
+    programWholeOwn :: ![(OwedPart, Map Text [Activation])],
+    -- | The parts of others in it, with what each owes as it is compiled or
+    -- loaded into it.
+    programWholeMembers :: ![(OwedPart, Map Text [Activation])]
   }
 
-programWholes :: Map StorePath (Set StorePath) -> Map StorePath Package -> [Package] -> [OwedPart] -> [ProgramWhole]
-programWholes loads byOutput packages parts =
+programWholes :: Policy -> Map StorePath (Set StorePath) -> Map StorePath Package -> [Package] -> [OwedPart] -> [ProgramWhole]
+programWholes policy loads byOutput packages parts =
   let partsOf :: Package -> [OwedPart]
       partsOf package = [part | part <- parts, owedPartName part == packageName package, owedPartVersion part == packageVersion package]
       sameAs :: Package -> OwedPart -> Bool
       sameAs program part = owedPartName part == packageName program && owedPartVersion part == packageVersion program
    in [ ProgramWhole
           { programWholeProgram = program,
-            programWholeOwn = partsOf program,
+            programWholeOwn = [(part, ownOwed policy part) | part <- partsOf program],
             programWholeMembers =
-              [(SectionStatic, part) | package <- compiledIn, part <- partsOf package, not (sameAs program part)]
-                ++ [(SectionDynamic, part) | package <- loaded, part <- partsOf package, not (sameAs program part)]
+              [(part, programOwed policy SectionStatic part) | package <- compiledIn, part <- partsOf package]
+                ++ [(part, programOwed policy SectionDynamic part) | package <- loaded, part <- partsOf package, not (sameAs program part)]
           }
       | program <- packages,
         let loaded = mapMaybe (`Map.lookup` byOutput) (Set.toList (Set.unions [Map.findWithDefault Set.empty (outputPath output) loads | output <- packageOutputs program])),
         let compiledIn = [package | package <- packages, packageKey program `elem` packageCompiledInto package]
       ]
+
+-- | What a part of a program owes as the program the rest of its whole is
+-- compiled and loaded into.
+-- Compiled in or loaded say alike what it asks of the whole, which is all it
+-- is held to of that here, so which of them it is taken as changes nothing.
+{-# ANN ownOwed ("DisableMutations" :: String) #-}
+ownOwed :: Policy -> OwedPart -> Map Text [Activation]
+ownOwed policy = programOwed policy SectionDynamic
 
 -- | What a part of a program, and the code of others it holds, owe as it is
 -- in that whole.
@@ -956,19 +965,12 @@ programCombinationProblems :: Policy -> [ProgramWhole] -> [OweProblem]
 programCombinationProblems policy wholes =
   let licensesOf :: OwedPart -> [LicenseName]
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
-      targetsOf :: OwedPart -> [LicenseName]
-      targetsOf part =
-        nubOrd
-          [ license
-          | licenses <- owedPartLicenses part : map owedVendoredLicenses (owedPartVendored part),
-            obligations <- Map.elems (obligationsTo (owingActivations (owingTo policy SectionDynamic (owedPartForm part) ModifiedUnchanged licenses))),
-            ObligationCombinedUnder license <- obligations
-          ]
    in [ OweProblemProgramCombinationRefused (packageName (programWholeProgram whole)) (owedPartName part) target (owedPartName other) refusal
       | whole <- wholes,
-        let members = map snd (programWholeMembers whole),
-        part <- programWholeOwn whole ++ members,
-        target <- targetsOf part,
+        let members = map fst (programWholeMembers whole),
+        (part, owed) <- programWholeOwn whole ++ programWholeMembers whole,
+        obligations <- Map.elems (obligationsTo owed),
+        ObligationCombinedUnder target <- obligations,
         other <- members,
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
@@ -989,8 +991,8 @@ programObligations policy wholes =
         [ (program, audience, part, activation)
         | whole <- wholes,
           let program = programWholeProgram whole,
-          (section, part) <- programWholeMembers whole,
-          (audience, activations) <- Map.toList (programOwed policy section part),
+          (part, owed) <- programWholeMembers whole,
+          (audience, activations) <- Map.toList owed,
           activation <- activations
         ]
       needsSource :: Obligation -> Bool
