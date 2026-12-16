@@ -27,7 +27,7 @@ let
   entryOf = name: entry:
     let
       where = "parts.${name}";
-      checked = only where [ "versions" "onlyOutputs" "licenses" "choice" "use" "form" "opaque" "obligations" "cSources" "vendored" "notice" "sources" ] entry;
+      checked = only where [ "versions" "onlyOutputs" "licenses" "choice" "use" "form" "opaque" "obligations" "declared" "cSources" "vendored" "notice" "sources" ] entry;
       licenses = only "${where}.licenses" [ "are" "reason" ] (checked.licenses or { });
       choice = only "${where}.choice" [ "are" "reason" ] (checked.choice or { });
       form = only "${where}.form" [ "is" "reason" ] (checked.form or { });
@@ -41,7 +41,7 @@ let
         ++ lib.optional (checked ? cSources) (reasonOf "${where}.cSources" cSources)
       );
       part =
-        lib.filterAttrs (key: _: builtins.elem key [ "versions" "onlyOutputs" "use" "opaque" "obligations" ]) checked
+        lib.filterAttrs (key: _: builtins.elem key [ "versions" "onlyOutputs" "use" "opaque" "obligations" "declared" ]) checked
         // lib.optionalAttrs (checked ? licenses) { licenses = licenses.are; }
         // lib.optionalAttrs (checked ? choice) { choice = { licenses = choice.are; reason = reasonOf "${where}.choice" choice; }; }
         // lib.optionalAttrs (checked ? form) {

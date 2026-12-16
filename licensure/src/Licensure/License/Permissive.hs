@@ -64,7 +64,7 @@ noticeLicense name =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause "its permission notice" conveyed (obliges ObligationNotice)
+            [ clause "its permission notice" conveyed (obliges (ObligationShown ShownNotice))
             ]
           ],
       licenseWholeGrants = [permitsWholeUnder "its permission notice" WholeFormsAny WholeLicensesAny],
@@ -81,7 +81,7 @@ noticeAndChangesLicense name noticeCitation changesClause =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause noticeCitation conveyed (obliges ObligationNotice),
+            [ clause noticeCitation conveyed (obliges (ObligationShown ShownNotice)),
               changesClause
             ]
           ],
@@ -108,7 +108,7 @@ withClauses clauses license = license {licenseClauses = licenseClauses license +
 -- holds what it covers without permission, where it is advertised, as the
 -- clause cited forbids.
 noEndorsement :: Text -> Clause
-noEndorsement citation = clause citation advertised (obliges ObligationNoEndorsement)
+noEndorsement citation = clause citation advertised (obliges (ObligationAttested AttestedNoEndorsement))
 
 beerware :: License
 beerware = noticeLicense LicenseNameBeerware
@@ -117,7 +117,7 @@ beerware = noticeLicense LicenseNameBeerware
 -- that a notice that the code was modified is included with its copyright
 -- notice.
 boehmGC :: License
-boehmGC = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameBoehmGC)
+boehmGC = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked))] (noticeLicense LicenseNameBoehmGC)
 
 brianGladman3Clause :: License
 brianGladman3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNameBrianGladman3Clause)
@@ -134,14 +134,14 @@ bsd3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNam
 -- | The license of bzip2, which also asks that altered versions of its
 -- source are plainly marked as such.
 bzip2106 :: License
-bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesMarked), noEndorsement "condition 4"] (noticeLicense LicenseNameBzip2106)
+bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges (ObligationShown ShownChangesMarked)), noEndorsement "condition 4"] (noticeLicense LicenseNameBzip2106)
 
 -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
 -- which asks that derivative works hold no misleading author or version
 -- information, which a modified version listed under the version it was
 -- changed from alone would hold, so a notice that it was modified is owed.
 costelloPunycode :: License
-costelloPunycode = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked)] (noticeLicense LicenseNameRefCostelloPunycode)
+costelloPunycode = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked))] (noticeLicense LicenseNameRefCostelloPunycode)
 
 curl :: License
 curl = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameCurl)
@@ -162,8 +162,8 @@ icu = withClauses [noEndorsement "its permission notice"] (noticeLicense License
 infoZIP :: License
 infoZIP =
   withClauses
-    [clause "its third restriction" (conveyed .&& modified) (obliges ObligationDistinctName)]
-    (noticeAndChangesLicense LicenseNameInfoZIP "its first and second restrictions" (clause "its third restriction" (conveyed .&& modified) (obliges ObligationChangesMarked)))
+    [clause "its third restriction" (conveyed .&& modified) (obliges (ObligationAttested AttestedDistinctName))]
+    (noticeAndChangesLicense LicenseNameInfoZIP "its first and second restrictions" (clause "its third restriction" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked))))
 
 isc :: License
 isc = noticeLicense LicenseNameISC
@@ -175,7 +175,7 @@ mit = noticeLicense LicenseNameMIT
 -- asks that a modified version is labelled as modified software, so that it
 -- is not confused with the original.
 mitSIPB :: License
-mitSIPB = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges ObligationChangesMarked), noEndorsement "its permission notice"] (noticeLicense LicenseNameRefMITSIPB)
+mitSIPB = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)), noEndorsement "its permission notice"] (noticeLicense LicenseNameRefMITSIPB)
 
 ncsa :: License
 ncsa = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameNCSA)
@@ -186,7 +186,7 @@ postgreSQL = noticeLicense LicenseNamePostgreSQL
 -- | The PSF license, which also asks that a derivative version summarises
 -- its changes.
 python2 :: License
-python2 = noticeAndChangesLicense LicenseNamePython2 "§2" (clause "§3" (conveyed .&& modified) (obliges ObligationChangesSummary))
+python2 = noticeAndChangesLicense LicenseNamePython2 "§2" (clause "§3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesSummary)))
 
 -- | The RC4 of Rensselaer Polytechnic Institute in krb5, which states no
 -- license beside its copyright, and which krb5 distributes as part of
@@ -198,13 +198,13 @@ rpiRC4 = noticeLicense LicenseNameRefRPIRC4
 -- covers is not misrepresented by omission, asks for its notice, and which
 -- also asks that altered versions are plainly marked.
 spencer86 :: License
-spencer86 = noticeAndChangesLicense LicenseNameSpencer86 "condition 2" (clause "condition 3" (conveyed .&& modified) (obliges ObligationChangesMarked))
+spencer86 = noticeAndChangesLicense LicenseNameSpencer86 "condition 2" (clause "condition 3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)))
 
 -- | Henry Spencer's later license, which numbers none of its conditions, and
 -- asks that copies in source form indicate the origin and nature of any
 -- modifications, which a summary of them does.
 spencer99 :: License
-spencer99 = noticeAndChangesLicense LicenseNameSpencer99 "its permission notice" (clause "its permission notice" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesSummary))
+spencer99 = noticeAndChangesLicense LicenseNameSpencer99 "its permission notice" (clause "its permission notice" (conveyed .&& modified .&& sourceForm) (obliges (ObligationShown ShownChangesSummary)))
 
 -- | The permission notice of Sun Microsystems on the math library of FreeBSD,
 -- which musl holds.
@@ -223,7 +223,7 @@ unicode3 = withClauses [noEndorsement "its permission notice"] (noticeLicense Li
 -- | Unicode's license of 2015, which also asks for a clear notice that data or
 -- software that was modified has been.
 unicodeDFS2015 :: License
-unicodeDFS2015 = withClauses [clause "(c)" (conveyed .&& modified) (obliges ObligationChangesMarked), noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2015)
+unicodeDFS2015 = withClauses [clause "(c)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)), noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2015)
 
 unicodeDFS2016 :: License
 unicodeDFS2016 = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2016)
@@ -240,7 +240,7 @@ bsd0Clause = unconditional LicenseName0BSD
 -- | The Boost Software License, which asks for its notice in every copy but
 -- those solely in object form.
 bsl1 :: License
-bsl1 = withClauses [clause "its permission notice" (conveyed .&& sourceForm) (obliges ObligationNotice)] (unconditional LicenseNameBSL1)
+bsl1 = withClauses [clause "its permission notice" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice))] (unconditional LicenseNameBSL1)
 
 cc0 :: License
 cc0 = unconditional LicenseNameCC0
@@ -268,7 +268,7 @@ wtfpl = unconditional LicenseNameWTFPL
 zlib :: License
 zlib =
   withClauses
-    [ clause "condition 2" (conveyed .&& modified .&& sourceForm) (obliges ObligationChangesMarked),
-      clause "condition 3" (conveyed .&& sourceForm) (obliges ObligationNotice)
+    [ clause "condition 2" (conveyed .&& modified .&& sourceForm) (obliges (ObligationShown ShownChangesMarked)),
+      clause "condition 3" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice))
     ]
     (unconditional LicenseNameZlib)

@@ -51,14 +51,14 @@
       "owedTo": {
         "self-hosters": [
           "notice",
-          "source",
+          "changes-dated",
           "changed-files",
-          "changes-dated"
+          "source"
         ],
         "users": [
           "notice",
-          "changed-files",
-          "changes-dated"
+          "changes-dated",
+          "changed-files"
         ]
       },
       "source": "/nix/store/h-glibc-2.42.tar.xz",

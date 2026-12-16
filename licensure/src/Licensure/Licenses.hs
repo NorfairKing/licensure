@@ -139,7 +139,7 @@ declaredLicense name terms =
         concat
           [ permitsEverything "the policy",
             case licenseTermsAsks terms of
-              AsksNotice -> [clause "the policy" conveyed (obliges ObligationNotice)]
+              AsksNotice -> [clause "the policy" conveyed (obliges (ObligationShown ShownNotice))]
               AsksNothing -> []
           ],
       licenseWholeGrants = [permitsWholeUnder "the policy" WholeFormsAny WholeLicensesAny],

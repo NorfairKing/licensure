@@ -22,7 +22,8 @@ spec = do
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
             policyDeclared = Map.empty,
-            policyLicenseTerms = Map.empty
+            policyLicenseTerms = Map.empty,
+            policyDeclaredOfOthers = Map.empty
           }
 
   describe "ourWorkIncompatibility" $ do
@@ -95,39 +96,39 @@ spec = do
           policy
             { policyDeclared =
                 Map.fromList
-                  [ (ObligationAdvertisingAcknowledgement, "Our advertising acknowledges it."),
-                    (ObligationInstallationInformation, "We publish how to install it."),
-                    (ObligationModificationPermitted, "Our terms permit it."),
-                    (ObligationRelinkable, "We give them its object files.")
+                  [ (ObligationAttested AttestedAdvertisingAcknowledgement, "Our advertising acknowledges it."),
+                    (ObligationAttested AttestedInstallationInformation, "We publish how to install it."),
+                    (ObligationOfProgram OfProgramModificationPermitted, "Our terms permit it."),
+                    (ObligationOfProgram OfProgramRelinkable, "We give them its object files.")
                   ]
             }
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
 
     it "meets a notice, a source and the changes made in any case" $
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationNotice, ObligationSource, ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary]
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]
         `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
 
     it "makes what is compiled in relinkable without our source where the policy declares how" $
-      unmetBy policy {policyDeclared = Map.singleton ObligationRelinkable "We give them its object files."} OurWorkProprietary recipients ObligationRelinkable `shouldBe` Nothing
+      unmetBy policy (Map.singleton (ObligationOfProgram OfProgramRelinkable) "We give them its object files.") OurWorkProprietary recipients (ObligationOfProgram OfProgramRelinkable) `shouldBe` Nothing
 
     it "needs our source to make what is compiled in relinkable, or to offer it, or that of what a part is in, to those who use it over a network" $ do
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationRelinkable, ObligationNetworkSource, ObligationWholeSource]
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationOfProgram OfProgramRelinkable, ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramWholeSource]
         `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutOwnSource, Just UnmetWithoutOwnSource]
-      map (unmetBy policy OurWorkProprietary withOwnSource) [ObligationRelinkable, ObligationNetworkSource, ObligationWholeSource]
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary withOwnSource) [ObligationOfProgram OfProgramRelinkable, ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramWholeSource]
         `shouldBe` [Nothing, Nothing, Nothing]
 
     it "takes what is loaded to be replaceable with a modified version of it without our source, because what nixpkgs builds loads it from a file of its own" $
-      unmetBy policy OurWorkProprietary recipients ObligationReplaceable `shouldBe` Nothing
+      unmetBy policy (policyDeclared policy) OurWorkProprietary recipients (ObligationOfProgram OfProgramReplaceable) `shouldBe` Nothing
 
     it "offers what something is combined into under its license only where what is ours may be, and our source comes along" $ do
-      unmetBy policy OurWorkProprietary withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just (UnmetOurWorkIncompatible IncompatibilityProprietary)
-      unmetBy policy mit recipients (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Just UnmetWithoutOwnSource
-      unmetBy policy mit withOwnSource (ObligationCombinedUnder LicenseNameGPL3Only) `shouldBe` Nothing
+      unmetBy policy (policyDeclared policy) OurWorkProprietary withOwnSource (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)) `shouldBe` Just (UnmetOurWorkIncompatible IncompatibilityProprietary)
+      unmetBy policy (policyDeclared policy) mit recipients (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)) `shouldBe` Just UnmetWithoutOwnSource
+      unmetBy policy (policyDeclared policy) mit withOwnSource (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)) `shouldBe` Nothing
 
     it "offers what something is combined into under the license it asks for, citing what of ours may not be" $ do
       let gpl2 = OurWorkLicensed (([LicenseNameGPL2Only] :| []) :| [])
-      map (unmetBy policy gpl2 withOwnSource . ObligationCombinedUnder) [LicenseNameGPL2Only, LicenseNameAGPL3Only]
+      map (unmetBy policy (policyDeclared policy) gpl2 withOwnSource . ObligationOfProgram . OfProgramCombinedUnder) [LicenseNameGPL2Only, LicenseNameAGPL3Only]
         `shouldBe` [ Nothing,
                      Just
                        ( UnmetOurWorkIncompatible
@@ -143,30 +144,30 @@ spec = do
                    ]
 
     it "takes the free licenses of what is ours to permit modifying it and reverse engineering it, and needs a declaration for what is proprietary" $ do
-      unmetBy policy mit recipients ObligationModificationPermitted `shouldBe` Nothing
-      unmetBy policy OurWorkProprietary recipients ObligationModificationPermitted `shouldBe` Just UnmetUndeclared
+      unmetBy policy (policyDeclared policy) mit recipients (ObligationOfProgram OfProgramModificationPermitted) `shouldBe` Nothing
+      unmetBy policy (policyDeclared policy) OurWorkProprietary recipients (ObligationOfProgram OfProgramModificationPermitted) `shouldBe` Just UnmetUndeclared
 
     it "needs a declaration of how we meet what no licenses page can" $ do
-      map (unmetBy policy OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationAttested AttestedAdvertisingAcknowledgement, ObligationAttested AttestedInstallationInformation, ObligationOfProgram OfProgramModificationPermitted]
         `shouldBe` [Just UnmetUndeclared, Just UnmetUndeclared, Just UnmetUndeclared]
-      map (unmetBy declaring OurWorkProprietary recipients) [ObligationAdvertisingAcknowledgement, ObligationInstallationInformation, ObligationModificationPermitted]
+      map (unmetBy declaring (policyDeclared declaring) OurWorkProprietary recipients) [ObligationAttested AttestedAdvertisingAcknowledgement, ObligationAttested AttestedInstallationInformation, ObligationOfProgram OfProgramModificationPermitted]
         `shouldBe` [Nothing, Nothing, Nothing]
 
     it "needs a declaration of how we meet what no licenses page can, however free what is ours and whatever its audience receives" $ do
       let undeclared =
-            [ ObligationMaterialsAcknowledgement,
-              ObligationEligibleCompilation,
-              ObligationNoParserGenerator,
-              ObligationNoFurtherRestrictions,
-              ObligationNoConflictingObligations,
-              ObligationRuntimeNotices,
-              ObligationChangesLicensed,
-              ObligationBuildScripts,
-              ObligationDistinctName,
-              ObligationNotSoldAlone,
-              ObligationNoEndorsement
+            [ ObligationAttested AttestedMaterialsAcknowledgement,
+              ObligationAttested AttestedEligibleCompilation,
+              ObligationOfProgram OfProgramNoParserGenerator,
+              ObligationAttested AttestedNoFurtherRestrictions,
+              ObligationAttested AttestedNoConflictingObligations,
+              ObligationOfProgram OfProgramRuntimeNotices,
+              ObligationAttested AttestedChangesLicensed,
+              ObligationAttested AttestedBuildScripts,
+              ObligationAttested AttestedDistinctName,
+              ObligationAttested AttestedNotSoldAlone,
+              ObligationAttested AttestedNoEndorsement
             ]
-      map (unmetBy policy mit withOwnSource) undeclared
+      map (unmetBy policy (policyDeclared policy) mit withOwnSource) undeclared
         `shouldBe` map (const (Just UnmetUndeclared)) undeclared
-      map (unmetBy policy {policyDeclared = Map.fromList [(obligation, "We do.") | obligation <- undeclared]} mit withOwnSource) undeclared
+      map (unmetBy policy (Map.fromList [(obligation, "We do.") | obligation <- undeclared]) mit withOwnSource) undeclared
         `shouldBe` map (const Nothing) undeclared

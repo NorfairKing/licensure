@@ -9,7 +9,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Form (..), Obligation (..))
+import Licensure.License (Form (..), Obligation (..), Shown (..), Sourced (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Test.Syd
@@ -38,9 +38,9 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-hashable-1.5.tar.gz"),
                   owedPartSources = [],
-                  owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
+                  owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                   owedPartChanges = [],
-                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationNotice])],
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
@@ -52,7 +52,7 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
-                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationNotice, ObligationSource, ObligationChangedFiles, ObligationChangesDated]), ("users", [ObligationNotice, ObligationChangedFiles, ObligationChangesDated])],
+                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]

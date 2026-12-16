@@ -2265,16 +2265,16 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-marked",
                     "changes-dated",
+                    "source",
                     "modification-permitted",
+                    "runtime-notices",
+                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
-                    "build-scripts",
-                    "replaceable"
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/yymvpb44s8106hlrbm9jmrk688a224aj-elfutils-0.195.tar.bz2",
@@ -2297,16 +2297,16 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source",
                             "changes-dated",
                             "changed-files",
+                            "source",
                             "modification-permitted",
+                            "runtime-notices",
+                            "replaceable",
                             "no-further-restrictions",
                             "no-conflicting-obligations",
-                            "runtime-notices",
                             "changes-licensed",
-                            "build-scripts",
-                            "replaceable"
+                            "build-scripts"
                         ]
                     }
                 }
@@ -2332,16 +2332,16 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-dated",
                     "changed-files",
+                    "source",
                     "modification-permitted",
+                    "runtime-notices",
+                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
-                    "build-scripts",
-                    "replaceable"
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
@@ -2407,11 +2407,11 @@
                     "notice",
                     "source",
                     "modification-permitted",
+                    "runtime-notices",
+                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
-                    "build-scripts",
-                    "replaceable"
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2",
@@ -2479,16 +2479,16 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-dated",
                     "changed-files",
+                    "source",
                     "modification-permitted",
+                    "runtime-notices",
+                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
-                    "build-scripts",
-                    "replaceable"
+                    "build-scripts"
                 ]
             },
             "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
@@ -2614,12 +2614,12 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-marked",
                     "changes-dated",
+                    "source",
+                    "runtime-notices",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
                     "build-scripts"
                 ]
@@ -2758,12 +2758,12 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-marked",
                     "changes-dated",
+                    "source",
+                    "runtime-notices",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
                     "build-scripts"
                 ]
@@ -2823,12 +2823,12 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source",
                             "changes-dated",
                             "changed-files",
+                            "source",
+                            "runtime-notices",
                             "no-further-restrictions",
                             "no-conflicting-obligations",
-                            "runtime-notices",
                             "changes-licensed",
                             "build-scripts"
                         ]
@@ -2842,9 +2842,9 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source",
                             "changes-dated",
                             "changed-files",
+                            "source",
                             "no-further-restrictions",
                             "no-conflicting-obligations",
                             "changes-licensed",
@@ -2914,9 +2914,9 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-dated",
                     "changed-files",
+                    "source",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
                     "changes-licensed",
@@ -3493,12 +3493,12 @@
             "owedTo": {
                 "users": [
                     "notice",
-                    "source",
                     "changes-marked",
                     "changes-dated",
+                    "source",
+                    "runtime-notices",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
-                    "runtime-notices",
                     "changes-licensed",
                     "build-scripts"
                 ]
@@ -3558,12 +3558,12 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source",
                             "changes-dated",
                             "changed-files",
+                            "source",
+                            "runtime-notices",
                             "no-further-restrictions",
                             "no-conflicting-obligations",
-                            "runtime-notices",
                             "changes-licensed",
                             "build-scripts"
                         ]
@@ -3577,9 +3577,9 @@
                     "owedTo": {
                         "users": [
                             "notice",
-                            "source",
                             "changes-dated",
                             "changed-files",
+                            "source",
                             "no-further-restrictions",
                             "no-conflicting-obligations",
                             "changes-licensed",

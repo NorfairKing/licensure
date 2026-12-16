@@ -35,6 +35,8 @@ where
 import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
 import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Containers ()
@@ -42,8 +44,8 @@ import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
-import Licensure.License (Form)
-import Licensure.Policy (Policy)
+import Licensure.License (Form, Obligation (ObligationOfProgram), OfProgram, declarationName)
+import Licensure.Policy (Policy, ofProgramDeclaredCodec)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -358,6 +360,10 @@ data PartOverride = PartOverride
     -- holds.
     partOverrideVendored :: !(Maybe VendoredDeclaration),
     partOverrideObligations :: !(Maybe ObligationsOverride),
+    -- | How what a license asks of this part as a program of others, whole
+    -- with what is compiled and loaded into it, is met, where only a
+    -- declaration about it can say.
+    partOverrideDeclared :: !(Map OfProgram Text),
     partOverrideUse :: !(Maybe UseOverride),
     -- | In which form it is in what is distributed, where licensure is wrong.
     partOverrideForm :: !(Maybe FormOverride),
@@ -369,7 +375,18 @@ data PartOverride = PartOverride
   }
   deriving (Show, Eq, Generic)
 
-instance Validity PartOverride
+instance Validity PartOverride where
+  validate = validatePartOverride
+
+-- Every field of a part override is valid by its type, so the generic check
+-- adds nothing that a change to it can tell.
+{-# ANN validatePartOverride ("DisableMutations" :: String) #-}
+validatePartOverride :: PartOverride -> Validation
+validatePartOverride override =
+  mconcat
+    [ genericValidate override,
+      declare "Only what a declaration can meet is declared" $ all (isJust . declarationName . ObligationOfProgram) (Map.keys (partOverrideDeclared override))
+    ]
 
 emptyPartOverride :: PartOverride
 emptyPartOverride =
@@ -381,6 +398,7 @@ emptyPartOverride =
       partOverrideCSources = Nothing,
       partOverrideVendored = Nothing,
       partOverrideObligations = Nothing,
+      partOverrideDeclared = Map.empty,
       partOverrideUse = Nothing,
       partOverrideForm = Nothing,
       partOverrideOpaque = Nothing,
@@ -402,6 +420,7 @@ partOverrideCodec =
       <*> optionalField "cSources" "Whose its foreign sources are" .= partOverrideCSources
       <*> optionalField "vendored" "The code of other projects it holds" .= partOverrideVendored
       <*> optionalField "obligations" "What it obliges us to, where licensure is wrong" .= partOverrideObligations
+      <*> optionalFieldWithOmittedDefaultWith "declared" ofProgramDeclaredCodec Map.empty "How what its licenses ask of it as a program of others is met, by the name of each" .= partOverrideDeclared
       <*> optionalField "use" "How it is used, where licensure is wrong" .= partOverrideUse
       <*> optionalField "form" "In which form it is in what is distributed, where licensure is wrong" .= partOverrideForm
       <*> optionalField "opaque" "How the dependencies it vendors where no walk can see are accounted for" .= partOverrideOpaque

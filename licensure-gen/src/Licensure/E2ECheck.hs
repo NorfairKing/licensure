@@ -17,7 +17,7 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
-import Licensure.License (Form (..), Obligation (..))
+import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Obligations
 import Path
 import Path.IO (doesFileExist, resolveDir')
@@ -89,15 +89,15 @@ spec resultsDir modificationDate = do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
         `shouldBe` [ [ ( "recipients",
-                         [ ObligationNotice,
-                           ObligationSource,
-                           ObligationChangesMarked,
-                           ObligationChangesDated,
-                           ObligationNoFurtherRestrictions,
-                           ObligationNoConflictingObligations,
-                           ObligationRuntimeNotices,
-                           ObligationChangesLicensed,
-                           ObligationBuildScripts
+                         [ ObligationShown ShownNotice,
+                           ObligationShown ShownChangesMarked,
+                           ObligationShown ShownChangesDated,
+                           ObligationSourced SourcedSource,
+                           ObligationOfProgram OfProgramRuntimeNotices,
+                           ObligationAttested AttestedNoFurtherRestrictions,
+                           ObligationAttested AttestedNoConflictingObligations,
+                           ObligationAttested AttestedChangesLicensed,
+                           ObligationAttested AttestedBuildScripts
                          ]
                        )
                      ]
@@ -106,7 +106,7 @@ spec resultsDir modificationDate = do
     it "takes a part whose patch phase hooks change no file to be unmodified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/idle.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
-        `shouldBe` [[("recipients", [ObligationNotice, ObligationSource, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationBuildScripts])]]
+        `shouldBe` [[("recipients", [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])]]
 
   describe "changes-listed" $ do
     it "lists the date of the changes made to a part under the GPL 3, and nothing else of them" $ do
@@ -138,13 +138,13 @@ spec resultsDir modificationDate = do
       parts <- obligationsAt [relfile|edited-after-build/obligations.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "greet"]
         `shouldBe` [ [ ( "recipients",
-                         [ ObligationNotice,
-                           ObligationChangesMarked,
-                           ObligationChangesDated,
-                           ObligationNoFurtherRestrictions,
-                           ObligationNoConflictingObligations,
-                           ObligationRuntimeNotices,
-                           ObligationChangesLicensed
+                         [ ObligationShown ShownNotice,
+                           ObligationShown ShownChangesMarked,
+                           ObligationShown ShownChangesDated,
+                           ObligationOfProgram OfProgramRuntimeNotices,
+                           ObligationAttested AttestedNoFurtherRestrictions,
+                           ObligationAttested AttestedNoConflictingObligations,
+                           ObligationAttested AttestedChangesLicensed
                          ]
                        )
                      ]
@@ -174,19 +174,19 @@ spec resultsDir modificationDate = do
 
     it "has a program of ours owe what its own license asks" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]
-      [(owedPartUse part, owedPartLicenses part, any (elem ObligationNotice) (owedPartOwedTo part)) | part <- parts, owedPartName part == "haskell-app"]
+      [(owedPartUse part, owedPartLicenses part, any (elem (ObligationShown ShownNotice)) (owedPartOwedTo part)) | part <- parts, owedPartName part == "haskell-app"]
         `shouldBe` [(SectionShipped, [LicenseNameMIT], True)]
 
   describe "forms" $ do
     it "takes what is shipped as ELF files to be in object form, owing its source under the GPL" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
       [(owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "tool"]
-        `shouldBe` [(FormObject, [("recipients", [ObligationNotice, ObligationSource, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations, ObligationBuildScripts])])]
+        `shouldBe` [(FormObject, [("recipients", [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])])]
 
     it "takes what is shipped as a script to be in source form, owing no source of its own" $ do
       parts <- obligationsAt [relfile|forms/obligations.json|]
       [(owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "script-tool"]
-        `shouldBe` [(FormSource, [("recipients", [ObligationNotice, ObligationNoFurtherRestrictions, ObligationNoConflictingObligations])])]
+        `shouldBe` [(FormSource, [("recipients", [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])])]
 
   describe "failures"
     $ forM_

@@ -41,21 +41,21 @@ lgpl2Clauses :: LgplVersion -> [Clause]
 lgpl2Clauses version =
   concat
     [ permitsEverything "§1, §2, §4 and §6",
-      [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
-        clause "§1 and §4" (conveyed .&& objectForm) (obliges ObligationNotice),
-        clause "§4" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§0 and §4" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
-        clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangedFiles),
-        clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesDated),
-        clause "§2(a), §2(c) and §2(d)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-        clause "§6(a)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
+      [ clause "§1" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice)),
+        clause "§1 and §4" (conveyed .&& objectForm) (obliges (ObligationShown ShownNotice)),
+        clause "§4" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
+        clause "§0 and §4" (conveyed .&& objectForm) (obliges (ObligationAttested AttestedBuildScripts)),
+        clause "§2(b)" (conveyed .&& modified) (obliges (ObligationShown ShownChangedFiles)),
+        clause "§2(b)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
+        clause "§2(a), §2(c) and §2(d)" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)),
+        clause "§6(a)" (conveyed .&& compiledIn) (obliges (ObligationOfProgram OfProgramRelinkable)),
         case version of
-          LgplVersion20 -> clause "§6(a), as what loads it relinks it" (conveyed .&& combined .&& notC compiledIn) (obliges ObligationReplaceable)
-          LgplVersion21 -> clause "§6(b)" (conveyed .&& combined .&& notC compiledIn) (obliges ObligationReplaceable),
-        clause "§6" (conveyed .&& combined) (obliges ObligationModificationPermitted),
-        clause "§6" (conveyed .&& combined) (obliges ObligationRuntimeNotices),
-        clause "§10" conveyed (obliges ObligationNoFurtherRestrictions),
-        clause "§11" conveyed (obliges ObligationNoConflictingObligations)
+          LgplVersion20 -> clause "§6(a), as what loads it relinks it" (conveyed .&& combined .&& notC compiledIn) (obliges (ObligationOfProgram OfProgramReplaceable))
+          LgplVersion21 -> clause "§6(b)" (conveyed .&& combined .&& notC compiledIn) (obliges (ObligationOfProgram OfProgramReplaceable)),
+        clause "§6" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramModificationPermitted)),
+        clause "§6" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramRuntimeNotices)),
+        clause "§10" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+        clause "§11" conveyed (obliges (ObligationAttested AttestedNoConflictingObligations))
       ]
     ]
 
@@ -96,21 +96,21 @@ lgpl3 name versions =
       licenseClauses =
         concat
           [ permitsEverything "GPL-3.0 §2, §4, §5 and §6",
-            [ clause "GPL-3.0 §4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
-              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationNotice),
-              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges ObligationSource),
-              clause "GPL-3.0 §1 and §6" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
-              clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges ObligationChangesMarked),
-              clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
-              clause "GPL-3.0 §5(c)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-              clause "GPL-3.0 §5(d)" (conveyed .&& modified) (obliges ObligationRuntimeNotices),
-              clause "§4(c)" (conveyed .&& combined) (obliges ObligationRuntimeNotices),
-              clause "§4(d)" (conveyed .&& compiledIn) (obliges ObligationRelinkable),
-              clause "§4(d)(1)" (conveyed .&& combined .&& notC compiledIn) (obliges ObligationReplaceable),
-              clause "§4" (conveyed .&& combined) (obliges ObligationModificationPermitted),
-              clause "GPL-3.0 §10" conveyed (obliges ObligationNoFurtherRestrictions),
-              clause "GPL-3.0 §11 and §12" conveyed (obliges ObligationNoConflictingObligations),
-              clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation)
+            [ clause "GPL-3.0 §4 and §5" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice)),
+              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges (ObligationShown ShownNotice)),
+              clause "GPL-3.0 §6" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
+              clause "GPL-3.0 §1 and §6" (conveyed .&& objectForm) (obliges (ObligationAttested AttestedBuildScripts)),
+              clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              clause "GPL-3.0 §5(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
+              clause "GPL-3.0 §5(c)" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)),
+              clause "GPL-3.0 §5(d)" (conveyed .&& modified) (obliges (ObligationOfProgram OfProgramRuntimeNotices)),
+              clause "§4(c)" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramRuntimeNotices)),
+              clause "§4(d)" (conveyed .&& compiledIn) (obliges (ObligationOfProgram OfProgramRelinkable)),
+              clause "§4(d)(1)" (conveyed .&& combined .&& notC compiledIn) (obliges (ObligationOfProgram OfProgramReplaceable)),
+              clause "§4" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramModificationPermitted)),
+              clause "GPL-3.0 §10" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+              clause "GPL-3.0 §11 and §12" conveyed (obliges (ObligationAttested AttestedNoConflictingObligations)),
+              clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges (ObligationAttested AttestedInstallationInformation))
             ]
           ],
       licenseWholeGrants = [permitsWholeUnder "§2" WholeFormsAny (WholeLicensesOnly gpl3Family)],

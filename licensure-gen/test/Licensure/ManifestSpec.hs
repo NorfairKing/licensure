@@ -12,7 +12,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Form (..))
+import Licensure.License (Form (..), OfProgram (..))
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.TestUtils
@@ -49,6 +49,11 @@ spec = do
         Left _ -> pure ()
         Right override -> expectationFailure (unwords ["Expected a failure, but read:", show (override :: ObligationsOverride)])
 
+  describe "PartOverride" $
+    it "is valid with a declaration only of what a declaration about a program can meet" $
+      [isValid emptyPartOverride {partOverrideDeclared = Map.singleton ofProgram "We do."} | ofProgram <- [OfProgramRelinkable, OfProgramReplaceable]]
+        `shouldBe` [True, False]
+
   describe "Manifest" $ do
     it "reads back any value it writes" $
       forAllValid $ \value ->
@@ -56,7 +61,7 @@ spec = do
 
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty Map.empty,
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",

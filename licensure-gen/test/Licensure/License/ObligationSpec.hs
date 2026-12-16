@@ -15,36 +15,40 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   genValidSpec @Obligation
+  genValidSpec @Shown
+  genValidSpec @Sourced
+  genValidSpec @OfProgram
+  genValidSpec @Attested
 
   -- Every obligation, with one license for what asks for a whole under it.
   let obligations =
-        [ ObligationNotice,
-          ObligationSource,
-          ObligationChangesMarked,
-          ObligationChangesDated,
-          ObligationChangedFiles,
-          ObligationChangesDiff,
-          ObligationChangesSummary,
-          ObligationRelinkable,
-          ObligationCombinedUnder LicenseNameGPL3Only,
-          ObligationNetworkSource,
-          ObligationAdvertisingAcknowledgement,
-          ObligationMaterialsAcknowledgement,
-          ObligationInstallationInformation,
-          ObligationWholeSource,
-          ObligationWholeSourceRedistributable,
-          ObligationModificationPermitted,
-          ObligationEligibleCompilation,
-          ObligationNoParserGenerator,
-          ObligationNoFurtherRestrictions,
-          ObligationNoConflictingObligations,
-          ObligationRuntimeNotices,
-          ObligationChangesLicensed,
-          ObligationBuildScripts,
-          ObligationReplaceable,
-          ObligationDistinctName,
-          ObligationNotSoldAlone,
-          ObligationNoEndorsement
+        [ ObligationShown ShownNotice,
+          ObligationShown ShownChangesMarked,
+          ObligationShown ShownChangesDated,
+          ObligationShown ShownChangedFiles,
+          ObligationShown ShownChangesDiff,
+          ObligationShown ShownChangesSummary,
+          ObligationSourced SourcedSource,
+          ObligationSourced SourcedNetworkSource,
+          ObligationOfProgram OfProgramRelinkable,
+          ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only),
+          ObligationOfProgram OfProgramWholeSource,
+          ObligationOfProgram OfProgramWholeSourceRedistributable,
+          ObligationOfProgram OfProgramModificationPermitted,
+          ObligationOfProgram OfProgramNoParserGenerator,
+          ObligationOfProgram OfProgramRuntimeNotices,
+          ObligationOfProgram OfProgramReplaceable,
+          ObligationAttested AttestedAdvertisingAcknowledgement,
+          ObligationAttested AttestedMaterialsAcknowledgement,
+          ObligationAttested AttestedInstallationInformation,
+          ObligationAttested AttestedEligibleCompilation,
+          ObligationAttested AttestedNoFurtherRestrictions,
+          ObligationAttested AttestedNoConflictingObligations,
+          ObligationAttested AttestedChangesLicensed,
+          ObligationAttested AttestedBuildScripts,
+          ObligationAttested AttestedDistinctName,
+          ObligationAttested AttestedNotSoldAlone,
+          ObligationAttested AttestedNoEndorsement
         ]
 
   describe "Obligation" $ do
@@ -59,7 +63,7 @@ spec = do
 
     it "is, but for the license a whole is asked to be under, among those the tables here are of" $
       forAllValid $ \obligation -> case obligation of
-        ObligationCombinedUnder _ -> pure ()
+        ObligationOfProgram (OfProgramCombinedUnder _) -> pure ()
         -- [allow:HsNoCatchAllOwnSum] Every other obligation is to be in the
         -- tables here, so that one added later fails this until it is.
         _ -> obligations `shouldContain` [obligation]
@@ -74,71 +78,75 @@ spec = do
 
   describe "metBySource" $
     it "takes only a source, and the source offered over a network, to be met by the source of a part coming along" $
-      filter metBySource obligations `shouldBe` [ObligationSource, ObligationNetworkSource]
+      filter metBySource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource]
+
+  describe "metByProgramSource" $
+    it "takes relinking, the source of the whole, and the source offered over a network to be met by the source of the program it is in" $
+      filter metByProgramSource obligations `shouldBe` [ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramWholeSource]
 
   describe "partOfSource" $
     it "takes a source, the source offered over a network, and the scripts that build it to be owed as part of its source" $
-      filter partOfSource obligations `shouldBe` [ObligationSource, ObligationNetworkSource, ObligationBuildScripts]
+      filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationAttested AttestedBuildScripts]
 
   describe "obligationReach" $
     it "reaches the whole of what a part is in only for a whole under its license and for not being a parser generator, and what is ours for what asks of our source or terms" $
       map (\reach -> filter ((== reach) . obligationReach) obligations) [ReachPart, ReachOurs, ReachWhole]
-        `shouldBe` [ [ ObligationNotice,
-                       ObligationSource,
-                       ObligationChangesMarked,
-                       ObligationChangesDated,
-                       ObligationChangedFiles,
-                       ObligationChangesDiff,
-                       ObligationChangesSummary,
-                       ObligationAdvertisingAcknowledgement,
-                       ObligationMaterialsAcknowledgement,
-                       ObligationInstallationInformation,
-                       ObligationChangesLicensed,
-                       ObligationBuildScripts,
-                       ObligationDistinctName,
-                       ObligationNotSoldAlone,
-                       ObligationNoEndorsement
+        `shouldBe` [ [ ObligationShown ShownNotice,
+                       ObligationShown ShownChangesMarked,
+                       ObligationShown ShownChangesDated,
+                       ObligationShown ShownChangedFiles,
+                       ObligationShown ShownChangesDiff,
+                       ObligationShown ShownChangesSummary,
+                       ObligationSourced SourcedSource,
+                       ObligationAttested AttestedAdvertisingAcknowledgement,
+                       ObligationAttested AttestedMaterialsAcknowledgement,
+                       ObligationAttested AttestedInstallationInformation,
+                       ObligationAttested AttestedChangesLicensed,
+                       ObligationAttested AttestedBuildScripts,
+                       ObligationAttested AttestedDistinctName,
+                       ObligationAttested AttestedNotSoldAlone,
+                       ObligationAttested AttestedNoEndorsement
                      ],
-                     [ ObligationRelinkable,
-                       ObligationNetworkSource,
-                       ObligationWholeSource,
-                       ObligationWholeSourceRedistributable,
-                       ObligationModificationPermitted,
-                       ObligationEligibleCompilation,
-                       ObligationNoFurtherRestrictions,
-                       ObligationNoConflictingObligations,
-                       ObligationRuntimeNotices,
-                       ObligationReplaceable
+                     [ ObligationSourced SourcedNetworkSource,
+                       ObligationOfProgram OfProgramRelinkable,
+                       ObligationOfProgram OfProgramWholeSource,
+                       ObligationOfProgram OfProgramWholeSourceRedistributable,
+                       ObligationOfProgram OfProgramModificationPermitted,
+                       ObligationOfProgram OfProgramRuntimeNotices,
+                       ObligationOfProgram OfProgramReplaceable,
+                       ObligationAttested AttestedEligibleCompilation,
+                       ObligationAttested AttestedNoFurtherRestrictions,
+                       ObligationAttested AttestedNoConflictingObligations
                      ],
-                     [ ObligationCombinedUnder LicenseNameGPL3Only,
-                       ObligationNoParserGenerator
+                     [ ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only),
+                       ObligationOfProgram OfProgramNoParserGenerator
                      ]
                    ]
 
   describe "renderOwedObligation" $
     it "names the license a whole is asked to be offered under" $
-      renderOwedObligation (ObligationCombinedUnder LicenseNameAGPL3Only)
+      renderOwedObligation (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))
         `shouldBe` "that the whole of what it is compiled or loaded into is offered under AGPL-3.0-only"
 
   describe "declarationName" $
     it "names every obligation that no licenses page can meet in every case, and only those" $
       filter (isJust . declarationName) obligations
-        `shouldBe` [ ObligationRelinkable,
-                     ObligationAdvertisingAcknowledgement,
-                     ObligationMaterialsAcknowledgement,
-                     ObligationInstallationInformation,
-                     ObligationWholeSourceRedistributable,
-                     ObligationModificationPermitted,
-                     ObligationEligibleCompilation,
-                     ObligationNoParserGenerator,
-                     ObligationNoFurtherRestrictions,
-                     ObligationNoConflictingObligations,
-                     ObligationRuntimeNotices,
-                     ObligationChangesLicensed,
-                     ObligationBuildScripts,
-                     ObligationDistinctName,
-                     ObligationNotSoldAlone,
-                     ObligationNoEndorsement
+        `shouldBe` [ ObligationOfProgram OfProgramRelinkable,
+                     ObligationOfProgram OfProgramWholeSourceRedistributable,
+                     ObligationOfProgram OfProgramModificationPermitted,
+                     ObligationOfProgram OfProgramNoParserGenerator,
+                     ObligationOfProgram OfProgramRuntimeNotices,
+                     ObligationAttested AttestedAdvertisingAcknowledgement,
+                     ObligationAttested AttestedMaterialsAcknowledgement,
+                     ObligationAttested AttestedInstallationInformation,
+                     ObligationAttested AttestedEligibleCompilation,
+                     ObligationAttested AttestedNoFurtherRestrictions,
+                     ObligationAttested AttestedNoConflictingObligations,
+                     ObligationAttested AttestedChangesLicensed,
+                     ObligationAttested AttestedBuildScripts,
+                     ObligationAttested AttestedDistinctName,
+                     ObligationAttested AttestedNotSoldAlone,
+                     ObligationAttested AttestedNoEndorsement
                    ]
 
   describe "parseDeclarationName" $ do

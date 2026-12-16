@@ -49,21 +49,21 @@ gpl2Clauses :: GplVersion -> LicenseName -> [Clause]
 gpl2Clauses version name =
   concat
     [ permitsEverything "§0 to §3",
-      [ clause "§1" (conveyed .&& sourceForm) (obliges ObligationNotice),
-        clause "§1 and §3" (conveyed .&& objectForm) (obliges ObligationNotice),
-        clause "§3" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangedFiles),
-        clause "§2(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
-        clause "§2(b)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
-        clause "§2(b)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-        clause "§2(c)" (conveyed .&& (modified .|| combined)) (obliges ObligationRuntimeNotices),
-        clause "§6" conveyed (obliges ObligationNoFurtherRestrictions)
+      [ clause "§1" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice)),
+        clause "§1 and §3" (conveyed .&& objectForm) (obliges (ObligationShown ShownNotice)),
+        clause "§3" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
+        clause "§2(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangedFiles)),
+        clause "§2(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
+        clause "§2(b)" (conveyed .&& combined) (obliges (ObligationOfProgram (OfProgramCombinedUnder name))),
+        clause "§2(b)" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)),
+        clause "§2(c)" (conveyed .&& (modified .|| combined)) (obliges (ObligationOfProgram OfProgramRuntimeNotices)),
+        clause "§6" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions))
       ],
       case version of
         GplVersion1 -> []
         GplVersion2 ->
-          [ clause "§3" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
-            clause "§7" conveyed (obliges ObligationNoConflictingObligations)
+          [ clause "§3" (conveyed .&& objectForm) (obliges (ObligationAttested AttestedBuildScripts)),
+            clause "§7" conveyed (obliges (ObligationAttested AttestedNoConflictingObligations))
           ]
     ]
 
@@ -111,21 +111,21 @@ gpl3Clauses :: LicenseName -> [Clause]
 gpl3Clauses name =
   concat
     [ permitsEverything "§2, §4, §5 and §6",
-      [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges ObligationNotice),
-        clause "§6" (conveyed .&& objectForm) (obliges ObligationNotice),
-        clause "§6" (conveyed .&& objectForm) (obliges ObligationSource),
-        clause "§1 and §6" (conveyed .&& objectForm) (obliges ObligationBuildScripts),
-        clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesMarked),
-        clause "§5(a)" (conveyed .&& modified) (obliges ObligationChangesDated),
-        clause "§5(c)" (conveyed .&& combined) (obliges (ObligationCombinedUnder name)),
-        clause "§5(c)" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-        clause "§5(d)" (conveyed .&& (modified .|| combined)) (obliges ObligationRuntimeNotices),
-        clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges ObligationInstallationInformation),
+      [ clause "§4 and §5" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice)),
+        clause "§6" (conveyed .&& objectForm) (obliges (ObligationShown ShownNotice)),
+        clause "§6" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
+        clause "§1 and §6" (conveyed .&& objectForm) (obliges (ObligationAttested AttestedBuildScripts)),
+        clause "§5(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+        clause "§5(a)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
+        clause "§5(c)" (conveyed .&& combined) (obliges (ObligationOfProgram (OfProgramCombinedUnder name))),
+        clause "§5(c)" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)),
+        clause "§5(d)" (conveyed .&& (modified .|| combined)) (obliges (ObligationOfProgram OfProgramRuntimeNotices)),
+        clause "§6" (conveyed .&& objectForm .&& userProduct) (obliges (ObligationAttested AttestedInstallationInformation)),
         -- It also covers what §5 asks of an aggregate, that the compilation is
         -- not used to limit the rights of its users beyond what each work
         -- permits.
-        clause "§10" conveyed (obliges ObligationNoFurtherRestrictions),
-        clause "§11 and §12" conveyed (obliges ObligationNoConflictingObligations)
+        clause "§10" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+        clause "§11 and §12" conveyed (obliges (ObligationAttested AttestedNoConflictingObligations))
       ]
     ]
 
@@ -155,12 +155,12 @@ agpl3Clauses name =
   let usedOverNetwork = networkInteraction .&& (combined .|| modified)
    in concat
         [ gpl3Clauses name,
-          [ clause "§13" usedOverNetwork (obliges ObligationNetworkSource),
-            clause "§1 and §13" usedOverNetwork (obliges ObligationBuildScripts),
-            clause "§5(c), as §13 conveys its source to them" (usedOverNetwork .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
-            clause "§10, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
-            clause "§11 and §12, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges ObligationNoConflictingObligations),
-            clause "§13" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder name))
+          [ clause "§13" usedOverNetwork (obliges (ObligationSourced SourcedNetworkSource)),
+            clause "§1 and §13" usedOverNetwork (obliges (ObligationAttested AttestedBuildScripts)),
+            clause "§5(c), as §13 conveys its source to them" (usedOverNetwork .&& modified .&& notC conveyed) (obliges (ObligationAttested AttestedChangesLicensed)),
+            clause "§10, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+            clause "§11 and §12, as §13 conveys its source to them" (usedOverNetwork .&& notC conveyed) (obliges (ObligationAttested AttestedNoConflictingObligations)),
+            clause "§13" (usedOverNetwork .&& combined .&& notC conveyed) (obliges (ObligationOfProgram (OfProgramCombinedUnder name)))
           ]
         ]
 

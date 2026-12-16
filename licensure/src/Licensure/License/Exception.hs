@@ -33,8 +33,8 @@ bisonException22 =
     { exceptionName = ExceptionNameBison22,
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
-        [ clause "its special exception" (conveyed .&& combined) (obliges ObligationNoParserGenerator),
-          clause "its special exception" combined (waives (WaiverAllBut [ObligationNoParserGenerator]))
+        [ clause "its special exception" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramNoParserGenerator)),
+          clause "its special exception" combined (waives (WaiverAllBut [ObligationOfProgram OfProgramNoParserGenerator]))
         ],
       exceptionWholeGrants = [permitsWholeUnder "its special exception" WholeFormsAny WholeLicensesAny]
     }
@@ -51,7 +51,7 @@ gccException20 =
     { exceptionName = ExceptionNameGCC20,
       exceptionLicenses = [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameLGPL2Only, LicenseNameLGPL2OrLater, LicenseNameLGPL21Only, LicenseNameLGPL21OrLater],
       exceptionClauses =
-        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationChangedFiles, ObligationChangesDated, ObligationChangesLicensed]))
+        [ clause "its permission to link the compiled file into combinations" combinedObjectCode (waives (WaiverAllBut [ObligationShown ShownChangedFiles, ObligationShown ShownChangesDated, ObligationAttested AttestedChangesLicensed]))
         ],
       exceptionWholeGrants = [permitsWholeUnder "its permission to link the compiled file into combinations" WholeFormsObjectCode WholeLicensesAny]
     }
@@ -68,8 +68,8 @@ gccException31 =
     { exceptionName = ExceptionNameGCC31,
       exceptionLicenses = [LicenseNameGPL3Only, LicenseNameGPL3OrLater],
       exceptionClauses =
-        [ clause "§1" (conveyed .&& combinedObjectCode) (obliges ObligationEligibleCompilation),
-          clause "§1" combinedObjectCode (waives (WaiverAllBut [ObligationEligibleCompilation]))
+        [ clause "§1" (conveyed .&& combinedObjectCode) (obliges (ObligationAttested AttestedEligibleCompilation)),
+          clause "§1" combinedObjectCode (waives (WaiverAllBut [ObligationAttested AttestedEligibleCompilation]))
         ],
       exceptionWholeGrants = [permitsWholeUnder "§1" WholeFormsObjectCode WholeLicensesAny]
     }

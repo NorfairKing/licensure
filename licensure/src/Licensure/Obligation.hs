@@ -11,8 +11,10 @@ where
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (mapMaybe)
+import Data.Text (Text)
 import Licensure
 import Licensure.License
 import Licensure.Licenses
@@ -68,59 +70,47 @@ data Unmet
     UnmetUndeclared
   deriving (Show, Eq)
 
--- | Why we cannot meet an obligation towards an audience, if we cannot: a
--- notice, a source and what was changed in a part licensure lists, but
--- relinking and offering the whole of what something is part of needs that
--- audience to have the source of what is ours, and what no licenses page can
--- meet needs the policy to declare how we do, which then meets it.
-unmetBy :: Policy -> OurWork -> Audience -> Obligation -> Maybe Unmet
-unmetBy policy ourWork audience obligation =
+-- | Why we cannot meet an obligation towards an audience, if we cannot, given
+-- the declarations that hold of the whole it is owed in: a licenses page
+-- shows a notice and what was changed in a part, and the source of a part
+-- comes along, but relinking and offering the whole of what something is
+-- part of needs that audience to have the source of the program it is part
+-- of, and what only a declaration can meet needs one that holds there.
+unmetBy :: Policy -> Map Obligation Text -> OurWork -> Audience -> Obligation -> Maybe Unmet
+unmetBy policy declared ourWork audience obligation =
   let ownSource = case audienceOwnSource audience of
         OwnSourceReceived -> Nothing
         OwnSourceWithheld -> Just UnmetWithoutOwnSource
-   in case Map.lookup obligation (policyDeclared policy) of
+   in case Map.lookup obligation declared of
         Just _ -> Nothing
         Nothing -> case obligation of
-          ObligationNotice -> Nothing
-          ObligationSource -> Nothing
-          ObligationChangesMarked -> Nothing
-          ObligationChangesDated -> Nothing
-          ObligationChangedFiles -> Nothing
-          ObligationChangesDiff -> Nothing
-          ObligationChangesSummary -> Nothing
-          -- The LGPL lets what is compiled in be relinked from its object
-          -- files as well as from its source.
-          ObligationRelinkable -> case audienceOwnSource audience of
-            OwnSourceReceived -> Nothing
-            OwnSourceWithheld -> Just UnmetWithoutRelinking
-          ObligationNetworkSource -> ownSource
-          ObligationWholeSource -> ownSource
-          ObligationCombinedUnder license -> case ourWorkIncompatibility policy ourWork license of
-            Nothing -> ownSource
-            Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
-          ObligationAdvertisingAcknowledgement -> Just UnmetUndeclared
-          ObligationMaterialsAcknowledgement -> Just UnmetUndeclared
-          ObligationInstallationInformation -> Just UnmetUndeclared
-          ObligationEligibleCompilation -> Just UnmetUndeclared
-          ObligationNoParserGenerator -> Just UnmetUndeclared
-          ObligationNoFurtherRestrictions -> Just UnmetUndeclared
-          ObligationNoConflictingObligations -> Just UnmetUndeclared
-          ObligationRuntimeNotices -> Just UnmetUndeclared
-          ObligationChangesLicensed -> Just UnmetUndeclared
-          ObligationBuildScripts -> Just UnmetUndeclared
-          ObligationDistinctName -> Just UnmetUndeclared
-          ObligationNotSoldAlone -> Just UnmetUndeclared
-          ObligationNoEndorsement -> Just UnmetUndeclared
-          -- What nixpkgs builds loads a library from a file of its own,
-          -- which LD_LIBRARY_PATH, or a rebuild with a modified version of
-          -- it, replaces.
-          ObligationReplaceable -> Nothing
-          -- What is ours is licensed only under licenses that permit every
-          -- act, which lets anyone modify it and reverse engineer it.
-          ObligationModificationPermitted -> case ourWork of
-            OurWorkLicensed _ -> Nothing
-            OurWorkProprietary -> Just UnmetUndeclared
-          -- And lets anyone redistribute its source.
-          ObligationWholeSourceRedistributable -> case ourWork of
-            OurWorkLicensed _ -> Nothing
-            OurWorkProprietary -> Just UnmetUndeclared
+          ObligationShown _ -> Nothing
+          ObligationSourced sourced -> case sourced of
+            SourcedSource -> Nothing
+            SourcedNetworkSource -> ownSource
+          ObligationOfProgram ofProgram -> case ofProgram of
+            OfProgramCombinedUnder license -> case ourWorkIncompatibility policy ourWork license of
+              Nothing -> ownSource
+              Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
+            -- The LGPL lets what is compiled in be relinked from its object
+            -- files as well as from its source.
+            OfProgramRelinkable -> case audienceOwnSource audience of
+              OwnSourceReceived -> Nothing
+              OwnSourceWithheld -> Just UnmetWithoutRelinking
+            OfProgramWholeSource -> ownSource
+            -- What is licensed only under licenses that permit every act may
+            -- be modified, reverse engineered, and its source redistributed
+            -- by anyone.
+            OfProgramWholeSourceRedistributable -> case ourWork of
+              OurWorkLicensed _ -> Nothing
+              OurWorkProprietary -> Just UnmetUndeclared
+            OfProgramModificationPermitted -> case ourWork of
+              OurWorkLicensed _ -> Nothing
+              OurWorkProprietary -> Just UnmetUndeclared
+            -- What nixpkgs builds loads a library from a file of its own,
+            -- which LD_LIBRARY_PATH, or a rebuild with a modified version of
+            -- it, replaces.
+            OfProgramReplaceable -> Nothing
+            OfProgramRuntimeNotices -> Just UnmetUndeclared
+            OfProgramNoParserGenerator -> Just UnmetUndeclared
+          ObligationAttested _ -> Just UnmetUndeclared

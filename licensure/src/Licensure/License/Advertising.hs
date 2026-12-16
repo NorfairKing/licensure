@@ -26,9 +26,9 @@ advertisingLicense name noticeCitation advertisingCitation endorsementCitation =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause noticeCitation conveyed (obliges ObligationNotice),
-              clause advertisingCitation advertised (obliges ObligationAdvertisingAcknowledgement),
-              clause endorsementCitation advertised (obliges ObligationNoEndorsement)
+            [ clause noticeCitation conveyed (obliges (ObligationShown ShownNotice)),
+              clause advertisingCitation advertised (obliges (ObligationAttested AttestedAdvertisingAcknowledgement)),
+              clause endorsementCitation advertised (obliges (ObligationAttested AttestedNoEndorsement))
             ]
           ],
       licenseWholeGrants = [],
@@ -53,10 +53,10 @@ bsd43Tahoe =
         [ clause "its permission notice" always (permits ActRun),
           clause "its permission notice" always (permits ActConvey),
           clause "its permission notice" always (permits ActCombine),
-          clause "that the notice is duplicated in all forms" conveyed (obliges ObligationNotice),
-          clause "that documentation and other materials acknowledge the University" (conveyed .|| networkInteraction) (obliges ObligationMaterialsAcknowledgement),
-          clause "that advertising materials acknowledge the University" advertised (obliges ObligationAdvertisingAcknowledgement),
-          clause "its permission notice" advertised (obliges ObligationNoEndorsement)
+          clause "that the notice is duplicated in all forms" conveyed (obliges (ObligationShown ShownNotice)),
+          clause "that documentation and other materials acknowledge the University" (conveyed .|| networkInteraction) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that advertising materials acknowledge the University" advertised (obliges (ObligationAttested AttestedAdvertisingAcknowledgement)),
+          clause "its permission notice" advertised (obliges (ObligationAttested AttestedNoEndorsement))
         ],
       licenseWholeGrants = [],
       licenseVersions = []
@@ -73,7 +73,7 @@ bsd43Tahoe =
 openSSL :: License
 openSSL =
   let license = advertisingLicense LicenseNameOpenSSL "conditions 1 and 2" "condition 3" "condition 4"
-   in license {licenseClauses = licenseClauses license ++ [clause "condition 5" (conveyed .&& (modified .|| combined)) (obliges ObligationDistinctName)]}
+   in license {licenseClauses = licenseClauses license ++ [clause "condition 5" (conveyed .&& (modified .|| combined)) (obliges (ObligationAttested AttestedDistinctName))]}
 
 -- | The license of RSA's MD5, which grants copying and using what it covers,
 -- which licensure takes to grant giving copies of it, and making and using
@@ -89,10 +89,10 @@ rsaMD =
           clause "its license to make and use derivative works" always (permits ActModify),
           clause "its license to copy and use it" always (permits ActCombine),
           clause "its license to copy and use it" (notC modified) (permits ActConvey),
-          clause "that the notice is retained in copies" conveyed (obliges ObligationNotice),
-          clause "that material mentioning it identifies it as RSA's" ((conveyed .|| networkInteraction) .&& notC modified) (obliges ObligationMaterialsAcknowledgement),
-          clause "that material mentioning a derived work identifies it as derived from RSA's" ((conveyed .|| networkInteraction) .&& modified) (obliges ObligationMaterialsAcknowledgement),
-          clause "that material mentioning it identifies it as RSA's" advertised (obliges ObligationAdvertisingAcknowledgement)
+          clause "that the notice is retained in copies" conveyed (obliges (ObligationShown ShownNotice)),
+          clause "that material mentioning it identifies it as RSA's" ((conveyed .|| networkInteraction) .&& notC modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that material mentioning a derived work identifies it as derived from RSA's" ((conveyed .|| networkInteraction) .&& modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that material mentioning it identifies it as RSA's" advertised (obliges (ObligationAttested AttestedAdvertisingAcknowledgement))
         ],
       licenseWholeGrants = [],
       licenseVersions = []

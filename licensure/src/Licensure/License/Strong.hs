@@ -23,21 +23,21 @@ eupl12 =
       licenseClauses =
         concat
           [ permitsEverything "Article 2",
-            [ clause "Article 5, Attribution right" conveyed (obliges ObligationNotice),
-              clause "Article 5, Provision of Source Code" conveyed (obliges ObligationSource),
-              clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesMarked),
-              clause "Article 5, Attribution right" (conveyed .&& modified) (obliges ObligationChangesDated),
-              clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationCombinedUnder LicenseNameEUPL12)),
-              clause "Article 5, Copyleft clause" conveyed (obliges ObligationNoFurtherRestrictions),
-              clause "Article 5, Copyleft clause" (conveyed .&& modified) (obliges ObligationChangesLicensed),
-              clause "Article 5, Attribution right, as Article 1 counts access over a network" networkInteraction (obliges ObligationNotice),
-              clause "Article 5, Provision of Source Code, as Article 1 counts access over a network" networkInteraction (obliges ObligationSource),
-              clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges ObligationChangesMarked),
-              clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges ObligationChangesDated),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges ObligationNetworkSource),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& notC conveyed) (obliges ObligationNoFurtherRestrictions),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& modified .&& notC conveyed) (obliges ObligationChangesLicensed),
-              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationCombinedUnder LicenseNameEUPL12))
+            [ clause "Article 5, Attribution right" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "Article 5, Provision of Source Code" conveyed (obliges (ObligationSourced SourcedSource)),
+              clause "Article 5, Attribution right" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              clause "Article 5, Attribution right" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
+              clause "Article 5, Copyleft clause" (conveyed .&& combined) (obliges (ObligationOfProgram (OfProgramCombinedUnder LicenseNameEUPL12))),
+              clause "Article 5, Copyleft clause" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+              clause "Article 5, Copyleft clause" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)),
+              clause "Article 5, Attribution right, as Article 1 counts access over a network" networkInteraction (obliges (ObligationShown ShownNotice)),
+              clause "Article 5, Provision of Source Code, as Article 1 counts access over a network" networkInteraction (obliges (ObligationSourced SourcedSource)),
+              clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              clause "Article 5, Attribution right, as Article 1 counts access over a network" (networkInteraction .&& modified) (obliges (ObligationShown ShownChangesDated)),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined) (obliges (ObligationSourced SourcedNetworkSource)),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& notC conveyed) (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& modified .&& notC conveyed) (obliges (ObligationAttested AttestedChangesLicensed)),
+              clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationOfProgram (OfProgramCombinedUnder LicenseNameEUPL12)))
             ]
           ],
       -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
@@ -60,11 +60,11 @@ sleepycat =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause "conditions 1 and 2" conveyed (obliges ObligationNotice),
-              clause "condition 3" conveyed (obliges ObligationSource),
-              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSource),
-              clause "condition 3" (conveyed .&& combined) (obliges ObligationWholeSourceRedistributable),
-              clause "the conditions of its University notices" advertised (obliges ObligationNoEndorsement)
+            [ clause "conditions 1 and 2" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "condition 3" conveyed (obliges (ObligationSourced SourcedSource)),
+              clause "condition 3" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramWholeSource)),
+              clause "condition 3" (conveyed .&& combined) (obliges (ObligationOfProgram OfProgramWholeSourceRedistributable)),
+              clause "the conditions of its University notices" advertised (obliges (ObligationAttested AttestedNoEndorsement))
             ]
           ],
       licenseWholeGrants = [permitsWholeUnder "its permission notice" WholeFormsAny WholeLicensesAny],

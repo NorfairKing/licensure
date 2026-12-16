@@ -23,12 +23,12 @@ ccBY4 =
       licenseClauses =
         concat
           [ permitsEverything "§2(a)",
-            [ clause "§3(a)" conveyed (obliges ObligationNotice),
-              clause "§3(a)(1)(B)" (conveyed .&& modified) (obliges ObligationChangesMarked),
-              clause "§3(a), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNotice),
-              clause "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction .&& modified) (obliges ObligationChangesMarked),
-              clause "§2(a)(5)(B) and §3(a)(4)" conveyed (obliges ObligationNoFurtherRestrictions),
-              clause "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges ObligationNoFurtherRestrictions)
+            [ clause "§3(a)" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "§3(a)(1)(B)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              clause "§3(a), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges (ObligationShown ShownNotice)),
+              clause "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              clause "§2(a)(5)(B) and §3(a)(4)" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
+              clause "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges (ObligationAttested AttestedNoFurtherRestrictions))
             ]
           ],
       licenseWholeGrants = [permitsWholeUnder "§2(a)(1)(B) and §3(a)(4)" WholeFormsAny (WholeLicensesOnly gpl2Family)],
@@ -48,11 +48,11 @@ ofl11 =
       licenseClauses =
         concat
           [ permitsEverything "its permission notice",
-            [ clause "condition 2" conveyed (obliges ObligationNotice),
-              clause "condition 1" (conveyed .&& commercial) (obliges ObligationNotSoldAlone),
-              clause "condition 3" (conveyed .&& modified) (obliges ObligationDistinctName),
-              clause "condition 4" (advertised .&& modified) (obliges ObligationNoEndorsement),
-              clause "condition 5" conveyed (obliges ObligationNoFurtherRestrictions)
+            [ clause "condition 2" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "condition 1" (conveyed .&& commercial) (obliges (ObligationAttested AttestedNotSoldAlone)),
+              clause "condition 3" (conveyed .&& modified) (obliges (ObligationAttested AttestedDistinctName)),
+              clause "condition 4" (advertised .&& modified) (obliges (ObligationAttested AttestedNoEndorsement)),
+              clause "condition 5" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions))
             ]
           ],
       licenseWholeGrants = [],

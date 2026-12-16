@@ -62,7 +62,7 @@ instance GenValid Manifest where
 -- | With at least one audience, as every policy has, and declarations only
 -- of what a declaration can meet.
 instance GenValid Policy where
-  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid
+  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid <*> (Map.filterWithKey (\ofProgram _ -> isJust (declarationName (ObligationOfProgram ofProgram))) <$> genValid)
 
 -- | Checked, because an audience must receive, use or be advertised
 -- something.
@@ -128,6 +128,22 @@ instance GenValid Obligation where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
+instance GenValid Shown where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Sourced where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid OfProgram where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Attested where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
 instance GenValid StorePath where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
@@ -137,7 +153,7 @@ instance GenValid Package where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid PartOverride where
-  genValid = genValidStructurallyWithoutExtraChecking
+  genValid = (\override -> override {partOverrideDeclared = Map.filterWithKey (\ofProgram _ -> isJust (declarationName (ObligationOfProgram ofProgram))) (partOverrideDeclared override)}) <$> genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid UseOverride where

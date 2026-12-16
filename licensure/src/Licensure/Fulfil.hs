@@ -46,7 +46,7 @@ import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Changes
 import Licensure.Fulfilments
-import Licensure.License.Obligation (Obligation (..), metBySource)
+import Licensure.License.Obligation (Obligation (..), Shown (..), metBySource)
 import Licensure.Manifest (Origin (..), StorePath (..))
 import Licensure.Obligations
 import Path
@@ -248,7 +248,7 @@ changesFor inputs date part =
         (False, _) -> Right Nothing
         (True, Nothing) -> Left [FulfilProblemChangesUnrecorded name]
         (True, Just []) -> Left [FulfilProblemChangesUnrecorded name]
-        (True, Just recorded) -> case (owes ObligationChangesDated, date) of
+        (True, Just recorded) -> case (owes (ObligationShown ShownChangesDated), date) of
           (True, Nothing) -> Left [FulfilProblemNoChangesDate name]
           (dated, _) ->
             let records = map recordedChangesRecord recorded
@@ -256,9 +256,9 @@ changesFor inputs date part =
                   ( Just
                       Changes
                         { changesDate = if dated then date else Nothing,
-                          changesFiles = if owes ObligationChangedFiles then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
-                          changesDiff = if owes ObligationChangesDiff then Just (Text.concat [fileDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]) else Nothing,
-                          changesSummary = if owes ObligationChangesSummary then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
+                          changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
+                          changesDiff = if owes (ObligationShown ShownChangesDiff) then Just (Text.concat [fileDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]) else Nothing,
+                          changesSummary = if owes (ObligationShown ShownChangesSummary) then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
                         }
                   )
 
@@ -439,11 +439,11 @@ owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (
 -- | Whether any audience is owed anything of the changes made to a part, for
 -- itself or for the code of others it holds, which they are made to as well.
 owesChanges :: OwedPart -> Bool
-owesChanges part = any (any (any (`elem` [ObligationChangesMarked, ObligationChangesDated, ObligationChangedFiles, ObligationChangesDiff, ObligationChangesSummary]))) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
+owesChanges part = any (any (any (`elem` [ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]))) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
 -- | Whether any audience is owed a notice.
 owesNotice :: Map Text [Obligation] -> Bool
-owesNotice = any (ObligationNotice `elem`)
+owesNotice = any (ObligationShown ShownNotice `elem`)
 
 -- | Whether a part owes its source to any audience, for itself or for the
 -- code of others it holds, which comes along with it.

@@ -2,14 +2,19 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What a license can oblige us to, and what holds of each obligation
--- whichever license it comes from, each as one function over every
+-- | What a license can oblige us to, by how it is met, and what holds of each
+-- obligation whichever license it comes from, each as one function over every
 -- obligation.
 module Licensure.License.Obligation
   ( Obligation (..),
+    Shown (..),
+    Sourced (..),
+    OfProgram (..),
+    Attested (..),
     renderObligation,
     parseObligation,
     metBySource,
+    metByProgramSource,
     partOfSource,
     Reach (..),
     obligationReach,
@@ -26,91 +31,123 @@ import Data.Validity
 import GHC.Generics (Generic)
 import Licensure.LicenseName
 
--- | What a license can oblige us to towards an audience.
+-- | What a license can oblige us to towards an audience, by how it is met.
 data Obligation
+  = -- | What a licenses page shows.
+    ObligationShown !Shown
+  | -- | What the sources that come along with what is distributed give.
+    ObligationSourced !Sourced
+  | -- | What a license asks of the program its code is compiled or loaded
+    -- into: of what is ours, or of a program of others in its own whole.
+    -- Only the source and the terms of that program, or a declaration about
+    -- that program, can meet it.
+    ObligationOfProgram !OfProgram
+  | -- | What only we can say of how we distribute what we do, whichever
+    -- program it is part of, which the policy declares.
+    ObligationAttested !Attested
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Obligation
+
+data Shown
   = -- | Show its notice: its copyright and license text.
-    ObligationNotice
-  | -- | Make its corresponding source available.
-    ObligationSource
+    ShownNotice
   | -- | A notice that it was modified, where it was.
-    ObligationChangesMarked
+    ShownChangesMarked
   | -- | The date of the changes made to it, where it was modified.
-    ObligationChangesDated
+    ShownChangesDated
   | -- | Notices naming the files changed in it, where it was modified.
-    ObligationChangedFiles
+    ShownChangedFiles
   | -- | How its files were changed, where it was modified.
-    ObligationChangesDiff
+    ShownChangesDiff
   | -- | A brief summary of the changes made to it, where it was modified.
-    ObligationChangesSummary
-  | -- | Make it possible to relink what it is compiled into with a modified
-    -- version of it.
-    ObligationRelinkable
-  | -- | Offer the whole of what it is compiled into or loaded into under this
-    -- license.
-    ObligationCombinedUnder !LicenseName
+    ShownChangesSummary
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Shown
+
+data Sourced
+  = -- | Make its corresponding source available.
+    SourcedSource
   | -- | Offer its source, and that of what it is part of, to those who use it
     -- over a network.
-    ObligationNetworkSource
-  | -- | Acknowledge it in advertising that mentions what it does.
-    ObligationAdvertisingAcknowledgement
-  | -- | Acknowledge it, worded as its license asks, in the documentation and
-    -- other material that comes with what it is part of or mentions it.
-    ObligationMaterialsAcknowledgement
-  | -- | Give what is needed to install a modified version of it in the
-    -- consumer product it comes in.
-    ObligationInstallationInformation
+    SourcedNetworkSource
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Sourced
+
+data OfProgram
+  = -- | Make it possible to relink what it is compiled into with a modified
+    -- version of it.
+    OfProgramRelinkable
+  | -- | Offer the whole of what it is compiled into or loaded into under this
+    -- license.
+    OfProgramCombinedUnder !LicenseName
   | -- | Make the source of what it is compiled or loaded into available,
     -- without that being offered under its license.
-    ObligationWholeSource
+    OfProgramWholeSource
   | -- | That the source of what it is compiled or loaded into is freely
     -- redistributable, under reasonable conditions.
-    ObligationWholeSourceRedistributable
+    OfProgramWholeSourceRedistributable
   | -- | Offer what it is compiled or loaded into under terms that permit
     -- modifying that for one's own use, and reverse engineering to debug
     -- such modifications.
-    ObligationModificationPermitted
+    OfProgramModificationPermitted
+  | -- | That what it is part of is not itself a parser generator that uses it
+    -- as a parser skeleton, which is the condition of Bison's exception.
+    OfProgramNoParserGenerator
+  | -- | That what it is part of, where it shows copyright notices as it runs, or
+    -- reads commands interactively, shows among them those its license asks
+    -- for.
+    OfProgramRuntimeNotices
+  | -- | That what loads it uses the copy of it on their system, which they can
+    -- replace with a modified version of it.
+    OfProgramReplaceable
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity OfProgram
+
+data Attested
+  = -- | Acknowledge it in advertising that mentions what it does.
+    AttestedAdvertisingAcknowledgement
+  | -- | Acknowledge it, worded as its license asks, in the documentation and
+    -- other material that comes with what it is part of or mentions it.
+    AttestedMaterialsAcknowledgement
+  | -- | Give what is needed to install a modified version of it in the
+    -- consumer product it comes in.
+    AttestedInstallationInformation
   | -- | That everything it is compiled into was compiled by what GCC's runtime
     -- exception calls an Eligible Compilation Process: by GCC, or by other
     -- GPL-compatible software, without a plugin or other tool that is not.
     -- It is the condition of that exception, which licensure cannot see, so
     -- it is owed where the exception is taken to hold.
-    ObligationEligibleCompilation
-  | -- | That what it is part of is not itself a parser generator that uses it
-    -- as a parser skeleton, which is the condition of Bison's exception.
-    ObligationNoParserGenerator
+    AttestedEligibleCompilation
   | -- | That no terms of ours, nor any technical measure, restrict what its
     -- license lets those who receive it do with it.
-    ObligationNoFurtherRestrictions
+    AttestedNoFurtherRestrictions
   | -- | That no patent license, judgment or other obligation of ours conflicts
     -- with what its license asks, or limits the rights it gives those who
     -- receive it.
-    ObligationNoConflictingObligations
-  | -- | That what it is part of, where it shows copyright notices as it runs, or
-    -- reads commands interactively, shows among them those its license asks
-    -- for.
-    ObligationRuntimeNotices
+    AttestedNoConflictingObligations
   | -- | That the changes made to it are offered under its license, as it asks of
     -- a modified version, or meet what else it allows a modified version to
     -- be distributed on.
-    ObligationChangesLicensed
+    AttestedChangesLicensed
   | -- | The scripts that control its compilation and installation, with its
     -- source, which its license counts as part of that.
-    ObligationBuildScripts
-  | -- | That what loads it uses the copy of it on their system, which they can
-    -- replace with a modified version of it.
-    ObligationReplaceable
+    AttestedBuildScripts
   | -- | That a modified version of it, or what is derived from it, is not named
     -- or labelled so as to be taken for the original, by the names its license
     -- reserves.
-    ObligationDistinctName
+    AttestedDistinctName
   | -- | That it is not sold by itself, nor licensed for a fee of its own.
-    ObligationNotSoldAlone
+    AttestedNotSoldAlone
   | -- | That the names its license reserves are not used to endorse or promote
     -- what holds it without permission.
-    ObligationNoEndorsement
+    AttestedNoEndorsement
   deriving (Show, Eq, Ord, Generic)
 
-instance Validity Obligation
+instance Validity Attested
 
 instance HasCodec Obligation where
   codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
@@ -118,63 +155,67 @@ instance HasCodec Obligation where
 {-# ANN renderObligation ("DisableMutations" :: String) #-}
 renderObligation :: Obligation -> Text
 renderObligation = \case
-  ObligationNotice -> "notice"
-  ObligationSource -> "source"
-  ObligationChangesMarked -> "changes-marked"
-  ObligationChangesDated -> "changes-dated"
-  ObligationChangedFiles -> "changed-files"
-  ObligationChangesDiff -> "changes-diff"
-  ObligationChangesSummary -> "changes-summary"
-  ObligationRelinkable -> "relinkable"
-  ObligationCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
-  ObligationNetworkSource -> "network-source"
-  ObligationAdvertisingAcknowledgement -> "advertising-acknowledgement"
-  ObligationMaterialsAcknowledgement -> "materials-acknowledgement"
-  ObligationInstallationInformation -> "installation-information"
-  ObligationWholeSource -> "whole-source"
-  ObligationWholeSourceRedistributable -> "whole-source-redistributable"
-  ObligationModificationPermitted -> "modification-permitted"
-  ObligationEligibleCompilation -> "eligible-compilation"
-  ObligationNoParserGenerator -> "no-parser-generator"
-  ObligationNoFurtherRestrictions -> "no-further-restrictions"
-  ObligationNoConflictingObligations -> "no-conflicting-obligations"
-  ObligationRuntimeNotices -> "runtime-notices"
-  ObligationChangesLicensed -> "changes-licensed"
-  ObligationBuildScripts -> "build-scripts"
-  ObligationReplaceable -> "replaceable"
-  ObligationDistinctName -> "distinct-name"
-  ObligationNotSoldAlone -> "not-sold-alone"
-  ObligationNoEndorsement -> "no-endorsement"
+  ObligationShown shown -> case shown of
+    ShownNotice -> "notice"
+    ShownChangesMarked -> "changes-marked"
+    ShownChangesDated -> "changes-dated"
+    ShownChangedFiles -> "changed-files"
+    ShownChangesDiff -> "changes-diff"
+    ShownChangesSummary -> "changes-summary"
+  ObligationSourced sourced -> case sourced of
+    SourcedSource -> "source"
+    SourcedNetworkSource -> "network-source"
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
+    OfProgramRelinkable -> "relinkable"
+    OfProgramWholeSource -> "whole-source"
+    OfProgramWholeSourceRedistributable -> "whole-source-redistributable"
+    OfProgramModificationPermitted -> "modification-permitted"
+    OfProgramReplaceable -> "replaceable"
+    OfProgramRuntimeNotices -> "runtime-notices"
+    OfProgramNoParserGenerator -> "no-parser-generator"
+  ObligationAttested attested -> case attested of
+    AttestedAdvertisingAcknowledgement -> "advertising-acknowledgement"
+    AttestedMaterialsAcknowledgement -> "materials-acknowledgement"
+    AttestedInstallationInformation -> "installation-information"
+    AttestedEligibleCompilation -> "eligible-compilation"
+    AttestedNoFurtherRestrictions -> "no-further-restrictions"
+    AttestedNoConflictingObligations -> "no-conflicting-obligations"
+    AttestedChangesLicensed -> "changes-licensed"
+    AttestedBuildScripts -> "build-scripts"
+    AttestedDistinctName -> "distinct-name"
+    AttestedNotSoldAlone -> "not-sold-alone"
+    AttestedNoEndorsement -> "no-endorsement"
 
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
-  "notice" -> Just ObligationNotice
-  "source" -> Just ObligationSource
-  "changes-marked" -> Just ObligationChangesMarked
-  "changes-dated" -> Just ObligationChangesDated
-  "changed-files" -> Just ObligationChangedFiles
-  "changes-diff" -> Just ObligationChangesDiff
-  "changes-summary" -> Just ObligationChangesSummary
-  "relinkable" -> Just ObligationRelinkable
-  "network-source" -> Just ObligationNetworkSource
-  "advertising-acknowledgement" -> Just ObligationAdvertisingAcknowledgement
-  "materials-acknowledgement" -> Just ObligationMaterialsAcknowledgement
-  "installation-information" -> Just ObligationInstallationInformation
-  "whole-source" -> Just ObligationWholeSource
-  "whole-source-redistributable" -> Just ObligationWholeSourceRedistributable
-  "modification-permitted" -> Just ObligationModificationPermitted
-  "eligible-compilation" -> Just ObligationEligibleCompilation
-  "no-parser-generator" -> Just ObligationNoParserGenerator
-  "no-further-restrictions" -> Just ObligationNoFurtherRestrictions
-  "no-conflicting-obligations" -> Just ObligationNoConflictingObligations
-  "runtime-notices" -> Just ObligationRuntimeNotices
-  "changes-licensed" -> Just ObligationChangesLicensed
-  "build-scripts" -> Just ObligationBuildScripts
-  "replaceable" -> Just ObligationReplaceable
-  "distinct-name" -> Just ObligationDistinctName
-  "not-sold-alone" -> Just ObligationNotSoldAlone
-  "no-endorsement" -> Just ObligationNoEndorsement
-  name -> ObligationCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
+  "notice" -> Just (ObligationShown ShownNotice)
+  "changes-marked" -> Just (ObligationShown ShownChangesMarked)
+  "changes-dated" -> Just (ObligationShown ShownChangesDated)
+  "changed-files" -> Just (ObligationShown ShownChangedFiles)
+  "changes-diff" -> Just (ObligationShown ShownChangesDiff)
+  "changes-summary" -> Just (ObligationShown ShownChangesSummary)
+  "source" -> Just (ObligationSourced SourcedSource)
+  "network-source" -> Just (ObligationSourced SourcedNetworkSource)
+  "relinkable" -> Just (ObligationOfProgram OfProgramRelinkable)
+  "whole-source" -> Just (ObligationOfProgram OfProgramWholeSource)
+  "whole-source-redistributable" -> Just (ObligationOfProgram OfProgramWholeSourceRedistributable)
+  "modification-permitted" -> Just (ObligationOfProgram OfProgramModificationPermitted)
+  "replaceable" -> Just (ObligationOfProgram OfProgramReplaceable)
+  "runtime-notices" -> Just (ObligationOfProgram OfProgramRuntimeNotices)
+  "no-parser-generator" -> Just (ObligationOfProgram OfProgramNoParserGenerator)
+  "advertising-acknowledgement" -> Just (ObligationAttested AttestedAdvertisingAcknowledgement)
+  "materials-acknowledgement" -> Just (ObligationAttested AttestedMaterialsAcknowledgement)
+  "installation-information" -> Just (ObligationAttested AttestedInstallationInformation)
+  "eligible-compilation" -> Just (ObligationAttested AttestedEligibleCompilation)
+  "no-further-restrictions" -> Just (ObligationAttested AttestedNoFurtherRestrictions)
+  "no-conflicting-obligations" -> Just (ObligationAttested AttestedNoConflictingObligations)
+  "changes-licensed" -> Just (ObligationAttested AttestedChangesLicensed)
+  "build-scripts" -> Just (ObligationAttested AttestedBuildScripts)
+  "distinct-name" -> Just (ObligationAttested AttestedDistinctName)
+  "not-sold-alone" -> Just (ObligationAttested AttestedNotSoldAlone)
+  "no-endorsement" -> Just (ObligationAttested AttestedNoEndorsement)
+  name -> ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
 -- | Whether an obligation is met by the source of a part coming along: its
 -- own, which comes with its patches, and which is what is offered to those
@@ -183,66 +224,31 @@ parseObligation = \case
 -- licenses page lists what of them is owed instead.
 metBySource :: Obligation -> Bool
 metBySource = \case
-  ObligationNotice -> False
-  ObligationSource -> True
-  ObligationChangesMarked -> False
-  ObligationChangesDated -> False
-  ObligationChangedFiles -> False
-  ObligationChangesDiff -> False
-  ObligationChangesSummary -> False
-  ObligationRelinkable -> False
-  ObligationCombinedUnder _ -> False
-  ObligationNetworkSource -> True
-  ObligationAdvertisingAcknowledgement -> False
-  ObligationMaterialsAcknowledgement -> False
-  ObligationInstallationInformation -> False
-  ObligationWholeSource -> False
-  ObligationWholeSourceRedistributable -> False
-  ObligationModificationPermitted -> False
-  ObligationEligibleCompilation -> False
-  ObligationNoParserGenerator -> False
-  ObligationNoFurtherRestrictions -> False
-  ObligationNoConflictingObligations -> False
-  ObligationRuntimeNotices -> False
-  ObligationChangesLicensed -> False
-  ObligationBuildScripts -> False
-  ObligationReplaceable -> False
-  ObligationDistinctName -> False
-  ObligationNotSoldAlone -> False
-  ObligationNoEndorsement -> False
+  ObligationShown _ -> False
+  ObligationSourced _ -> True
+  ObligationOfProgram _ -> False
+  ObligationAttested _ -> False
 
 -- | Whether an obligation is owed as part of the source of a part, so that
 -- where that is not owed, such as where it is offered otherwise, neither is
 -- it.
 partOfSource :: Obligation -> Bool
 partOfSource = \case
-  ObligationNotice -> False
-  ObligationSource -> True
-  ObligationChangesMarked -> False
-  ObligationChangesDated -> False
-  ObligationChangedFiles -> False
-  ObligationChangesDiff -> False
-  ObligationChangesSummary -> False
-  ObligationRelinkable -> False
-  ObligationCombinedUnder _ -> False
-  ObligationNetworkSource -> True
-  ObligationAdvertisingAcknowledgement -> False
-  ObligationMaterialsAcknowledgement -> False
-  ObligationInstallationInformation -> False
-  ObligationWholeSource -> False
-  ObligationWholeSourceRedistributable -> False
-  ObligationModificationPermitted -> False
-  ObligationEligibleCompilation -> False
-  ObligationNoParserGenerator -> False
-  ObligationNoFurtherRestrictions -> False
-  ObligationNoConflictingObligations -> False
-  ObligationRuntimeNotices -> False
-  ObligationChangesLicensed -> False
-  ObligationBuildScripts -> True
-  ObligationReplaceable -> False
-  ObligationDistinctName -> False
-  ObligationNotSoldAlone -> False
-  ObligationNoEndorsement -> False
+  ObligationShown _ -> False
+  ObligationSourced _ -> True
+  ObligationOfProgram _ -> False
+  ObligationAttested attested -> case attested of
+    AttestedAdvertisingAcknowledgement -> False
+    AttestedMaterialsAcknowledgement -> False
+    AttestedInstallationInformation -> False
+    AttestedEligibleCompilation -> False
+    AttestedNoFurtherRestrictions -> False
+    AttestedNoConflictingObligations -> False
+    AttestedChangesLicensed -> False
+    AttestedBuildScripts -> True
+    AttestedDistinctName -> False
+    AttestedNotSoldAlone -> False
+    AttestedNoEndorsement -> False
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
@@ -257,33 +263,31 @@ data Reach
 
 obligationReach :: Obligation -> Reach
 obligationReach = \case
-  ObligationNotice -> ReachPart
-  ObligationSource -> ReachPart
-  ObligationChangesMarked -> ReachPart
-  ObligationChangesDated -> ReachPart
-  ObligationChangedFiles -> ReachPart
-  ObligationChangesDiff -> ReachPart
-  ObligationChangesSummary -> ReachPart
-  ObligationRelinkable -> ReachOurs
-  ObligationCombinedUnder _ -> ReachWhole
-  ObligationNetworkSource -> ReachOurs
-  ObligationAdvertisingAcknowledgement -> ReachPart
-  ObligationMaterialsAcknowledgement -> ReachPart
-  ObligationInstallationInformation -> ReachPart
-  ObligationWholeSource -> ReachOurs
-  ObligationWholeSourceRedistributable -> ReachOurs
-  ObligationModificationPermitted -> ReachOurs
-  ObligationEligibleCompilation -> ReachOurs
-  ObligationNoParserGenerator -> ReachWhole
-  ObligationNoFurtherRestrictions -> ReachOurs
-  ObligationNoConflictingObligations -> ReachOurs
-  ObligationRuntimeNotices -> ReachOurs
-  ObligationChangesLicensed -> ReachPart
-  ObligationBuildScripts -> ReachPart
-  ObligationReplaceable -> ReachOurs
-  ObligationDistinctName -> ReachPart
-  ObligationNotSoldAlone -> ReachPart
-  ObligationNoEndorsement -> ReachPart
+  ObligationShown _ -> ReachPart
+  ObligationSourced sourced -> case sourced of
+    SourcedSource -> ReachPart
+    SourcedNetworkSource -> ReachOurs
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramCombinedUnder _ -> ReachWhole
+    OfProgramRelinkable -> ReachOurs
+    OfProgramWholeSource -> ReachOurs
+    OfProgramWholeSourceRedistributable -> ReachOurs
+    OfProgramModificationPermitted -> ReachOurs
+    OfProgramReplaceable -> ReachOurs
+    OfProgramRuntimeNotices -> ReachOurs
+    OfProgramNoParserGenerator -> ReachWhole
+  ObligationAttested attested -> case attested of
+    AttestedAdvertisingAcknowledgement -> ReachPart
+    AttestedMaterialsAcknowledgement -> ReachPart
+    AttestedInstallationInformation -> ReachPart
+    AttestedEligibleCompilation -> ReachOurs
+    AttestedNoFurtherRestrictions -> ReachOurs
+    AttestedNoConflictingObligations -> ReachOurs
+    AttestedChangesLicensed -> ReachPart
+    AttestedBuildScripts -> ReachPart
+    AttestedDistinctName -> ReachPart
+    AttestedNotSoldAlone -> ReachPart
+    AttestedNoEndorsement -> ReachPart
 
 {-# ANN renderOwedObligation ("DisableMutations" :: String) #-}
 
@@ -291,83 +295,104 @@ obligationReach = \case
 -- sentence.
 renderOwedObligation :: Obligation -> String
 renderOwedObligation = \case
-  ObligationNotice -> "its notice"
-  ObligationSource -> "its source"
-  ObligationChangesMarked -> "a notice that it was modified"
-  ObligationChangesDated -> "the date of the changes made to it"
-  ObligationChangedFiles -> "notices naming the files changed in it"
-  ObligationChangesDiff -> "how its files were changed"
-  ObligationChangesSummary -> "a brief summary of the changes made to it"
-  ObligationRelinkable -> "that what it is compiled into can be relinked with a modified version of it"
-  ObligationCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
-  ObligationNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
-  ObligationAdvertisingAcknowledgement -> "its acknowledgement in advertising that mentions what it does"
-  ObligationMaterialsAcknowledgement -> "its acknowledgement, worded as its license asks, in the documentation and other material that comes with what it is part of or mentions it"
-  ObligationInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
-  ObligationWholeSource -> "the source of what it is compiled or loaded into"
-  ObligationWholeSourceRedistributable -> "that the source of what it is compiled or loaded into may be redistributed freely, under reasonable conditions"
-  ObligationModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
-  ObligationEligibleCompilation -> "that everything it is compiled into was compiled by GCC, or by other GPL-compatible software alone, as its exception's Eligible Compilation Process asks"
-  ObligationNoParserGenerator -> "that what it is part of is not itself a parser generator that uses it as a parser skeleton"
-  ObligationNoFurtherRestrictions -> "that no terms of ours, nor any technical measure, restrict what its license lets them do with it"
-  ObligationNoConflictingObligations -> "that no patent license, judgment or other obligation of ours conflicts with what its license asks, or limits the rights it gives them"
-  ObligationRuntimeNotices -> "that what it is part of, where it shows copyright notices as it runs or reads commands interactively, shows among them those its license asks for"
-  ObligationChangesLicensed -> "that the changes made to it are offered under its license, or meet what else it allows a modified version to be distributed on"
-  ObligationBuildScripts -> "the scripts that control its compilation and installation, with its source"
-  ObligationReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
-  ObligationDistinctName -> "that a modified version of it, or what is derived from it, is not named or labelled so as to be taken for the original, by the names its license reserves"
-  ObligationNotSoldAlone -> "that it is not sold by itself, nor licensed for a fee of its own"
-  ObligationNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
+  ObligationShown shown -> case shown of
+    ShownNotice -> "its notice"
+    ShownChangesMarked -> "a notice that it was modified"
+    ShownChangesDated -> "the date of the changes made to it"
+    ShownChangedFiles -> "notices naming the files changed in it"
+    ShownChangesDiff -> "how its files were changed"
+    ShownChangesSummary -> "a brief summary of the changes made to it"
+  ObligationSourced sourced -> case sourced of
+    SourcedSource -> "its source"
+    SourcedNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
+    OfProgramRelinkable -> "that what it is compiled into can be relinked with a modified version of it"
+    OfProgramWholeSource -> "the source of what it is compiled or loaded into"
+    OfProgramWholeSourceRedistributable -> "that the source of what it is compiled or loaded into may be redistributed freely, under reasonable conditions"
+    OfProgramModificationPermitted -> "that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that"
+    OfProgramReplaceable -> "that what loads it uses the copy of it on their system, which they can replace with a modified version of it"
+    OfProgramRuntimeNotices -> "that what it is part of, where it shows copyright notices as it runs or reads commands interactively, shows among them those its license asks for"
+    OfProgramNoParserGenerator -> "that what it is part of is not itself a parser generator that uses it as a parser skeleton"
+  ObligationAttested attested -> case attested of
+    AttestedAdvertisingAcknowledgement -> "its acknowledgement in advertising that mentions what it does"
+    AttestedMaterialsAcknowledgement -> "its acknowledgement, worded as its license asks, in the documentation and other material that comes with what it is part of or mentions it"
+    AttestedInstallationInformation -> "what is needed to install a modified version of it in the consumer product it comes in"
+    AttestedEligibleCompilation -> "that everything it is compiled into was compiled by GCC, or by other GPL-compatible software alone, as its exception's Eligible Compilation Process asks"
+    AttestedNoFurtherRestrictions -> "that no terms of ours, nor any technical measure, restrict what its license lets them do with it"
+    AttestedNoConflictingObligations -> "that no patent license, judgment or other obligation of ours conflicts with what its license asks, or limits the rights it gives them"
+    AttestedChangesLicensed -> "that the changes made to it are offered under its license, or meet what else it allows a modified version to be distributed on"
+    AttestedBuildScripts -> "the scripts that control its compilation and installation, with its source"
+    AttestedDistinctName -> "that a modified version of it, or what is derived from it, is not named or labelled so as to be taken for the original, by the names its license reserves"
+    AttestedNotSoldAlone -> "that it is not sold by itself, nor licensed for a fee of its own"
+    AttestedNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
 
--- | The name under policy.declared by which the policy says how we meet an
--- obligation, for one that no licenses page can meet in every case, and that
--- a declaration can.
+-- | The name by which a declaration says how we meet an obligation, for one
+-- that no licenses page can meet in every case, and that a declaration can:
+-- under policy.declared for one we attest to, and for one of a program,
+-- there for what is ours, and under the program's own entry otherwise.
 declarationName :: Obligation -> Maybe Text
 declarationName = \case
-  ObligationNotice -> Nothing
-  ObligationSource -> Nothing
-  ObligationChangesMarked -> Nothing
-  ObligationChangesDated -> Nothing
-  ObligationChangedFiles -> Nothing
-  ObligationChangesDiff -> Nothing
-  ObligationChangesSummary -> Nothing
-  ObligationRelinkable -> Just "relinkable"
-  ObligationCombinedUnder _ -> Nothing
-  ObligationNetworkSource -> Nothing
-  ObligationAdvertisingAcknowledgement -> Just "advertisingAcknowledgement"
-  ObligationMaterialsAcknowledgement -> Just "materialsAcknowledgement"
-  ObligationInstallationInformation -> Just "installationInformation"
-  ObligationWholeSource -> Nothing
-  ObligationWholeSourceRedistributable -> Just "wholeSourceRedistributable"
-  ObligationModificationPermitted -> Just "modificationPermitted"
-  ObligationEligibleCompilation -> Just "eligibleCompilation"
-  ObligationNoParserGenerator -> Just "notAParserGenerator"
-  ObligationNoFurtherRestrictions -> Just "noFurtherRestrictions"
-  ObligationNoConflictingObligations -> Just "noConflictingObligations"
-  ObligationRuntimeNotices -> Just "runtimeNotices"
-  ObligationChangesLicensed -> Just "changesLicensed"
-  ObligationBuildScripts -> Just "buildScripts"
-  ObligationReplaceable -> Nothing
-  ObligationDistinctName -> Just "distinctName"
-  ObligationNotSoldAlone -> Just "notSoldAlone"
-  ObligationNoEndorsement -> Just "noEndorsement"
+  ObligationShown _ -> Nothing
+  ObligationSourced _ -> Nothing
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramCombinedUnder _ -> Nothing
+    OfProgramRelinkable -> Just "relinkable"
+    OfProgramWholeSource -> Nothing
+    OfProgramWholeSourceRedistributable -> Just "wholeSourceRedistributable"
+    OfProgramModificationPermitted -> Just "modificationPermitted"
+    OfProgramReplaceable -> Nothing
+    OfProgramRuntimeNotices -> Just "runtimeNotices"
+    OfProgramNoParserGenerator -> Just "notAParserGenerator"
+  ObligationAttested attested -> Just $ case attested of
+    AttestedAdvertisingAcknowledgement -> "advertisingAcknowledgement"
+    AttestedMaterialsAcknowledgement -> "materialsAcknowledgement"
+    AttestedInstallationInformation -> "installationInformation"
+    AttestedEligibleCompilation -> "eligibleCompilation"
+    AttestedNoFurtherRestrictions -> "noFurtherRestrictions"
+    AttestedNoConflictingObligations -> "noConflictingObligations"
+    AttestedChangesLicensed -> "changesLicensed"
+    AttestedBuildScripts -> "buildScripts"
+    AttestedDistinctName -> "distinctName"
+    AttestedNotSoldAlone -> "notSoldAlone"
+    AttestedNoEndorsement -> "noEndorsement"
 
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
-  "relinkable" -> Just ObligationRelinkable
-  "advertisingAcknowledgement" -> Just ObligationAdvertisingAcknowledgement
-  "materialsAcknowledgement" -> Just ObligationMaterialsAcknowledgement
-  "installationInformation" -> Just ObligationInstallationInformation
-  "modificationPermitted" -> Just ObligationModificationPermitted
-  "eligibleCompilation" -> Just ObligationEligibleCompilation
-  "notAParserGenerator" -> Just ObligationNoParserGenerator
-  "wholeSourceRedistributable" -> Just ObligationWholeSourceRedistributable
-  "noFurtherRestrictions" -> Just ObligationNoFurtherRestrictions
-  "noConflictingObligations" -> Just ObligationNoConflictingObligations
-  "runtimeNotices" -> Just ObligationRuntimeNotices
-  "changesLicensed" -> Just ObligationChangesLicensed
-  "buildScripts" -> Just ObligationBuildScripts
-  "distinctName" -> Just ObligationDistinctName
-  "notSoldAlone" -> Just ObligationNotSoldAlone
-  "noEndorsement" -> Just ObligationNoEndorsement
+  "relinkable" -> Just (ObligationOfProgram OfProgramRelinkable)
+  "wholeSourceRedistributable" -> Just (ObligationOfProgram OfProgramWholeSourceRedistributable)
+  "modificationPermitted" -> Just (ObligationOfProgram OfProgramModificationPermitted)
+  "runtimeNotices" -> Just (ObligationOfProgram OfProgramRuntimeNotices)
+  "notAParserGenerator" -> Just (ObligationOfProgram OfProgramNoParserGenerator)
+  "advertisingAcknowledgement" -> Just (ObligationAttested AttestedAdvertisingAcknowledgement)
+  "materialsAcknowledgement" -> Just (ObligationAttested AttestedMaterialsAcknowledgement)
+  "installationInformation" -> Just (ObligationAttested AttestedInstallationInformation)
+  "eligibleCompilation" -> Just (ObligationAttested AttestedEligibleCompilation)
+  "noFurtherRestrictions" -> Just (ObligationAttested AttestedNoFurtherRestrictions)
+  "noConflictingObligations" -> Just (ObligationAttested AttestedNoConflictingObligations)
+  "changesLicensed" -> Just (ObligationAttested AttestedChangesLicensed)
+  "buildScripts" -> Just (ObligationAttested AttestedBuildScripts)
+  "distinctName" -> Just (ObligationAttested AttestedDistinctName)
+  "notSoldAlone" -> Just (ObligationAttested AttestedNotSoldAlone)
+  "noEndorsement" -> Just (ObligationAttested AttestedNoEndorsement)
   _ -> Nothing
+
+-- | Whether an obligation of what is in a program is met by the source of the
+-- program it is compiled or loaded into coming along, which is how what is
+-- asked of a program of others is met.
+metByProgramSource :: Obligation -> Bool
+metByProgramSource = \case
+  ObligationShown _ -> False
+  ObligationSourced sourced -> case sourced of
+    SourcedSource -> False
+    SourcedNetworkSource -> True
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramRelinkable -> True
+    OfProgramCombinedUnder _ -> False
+    OfProgramWholeSource -> True
+    OfProgramWholeSourceRedistributable -> False
+    OfProgramModificationPermitted -> False
+    OfProgramNoParserGenerator -> False
+    OfProgramRuntimeNotices -> False
+    OfProgramReplaceable -> False
+  ObligationAttested _ -> False

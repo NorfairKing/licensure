@@ -167,6 +167,14 @@ let
       modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
       inherit eligibleCompilation;
     } // fixtureDeclared;
+    declaredOfOthers = fixtureDeclaredOfOthers;
+  };
+
+  # The same of the fixtures as programs of others, which nixpkgs builds with
+  # hooks that edit some of them.
+  fixtureDeclaredOfOthers = {
+    modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
+    inherit (fixtureDeclared) runtimeNotices;
   };
 
   # How what the licenses of what the fixtures are built with ask, which no
@@ -222,6 +230,7 @@ let
     policy = {
       audiences.recipients = { binaries = true; ourSource = true; };
       declared = { inherit eligibleCompilation; } // fixtureDeclared;
+      declaredOfOthers = fixtureDeclaredOfOthers;
     };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained ];

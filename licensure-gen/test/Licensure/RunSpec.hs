@@ -14,7 +14,7 @@ import Licensure.Cargo
 import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
-import Licensure.License (Form (..), Obligation (..))
+import Licensure.License (Form (..), Obligation (..), Shown (..), Sourced (..))
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
@@ -203,7 +203,7 @@ spec =
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath src),
                   owedPartSources = [],
-                  owedPartOwedTo = Map.singleton "recipients" [ObligationNotice],
+                  owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                   owedPartChanges = [],
                   owedPartVendored = [],
                   owedPartOverridden = []
@@ -353,10 +353,10 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart "compiled" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "loaded" "1" SectionDynamic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "shared" "1" SectionDynamic FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "tool" "1" SectionShipped FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden
+                [ OwedPart "compiled" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
+                  OwedPart "loaded" "1" SectionDynamic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
+                  OwedPart "shared" "1" SectionDynamic FormBoth [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
+                  OwedPart "tool" "1" SectionShipped FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden
                 ]
             )
 
@@ -564,17 +564,17 @@ spec =
           scan
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationNotice]) [] [] []
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
                 [ (bootPart "base" [reldir|base|]) {owedPartChanges = [storePathOf (boot </> [reldir|changes/base|])]},
                   bootPart "exeonly" [reldir|exeonly|],
-                  OwedPart "lib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] [] [],
-                  OwedPart "libffi" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "ncurses" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
-                  OwedPart "notlib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationNotice]) [] [] overridden,
+                  OwedPart "lib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-lib-src")) [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [],
+                  OwedPart "libffi" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
+                  OwedPart "ncurses" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
+                  OwedPart "notlib" "1" SectionStatic FormObject [LicenseNameMIT] Nothing Nothing [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] overridden,
                   bootPart "rts" [reldir|rts|],
                   bootPart "terminfo" [reldir|terminfo|]
                 ]
@@ -682,7 +682,7 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Map.singleton "recipients" [ObligationNotice]) [] [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameMIT] Nothing (Just (StorePath "/nix/store/h-s-src")) [] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -699,7 +699,7 @@ spec =
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationSource]) [] [] []])
+          encodeJSONViaCodec (Obligations [OwedPart "s" "1" SectionShipped FormObject [LicenseNameGPL3Only] Nothing Nothing [] (Map.singleton "recipients" [ObligationSourced SourcedSource]) [] [] []])
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

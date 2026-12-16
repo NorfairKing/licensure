@@ -154,15 +154,15 @@ spec = do
             { licenseName = LicenseNameOther "Some-License",
               licenseClauses =
                 permitsEverything "§0"
-                  ++ [ clause "§1" conveyed (obliges ObligationNotice),
-                       clause "§2" (conveyed .&& modified) (obliges ObligationChangesMarked)
+                  ++ [ clause "§1" conveyed (obliges (ObligationShown ShownNotice)),
+                       clause "§2" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked))
                      ],
               licenseWholeGrants = [],
               licenseVersions = []
             }
         )
         (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
-        `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice]
+        `shouldBe` TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" (ObligationShown ShownNotice)]
 
     it "waives what an active clause says it waives, either only what it names or all but what it keeps" $
       map
@@ -172,9 +172,9 @@ spec = do
                   { licenseName = LicenseNameOther "Some-License",
                     licenseClauses =
                       permitsEverything "§0"
-                        ++ [ clause "§1" conveyed (obliges ObligationNotice),
-                             clause "§1" conveyed (obliges ObligationSource),
-                             clause "§1" conveyed (obliges ObligationBuildScripts),
+                        ++ [ clause "§1" conveyed (obliges (ObligationShown ShownNotice)),
+                             clause "§1" conveyed (obliges (ObligationSourced SourcedSource)),
+                             clause "§1" conveyed (obliges (ObligationAttested AttestedBuildScripts)),
                              clause "§2" combined (waives waiver),
                              clause "§3" (notC combined) (waives (WaiverAllBut []))
                            ],
@@ -184,11 +184,11 @@ spec = do
               )
               (activityOf SectionStatic FormObject ModifiedUnchanged recipients)
         )
-        [WaiverOnly [ObligationSource, ObligationBuildScripts], WaiverAllBut [ObligationSource, ObligationBuildScripts]]
-        `shouldBe` [ TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" ObligationNotice],
+        [WaiverOnly [ObligationSourced SourcedSource, ObligationAttested AttestedBuildScripts], WaiverAllBut [ObligationSourced SourcedSource, ObligationAttested AttestedBuildScripts]]
+        `shouldBe` [ TermsPermitted [Activation (LicenseNameOther "Some-License") "§1" (ObligationShown ShownNotice)],
                      TermsPermitted
-                       [ Activation (LicenseNameOther "Some-License") "§1" ObligationSource,
-                         Activation (LicenseNameOther "Some-License") "§1" ObligationBuildScripts
+                       [ Activation (LicenseNameOther "Some-License") "§1" (ObligationSourced SourcedSource),
+                         Activation (LicenseNameOther "Some-License") "§1" (ObligationAttested AttestedBuildScripts)
                        ]
                    ]
 
@@ -205,9 +205,9 @@ spec = do
                 }
         )
         [ permitsEverything "§1",
-          clause "§1" always (obliges ObligationNotice) : permitsEverything "§2",
+          clause "§1" always (obliges (ObligationShown ShownNotice)) : permitsEverything "§2",
           [clause "§1" always (permits act) | act <- [ActRun, ActModify, ActConvey]],
           [clause "§1" (if act == ActConvey then notC commercial else always) (permits act) | act <- [minBound .. maxBound]],
-          [clause "§1" always (obliges ObligationNotice) | _ <- [minBound .. maxBound :: Act]]
+          [clause "§1" always (obliges (ObligationShown ShownNotice)) | _ <- [minBound .. maxBound :: Act]]
         ]
         `shouldBe` [True, True, False, False, False]

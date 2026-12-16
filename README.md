@@ -59,6 +59,10 @@ licenses = pkgs.licensure.licenses {
       visitors.network = true;
     };
     # How we meet what no licenses page can, where a license asks for it.
+    # Those about our program (relinkable, modificationPermitted,
+    # wholeSourceRedistributable, runtimeNotices and notAParserGenerator)
+    # hold of what is ours alone; the rest are about how we distribute, and
+    # hold of every program we ship.
     # Relinking what is compiled in is met by an audience receiving our
     # source, or by this, and permitting modification and reverse engineering
     # by our own licenses permitting everything, or by this.
@@ -127,6 +131,13 @@ licenses = pkgs.licensure.licenses {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";
     };                                                      # default { }
+    # What only a declaration about a program can meet, said of every program
+    # of others we ship, where its own licenses or its source do not meet it,
+    # and its entry's declared does not say otherwise.
+    # A program of others owes runtimeNotices only where nixpkgs modified it.
+    declaredOfOthers = {
+      runtimeNotices = "Where nixpkgs modifies a program that shows copyright notices as it runs, it shows those its authors' release shows.";
+    };                                                      # default { }
   };
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
@@ -190,6 +201,10 @@ licenses = pkgs.licensure.licenses {
     # who use what is distributed over a network never interact with it, so
     # that nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
+    # What only a declaration about this program can meet, where it is a
+    # program of others, which overrides policy.declaredOfOthers for it, such
+    # as relinkable, so that its source is not owed for what is compiled in.
+    some-tool.declared.relinkable = "Its object files come along with it.";
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none, such as for a library only an output
     # of a program of others that is not shipped links against, which
@@ -310,9 +325,36 @@ is in it bind whoever does.
   its own, so that is owed of no whole.
 - Relinking what is compiled into a program of others, and its source where
   what is in it asks for that, is met by that program's source, which is then
-  owed and listed.
+  owed and listed, unless its entry, or policy.declaredOfOthers, declares
+  how it is relinked otherwise.
 - Terms that permit modifying a program of others are met where its licenses
   permit every act, as for what is ours, and else need a declaration.
+- What a program of others shows as it runs is up to whoever made it, so it
+  owes runtimeNotices only where nixpkgs modified it, which makes us the
+  distributor of a modified version.
+- What policy.declared says of our program holds of what is ours alone, and
+  of a program of others only what its entry's declared, or
+  policy.declaredOfOthers, says; what it says of how we distribute holds of
+  every program.
+
+## What a pass depends on
+
+licensure tells what is owed, and builds the page that shows it, from what
+nixpkgs builds; whether it is given is up to how you distribute.
+
+- What you distribute is to carry the licenses page and the sources it names,
+  which come along where you distribute the Nix closure that refers to it.
+  A binary copied out of it, a download or an image without those store
+  paths does not carry them, and then a license that asks for the source to
+  come along, as the GPL 2's §3(a) does, is not met.
+- A library a program loads is taken to be replaceable, as the LGPL asks,
+  because nixpkgs installs it as a file of its own, which LD_LIBRARY_PATH
+  replaces where the program finds it through its DT_RUNPATH, and a rebuild
+  with the published flake replaces otherwise.
+  That does not hold for a setuid program, which ignores LD_LIBRARY_PATH,
+  and the LGPL 2.0, unlike 2.1 and 3, names no shared library mechanism.
+- Every declaration is to be true of what it is about: licensure cannot tell
+  whether it is.
 
 ## What licensure does not check
 

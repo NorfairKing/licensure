@@ -20,9 +20,9 @@ apache2 =
       licenseClauses =
         concat
           [ permitsEverything "§2 and §3",
-            [ clause "§4(a) and §4(d)" conveyed (obliges ObligationNotice),
-              clause "§4(c)" (conveyed .&& sourceForm) (obliges ObligationNotice),
-              clause "§4(b)" (conveyed .&& modified) (obliges ObligationChangedFiles)
+            [ clause "§4(a) and §4(d)" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "§4(c)" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice)),
+              clause "§4(b)" (conveyed .&& modified) (obliges (ObligationShown ShownChangedFiles))
             ]
           ],
       -- It lets a whole that holds what it covers be offered under other

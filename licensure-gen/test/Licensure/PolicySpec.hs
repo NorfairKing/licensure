@@ -7,7 +7,7 @@ import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.Map.Strict as Map
 import Licensure.Gen ()
-import Licensure.License.Obligation (Obligation (..))
+import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (..), Shown (..))
 import Licensure.Policy
 import Licensure.TestUtils
 import Test.Syd
@@ -32,7 +32,7 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec policy) `shouldBe` Right (policy :: Policy)
 
     it "is invalid without an audience" $
-      isValid (Policy Map.empty Map.empty Map.empty) `shouldBe` False
+      isValid (Policy Map.empty Map.empty Map.empty Map.empty) `shouldBe` False
 
     it "is read only with an audience" $
       case eitherDecodeJSONViaCodec "{\"audiences\":{}}" of
@@ -54,7 +54,8 @@ spec = do
         Policy
           { policyAudiences = Map.singleton "nobody" recipients {audienceBinaries = BinariesWithheld},
             policyDeclared = Map.empty,
-            policyLicenseTerms = Map.empty
+            policyLicenseTerms = Map.empty,
+            policyDeclaredOfOthers = Map.empty
           }
         `shouldBe` False
 
@@ -62,10 +63,41 @@ spec = do
       isValid
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Map.singleton ObligationNotice "We show it.",
-            policyLicenseTerms = Map.empty
+            policyDeclared = Map.singleton (ObligationShown ShownNotice) "We show it.",
+            policyLicenseTerms = Map.empty,
+            policyDeclaredOfOthers = Map.empty
           }
         `shouldBe` False
+
+    it "is valid with a declaration of every program of others only of what a declaration about a program can meet" $
+      [ isValid
+          Policy
+            { policyAudiences = Map.singleton "recipients" recipients,
+              policyDeclared = Map.empty,
+              policyLicenseTerms = Map.empty,
+              policyDeclaredOfOthers = Map.singleton ofProgram "We do."
+            }
+      | ofProgram <- [OfProgramRelinkable, OfProgramReplaceable]
+      ]
+        `shouldBe` [True, False]
+
+    it "reads what it declares of every program of others, and refuses there what is about how we distribute, or no obligation of a program" $
+      map
+        (\input -> fmap (\policy -> policy :: Policy) (eitherDecodeJSONViaCodec input))
+        [ "{\"audiences\":{\"users\":{\"binaries\":true}},\"declaredOfOthers\":{\"runtimeNotices\":\"None shows any.\"}}",
+          "{\"audiences\":{\"users\":{\"binaries\":true}},\"declaredOfOthers\":{\"buildScripts\":\"We publish them.\"}}",
+          "{\"audiences\":{\"users\":{\"binaries\":true}},\"declaredOfOthers\":{\"source\":\"It comes along.\"}}"
+        ]
+        `shouldBe` [ Right
+                       Policy
+                         { policyAudiences = Map.singleton "users" recipients,
+                           policyDeclared = Map.empty,
+                           policyLicenseTerms = Map.empty,
+                           policyDeclaredOfOthers = Map.singleton OfProgramRuntimeNotices "None shows any."
+                         },
+                     Left "Error in $.declaredOfOthers: declared.buildScripts: it is about how we distribute what we do, whichever program it is part of, so declare it under policy.declared.",
+                     Left "Error in $.declaredOfOthers: declared.source: it names no obligation of a program that a declaration can meet."
+                   ]
 
     it "reads an audience that is only advertised to" $
       eitherDecodeJSONViaCodec "{\"audiences\":{\"readers\":{\"advertising\":true}}}"
@@ -79,7 +111,8 @@ spec = do
                         audienceAdvertising = AdvertisingDone
                       },
                 policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
+                policyLicenseTerms = Map.empty,
+                policyDeclaredOfOthers = Map.empty
               }
           )
 
@@ -99,7 +132,8 @@ spec = do
                         audienceCommercial = CommercialNone
                       },
                 policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
+                policyLicenseTerms = Map.empty,
+                policyDeclaredOfOthers = Map.empty
               }
           )
 
@@ -116,7 +150,8 @@ spec = do
                         audienceUserProduct = UserProductIncluded
                       },
                 policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
+                policyLicenseTerms = Map.empty,
+                policyDeclaredOfOthers = Map.empty
               }
           )
 
@@ -132,7 +167,8 @@ spec = do
                         audienceNetwork = NetworkInteraction
                       },
                 policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
+                policyLicenseTerms = Map.empty,
+                policyDeclaredOfOthers = Map.empty
               }
           )
 
@@ -146,7 +182,8 @@ spec = do
                       ("donors", recipients {audienceCommercial = CommercialNone})
                     ],
                 policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
+                policyLicenseTerms = Map.empty,
+                policyDeclaredOfOthers = Map.empty
               }
           )
 
@@ -179,11 +216,12 @@ spec = do
                       ],
                   policyDeclared =
                     Map.fromList
-                      [ (ObligationAdvertisingAcknowledgement, "Our advertising acknowledges what it mentions."),
-                        (ObligationInstallationInformation, "We publish how to install a modified version."),
-                        (ObligationModificationPermitted, "Our terms permit modifying it for one's own use, and reverse engineering to debug that."),
-                        (ObligationRelinkable, "We give them its object files.")
+                      [ (ObligationAttested AttestedAdvertisingAcknowledgement, "Our advertising acknowledges what it mentions."),
+                        (ObligationAttested AttestedInstallationInformation, "We publish how to install a modified version."),
+                        (ObligationOfProgram OfProgramModificationPermitted, "Our terms permit modifying it for one's own use, and reverse engineering to debug that."),
+                        (ObligationOfProgram OfProgramRelinkable, "We give them its object files.")
                       ],
-                  policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
+                  policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept."),
+                  policyDeclaredOfOthers = Map.empty
                 }
           )

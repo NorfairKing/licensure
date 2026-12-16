@@ -37,8 +37,8 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
-import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
+import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License.Obligation (Reach (..), declarationName, metByProgramSource, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -150,7 +150,9 @@ obligationsOf manifest inputs =
           (\part -> (owedPartUse part, owedPartName part, owedPartVersion part))
           (catMaybes foundParts ++ extraParts)
       wholes = programWholes policy (oweInputsLoads inputs) byOutput theirs parts
-      (programUnmet, programSources, programOwedObligations) = programObligations policy wholes
+      declaredOf :: Package -> Map OfProgram Text
+      declaredOf = partOverrideDeclared . fst . overrideOf
+      (programUnmet, programSources, owedInWholes) = programObligations policy (modifiedIn inputs) declaredOf wholes
       problems =
         concat
           [ [ OweProblemOpaque name
@@ -171,7 +173,12 @@ obligationsOf manifest inputs =
             combinationProblems policy parts,
             programCombinationProblems policy wholes,
             programUnmet,
-            unneededDeclarationProblems policy parts (programOwedObligations ++ concatMap refusedOwed refusedParts)
+            unneededDeclarationProblems policy parts ([obligation | (_, obligation) <- owedInWholes, isAttested obligation] ++ concatMap refusedOwed refusedParts),
+            unneededProgramDeclarationProblems declaredOf packages owedInWholes,
+            [ OweProblemDeclarationOfOthersUnneeded ofProgram
+            | ofProgram <- Map.keys (policyDeclaredOfOthers policy),
+              ObligationOfProgram ofProgram `notElem` map snd owedInWholes
+            ]
           ]
    in case nubOrdOn renderOweProblem problems of
         [] -> Right (Obligations (withProgramSources programSources parts))
@@ -578,8 +585,8 @@ bestChoice accepts obligationsBy hasLicenseFile choices =
       rank licenses =
         let obligations = obligationsBy licenses
             noticeCost
-              | any (\license -> ObligationNotice `elem` obligationsBy [license] && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
-              | ObligationNotice `elem` obligations = NoticeCostNamed
+              | any (\license -> ObligationShown ShownNotice `elem` obligationsBy [license] && not (hasLicenseFile license)) licenses = NoticeCostUnnamed
+              | ObligationShown ShownNotice `elem` obligations = NoticeCostNamed
               | otherwise = NoticeCostNone
             reaches = map obligationReach obligations
          in ( ReachWhole `elem` reaches,
@@ -891,7 +898,7 @@ combinationProblems policy parts =
         [ license
         | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
           obligations <- Map.elems owed,
-          ObligationCombinedUnder license <- obligations
+          ObligationOfProgram (OfProgramCombinedUnder license) <- obligations
         ]
       licensesOf :: OwedPart -> [LicenseName]
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
@@ -968,40 +975,56 @@ programCombinationProblems policy wholes =
         let members = map fst (programWholeMembers whole),
         (part, owed) <- programWholeOwn whole ++ programWholeMembers whole,
         obligations <- Map.elems (obligationsTo owed),
-        ObligationCombinedUnder target <- obligations,
+        ObligationOfProgram (OfProgramCombinedUnder target) <- obligations,
         other <- members,
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
 
--- | What the parts of others in programs of others owe of the whole they are
--- in: what cannot be met, what of the program's own source is owed, by its
--- name and version and audience, so that relinking it or replacing what it
--- loads is possible, and every obligation owed, for which declarations are
--- needed.
--- A declaration meets an obligation in every whole, as it does in what is
--- ours; else relinking, replacing and the whole source are met by the
--- source of the program, and terms that permit modifying it only by its
--- licenses permitting every act.
-programObligations :: Policy -> [ProgramWhole] -> ([OweProblem], Map (Text, Text) (Set Text), [Obligation])
-programObligations policy wholes =
+-- | What is unmet of what the parts of each program of others ask of it, and
+-- which programs owe their source to which audiences for that, with the
+-- obligations owed in each whole, by the program they are owed of.
+-- In the whole of a program of others, what we attest to holds as everywhere,
+-- but what is declared of what is ours does not: only a declaration in the
+-- program's own entry does, given here by the program, or else one the
+-- policy makes of every program of others.
+programObligations :: Policy -> (Package -> Modified) -> (Package -> Map OfProgram Text) -> [ProgramWhole] -> ([OweProblem], Map (Text, Text) (Set Text), [(Package, Obligation)])
+programObligations policy modifiedOf declaredOf wholes =
   let results =
         [ (program, audience, part, activation)
         | whole <- wholes,
           let program = programWholeProgram whole,
           (part, owed) <- programWholeMembers whole,
           (audience, activations) <- Map.toList owed,
-          activation <- activations
+          activation <- activations,
+          bindsUs program (activationObligation activation)
         ]
-      needsSource :: Obligation -> Bool
-      needsSource = (`elem` [ObligationRelinkable, ObligationWholeSource, ObligationNetworkSource])
+      -- What a program shows as it runs is up to whoever made it, as its
+      -- authors and nixpkgs build it; only where nixpkgs modified it do we
+      -- distribute a modified version, which the GPL and the LGPL hold to
+      -- showing their notices too.
+      bindsUs :: Package -> Obligation -> Bool
+      bindsUs program = \case
+        ObligationOfProgram OfProgramRuntimeNotices -> case modifiedOf program of
+          ModifiedChanged -> True
+          ModifiedUnchanged -> False
+        -- [allow:HsNoCatchAllOwnSum] Only what a program shows as it runs
+        -- is the business of whoever made it.
+        _ -> True
+      declaredIn :: Package -> Map Obligation Text
+      declaredIn program =
+        Map.unions
+          [ Map.filterWithKey (\obligation _ -> isAttested obligation) (policyDeclared policy),
+            Map.mapKeysMonotonic ObligationOfProgram (declaredOf program),
+            Map.mapKeysMonotonic ObligationOfProgram (policyDeclaredOfOthers policy)
+          ]
       -- The program is to the whole it is what what is ours is to its own:
       -- its licenses are the terms it is offered under, and its source reaches
       -- whoever is owed what needs it, because that is owed them too.
       unmetIn :: Package -> Text -> Obligation -> Maybe Unmet
       unmetIn program audienceName obligation = do
         audience <- Map.lookup audienceName (policyAudiences policy)
-        unmetBy policy (ourWorkOf policy [program]) audience {audienceOwnSource = OwnSourceReceived} obligation
+        unmetBy policy (declaredIn program) (ourWorkOf policy [program]) audience {audienceOwnSource = OwnSourceReceived} obligation
    in ( [ OweProblemProgramUnmet (packageName program) (owedPartName part) audience activation unmet
         | (program, audience, part, activation) <- results,
           Just unmet <- [unmetIn program audience (activationObligation activation)]
@@ -1010,11 +1033,32 @@ programObligations policy wholes =
           Set.union
           [ ((packageName program, packageVersion program), Set.singleton audience)
           | (program, audience, _, activation) <- results,
-            needsSource (activationObligation activation),
-            not (Map.member (activationObligation activation) (policyDeclared policy))
+            metByProgramSource (activationObligation activation),
+            not (Map.member (activationObligation activation) (declaredIn program))
           ],
-        [activationObligation activation | (_, _, _, activation) <- results]
+        [(program, activationObligation activation) | (program, _, _, activation) <- results]
       )
+
+-- | Whether an obligation is one we attest to, which holds of every whole.
+-- It is asked only of what is declared, which is never shown nor sourced, so
+-- what it says of those changes nothing.
+{-# ANN isAttested ("DisableMutations" :: String) #-}
+isAttested :: Obligation -> Bool
+isAttested = \case
+  ObligationShown _ -> False
+  ObligationSourced _ -> False
+  ObligationOfProgram _ -> False
+  ObligationAttested _ -> True
+
+-- | The declarations in the entries of programs of others that nothing owed
+-- in their wholes asks for.
+unneededProgramDeclarationProblems :: (Package -> Map OfProgram Text) -> [Package] -> [(Package, Obligation)] -> [OweProblem]
+unneededProgramDeclarationProblems declaredOf programs owed =
+  [ OweProblemProgramDeclarationUnneeded (packageName program) ofProgram
+  | program <- programs,
+    ofProgram <- Map.keys (declaredOf program),
+    (program, ObligationOfProgram ofProgram) `notElem` owed
+  ]
 
 -- | The parts, with the source of each program of others owed to those
 -- audiences for which what is in it needs that.
@@ -1028,7 +1072,7 @@ withProgramSources sources =
             Map.unionWith
               (\owed added -> nubOrd (owed ++ added))
               (owedPartOwedTo part)
-              (Map.fromSet (const [ObligationSource]) audiences)
+              (Map.fromSet (const [ObligationSourced SourcedSource]) audiences)
         }
 
 -- | The declarations of how we meet what no licenses page can that nothing
@@ -1051,7 +1095,7 @@ unmetProblems policy ourWork name vendored owed =
   | (audienceName, activations) <- Map.toList owed,
     Just audience <- [Map.lookup audienceName (policyAudiences policy)],
     activation <- activations,
-    Just unmet <- [unmetBy policy ourWork audience (activationObligation activation)]
+    Just unmet <- [unmetBy policy (policyDeclared policy) ourWork audience (activationObligation activation)]
   ]
 
 -- | What is wrong with the code of another project a part holds: that it
@@ -1143,7 +1187,7 @@ without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 -- nothing asks for it, and nothing here needs to waive it.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
-  (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationNotice)
+  (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationShown ShownNotice)
     || sourceWaivedBy obligations obligation
 
 -- | Whether an override says a part does not owe its source, which an
@@ -1267,6 +1311,12 @@ data OweProblem
     -- owes an audience of that whole, which cannot be met.
     OweProblemProgramUnmet !Text !Text !Text !Activation !Unmet
   | OweProblemDeclarationUnneeded !Obligation
+  | -- | A declaration in the entry of a part, of what is met in its whole as a
+    -- program of others, that nothing owed there asks for.
+    OweProblemProgramDeclarationUnneeded !Text !OfProgram
+  | -- | A declaration of what is met in every program of others that nothing
+    -- owed in their wholes asks for.
+    OweProblemDeclarationOfOthersUnneeded !OfProgram
   | OweProblemStaleVendored !Text
   | -- | Each choice, with why it is refused.
     OweProblemNoChoiceAccepted !Text !Section ![([LicenseName], [OweProblem])]
@@ -1379,6 +1429,10 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but in", Text.unpack program, "as nixpkgs builds it,", Text.unpack other, "is loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
   OweProblemDeclarationUnneeded obligation ->
     unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
+  OweProblemProgramDeclarationUnneeded name ofProgram ->
+    unwords [concat ["parts.", Text.unpack name, ".declared.", maybe "" Text.unpack (declarationName (ObligationOfProgram ofProgram)), ":"], "nothing owed in its whole as a program of others asks for it any more, so it can go."]
+  OweProblemDeclarationOfOthersUnneeded ofProgram ->
+    unwords [concat ["policy.declaredOfOthers.", maybe "" Text.unpack (declarationName (ObligationOfProgram ofProgram)), ":"], "nothing owed in the whole of any program of others asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
     unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->
@@ -1419,7 +1473,7 @@ renderActs acts =
 renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
-  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared ObligationRelinkable, "."]]
+  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared (ObligationOfProgram OfProgramRelinkable), "."]]
   UnmetOurWorkIncompatible incompatibility ->
     let ours = "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license"
      in case incompatibility of
