@@ -420,7 +420,12 @@ sourceRoot sourcesDir source =
     storeDirectory :: IO (Maybe (Path Abs Dir))
     storeDirectory = case parseAbsDir (Text.unpack (unStorePath source)) of
       Nothing -> pure Nothing
-      Just dir -> fmap (const dir) <$> forgivingAbsence (listDir dir)
+      Just dir -> do
+        -- [allow:HsFileExistenceToctou] A source in the store is a directory or a
+        -- file such as a tarball, which nothing removes, and only a directory
+        -- is read where it is.
+        isDirectory <- doesDirExist dir
+        pure (if isDirectory then Just dir else Nothing)
 
 -- | By name, rather than in whatever order the file system lists them.
 readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
