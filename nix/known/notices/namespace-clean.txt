@@ -1,0 +1,11 @@
+This software is copyright (c) 2011 by "AUTHORS"
+
+AUTHORS
+
+Robert 'phaylon' Sedlacek <rs@474.at>
+Florian Ragwitz <rafl@debian.org>
+Jesse Luehrs <doy@tozt.net>
+Peter Rabbitson <ribasushi@cpan.org>
+Father Chrysostomos <sprout@cpan.org>
+
+This is free software; you can redistribute it and/or modify it under the same terms as the Perl 5 programming language system itself.

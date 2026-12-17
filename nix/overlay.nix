@@ -21,7 +21,7 @@ in
       stages = {
         obligations = final.callPackage ./obligations.nix { licensure = licensureExe; licensure-records = licensureRecordsExe; };
         fulfil = final.callPackage ./fulfil.nix { licensure = licensureExe; };
-        entries = import ./entries.nix { inherit (final) lib; };
+        entries = import ./entries.nix;
       };
       licenses = import ./licenses.nix { inherit (stages) obligations fulfil entries; };
     };

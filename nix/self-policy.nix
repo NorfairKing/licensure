@@ -2,7 +2,7 @@
 {
   # Built from this repository and its author's own libraries, so what they
   # are built with is licensure's release to account for.
-  ours.packages = [ "licensure" "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "opt-env-conf" ];
+  ours.packages = [ "licensure" "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" "opt-env-conf" ];
   # opt-env-conf is under the LGPL, which asks for its source, and is built
   # from its src alone, beside the other parts it is built with.
   parts.opt-env-conf.sources.reason = "Its src is all it is built from, beside the other parts it is built with.";

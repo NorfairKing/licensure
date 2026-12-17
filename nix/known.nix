@@ -74,13 +74,16 @@ let
     };
   };
   srcAlone.reason = "nixpkgs fetches nothing to build it but its src and patches.";
+  # More parts, written as a user writes entries, split as the two stages read
+  # them.
+  entries = import ./entries.nix { parts = import ./known; };
   noneOfOthers = version: reason: {
     versions = [ version ];
     vendored = { code = [ ]; inherit reason; };
   };
 in
 {
-  parts = {
+  parts = entries.parts // {
     gcc = gccParts;
     xgcc = gccParts;
     gmp-with-cxx = {
@@ -399,7 +402,7 @@ in
       use = { is = "none"; reason = "It holds no code: it only makes postgresql-libpq find libpq with pkg-config."; };
     };
   }
-  // builtins.listToAttrs (map
+    // builtins.listToAttrs (map
     (name: {
       inherit name;
       value.use = { is = "none"; reason = "It is a setup hook, which only runs shell functions while building."; };
@@ -416,7 +419,7 @@ in
     "cargo-install-hook.sh"
     "cargo-setup-hook.sh"
   ])
-  // {
+    // {
     # The foreign files of Haskell packages, by path, which are their own
     # unless they say otherwise.
     ansi-terminal.cSources = {
@@ -902,7 +905,7 @@ in
     };
   };
 
-  fulfilments = {
+  fulfilments = entries.fulfilments // {
     gcc = gccFulfilments;
     xgcc = gccFulfilments;
     glibc = {
