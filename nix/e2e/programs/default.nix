@@ -55,14 +55,21 @@ let
   # every entry of its known file still applies, with them as its own.
   # [ref:Known]
   run = { checkPkgs ? pkgs, modificationDate ? nixpkgsDate, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
+    # One act, which gives the program to whom a distributor of it would.
+    acts.release = {
+      gives = packages;
+      to = builtins.attrNames shared.audiences;
+      inherit extraRoots;
+    };
     policy = sharedPolicy // { inherit licenseTerms; declared = (sharedPolicy.declared or { }) // declared; };
     licenses = checkPkgs.licensure.licenses {
-      inherit packages ours extraRoots parts policy;
+      inherit acts ours parts policy;
       inherit (shared) audiences;
       inherit modificationDate;
       known = {
         parts = mainKnown.parts // known.parts;
         fulfilments = mainKnown.fulfilments // known.fulfilments;
+        inherit (mainKnown) licenseTerms;
       };
     };
     inherit (licenses) obligations;
@@ -72,7 +79,7 @@ let
     # runtime is compiled in wherever it is in what is distributed.
     knownPolicy = policy // { declared = pkgs.lib.optionalAttrs (known.parts ? gcc) { inherit eligibleCompilation; } // policy.declared; };
     knownObligations = checkPkgs.licensure.stages.obligations {
-      inherit packages extraRoots;
+      inherit acts;
       inherit (shared) audiences;
       policy = knownPolicy;
       inherit (split) isOurs copyrightHeld ourPaths;

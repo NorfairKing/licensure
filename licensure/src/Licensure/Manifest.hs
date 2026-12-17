@@ -36,6 +36,7 @@ module Licensure.Manifest
 where
 
 import Autodocodec
+import Data.List (intercalate)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
@@ -118,7 +119,7 @@ manifestCodec =
   bimapCodec
     ( \manifest -> case actsProblems (manifestAudiences manifest) (manifestActs manifest) of
         [] -> Right manifest
-        problems -> Left (unlines problems)
+        problems -> Left (intercalate "\n" problems)
     )
     id
     $ object "Manifest"
@@ -184,7 +185,7 @@ actCodec =
 actsProblems :: Map Text Audience -> Map Text Act -> [String]
 actsProblems audiences acts =
   concat
-    [ ["acts: there is none, so nothing is distributed; say what is in acts, or in packages." | Map.null acts],
+    [ ["acts: there is none, so nothing is distributed; say in acts what is." | Map.null acts],
       [ unwords [concat ["acts.", Text.unpack name, ".to:"], "it names", Text.unpack audience, "but there is no such audience, so say who they are in audiences, or name one that is there."]
       | (name, act) <- Map.toList acts,
         audience <- NE.toList (actTo act),

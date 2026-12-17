@@ -5,7 +5,10 @@ let
   self = import ./self-policy.nix;
 in
 pkgs.licensure.licenses {
-  packages = [ pkgs.licensure ];
+  acts.release = {
+    gives = [ pkgs.licensure ];
+    to = [ "users" ];
+  };
   inherit (self) ours audiences policy parts;
   inherit modificationDate;
 }

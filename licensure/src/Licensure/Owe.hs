@@ -1371,7 +1371,7 @@ renderOweProblem = \case
   OweProblemUnlicensed name ->
     unwords [concat [Text.unpack name, ":"], "it is part of what is distributed, but states no license, so say in its licenses which it is under."]
   OweProblemUnknownPath path ->
-    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."]
+    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."]
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack name, ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->

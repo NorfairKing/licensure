@@ -774,7 +774,7 @@ spec =
             }
           closure
           scan
-          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.\n")
+          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths.\n")
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do

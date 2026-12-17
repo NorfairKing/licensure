@@ -160,7 +160,7 @@ let
 
   # A Haskell program of ours, which owes what its own license asks.
   haskellObligations = pkgs.licensure.stages.obligations {
-    packages = [ haskellApp ];
+    acts.release = { gives = [ haskellApp ]; to = [ "users" ]; };
     inherit (import ../self-policy.nix) audiences policy;
     isOurs = name: name == "haskell-app";
   };
@@ -218,26 +218,34 @@ let
   });
 
   # The obligations of the e2e programs, with what is said about the fixtures
-  # beside what a test says.
+  # beside what a test says: of one act that gives the packages to the
+  # recipients, with the tool or else the extra roots it gives, unless the
+  # test says what its acts are.
   # The tool is spliced into the app, which runs it, so no input leads to it.
   obligationsOf = args:
     let
-      given = args.packages or (lib.concatMap (act: act.gives) (builtins.attrValues args.acts));
+      acts = args.acts or {
+        release = {
+          gives = args.packages;
+          to = [ "recipients" ];
+          extraRoots = args.extraRoots or [ tool ];
+        };
+      };
+      given = lib.concatMap (act: act.gives) (builtins.attrValues acts);
       copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
-    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; extraRoots = [ tool ]; } // args // {
-      inherit copyrightHeld;
+    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" ] // {
+      inherit acts copyrightHeld;
       parts = fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { });
     });
 
   pluginObligations = pkgs.licensure.stages.obligations {
-    packages = [ pluginApp ];
+    acts.release = { gives = [ pluginApp ]; to = [ "recipients" ]; extraRoots = [ libchained ]; };
     inherit isOurs;
     # Its recipients receive its source too, as the GPL asks.
     audiences.recipients.ourSource = true;
     policy.declared = { inherit eligibleCompilation; } // fixtureDeclared;
     copyrightHeld = copyrightHeldOf [ pluginApp ];
-    extraRoots = [ libchained ];
     parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
   };
 
@@ -363,8 +371,8 @@ let
   # to customers, who do not, with the given declarations besides.
   twoActsOf = declared: obligationsOf {
     acts = {
-      source = { gives = [ lgplApp ]; to = [ "developers" ]; };
-      binaries = { gives = [ lgplApp ]; to = [ "customers" ]; };
+      source = { gives = [ lgplApp ]; to = [ "developers" ]; extraRoots = [ tool ]; };
+      binaries = { gives = [ lgplApp ]; to = [ "customers" ]; extraRoots = [ tool ]; };
     };
     audiences = {
       developers.ourSource = true;
@@ -495,6 +503,23 @@ let
       };
       fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
     };
+    # Whether each of these evaluates, which none should: licensure reads no
+    # key it does not know of an audience or an act, as a misspelling makes.
+    "rejected/evaluated.json" = pkgs.writeText "evaluated.json" (builtins.toJSON (builtins.mapAttrs (_: drv: (builtins.tryEval drv.drvPath).success) {
+      audience-key = obligationsOf { packages = [ app ]; audiences.recipients.binaries = true; };
+      act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
+    }));
+    # The tool is spliced into the app, which the release act gives, and is
+    # in no part of what the library act gives, though it is said to be
+    # shipped.
+    "acts-roots/obligations.json" = obligationsOf {
+      acts = {
+        release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };
+        library = { gives = [ libdynamic ]; to = [ "readers" ]; };
+      };
+      audiences = { recipients = { }; readers = { }; };
+      parts.tool = fixturePart // { use = { is = "shipped"; reason = "It is shipped with the app."; }; };
+    };
     # One part of two acts, which owes what each owes those it gives it to.
     "acts/obligations.json" = twoActsOf { relinkable = "We give customers the object files of the app to relink it with."; };
     "forms/obligations.json" = obligationsOf {
@@ -507,7 +532,7 @@ let
     };
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
-    "dotted-source" = "${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
+    "dotted-source" = "${(pkgs.licensure.stages.obligations { acts.release = { gives = [ dotted ]; to = [ "recipients" ]; }; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
   } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}.log" "${pkgs.testers.testBuildFailure drv}/testBuildFailure.log") failures);
 
 in

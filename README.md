@@ -28,12 +28,6 @@ licensure checks each act as though it were all you distribute, holding it
 to what the licenses of its parts ask of handing them on to those audiences,
 and its licenses page lists every part of every act once.
 
-There is no release of licensure yet, so how it is called can still change
-without notice.
-The audiences were once `policy.audiences`, each saying whether it received
-`binaries`; they are now `audiences`, and each receives what the acts that
-name it in their `to` give.
-
 It fails on anything it cannot tell, saying what to declare, on any part that
 states no license or whose licenses do not permit what you do with it, and on
 any obligation that cannot be met for an audience, naming the act where there
@@ -66,23 +60,22 @@ licenses = pkgs.licensure.licenses {
   # choosing: each act hands on the runtime closure of what it gives to
   # every audience in its to, which must name audiences there are, and at
   # least one; every audience must be in the to of some act.
+  # Each act is walked from what it gives and its own extraRoots alone, and
+  # an act or an audience with a key licensure does not read fails.
   acts = {
     release = {
       gives = [ pkgs.myapp ];
       to = [ "customers" ];
+      # Packages whose store paths end up in its runtime closure only by
+      # being spliced into a script, which no metadata leads to.
+      extraRoots = [ pkgs.coreutils ];                      # default [ ]
     };
     cache = {
       gives = [ pkgs.myapp pkgs.myapp-cli ];
       to = [ "customers" "mirrors" ];
+      extraRoots = [ pkgs.coreutils ];
     };
   };
-  # Or, for one act that gives what is distributed to every audience, in
-  # place of acts:
-  # packages = [ pkgs.myapp ];
-
-  # Packages whose store paths end up in the runtime closure only by being
-  # spliced into a script, which no metadata leads to.
-  extraRoots = [ pkgs.coreutils ];                          # default [ ]
 
   # What is ours.
   ours = {

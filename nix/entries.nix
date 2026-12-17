@@ -8,17 +8,9 @@ let
   filterAttrs = keep: set: builtins.removeAttrs set (builtins.filter (name: !(keep name set.${name})) (builtins.attrNames set));
   optionalAttrs = condition: set: if condition then set else { };
   optional = condition: element: if condition then [ element ] else [ ];
-  subtractLists = removed: builtins.filter (element: !(builtins.elem element removed));
   unique = builtins.foldl' (kept: element: if builtins.elem element kept then kept else kept ++ [ element ]) [ ];
 
-  # The attribute set, unchanged, if it holds only the keys given, and
-  # otherwise a failure that names where and what.
-  only = where: keys: set:
-    let
-      unknown = subtractLists keys (builtins.attrNames set);
-    in
-    if unknown == [ ] then set
-    else throw "licensure: ${where}: unknown ${if builtins.length unknown == 1 then "key" else "keys"} ${builtins.concatStringsSep ", " unknown}; the keys it takes are ${builtins.concatStringsSep ", " keys}";
+  only = import ./only.nix;
 
   # Why, which a declaration must say.
   reasonOf = where: set:

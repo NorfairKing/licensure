@@ -66,7 +66,7 @@ spec = do
 
     it "refuses there being no act, as nothing is distributed then" $
       actsProblems (Map.singleton "customers" recipients) Map.empty
-        `shouldBe` [ "acts: there is none, so nothing is distributed; say what is in acts, or in packages.",
+        `shouldBe` [ "acts: there is none, so nothing is distributed; say in acts what is.",
                      "audiences.customers: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."
                    ]
 

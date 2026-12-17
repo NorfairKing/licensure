@@ -6,16 +6,13 @@
 {
   # What we do with what is distributed, and for whom, by a name of our
   # choosing: each act hands on the runtime closure of the packages it gives
-  # to the audiences it names in its to.
-  acts ? null
-  # What is distributed, given to every audience, for what one act would say.
-, packages ? null
+  # to the audiences it names in its to, with the packages that end up in that
+  # closure only by being spliced into a script, which no metadata leads to,
+  # in its extraRoots.
+  acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
 , audiences
-  # Packages whose store paths end up in the runtime closure without any
-  # walked package taking them as an input, such as one spliced into a script.
-, extraRoots ? [ ]
   # What is ours: packages we build, as a list of names or a predicate on
   # them, packages whose whole copyright we hold, each with how we know, and
   # store paths in the runtime closure that are files of our own.
@@ -42,7 +39,7 @@
 let
   split = entries { inherit ours parts extraParts; };
   firstStage = obligations {
-    inherit acts packages audiences extraRoots policy systemLibraries;
+    inherit acts audiences policy systemLibraries;
     inherit (split) isOurs copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };

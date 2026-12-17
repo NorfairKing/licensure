@@ -204,6 +204,15 @@ spec resultsDir modificationDate = do
       `shouldBe` [Just "Copyright (c) 2026 Deep Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software, to deal in it without restriction.\n"]
 
   describe "acts" $ do
+    it "walks each act from what it gives and its own extra roots alone" $ do
+      parts <- obligationsAt [relfile|acts-roots/obligations.json|]
+      [Map.keys (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
+        `shouldBe` [["recipients"]]
+
+    it "refuses a key it does not read of an audience or an act" $ do
+      evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
+      evaluated `shouldBe` (Map.fromList [("act-key", False), ("audience-key", False)] :: Map.Map Text.Text Bool)
+
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]
       let lgplCompiledIn = [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]
@@ -221,7 +230,7 @@ spec resultsDir modificationDate = do
     $ forM_
       [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
         ("relinkable", "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"),
-        ("unknown-path", "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths."),
+        ("unknown-path", "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."),
         ("stale-override", "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."),
         ("non-ascii-problem", "naïve-part: it is overridden, but is not part of what is distributed any more"),
         ("stale-fulfilment", "nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."),

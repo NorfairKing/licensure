@@ -24,17 +24,14 @@
 {
   # What we do with what is distributed, and for whom, by a name of our
   # choosing: each act hands on the runtime closure of what it gives, which
-  # is listed as shipped, to the audiences it names in its to.
-  acts ? null
-  # What is distributed, given to every audience, for what one act would say.
-, packages ? null
+  # is listed as shipped, to the audiences it names in its to, with the
+  # packages whose store paths end up in that closure without any walked
+  # package taking them as an input, such as one spliced into a script, in
+  # its extraRoots. [ref:Walk]
+  acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
 , audiences
-  # Packages whose store paths end up in the runtime closure without any
-  # walked package taking them as an input, such as one spliced into a script.
-  # [ref:Walk]
-, extraRoots ? [ ]
   # Packages of ours, by package name, which we build, so that what they are
   # built with and compile in is ours to account for.
 , isOurs ? _: false
@@ -68,26 +65,38 @@
 , knownLicenseTerms ? (import ./known.nix).licenseTerms
 }:
 let
-  givenActs =
-    if acts != null && packages != null then throw "licensure: say what is distributed in acts or in packages, not in both."
-    else if acts != null then acts
-    else if packages != null then { packages = { gives = packages; to = builtins.attrNames audiences; }; }
-    else throw "licensure: say what is distributed, in acts or in packages.";
+  only = import ./only.nix;
+
+  # [check:ref ManifestFormat] The keys licensure reads of an audience.
+  checkedAudiences = builtins.mapAttrs (name: only "audiences.${name}" [ "ourSource" "network" "advertising" "userProduct" "commercial" ]) audiences;
+  checkedActs = builtins.mapAttrs
+    (name: act:
+      let
+        checked = only "acts.${name}" [ "gives" "to" "extraRoots" ] act;
+      in
+      {
+        gives = checked.gives or (throw "licensure: acts.${name}: say in its gives what it hands on");
+        to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
+        extraRoots = checked.extraRoots or [ ];
+      })
+    acts;
 
   keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
 
-  # What any act gives, each once.
-  given = builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) (lib.concatMap (act: act.gives) (builtins.attrValues givenActs))));
+  # Each once, by key.
+  uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
+  # What any act gives.
+  given = uniquePackages (lib.concatMap (act: act.gives) (builtins.attrValues checkedActs));
 
   changes = import ./changes.nix { inherit lib runCommand licensure-records; };
 
   walk = import ./walk.nix { inherit lib changes; } {
     packages = given;
     inherit isOurs;
+    extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs));
     # nixpkgs' glibc refers to these by store path from libc.so, which no
     # metadata leads to, so everything that links against glibc has them in
     # its runtime closure.
-    inherit extraRoots;
     closureRoots = [ libidn2 libunistring ];
   };
 
@@ -193,15 +202,16 @@ let
 
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
-    inherit audiences policy parts extraParts copyrightHeld systemLibraries;
+    audiences = checkedAudiences;
+    inherit policy parts extraParts copyrightHeld systemLibraries;
     acts = builtins.mapAttrs
       (_: act: {
         gives = map keyOf act.gives;
         inherit (act) to;
-        found = walk.foundKeysOf act.gives;
+        found = walk.foundKeysOf (act.gives ++ act.extraRoots);
         closure = "${closureInfo { rootPaths = act.gives; }}/store-paths";
       })
-      givenActs;
+      checkedActs;
     known = knownParts;
     inherit knownLicenseTerms;
     inherit (walk) packages;

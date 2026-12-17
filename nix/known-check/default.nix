@@ -176,8 +176,11 @@ in
 pkgs.licensure.stages.fulfil {
   inherit modificationDate;
   obligations = pkgs.licensure.stages.obligations {
-    packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage systemScript ];
-    extraRoots = systemRoots;
+    acts.check = {
+      gives = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage systemScript ];
+      to = [ "users" ];
+      extraRoots = systemRoots;
+    };
     inherit (selfPolicy) audiences;
     policy = selfPolicy.policy // {
       declared = {
