@@ -7,8 +7,10 @@ import qualified Data.Text as Text
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
-import Path (absfile)
+import Path (absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
+import Path.IO (createDirLink, createFileLink, ensureDir)
 import Test.Syd
+import Test.Syd.Path
 
 spec :: Spec
 spec = do
@@ -66,3 +68,24 @@ spec = do
             elfObjectSoname = Just "libapp.so.1",
             elfObjectInterpreter = Just "/nix/store/h-glibc/lib/ld-linux-x86-64.so.2"
           }
+
+  describe "filesOfStorePath" $
+    tempDirSpec "licensure-scan" $
+      it "follows links within the store, but none out of it" $ \tmp -> do
+        let storePath = tmp </> [reldir|store/h-x|]
+        ensureDir (storePath </> [reldir|bin|])
+        writeFile (fromAbsFile (storePath </> [relfile|bin/x|])) "x"
+        let other = tmp </> [reldir|store/h-y|]
+        ensureDir other
+        writeFile (fromAbsFile (other </> [relfile|y|])) "y"
+        let outside = tmp </> [reldir|etc|]
+        ensureDir outside
+        writeFile (fromAbsFile (outside </> [relfile|z|])) "z"
+        createDirLink other (storePath </> [reldir|y|])
+        createDirLink outside (storePath </> [reldir|etc|])
+        createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])
+        files <- filesOfStorePath (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
+        map snd files
+          `shouldBe` [ storePath </> [relfile|bin/x|],
+                       other </> [relfile|y|]
+                     ]

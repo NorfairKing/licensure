@@ -13,6 +13,7 @@ module Licensure.Scan
     isSharedLibrary,
     storePathOf,
     elfObjectFrom,
+    filesOfStorePath,
   )
 where
 
@@ -131,7 +132,8 @@ isSharedLibrary path =
   let name = Text.pack (toFilePath (filename path))
    in ".so" `Text.isSuffixOf` name || ".so." `Text.isInfixOf` name
 
--- | Every file a store path holds, or is, following symbolic links, as
+-- | Every file a store path holds, or is, following symbolic links within the
+-- store it is in, but none out of it, which nothing distributed holds, as
 -- reached and as the file it is.
 {-# ANN filesOfStorePath ("DisableMutations" :: String) #-}
 filesOfStorePath :: StorePath -> IO [(Path Abs File, Path Abs File)]
@@ -145,26 +147,28 @@ filesOfStorePath storePath = do
       -- is a directory.
       isDirectory <- doesDirExist dir
       if isDirectory
-        then filesUnder Set.empty dir
+        then do
+          store <- canonicalizePath (parent dir)
+          filesUnder store Set.empty dir
         else case parseAbsFile path of
           Nothing -> pure []
           Just file -> (\real -> [(file, real)]) <$> canonicalizePath file
 
--- | Every file under a directory, following symbolic links, as reached and as
--- the file it is.
+-- | Every file under a directory, following symbolic links within a store, as
+-- reached and as the file it is.
 -- A link to a directory it is already in is not followed, as find -L does
 -- not, because that leads back to where it came from.
 {-# ANN filesUnder ("DisableMutations" :: String) #-}
-filesUnder :: Set (Path Abs Dir) -> Path Abs Dir -> IO [(Path Abs File, Path Abs File)]
-filesUnder ancestors dir = do
+filesUnder :: Path Abs Dir -> Set (Path Abs Dir) -> Path Abs Dir -> IO [(Path Abs File, Path Abs File)]
+filesUnder store ancestors dir = do
   real <- canonicalizePath dir
-  if Set.member real ancestors
+  if Set.member real ancestors || not (isProperPrefixOf store real)
     then pure []
     else do
       (dirs, files) <- listDir dir
-      inDirs <- concat <$> forM dirs (filesUnder (Set.insert real ancestors))
+      inDirs <- concat <$> forM dirs (filesUnder store (Set.insert real ancestors))
       reached <- forM files $ \file -> (,) file <$> canonicalizePath file
-      pure (reached ++ inDirs)
+      pure (filter (isProperPrefixOf store . snd) reached ++ inDirs)
 
 {-# ANN readKind ("DisableMutations" :: String) #-}
 readKind :: Path Abs File -> IO Kind
@@ -185,8 +189,8 @@ kindOf file isExecutable start
   | isExecutable && "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
 
--- | Whether a store path holds a static archive, looked for only until one is
--- found.
+-- | Whether a store path holds a static archive, within the store it is in,
+-- looked for only until one is found.
 {-# ANN holdsStaticArchive ("DisableMutations" :: String) #-}
 holdsStaticArchive :: StorePath -> IO Bool
 holdsStaticArchive storePath =
@@ -196,19 +200,23 @@ holdsStaticArchive storePath =
       -- [allow:HsFileExistenceToctou] A store path is a directory or a file,
       -- which nothing changes while it is read.
       isDirectory <- doesDirExist dir
-      if isDirectory then anyArchiveUnder Set.empty dir else pure False
+      if isDirectory
+        then do
+          store <- canonicalizePath (parent dir)
+          anyArchiveUnder store Set.empty dir
+        else pure False
 
 {-# ANN anyArchiveUnder ("DisableMutations" :: String) #-}
-anyArchiveUnder :: Set (Path Abs Dir) -> Path Abs Dir -> IO Bool
-anyArchiveUnder ancestors dir = do
+anyArchiveUnder :: Path Abs Dir -> Set (Path Abs Dir) -> Path Abs Dir -> IO Bool
+anyArchiveUnder store ancestors dir = do
   real <- canonicalizePath dir
-  if Set.member real ancestors
+  if Set.member real ancestors || not (isProperPrefixOf store real)
     then pure False
     else do
       (dirs, files) <- listDir dir
       if any ((== Just ".a") . fileExtension) files
         then pure True
-        else anyM (anyArchiveUnder (Set.insert real ancestors)) dirs
+        else anyM (anyArchiveUnder store (Set.insert real ancestors)) dirs
 
 {-# ANN anyM ("DisableMutations" :: String) #-}
 anyM :: (a -> IO Bool) -> [a] -> IO Bool
