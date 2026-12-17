@@ -158,7 +158,6 @@ test-suite licensure-test
       Licensure.OptParseSpec
       Licensure.OweSpec
       Licensure.PolicySpec
-      Licensure.Records.BootSpec
       Licensure.RecordsSpec
       Licensure.RunSpec
       Licensure.ScanSpec

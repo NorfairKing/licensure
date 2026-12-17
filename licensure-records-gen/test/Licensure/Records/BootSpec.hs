@@ -14,13 +14,13 @@ spec = do
         `shouldBe` "name: ghc-boot\nversion: 0\nbuild-depends: base == 0\nhs-source-dirs: .\nmail: me@ProjectVersion.org\n"
 
   describe "bootRecord" $ do
-    it "takes from every record of GHC's the files under the directory of the library, without the names of the patches" $
+    it "takes from every record of GHC's the files under the directory of the library, by their paths inside it, without the names of the patches" $
       bootRecord
         "libraries/base"
         [ (Record (Just ["fix.patch"]) ["libraries/base/A.hs", "libraries/based/B.hs", "rts/C.c"] (Just []), ["a", "b", "c"]),
           (Record (Just []) ["$out/bin/ghc", "libraries/base/D.hs"] (Just ["$out/bin/ghc"]), ["out", "d"])
         ]
-        `shouldBe` (Record Nothing ["libraries/base/A.hs", "libraries/base/D.hs"] Nothing, ["a", "d"])
+        `shouldBe` (Record Nothing ["A.hs", "D.hs"] Nothing, ["a", "d"])
 
     it "takes every file for a library at the top of GHC's source" $
       bootRecord "." [(Record (Just []) ["rts/C.c"] Nothing, ["c"])]
