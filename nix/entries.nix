@@ -33,6 +33,8 @@ let
       cSources = only "${where}.cSources" [ "own" "vendored" "unused" "reason" ] (checked.cSources or { });
       vendored = only "${where}.vendored" [ "code" "reason" ] (checked.vendored or { });
       notice = only "${where}.notice" [ "files" "excludedFiles" "text" "reason" ] (checked.notice or { });
+      obligations = only "${where}.obligations" [ "notice" "source" "networkSource" "reason" ] (checked.obligations or { });
+      use = only "${where}.use" [ "is" "reason" ] (checked.use or { });
       cSourcesCode = map (code: only "${where}.cSources.vendored.${code.name or "?"}" ([ "name" "licenses" "files" ] ++ noticeKeys) code) (cSources.vendored or [ ]);
       vendoredCode = map (code: only "${where}.vendored.code.${code.name or "?"}" ([ "name" "licenses" "files" ] ++ noticeKeys) code) (vendored.code or [ ]);
       reasons = unique (
@@ -40,7 +42,9 @@ let
         ++ optional (checked ? cSources) (reasonOf "${where}.cSources" cSources)
       );
       part =
-        filterAttrs (key: _: builtins.elem key [ "versions" "onlyOutputs" "use" "opaque" "obligations" ]) checked
+        filterAttrs (key: _: builtins.elem key [ "versions" "onlyOutputs" "opaque" ]) checked
+        // optionalAttrs (checked ? use) { inherit use; }
+        // optionalAttrs (checked ? obligations) { inherit obligations; }
         // optionalAttrs (checked ? licenses) { licenses = licenses.are; }
         // optionalAttrs (checked ? choice) { choice = { licenses = choice.are; reason = reasonOf "${where}.choice" choice; }; }
         // optionalAttrs (checked ? form) {
@@ -85,11 +89,21 @@ let
       checked = only "extraParts.${name}" [ "version" "licenses" "use" "form" "obligations" "notice" "sources" ] extra;
     in
     {
-      listed = { inherit name; inherit (checked) version licenses use; };
+      listed = {
+        inherit name;
+        version = checked.version or (throw "licensure: extraParts.${name}: say its version");
+        licenses = checked.licenses or (throw "licensure: extraParts.${name}: say its licenses");
+        use = checked.use or (throw "licensure: extraParts.${name}: say in its use how it is used: static, dynamic, shipped or embedded");
+      };
       entry = entryOf name (filterAttrs (key: _: builtins.elem key [ "form" "obligations" "notice" "sources" ]) checked);
     };
 
-  extras = builtins.mapAttrs extraOf extraParts;
+  extras = builtins.mapAttrs
+    (name: extra:
+      if parts ? ${name}
+      then throw "licensure: ${name} is in both parts and extraParts; say all of it in extraParts.${name}"
+      else extraOf name extra)
+    extraParts;
 in
 {
   inherit isOurs;

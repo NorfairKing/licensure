@@ -203,7 +203,8 @@ let
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
     audiences = checkedAudiences;
-    inherit policy parts extraParts copyrightHeld systemLibraries;
+    policy = only "policy" [ "declared" "licenseTerms" ] policy;
+    inherit parts extraParts copyrightHeld systemLibraries;
     acts = builtins.mapAttrs
       (_: act: {
         gives = map keyOf act.gives;

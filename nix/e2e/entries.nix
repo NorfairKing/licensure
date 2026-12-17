@@ -71,6 +71,9 @@ let
     "licenses without why fail" = fails (entries { parts.lib.licenses.are = [ "MIT" ]; }).parts;
     "a form without why fails" = fails (entries { parts.lib.form.is = "source"; }).parts;
     "a key it does not know fails in a form" = fails (entries { parts.lib.form = { is = "source"; reason = "It is."; was = "object"; }; }).parts;
+    "a key it does not know fails in obligations" = fails (entries { parts.lib.obligations = { sources = false; reason = "It is beside it."; }; }).parts;
+    "a key it does not know fails in a use" = fails (entries { parts.lib.use = { is = "static"; reason = "It is."; was = "none"; }; }).parts;
+    "an extra part named in parts too fails" = fails (entries { parts.bulma.notice.text = ./entries.nix; extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).fulfilments;
   };
   failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
 in

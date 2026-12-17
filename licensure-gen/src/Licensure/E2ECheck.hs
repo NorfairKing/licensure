@@ -75,7 +75,7 @@ spec resultsDir modificationDate = do
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
-      `shouldBe` [([LicenseNameArtistic1], Just (ExpressionOr (ExpressionLeaf LicenseNameArtistic1) (ExpressionLeaf LicenseNameGPL1OrLater :| [])))]
+      `shouldBe` [([LicenseNameGPL1OrLater], Just (ExpressionOr (ExpressionLeaf LicenseNameArtistic1) (ExpressionLeaf LicenseNameGPL1OrLater :| [])))]
 
   it "looks for the license files of a package found both as what is linked against and as a tool" $ do
     licenses <- licensesAt [relfile|linked-and-tool/licenses.json|]
@@ -215,7 +215,7 @@ spec resultsDir modificationDate = do
 
     it "refuses a key it does not read of an audience or an act" $ do
       evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
-      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False)] :: Map.Map Text.Text Bool)
+      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("policy-key", False)] :: Map.Map Text.Text Bool)
 
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]
