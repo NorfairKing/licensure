@@ -151,6 +151,7 @@ pkgs.licensure.stages.fulfil {
   inherit modificationDate;
   obligations = pkgs.licensure.stages.obligations {
     packages = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage ];
+    inherit (selfPolicy) audiences;
     policy = selfPolicy.policy // {
       declared = {
         eligibleCompilation = "nixpkgs' compilers compile all of it, GHC, GCC and rustc, which are GPL-compatible free software, without any plugin.";

@@ -3,8 +3,9 @@
 
 -- | The first stage: what is distributed, how, under which licenses, and so
 -- what we owe for it, out of the packages the nix build found, the runtime
--- closure, which store paths of it are loaded into what is distributed or
--- ours, and which hold shared libraries or static archives.
+-- closure of what each act gives, which store paths of it are loaded into
+-- what is distributed or ours, and which hold shared libraries or static
+-- archives, each act as though it were all that is distributed.
 -- It fails on every part the policy does not accept and on everything it
 -- cannot account for, reporting every problem at once: where it cannot tell
 -- how a part is used, what it holds or whose it is, it asks rather than
@@ -12,7 +13,11 @@
 module Licensure.Owe
   ( OweInputs (..),
     ForeignSource (..),
+    ActView (..),
+    actView,
     obligationsOf,
+    Scope (..),
+    problemScope,
     bestChoice,
     resolveGraph,
     OweProblem (..),
@@ -37,7 +42,8 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import qualified Licensure.License as License
 import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
@@ -89,9 +95,186 @@ data ForeignSource
   | ForeignSourceUnparseableCabalFile
   deriving (Show, Eq)
 
-obligationsOf :: Manifest -> OweInputs -> Either [OweProblem] Obligations
-obligationsOf manifest inputs =
+-- | One act, as the first stage checks it: the manifest and what is read
+-- from the disk, as they are of what it gives and those it gives to.
+data ActView = ActView
+  { actViewName :: !Text,
+    actViewManifest :: !Manifest,
+    actViewInputs :: !OweInputs
+  }
+  deriving (Show, Eq)
+
+-- | The manifest and the inputs of every act, as one act sees them, so that
+-- it is checked as though it were all that is distributed: of the packages,
+-- those found from what it gives, with the crates and boot libraries those
+-- link against, what links against what resolved in its runtime closure, and
+-- only what it gives distributed; of the audiences, those it gives to; and of
+-- what the dynamic loader loads into each store path traced, what it loads
+-- into those of its runtime closure that it gives or that are ours.
+actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> Text -> Act -> [StorePath] -> ActView
+actView manifest inputs loads name act closure =
+  let inClosure = Set.fromList closure
+      given = Set.fromList (actGives act)
+      byKey = Map.fromList [(packageKey package, package) | package <- manifestPackages manifest]
+      -- Crates and boot libraries licensure makes of what Cargo and GHC say,
+      -- so that no walk finds them.
+      madeHere :: Package -> Bool
+      madeHere package = case packageKind package of
+        PackageKindCrate -> True
+        PackageKindBoot -> True
+        PackageKindHaskell -> False
+        PackageKindNix -> False
+      kept :: Set Text
+      kept =
+        let go :: Set Text -> [Text] -> Set Text
+            go seen = \case
+              [] -> seen
+              key : rest
+                | Set.member key seen -> go seen rest
+                | otherwise -> go (Set.insert key seen) ([link | Just package <- [Map.lookup key byKey], link <- packageLinksAgainst package, any madeHere (Map.lookup link byKey)] ++ rest)
+         in go Set.empty (actFound act)
+      packages =
+        [ package {packageDistributed = Set.member (packageKey package) given}
+        | package <- manifestPackages manifest,
+          Set.member (packageKey package) kept
+        ]
+      traced =
+        Set.fromList
+          ( manifestOurPaths manifest
+              ++ [outputPath output | package <- packages, packageDistributed package || packageOurs package, output <- packageOutputs package]
+          )
+   in ActView
+        { actViewName = name,
+          actViewManifest =
+            manifest
+              { manifestAudiences = Map.restrictKeys (manifestAudiences manifest) (Set.fromList (NE.toList (actTo act))),
+                manifestPackages = resolveGraph inClosure packages
+              },
+          actViewInputs =
+            inputs
+              { oweInputsClosure = closure,
+                oweInputsLinked = Set.unions [loaded | (root, loaded) <- Map.toList loads, Set.member root inClosure, Set.member root traced]
+              }
+        }
+
+-- | What every act owes, with each part that more than one act hands on
+-- listed once, owing what it owes to the audiences of each of them.
+-- A problem one act finds is reported as that act's, where there is more
+-- than one, but for one that says that something the user said changes
+-- nothing, which holds only where it changes nothing for any act.
+obligationsOf :: [ActView] -> Either [OweProblem] Obligations
+obligationsOf views =
+  let owed :: [(Text, ActOwed)]
+      owed = [(actViewName view, owedInAct (actViewManifest view) (actViewInputs view)) | view <- views]
+      holdsOfWhole :: OweProblem -> Bool
+      holdsOfWhole problem = case problemScope problem of
+        ScopeAct -> True
+        ScopeEveryAct -> all ((problem `elem`) . actOwedProblems . snd) owed
+        ScopePart name -> all (\(_, other) -> problem `elem` actOwedProblems other || not (Set.member name (actOwedUsed other))) owed
+      named :: Text -> OweProblem -> OweProblem
+      named name problem = case (problemScope problem, owed) of
+        (ScopeAct, _ : _ : _) -> OweProblemInAct name problem
+        _ -> problem
+      reported = [named name problem | (name, act) <- owed, problem <- actOwedProblems act, holdsOfWhole problem]
+      (differ, parts) = mergeParts [(name, part) | (name, act) <- owed, part <- actOwedParts act]
+   in case nubOrdOn renderOweProblem (reported ++ differ) of
+        [] -> Right (Obligations parts)
+        unique -> Left unique
+
+-- | Of what a problem that one act finds holds.
+data Scope
+  = -- | Of that act alone.
+    ScopeAct
+  | -- | That something the user said changes nothing, which holds of every
+    -- act only where each finds it.
+    ScopeEveryAct
+  | -- | That something the user said of a part, by its name, changes nothing,
+    -- which holds of every act only where each that uses the part finds it.
+    ScopePart !Text
+  deriving (Show)
+
+problemScope :: OweProblem -> Scope
+problemScope = \case
+  OweProblemOpaque _ -> ScopeAct
+  OweProblemUnmet {} -> ScopeAct
+  OweProblemForbidden {} -> ScopeAct
+  OweProblemUnlicensed _ -> ScopeAct
+  OweProblemUnknownPath _ -> ScopeAct
+  OweProblemUnparseableCabalFile _ -> ScopeAct
+  OweProblemUnclassifiedCSources _ _ -> ScopeAct
+  OweProblemCSourcesWithoutC name -> ScopePart name
+  OweProblemStale _ -> ScopeEveryAct
+  OweProblemStaleCSources _ -> ScopeEveryAct
+  OweProblemDuplicateName {} -> ScopeAct
+  OweProblemUseUnneeded _ _ -> ScopeEveryAct
+  OweProblemOpaqueUnneeded _ -> ScopeEveryAct
+  OweProblemUnused _ -> ScopeAct
+  OweProblemUndecided _ _ -> ScopeAct
+  OweProblemMembersDiffer _ _ -> ScopeAct
+  OweProblemNoForeignSource _ -> ScopeAct
+  OweProblemNoCabalFile _ -> ScopeAct
+  OweProblemSeveralCabalFiles _ _ -> ScopeAct
+  OweProblemCSourcesOverlap _ _ -> ScopeAct
+  OweProblemCSourcesUnmatched name _ -> ScopePart name
+  OweProblemVendoredUndeclared _ -> ScopeAct
+  OweProblemVendoredUnlicensed _ _ -> ScopeAct
+  OweProblemLicenseTermsUnneeded _ -> ScopeEveryAct
+  OweProblemCombinationRefused {} -> ScopeAct
+  OweProblemDeclarationUnneeded _ -> ScopeEveryAct
+  OweProblemStaleVendored _ -> ScopeEveryAct
+  OweProblemNoChoiceAccepted {} -> ScopeAct
+  OweProblemNotAChoice {} -> ScopeAct
+  OweProblemChoiceUnneeded name -> ScopePart name
+  OweProblemOurPathUnneeded _ -> ScopeEveryAct
+  OweProblemCopyrightHeldUnneeded _ -> ScopeEveryAct
+  OweProblemCrateSourceUnresolved _ -> ScopeAct
+  OweProblemFormUnneeded name _ -> ScopePart name
+  OweProblemActsDiffer {} -> ScopeAct
+  OweProblemInAct _ _ -> ScopeAct
+
+-- | The parts of every act, each listed once where acts find it alike, owing
+-- what it owes to the audiences of each of them, and those that acts find
+-- differently, which one entry of a licenses page could not show.
+mergeParts :: [(Text, OwedPart)] -> ([OweProblem], [OwedPart])
+mergeParts named =
+  let groups :: Map (Section, Text, Text) (NonEmpty (Text, OwedPart))
+      groups = Map.fromListWith (<>) [((owedPartUse part, owedPartName part, owedPartVersion part), (act, part) :| []) | (act, part) <- named]
+      apartFromOwed :: OwedPart -> OwedPart
+      apartFromOwed part =
+        part
+          { owedPartOwedTo = Map.empty,
+            owedPartVendored = [vendored {owedVendoredOwedTo = Map.empty} | vendored <- owedPartVendored part]
+          }
+      mergeGroup :: ((Section, Text, Text), NonEmpty (Text, OwedPart)) -> Either OweProblem OwedPart
+      mergeGroup ((use, name, version), group)
+        | or [apartFromOwed part /= apartFromOwed other | (act, part) <- NE.toList group, (otherAct, other) <- NE.toList group, act /= otherAct] = Left (OweProblemActsDiffer use name version)
+        | otherwise = let first :| rest = NE.map snd group in Right (foldl' mergeOwed first rest)
+   in partitionEithers (map mergeGroup (Map.toList groups))
+
+-- | A part, owing what either of two listings of it owes.
+-- Two listings that are alike but for what they owe owe an audience both
+-- are given to the same, because what is owed follows from what they are
+-- alike in and the audience alone.
+mergeOwed :: OwedPart -> OwedPart -> OwedPart
+mergeOwed part other =
+  part
+    { owedPartOwedTo = Map.union (owedPartOwedTo part) (owedPartOwedTo other),
+      owedPartVendored = zipWith (\vendored more -> vendored {owedVendoredOwedTo = Map.union (owedVendoredOwedTo vendored) (owedVendoredOwedTo more)}) (owedPartVendored part) (owedPartVendored other)
+    }
+
+-- | What one act owes: its problems, its parts, and the names of the parts
+-- it uses, listed or refused, but for its extra parts, which every act uses
+-- alike.
+data ActOwed = ActOwed
+  { actOwedProblems :: ![OweProblem],
+    actOwedParts :: ![OwedPart],
+    actOwedUsed :: !(Set Text)
+  }
+
+owedInAct :: Manifest -> OweInputs -> ActOwed
+owedInAct manifest inputs =
   let policy = manifestPolicy manifest
+      audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
       overrideOf :: Package -> (PartOverride, Origin)
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
@@ -122,18 +305,18 @@ obligationsOf manifest inputs =
                 (flip (<>))
                 [((nameAndVersion package, use), package :| []) | (package, Right use) <- decided]
         ]
-      results = [partOf policy ourWork inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
+      results = [partOf policy audiences ourWork inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
       -- What we hold the whole copyright of binds us only for the code of
       -- other projects it holds, which, of any kind, must still be accounted
       -- for where it is linked against, distributed or shipped.
       heldUsed = [package | package <- packages, held package, inWhatIsDistributed package]
-      oursResults = [oursPart policy ourWork inputs (overrideOf package) package | package <- heldUsed]
+      oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) package | package <- heldUsed]
       (refusedParts, foundParts) = partitionEithers (results ++ oursResults)
       partProblems = concatMap refusedProblems refusedParts
       extraOverride :: ExtraPart -> (PartOverride, Origin)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
-      extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy (extraOverride part) part) | part <- manifestExtraParts manifest]
-      extraProblems = concatMap (\part -> extraPartProblems policy ourWork (extraOverride part) part) (manifestExtraParts manifest)
+      extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences (extraOverride part) part) | part <- manifestExtraParts manifest]
+      extraProblems = concatMap (\part -> extraPartProblems policy audiences ourWork (extraOverride part) part) (manifestExtraParts manifest)
       -- A package whose outputs link to its source, such as a script it
       -- installs as it is, ships that source as part of itself.
       sourcePaths = Set.fromList (concatMap packageSources packages)
@@ -142,10 +325,7 @@ obligationsOf manifest inputs =
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
-      parts =
-        sortOn
-          (\part -> (owedPartUse part, owedPartName part, owedPartVersion part))
-          (catMaybes foundParts ++ extraParts)
+      parts = catMaybes foundParts ++ extraParts
       problems =
         concat
           [ [ OweProblemOpaque name
@@ -166,9 +346,11 @@ obligationsOf manifest inputs =
             combinationProblems policy parts,
             unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
-   in case nubOrdOn renderOweProblem problems of
-        [] -> Right (Obligations parts)
-        unique -> Left unique
+   in ActOwed
+        { actOwedProblems = problems,
+          actOwedParts = parts,
+          actOwedUsed = Set.union usedNames (Set.fromList (map packageName heldUsed))
+        }
 
 -- | Which packages what is distributed links against, and which it is built
 -- with directly, given the runtime closure.
@@ -383,8 +565,8 @@ changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (p
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
-partOf :: Policy -> OurWork -> OweInputs -> (PartOverride, Origin) -> Use -> NonEmpty Package -> Either Refused (Maybe OwedPart)
-partOf policy ourWork inputs (override, origin) use (first :| rest) =
+partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, Origin) -> Use -> NonEmpty Package -> Either Refused (Maybe OwedPart)
+partOf policy audiences ourWork inputs (override, origin) use (first :| rest) =
   let package = foldl' mergePackages first rest
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
@@ -402,7 +584,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
         let form = maybe derived formOverrideForm (partOverrideForm override)
             formProblems = formUnneededProblems (override, origin) name derived
             owingUnder :: [LicenseName] -> Owing
-            owingUnder = owingTo (policyUnder override policy) partSection form modified
+            owingUnder = owingTo policy (audiencesUnder override audiences) partSection form modified
             owedUnder :: [LicenseName] -> Map Text [Activation]
             owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
             -- A choice is accepted where it names a license, its licenses
@@ -413,7 +595,7 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
               concat
                 [ [OweProblemUnlicensed name | null licenses],
                   forbiddenProblems name Nothing (owingUnder licenses),
-                  unmetProblems policy ourWork name Nothing (owedUnder licenses)
+                  unmetProblems policy audiences ourWork name Nothing (owedUnder licenses)
                 ]
             chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
             -- The code of others a part holds comes along with the part's
@@ -421,13 +603,13 @@ partOf policy ourWork inputs (override, origin) use (first :| rest) =
             -- owed for that code either.
             vendoredOwed :: HeldCode -> Owing
             vendoredOwed held =
-              let owing = owingTo (policyUnder override policy) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held))
+              let owing = owingTo policy (audiencesUnder override audiences) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held))
                in owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
                 concat
-                  [ vendoredCodeProblems policy ourWork name (heldCodeCode held) (vendoredOwed held)
+                  [ vendoredCodeProblems policy audiences ourWork name (heldCodeCode held) (vendoredOwed held)
                   | held <- vendored
                   ]
             choiceProblems = case chosen of
@@ -595,8 +777,8 @@ data NoticeCost
 -- | A package whose whole copyright we hold that holds the code of other
 -- projects, which is listed for that code alone, as what is compiled in,
 -- owing what the licenses of that code ask.
-oursPart :: Policy -> OurWork -> OweInputs -> (PartOverride, Origin) -> Package -> Either Refused (Maybe OwedPart)
-oursPart policy ourWork inputs (override, origin) package =
+oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, Origin) -> Package -> Either Refused (Maybe OwedPart)
+oursPart policy audiences ourWork inputs (override, origin) package =
   case vendoredOf (oweInputsForeignSources inputs) (override, origin) package of
     Left problems ->
       Left
@@ -607,8 +789,8 @@ oursPart policy ourWork inputs (override, origin) package =
     Right [] -> Right Nothing
     Right vendored ->
       let vendoredOwed :: HeldCode -> Owing
-          vendoredOwed held = owingTo policy SectionStatic FormObject (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
-       in case concat [vendoredCodeProblems policy ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
+          vendoredOwed held = heldCodeOwing policy audiences (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
+       in case concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
             [] ->
               Right
                 ( Just
@@ -633,6 +815,14 @@ oursPart policy ourWork inputs (override, origin) package =
                   { refusedProblems = problems,
                     refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                   }
+
+-- | What the licenses of the code of others that a package whose copyright we
+-- hold holds ask, as that code is compiled into what is ours, in object form.
+-- No clause tells what is compiled in apart by whether it is embedded, so a
+-- mutant that takes it to be embedded is one no test can tell apart.
+{-# ANN heldCodeOwing ("DisableMutation: ConstConstructor" :: String) #-}
+heldCodeOwing :: Policy -> Map Text Audience -> Modified -> [LicenseName] -> Owing
+heldCodeOwing policy audiences = owingTo policy audiences SectionStatic FormObject
 
 owedVendored :: VendoredCode -> Map Text [Obligation] -> OwedVendored
 owedVendored code owed =
@@ -798,32 +988,32 @@ mergePackages package other =
       packageChanges = nubOrd (packageChanges package ++ packageChanges other)
     }
 
--- | The policy as it holds of a part: where an override says that those who
--- use what is distributed over a network never interact with the part, none
--- of them uses it over a network, so that nothing a license asks of such use
--- is owed for it.
-policyUnder :: PartOverride -> Policy -> Policy
-policyUnder override policy = case partOverrideObligations override >>= obligationsOverrideNetworkSource of
-  Just Waived -> policy {policyAudiences = Map.map (\audience -> audience {audienceNetwork = NetworkNone}) (policyAudiences policy)}
-  Nothing -> policy
+-- | The audiences as they are towards a part: where an override says that
+-- those who use what is distributed over a network never interact with the
+-- part, none of them uses it over a network, so that nothing a license asks
+-- of such use is owed for it.
+audiencesUnder :: PartOverride -> Map Text Audience -> Map Text Audience
+audiencesUnder override audiences = case partOverrideObligations override >>= obligationsOverrideNetworkSource of
+  Just Waived -> Map.map (\audience -> audience {audienceNetwork = NetworkNone}) audiences
+  Nothing -> audiences
 
 -- | What licenses say of what we do with a part towards each audience, by
 -- its name: the acts one of them does not permit, and what the others oblige
 -- us to, with the clauses that say so.
 data Owing = Owing
-  { owingForbidden :: ![(Text, LicenseName, NonEmpty Act)],
+  { owingForbidden :: ![(Text, LicenseName, NonEmpty License.Act)],
     -- | Only for the audiences that are owed anything.
     owingActivations :: !(Map Text [Activation])
   }
 
 -- | What licenses say of a part under how it is used, in which form and
 -- whether it is modified, each evaluated once for each audience.
-owingTo :: Policy -> Section -> Form -> Modified -> [LicenseName] -> Owing
-owingTo policy section form partModified licenses =
+owingTo :: Policy -> Map Text Audience -> Section -> Form -> Modified -> [LicenseName] -> Owing
+owingTo policy audiences section form partModified licenses =
   let terms :: [(Text, LicenseName, Terms)]
       terms =
         [ (audienceName, license, evaluate (licenseUnder policy license) (activityOf section form partModified audience))
-        | (audienceName, audience) <- Map.toList (policyAudiences policy),
+        | (audienceName, audience) <- Map.toList audiences,
           license <- licenses
         ]
    in Owing
@@ -911,23 +1101,23 @@ unneededDeclarationProblems policy parts refused =
 
 -- | The obligations of a part, or of the code of another project it holds,
 -- that cannot be met for the audience they are owed to.
-unmetProblems :: Policy -> OurWork -> Text -> Maybe Text -> Map Text [Activation] -> [OweProblem]
-unmetProblems policy ourWork name vendored owed =
+unmetProblems :: Policy -> Map Text Audience -> OurWork -> Text -> Maybe Text -> Map Text [Activation] -> [OweProblem]
+unmetProblems policy audiences ourWork name vendored owed =
   [ OweProblemUnmet name vendored audienceName activation unmet
   | (audienceName, activations) <- Map.toList owed,
-    Just audience <- [Map.lookup audienceName (policyAudiences policy)],
+    Just audience <- [Map.lookup audienceName audiences],
     activation <- activations,
     Just unmet <- [unmetBy policy (policyDeclared policy) ourWork audience (activationObligation activation)]
   ]
 
 -- | What is wrong with the code of another project a part holds: that it
 -- names no license, or that what its licenses ask cannot be met.
-vendoredCodeProblems :: Policy -> OurWork -> Text -> VendoredCode -> Owing -> [OweProblem]
-vendoredCodeProblems policy ourWork name code owing =
+vendoredCodeProblems :: Policy -> Map Text Audience -> OurWork -> Text -> VendoredCode -> Owing -> [OweProblem]
+vendoredCodeProblems policy audiences ourWork name code owing =
   concat
     [ [OweProblemVendoredUnlicensed name (vendoredCodeName code) | null (vendoredCodeLicenses code)],
       forbiddenProblems name (Just (vendoredCodeName code)) owing,
-      unmetProblems policy ourWork name (Just (vendoredCodeName code)) (owingActivations owing)
+      unmetProblems policy audiences ourWork name (Just (vendoredCodeName code)) (owingActivations owing)
     ]
 
 -- | The licenses what is ours is offered under: those of what is distributed
@@ -958,37 +1148,39 @@ overriddenBy override =
       [Overridden "opaque" (Just reason) | Just reason <- [partOverrideOpaque override]]
     ]
 
-extraPart :: Policy -> (PartOverride, Origin) -> ExtraPart -> OwedPart
-extraPart policy (override, _) part =
-  let form = extraPartForm override part
-      owed = obligationsTo (owingActivations (owingTo (policyUnder override policy) (extraPartUse part) form ModifiedUnchanged (extraPartLicenses part)))
-   in OwedPart
-        { owedPartName = extraPartName part,
-          owedPartVersion = extraPartVersion part,
-          owedPartUse = extraPartUse part,
-          owedPartForm = form,
-          owedPartLicenses = extraPartLicenses part,
-          owedPartChosenFrom = Nothing,
-          owedPartSource = Nothing,
-          owedPartSources = [],
-          owedPartOwedTo = owed,
-          owedPartChanges = [],
-          owedPartVendored = [],
-          owedPartOverridden = []
-        }
+extraPart :: Policy -> Map Text Audience -> (PartOverride, Origin) -> ExtraPart -> OwedPart
+extraPart policy audiences (override, _) part =
+  OwedPart
+    { owedPartName = extraPartName part,
+      owedPartVersion = extraPartVersion part,
+      owedPartUse = extraPartUse part,
+      owedPartForm = extraPartForm override part,
+      owedPartLicenses = extraPartLicenses part,
+      owedPartChosenFrom = Nothing,
+      owedPartSource = Nothing,
+      owedPartSources = [],
+      owedPartOwedTo = obligationsTo (owingActivations (extraPartOwing policy audiences override part)),
+      owedPartChanges = [],
+      owedPartVendored = [],
+      owedPartOverridden = []
+    }
+
+-- | What licenses say of an extra part under how someone said it is used.
+extraPartOwing :: Policy -> Map Text Audience -> PartOverride -> ExtraPart -> Owing
+extraPartOwing policy audiences override part =
+  owingTo policy (audiencesUnder override audiences) (extraPartUse part) (extraPartForm override part) ModifiedUnchanged (extraPartLicenses part)
 
 -- | A part someone declared owes what its licenses ask under how they say it
 -- is used.
-extraPartProblems :: Policy -> OurWork -> (PartOverride, Origin) -> ExtraPart -> [OweProblem]
-extraPartProblems policy ourWork (override, origin) part =
+extraPartProblems :: Policy -> Map Text Audience -> OurWork -> (PartOverride, Origin) -> ExtraPart -> [OweProblem]
+extraPartProblems policy audiences ourWork (override, origin) part =
   let name = extraPartName part
-      licenses = extraPartLicenses part
-      owing = owingTo (policyUnder override policy) (extraPartUse part) (extraPartForm override part) ModifiedUnchanged licenses
+      owing = extraPartOwing policy audiences override part
    in concat
-        [ [OweProblemUnlicensed name | null licenses],
+        [ [OweProblemUnlicensed name | null (extraPartLicenses part)],
           formUnneededProblems (override, origin) name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
-          unmetProblems policy ourWork name Nothing (owingActivations owing)
+          unmetProblems policy audiences ourWork name Nothing (owingActivations owing)
         ]
 
 -- | What is owed to each audience but for what an override says is not, so
@@ -1005,7 +1197,7 @@ without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 
 -- | Whether an override says a part does not owe an obligation.
 -- Where it says that its source is not owed to those who use what is
--- distributed over a network, 'policyUnder' takes none of them to, so that
+-- distributed over a network, 'audiencesUnder' takes none of them to, so that
 -- nothing asks for it, and nothing here needs to waive it.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
@@ -1102,7 +1294,7 @@ data OweProblem
     OweProblemUnmet !Text !(Maybe Text) !Text !Activation !Unmet
   | -- | A license of a part, or of the code of another project it holds, does
     -- not permit what we do with it towards an audience.
-    OweProblemForbidden !Text !(Maybe Text) !Text !LicenseName !(NonEmpty Act)
+    OweProblemForbidden !Text !(Maybe Text) !Text !LicenseName !(NonEmpty License.Act)
   | OweProblemUnlicensed !Text
   | OweProblemUnknownPath !StorePath
   | OweProblemUnparseableCabalFile !Text
@@ -1137,6 +1329,11 @@ data OweProblem
   | OweProblemCopyrightHeldUnneeded !Text
   | OweProblemCrateSourceUnresolved !Text
   | OweProblemFormUnneeded !Text !Form
+  | -- | Acts find a part of one name and version, used one way, differently
+    -- in what one entry of a licenses page shows.
+    OweProblemActsDiffer !Section !Text !Text
+  | -- | A problem of one act, by its name, of several.
+    OweProblemInAct !Text !OweProblem
   deriving (Show, Eq)
 
 {-# ANN renderOweProblem ("DisableMutations" :: String) #-}
@@ -1243,11 +1440,15 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its form is overridden as", concat [renderForm form, ","], "which is the form licensure finds it in, so the override can go."]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
+  OweProblemActsDiffer use name version ->
+    unwords [concat [Text.unpack name, ":"], "acts find the", Text.unpack (renderSection use), "part of this name and version", Text.unpack version, "differently, in its licenses, its form, its sources or the code of others it holds, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which."]
+  OweProblemInAct act problem ->
+    unwords [concat [Text.unpack act, ":"], renderOweProblem problem]
 
 {-# ANN renderActs ("DisableMutations" :: String) #-}
 
 -- | Acts as a list in a sentence.
-renderActs :: NonEmpty Act -> String
+renderActs :: NonEmpty License.Act -> String
 renderActs acts =
   let rendered = NE.map (Text.unpack . renderAct) acts
    in case NE.init rendered of
@@ -1257,8 +1458,8 @@ renderActs acts =
 {-# ANN renderUnmet ("DisableMutations" :: String) #-}
 renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
-  UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource."]]
-  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["policy.audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared (ObligationOfProgram OfProgramRelinkable), "."]]
+  UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["audiences.", Text.unpack audience, ".ourSource."]]
+  UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["audiences.", Text.unpack audience, ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared (ObligationOfProgram OfProgramRelinkable), "."]]
   UnmetOurWorkIncompatible incompatibility ->
     let ours = "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license"
      in case incompatibility of

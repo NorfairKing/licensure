@@ -44,11 +44,17 @@ extra-source-files:
     test_resources/licenses-invalid/text-not-a-string.json
     test_resources/licenses/empty.json
     test_resources/licenses/example.json
+    test_resources/manifest-invalid-error/act-to-nobody.txt
+    test_resources/manifest-invalid-error/act-to-unknown-audience.txt
+    test_resources/manifest-invalid-error/no-acts.txt
     test_resources/manifest-invalid-error/override-without-reason.txt
     test_resources/manifest-invalid-error/package-without-outputs.txt
     test_resources/manifest-invalid-error/unknown-use.txt
     test_resources/manifest-invalid-error/use-embedded.txt
     test_resources/manifest-invalid-error/use-without-reason.txt
+    test_resources/manifest-invalid/act-to-nobody.json
+    test_resources/manifest-invalid/act-to-unknown-audience.json
+    test_resources/manifest-invalid/no-acts.json
     test_resources/manifest-invalid/override-without-reason.json
     test_resources/manifest-invalid/package-without-outputs.json
     test_resources/manifest-invalid/unknown-use.json
@@ -58,6 +64,7 @@ extra-source-files:
     test_resources/obligations/example.json
     test_resources/owe-problems.txt
     test_resources/policy/example.json
+    test_resources/problem-scopes.txt
 
 source-repository head
   type: git

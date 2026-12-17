@@ -44,7 +44,8 @@ let
   # What a distributor accepts, the same for every program here, so that a
   # difference between their results is one of the programs.
   # A program only adds to it what licenses that only it has ask.
-  sharedPolicy = import ./policy.nix;
+  shared = import ./policy.nix;
+  sharedPolicy = shared.policy;
 
   mainKnown = import ../../known.nix;
   noKnown = { parts = { }; fulfilments = { }; };
@@ -57,6 +58,7 @@ let
     policy = sharedPolicy // { inherit licenseTerms; declared = (sharedPolicy.declared or { }) // declared; };
     licenses = checkPkgs.licensure.licenses {
       inherit packages ours extraRoots parts policy;
+      inherit (shared) audiences;
       inherit modificationDate;
       known = {
         parts = mainKnown.parts // known.parts;
@@ -71,6 +73,7 @@ let
     knownPolicy = policy // { declared = pkgs.lib.optionalAttrs (known.parts ? gcc) { inherit eligibleCompilation; } // policy.declared; };
     knownObligations = checkPkgs.licensure.stages.obligations {
       inherit packages extraRoots;
+      inherit (shared) audiences;
       policy = knownPolicy;
       inherit (split) isOurs copyrightHeld ourPaths;
       parts = split.parts // known.parts;

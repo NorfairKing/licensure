@@ -1,5 +1,7 @@
 # The first stage: what is distributed, how, under which licences, and so what
 # we owe for it, as obligations.json.
+# Each act is checked as though it were all that is distributed, and the
+# parts of every act are listed once.
 # The build fails on any part whose licences oblige us to what the policy
 # says we cannot do for an audience, on anything in the runtime closure or loaded into an executable
 # it cannot account for, on any package it cannot tell the use of, and on any
@@ -20,8 +22,15 @@
 , licensure-records
 }:
 {
-  # What is distributed, which is listed as shipped, as it is handed on.
-  packages
+  # What we do with what is distributed, and for whom, by a name of our
+  # choosing: each act hands on the runtime closure of what it gives, which
+  # is listed as shipped, to the audiences it names in its to.
+  acts ? null
+  # What is distributed, given to every audience, for what one act would say.
+, packages ? null
+  # Those an act gives what it gives to, by a name of our choosing, each with
+  # what else it receives and how it uses what it is given.
+, audiences
   # Packages whose store paths end up in the runtime closure without any
   # walked package taking them as an input, such as one spliced into a script.
   # [ref:Walk]
@@ -36,10 +45,9 @@
   # package outputs, such as one of our sources that a package links to
   # rather than copies.
 , ourPaths ? [ ]
-  # What we do with what is distributed, and for whom: audiences, each with
-  # what it receives and how it uses it, and how we meet what no licenses
-  # page can.
-, policy
+  # How we meet what no licenses page can, and what licenses licensure does
+  # not know ask.
+, policy ? { }
   # What licensure cannot know, or knows wrong, about a part, by its name:
   # its licenses, whose the foreign sources are that a Haskell package
   # compiles, what code of other projects anything else holds, how it is used,
@@ -57,10 +65,22 @@
 , knownParts ? (import ./known.nix).parts
 }:
 let
+  givenActs =
+    if acts != null && packages != null then throw "licensure: say what is distributed in acts or in packages, not in both."
+    else if acts != null then acts
+    else if packages != null then { packages = { gives = packages; to = builtins.attrNames audiences; }; }
+    else throw "licensure: say what is distributed, in acts or in packages.";
+
+  keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
+
+  # What any act gives, each once.
+  given = builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) (lib.concatMap (act: act.gives) (builtins.attrValues givenActs))));
+
   changes = import ./changes.nix { inherit lib runCommand licensure-records; };
 
   walk = import ./walk.nix { inherit lib changes; } {
-    inherit packages isOurs;
+    packages = given;
+    inherit isOurs;
     # nixpkgs' glibc refers to these by store path from libc.so, which no
     # metadata leads to, so everything that links against glibc has them in
     # its runtime closure.
@@ -70,7 +90,6 @@ let
 
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
   isSet = value: value != null && value != false && value != "" && value != [ ];
-  keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
 
   # A Rust package whose crates the user accounts for some other way, with
   # its opaque, is one licensure does not ask Cargo about.
@@ -171,7 +190,15 @@ let
 
   # [check:ref ManifestFormat]
   manifest = builtins.toJSON {
-    inherit policy parts extraParts copyrightHeld systemLibraries;
+    inherit audiences policy parts extraParts copyrightHeld systemLibraries;
+    acts = builtins.mapAttrs
+      (_: act: {
+        gives = map keyOf act.gives;
+        inherit (act) to;
+        found = walk.foundKeysOf act.gives;
+        closure = "${closureInfo { rootPaths = act.gives; }}/store-paths";
+      })
+      givenActs;
     known = knownParts;
     inherit (walk) packages;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
@@ -181,7 +208,7 @@ let
     ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler}"; inherit (compiler) handsOn sources; }) walk.compilers;
   };
 
-  closure = closureInfo { rootPaths = packages; };
+  closure = closureInfo { rootPaths = given; };
 
   # The parts that an override says are used, which a tool can be, such as a
   # compiler whose runtime is compiled in.

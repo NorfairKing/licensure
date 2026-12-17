@@ -6,6 +6,6 @@ let
 in
 pkgs.licensure.licenses {
   packages = [ pkgs.licensure ];
-  inherit (self) ours policy parts;
+  inherit (self) ours audiences policy parts;
   inherit modificationDate;
 }

@@ -1,0 +1,58 @@
+ScopeAct: a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
+ScopeAct: a: it owes users that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable.
+ScopeAct: a: the code of v it holds owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
+ScopeAct: a: it owes users its source, and that of what it is part of, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource.
+ScopeAct: a: it owes users its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
+ScopeAct: a: it owes users what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
+ScopeAct: a: it owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.1-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
+ScopeAct: a: it owes users the source of what it is compiled or loaded into (Sleepycat, condition 3), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource.
+ScopeAct: a: it owes users that the source of what it is compiled or loaded into may be redistributed freely, under reasonable conditions (Sleepycat, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.wholeSourceRedistributable.
+ScopeAct: a: it is under LicenseRef-a, which does not permit running it, modifying it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-a".
+ScopeAct: a: the code of v it holds is under LicenseRef-v, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-v".
+ScopeAct: a: it is under Artistic-2.0, which does not permit giving copies of it, as we do towards users. So it may not be used that way.
+ScopeAct: a: the code of v it holds names no license, so say under which it is.
+ScopeEveryAct: policy.licenseTerms."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
+ScopeAct: a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be: Apache-2.0 permits that only under GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later (Apache-2.0, §4).
+ScopeAct: a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but c is compiled or loaded into that too, under OpenSSL, which may not be: no clause of OpenSSL permits that.
+ScopeAct: a: it asks that the whole of what it is compiled or loaded into is offered under EUPL-1.2, but d is compiled or loaded into that too, under LGPL-2.1-only, which may not be: LGPL-2.1-only permits that only under GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later (LGPL-2.1-only, §3).
+ScopeAct: a: it owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license: no clause of OpenSSL permits that; no clause of GPL-2.0-only permits that.
+ScopeEveryAct: policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, so it can go.
+ScopeEveryAct: policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
+ScopeEveryAct: policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
+ScopeAct: a: it is part of what is distributed, but states no license, so say in its licenses which it is under.
+ScopeAct: /nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.
+ScopeAct: a: its cabal file could not be parsed, so what it compiles is unknown.
+ScopeAct: a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
+ScopePart "a": a: its cSources are classified, but it compiles no foreign sources, so they can go.
+ScopeEveryAct: a: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go.
+ScopeEveryAct: a: its cSources are classified, but it is no Haskell package or crate that is used any more, so they can go.
+ScopeAct: a: more than one static part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+ScopeAct: a: more than one dynamic part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+ScopeAct: a: more than one shipped part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+ScopeAct: a: more than one embedded part has this name and version 1, which a licenses page could not tell apart, so rename the extra part among them.
+ScopeEveryAct: a: its use is overridden as static, which is how licensure finds it used, so the override can go.
+ScopeEveryAct: a: its use is overridden as dynamic, which is how licensure finds it used, so the override can go.
+ScopeEveryAct: a: its use is overridden as shipped, which is how licensure finds it used, so the override can go.
+ScopeEveryAct: a: its use is overridden as none, which is how licensure finds it used, so the override can go.
+ScopeEveryAct: a: it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go.
+ScopeAct: a: what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why.
+ScopeAct: a: what is distributed links against it, and it is in the runtime closure without being loaded, and holds no shared library, so it may be compiled in, or only shipped; say in its use which, saying why.
+ScopeAct: a: what is distributed links against it, and it is in the runtime closure without being loaded, so it may be compiled in, or loaded with dlopen, or both; say in its use which, saying why.
+ScopeAct: a: it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown.
+ScopeAct: a: more than one package of version 1 is found, under different licenses, so say in its licenses which apply.
+ScopeAct: a: its source could not be read, so what it compiles besides Haskell or Rust is unknown.
+ScopeAct: a: it is a Haskell package, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown.
+ScopeAct: a: it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown: a.cabal b.cabal
+ScopeAct: a: its cSources classify cbits/a.c as specifically more than once, so whose it is is unclear.
+ScopePart "a": a: its cSources classify cbits/ but no file it compiles or includes falls to that path rather than a more specific one, so that can go.
+ScopeAct: a: licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how.
+ScopeEveryAct: a: its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go.
+ScopeAct: a: it is compiled into what is distributed, and its licenses leave choices none of which is accepted for that: GPL-3.0-only; or MPL-2.0 AND MIT. Under GPL-3.0-only: a: it owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license. Under MPL-2.0 AND MIT: a: the code of v it holds is under LicenseRef-v, which does not permit running it, giving copies of it and combining it with other code, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-v".
+ScopeAct: a: it is in the runtime closure of what is distributed, and its licenses leave choices none of which is accepted for that: unfree; or other-unfree. Under unfree: a: it is under unfree, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."unfree". Under other-unfree: a: it is under other-unfree, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."other-unfree".
+ScopeAct: a: its choice is ISC, which is none of the choices its licenses leave: MIT; or Apache-2.0
+ScopePart "a": a: its choice is the one licensure takes, so it can go.
+ScopeEveryAct: /nix/store/h-a.desktop is among ours.paths, but is not in the runtime closure of what is distributed any more, so it can go.
+ScopeEveryAct: a: its copyright is said to be held, but no package of that name is found any more, so that can go.
+ScopePart "a": a: its form is overridden as both, which is the form licensure finds it in, so the override can go.
+ScopeAct: a: acts find the shipped part of this name and version 1 differently, in its licenses, its form, its sources or the code of others it holds, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which.
+ScopeAct: cache: a: it is part of what is distributed, but states no license, so say in its licenses which it is under.

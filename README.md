@@ -21,16 +21,64 @@ It builds `licenses.json`, which a licenses page reads, and keeps
 `obligations.json`, which says why each part owes what it owes, as its
 `obligations`.
 
+You say what you do with what you distribute as acts: each act hands on the
+runtime closure of the packages it `gives` to the audiences it names in its
+`to`.
+licensure checks each act as though it were all you distribute, holding it
+to what the licenses of its parts ask of handing them on to those audiences,
+and its licenses page lists every part of every act once.
+
+There is no release of licensure yet, so how it is called can still change
+without notice.
+The audiences were once `policy.audiences`, each saying whether it received
+`binaries`; they are now `audiences`, and each receives what the acts that
+name it in their `to` give.
+
 It fails on anything it cannot tell, saying what to declare, on any part that
 states no license or whose licenses do not permit what you do with it, and on
-any obligation that cannot be met for an audience.
+any obligation that cannot be met for an audience, naming the act where there
+is more than one.
 It reports every problem at once, including any declaration of yours that no
-longer changes anything.
+longer changes anything for any act.
 
 ```nix
 licenses = pkgs.licensure.licenses {
-  # What is distributed.
-  packages = [ pkgs.myapp ];
+  # Those we give what is distributed, by a name of our choosing, with what
+  # else each receives and how it uses what it is given; all but commercial
+  # default to false.
+  audiences = {
+    customers = {
+      ourSource = true;    # receives the source of what is ours
+      network = false;     # uses what it is given over a network
+      advertising = false; # we advertise what is distributed to them
+      userProduct = false; # receives it in a consumer device (GPL 3)
+      # We charge them for what is distributed, or use it in commerce
+      # towards them, which some licenses permit only under conditions,
+      # such as the Artistic licenses' on charging for what they cover.
+      # It defaults to true, so that such a license refuses until you say
+      # it is not, rather than passing where it should not.
+      commercial = true;
+    };
+    mirrors.commercial = false;
+  };
+
+  # What we do with what is distributed, and for whom, by a name of our
+  # choosing: each act hands on the runtime closure of what it gives to
+  # every audience in its to, which must name audiences there are, and at
+  # least one; every audience must be in the to of some act.
+  acts = {
+    release = {
+      gives = [ pkgs.myapp ];
+      to = [ "customers" ];
+    };
+    cache = {
+      gives = [ pkgs.myapp pkgs.myapp-cli ];
+      to = [ "customers" "mirrors" ];
+    };
+  };
+  # Or, for one act that gives what is distributed to every audience, in
+  # place of acts:
+  # packages = [ pkgs.myapp ];
 
   # Packages whose store paths end up in the runtime closure only by being
   # spliced into a script, which no metadata leads to.
@@ -48,27 +96,9 @@ licenses = pkgs.licensure.licenses {
     paths = [ ./desktop/myapp.desktop ];                     # default [ ]
   };
 
-  # What we do with what is distributed, and for whom.
+  # How we meet what licenses ask that no licenses page can, and what
+  # licenses licensure does not know ask.
   policy = {
-    audiences = {
-      # What each receives and how it uses what is distributed; all but
-      # commercial default to false.
-      customers = {
-        binaries = true;     # receives what is distributed
-        ourSource = true;    # receives the source of what is ours
-        advertising = false; # we advertise what is distributed to them
-        userProduct = false; # receives it in a consumer device (GPL 3)
-        # We charge them for what is distributed, or use it in commerce
-        # towards them, which some licenses permit only under conditions,
-        # such as the Artistic licenses' on charging for what they cover.
-        # It defaults to true, so that such a license refuses until you say
-        # it is not, rather than passing where it should not.
-        commercial = true;
-      };
-      # Uses it over a network without receiving it, and receives what is
-      # embedded in web pages.
-      visitors.network = true;
-    };
     # How we meet what no licenses page can, where a license asks for it.
     # Relinking what is compiled in is met by an audience receiving our
     # source, or by this, and permitting modification and reverse engineering
@@ -138,7 +168,7 @@ licenses = pkgs.licensure.licenses {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";
     };                                                      # default { }
-  };
+  };                                                        # default { }
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
   # Every key is optional, and one it does not know fails. Each declaration
@@ -331,6 +361,9 @@ on to what its license asks of a copy.
 licensure tells what is owed, and builds the page that shows it, from what
 nixpkgs builds; whether it is given is up to how you distribute.
 
+- The audiences in the `to` of each act are to be all that the act gives
+  what it gives to: licensure cannot see who downloads what you push or
+  publish, so it holds each act only to the audiences you name.
 - What you distribute is to carry the licenses page and the sources it names,
   which come along where you distribute the Nix closure that refers to it.
   A binary copied out of it, a download or an image without those store

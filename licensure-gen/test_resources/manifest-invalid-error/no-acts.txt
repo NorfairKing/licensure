@@ -1,0 +1,3 @@
+Error in $: 
+acts: there is none, so nothing is distributed; say what is in acts, or in packages.
+audiences.recipients: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it.

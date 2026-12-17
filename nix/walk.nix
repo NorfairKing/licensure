@@ -62,13 +62,16 @@ let
 
   # Code, whose code can be shipped, and tools, which only build it.
   item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
-  found = builtins.genericClosure {
-    startSet = map (item "code") (packages ++ extraRoots ++ closureRoots);
+  # Every package that the given ones, or what they ship, can be built from,
+  # as code, whose code can be shipped, or as a tool, which only builds it.
+  foundFrom = roots: builtins.genericClosure {
+    startSet = map (item "code") (roots ++ extraRoots ++ closureRoots);
     operator = it:
       if it.kind == "code"
       then map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
       else map (item "tool") (linksAgainst it.pkg);
   };
+  found = foundFrom packages;
   # Each package once, as code where it is found as both, which sorts first
   # for listToAttrs to keep.
   byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind < b.kind) found));
@@ -173,6 +176,9 @@ let
 in
 {
   packages = map packageOf (builtins.attrValues byKey);
+  # The keys of the packages found from some of the given ones, as though
+  # they were all that is distributed.
+  foundKeysOf = roots: builtins.attrNames (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) null) (foundFrom roots)));
   opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey)));
   # The keys of the packages found as code, whose code can be shipped, rather
   # than as tools alone.

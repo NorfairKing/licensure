@@ -21,50 +21,22 @@ spec = do
   genValidSpec @Act
 
   describe "activityOf" $ do
-    it "gives copies to an audience that receives what is distributed" $
+    it "gives copies to the audience, which an act gives what it gives to, as it receives and uses them" $
       forAllValid $ \use ->
         forAllValid $ \form ->
           forAllValid $ \partModified ->
-            activityOf use form partModified recipients
-              `shouldBe` Activity
-                { activityUse = use,
-                  activityForm = form,
-                  activityModified = partModified,
-                  activityConveyed = ConveyedCopies,
-                  activityNetwork = NetworkNone,
-                  activityAdvertising = AdvertisingNone,
-                  activityUserProduct = UserProductNone,
-                  activityCommercial = CommercialUse
-                }
-
-    it "gives copies of what is embedded in a web application to those who use it over a network, and of nothing else" $ do
-      let users =
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
-      activityOf SectionEmbedded FormBoth ModifiedUnchanged users
-        `shouldBe` Activity
-          { activityUse = SectionEmbedded,
-            activityForm = FormBoth,
-            activityModified = ModifiedUnchanged,
-            activityConveyed = ConveyedCopies,
-            activityNetwork = NetworkInteraction,
-            activityAdvertising = AdvertisingNone,
-            activityUserProduct = UserProductNone,
-            activityCommercial = CommercialUse
-          }
-      activityOf SectionStatic FormObject ModifiedUnchanged users
-        `shouldBe` Activity
-          { activityUse = SectionStatic,
-            activityForm = FormObject,
-            activityModified = ModifiedUnchanged,
-            activityConveyed = ConveyedNothing,
-            activityNetwork = NetworkInteraction,
-            activityAdvertising = AdvertisingNone,
-            activityUserProduct = UserProductNone,
-            activityCommercial = CommercialUse
-          }
+            forAllValid $ \audience ->
+              activityOf use form partModified audience
+                `shouldBe` Activity
+                  { activityUse = use,
+                    activityForm = form,
+                    activityModified = partModified,
+                    activityConveyed = ConveyedCopies,
+                    activityNetwork = audienceNetwork audience,
+                    activityAdvertising = audienceAdvertising audience,
+                    activityUserProduct = audienceUserProduct audience,
+                    activityCommercial = audienceCommercial audience
+                  }
 
   describe "activityActs" $ do
     it "always runs what is distributed" $
@@ -76,16 +48,7 @@ spec = do
         `shouldBe` ActRun :| [ActModify, ActConvey, ActCombine]
 
     it "consists of running alone what is shipped, unmodified, to nobody" $
-      activityActs
-        ( activityOf
-            SectionShipped
-            FormObject
-            ModifiedUnchanged
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
-        )
+      activityActs (activityOf SectionShipped FormObject ModifiedUnchanged recipients) {activityConveyed = ConveyedNothing}
         `shouldBe` ActRun :| []
 
   describe "satisfies" $ do

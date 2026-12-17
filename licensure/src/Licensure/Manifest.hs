@@ -2,11 +2,14 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the first stage is handed: the packages the nix build found, their
--- licenses, and the policy and overrides it was called with.
+-- licenses, what we do with them and for whom, and the policy and overrides
+-- it was called with.
 -- Only the builder in this repository writes it, always from the same
 -- revision, so it is no public format.
 module Licensure.Manifest
   ( Manifest (..),
+    Act (..),
+    actsProblems,
     StorePath (..),
     Package (..),
     Output (..),
@@ -34,8 +37,11 @@ where
 
 import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
 import Data.Text (Text)
+import qualified Data.Text as Text
 import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Path ()
@@ -43,10 +49,15 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
 import Licensure.License (Form)
-import Licensure.Policy (Policy)
+import Licensure.Policy (Audience, Policy)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
+    -- | Those an act gives what it gives to, by a name of our choosing.
+    manifestAudiences :: !(Map Text Audience),
+    -- | What we do with what is distributed, and for whom, by a name of our
+    -- choosing.
+    manifestActs :: !(Map Text Act),
     -- | Every package found, each once.
     manifestPackages :: ![Package],
     -- | What licensure cannot know, or knows wrong, about a part, by its name.
@@ -84,7 +95,12 @@ data Manifest = Manifest
   }
   deriving (Show, Eq, Generic)
 
-instance Validity Manifest
+instance Validity Manifest where
+  validate manifest =
+    mconcat
+      [ genericValidate manifest,
+        declare "Its acts give to its audiences, and to each of them" $ null (actsProblems (manifestAudiences manifest) (manifestActs manifest))
+      ]
 
 -- [check:tag ManifestFormat] nix/obligations.nix writes this with
 -- builtins.toJSON, so the two must stay in step.
@@ -94,9 +110,17 @@ instance HasCodec Manifest where
 {-# ANN manifestCodec ("DisableMutations" :: String) #-}
 manifestCodec :: JSONCodec Manifest
 manifestCodec =
-  object "Manifest" $
-    Manifest
-      <$> requiredField "policy" "What we do with what is distributed, and for whom" .= manifestPolicy
+  bimapCodec
+    ( \manifest -> case actsProblems (manifestAudiences manifest) (manifestActs manifest) of
+        [] -> Right manifest
+        problems -> Left (unlines problems)
+    )
+    id
+    $ object "Manifest"
+    $ Manifest
+      <$> requiredField "policy" "How we meet what no licenses page can, and what licenses licensure does not know ask" .= manifestPolicy
+      <*> requiredField "audiences" "Those an act gives what it gives to, by name" .= manifestAudiences
+      <*> requiredField "acts" "What we do with what is distributed, and for whom, by name" .= manifestActs
       <*> requiredField "packages" "Every package found" .= manifestPackages
       <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
       <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
@@ -108,6 +132,63 @@ manifestCodec =
       <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
       <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
       <*> optionalFieldWithOmittedDefault "systemLibraries" mempty "The libraries the system it runs on provides, by soname, with why" .= manifestSystemLibraries
+
+-- | One thing we do with what is distributed: handing on the runtime closure
+-- of some packages to some audiences.
+data Act = Act
+  { -- | The packages it hands on, by key.
+    actGives :: ![Text],
+    -- | Those it hands them on to, by the name of their audience.
+    actTo :: !(NonEmpty Text),
+    -- | Every package found from what it hands on, as though it were all that
+    -- is distributed, by key.
+    actFound :: ![Text],
+    -- | The store paths of the runtime closure of what it hands on, one per
+    -- line.
+    actClosure :: !StorePath
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity Act
+
+instance HasCodec Act where
+  codec = actCodec
+
+{-# ANN actCodec ("DisableMutations" :: String) #-}
+actCodec :: JSONCodec Act
+actCodec =
+  object "Act" $
+    Act
+      <$> requiredField "gives" "The packages it hands on, by key" .= actGives
+      <*> requiredFieldWith
+        "to"
+        ( bimapCodec
+            (maybe (Left "It names no audience, so it gives what it gives to no one: name those it is for.") Right . NE.nonEmpty)
+            NE.toList
+            codec
+        )
+        "Those it hands them on to, by the name of their audience"
+        .= actTo
+      <*> requiredField "found" "Every package found from what it hands on, by key" .= actFound
+      <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
+
+-- | What is wrong with which audiences acts give to: that there is no act,
+-- that an act names an audience there is not, or that no act names an
+-- audience, which is then owed nothing, as a misspelling of it would be.
+actsProblems :: Map Text Audience -> Map Text Act -> [String]
+actsProblems audiences acts =
+  concat
+    [ ["acts: there is none, so nothing is distributed; say what is in acts, or in packages." | Map.null acts],
+      [ unwords [concat ["acts.", Text.unpack name, ".to:"], "it names", Text.unpack audience, "but there is no such audience, so say who they are in audiences, or name one that is there."]
+      | (name, act) <- Map.toList acts,
+        audience <- NE.toList (actTo act),
+        not (Map.member audience audiences)
+      ],
+      [ unwords [concat ["audiences.", Text.unpack audience, ":"], "no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."]
+      | audience <- Map.keys audiences,
+        not (any ((audience `elem`) . actTo) acts)
+      ]
+    ]
 
 -- | A store path, by which a package is known here rather than a file to open.
 newtype StorePath = StorePath {unStorePath :: Text}
@@ -153,7 +234,8 @@ data Package = Package
     -- | Whether isOurs says it is of ours, so that what it is built with is
     -- ours to account for.
     packageOurs :: !Bool,
-    -- | Whether it is one of the packages that are distributed.
+    -- | Whether an act gives it, which, as licensure checks each act, is
+    -- whether that act does.
     packageDistributed :: !Bool,
     packageKind :: !PackageKind,
     -- | The GHC that builds it, by key, if it is a Haskell package that

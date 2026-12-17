@@ -19,6 +19,7 @@ where
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (mapMaybe)
 import Data.Set (Set)
@@ -46,9 +47,9 @@ data ScanInputs = ScanInputs
   }
 
 data ClosureScan = ClosureScan
-  { -- | The store paths that the dynamic loader loads into what is
-    -- distributed or ours.
-    closureScanLinked :: !(Set StorePath),
+  { -- | What the dynamic loader loads into each store path traced, as store
+    -- paths.
+    closureScanLoads :: !(Map StorePath (Set StorePath)),
     -- | The store paths of the runtime closure that hold a shared library.
     closureScanShared :: !(Set StorePath),
     -- | The outputs of the packages found that hold a static archive.
@@ -105,18 +106,18 @@ scanStore inputs = do
           }
   let rootsOf :: StorePath -> [Path Abs File]
       rootsOf storePath = Set.toList (Set.fromList [reachedFile it | it <- reached, reachedStorePath it == storePath, kindAt (reachedFile it) == KindLoadableElf])
-  let traced = [traceLoads loaderInputs (rootsOf storePath) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
+  let traced = [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
   let storePathsOf :: Loaded -> Set StorePath
       storePathsOf = Set.fromList . mapMaybe storePathOf . Set.toList . loadedFiles
   pure
     ClosureScan
-      { closureScanLinked = Set.unions (map storePathsOf traced),
+      { closureScanLoads = Map.fromList [(storePath, storePathsOf loaded) | (storePath, loaded) <- traced],
         closureScanShared = holding (isSharedLibrary . reachedPath),
         closureScanStatic = Set.fromList staticPaths,
         closureScanObject = holding (\it -> kindAt (reachedFile it) `elem` [KindLoadableElf, KindOtherElf, KindBytecode]),
         closureScanScripts = holding (\it -> kindAt (reachedFile it) == KindScript),
-        closureScanUsedSystemLibraries = Set.unions (map loadedSystemLibraries traced),
-        closureScanProblems = concatMap loadedProblems traced
+        closureScanUsedSystemLibraries = Set.unions (map (loadedSystemLibraries . snd) traced),
+        closureScanProblems = concatMap (loadedProblems . snd) traced
       }
 
 -- | The store path a file in the store is in.

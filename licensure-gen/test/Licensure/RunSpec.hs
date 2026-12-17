@@ -6,6 +6,7 @@ module Licensure.RunSpec (spec) where
 import Autodocodec
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -114,7 +115,7 @@ spec =
                 }
         let scan =
               StoreScan
-                { storeScanLinked = Set.singleton (StorePath "/nix/store/h-x"),
+                { storeScanLoads = Map.fromList [(StorePath "/nix/store/h-p", Set.singleton (StorePath "/nix/store/h-x")), (StorePath "/nix/store/h-q", Set.singleton (StorePath "/nix/store/h-w"))],
                   storeScanShared = Set.singleton (StorePath "/nix/store/h-y"),
                   storeScanStatic = Set.singleton (StorePath "/nix/store/h-z"),
                   storeScanObject = Set.singleton (StorePath "/nix/store/h-o"),
@@ -124,7 +125,7 @@ spec =
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
-              oweInputsLinked = Set.singleton (StorePath "/nix/store/h-x"),
+              oweInputsLinked = Set.fromList [StorePath "/nix/store/h-w", StorePath "/nix/store/h-x"],
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsObject = Set.singleton (StorePath "/nix/store/h-o"),
@@ -306,10 +307,21 @@ spec =
                   packageCompiler = Nothing,
                   packageDirect = False
                 }
+        let closureFile = tmp </> [relfile|closure|]
+        writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1"])
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+              { manifestActs =
+                  Map.singleton
+                    "release"
+                    Act
+                      { actGives = ["app"],
+                        actTo = "recipients" :| [],
+                        actFound = ["app", "loaded", "compiled", "shared", "tool"],
+                        actClosure = StorePath (Text.pack (fromAbsFile closureFile))
+                      },
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (cPackage "app")
                       { packageLinksAgainst = ["loaded", "compiled", "shared"],
@@ -333,13 +345,13 @@ spec =
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
-              obligationsSettingsClosureFile = tmp </> [relfile|closure|],
+              obligationsSettingsClosureFile = closureFile,
               obligationsSettingsSourcesDir = sourcesDir,
               obligationsSettingsOutFile = outFile
             }
           (Set.toList (storePaths ["app", "loaded", "shared", "tool"]))
           StoreScan
-            { storeScanLinked = storePaths ["loaded"],
+            { storeScanLoads = Map.singleton (StorePath "/nix/store/h-app-1") (storePaths ["loaded"]),
               storeScanShared = storePaths ["shared"],
               storeScanStatic = storePaths ["loaded", "compiled"],
               storeScanObject = storePaths ["loaded", "shared", "tool"],
@@ -397,7 +409,16 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+              { manifestActs =
+                  Map.singleton
+                    "release"
+                    Act
+                      { actGives = ["app"],
+                        actTo = "recipients" :| [],
+                        actFound = ["app"],
+                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|])))
+                      },
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ Package
                       { packageKey = "app",
@@ -428,7 +449,7 @@ spec =
         writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePathLines closureFile
         writeObligations
           ObligationsSettings
@@ -518,7 +539,16 @@ spec =
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
-              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+              { manifestActs =
+                  Map.singleton
+                    "release"
+                    Act
+                      { actGives = ["app"],
+                        actTo = "recipients" :| [],
+                        actFound = ["app", "lib", "notlib", "libffi", "ncurses"],
+                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|])))
+                      },
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
                       { packageLinksAgainst = ["lib", "notlib"],
@@ -548,7 +578,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         let outFile = tmp </> [relfile|obligations.json|]
-        scan <- readStoreScan emptyFile emptyFile staticFile staticFile staticFile
+        scan <- readStoreScan emptyFile staticFile staticFile staticFile
         closure <- readStorePathLines closureFile
         writeObligations
           ObligationsSettings
@@ -577,13 +607,75 @@ spec =
                 ]
             )
 
+      it "reads what the programs of a Haskell package in the runtime closure compile besides Haskell, as they are shipped" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        write (sourcesDir </> [relfile|h-program-src/program.cabal|]) "cabal-version: 2.4\nname: program\nversion: 1\nexecutable program\n  main-is: Main.hs\n  c-sources: program.c\n"
+        write (sourcesDir </> [relfile|h-program-src/program.c|]) ""
+        let closureFile = tmp </> [relfile|closure|]
+        write closureFile "/nix/store/h-program-1\n"
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        LB.writeFile (fromAbsFile manifestFile) $
+          encodeJSONViaCodec
+            emptyManifest
+              { manifestActs =
+                  Map.singleton
+                    "release"
+                    Act
+                      { actGives = [],
+                        actTo = "recipients" :| [],
+                        actFound = ["program"],
+                        actClosure = StorePath (Text.pack (fromAbsFile closureFile))
+                      },
+                manifestPackages =
+                  [ Package
+                      { packageKey = "program",
+                        packageName = "program",
+                        packageLinksAgainst = [],
+                        packagePropagates = [],
+                        packageCompiledInWith = [],
+                        packageBuiltWith = [],
+                        packageVersion = "1",
+                        packageLicenses = [ExpressionLeaf LicenseNameMIT],
+                        packageSource = Just (StorePath "/nix/store/h-program-src"),
+                        packageSources = [],
+                        packageChanges = [],
+                        packageOutputs = [Output "out" (StorePath "/nix/store/h-program-1")],
+                        packageLinkedIn = False,
+                        packageCompiledInto = [],
+                        packageOurs = False,
+                        packageDistributed = False,
+                        packageKind = PackageKindHaskell,
+                        packageCompiler = Nothing,
+                        packageDirect = False
+                      }
+                  ]
+              }
+        let emptyFile = tmp </> [relfile|empty|]
+        write emptyFile ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePathLines closureFile
+        writeObligations
+          ObligationsSettings
+            { obligationsSettingsManifestFile = manifestFile,
+              obligationsSettingsClosureFile = closureFile,
+              obligationsSettingsSourcesDir = sourcesDir,
+              obligationsSettingsOutFile = tmp </> [relfile|obligations.json|]
+            }
+          closure
+          scan
+          `shouldThrow` (== LicensureFailure "program: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: program.c\n")
+
       it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePathLines emptyFile
         writeObligations
           ObligationsSettings
@@ -606,7 +698,7 @@ spec =
           encodeJSONViaCodec emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePathLines emptyFile
         writeObligations
           ObligationsSettings
@@ -625,7 +717,7 @@ spec =
           encodeJSONViaCodec emptyManifest {manifestCargoMetadata = [CargoMetadata "app" (StorePath "relative")]}
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
-        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile emptyFile
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePathLines emptyFile
         writeObligations
           ObligationsSettings
@@ -641,7 +733,7 @@ spec =
       it "fails on a manifest it cannot read" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         writeFile (fromAbsFile manifestFile) "{}"
-        scan <- readStoreScan manifestFile manifestFile manifestFile manifestFile manifestFile
+        scan <- readStoreScan manifestFile manifestFile manifestFile manifestFile
         closure <- readStorePathLines manifestFile
         writeObligations
           ObligationsSettings
@@ -654,12 +746,21 @@ spec =
           scan
           `shouldThrow` (== LicensureFailure (unwords ["Could not parse the manifest in", concat [fromAbsFile manifestFile, ":"], "Error in $: key \"policy\" not found"]))
 
-      it "fails on a problem" $ \tmp -> do
-        let manifestFile = tmp </> [relfile|manifest.json|]
-        LB.writeFile (fromAbsFile manifestFile) (encodeJSONViaCodec emptyManifest)
+      it "fails on a problem of an act, in the runtime closure of that act alone" $ \tmp -> do
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) "/nix/store/h-unknown-1\n"
-        scan <- readStoreScan closureFile closureFile closureFile closureFile closureFile
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        let manifestFile = tmp </> [relfile|manifest.json|]
+        let act closure =
+              Act
+                { actGives = [],
+                  actTo = "recipients" :| [],
+                  actFound = [],
+                  actClosure = StorePath (Text.pack (fromAbsFile closure))
+                }
+        LB.writeFile (fromAbsFile manifestFile) (encodeJSONViaCodec emptyManifest {manifestActs = Map.fromList [("unknown", act closureFile), ("empty", act emptyFile)]})
+        scan <- readStoreScan closureFile closureFile closureFile closureFile
         closure <- readStorePathLines closureFile
         writeObligations
           ObligationsSettings
@@ -670,7 +771,7 @@ spec =
             }
           closure
           scan
-          `shouldThrow` (== LicensureFailure "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.\n")
+          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to extraRoots, or, if it is a file of our own, to ours.paths.\n")
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do

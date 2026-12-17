@@ -130,12 +130,12 @@ AGPL-3.0-only, shipped, with scripts, modified, neither: nothing
 AGPL-3.0-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-only, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-only (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-AGPL-3.0-only, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12) network-source (§13) build-scripts (§1 and §13)
+AGPL-3.0-only, embedded, both, unmodified, over a network: network-source (§13) build-scripts (§1 and §13) no-further-restrictions (§10, as §13 conveys its source to them) no-conflicting-obligations (§11 and §12, as §13 conveys its source to them) combined-under AGPL-3.0-only (§13)
 AGPL-3.0-only, embedded, both, unmodified, neither: nothing
 AGPL-3.0-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-only, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-only, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-AGPL-3.0-only, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12) network-source (§13) build-scripts (§1 and §13)
+AGPL-3.0-only, embedded, both, modified, over a network: network-source (§13) build-scripts (§1 and §13) changes-licensed (§5(c), as §13 conveys its source to them) no-further-restrictions (§10, as §13 conveys its source to them) no-conflicting-obligations (§11 and §12, as §13 conveys its source to them) combined-under AGPL-3.0-only (§13)
 AGPL-3.0-only, embedded, both, modified, neither: nothing
 AGPL-3.0-only, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-or-later, static, object, unmodified, receiving: notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
@@ -200,12 +200,12 @@ AGPL-3.0-or-later, shipped, with scripts, modified, neither: nothing
 AGPL-3.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-or-later, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-AGPL-3.0-or-later, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12) network-source (§13) build-scripts (§1 and §13)
+AGPL-3.0-or-later, embedded, both, unmodified, over a network: network-source (§13) build-scripts (§1 and §13) no-further-restrictions (§10, as §13 conveys its source to them) no-conflicting-obligations (§11 and §12, as §13 conveys its source to them) combined-under AGPL-3.0-or-later (§13)
 AGPL-3.0-or-later, embedded, both, unmodified, neither: nothing
 AGPL-3.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under AGPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-or-later, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 AGPL-3.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-AGPL-3.0-or-later, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12) network-source (§13) build-scripts (§1 and §13)
+AGPL-3.0-or-later, embedded, both, modified, over a network: network-source (§13) build-scripts (§1 and §13) changes-licensed (§5(c), as §13 conveys its source to them) no-further-restrictions (§10, as §13 conveys its source to them) no-conflicting-obligations (§11 and §12, as §13 conveys its source to them) combined-under AGPL-3.0-or-later (§13)
 AGPL-3.0-or-later, embedded, both, modified, neither: nothing
 AGPL-3.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under AGPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 Apache-2.0, static, object, unmodified, receiving: notice (§4(a) and §4(d))
@@ -270,12 +270,12 @@ Apache-2.0, shipped, with scripts, modified, neither: nothing
 Apache-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0, embedded, both, unmodified, receiving: notice (§4(a) and §4(d)) notice (§4(c))
 Apache-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c))
-Apache-2.0, embedded, both, unmodified, over a network: notice (§4(a) and §4(d)) notice (§4(c))
+Apache-2.0, embedded, both, unmodified, over a network: nothing
 Apache-2.0, embedded, both, unmodified, neither: nothing
 Apache-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c))
 Apache-2.0, embedded, both, modified, receiving: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
-Apache-2.0, embedded, both, modified, over a network: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
+Apache-2.0, embedded, both, modified, over a network: nothing
 Apache-2.0, embedded, both, modified, neither: nothing
 Apache-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0 WITH LLVM-exception, static, object, unmodified, receiving: notice (§4(a) and §4(d))
@@ -340,12 +340,12 @@ Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, neither: nothin
 Apache-2.0 WITH LLVM-exception, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving: notice (§4(a) and §4(d)) notice (§4(c))
 Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c))
-Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, over a network: notice (§4(a) and §4(d)) notice (§4(c))
+Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, neither: nothing
 Apache-2.0 WITH LLVM-exception, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c))
 Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving in an advertised consumer product: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
-Apache-2.0 WITH LLVM-exception, embedded, both, modified, over a network: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
+Apache-2.0 WITH LLVM-exception, embedded, both, modified, over a network: nothing
 Apache-2.0 WITH LLVM-exception, embedded, both, modified, neither: nothing
 Apache-2.0 WITH LLVM-exception, embedded, both, modified, receiving without being charged, advertised to: notice (§4(a) and §4(d)) notice (§4(c)) changed-files (§4(b))
 Beerware, static, object, unmodified, receiving: notice (its permission notice)
@@ -410,12 +410,12 @@ Beerware, shipped, with scripts, modified, neither: nothing
 Beerware, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 Beerware, embedded, both, unmodified, receiving: notice (its permission notice)
 Beerware, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Beerware, embedded, both, unmodified, over a network: notice (its permission notice)
+Beerware, embedded, both, unmodified, over a network: nothing
 Beerware, embedded, both, unmodified, neither: nothing
 Beerware, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 Beerware, embedded, both, modified, receiving: notice (its permission notice)
 Beerware, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-Beerware, embedded, both, modified, over a network: notice (its permission notice)
+Beerware, embedded, both, modified, over a network: nothing
 Beerware, embedded, both, modified, neither: nothing
 Beerware, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 Brian-Gladman-3-Clause, static, object, unmodified, receiving: notice (its permission notice)
@@ -480,12 +480,12 @@ Brian-Gladman-3-Clause, shipped, with scripts, modified, neither: nothing
 Brian-Gladman-3-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 Brian-Gladman-3-Clause, embedded, both, unmodified, receiving: notice (its permission notice)
 Brian-Gladman-3-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (condition 3)
-Brian-Gladman-3-Clause, embedded, both, unmodified, over a network: notice (its permission notice)
+Brian-Gladman-3-Clause, embedded, both, unmodified, over a network: nothing
 Brian-Gladman-3-Clause, embedded, both, unmodified, neither: nothing
 Brian-Gladman-3-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 Brian-Gladman-3-Clause, embedded, both, modified, receiving: notice (its permission notice)
 Brian-Gladman-3-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (condition 3)
-Brian-Gladman-3-Clause, embedded, both, modified, over a network: notice (its permission notice)
+Brian-Gladman-3-Clause, embedded, both, modified, over a network: nothing
 Brian-Gladman-3-Clause, embedded, both, modified, neither: nothing
 Brian-Gladman-3-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 BSD-2-Clause, static, object, unmodified, receiving: notice (its permission notice)
@@ -550,12 +550,12 @@ BSD-2-Clause, shipped, with scripts, modified, neither: nothing
 BSD-2-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-2-Clause, embedded, both, unmodified, receiving: notice (its permission notice)
 BSD-2-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-BSD-2-Clause, embedded, both, unmodified, over a network: notice (its permission notice)
+BSD-2-Clause, embedded, both, unmodified, over a network: nothing
 BSD-2-Clause, embedded, both, unmodified, neither: nothing
 BSD-2-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-2-Clause, embedded, both, modified, receiving: notice (its permission notice)
 BSD-2-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-BSD-2-Clause, embedded, both, modified, over a network: notice (its permission notice)
+BSD-2-Clause, embedded, both, modified, over a network: nothing
 BSD-2-Clause, embedded, both, modified, neither: nothing
 BSD-2-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-3-Clause, static, object, unmodified, receiving: notice (its permission notice)
@@ -620,12 +620,12 @@ BSD-3-Clause, shipped, with scripts, modified, neither: nothing
 BSD-3-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 BSD-3-Clause, embedded, both, unmodified, receiving: notice (its permission notice)
 BSD-3-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (condition 3)
-BSD-3-Clause, embedded, both, unmodified, over a network: notice (its permission notice)
+BSD-3-Clause, embedded, both, unmodified, over a network: nothing
 BSD-3-Clause, embedded, both, unmodified, neither: nothing
 BSD-3-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 BSD-3-Clause, embedded, both, modified, receiving: notice (its permission notice)
 BSD-3-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (condition 3)
-BSD-3-Clause, embedded, both, modified, over a network: notice (its permission notice)
+BSD-3-Clause, embedded, both, modified, over a network: nothing
 BSD-3-Clause, embedded, both, modified, neither: nothing
 BSD-3-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 3)
 BSD-4-Clause, static, object, unmodified, receiving: notice (conditions 1 and 2)
@@ -690,12 +690,12 @@ BSD-4-Clause, shipped, with scripts, modified, neither: nothing
 BSD-4-Clause, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
 BSD-4-Clause, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
-BSD-4-Clause, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
+BSD-4-Clause, embedded, both, unmodified, over a network: nothing
 BSD-4-Clause, embedded, both, unmodified, neither: nothing
 BSD-4-Clause, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause, embedded, both, modified, receiving: notice (conditions 1 and 2)
 BSD-4-Clause, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
-BSD-4-Clause, embedded, both, modified, over a network: notice (conditions 1 and 2)
+BSD-4-Clause, embedded, both, modified, over a network: nothing
 BSD-4-Clause, embedded, both, modified, neither: nothing
 BSD-4-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause-UC, static, object, unmodified, receiving: notice (conditions 1 and 2)
@@ -760,12 +760,12 @@ BSD-4-Clause-UC, shipped, with scripts, modified, neither: nothing
 BSD-4-Clause-UC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
 BSD-4-Clause-UC, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
-BSD-4-Clause-UC, embedded, both, unmodified, over a network: notice (conditions 1 and 2)
+BSD-4-Clause-UC, embedded, both, unmodified, over a network: nothing
 BSD-4-Clause-UC, embedded, both, unmodified, neither: nothing
 BSD-4-Clause-UC, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, modified, receiving: notice (conditions 1 and 2)
 BSD-4-Clause-UC, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
-BSD-4-Clause-UC, embedded, both, modified, over a network: notice (conditions 1 and 2)
+BSD-4-Clause-UC, embedded, both, modified, over a network: nothing
 BSD-4-Clause-UC, embedded, both, modified, neither: nothing
 BSD-4-Clause-UC, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSL-1.0, static, object, unmodified, receiving: nothing
@@ -830,12 +830,12 @@ BSL-1.0, shipped, with scripts, modified, neither: nothing
 BSL-1.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSL-1.0, embedded, both, unmodified, receiving: notice (its permission notice)
 BSL-1.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-BSL-1.0, embedded, both, unmodified, over a network: notice (its permission notice)
+BSL-1.0, embedded, both, unmodified, over a network: nothing
 BSL-1.0, embedded, both, unmodified, neither: nothing
 BSL-1.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 BSL-1.0, embedded, both, modified, receiving: notice (its permission notice)
 BSL-1.0, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-BSL-1.0, embedded, both, modified, over a network: notice (its permission notice)
+BSL-1.0, embedded, both, modified, over a network: nothing
 BSL-1.0, embedded, both, modified, neither: nothing
 BSL-1.0, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 bzip2-1.0.6, static, object, unmodified, receiving: notice (its permission notice)
@@ -900,12 +900,12 @@ bzip2-1.0.6, shipped, with scripts, modified, neither: nothing
 bzip2-1.0.6, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (condition 3) no-endorsement (condition 4)
 bzip2-1.0.6, embedded, both, unmodified, receiving: notice (its permission notice)
 bzip2-1.0.6, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (condition 4)
-bzip2-1.0.6, embedded, both, unmodified, over a network: notice (its permission notice)
+bzip2-1.0.6, embedded, both, unmodified, over a network: nothing
 bzip2-1.0.6, embedded, both, unmodified, neither: nothing
 bzip2-1.0.6, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (condition 4)
 bzip2-1.0.6, embedded, both, modified, receiving: notice (its permission notice) changes-marked (condition 3)
 bzip2-1.0.6, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked (condition 3) no-endorsement (condition 4)
-bzip2-1.0.6, embedded, both, modified, over a network: notice (its permission notice) changes-marked (condition 3)
+bzip2-1.0.6, embedded, both, modified, over a network: nothing
 bzip2-1.0.6, embedded, both, modified, neither: nothing
 bzip2-1.0.6, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (condition 3) no-endorsement (condition 4)
 CC0-1.0, static, object, unmodified, receiving: nothing
@@ -1040,12 +1040,12 @@ CC-BY-4.0, shipped, with scripts, modified, neither: nothing
 CC-BY-4.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, embedded, both, unmodified, over a network: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
+CC-BY-4.0, embedded, both, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, embedded, both, unmodified, neither: nothing
 CC-BY-4.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, embedded, both, modified, over a network: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
+CC-BY-4.0, embedded, both, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
 CC-BY-4.0, embedded, both, modified, neither: nothing
 CC-BY-4.0, embedded, both, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 curl, static, object, unmodified, receiving: notice (its permission notice)
@@ -1110,12 +1110,12 @@ curl, shipped, with scripts, modified, neither: nothing
 curl, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 curl, embedded, both, unmodified, receiving: notice (its permission notice)
 curl, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-curl, embedded, both, unmodified, over a network: notice (its permission notice)
+curl, embedded, both, unmodified, over a network: nothing
 curl, embedded, both, unmodified, neither: nothing
 curl, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 curl, embedded, both, modified, receiving: notice (its permission notice)
 curl, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-curl, embedded, both, modified, over a network: notice (its permission notice)
+curl, embedded, both, modified, over a network: nothing
 curl, embedded, both, modified, neither: nothing
 curl, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 GPL-2.0-only, static, object, unmodified, receiving: notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
@@ -1180,12 +1180,12 @@ GPL-2.0-only, shipped, with scripts, modified, neither: nothing
 GPL-2.0-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-only, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-only, embedded, both, unmodified, over a network: nothing
 GPL-2.0-only, embedded, both, unmodified, neither: nothing
 GPL-2.0-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-only, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-only, embedded, both, modified, over a network: nothing
 GPL-2.0-only, embedded, both, modified, neither: nothing
 GPL-2.0-only, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later, static, object, unmodified, receiving: notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
@@ -1250,12 +1250,12 @@ GPL-2.0-or-later, shipped, with scripts, modified, neither: nothing
 GPL-2.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-or-later, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-or-later, embedded, both, unmodified, over a network: nothing
 GPL-2.0-or-later, embedded, both, unmodified, neither: nothing
 GPL-2.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-or-later, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-or-later, embedded, both, modified, over a network: nothing
 GPL-2.0-or-later, embedded, both, modified, neither: nothing
 GPL-2.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-3.0-only, static, object, unmodified, receiving: notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
@@ -1320,12 +1320,12 @@ GPL-3.0-only, shipped, with scripts, modified, neither: nothing
 GPL-3.0-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-only, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-only (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-only, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-only, embedded, both, unmodified, over a network: nothing
 GPL-3.0-only, embedded, both, unmodified, neither: nothing
 GPL-3.0-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-only (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-only, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-only, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-only, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-only, embedded, both, modified, over a network: nothing
 GPL-3.0-only, embedded, both, modified, neither: nothing
 GPL-3.0-only, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-only (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later, static, object, unmodified, receiving: notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
@@ -1390,12 +1390,12 @@ GPL-3.0-or-later, shipped, with scripts, modified, neither: nothing
 GPL-3.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-or-later, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-or-later, embedded, both, unmodified, over a network: nothing
 GPL-3.0-or-later, embedded, both, unmodified, neither: nothing
 GPL-3.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-or-later, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-or-later, embedded, both, modified, over a network: nothing
 GPL-3.0-or-later, embedded, both, modified, neither: nothing
 GPL-3.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH GCC-exception-3.1, static, object, unmodified, receiving: eligible-compilation (§1)
@@ -1460,12 +1460,12 @@ GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, neithe
 GPL-3.0-or-later WITH GCC-exception-3.1, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, neither: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, unmodified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) combined-under GPL-3.0-or-later (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving in an advertised consumer product: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) installation-information (§6) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
-GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, over a network: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
+GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, over a network: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, neither: nothing
 GPL-3.0-or-later WITH GCC-exception-3.1, embedded, both, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) combined-under GPL-3.0-or-later (§5(c)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-2.0-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
@@ -1530,12 +1530,12 @@ GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, neithe
 GPL-2.0-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
 GPL-2.0-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
@@ -1600,12 +1600,12 @@ GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, neither: n
 GPL-2.0-only WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-2.0-only (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
-GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
+GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
 GPL-2.0-only WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-2.0-only (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6) build-scripts (§3) no-conflicting-obligations (§7)
 LGPL-2.1-or-later WITH GCC-exception-2.0, static, object, unmodified, receiving: nothing
@@ -1670,12 +1670,12 @@ LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, neith
 LGPL-2.1-or-later WITH GCC-exception-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, neither: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, over a network: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, neither: nothing
 LGPL-2.1-or-later WITH GCC-exception-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LicenseRef-HP-SGI-STL, static, object, unmodified, receiving: notice (its permission notice)
@@ -1740,12 +1740,12 @@ LicenseRef-HP-SGI-STL, shipped, with scripts, modified, neither: nothing
 LicenseRef-HP-SGI-STL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-HP-SGI-STL, embedded, both, unmodified, receiving: notice (its permission notice)
 LicenseRef-HP-SGI-STL, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-LicenseRef-HP-SGI-STL, embedded, both, unmodified, over a network: notice (its permission notice)
+LicenseRef-HP-SGI-STL, embedded, both, unmodified, over a network: nothing
 LicenseRef-HP-SGI-STL, embedded, both, unmodified, neither: nothing
 LicenseRef-HP-SGI-STL, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-HP-SGI-STL, embedded, both, modified, receiving: notice (its permission notice)
 LicenseRef-HP-SGI-STL, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-LicenseRef-HP-SGI-STL, embedded, both, modified, over a network: notice (its permission notice)
+LicenseRef-HP-SGI-STL, embedded, both, modified, over a network: nothing
 LicenseRef-HP-SGI-STL, embedded, both, modified, neither: nothing
 LicenseRef-HP-SGI-STL, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-MIT-SIPB, static, object, unmodified, receiving: notice (its permission notice)
@@ -1810,12 +1810,12 @@ LicenseRef-MIT-SIPB, shipped, with scripts, modified, neither: nothing
 LicenseRef-MIT-SIPB, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice) no-endorsement (its permission notice)
 LicenseRef-MIT-SIPB, embedded, both, unmodified, receiving: notice (its permission notice)
 LicenseRef-MIT-SIPB, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-LicenseRef-MIT-SIPB, embedded, both, unmodified, over a network: notice (its permission notice)
+LicenseRef-MIT-SIPB, embedded, both, unmodified, over a network: nothing
 LicenseRef-MIT-SIPB, embedded, both, unmodified, neither: nothing
 LicenseRef-MIT-SIPB, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 LicenseRef-MIT-SIPB, embedded, both, modified, receiving: notice (its permission notice) changes-marked (its permission notice)
 LicenseRef-MIT-SIPB, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked (its permission notice) no-endorsement (its permission notice)
-LicenseRef-MIT-SIPB, embedded, both, modified, over a network: notice (its permission notice) changes-marked (its permission notice)
+LicenseRef-MIT-SIPB, embedded, both, modified, over a network: nothing
 LicenseRef-MIT-SIPB, embedded, both, modified, neither: nothing
 LicenseRef-MIT-SIPB, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice) no-endorsement (its permission notice)
 LicenseRef-RPI-RC4, static, object, unmodified, receiving: notice (its permission notice)
@@ -1880,12 +1880,12 @@ LicenseRef-RPI-RC4, shipped, with scripts, modified, neither: nothing
 LicenseRef-RPI-RC4, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-RPI-RC4, embedded, both, unmodified, receiving: notice (its permission notice)
 LicenseRef-RPI-RC4, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-LicenseRef-RPI-RC4, embedded, both, unmodified, over a network: notice (its permission notice)
+LicenseRef-RPI-RC4, embedded, both, unmodified, over a network: nothing
 LicenseRef-RPI-RC4, embedded, both, unmodified, neither: nothing
 LicenseRef-RPI-RC4, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-RPI-RC4, embedded, both, modified, receiving: notice (its permission notice)
 LicenseRef-RPI-RC4, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-LicenseRef-RPI-RC4, embedded, both, modified, over a network: notice (its permission notice)
+LicenseRef-RPI-RC4, embedded, both, modified, over a network: nothing
 LicenseRef-RPI-RC4, embedded, both, modified, neither: nothing
 LicenseRef-RPI-RC4, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-Costello-Punycode, static, object, unmodified, receiving: notice (its permission notice)
@@ -1950,12 +1950,12 @@ LicenseRef-Costello-Punycode, shipped, with scripts, modified, neither: nothing
 LicenseRef-Costello-Punycode, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, unmodified, receiving: notice (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-LicenseRef-Costello-Punycode, embedded, both, unmodified, over a network: notice (its permission notice)
+LicenseRef-Costello-Punycode, embedded, both, unmodified, over a network: nothing
 LicenseRef-Costello-Punycode, embedded, both, unmodified, neither: nothing
 LicenseRef-Costello-Punycode, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving: notice (its permission notice) changes-marked (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked (its permission notice)
-LicenseRef-Costello-Punycode, embedded, both, modified, over a network: notice (its permission notice) changes-marked (its permission notice)
+LicenseRef-Costello-Punycode, embedded, both, modified, over a network: nothing
 LicenseRef-Costello-Punycode, embedded, both, modified, neither: nothing
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving: no-parser-generator (its special exception)
@@ -2020,12 +2020,12 @@ GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, neit
 GPL-3.0-or-later WITH Bison-exception-2.2, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§4 and §5) notice (§6) source (§6) build-scripts (§1 and §6) changes-marked (§5(a)) changes-dated (§5(a)) changes-licensed (§5(c)) runtime-notices (§5(d)) no-further-restrictions (§10) no-conflicting-obligations (§11 and §12)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, over a network: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, neither: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, unmodified, receiving without being charged, advertised to: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving in an advertised consumer product: no-parser-generator (its special exception)
-GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, over a network: no-parser-generator (its special exception)
+GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, over a network: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, neither: nothing
 GPL-3.0-or-later WITH Bison-exception-2.2, embedded, both, modified, receiving without being charged, advertised to: no-parser-generator (its special exception)
 ICU, static, object, unmodified, receiving: notice (its permission notice)
@@ -2090,12 +2090,12 @@ ICU, shipped, with scripts, modified, neither: nothing
 ICU, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 ICU, embedded, both, unmodified, receiving: notice (its permission notice)
 ICU, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-ICU, embedded, both, unmodified, over a network: notice (its permission notice)
+ICU, embedded, both, unmodified, over a network: nothing
 ICU, embedded, both, unmodified, neither: nothing
 ICU, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 ICU, embedded, both, modified, receiving: notice (its permission notice)
 ICU, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-ICU, embedded, both, modified, over a network: notice (its permission notice)
+ICU, embedded, both, modified, over a network: nothing
 ICU, embedded, both, modified, neither: nothing
 ICU, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 dtoa, static, object, unmodified, receiving: notice (its permission notice)
@@ -2160,12 +2160,12 @@ dtoa, shipped, with scripts, modified, neither: nothing
 dtoa, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 dtoa, embedded, both, unmodified, receiving: notice (its permission notice)
 dtoa, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-dtoa, embedded, both, unmodified, over a network: notice (its permission notice)
+dtoa, embedded, both, unmodified, over a network: nothing
 dtoa, embedded, both, unmodified, neither: nothing
 dtoa, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 dtoa, embedded, both, modified, receiving: notice (its permission notice)
 dtoa, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-dtoa, embedded, both, modified, over a network: notice (its permission notice)
+dtoa, embedded, both, modified, over a network: nothing
 dtoa, embedded, both, modified, neither: nothing
 dtoa, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 HPND-Markus-Kuhn, static, object, unmodified, receiving: nothing
@@ -2300,12 +2300,12 @@ ISC, shipped, with scripts, modified, neither: nothing
 ISC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 ISC, embedded, both, unmodified, receiving: notice (its permission notice)
 ISC, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-ISC, embedded, both, unmodified, over a network: notice (its permission notice)
+ISC, embedded, both, unmodified, over a network: nothing
 ISC, embedded, both, unmodified, neither: nothing
 ISC, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 ISC, embedded, both, modified, receiving: notice (its permission notice)
 ISC, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-ISC, embedded, both, modified, over a network: notice (its permission notice)
+ISC, embedded, both, modified, over a network: nothing
 ISC, embedded, both, modified, neither: nothing
 ISC, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 LGPL-2.0-only, static, object, unmodified, receiving: notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
@@ -2370,12 +2370,12 @@ LGPL-2.0-only, shipped, with scripts, modified, neither: nothing
 LGPL-2.0-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-only, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.0-only, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.0-only, embedded, both, unmodified, over a network: nothing
 LGPL-2.0-only, embedded, both, unmodified, neither: nothing
 LGPL-2.0-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-only, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-only, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.0-only, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.0-only, embedded, both, modified, over a network: nothing
 LGPL-2.0-only, embedded, both, modified, neither: nothing
 LGPL-2.0-only, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-or-later, static, object, unmodified, receiving: notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
@@ -2440,12 +2440,12 @@ LGPL-2.0-or-later, shipped, with scripts, modified, neither: nothing
 LGPL-2.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-or-later, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.0-or-later, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.0-or-later, embedded, both, unmodified, over a network: nothing
 LGPL-2.0-or-later, embedded, both, unmodified, neither: nothing
 LGPL-2.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-or-later, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.0-or-later, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.0-or-later, embedded, both, modified, over a network: nothing
 LGPL-2.0-or-later, embedded, both, modified, neither: nothing
 LGPL-2.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-only, static, object, unmodified, receiving: notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
@@ -2510,12 +2510,12 @@ LGPL-2.1-only, shipped, with scripts, modified, neither: nothing
 LGPL-2.1-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-only, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-only, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-only, embedded, both, unmodified, over a network: nothing
 LGPL-2.1-only, embedded, both, unmodified, neither: nothing
 LGPL-2.1-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-only, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-only, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-only, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-only, embedded, both, modified, over a network: nothing
 LGPL-2.1-only, embedded, both, modified, neither: nothing
 LGPL-2.1-only, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later, static, object, unmodified, receiving: notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
@@ -2580,12 +2580,12 @@ LGPL-2.1-or-later, shipped, with scripts, modified, neither: nothing
 LGPL-2.1-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-or-later, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-or-later, embedded, both, unmodified, over a network: nothing
 LGPL-2.1-or-later, embedded, both, unmodified, neither: nothing
 LGPL-2.1-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later, embedded, both, modified, receiving: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-2.1-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
-LGPL-2.1-or-later, embedded, both, modified, over a network: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
+LGPL-2.1-or-later, embedded, both, modified, over a network: nothing
 LGPL-2.1-or-later, embedded, both, modified, neither: nothing
 LGPL-2.1-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §4) source (§4) build-scripts (§0 and §4) changed-files (§2(b)) changes-dated (§2(b)) changes-licensed (§2(a), §2(c) and §2(d)) relinkable (§6(a)) modification-permitted (§6) runtime-notices (§6) no-further-restrictions (§10) no-conflicting-obligations (§11)
 LGPL-3.0-only, static, object, unmodified, receiving: notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
@@ -2650,12 +2650,12 @@ LGPL-3.0-only, shipped, with scripts, modified, neither: nothing
 LGPL-3.0-only, shipped, with scripts, modified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-only, embedded, both, unmodified, receiving: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-only, embedded, both, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12) installation-information (§4(e))
-LGPL-3.0-only, embedded, both, unmodified, over a network: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
+LGPL-3.0-only, embedded, both, unmodified, over a network: nothing
 LGPL-3.0-only, embedded, both, unmodified, neither: nothing
 LGPL-3.0-only, embedded, both, unmodified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-only, embedded, both, modified, receiving: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-only, embedded, both, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12) installation-information (§4(e))
-LGPL-3.0-only, embedded, both, modified, over a network: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
+LGPL-3.0-only, embedded, both, modified, over a network: nothing
 LGPL-3.0-only, embedded, both, modified, neither: nothing
 LGPL-3.0-only, embedded, both, modified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-or-later, static, object, unmodified, receiving: notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
@@ -2720,12 +2720,12 @@ LGPL-3.0-or-later, shipped, with scripts, modified, neither: nothing
 LGPL-3.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-or-later, embedded, both, unmodified, receiving: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12) installation-information (§4(e))
-LGPL-3.0-or-later, embedded, both, unmodified, over a network: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
+LGPL-3.0-or-later, embedded, both, unmodified, over a network: nothing
 LGPL-3.0-or-later, embedded, both, unmodified, neither: nothing
 LGPL-3.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-or-later, embedded, both, modified, receiving: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 LGPL-3.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12) installation-information (§4(e))
-LGPL-3.0-or-later, embedded, both, modified, over a network: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
+LGPL-3.0-or-later, embedded, both, modified, over a network: nothing
 LGPL-3.0-or-later, embedded, both, modified, neither: nothing
 LGPL-3.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (GPL-3.0 §4 and §5) notice (GPL-3.0 §6) source (GPL-3.0 §6) build-scripts (GPL-3.0 §1 and §6) changes-marked (GPL-3.0 §5(a)) changes-dated (GPL-3.0 §5(a)) changes-licensed (GPL-3.0 §5(c)) runtime-notices (GPL-3.0 §5(d)) runtime-notices (§4(c)) relinkable (§4(d)) modification-permitted (§4) no-further-restrictions (GPL-3.0 §10) no-conflicting-obligations (GPL-3.0 §11 and §12)
 MIT, static, object, unmodified, receiving: notice (its permission notice)
@@ -2790,12 +2790,12 @@ MIT, shipped, with scripts, modified, neither: nothing
 MIT, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 MIT, embedded, both, unmodified, receiving: notice (its permission notice)
 MIT, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-MIT, embedded, both, unmodified, over a network: notice (its permission notice)
+MIT, embedded, both, unmodified, over a network: nothing
 MIT, embedded, both, unmodified, neither: nothing
 MIT, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 MIT, embedded, both, modified, receiving: notice (its permission notice)
 MIT, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-MIT, embedded, both, modified, over a network: notice (its permission notice)
+MIT, embedded, both, modified, over a network: nothing
 MIT, embedded, both, modified, neither: nothing
 MIT, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 MIT-0, static, object, unmodified, receiving: nothing
@@ -2930,12 +2930,12 @@ MPL-2.0, shipped, with scripts, modified, neither: nothing
 MPL-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0, embedded, both, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
 MPL-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
-MPL-2.0, embedded, both, unmodified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0, embedded, both, unmodified, over a network: nothing
 MPL-2.0, embedded, both, unmodified, neither: nothing
 MPL-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
 MPL-2.0, embedded, both, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
-MPL-2.0, embedded, both, modified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0, embedded, both, modified, over a network: nothing
 MPL-2.0, embedded, both, modified, neither: nothing
 MPL-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0-no-copyleft-exception, static, object, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
@@ -3000,12 +3000,12 @@ MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, neither: nothing
 MPL-2.0-no-copyleft-exception, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
 MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
-MPL-2.0-no-copyleft-exception, embedded, both, unmodified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
+MPL-2.0-no-copyleft-exception, embedded, both, unmodified, over a network: nothing
 MPL-2.0-no-copyleft-exception, embedded, both, unmodified, neither: nothing
 MPL-2.0-no-copyleft-exception, embedded, both, unmodified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b))
 MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving in an advertised consumer product: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
-MPL-2.0-no-copyleft-exception, embedded, both, modified, over a network: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
+MPL-2.0-no-copyleft-exception, embedded, both, modified, over a network: nothing
 MPL-2.0-no-copyleft-exception, embedded, both, modified, neither: nothing
 MPL-2.0-no-copyleft-exception, embedded, both, modified, receiving without being charged, advertised to: notice (§3.4) source (§3.2(a)) no-further-restrictions (§3.1 and §3.2(b)) changes-licensed (§3.1)
 NCSA, static, object, unmodified, receiving: notice (its permission notice)
@@ -3070,12 +3070,12 @@ NCSA, shipped, with scripts, modified, neither: nothing
 NCSA, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 NCSA, embedded, both, unmodified, receiving: notice (its permission notice)
 NCSA, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-NCSA, embedded, both, unmodified, over a network: notice (its permission notice)
+NCSA, embedded, both, unmodified, over a network: nothing
 NCSA, embedded, both, unmodified, neither: nothing
 NCSA, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 NCSA, embedded, both, modified, receiving: notice (its permission notice)
 NCSA, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-NCSA, embedded, both, modified, over a network: notice (its permission notice)
+NCSA, embedded, both, modified, over a network: nothing
 NCSA, embedded, both, modified, neither: nothing
 NCSA, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 OFL-1.1, static, object, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
@@ -3140,12 +3140,12 @@ OFL-1.1, shipped, with scripts, modified, neither: nothing
 OFL-1.1, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-endorsement (condition 4) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, unmodified, receiving: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, unmodified, over a network: notice (condition 2) not-sold-alone (condition 1) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, unmodified, over a network: nothing
 OFL-1.1, embedded, both, unmodified, neither: nothing
 OFL-1.1, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, modified, receiving: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
 OFL-1.1, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-endorsement (condition 4) no-further-restrictions (condition 5)
-OFL-1.1, embedded, both, modified, over a network: notice (condition 2) not-sold-alone (condition 1) distinct-name (condition 3) no-further-restrictions (condition 5)
+OFL-1.1, embedded, both, modified, over a network: nothing
 OFL-1.1, embedded, both, modified, neither: nothing
 OFL-1.1, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) distinct-name (condition 3) no-endorsement (condition 4) no-further-restrictions (condition 5)
 OpenSSL, static, object, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
@@ -3210,12 +3210,12 @@ OpenSSL, shipped, with scripts, modified, neither: nothing
 OpenSSL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4) distinct-name (condition 5)
 OpenSSL, embedded, both, unmodified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
 OpenSSL, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4) distinct-name (condition 5)
-OpenSSL, embedded, both, unmodified, over a network: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, embedded, both, unmodified, over a network: nothing
 OpenSSL, embedded, both, unmodified, neither: nothing
 OpenSSL, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4) distinct-name (condition 5)
 OpenSSL, embedded, both, modified, receiving: notice (conditions 1 and 2) distinct-name (condition 5)
 OpenSSL, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4) distinct-name (condition 5)
-OpenSSL, embedded, both, modified, over a network: notice (conditions 1 and 2) distinct-name (condition 5)
+OpenSSL, embedded, both, modified, over a network: nothing
 OpenSSL, embedded, both, modified, neither: nothing
 OpenSSL, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4) distinct-name (condition 5)
 PostgreSQL, static, object, unmodified, receiving: notice (its permission notice)
@@ -3280,12 +3280,12 @@ PostgreSQL, shipped, with scripts, modified, neither: nothing
 PostgreSQL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 PostgreSQL, embedded, both, unmodified, receiving: notice (its permission notice)
 PostgreSQL, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-PostgreSQL, embedded, both, unmodified, over a network: notice (its permission notice)
+PostgreSQL, embedded, both, unmodified, over a network: nothing
 PostgreSQL, embedded, both, unmodified, neither: nothing
 PostgreSQL, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 PostgreSQL, embedded, both, modified, receiving: notice (its permission notice)
 PostgreSQL, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-PostgreSQL, embedded, both, modified, over a network: notice (its permission notice)
+PostgreSQL, embedded, both, modified, over a network: nothing
 PostgreSQL, embedded, both, modified, neither: nothing
 PostgreSQL, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 publicDomain, static, object, unmodified, receiving: nothing
@@ -3420,12 +3420,12 @@ SunPro, shipped, with scripts, modified, neither: nothing
 SunPro, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 SunPro, embedded, both, unmodified, receiving: notice (its permission notice)
 SunPro, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-SunPro, embedded, both, unmodified, over a network: notice (its permission notice)
+SunPro, embedded, both, unmodified, over a network: nothing
 SunPro, embedded, both, unmodified, neither: nothing
 SunPro, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 SunPro, embedded, both, modified, receiving: notice (its permission notice)
 SunPro, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-SunPro, embedded, both, modified, over a network: notice (its permission notice)
+SunPro, embedded, both, modified, over a network: nothing
 SunPro, embedded, both, modified, neither: nothing
 SunPro, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 Unicode-3.0, static, object, unmodified, receiving: notice (its permission notice)
@@ -3490,12 +3490,12 @@ Unicode-3.0, shipped, with scripts, modified, neither: nothing
 Unicode-3.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-3.0, embedded, both, unmodified, receiving: notice (its permission notice)
 Unicode-3.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-Unicode-3.0, embedded, both, unmodified, over a network: notice (its permission notice)
+Unicode-3.0, embedded, both, unmodified, over a network: nothing
 Unicode-3.0, embedded, both, unmodified, neither: nothing
 Unicode-3.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-3.0, embedded, both, modified, receiving: notice (its permission notice)
 Unicode-3.0, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-Unicode-3.0, embedded, both, modified, over a network: notice (its permission notice)
+Unicode-3.0, embedded, both, modified, over a network: nothing
 Unicode-3.0, embedded, both, modified, neither: nothing
 Unicode-3.0, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-DFS-2016, static, object, unmodified, receiving: notice (its permission notice)
@@ -3560,12 +3560,12 @@ Unicode-DFS-2016, shipped, with scripts, modified, neither: nothing
 Unicode-DFS-2016, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-DFS-2016, embedded, both, unmodified, receiving: notice (its permission notice)
 Unicode-DFS-2016, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-Unicode-DFS-2016, embedded, both, unmodified, over a network: notice (its permission notice)
+Unicode-DFS-2016, embedded, both, unmodified, over a network: nothing
 Unicode-DFS-2016, embedded, both, unmodified, neither: nothing
 Unicode-DFS-2016, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-DFS-2016, embedded, both, modified, receiving: notice (its permission notice)
 Unicode-DFS-2016, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-Unicode-DFS-2016, embedded, both, modified, over a network: notice (its permission notice)
+Unicode-DFS-2016, embedded, both, modified, over a network: nothing
 Unicode-DFS-2016, embedded, both, modified, neither: nothing
 Unicode-DFS-2016, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unlicense, static, object, unmodified, receiving: nothing
@@ -3770,12 +3770,12 @@ X11, shipped, with scripts, modified, neither: nothing
 X11, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 X11, embedded, both, unmodified, receiving: notice (its permission notice)
 X11, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-X11, embedded, both, unmodified, over a network: notice (its permission notice)
+X11, embedded, both, unmodified, over a network: nothing
 X11, embedded, both, unmodified, neither: nothing
 X11, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 X11, embedded, both, modified, receiving: notice (its permission notice)
 X11, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-X11, embedded, both, modified, over a network: notice (its permission notice)
+X11, embedded, both, modified, over a network: nothing
 X11, embedded, both, modified, neither: nothing
 X11, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Zlib, static, object, unmodified, receiving: nothing
@@ -3840,12 +3840,12 @@ Zlib, shipped, with scripts, modified, neither: nothing
 Zlib, shipped, with scripts, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
 Zlib, embedded, both, unmodified, receiving: notice (condition 3)
 Zlib, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 3)
-Zlib, embedded, both, unmodified, over a network: notice (condition 3)
+Zlib, embedded, both, unmodified, over a network: nothing
 Zlib, embedded, both, unmodified, neither: nothing
 Zlib, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 3)
 Zlib, embedded, both, modified, receiving: changes-marked (condition 2) notice (condition 3)
 Zlib, embedded, both, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
-Zlib, embedded, both, modified, over a network: changes-marked (condition 2) notice (condition 3)
+Zlib, embedded, both, modified, over a network: nothing
 Zlib, embedded, both, modified, neither: nothing
 Zlib, embedded, both, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
 Artistic-1.0, static, object, unmodified, receiving: notice (§1) source (§4(b))
@@ -3910,12 +3910,12 @@ Artistic-1.0, shipped, with scripts, modified, neither: nothing
 Artistic-1.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
 Artistic-1.0, embedded, both, unmodified, receiving: notice (§1) source (§4(b))
 Artistic-1.0, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-1.0, embedded, both, unmodified, over a network: notice (§1) source (§4(b))
+Artistic-1.0, embedded, both, unmodified, over a network: nothing
 Artistic-1.0, embedded, both, unmodified, neither: nothing
 Artistic-1.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
 Artistic-1.0, embedded, both, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-1.0, embedded, both, modified, over a network: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, embedded, both, modified, over a network: nothing
 Artistic-1.0, embedded, both, modified, neither: nothing
 Artistic-1.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
 Artistic-1.0-Perl, static, object, unmodified, receiving: notice (§1) source (§4(b))
@@ -3980,12 +3980,12 @@ Artistic-1.0-Perl, shipped, with scripts, modified, neither: nothing
 Artistic-1.0-Perl, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
 Artistic-1.0-Perl, embedded, both, unmodified, receiving: notice (§1) source (§4(b))
 Artistic-1.0-Perl, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-1.0-Perl, embedded, both, unmodified, over a network: notice (§1) source (§4(b))
+Artistic-1.0-Perl, embedded, both, unmodified, over a network: nothing
 Artistic-1.0-Perl, embedded, both, unmodified, neither: nothing
 Artistic-1.0-Perl, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
 Artistic-1.0-Perl, embedded, both, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
-Artistic-1.0-Perl, embedded, both, modified, over a network: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, embedded, both, modified, over a network: nothing
 Artistic-1.0-Perl, embedded, both, modified, neither: nothing
 Artistic-1.0-Perl, embedded, both, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
 Artistic-2.0, static, object, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
@@ -4050,12 +4050,12 @@ Artistic-2.0, shipped, with scripts, modified, neither: nothing
 Artistic-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, embedded, both, unmodified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6)
 Artistic-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6)
-Artistic-2.0, embedded, both, unmodified, over a network: notice (§2) not-sold-alone (§7) source (§5 and §6)
+Artistic-2.0, embedded, both, unmodified, over a network: nothing
 Artistic-2.0, embedded, both, unmodified, neither: nothing
 Artistic-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§2) source (§5 and §6)
 Artistic-2.0, embedded, both, modified, receiving: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 Artistic-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
-Artistic-2.0, embedded, both, modified, over a network: notice (§2) not-sold-alone (§7) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
+Artistic-2.0, embedded, both, modified, over a network: nothing
 Artistic-2.0, embedded, both, modified, neither: nothing
 Artistic-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§2) source (§5 and §6) changes-diff (§4) changes-licensed (§4 and §6, one of (a) to (c))
 blessing, static, object, unmodified, receiving: nothing
@@ -4190,12 +4190,12 @@ Boehm-GC, shipped, with scripts, modified, neither: nothing
 Boehm-GC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice)
 Boehm-GC, embedded, both, unmodified, receiving: notice (its permission notice)
 Boehm-GC, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Boehm-GC, embedded, both, unmodified, over a network: notice (its permission notice)
+Boehm-GC, embedded, both, unmodified, over a network: nothing
 Boehm-GC, embedded, both, unmodified, neither: nothing
 Boehm-GC, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 Boehm-GC, embedded, both, modified, receiving: notice (its permission notice) changes-marked (its permission notice)
 Boehm-GC, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked (its permission notice)
-Boehm-GC, embedded, both, modified, over a network: notice (its permission notice) changes-marked (its permission notice)
+Boehm-GC, embedded, both, modified, over a network: nothing
 Boehm-GC, embedded, both, modified, neither: nothing
 Boehm-GC, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice)
 BSD-2-Clause-Views, static, object, unmodified, receiving: notice (its permission notice)
@@ -4260,12 +4260,12 @@ BSD-2-Clause-Views, shipped, with scripts, modified, neither: nothing
 BSD-2-Clause-Views, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-2-Clause-Views, embedded, both, unmodified, receiving: notice (its permission notice)
 BSD-2-Clause-Views, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-BSD-2-Clause-Views, embedded, both, unmodified, over a network: notice (its permission notice)
+BSD-2-Clause-Views, embedded, both, unmodified, over a network: nothing
 BSD-2-Clause-Views, embedded, both, unmodified, neither: nothing
 BSD-2-Clause-Views, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-2-Clause-Views, embedded, both, modified, receiving: notice (its permission notice)
 BSD-2-Clause-Views, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-BSD-2-Clause-Views, embedded, both, modified, over a network: notice (its permission notice)
+BSD-2-Clause-Views, embedded, both, modified, over a network: nothing
 BSD-2-Clause-Views, embedded, both, modified, neither: nothing
 BSD-2-Clause-Views, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-4.3TAHOE, static, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
@@ -4330,7 +4330,7 @@ BSD-4.3TAHOE, shipped, with scripts, modified, neither: forbids modifying it
 BSD-4.3TAHOE, shipped, with scripts, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, embedded, both, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, embedded, both, unmodified, over a network: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, embedded, both, unmodified, neither: nothing
 BSD-4.3TAHOE, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, embedded, both, modified, receiving: forbids modifying it
@@ -4400,12 +4400,12 @@ EUPL-1.2, shipped, with scripts, modified, neither: nothing
 EUPL-1.2, shipped, with scripts, modified, receiving without being charged, advertised to: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-marked (Article 5, Attribution right) changes-dated (Article 5, Attribution right) no-further-restrictions (Article 5, Copyleft clause) changes-licensed (Article 5, Copyleft clause)
 EUPL-1.2, embedded, both, unmodified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause)
 EUPL-1.2, embedded, both, unmodified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause)
-EUPL-1.2, embedded, both, unmodified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause) notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network)
+EUPL-1.2, embedded, both, unmodified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) no-further-restrictions (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, embedded, both, unmodified, neither: nothing
 EUPL-1.2, embedded, both, unmodified, receiving without being charged, advertised to: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause)
 EUPL-1.2, embedded, both, modified, receiving: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-marked (Article 5, Attribution right) changes-dated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause) changes-licensed (Article 5, Copyleft clause)
 EUPL-1.2, embedded, both, modified, receiving in an advertised consumer product: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-marked (Article 5, Attribution right) changes-dated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause) changes-licensed (Article 5, Copyleft clause)
-EUPL-1.2, embedded, both, modified, over a network: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-marked (Article 5, Attribution right) changes-dated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause) changes-licensed (Article 5, Copyleft clause) notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) changes-marked (Article 5, Attribution right, as Article 1 counts access over a network) changes-dated (Article 5, Attribution right, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network)
+EUPL-1.2, embedded, both, modified, over a network: notice (Article 5, Attribution right, as Article 1 counts access over a network) source (Article 5, Provision of Source Code, as Article 1 counts access over a network) changes-marked (Article 5, Attribution right, as Article 1 counts access over a network) changes-dated (Article 5, Attribution right, as Article 1 counts access over a network) network-source (Article 5, Copyleft clause, as Article 1 counts access over a network) no-further-restrictions (Article 5, Copyleft clause, as Article 1 counts access over a network) changes-licensed (Article 5, Copyleft clause, as Article 1 counts access over a network) combined-under EUPL-1.2 (Article 5, Copyleft clause, as Article 1 counts access over a network)
 EUPL-1.2, embedded, both, modified, neither: nothing
 EUPL-1.2, embedded, both, modified, receiving without being charged, advertised to: notice (Article 5, Attribution right) source (Article 5, Provision of Source Code) changes-marked (Article 5, Attribution right) changes-dated (Article 5, Attribution right) combined-under EUPL-1.2 (Article 5, Copyleft clause) no-further-restrictions (Article 5, Copyleft clause) changes-licensed (Article 5, Copyleft clause)
 GPL-1.0-or-later, static, object, unmodified, receiving: notice (§1 and §3) source (§3) combined-under GPL-1.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
@@ -4470,12 +4470,12 @@ GPL-1.0-or-later, shipped, with scripts, modified, neither: nothing
 GPL-1.0-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
 GPL-1.0-or-later, embedded, both, unmodified, receiving: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-1.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
 GPL-1.0-or-later, embedded, both, unmodified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-1.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
-GPL-1.0-or-later, embedded, both, unmodified, over a network: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-1.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
+GPL-1.0-or-later, embedded, both, unmodified, over a network: nothing
 GPL-1.0-or-later, embedded, both, unmodified, neither: nothing
 GPL-1.0-or-later, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) combined-under GPL-1.0-or-later (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
 GPL-1.0-or-later, embedded, both, modified, receiving: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
 GPL-1.0-or-later, embedded, both, modified, receiving in an advertised consumer product: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
-GPL-1.0-or-later, embedded, both, modified, over a network: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
+GPL-1.0-or-later, embedded, both, modified, over a network: nothing
 GPL-1.0-or-later, embedded, both, modified, neither: nothing
 GPL-1.0-or-later, embedded, both, modified, receiving without being charged, advertised to: notice (§1) notice (§1 and §3) source (§3) changed-files (§2(a)) changes-dated (§2(a)) combined-under GPL-1.0-or-later (§2(b)) changes-licensed (§2(b)) runtime-notices (§2(c)) no-further-restrictions (§6)
 Info-ZIP, static, object, unmodified, receiving: notice (its first and second restrictions)
@@ -4540,12 +4540,12 @@ Info-ZIP, shipped, with scripts, modified, neither: nothing
 Info-ZIP, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, embedded, both, unmodified, receiving: notice (its first and second restrictions)
 Info-ZIP, embedded, both, unmodified, receiving in an advertised consumer product: notice (its first and second restrictions)
-Info-ZIP, embedded, both, unmodified, over a network: notice (its first and second restrictions)
+Info-ZIP, embedded, both, unmodified, over a network: nothing
 Info-ZIP, embedded, both, unmodified, neither: nothing
 Info-ZIP, embedded, both, unmodified, receiving without being charged, advertised to: notice (its first and second restrictions)
 Info-ZIP, embedded, both, modified, receiving: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Info-ZIP, embedded, both, modified, receiving in an advertised consumer product: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
-Info-ZIP, embedded, both, modified, over a network: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
+Info-ZIP, embedded, both, modified, over a network: nothing
 Info-ZIP, embedded, both, modified, neither: nothing
 Info-ZIP, embedded, both, modified, receiving without being charged, advertised to: notice (its first and second restrictions) changes-marked (its third restriction) distinct-name (its third restriction)
 Python-2.0, static, object, unmodified, receiving: notice (§2)
@@ -4610,12 +4610,12 @@ Python-2.0, shipped, with scripts, modified, neither: nothing
 Python-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§2) changes-summary (§3)
 Python-2.0, embedded, both, unmodified, receiving: notice (§2)
 Python-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§2)
-Python-2.0, embedded, both, unmodified, over a network: notice (§2)
+Python-2.0, embedded, both, unmodified, over a network: nothing
 Python-2.0, embedded, both, unmodified, neither: nothing
 Python-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§2)
 Python-2.0, embedded, both, modified, receiving: notice (§2) changes-summary (§3)
 Python-2.0, embedded, both, modified, receiving in an advertised consumer product: notice (§2) changes-summary (§3)
-Python-2.0, embedded, both, modified, over a network: notice (§2) changes-summary (§3)
+Python-2.0, embedded, both, modified, over a network: nothing
 Python-2.0, embedded, both, modified, neither: nothing
 Python-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§2) changes-summary (§3)
 RSA-MD, static, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
@@ -4680,12 +4680,12 @@ RSA-MD, shipped, with scripts, modified, neither: nothing
 RSA-MD, shipped, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, embedded, both, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, unmodified, over a network: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, unmodified, neither: nothing
 RSA-MD, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, modified, receiving: forbids giving copies of it
 RSA-MD, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, embedded, both, modified, over a network: forbids giving copies of it
+RSA-MD, embedded, both, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, embedded, both, modified, neither: nothing
 RSA-MD, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
 Sleepycat, static, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
@@ -4750,12 +4750,12 @@ Sleepycat, shipped, with scripts, modified, neither: nothing
 Sleepycat, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) no-endorsement (the conditions of its University notices)
 Sleepycat, embedded, both, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3) no-endorsement (the conditions of its University notices)
-Sleepycat, embedded, both, unmodified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, unmodified, over a network: nothing
 Sleepycat, embedded, both, unmodified, neither: nothing
 Sleepycat, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3) no-endorsement (the conditions of its University notices)
 Sleepycat, embedded, both, modified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3) no-endorsement (the conditions of its University notices)
-Sleepycat, embedded, both, modified, over a network: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
+Sleepycat, embedded, both, modified, over a network: nothing
 Sleepycat, embedded, both, modified, neither: nothing
 Sleepycat, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3) no-endorsement (the conditions of its University notices)
 Spencer-86, static, object, unmodified, receiving: notice (condition 2)
@@ -4820,12 +4820,12 @@ Spencer-86, shipped, with scripts, modified, neither: nothing
 Spencer-86, shipped, with scripts, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
 Spencer-86, embedded, both, unmodified, receiving: notice (condition 2)
 Spencer-86, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 2)
-Spencer-86, embedded, both, unmodified, over a network: notice (condition 2)
+Spencer-86, embedded, both, unmodified, over a network: nothing
 Spencer-86, embedded, both, unmodified, neither: nothing
 Spencer-86, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 2)
 Spencer-86, embedded, both, modified, receiving: notice (condition 2) changes-marked (condition 3)
 Spencer-86, embedded, both, modified, receiving in an advertised consumer product: notice (condition 2) changes-marked (condition 3)
-Spencer-86, embedded, both, modified, over a network: notice (condition 2) changes-marked (condition 3)
+Spencer-86, embedded, both, modified, over a network: nothing
 Spencer-86, embedded, both, modified, neither: nothing
 Spencer-86, embedded, both, modified, receiving without being charged, advertised to: notice (condition 2) changes-marked (condition 3)
 Spencer-99, static, object, unmodified, receiving: notice (its permission notice)
@@ -4890,12 +4890,12 @@ Spencer-99, shipped, with scripts, modified, neither: nothing
 Spencer-99, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, embedded, both, unmodified, receiving: notice (its permission notice)
 Spencer-99, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-Spencer-99, embedded, both, unmodified, over a network: notice (its permission notice)
+Spencer-99, embedded, both, unmodified, over a network: nothing
 Spencer-99, embedded, both, unmodified, neither: nothing
 Spencer-99, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 Spencer-99, embedded, both, modified, receiving: notice (its permission notice) changes-summary (its permission notice)
 Spencer-99, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-summary (its permission notice)
-Spencer-99, embedded, both, modified, over a network: notice (its permission notice) changes-summary (its permission notice)
+Spencer-99, embedded, both, modified, over a network: nothing
 Spencer-99, embedded, both, modified, neither: nothing
 Spencer-99, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-summary (its permission notice)
 TCL, static, object, unmodified, receiving: notice (its permission notice)
@@ -4960,12 +4960,12 @@ TCL, shipped, with scripts, modified, neither: nothing
 TCL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 TCL, embedded, both, unmodified, receiving: notice (its permission notice)
 TCL, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-TCL, embedded, both, unmodified, over a network: notice (its permission notice)
+TCL, embedded, both, unmodified, over a network: nothing
 TCL, embedded, both, unmodified, neither: nothing
 TCL, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 TCL, embedded, both, modified, receiving: notice (its permission notice)
 TCL, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-TCL, embedded, both, modified, over a network: notice (its permission notice)
+TCL, embedded, both, modified, over a network: nothing
 TCL, embedded, both, modified, neither: nothing
 TCL, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 TTWL, static, object, unmodified, receiving: notice (its permission notice)
@@ -5030,12 +5030,12 @@ TTWL, shipped, with scripts, modified, neither: nothing
 TTWL, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice)
 TTWL, embedded, both, unmodified, receiving: notice (its permission notice)
 TTWL, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
-TTWL, embedded, both, unmodified, over a network: notice (its permission notice)
+TTWL, embedded, both, unmodified, over a network: nothing
 TTWL, embedded, both, unmodified, neither: nothing
 TTWL, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
 TTWL, embedded, both, modified, receiving: notice (its permission notice)
 TTWL, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice)
-TTWL, embedded, both, modified, over a network: notice (its permission notice)
+TTWL, embedded, both, modified, over a network: nothing
 TTWL, embedded, both, modified, neither: nothing
 TTWL, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 Unicode-DFS-2015, static, object, unmodified, receiving: notice (its permission notice)
@@ -5100,12 +5100,12 @@ Unicode-DFS-2015, shipped, with scripts, modified, neither: nothing
 Unicode-DFS-2015, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked ((c)) no-endorsement (its permission notice)
 Unicode-DFS-2015, embedded, both, unmodified, receiving: notice (its permission notice)
 Unicode-DFS-2015, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
-Unicode-DFS-2015, embedded, both, unmodified, over a network: notice (its permission notice)
+Unicode-DFS-2015, embedded, both, unmodified, over a network: nothing
 Unicode-DFS-2015, embedded, both, unmodified, neither: nothing
 Unicode-DFS-2015, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice) no-endorsement (its permission notice)
 Unicode-DFS-2015, embedded, both, modified, receiving: notice (its permission notice) changes-marked ((c))
 Unicode-DFS-2015, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked ((c)) no-endorsement (its permission notice)
-Unicode-DFS-2015, embedded, both, modified, over a network: notice (its permission notice) changes-marked ((c))
+Unicode-DFS-2015, embedded, both, modified, over a network: nothing
 Unicode-DFS-2015, embedded, both, modified, neither: nothing
 Unicode-DFS-2015, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked ((c)) no-endorsement (its permission notice)
 Some-License, static, object, unmodified, receiving: forbids running it, giving copies of it, combining it with other code
@@ -5170,11 +5170,11 @@ Some-License, shipped, with scripts, modified, neither: forbids running it, modi
 Some-License, shipped, with scripts, modified, receiving without being charged, advertised to: forbids running it, modifying it, giving copies of it
 Some-License, embedded, both, unmodified, receiving: forbids running it, giving copies of it, combining it with other code
 Some-License, embedded, both, unmodified, receiving in an advertised consumer product: forbids running it, giving copies of it, combining it with other code
-Some-License, embedded, both, unmodified, over a network: forbids running it, giving copies of it, combining it with other code
+Some-License, embedded, both, unmodified, over a network: forbids running it, combining it with other code
 Some-License, embedded, both, unmodified, neither: forbids running it, combining it with other code
 Some-License, embedded, both, unmodified, receiving without being charged, advertised to: forbids running it, giving copies of it, combining it with other code
 Some-License, embedded, both, modified, receiving: forbids running it, modifying it, giving copies of it, combining it with other code
 Some-License, embedded, both, modified, receiving in an advertised consumer product: forbids running it, modifying it, giving copies of it, combining it with other code
-Some-License, embedded, both, modified, over a network: forbids running it, modifying it, giving copies of it, combining it with other code
+Some-License, embedded, both, modified, over a network: forbids running it, modifying it, combining it with other code
 Some-License, embedded, both, modified, neither: forbids running it, modifying it, combining it with other code
 Some-License, embedded, both, modified, receiving without being charged, advertised to: forbids running it, modifying it, giving copies of it, combining it with other code

@@ -1,2 +1,3 @@
-# What a distributor of the programs in these tests accepts.
-(import ../../self-policy.nix).policy
+# Whom a distributor of the programs in these tests gives them to, and what
+# it accepts.
+{ inherit (import ../../self-policy.nix) audiences policy; }

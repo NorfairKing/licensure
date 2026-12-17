@@ -12,7 +12,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Form (..))
+import Licensure.License (Form (..), Obligation (..), Shown (..))
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.TestUtils
@@ -23,6 +23,7 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   genValidSpec @Manifest
+  genValidSpec @Act
   genValidSpec @StorePath
   genValidSpec @Package
   genValidSpec @Output
@@ -49,14 +50,73 @@ spec = do
         Left _ -> pure ()
         Right override -> expectationFailure (unwords ["Expected a failure, but read:", show (override :: ObligationsOverride)])
 
+  describe "actsProblems" $ do
+    let act to =
+          Act
+            { actGives = [],
+              actTo = to,
+              actFound = [],
+              actClosure = StorePath "/nix/store/h-closure"
+            }
+    it "finds nothing wrong with acts that give to audiences there are, and to each of them" $
+      actsProblems
+        (Map.fromList [("customers", recipients), ("donors", recipients)])
+        (Map.fromList [("sold", act ("customers" :| [])), ("given", act ("customers" :| ["donors"]))])
+        `shouldBe` []
+
+    it "refuses there being no act, as nothing is distributed then" $
+      actsProblems (Map.singleton "customers" recipients) Map.empty
+        `shouldBe` [ "acts: there is none, so nothing is distributed; say what is in acts, or in packages.",
+                     "audiences.customers: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."
+                   ]
+
+    it "refuses an act giving to an audience there is not, and an audience no act gives to, as a misspelling makes both" $
+      actsProblems
+        (Map.fromList [("customers", recipients), ("donors", recipients)])
+        (Map.singleton "sold" (act ("customers" :| ["costumers"])))
+        `shouldBe` [ "acts.sold.to: it names costumers but there is no such audience, so say who they are in audiences, or name one that is there.",
+                     "audiences.donors: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."
+                   ]
+
   describe "Manifest" $ do
     it "reads back any value it writes" $
       forAllValid $ \value ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: Manifest)
 
+    it "is invalid with an act that gives to an audience there is not" $
+      isValid emptyManifest {manifestAudiences = Map.singleton "customers" recipients}
+        `shouldBe` False
+
+    it "is invalid with a policy that declares what no declaration can meet" $
+      isValid emptyManifest {manifestPolicy = Policy (Map.singleton (ObligationShown ShownNotice) "We show it.") Map.empty}
+        `shouldBe` False
+
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
+            { manifestAudiences =
+                Map.fromList
+                  [ ("self-hosters", recipients {audienceOwnSource = OwnSourceReceived}),
+                    ("anyone", recipients {audienceCommercial = CommercialNone})
+                  ],
+              manifestActs =
+                Map.fromList
+                  [ ( "cache",
+                      Act
+                        { actGives = ["/nix/store/h-app.drv"],
+                          actTo = "self-hosters" :| ["anyone"],
+                          actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
+                          actClosure = StorePath "/nix/store/h-cache-closure/store-paths"
+                        }
+                    ),
+                    ( "release",
+                      Act
+                        { actGives = ["/nix/store/h-app.drv"],
+                          actTo = "self-hosters" :| [],
+                          actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv"],
+                          actClosure = StorePath "/nix/store/h-release-closure/store-paths"
+                        }
+                    )
+                  ],
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",

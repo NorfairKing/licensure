@@ -1,16 +1,4 @@
 {
-  "audiences": {
-    "self-hosters": {
-      "advertising": true,
-      "binaries": true,
-      "ourSource": true,
-      "userProduct": true
-    },
-    "users": {
-      "commercial": false,
-      "network": true
-    }
-  },
   "declared": {
     "advertisingAcknowledgement": "Our advertising acknowledges what it mentions.",
     "installationInformation": "We publish how to install a modified version.",

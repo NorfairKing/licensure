@@ -202,28 +202,20 @@ data Activity = Activity
 
 instance Validity Activity
 
--- | What we do with a part used one way, in one form, towards an audience.
+-- | What we do with a part used one way, in one form, towards an audience
+-- that an act gives it to, which so receives a copy of it.
 activityOf :: Section -> Form -> Modified -> Audience -> Activity
 activityOf use form partModified audience =
   Activity
     { activityUse = use,
       activityForm = form,
       activityModified = partModified,
-      activityConveyed = conveyedTo use audience,
+      activityConveyed = ConveyedCopies,
       activityNetwork = audienceNetwork audience,
       activityAdvertising = audienceAdvertising audience,
       activityUserProduct = audienceUserProduct audience,
       activityCommercial = audienceCommercial audience
     }
-
--- | Whether an audience receives a copy of a part: what is distributed, if it
--- receives that, and what is embedded in a web application, which is sent to
--- the browser of everyone who uses it.
-conveyedTo :: Section -> Audience -> Conveyed
-conveyedTo use audience = case (audienceBinaries audience, audienceNetwork audience, use) of
-  (BinariesReceived, _, _) -> ConveyedCopies
-  (BinariesWithheld, NetworkInteraction, SectionEmbedded) -> ConveyedCopies
-  (BinariesWithheld, _, _) -> ConveyedNothing
 
 -- | In which form a part is in what is distributed: licenses tell copies in
 -- source form apart from those in object form, and bind one with some of

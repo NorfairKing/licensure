@@ -21,8 +21,7 @@ spec :: Spec
 spec = do
   let policy =
         Policy
-          { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Map.empty,
+          { policyDeclared = Map.empty,
             policyLicenseTerms = Map.empty
           }
 
@@ -165,7 +164,7 @@ spec = do
                 concat [formName, ","],
                 concat [modifiedName, ","],
                 concat [audienceName, ":"],
-                case evaluate (licenseUnder policy name) (activityOf use form partModified audience) of
+                case evaluate (licenseUnder policy name) (activityOf use form partModified audience) {activityConveyed = conveyedTo} of
                   TermsForbidden acts -> unwords ["forbids", List.intercalate ", " (map (Text.unpack . renderAct) (NE.toList acts))]
                   TermsPermitted [] -> "nothing"
                   TermsPermitted activations ->
@@ -185,26 +184,23 @@ spec = do
                 (SectionEmbedded, "both", FormBoth)
               ],
             (modifiedName, partModified) <- [("unmodified", ModifiedUnchanged), ("modified", ModifiedChanged)],
-            (audienceName, audience) <-
-              [ ("receiving", recipients),
+            (audienceName, audience, conveyedTo) <-
+              [ ("receiving", recipients, ConveyedCopies),
                 ( "receiving in an advertised consumer product",
                   recipients
                     { audienceAdvertising = AdvertisingDone,
                       audienceUserProduct = UserProductIncluded
-                    }
+                    },
+                  ConveyedCopies
                 ),
-                ( "over a network",
-                  recipients
-                    { audienceBinaries = BinariesWithheld,
-                      audienceNetwork = NetworkInteraction
-                    }
-                ),
-                ("neither", recipients {audienceBinaries = BinariesWithheld}),
+                ("over a network", recipients {audienceNetwork = NetworkInteraction}, ConveyedNothing),
+                ("neither", recipients, ConveyedNothing),
                 ( "receiving without being charged, advertised to",
                   recipients
                     { audienceCommercial = CommercialNone,
                       audienceAdvertising = AdvertisingDone
-                    }
+                    },
+                  ConveyedCopies
                 )
               ]
           ]
@@ -216,7 +212,7 @@ spec = do
             [ (name, activations)
             | name <- knownLicenseNames,
               Just license <- [licenseFor name],
-              TermsPermitted activations@(_ : _) <- [evaluate license (activityOf use form partModified recipients {audienceBinaries = BinariesWithheld})]
+              TermsPermitted activations@(_ : _) <- [evaluate license (activityOf use form partModified recipients) {activityConveyed = ConveyedNothing}]
             ]
               `shouldBe` []
 
@@ -224,16 +220,7 @@ spec = do
       forAllValid $ \use ->
         evaluate
           (licenseUnder policy LicenseNameBSD4Clause)
-          ( activityOf
-              use
-              FormObject
-              ModifiedUnchanged
-              ( recipients
-                  { audienceBinaries = BinariesWithheld,
-                    audienceAdvertising = AdvertisingDone
-                  }
-              )
-          )
+          (activityOf use FormObject ModifiedUnchanged recipients {audienceAdvertising = AdvertisingDone}) {activityConveyed = ConveyedNothing}
           `shouldBe` TermsPermitted
             [ Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement),
               Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)
@@ -257,24 +244,18 @@ spec = do
             SectionStatic
             FormObject
             ModifiedUnchanged
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
+            recipients {audienceNetwork = NetworkInteraction}
         )
+          { activityConveyed = ConveyedNothing
+          }
         `shouldBe` TermsPermitted [Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" (ObligationAttested AttestedMaterialsAcknowledgement)]
 
     it "owes the identification RSA-MD asks in all material mentioning what it covers, and forbids giving copies of a derived work, which it grants only to make and use" $
       map
-        (\(partModified, audience) -> evaluate (licenseUnder policy LicenseNameRSAMD) (activityOf SectionStatic FormObject partModified audience))
-        [ (ModifiedUnchanged, recipients),
-          (ModifiedChanged, recipients),
-          ( ModifiedChanged,
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
-          )
+        (evaluate (licenseUnder policy LicenseNameRSAMD))
+        [ activityOf SectionStatic FormObject ModifiedUnchanged recipients,
+          activityOf SectionStatic FormObject ModifiedChanged recipients,
+          (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceNetwork = NetworkInteraction}) {activityConveyed = ConveyedNothing}
         ]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameRSAMD "that the notice is retained in copies" (ObligationShown ShownNotice),
@@ -305,12 +286,10 @@ spec = do
             SectionShipped
             FormObject
             ModifiedChanged
-            ( recipients
-                { audienceBinaries = BinariesWithheld,
-                  audienceNetwork = NetworkInteraction
-                }
-            )
+            recipients {audienceNetwork = NetworkInteraction}
         )
+          { activityConveyed = ConveyedNothing
+          }
         `shouldBe` TermsPermitted
           [ Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource),
             Activation LicenseNameAGPL3Only "§1 and §13" (ObligationAttested AttestedBuildScripts),
@@ -437,11 +416,10 @@ spec = do
             SectionShipped
             FormObject
             ModifiedChanged
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
+            recipients {audienceNetwork = NetworkInteraction}
         )
+          { activityConveyed = ConveyedNothing
+          }
         `shouldBe` TermsPermitted
           [ Activation LicenseNameEUPL12 "Article 5, Attribution right, as Article 1 counts access over a network" (ObligationShown ShownNotice),
             Activation LicenseNameEUPL12 "Article 5, Provision of Source Code, as Article 1 counts access over a network" (ObligationSourced SourcedSource),
@@ -560,11 +538,10 @@ spec = do
                   SectionShipped
                   FormObject
                   ModifiedChanged
-                  recipients
-                    { audienceBinaries = BinariesWithheld,
-                      audienceNetwork = NetworkInteraction
-                    }
+                  recipients {audienceNetwork = NetworkInteraction}
               )
+                { activityConveyed = ConveyedNothing
+                }
           ]
       ]
         `shouldBe` [ (LicenseNameGPL3Only, []),
@@ -615,11 +592,10 @@ spec = do
                   SectionStatic
                   FormObject
                   ModifiedUnchanged
-                  recipients
-                    { audienceBinaries = BinariesWithheld,
-                      audienceNetwork = NetworkInteraction
-                    }
+                  recipients {audienceNetwork = NetworkInteraction}
               )
+                { activityConveyed = ConveyedNothing
+                }
           ]
       ]
         `shouldBe` [ (LicenseNameGPL3Only, []),
@@ -723,11 +699,10 @@ spec = do
             SectionShipped
             FormSource
             ModifiedChanged
-            recipients
-              { audienceBinaries = BinariesWithheld,
-                audienceNetwork = NetworkInteraction
-              }
+            recipients {audienceNetwork = NetworkInteraction}
         )
+          { activityConveyed = ConveyedNothing
+          }
         `shouldBe` TermsPermitted
           [ Activation LicenseNameCCBY4 "§3(a), as §1(i) counts making it available as sharing it" (ObligationShown ShownNotice),
             Activation LicenseNameCCBY4 "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (ObligationShown ShownChangesMarked),

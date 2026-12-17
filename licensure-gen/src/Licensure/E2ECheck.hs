@@ -192,6 +192,20 @@ spec resultsDir modificationDate = do
       [(owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "script-tool"]
         `shouldBe` [(FormSource, [("recipients", [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])])]
 
+  describe "acts" $ do
+    it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
+      parts <- obligationsAt [relfile|acts/obligations.json|]
+      let lgplCompiledIn = [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]
+      [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "libstatic"]
+        `shouldBe` [[("customers", lgplCompiledIn), ("developers", lgplCompiledIn)]]
+
+    it "refuses what only one act cannot do, naming that act alone" $ do
+      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable.log|]))
+      ( "binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable." `Text.isInfixOf` logged,
+        "source: " `Text.isInfixOf` logged
+        )
+        `shouldBe` (True, False)
+
   describe "failures"
     $ forM_
       [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),

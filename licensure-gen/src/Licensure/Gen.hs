@@ -7,17 +7,20 @@ import Data.GenValidity
 import Data.GenValidity.Containers ()
 import Data.GenValidity.Path ()
 import Data.GenValidity.Text ()
+import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
-import Data.Maybe (isJust)
+import Data.Maybe (fromMaybe, isJust)
 import Data.Time.Calendar (Day (..), fromGregorian)
 import Licensure
 import Licensure.Changes
 import Licensure.Fulfilments
-import Licensure.License
+import Licensure.License hiding (Act)
+import qualified Licensure.License as License
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
-import Test.QuickCheck (choose, oneof, scale, sized)
+import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
 instance GenValid Licenses where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -55,20 +58,32 @@ instance GenValid ExceptionName where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
+-- | With at least one audience and one act, each act giving to some of the
+-- audiences, and the first to all of them, so that every audience is given
+-- to.
 instance GenValid Manifest where
+  genValid = do
+    manifest <- genValidStructurallyWithoutExtraChecking
+    audienceName <- genValid
+    audiences <- Map.insert audienceName <$> genValid <*> genValid
+    let names = audienceName :| filter (/= audienceName) (Map.keys audiences)
+    acts <- Map.insert <$> genValid <*> genValid <*> genValid
+    tos <- mapM (\_ -> fromMaybe names . NE.nonEmpty <$> sublistOf (NE.toList names)) (drop 1 (Map.elems acts))
+    pure
+      manifest
+        { manifestAudiences = audiences,
+          manifestActs = Map.fromList (zipWith (\(name, act) to -> (name, act {actTo = to})) (Map.toList acts) (names : tos))
+        }
+
+instance GenValid Act where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
--- | With at least one audience, as every policy has, and declarations only
--- of what a declaration can meet.
+-- | Declarations only of what a declaration can meet.
 instance GenValid Policy where
-  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid
+  genValid = Policy <$> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid
 
--- | Checked, because an audience must receive, use or be advertised
--- something.
-instance GenValid Audience
-
-instance GenValid Binaries where
+instance GenValid Audience where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
@@ -116,7 +131,7 @@ instance GenValid Conveyed where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
-instance GenValid Act where
+instance GenValid License.Act where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

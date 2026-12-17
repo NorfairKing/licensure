@@ -146,7 +146,7 @@ let
   # A Haskell program of ours, which owes what its own license asks.
   haskellObligations = pkgs.licensure.stages.obligations {
     packages = [ haskellApp ];
-    inherit (import ../self-policy.nix) policy;
+    inherit (import ../self-policy.nix) audiences policy;
     isOurs = name: name == "haskell-app";
   };
 
@@ -159,15 +159,14 @@ let
 
   # Those the fixtures are distributed to receive the programs, and not
   # their source.
+  audiences.recipients = { };
+
   # The fixtures are under no license, so their terms are declared to permit
   # what the LGPL of the libraries they load asks.
-  policy = {
-    audiences.recipients.binaries = true;
-    declared = {
-      modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
-      inherit eligibleCompilation;
-    } // fixtureDeclared;
-  };
+  policy.declared = {
+    modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
+    inherit eligibleCompilation;
+  } // fixtureDeclared;
 
   # How what the licenses of what the fixtures are built with ask, which no
   # licenses page can show, would be met, for checks that distribute nothing.
@@ -208,9 +207,10 @@ let
   # The tool is spliced into the app, which runs it, so no input leads to it.
   obligationsOf = args:
     let
-      copyrightHeld = copyrightHeldOf args.packages // (args.copyrightHeld or { });
+      given = args.packages or (lib.concatMap (act: act.gives) (builtins.attrValues args.acts));
+      copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
-    pkgs.licensure.stages.obligations ({ inherit isOurs policy; extraRoots = [ tool ]; } // args // {
+    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; extraRoots = [ tool ]; } // args // {
       inherit copyrightHeld;
       parts = fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { });
     });
@@ -219,10 +219,8 @@ let
     packages = [ pluginApp ];
     inherit isOurs;
     # Its recipients receive its source too, as the GPL asks.
-    policy = {
-      audiences.recipients = { binaries = true; ourSource = true; };
-      declared = { inherit eligibleCompilation; } // fixtureDeclared;
-    };
+    audiences.recipients.ourSource = true;
+    policy.declared = { inherit eligibleCompilation; } // fixtureDeclared;
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained ];
     parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
@@ -340,6 +338,26 @@ let
   };
 
 
+  # The app with a library under the LGPL compiled in, which only our source,
+  # or what else relinking needs, lets those we give it to relink.
+  lgplApp = mkApp {
+    static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.lgpl21Only; }; });
+  };
+
+  # The app given to developers, who receive our source, and in another act
+  # to customers, who do not, with the given declarations besides.
+  twoActsOf = declared: obligationsOf {
+    acts = {
+      source = { gives = [ lgplApp ]; to = [ "developers" ]; };
+      binaries = { gives = [ lgplApp ]; to = [ "customers" ]; };
+    };
+    audiences = {
+      developers.ourSource = true;
+      customers = { };
+    };
+    policy.declared = policy.declared // declared;
+  };
+
   # What licensure refuses, each of which licensure-e2e-check reads the
   # failure of, for what licensure says.
   failures = {
@@ -357,14 +375,10 @@ let
       });
     # A library under the LGPL compiled into what is ours, for recipients who
     # do not receive our source to relink it with.
-    relinkable =
-      (obligationsOf {
-        packages = [
-          (mkApp {
-            static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.lgpl21Only; }; });
-          })
-        ];
-      });
+    relinkable = obligationsOf { packages = [ lgplApp ]; };
+    # The same, given in one act to those who receive our source, which needs
+    # nothing more, and in another to those who do not.
+    acts-relinkable = twoActsOf { };
     unknown-path =
       (obligationsOf {
         packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
@@ -453,6 +467,8 @@ let
       parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     };
     "haskell/obligations.json" = haskellObligations;
+    # One part of two acts, which owes what each owes those it gives it to.
+    "acts/obligations.json" = twoActsOf { relinkable = "We give customers the object files of the app to relink it with."; };
     "forms/obligations.json" = obligationsOf {
       packages = [ app scriptTool ];
       # Its shebang names bash, which no input leads to.
@@ -463,7 +479,7 @@ let
     };
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
-    "dotted-source" = "${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
+    "dotted-source" = "${(pkgs.licensure.stages.obligations { packages = [ dotted ]; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
   } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}.log" "${pkgs.testers.testBuildFailure drv}/testBuildFailure.log") failures);
 
 in

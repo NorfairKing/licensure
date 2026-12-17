@@ -11,6 +11,7 @@ module Licensure.TestUtils
   )
 where
 
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -155,18 +156,28 @@ exampleLicenses =
         ]
     }
 
--- | A manifest whose policy has one audience, "recipients", who receive what
--- is distributed without our source, and which lists nothing, for a test to
--- add what it is about to.
+-- | A manifest with one audience, "recipients", who receive what is
+-- distributed without our source, and one act, "distribution", that gives
+-- nothing to them, and which lists nothing, for a test to add what it is
+-- about to.
 emptyManifest :: Manifest
 emptyManifest =
   Manifest
     { manifestPolicy =
         Policy
-          { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Map.empty,
+          { policyDeclared = Map.empty,
             policyLicenseTerms = Map.empty
           },
+      manifestAudiences = Map.singleton "recipients" recipients,
+      manifestActs =
+        Map.singleton
+          "distribution"
+          Act
+            { actGives = [],
+              actTo = "recipients" :| [],
+              actFound = [],
+              actClosure = StorePath "/nix/store/h-closure"
+            },
       manifestPackages = [],
       manifestParts = Map.empty,
       manifestKnown = Map.empty,
@@ -191,13 +202,12 @@ emptyFulfilments =
     }
 
 -- | An audience that receives what is distributed, without our source, and is
--- charged for it, as a policy takes an audience to be by default, for a
+-- charged for it, as licensure takes an audience to be by default, for a
 -- test to change what it is about.
 recipients :: Audience
 recipients =
   Audience
-    { audienceBinaries = BinariesReceived,
-      audienceOwnSource = OwnSourceWithheld,
+    { audienceOwnSource = OwnSourceWithheld,
       audienceNetwork = NetworkNone,
       audienceAdvertising = AdvertisingNone,
       audienceUserProduct = UserProductNone,
@@ -209,20 +219,19 @@ readStorePathLines :: Path Abs File -> IO [StorePath]
 readStorePathLines file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
 
 -- | What the files of the runtime closure are, as files list the store paths
--- of each kind: those loaded, those holding shared libraries, static archives,
--- object code, and scripts.
-readStoreScan :: Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> IO StoreScan
-readStoreScan linked shared static objectCode scripts = do
+-- of each kind: those holding shared libraries, static archives, object
+-- code, and scripts, with nothing loaded into any of them.
+readStoreScan :: Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> IO StoreScan
+readStoreScan shared static objectCode scripts = do
   let readSet :: Path Abs File -> IO (Set.Set StorePath)
       readSet file = Set.fromList <$> readStorePathLines file
-  linkedPaths <- readSet linked
   sharedPaths <- readSet shared
   staticPaths <- readSet static
   objectPaths <- readSet objectCode
   scriptPaths <- readSet scripts
   pure
     StoreScan
-      { storeScanLinked = linkedPaths,
+      { storeScanLoads = Map.empty,
         storeScanShared = sharedPaths,
         storeScanStatic = staticPaths,
         storeScanObject = objectPaths,

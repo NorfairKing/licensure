@@ -17,7 +17,6 @@ spec :: Spec
 spec = do
   genValidSpec @Policy
   genValidSpec @Audience
-  genValidSpec @Binaries
   genValidSpec @OwnSource
   genValidSpec @Network
   genValidSpec @Advertising
@@ -31,124 +30,21 @@ spec = do
       forAllValid $ \policy ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec policy) `shouldBe` Right (policy :: Policy)
 
-    it "is invalid without an audience" $
-      isValid (Policy Map.empty Map.empty Map.empty) `shouldBe` False
-
-    it "is read only with an audience" $
-      case eitherDecodeJSONViaCodec "{\"audiences\":{}}" of
-        Left _ -> pure ()
-        Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
-
-    it "is read only with audiences that receive, use or are advertised something, which a misspelling leaves none of" $
-      case eitherDecodeJSONViaCodec "{\"audiences\":{\"customers\":{\"binary\":true}}}" of
-        Left _ -> pure ()
-        Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
+    it "reads a policy that says nothing as declaring nothing" $
+      eitherDecodeJSONViaCodec "{}" `shouldBe` Right (Policy Map.empty Map.empty)
 
     it "refuses a declaration of what no obligation needs, which a misspelling makes" $
-      case eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"network\":true}},\"declared\":{\"relinkabel\":\"We give them its object files.\"}}" of
+      case eitherDecodeJSONViaCodec "{\"declared\":{\"relinkabel\":\"We give them its object files.\"}}" of
         Left err -> err `shouldBe` "Error in $.declared: policy.declared.relinkabel: it names no obligation that a declaration can meet."
         Right policy -> expectationFailure (unwords ["Expected a failure, but read:", show (policy :: Policy)])
-
-    it "is invalid with an audience that is owed nothing" $
-      isValid
-        Policy
-          { policyAudiences = Map.singleton "nobody" recipients {audienceBinaries = BinariesWithheld},
-            policyDeclared = Map.empty,
-            policyLicenseTerms = Map.empty
-          }
-        `shouldBe` False
 
     it "is invalid with a declaration of what no declaration can meet" $
       isValid
         Policy
-          { policyAudiences = Map.singleton "recipients" recipients,
-            policyDeclared = Map.singleton (ObligationShown ShownNotice) "We show it.",
+          { policyDeclared = Map.singleton (ObligationShown ShownNotice) "We show it.",
             policyLicenseTerms = Map.empty
           }
         `shouldBe` False
-
-    it "reads an audience that is only advertised to" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"readers\":{\"advertising\":true}}}"
-        `shouldBe` Right
-          ( Policy
-              { policyAudiences =
-                  Map.singleton
-                    "readers"
-                    recipients
-                      { audienceBinaries = BinariesWithheld,
-                        audienceAdvertising = AdvertisingDone
-                      },
-                policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
-              }
-          )
-
-    it "reads what an audience says it does not receive or do as such" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"binaries\":false,\"ourSource\":false,\"network\":true,\"advertising\":false,\"userProduct\":false,\"commercial\":false}}}"
-        `shouldBe` Right
-          ( Policy
-              { policyAudiences =
-                  Map.singleton
-                    "users"
-                    Audience
-                      { audienceBinaries = BinariesWithheld,
-                        audienceOwnSource = OwnSourceWithheld,
-                        audienceNetwork = NetworkInteraction,
-                        audienceAdvertising = AdvertisingNone,
-                        audienceUserProduct = UserProductNone,
-                        audienceCommercial = CommercialNone
-                      },
-                policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
-              }
-          )
-
-    it "reads that an audience receives binaries, our source, a consumer product and advertising" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"buyers\":{\"binaries\":true,\"ourSource\":true,\"network\":false,\"advertising\":true,\"userProduct\":true}}}"
-        `shouldBe` Right
-          ( Policy
-              { policyAudiences =
-                  Map.singleton
-                    "buyers"
-                    recipients
-                      { audienceOwnSource = OwnSourceReceived,
-                        audienceAdvertising = AdvertisingDone,
-                        audienceUserProduct = UserProductIncluded
-                      },
-                policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
-              }
-          )
-
-    it "reads what an audience leaves out as what it does not receive or do" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"users\":{\"network\":true}}}"
-        `shouldBe` Right
-          ( Policy
-              { policyAudiences =
-                  Map.singleton
-                    "users"
-                    recipients
-                      { audienceBinaries = BinariesWithheld,
-                        audienceNetwork = NetworkInteraction
-                      },
-                policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
-              }
-          )
-
-    it "takes an audience that does not say it is not charged to be charged, so that what permits only what is not commercial refuses" $
-      eitherDecodeJSONViaCodec "{\"audiences\":{\"customers\":{\"binaries\":true},\"donors\":{\"binaries\":true,\"commercial\":false}}}"
-        `shouldBe` Right
-          ( Policy
-              { policyAudiences =
-                  Map.fromList
-                    [ ("customers", recipients),
-                      ("donors", recipients {audienceCommercial = CommercialNone})
-                    ],
-                policyDeclared = Map.empty,
-                policyLicenseTerms = Map.empty
-              }
-          )
 
     it "writes a policy as it always has" $
       pureGoldenLazyByteStringFile "test_resources/policy/example.json" $
@@ -160,24 +56,7 @@ spec = do
             }
           ( toJSONViaCodec
               Policy
-                { policyAudiences =
-                    Map.fromList
-                      [ ( "self-hosters",
-                          recipients
-                            { audienceOwnSource = OwnSourceReceived,
-                              audienceAdvertising = AdvertisingDone,
-                              audienceUserProduct = UserProductIncluded
-                            }
-                        ),
-                        ( "users",
-                          recipients
-                            { audienceBinaries = BinariesWithheld,
-                              audienceNetwork = NetworkInteraction,
-                              audienceCommercial = CommercialNone
-                            }
-                        )
-                      ],
-                  policyDeclared =
+                { policyDeclared =
                     Map.fromList
                       [ (ObligationAttested AttestedAdvertisingAcknowledgement, "Our advertising acknowledges what it mentions."),
                         (ObligationAttested AttestedInstallationInformation, "We publish how to install a modified version."),
@@ -187,3 +66,26 @@ spec = do
                   policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")
                 }
           )
+
+  describe "Audience" $ do
+    it "reads back any value it writes" $
+      forAllValid $ \audience ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec audience) `shouldBe` Right (audience :: Audience)
+
+    it "reads what an audience leaves out as what it does not receive or do, but for being charged, so that what permits only what is not commercial refuses" $
+      eitherDecodeJSONViaCodec "{}" `shouldBe` Right recipients
+
+    it "reads what an audience says it does not receive or do as such" $
+      eitherDecodeJSONViaCodec "{\"ourSource\":false,\"network\":false,\"advertising\":false,\"userProduct\":false,\"commercial\":false}"
+        `shouldBe` Right recipients {audienceCommercial = CommercialNone}
+
+    it "reads that an audience receives our source and a consumer product, uses it over a network, and is advertised it" $
+      eitherDecodeJSONViaCodec "{\"ourSource\":true,\"network\":true,\"advertising\":true,\"userProduct\":true,\"commercial\":true}"
+        `shouldBe` Right
+          Audience
+            { audienceOwnSource = OwnSourceReceived,
+              audienceNetwork = NetworkInteraction,
+              audienceAdvertising = AdvertisingDone,
+              audienceUserProduct = UserProductIncluded,
+              audienceCommercial = CommercialUse
+            }

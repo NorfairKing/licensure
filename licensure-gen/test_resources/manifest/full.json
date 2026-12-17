@@ -1,4 +1,42 @@
 {
+  "acts": {
+    "cache": {
+      "closure": "/nix/store/h-cache-closure/store-paths",
+      "found": [
+        "/nix/store/h-app.drv",
+        "/nix/store/h-glibc.drv",
+        "/nix/store/h-hashable.drv"
+      ],
+      "gives": [
+        "/nix/store/h-app.drv"
+      ],
+      "to": [
+        "self-hosters",
+        "anyone"
+      ]
+    },
+    "release": {
+      "closure": "/nix/store/h-release-closure/store-paths",
+      "found": [
+        "/nix/store/h-app.drv",
+        "/nix/store/h-glibc.drv"
+      ],
+      "gives": [
+        "/nix/store/h-app.drv"
+      ],
+      "to": [
+        "self-hosters"
+      ]
+    }
+  },
+  "audiences": {
+    "anyone": {
+      "commercial": false
+    },
+    "self-hosters": {
+      "ourSource": true
+    }
+  },
   "cargoMetadata": [
     {
       "file": "/nix/store/h-other-rust-program-cargo-metadata.json",
@@ -219,14 +257,7 @@
       "reason": "liblzma is 0BSD."
     }
   },
-  "policy": {
-    "audiences": {
-      "recipients": {
-        "binaries": true,
-        "ourSource": true
-      }
-    }
-  },
+  "policy": {},
   "systemLibraries": {
     "libGL.so.1": "The graphics driver of the system it runs on provides it."
   }

@@ -114,7 +114,7 @@ runObligations settings = do
     settings
     closure
     StoreScan
-      { storeScanLinked = closureScanLinked closureScan,
+      { storeScanLoads = closureScanLoads closureScan,
         storeScanShared = closureScanShared closureScan,
         storeScanStatic = closureScanStatic closureScan,
         storeScanObject = closureScanObject closureScan,
@@ -140,7 +140,10 @@ writeObligations settings closure scan = do
             Just source <- [metadataPackageSource crate]
           ]
   inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure scan
-  case obligationsOf manifest {manifestPackages = resolveGraph (Set.fromList closure) (manifestPackages manifest)} inputs of
+  views <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
+    closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
+    pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct)
+  case obligationsOf views of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
 
@@ -270,7 +273,7 @@ readDirectUnits manifest = do
 -- | What the nix build found the store paths it looked at to be, each as in
 -- 'OweInputs'.
 data StoreScan = StoreScan
-  { storeScanLinked :: !(Set StorePath),
+  { storeScanLoads :: !(Map.Map StorePath (Set StorePath)),
     storeScanShared :: !(Set StorePath),
     storeScanStatic :: !(Set StorePath),
     storeScanObject :: !(Set StorePath),
@@ -318,7 +321,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   pure
     OweInputs
       { oweInputsClosure = closure,
-        oweInputsLinked = storeScanLinked scan,
+        oweInputsLinked = Set.unions (Map.elems (storeScanLoads scan)),
         oweInputsShared = storeScanShared scan,
         oweInputsStatic = storeScanStatic scan,
         oweInputsObject = storeScanObject scan,

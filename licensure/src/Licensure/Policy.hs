@@ -2,12 +2,12 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What we do with what is distributed, and for whom, which is what the
--- licenses of its parts oblige us to as a function of.
+-- | Those we give what is distributed, and how we meet what the licenses of
+-- its parts ask beyond what a licenses page shows, which is what those
+-- licenses oblige us to as a function of.
 module Licensure.Policy
   ( Policy (..),
     Audience (..),
-    Binaries (..),
     OwnSource (..),
     Network (..),
     Advertising (..),
@@ -32,10 +32,7 @@ import GHC.Generics (Generic)
 import Licensure.License.Obligation
 
 data Policy = Policy
-  { -- | Everyone who receives or uses what is distributed, by a name of our
-    -- choosing, each with what they receive and how they use it.
-    policyAudiences :: !(Map Text Audience),
-    -- | How we meet the obligations no licenses page can, each with how, by
+  { -- | How we meet the obligations no licenses page can, each with how, by
     -- the obligation.
     policyDeclared :: !(Map Obligation Text),
     -- | What licenses licensure does not know ask, by the names parts give
@@ -45,33 +42,26 @@ data Policy = Policy
   }
   deriving (Show, Eq, Generic)
 
+-- [allow:HsValidateExtendsGeneric] What it declares is of obligations that a
+-- declaration can meet, none of which has a field, with texts, and the terms
+-- of licenses, which are a constructor without fields and a text, none of
+-- which anything outside the text library can make invalid, so genericValidate
+-- would check nothing that a test, or a mutant, could ever tell apart.
 instance Validity Policy where
   validate policy =
-    mconcat
-      [ genericValidate policy,
-        declare "There is an audience" $ not (Map.null (policyAudiences policy)),
-        declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
-      ]
+    declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
 
 instance HasCodec Policy where
   codec =
     object "Policy" $
       Policy
-        <$> requiredFieldWith
-          "audiences"
-          ( bimapCodec
-              (\audiences -> if Map.null audiences then Left "A policy needs an audience, or nothing is distributed." else Right audiences)
-              id
-              codec
-          )
-          "Everyone who receives or uses what is distributed, by name"
-          .= policyAudiences
-        <*> optionalFieldWithOmittedDefaultWith "declared" declaredCodec mempty "How we meet the obligations no licenses page can, by the name of each" .= policyDeclared
+        <$> optionalFieldWithOmittedDefaultWith "declared" declaredCodec mempty "How we meet the obligations no licenses page can, by the name of each" .= policyDeclared
         <*> optionalFieldWithOmittedDefault "licenseTerms" mempty "What licenses licensure does not know ask, by name" .= policyLicenseTerms
 
+-- | Those an act gives what it gives to, with what else they receive and how
+-- they use it.
 data Audience = Audience
-  { audienceBinaries :: !Binaries,
-    audienceOwnSource :: !OwnSource,
+  { audienceOwnSource :: !OwnSource,
     audienceNetwork :: !Network,
     audienceAdvertising :: !Advertising,
     audienceUserProduct :: !UserProduct,
@@ -79,30 +69,13 @@ data Audience = Audience
   }
   deriving (Show, Eq, Generic)
 
--- [allow:HsValidateExtendsGeneric] Every field of it is a flag whose
--- constructors have no fields, which is always valid, so genericValidate would
--- check nothing that a test, or a mutant, could ever tell apart.
-instance Validity Audience where
-  validate audience =
-    declare "It receives, uses or is advertised something" $ owedAnything audience
-
--- | Whether an audience can be owed anything: whether it receives what is
--- distributed, uses it over a network, or is advertised it.
-owedAnything :: Audience -> Bool
-owedAnything audience =
-  audienceBinaries audience == BinariesReceived
-    || audienceNetwork audience == NetworkInteraction
-    || audienceAdvertising audience == AdvertisingDone
+instance Validity Audience
 
 instance HasCodec Audience where
   codec =
-    bimapCodec
-      (\audience -> if owedAnything audience then Right audience else Left "An audience that receives nothing, uses nothing over a network and is advertised nothing is owed nothing, which is likely a misspelling: say what it receives.")
-      id
-      $ object "Audience"
-      $ Audience
-        <$> optionalFieldWithOmittedDefaultWith "binaries" (flag BinariesReceived BinariesWithheld) BinariesWithheld "Whether they receive what is distributed" .= audienceBinaries
-        <*> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
+    object "Audience" $
+      Audience
+        <$> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
         <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they use what is distributed over a network" .= audienceNetwork
         <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
         <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
@@ -111,13 +84,6 @@ instance HasCodec Audience where
 -- | A codec of a two-constructor type as a boolean.
 flag :: (Eq a) => a -> a -> JSONCodec a
 flag yes no = dimapCodec (\case True -> yes; False -> no) (== yes) codec
-
-data Binaries
-  = BinariesReceived
-  | BinariesWithheld
-  deriving (Show, Eq, Generic)
-
-instance Validity Binaries
 
 -- | Whether an audience receives the source of what is ours, so that what is
 -- compiled in with it can be relinked, and what asks for the whole of what it
