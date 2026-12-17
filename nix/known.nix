@@ -1,6 +1,7 @@
 # [tag:Known] What licensure knows about parts that many users distribute,
 # where nixpkgs gets them wrong or leaves something out, by part name.
-# A user's own entry for a part replaces the one here.
+# Each key a user's own entry for a part says replaces that key here, and the
+# rest of the entry here stays.
 #
 # Every entry is about the versions someone looked at, and an override of
 # licenses about the outputs its reason holds for, so that a part of another

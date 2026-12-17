@@ -240,7 +240,8 @@ licenses = pkgs.licensure.licenses {
   };                                                        # default { }
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
-  # Every key is optional, and one it does not know fails. Each declaration
+  # Every key is optional, and one it does not know fails. Each key replaces
+  # what licensure knows of that, and leaves the rest of it. Each declaration
   # says why in its reason, for whoever reads obligations.json.
   parts = {
     some-c-library = {

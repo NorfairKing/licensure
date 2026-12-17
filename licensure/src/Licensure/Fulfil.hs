@@ -111,15 +111,36 @@ fulfil obligations fulfilments inputs =
 -- fulfilled, each by the part's name and version, as name@version, or else
 -- by its name, because parts of one name can need different fulfilments,
 -- such as a C library and a Haskell library of the same name.
--- The user's replaces licensure's whole, so that what they wrote is all
--- there is to read about the part.
-fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Origin)
+-- Each of its notice, its sources and the notices of the code it vendors
+-- that the user's says replaces what licensure knows of that, and the rest
+-- of what licensure knows stays; beside it is what the user wrote alone.
+fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Fulfilment)
 fulfilmentFor fulfilments name version =
-  let lookupIn :: Map Text Fulfilment -> Maybe Fulfilment
-      lookupIn found = Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup name found)
-   in case lookupIn (fulfilmentsParts fulfilments) of
-        Just fulfilment -> (fulfilment, OriginUser)
-        Nothing -> (fromMaybe emptyFulfilment (lookupIn (fulfilmentsKnown fulfilments)), OriginKnown)
+  let lookupIn :: Map Text Fulfilment -> Fulfilment
+      lookupIn found = fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup name found))
+      user = lookupIn (fulfilmentsParts fulfilments)
+      known = lookupIn (fulfilmentsKnown fulfilments)
+      notice = case noticeOrigin user of
+        OriginUser -> user
+        OriginKnown -> known
+   in ( Fulfilment
+          { fulfilmentVersions = fulfilmentVersions user <|> fulfilmentVersions known,
+            fulfilmentLicenseFiles = fulfilmentLicenseFiles notice,
+            fulfilmentExcludedLicenseFiles = fulfilmentExcludedLicenseFiles notice,
+            fulfilmentText = fulfilmentText notice,
+            fulfilmentSources = fulfilmentSources user <|> fulfilmentSources known,
+            fulfilmentVendored = if Map.null (fulfilmentVendored user) then fulfilmentVendored known else fulfilmentVendored user,
+            fulfilmentReason = fulfilmentReason notice
+          },
+        user
+      )
+
+-- | Who said where the notice of a part is: the user, where what they wrote
+-- says anything of it, or else licensure.
+noticeOrigin :: Fulfilment -> Origin
+noticeOrigin user
+  | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) = OriginUser
+  | otherwise = OriginKnown
 
 -- | Whether a fulfilment is about a version of its part: every version, or
 -- one of those it names.
@@ -138,8 +159,8 @@ decodeFile name file contents =
     Left _ -> Left (FulfilProblemNotUtf8 name file)
     Right text -> Right text
 
-fulfilPart :: FulfilInputs -> Maybe ChangesDate -> (Fulfilment, Origin) -> OwedPart -> Either [FulfilProblem] Part
-fulfilPart inputs date (fulfilment, origin) part =
+fulfilPart :: FulfilInputs -> Maybe ChangesDate -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] Part
+fulfilPart inputs date (fulfilment, user) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       choice =
@@ -179,7 +200,7 @@ fulfilPart inputs date (fulfilment, origin) part =
           let chosen = case (fulfilmentLicenseFiles fulfilment, namedForChosen) of
                 (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
                 (files, _) -> licenseText name choice files excluded sourceFiles
-           in case origin of
+           in case noticeOrigin user of
                 OriginUser -> chosen
                 -- What licensure knows may be about another version of the
                 -- part, which needed a choice where this one needs none.
@@ -188,7 +209,7 @@ fulfilPart inputs date (fulfilment, origin) part =
                   _ -> chosen
       excludedProblems =
         [ FulfilProblemExcludedMissing name file
-        | OriginUser <- [origin],
+        | OriginUser <- [noticeOrigin user],
           file <- excluded,
           file `notElem` map fst (sourceRootFiles source)
         ]
@@ -202,9 +223,9 @@ fulfilPart inputs date (fulfilment, origin) part =
         Right text -> isJust text
       sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
-        (False, Just _) -> case origin of
-          OriginUser -> Left [FulfilProblemSourcesUnneeded name]
-          OriginKnown -> Right []
+        (False, Just _) -> case fulfilmentSources user of
+          Just _ -> Left [FulfilProblemSourcesUnneeded name]
+          Nothing -> Right []
         (True, Nothing) -> Left [FulfilProblemSourcesUnconfirmed (owedPartUse part) name]
         (True, Just sources) -> case (sourcesFulfilmentPaths sources, owedPartSources part) of
           (Just paths@(_ : _), _) -> Right (map unStorePath paths)

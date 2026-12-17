@@ -68,12 +68,15 @@ let
   namedFilesOf = fulfilment: builtins.filter (lib.hasInfix "/") (fulfilment.licenseFiles or [ ]) ++ lib.concatMap
     (vendored: (vendored.licenseFiles or [ ]) ++ (vendored.noticeFiles or [ ]))
     (builtins.attrValues (fulfilment.vendored or { }));
-  extractions = lib.concatLists (lib.mapAttrsToList
+  # Of both what licensure knows and the user's, as either may say where a
+  # part's notice is.
+  extractionsOf = named: lib.concatLists (lib.mapAttrsToList
     (name: fulfilment:
       map (src: { inherit src; files = namedFilesOf fulfilment; })
         (lib.unique (map (package: package.src)
           (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
-    (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) (knownFulfilments // fulfilments)));
+    (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) named));
+  extractions = extractionsOf knownFulfilments ++ extractionsOf fulfilments;
   sources = runCommand "licensure-sources-with-named-files"
     {
       nativeBuildInputs = [ licensure zstd lzip unzip ];

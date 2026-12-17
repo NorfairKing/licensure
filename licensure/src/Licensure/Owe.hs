@@ -283,7 +283,7 @@ owedInAct manifest inputs =
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
-      overrideOf :: Package -> (PartOverride, Origin)
+      overrideOf :: Package -> (PartOverride, PartOverride)
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
       packages = map (\package -> overrideLicenses (fst (overrideOf package)) package) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
@@ -320,7 +320,7 @@ owedInAct manifest inputs =
       oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) package | package <- heldUsed]
       (refusedParts, foundParts) = partitionEithers (results ++ oursResults)
       partProblems = concatMap refusedProblems refusedParts
-      extraOverride :: ExtraPart -> (PartOverride, Origin)
+      extraOverride :: ExtraPart -> (PartOverride, PartOverride)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
       extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences (extraOverride part) part) | part <- manifestExtraParts manifest]
       extraProblems = concatMap (\part -> extraPartProblems policy audiences ourWork (extraOverride part) part) (manifestExtraParts manifest)
@@ -423,24 +423,57 @@ resolveGraph inClosure packages =
 closureOutputs :: Set StorePath -> Package -> [Text]
 closureOutputs inClosure package = [outputName output | output <- packageOutputs package, Set.member (outputPath output) inClosure]
 
--- | The user's override of a part, or else what licensure knows about it,
--- if it is about that version and those outputs.
--- The user's replaces licensure's whole, so that what they wrote is all
--- there is to read about the part.
-overrideFor :: Manifest -> Text -> Text -> [Text] -> (PartOverride, Origin)
+-- | The override of a part, where it is about that version and those
+-- outputs, beside what the user wrote of it alone: each thing the user says of
+-- it replaces what licensure knows of that, and the rest of what licensure
+-- knows stays.
+overrideFor :: Manifest -> Text -> Text -> [Text] -> (PartOverride, PartOverride)
 overrideFor manifest name version outputs =
   let applicable :: PartOverride -> PartOverride
       applicable override = if appliesTo version outputs override then override else emptyPartOverride
-   in case Map.lookup name (manifestParts manifest) of
-        Just override -> (applicable override, OriginUser)
-        Nothing -> (maybe emptyPartOverride applicable (Map.lookup name (manifestKnown manifest)), OriginKnown)
+      of_ :: Map Text PartOverride -> PartOverride
+      of_ overrides = maybe emptyPartOverride applicable (Map.lookup name overrides)
+      user = of_ (manifestParts manifest)
+   in (overriding user (of_ (manifestKnown manifest)), user)
+
+-- | Each thing one override says, or else what the other says of it.
+overriding :: PartOverride -> PartOverride -> PartOverride
+overriding over under =
+  PartOverride
+    { partOverrideVersions = partOverrideVersions over <|> partOverrideVersions under,
+      partOverrideOnlyOutputs = partOverrideOnlyOutputs over <|> partOverrideOnlyOutputs under,
+      partOverrideLicenses = partOverrideLicenses over <|> partOverrideLicenses under,
+      partOverrideChoice = partOverrideChoice over <|> partOverrideChoice under,
+      partOverrideCSources = partOverrideCSources over <|> partOverrideCSources under,
+      partOverrideVendored = partOverrideVendored over <|> partOverrideVendored under,
+      partOverrideObligations = partOverrideObligations over <|> partOverrideObligations under,
+      partOverrideUse = partOverrideUse over <|> partOverrideUse under,
+      partOverrideForm = partOverrideForm over <|> partOverrideForm under,
+      partOverrideOpaque = partOverrideOpaque over <|> partOverrideOpaque under,
+      -- The reason is of the licenses and the foreign sources together, as
+      -- nix/entries.nix joins theirs, so it is joined of those of whichever
+      -- says each.
+      partOverrideReason =
+        let reasonOf :: (PartOverride -> Maybe a) -> Maybe Text
+            reasonOf thing
+              | isJust (thing over) = partOverrideReason over
+              | otherwise = partOverrideReason under
+         in case nubOrd (catMaybes [reasonOf partOverrideLicenses, reasonOf partOverrideCSources]) of
+              [] -> partOverrideReason over <|> partOverrideReason under
+              reasons -> Just (Text.unwords reasons)
+    }
+
+-- | Who said a thing of a part: the user, where what they wrote says it,
+-- or else licensure.
+originOf :: (PartOverride -> Maybe a) -> PartOverride -> Origin
+originOf thing user = if isJust (thing user) then OriginUser else OriginKnown
 
 -- | The override of a name, for what is about a package whatever its version.
 overrideByName :: Manifest -> Text -> PartOverride
 overrideByName manifest name =
-  case Map.lookup name (manifestParts manifest) of
-    Just override -> override
-    Nothing -> Map.findWithDefault emptyPartOverride name (manifestKnown manifest)
+  overriding
+    (Map.findWithDefault emptyPartOverride name (manifestParts manifest))
+    (Map.findWithDefault emptyPartOverride name (manifestKnown manifest))
 
 -- | Whether an override is about this version of a part, with these of its
 -- outputs in the runtime closure.
@@ -535,10 +568,10 @@ derivedUse inClosure linked shared static packages package =
 -- A package that what is distributed is built with directly must not end up
 -- unused without anyone saying so, because licensure cannot tell what a
 -- build tool or a compiler puts into what it builds.
-decideUse :: (PartOverride, Origin) -> Package -> Derived -> Either OweProblem Use
-decideUse (override, origin) package derived =
+decideUse :: (PartOverride, PartOverride) -> Package -> Derived -> Either OweProblem Use
+decideUse (override, user) package derived =
   let overridden = useOverrideUse <$> partOverrideUse override
-   in case (origin, overridden, derived) of
+   in case (originOf partOverrideUse user, overridden, derived) of
         (OriginUser, Just use, _) -> Right use
         (_, Nothing, DerivedUse UseNone)
           | packageDirect package -> Left (OweProblemUnused (packageName package))
@@ -572,12 +605,12 @@ changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (p
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
-partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, Origin) -> Use -> NonEmpty Package -> Either Refused (Maybe OwedPart)
-partOf policy audiences ourWork inputs (override, origin) use (first :| rest) =
+partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Use -> NonEmpty Package -> Either Refused (Maybe OwedPart)
+partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
   let package = foldl' mergePackages first rest
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
-      vendoredResult = vendoredOf (oweInputsForeignSources inputs) (override, origin) package
+      vendoredResult = vendoredOf (oweInputsForeignSources inputs) (override, user) package
       rootFiles = maybe [] (\source -> Map.findWithDefault [] source (oweInputsRootFiles inputs)) (packageSource package)
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
@@ -589,7 +622,7 @@ partOf policy audiences ourWork inputs (override, origin) use (first :| rest) =
       listed :: Section -> Form -> Either Refused (Maybe OwedPart)
       listed partSection derived =
         let form = maybe derived formOverrideForm (partOverrideForm override)
-            formProblems = formUnneededProblems (override, origin) name derived
+            formProblems = formUnneededProblems (override, user) name derived
             owingUnder :: [LicenseName] -> Owing
             owingUnder = owingTo policy (audiencesUnder override audiences) partSection form modified
             owedUnder :: [LicenseName] -> Map Text [Activation]
@@ -604,7 +637,7 @@ partOf policy audiences ourWork inputs (override, origin) use (first :| rest) =
                   forbiddenProblems name Nothing (owingUnder licenses),
                   unmetProblems policy audiences ourWork name Nothing (owedUnder licenses)
                 ]
-            chosen = chooseLicenses (override, origin) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
+            chosen = chooseLicenses (override, user) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
             -- The code of others a part holds comes along with the part's
             -- source, so where an override says that is not owed, it is not
             -- owed for that code either.
@@ -700,10 +733,10 @@ extraPartForm :: PartOverride -> ExtraPart -> Form
 extraPartForm override part = maybe (extraPartDerivedForm (extraPartUse part)) formOverrideForm (partOverrideForm override)
 
 -- | That the user's form of a part is the one licensure derives.
-formUnneededProblems :: (PartOverride, Origin) -> Text -> Form -> [OweProblem]
-formUnneededProblems (override, origin) name derived =
+formUnneededProblems :: (PartOverride, PartOverride) -> Text -> Form -> [OweProblem]
+formUnneededProblems (override, user) name derived =
   [ OweProblemFormUnneeded name derived
-  | OriginUser <- [origin],
+  | OriginUser <- [originOf partOverrideForm user],
     Just formOverride <- [partOverrideForm override],
     formOverrideForm formOverride == derived
   ]
@@ -718,7 +751,7 @@ namedByAny rootFiles license = any ((license `elem`) . licensesNamedBy) rootFile
 -- Where no choice is accepted for how it is used, the problems are those of
 -- the one choice there is, or that none is accepted.
 chooseLicenses ::
-  (PartOverride, Origin) ->
+  (PartOverride, PartOverride) ->
   Text ->
   Section ->
   ([LicenseName] -> Bool) ->
@@ -727,7 +760,7 @@ chooseLicenses ::
   (LicenseName -> Bool) ->
   NonEmpty [LicenseName] ->
   Either [OweProblem] ([LicenseName], [OweProblem])
-chooseLicenses (override, origin) name section accepts refusal obligationsBy hasLicenseFile choices =
+chooseLicenses (override, user) name section accepts refusal obligationsBy hasLicenseFile choices =
   let automatic = bestChoice accepts obligationsBy hasLicenseFile choices
       refused :: [LicenseName] -> [OweProblem]
       refused choice = case choices of
@@ -744,7 +777,7 @@ chooseLicenses (override, origin) name section accepts refusal obligationsBy has
                   ( choice,
                     [ OweProblemChoiceUnneeded name
                     | fmap Set.fromList automatic == Just (Set.fromList wanted),
-                      OriginUser <- [origin]
+                      OriginUser <- [originOf partOverrideChoice user]
                     ]
                   )
 
@@ -784,9 +817,9 @@ data NoticeCost
 -- | A package whose whole copyright we hold that holds the code of other
 -- projects, which is listed for that code alone, as what is compiled in,
 -- owing what the licenses of that code ask.
-oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, Origin) -> Package -> Either Refused (Maybe OwedPart)
-oursPart policy audiences ourWork inputs (override, origin) package =
-  case vendoredOf (oweInputsForeignSources inputs) (override, origin) package of
+oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Package -> Either Refused (Maybe OwedPart)
+oursPart policy audiences ourWork inputs (override, user) package =
+  case vendoredOf (oweInputsForeignSources inputs) (override, user) package of
     Left problems ->
       Left
         Refused
@@ -880,13 +913,13 @@ changedFilesOf inputs package = concat [files | record <- packageChanges package
 -- boot library or a crate, as
 -- the classification of every foreign file of its source says, and for
 -- anything else, as someone who looked through its source declared.
-vendoredOf :: Map StorePath ForeignSource -> (PartOverride, Origin) -> Package -> Either [OweProblem] [HeldCode]
-vendoredOf foreignSources (override, origin) package =
+vendoredOf :: Map StorePath ForeignSource -> (PartOverride, PartOverride) -> Package -> Either [OweProblem] [HeldCode]
+vendoredOf foreignSources (override, user) package =
   let name = packageName package
       classified :: Either [OweProblem] [HeldCode]
       classified = case packageSource package >>= (`Map.lookup` foreignSources) of
         Nothing -> Left [OweProblemNoForeignSource name]
-        Just source -> classifyForeign name (override, origin) source
+        Just source -> classifyForeign name (override, user) source
    in case packageKind package of
         PackageKindHaskell -> classified
         PackageKindBoot -> classified
@@ -910,10 +943,10 @@ vendoredOf foreignSources (override, origin) package =
 -- classifies it most specifically, so that code another project vendors
 -- inside it can be told apart; no two classes may classify a file as
 -- specifically; and every path the user classifies must classify a file.
-classifyForeign :: Text -> (PartOverride, Origin) -> ForeignSource -> Either [OweProblem] [HeldCode]
-classifyForeign name (override, origin) source =
+classifyForeign :: Text -> (PartOverride, PartOverride) -> ForeignSource -> Either [OweProblem] [HeldCode]
+classifyForeign name (override, user) source =
   let classification = partOverrideCSources override
-      byUser = case origin of
+      byUser = case originOf partOverrideCSources user of
         OriginUser -> True
         OriginKnown -> False
    in case (source, classification) of
@@ -1190,7 +1223,7 @@ overriddenBy override =
       [Overridden "opaque" (Just reason) | Just reason <- [partOverrideOpaque override]]
     ]
 
-extraPart :: Policy -> Map Text Audience -> (PartOverride, Origin) -> ExtraPart -> OwedPart
+extraPart :: Policy -> Map Text Audience -> (PartOverride, PartOverride) -> ExtraPart -> OwedPart
 extraPart policy audiences (override, _) part =
   OwedPart
     { owedPartName = extraPartName part,
@@ -1214,13 +1247,13 @@ extraPartOwing policy audiences override part =
 
 -- | A part someone declared owes what its licenses ask under how they say it
 -- is used.
-extraPartProblems :: Policy -> Map Text Audience -> OurWork -> (PartOverride, Origin) -> ExtraPart -> [OweProblem]
-extraPartProblems policy audiences ourWork (override, origin) part =
+extraPartProblems :: Policy -> Map Text Audience -> OurWork -> (PartOverride, PartOverride) -> ExtraPart -> [OweProblem]
+extraPartProblems policy audiences ourWork (override, user) part =
   let name = extraPartName part
       owing = extraPartOwing policy audiences override part
    in concat
         [ [OweProblemUnlicensed name | null (extraPartLicenses part)],
-          formUnneededProblems (override, origin) name (extraPartDerivedForm (extraPartUse part)),
+          formUnneededProblems (override, user) name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
           unmetProblems policy audiences ourWork name Nothing (waiveOverridden override activationObligation (owingActivations owing))
         ]

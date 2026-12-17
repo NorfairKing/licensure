@@ -771,6 +771,25 @@ spec = do
               ]
           )
 
+    it "keeps what licensure knows of a part that the user's entry for it says nothing of" $
+      run
+        emptyManifest
+          { manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageDirect = True}],
+            manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "It is MIT."},
+            manifestKnown = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "Its runtime is compiled in.")}
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionStatic [LicenseNameMIT] True False)
+                  { owedPartOverridden =
+                      [ Overridden "licenses" (Just "It is MIT."),
+                        Overridden "use" (Just "Its runtime is compiled in.")
+                      ]
+                  }
+              ]
+          )
+
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run
         emptyManifest
@@ -919,7 +938,7 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left [OweProblemForbidden "s" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey]), OweProblemStale "f", OweProblemStale "s"]
 
-    it "takes what licensure knows where the user overrides nothing, and the user's override whole where they do" $
+    it "takes what licensure knows where the user overrides nothing, and each thing the user says of a part over what licensure knows of it" $
       run
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
@@ -952,8 +971,12 @@ spec = do
                     owedPartOverridden = [Overridden "licenses" (Just "k reason")]
                   },
                 (owed "u" "1" SectionShipped [LicenseNameGPL3Only] True True)
-                  { owedPartOwedTo = Map.singleton "recipients" gplOwed,
-                    owedPartOverridden = [Overridden "licenses" Nothing]
+                  { owedPartOwedTo = Map.singleton "recipients" [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
+                    owedPartOverridden =
+                      [ Overridden "licenses" Nothing,
+                        Overridden "obligations.notice" (Just "u reason"),
+                        Overridden "obligations.source" (Just "u reason")
+                      ]
                   }
               ]
           )

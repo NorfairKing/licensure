@@ -587,6 +587,16 @@ spec = do
                 ]
             }
 
+    it "keeps how licensure knows a part's notice is fulfilled where the user's fulfilment of it says only where its source is" $
+      fulfil
+        (Obligations [owing "u" SectionShipped [LicenseNameMIT] True True])
+        emptyFulfilments
+          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})],
+            fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]})]
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/src/u"] Nothing]}
+
     it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded" $
       fulfil
         (Obligations [owing "one" SectionStatic [LicenseNameMIT] True False])
