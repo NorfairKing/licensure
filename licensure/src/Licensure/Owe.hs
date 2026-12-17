@@ -1188,7 +1188,7 @@ extraPartProblems policy audiences ourWork (override, origin) part =
         [ [OweProblemUnlicensed name | null (extraPartLicenses part)],
           formUnneededProblems (override, origin) name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
-          unmetProblems policy audiences ourWork name Nothing (owingActivations owing)
+          unmetProblems policy audiences ourWork name Nothing (waiveOverridden override activationObligation (owingActivations owing))
         ]
 
 -- | What is owed to each audience but for what an override says is not, so

@@ -2034,6 +2034,33 @@ spec = do
             OweProblemUseUnneeded "s" UseShipped
           ]
 
+    it "takes an extra part to owe nothing an override waives, so that what it would owe is not refused" $
+      run
+        emptyManifest
+          { manifestPolicy = declaring [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
+            manifestExtraParts = [ExtraPart "e" "1" [LicenseNameGPL2Only] SectionShipped],
+            manifestParts = Map.singleton "e" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "Its source is beside it.")}
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "e",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameGPL2Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "obligations.source" (Just "Its source is beside it.")]
+                  }
+              ]
+          )
+
     it "keeps an override of an extra part, and reports one of nothing once" $
       run
         emptyManifest
