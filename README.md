@@ -187,8 +187,10 @@ licenses = pkgs.licensure.licenses {
         reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
       };
       # Which license files at the root of its source make its notice, and
-      # which are about nothing distributed, wherever there is a choice; or
-      # its notice outright, where its source holds none.
+      # which are about nothing distributed, wherever there is a choice, or,
+      # by their paths inside it, which below its root do, where those at its
+      # root are not all of it; or its notice outright, where its source holds
+      # none.
       notice = {
         files = [ "COPYING.LIB" ];
         excludedFiles = [ "COPYING" ];

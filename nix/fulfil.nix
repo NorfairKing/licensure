@@ -57,7 +57,8 @@ let
   # The first stage unpacks only the top of the source of a part that is not
   # compiled in, so the files a fulfilment names deeper in it are extracted
   # here, from the source of every package of that name.
-  namedFilesOf = fulfilment: lib.concatMap
+  # [check:ref BelowRoot]
+  namedFilesOf = fulfilment: builtins.filter (lib.hasInfix "/") (fulfilment.licenseFiles or [ ]) ++ lib.concatMap
     (vendored: (vendored.licenseFiles or [ ]) ++ (vendored.noticeFiles or [ ]))
     (builtins.attrValues (fulfilment.vendored or { }));
   extractions = lib.concatLists (lib.mapAttrsToList

@@ -159,7 +159,7 @@ spec =
             }
 
     describe "gatherFulfilInputs" $
-      it "reads the root files and named files of every unpacked source, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
+      it "reads the root files and named files of every unpacked source, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         let record = tmp </> [reldir|store/h-a-changes|]
         ensureDir (record </> [reldir|diffs|])
         writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
@@ -180,6 +180,8 @@ spec =
         ensureDir unpackedDir
         writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
         writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
+        ensureDir (unpackedDir </> [reldir|doc|])
+        writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
         let spdxDir = tmp </> [reldir|spdx|]
         ensureDir spdxDir
         writeFile (fromAbsFile (spdxDir </> [relfile|MIT.txt|])) "MIT text"
@@ -224,6 +226,7 @@ spec =
                   fulfilmentsParts =
                     Map.fromList
                       [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] False)]}),
+                        ("b", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "doc/COPYING.LGPL", "doc/missing"]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
@@ -260,7 +263,7 @@ spec =
                     ( StorePath "/nix/store/h-b-src",
                       Source
                         { sourceRootFiles = [("COPYING", "b license"), ("README", "read me")],
-                          sourceNamedFiles = Map.empty
+                          sourceNamedFiles = Map.singleton [relfile|doc/COPYING.LGPL|] "b lgpl"
                         }
                     )
                   ],

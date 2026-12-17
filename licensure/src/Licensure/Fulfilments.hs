@@ -71,10 +71,11 @@ relFileCodec = bimapCodec (\s -> maybe (Left (unwords ["Not a relative file:", s
 data Fulfilment = Fulfilment
   { -- | The versions of the part it is about, if not all.
     fulfilmentVersions :: !(Maybe [Text]),
-    -- | Which of the license files at the root of its source make its notice,
-    -- where it holds several different ones, or where its licenses are
-    -- several or were overridden, so that no one file can be assumed to be
-    -- the notice of all of them.
+    -- | Which of the license files of its source make its notice, by their
+    -- paths inside it: of those at its root, where it holds several
+    -- different ones, or where its licenses are several or were overridden,
+    -- so that no one file can be assumed to be the notice of all of them;
+    -- and those below its root, where those at its root are not all of it.
     fulfilmentLicenseFiles :: !(Maybe [Text]),
     -- | Which of the license files at the root of its source are not about
     -- what is distributed, such as those of its programs where only its
@@ -113,7 +114,7 @@ fulfilmentCodec =
   object "Fulfilment" $
     Fulfilment
       <$> optionalField "versions" "The versions of the part it is about, if not all" .= fulfilmentVersions
-      <*> optionalField "licenseFiles" "Which license files at the root of its source make its notice" .= fulfilmentLicenseFiles
+      <*> optionalField "licenseFiles" "Which license files of its source make its notice, by their paths inside it: at its root, or below it" .= fulfilmentLicenseFiles
       <*> optionalFieldWithOmittedDefault "excludedLicenseFiles" [] "Which license files at the root of its source are not about what is distributed" .= fulfilmentExcludedLicenseFiles
       <*> optionalField "text" "Its notice, as a file" .= fulfilmentText
       <*> optionalField "sources" "Its source" .= fulfilmentSources

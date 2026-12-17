@@ -106,6 +106,21 @@ let
     meta.license = lib.licenses.mit;
   };
 
+  # A source tarball whose license file is below its root, as acl keeps its
+  # own in doc/.
+  docLicensedSrc = pkgs.runCommand "doc-licensed-1.0.tar.gz" { } ''
+    cp -r ${./fixtures/doc-licensed} doc-licensed-1.0
+    tar -czf $out doc-licensed-1.0
+  '';
+  docLicensed = stdenv.mkDerivation {
+    pname = "doc-licensed";
+    version = "1.0";
+    src = docLicensedSrc;
+    dontBuild = true;
+    installPhase = "install -D data.txt $out/share/doc-licensed/data.txt";
+    meta.license = lib.licenses.mit;
+  };
+
   mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, static ? libstatic, postFixup ? "" }: stdenv.mkDerivation {
     inherit name postFixup;
     src = ./fixtures/app;
@@ -467,6 +482,14 @@ let
       parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     };
     "haskell/obligations.json" = haskellObligations;
+    # A license file below the root of a source, which its entry names.
+    "deeper-notice/licenses.json" = fulfilOf {
+      obligations = obligationsOf {
+        packages = [ app docLicensed ];
+        parts.doc-licensed = fixturePart;
+      };
+      fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
+    };
     # One part of two acts, which owes what each owes those it gives it to.
     "acts/obligations.json" = twoActsOf { relinkable = "We give customers the object files of the app to relink it with."; };
     "forms/obligations.json" = obligationsOf {

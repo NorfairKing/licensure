@@ -25,6 +25,7 @@ module Licensure.Fulfil
     LicenseFilesChoice (..),
     licenseText,
     isLicenseFile,
+    isBelowRoot,
   )
 where
 
@@ -67,8 +68,8 @@ data FulfilInputs = FulfilInputs
 
 data Source = Source
   { sourceRootFiles :: ![(Text, SB.ByteString)],
-    -- | The files that vendored code's fulfilments name and exist, by their
-    -- path inside the source.
+    -- | The files that its fulfilment and those of the code of others it
+    -- holds name and that exist, by their path inside the source.
     sourceNamedFiles :: !(Map (Path Rel File) SB.ByteString)
   }
   deriving (Show, Eq)
@@ -165,6 +166,9 @@ fulfilPart inputs date (fulfilment, origin) part =
                 Just files
           _ -> Nothing
       excluded = fulfilmentExcludedLicenseFiles fulfilment ++ otherChoices
+      -- The files at its root, and those below it that its fulfilment, or that
+      -- of the code of others it holds, names.
+      sourceFiles = sourceRootFiles source ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
           Nothing -> Left [FulfilProblemTextMissing name file]
@@ -173,14 +177,14 @@ fulfilPart inputs date (fulfilment, origin) part =
             Right text -> Right (Just text)
         Nothing ->
           let chosen = case (fulfilmentLicenseFiles fulfilment, namedForChosen) of
-                (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded (sourceRootFiles source)
-                (files, _) -> licenseText name choice files excluded (sourceRootFiles source)
+                (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
+                (files, _) -> licenseText name choice files excluded sourceFiles
            in case origin of
                 OriginUser -> chosen
                 -- What licensure knows may be about another version of the
                 -- part, which needed a choice where this one needs none.
                 OriginKnown -> case chosen of
-                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name LicenseFilesChoiceIfSeveral Nothing [] (sourceRootFiles source)
+                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name LicenseFilesChoiceIfSeveral Nothing [] sourceFiles
                   _ -> chosen
       excludedProblems =
         [ FulfilProblemExcludedMissing name file
@@ -379,19 +383,22 @@ data LicenseFilesChoice
   | LicenseFilesChoiceIfSeveral
   deriving (Eq)
 
--- | The notice in the license files at the root of a source, given which of
--- them a fulfilment chose, if it chose, and which it excluded.
+-- | The notice in the license files of a source, given which of them a
+-- fulfilment chose, if it chose, and which it excluded, out of the files at its
+-- root and those below it that it chose, by their paths inside it.
 -- Several files are shown one after the other, a blank line apart.
 -- Files that differ only in their whitespace and digits, such as one license
 -- twice with different copyright years, count as one.
--- Every other license file must be chosen or excluded, so that one that
--- appears in a later version is not left out unseen.
+-- Every other license file at the root must be chosen or excluded, so that one
+-- that appears in a later version is not left out unseen; one below it counts
+-- only where it is chosen, and makes the choice needed.
 licenseText :: Text -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
-licenseText name choice chosenFiles excluded rootFiles =
-  let candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
+licenseText name choice chosenFiles excluded sourceFiles =
+  let rootFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file)]
+      candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
       candidates = map fst candidateFiles
       contentsOf :: Text -> Maybe SB.ByteString
-      contentsOf file = lookup file rootFiles
+      contentsOf file = lookup file sourceFiles
       distinct = map fst (nubOrdOn (essence . snd) candidateFiles)
       textOf :: [Text] -> Either [FulfilProblem] (Maybe Text)
       textOf files =
@@ -406,7 +413,7 @@ licenseText name choice chosenFiles excluded rootFiles =
           (LicenseFilesChoiceIfSeveral, [file]) -> textOf [file]
           (LicenseFilesChoiceIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && all (`elem` candidates) (filter (`elem` map fst rootFiles) chosen) && not (any (`elem` map fst rootFiles) excluded) -> Left [FulfilProblemChoiceUnneeded name]
+          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && all (`elem` candidates) (filter (`elem` map fst rootFiles) chosen) && not (any (`elem` map fst rootFiles) excluded) && not (any isBelowRoot chosen) -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
               let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
                   unchosen =
@@ -432,6 +439,13 @@ isLicenseFile file =
   let upper = map toUpper (Text.unpack file)
    in any (`isInfixOf` upper) ["LICEN", "COPYING", "COPYRIGHT", "NOTICE"]
         && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM", ".NIX", ".PY", ".JS", ".TS", ".RS", ".GO", ".HS", ".RB", ".JAVA", ".CABAL"])
+
+-- | Whether a file of a source, by its path inside it, is below its root.
+-- [check:tag BelowRoot] nix/fulfil.nix extracts a license file that a
+-- fulfilment names below the root of a source by the same rule, so keep the
+-- two in step.
+isBelowRoot :: Text -> Bool
+isBelowRoot = Text.isInfixOf "/"
 
 owesAnything :: OwedPart -> Bool
 owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part) || owesChanges part

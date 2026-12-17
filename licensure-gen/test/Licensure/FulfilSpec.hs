@@ -105,6 +105,16 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "one")
 
+    it "takes no file below the root for a license file unless it is chosen, and then needs the choice beside the one license file at the root" $ do
+      licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("README", "read me"), ("doc/COPYING", "the license")]
+        `shouldBe` Right Nothing
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["doc/COPYING", "doc/COPYING.LGPL"]) [] [("README", "read me"), ("doc/COPYING", "one"), ("doc/COPYING.LGPL", "two")]
+        `shouldBe` Right (Just "one\ntwo")
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "doc/LICENSE"]) [] [("LICENSE", "one"), ("doc/LICENSE", "two")]
+        `shouldBe` Right (Just "one\ntwo")
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["doc/COPYING"]) [] [("README", "read me")]
+        `shouldBe` Left [FulfilProblemChoiceMissing "a" "doc/COPYING" []]
+
     it "says when a license file is neither chosen nor excluded, unless it is the same as a chosen one" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two"), ("NOTICE", "three"), ("LICENCE", "one")]
         `shouldBe` Left [FulfilProblemUnchosen "a" "COPYING", FulfilProblemUnchosen "a" "NOTICE"]
@@ -221,6 +231,32 @@ spec = do
                       Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
                     ]
                 }
+
+    it "lists a part with the license files its entry names below the root of its source, and takes no other file below it for one of its own" $
+      fulfil
+        (Obligations [owing "below" SectionStatic [LicenseNameMIT] True False, owing "vendoring" SectionStatic [LicenseNameMIT] True False])
+        emptyFulfilments {fulfilmentsParts = Map.singleton "below" emptyFulfilment {fulfilmentLicenseFiles = Just ["doc/COPYING", "doc/COPYING.LGPL"]}}
+        noInputs
+          { fulfilInputsSources =
+              Map.fromList
+                [ (StorePath "/src/below", source [("README", "read me")] [([relfile|doc/COPYING|], "gpl"), ([relfile|doc/COPYING.LGPL|], "lgpl")]),
+                  (StorePath "/src/vendoring", source [("LICENSE", "mit")] [([relfile|third_party/LICENSE|], "theirs")])
+                ]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic =
+                [ Part "below" "1" [LicenseNameMIT] (Just "gpl\nlgpl") [] [] Nothing,
+                  Part "vendoring" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
+                ]
+            }
+
+    it "takes a file at the root that the entry of the code of others a part holds names for one license file, not two" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        emptyFulfilments
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("COPYING", "two"), ("LICENSE", "one")] [([relfile|COPYING|], "two")])}
+        `shouldBe` Left [FulfilProblemAmbiguous "a" ["COPYING", "LICENSE"]]
 
     it "takes every license file named for a license a part is used under, where its licenses left a choice" $
       fulfil

@@ -192,6 +192,11 @@ spec resultsDir modificationDate = do
       [(owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "script-tool"]
         `shouldBe` [(FormSource, [("recipients", [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])])]
 
+  it "lists the license file an entry names below the root of a source as the part's notice" $ do
+    licenses <- licensesAt [relfile|deeper-notice/licenses.json|]
+    [partText part | part <- licensesShipped licenses, partName part == "doc-licensed"]
+      `shouldBe` [Just "Copyright (c) 2026 Deep Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software, to deal in it without restriction.\n"]
+
   describe "acts" $ do
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]

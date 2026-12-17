@@ -424,10 +424,14 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
   let inEffect = map fulfilmentOf (unObligations obligations)
   let namedFilesOf :: OwedPart -> [Path Rel File]
       namedFilesOf part =
-        concat
-          [ vendoredFulfilmentLicenseFiles vendored ++ vendoredFulfilmentNoticeFiles vendored
-          | vendored <- Map.elems (fulfilmentVendored (fulfilmentOf part))
-          ]
+        let fulfilment = fulfilmentOf part
+         in concat
+              [ [file | Just files <- [fulfilmentLicenseFiles fulfilment], path <- files, isBelowRoot path, Just file <- [parseRelFile (Text.unpack path)]],
+                concat
+                  [ vendoredFulfilmentLicenseFiles vendored ++ vendoredFulfilmentNoticeFiles vendored
+                  | vendored <- Map.elems (fulfilmentVendored fulfilment)
+                  ]
+              ]
   let sourcesByPath = Map.fromListWith (++) [(source, namedFilesOf part) | part <- unObligations obligations, Just source <- [owedPartSource part]]
   sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, fulfilmentFiles) -> do
     mRoot <- sourceRoot sourcesDir source
