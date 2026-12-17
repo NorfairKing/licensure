@@ -3,6 +3,7 @@
 
 module Licensure.UnpackSpec (spec) where
 
+import Autodocodec
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure.Manifest
@@ -57,3 +58,9 @@ spec = do
     it "takes what a fulfilment names that is a file below the root of a source, and leaves out the rest" $
       namedFiles ["docs/LICENSE", "./COPYING", "docs/../LICENSE", "docs/", "/etc/passwd", ""]
         `shouldBe` [[relfile|docs/LICENSE|], [relfile|COPYING|]]
+
+  describe "Extraction" $
+    -- [check:ref ExtractionFormat]
+    it "reads what nix/fulfil.nix writes" $
+      eitherDecodeJSONViaCodec "[{\"files\":[\"doc/COPYING\"],\"src\":\"/nix/store/h-a-1.tar.gz\"}]"
+        `shouldBe` Right [Extraction (StorePath "/nix/store/h-a-1.tar.gz") ["doc/COPYING"]]

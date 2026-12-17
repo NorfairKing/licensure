@@ -76,6 +76,7 @@ let
         (lib.unique (map (package: package.src)
           (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) named));
+  # [check:ref ExtractionFormat]
   extractions = extractionsOf knownFulfilments ++ extractionsOf fulfilments;
   sources = runCommand "licensure-sources-with-named-files"
     {

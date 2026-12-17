@@ -108,11 +108,13 @@ data Extraction = Extraction
   { extractionSource :: !StorePath,
     extractionFiles :: ![Text]
   }
+  deriving (Show, Eq)
 
 instance HasCodec Extraction where
   codec = extractionCodec
 
--- nix/fulfil.nix writes this, which only the checks of nix/e2e run.
+-- [check:tag ExtractionFormat] nix/fulfil.nix writes this with
+-- builtins.toJSON, so the two must stay in step.
 {-# ANN extractionCodec ("DisableMutations" :: String) #-}
 extractionCodec :: JSONCodec Extraction
 extractionCodec =
