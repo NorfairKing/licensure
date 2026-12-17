@@ -23,8 +23,7 @@ spec = do
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
             policyDeclared = Map.empty,
-            policyLicenseTerms = Map.empty,
-            policyDeclaredOfOthers = Map.empty
+            policyLicenseTerms = Map.empty
           }
 
   describe "licenseFor" $ do

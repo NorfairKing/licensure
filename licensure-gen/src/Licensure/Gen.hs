@@ -62,7 +62,7 @@ instance GenValid Manifest where
 -- | With at least one audience, as every policy has, and declarations only
 -- of what a declaration can meet.
 instance GenValid Policy where
-  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid <*> (Map.filterWithKey (\ofProgram _ -> isJust (declarationName (ObligationOfProgram ofProgram))) <$> genValid)
+  genValid = Policy <$> (Map.insert <$> genValid <*> genValid <*> genValid) <*> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid
 
 -- | Checked, because an audience must receive, use or be advertised
 -- something.
@@ -153,7 +153,7 @@ instance GenValid Package where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid PartOverride where
-  genValid = (\override -> override {partOverrideDeclared = Map.filterWithKey (\ofProgram _ -> isJust (declarationName (ObligationOfProgram ofProgram))) (partOverrideDeclared override)}) <$> genValidStructurallyWithoutExtraChecking
+  genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid UseOverride where

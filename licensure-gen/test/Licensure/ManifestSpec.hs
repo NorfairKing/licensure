@@ -12,7 +12,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
-import Licensure.License (Form (..), OfProgram (..))
+import Licensure.License (Form (..))
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.TestUtils
@@ -49,11 +49,6 @@ spec = do
         Left _ -> pure ()
         Right override -> expectationFailure (unwords ["Expected a failure, but read:", show (override :: ObligationsOverride)])
 
-  describe "PartOverride" $
-    it "is valid with a declaration only of what a declaration about a program can meet" $
-      [isValid emptyPartOverride {partOverrideDeclared = Map.singleton ofProgram "We do."} | ofProgram <- [OfProgramRelinkable, OfProgramReplaceable]]
-        `shouldBe` [True, False]
-
   describe "Manifest" $ do
     it "reads back any value it writes" $
       forAllValid $ \value ->
@@ -61,7 +56,7 @@ spec = do
 
     let manifest =
           emptyManifest
-            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty Map.empty,
+            { manifestPolicy = Policy (Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}) Map.empty Map.empty,
               manifestPackages =
                 [ Package
                     { packageKey = "/nix/store/h-glibc.drv",
@@ -137,7 +132,7 @@ spec = do
                     ),
                     ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseNameBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
                     ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "Its other users take it under MIT.")}),
-                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC]] "Its LICENSES file carries every notice of others it holds but this one.")}),
+                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC] Nothing] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "We ship it as object files.")}),
                     ("some-web-library", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing (Just Waived) "Its notice is in the documentation we ship, and the users of our service never interact with it.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),

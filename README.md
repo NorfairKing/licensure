@@ -3,6 +3,17 @@
 Check that what a set of Nix packages distributes may be distributed, and write
 what a licenses page needs to list.
 
+licensure holds you to what you do, and not to what others did:
+
+- what you make, your program with everything compiled into it or loaded
+  into it, is to be allowed by the licenses of all of it;
+- every copy you hand on, of your own or of others, is to come with what its
+  license asks of whoever hands it on, such as its notice, its source or what
+  was changed in it;
+- what others made, such as a PostgreSQL that nixpkgs builds with its
+  libraries, they combined as they did, so whether they may is theirs to
+  answer, and not yours.
+
 ## How to use
 
 Add the flake's `overlays.default`, and call `pkgs.licensure.licenses`.
@@ -59,10 +70,6 @@ licenses = pkgs.licensure.licenses {
       visitors.network = true;
     };
     # How we meet what no licenses page can, where a license asks for it.
-    # Those about our program (relinkable, modificationPermitted,
-    # wholeSourceRedistributable, runtimeNotices and notAParserGenerator)
-    # hold of what is ours alone; the rest are about how we distribute, and
-    # hold of every program we ship.
     # Relinking what is compiled in is met by an audience receiving our
     # source, or by this, and permitting modification and reverse engineering
     # by our own licenses permitting everything, or by this.
@@ -131,13 +138,6 @@ licenses = pkgs.licensure.licenses {
       asks = "notice";
       reason = "It only asks that its copyright notice be kept.";
     };                                                      # default { }
-    # What only a declaration about a program can meet, said of every program
-    # of others we ship, where its own licenses or its source do not meet it,
-    # and its entry's declared does not say otherwise.
-    # A program of others owes runtimeNotices only where nixpkgs modified it.
-    declaredOfOthers = {
-      runtimeNotices = "Where nixpkgs modifies a program that shows copyright notices as it runs, it shows those its authors' release shows.";
-    };                                                      # default { }
   };
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
@@ -180,8 +180,12 @@ licenses = pkgs.licensure.licenses {
       # What code of other projects it holds, how that was found, and where
       # the notice of each is: noticeFiles, licenseFiles, spdxTexts, texts,
       # or inPartLicenseFiles, that it is among the part's own license files.
+      # Its files, where given, by path, one ending in a slash being
+      # everything under it, make it modified only where they were changed,
+      # and not wherever the part was; licensure cannot check that they are
+      # there, so name them as its source does.
       vendored = {
-        code = [ { name = "zlib"; licenses = [ "Zlib" ]; noticeFiles = [ "third_party/zlib/zlib.h" ]; } ];
+        code = [ { name = "zlib"; licenses = [ "Zlib" ]; files = [ "third_party/zlib/" ]; noticeFiles = [ "third_party/zlib/zlib.h" ]; } ];
         reason = "Its third_party holds a copy of zlib, and nothing else of others.";
       };
     };
@@ -201,10 +205,6 @@ licenses = pkgs.licensure.licenses {
     # who use what is distributed over a network never interact with it, so
     # that nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
-    # What only a declaration about this program can meet, where it is a
-    # program of others, which overrides policy.declaredOfOthers for it, such
-    # as relinkable, so that its source is not owed for what is compiled in.
-    some-tool.declared.relinkable = "Its object files come along with it.";
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none, such as for a library only an output
     # of a program of others that is not shipped links against, which
@@ -310,32 +310,21 @@ offered under them, as the GPL does, that it can be relinked with a modified
 version of their code, or that its terms permit modifying it, as the LGPL
 does.
 licensure takes what is ours, with everything compiled into it or loaded into
-it, for one whole, and each program or library of others in the runtime
-closure, with what is compiled into it and what the dynamic loader loads into
-it, for a whole of its own, because we hand each on, and the licenses of what
-is in it bind whoever does.
+it, for the one whole that we make.
+A program of others in the runtime closure, with what is compiled into it or
+loaded into it, its authors and nixpkgs made, so licensure does not check
+whether its parts may be combined; it holds each copy of them that we hand
+on to what its license asks of a copy.
 
 - What a program of others compiles in is a library it links against that is
   not in the runtime closure and holds a static archive. It is listed as
-  shipped, in object form. Where only an output of a package that is not
-  shipped links against it, it is taken to be compiled in all the same, and
-  its `use` can say it is not.
-- A library under the LGPL that a program loads can be replaced with a
+  shipped, in object form, because we hand on a copy of it inside that
+  program. Where only an output of a package that is not shipped links
+  against it, it is taken to be compiled in all the same, and its `use` can
+  say it is not.
+- A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
-  its own, so that is owed of no whole.
-- Relinking what is compiled into a program of others, and its source where
-  what is in it asks for that, is met by that program's source, which is then
-  owed and listed, unless its entry, or policy.declaredOfOthers, declares
-  how it is relinked otherwise.
-- Terms that permit modifying a program of others are met where its licenses
-  permit every act, as for what is ours, and else need a declaration.
-- What a program of others shows as it runs is up to whoever made it, so it
-  owes runtimeNotices only where nixpkgs modified it, which makes us the
-  distributor of a modified version.
-- What policy.declared says of our program holds of what is ours alone, and
-  of a program of others only what its entry's declared, or
-  policy.declaredOfOthers, says; what it says of how we distribute holds of
-  every program.
+  its own, so that is not owed.
 
 ## What a pass depends on
 
@@ -374,7 +363,9 @@ It does not check:
 - what is compiled into a program of others by what builds it rather than
   from what it links against, such as the boot libraries of GHC in a Haskell
   program of others, or the runtime of its compiler, which it does check of
-  what is ours.
+  what is ours;
+- whether the authors of a program of others may combine it with what it
+  compiles in or loads, which is theirs to answer.
 
 It takes the licenses nixpkgs or an entry gives a part to be all of them, so
 code that carries a notice its license names nowhere, such as MPL 2.0's

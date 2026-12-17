@@ -26,7 +26,6 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
 import qualified Data.List.NonEmpty as NE
-import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
 import Data.Set (Set)
@@ -119,8 +118,7 @@ runObligations settings = do
         storeScanShared = closureScanShared closureScan,
         storeScanStatic = closureScanStatic closureScan,
         storeScanObject = closureScanObject closureScan,
-        storeScanScripts = closureScanScripts closureScan,
-        storeScanLoads = closureScanLoads closureScan
+        storeScanScripts = closureScanScripts closureScan
       }
 
 -- | Writes what is owed, given the runtime closure and what its files are.
@@ -276,8 +274,7 @@ data StoreScan = StoreScan
     storeScanShared :: !(Set StorePath),
     storeScanStatic :: !(Set StorePath),
     storeScanObject :: !(Set StorePath),
-    storeScanScripts :: !(Set StorePath),
-    storeScanLoads :: !(Map StorePath (Set StorePath))
+    storeScanScripts :: !(Set StorePath)
   }
 
 -- | What the source of every Haskell package that was unpacked says it
@@ -326,7 +323,6 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsStatic = storeScanStatic scan,
         oweInputsObject = storeScanObject scan,
         oweInputsScripts = storeScanScripts scan,
-        oweInputsLoads = storeScanLoads scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
         oweInputsRootFiles = Map.fromList rootFiles,
         oweInputsChanged = Map.fromList changed

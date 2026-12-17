@@ -37,8 +37,8 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
-import Licensure.License.Obligation (Reach (..), declarationName, metByProgramSource, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
+import Licensure.License (Act, Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -63,9 +63,6 @@ data OweInputs = OweInputs
     -- | The store paths of the runtime closure that hold scripts: executable
     -- files that name their interpreter, which are shipped as their source.
     oweInputsScripts :: !(Set StorePath),
-    -- | The store paths that the dynamic loader loads into the programs and
-    -- libraries of each store path of the runtime closure.
-    oweInputsLoads :: !(Map StorePath (Set StorePath)),
     -- | The foreign files of each Haskell package and crate, by the store path
     -- of its source, for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
@@ -149,10 +146,6 @@ obligationsOf manifest inputs =
         sortOn
           (\part -> (owedPartUse part, owedPartName part, owedPartVersion part))
           (catMaybes foundParts ++ extraParts)
-      wholes = programWholes policy (oweInputsLoads inputs) byOutput theirs parts
-      declaredOf :: Package -> Map OfProgram Text
-      declaredOf = partOverrideDeclared . fst . overrideOf
-      (programUnmet, programSources, owedInWholes) = programObligations policy (modifiedIn inputs) declaredOf wholes
       problems =
         concat
           [ [ OweProblemOpaque name
@@ -171,17 +164,10 @@ obligationsOf manifest inputs =
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
             combinationProblems policy parts,
-            programCombinationProblems policy wholes,
-            programUnmet,
-            unneededDeclarationProblems policy parts ([obligation | (_, obligation) <- owedInWholes, isAttested obligation] ++ concatMap refusedOwed refusedParts),
-            unneededProgramDeclarationProblems declaredOf packages owedInWholes,
-            [ OweProblemDeclarationOfOthersUnneeded ofProgram
-            | ofProgram <- Map.keys (policyDeclaredOfOthers policy),
-              ObligationOfProgram ofProgram `notElem` map snd owedInWholes
-            ]
+            unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
    in case nubOrdOn renderOweProblem problems of
-        [] -> Right (Obligations (withProgramSources programSources parts))
+        [] -> Right (Obligations parts)
         unique -> Left unique
 
 -- | Which packages what is distributed links against, and which it is built
@@ -700,7 +686,7 @@ vendoredOf foreignSources (override, origin) package =
             Right
               [ HeldCode
                   { heldCodeCode = code,
-                    heldCodePaths = Nothing
+                    heldCodePaths = vendoredCodeFiles code
                   }
               | code <- vendoredDeclarationCode declaration
               ]
@@ -773,7 +759,8 @@ codeOf :: VendoredSources -> VendoredCode
 codeOf classified =
   VendoredCode
     { vendoredCodeName = vendoredSourcesName classified,
-      vendoredCodeLicenses = vendoredSourcesLicenses classified
+      vendoredCodeLicenses = vendoredSourcesLicenses classified,
+      vendoredCodeFiles = Nothing
     }
 
 -- | Whether a path in a classification stands for a file: ./ for every file of
@@ -909,171 +896,6 @@ combinationProblems policy parts =
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
-
--- | A program or library in the runtime closure that we do not hold the whole
--- copyright of, with the parts of what is compiled into it and what the
--- dynamic loader loads into it.
--- We hand each on, so what the licenses of those parts ask of it as a whole
--- binds us, as what they ask of what is ours does.
-data ProgramWhole = ProgramWhole
-  { programWholeProgram :: !Package,
-    -- | The parts the program or library itself makes, with what each owes as
-    -- what the rest is compiled and loaded into.
-    programWholeOwn :: ![(OwedPart, Map Text [Activation])],
-    -- | The parts of others in it, with what each owes as it is compiled or
-    -- loaded into it.
-    programWholeMembers :: ![(OwedPart, Map Text [Activation])]
-  }
-
-programWholes :: Policy -> Map StorePath (Set StorePath) -> Map StorePath Package -> [Package] -> [OwedPart] -> [ProgramWhole]
-programWholes policy loads byOutput packages parts =
-  let partsOf :: Package -> [OwedPart]
-      partsOf package = [part | part <- parts, owedPartName part == packageName package, owedPartVersion part == packageVersion package]
-      sameAs :: Package -> OwedPart -> Bool
-      sameAs program part = owedPartName part == packageName program && owedPartVersion part == packageVersion program
-   in [ ProgramWhole
-          { programWholeProgram = program,
-            programWholeOwn = [(part, ownOwed policy part) | part <- partsOf program],
-            programWholeMembers =
-              [(part, programOwed policy SectionStatic part) | package <- compiledIn, part <- partsOf package]
-                ++ [(part, programOwed policy SectionDynamic part) | package <- loaded, part <- partsOf package, not (sameAs program part)]
-          }
-      | program <- packages,
-        let loaded = mapMaybe (`Map.lookup` byOutput) (Set.toList (Set.unions [Map.findWithDefault Set.empty (outputPath output) loads | output <- packageOutputs program])),
-        let compiledIn = [package | package <- packages, packageKey program `elem` packageCompiledInto package]
-      ]
-
--- | What a part of a program owes as the program the rest of its whole is
--- compiled and loaded into.
--- Compiled in or loaded say alike what it asks of the whole, which is all it
--- is held to of that here, so which of them it is taken as changes nothing.
-{-# ANN ownOwed ("DisableMutations" :: String) #-}
-ownOwed :: Policy -> OwedPart -> Map Text [Activation]
-ownOwed policy = programOwed policy SectionDynamic
-
--- | What a part of a program, and the code of others it holds, owe as it is
--- in that whole.
--- What it owes for being modified it owes as it is shipped as well, so that is
--- left to that.
-programOwed :: Policy -> Section -> OwedPart -> Map Text [Activation]
-programOwed policy section part =
-  Map.unionsWith
-    (++)
-    [ owingActivations (owingTo policy section (owedPartForm part) ModifiedUnchanged licenses)
-    | licenses <- owedPartLicenses part : map owedVendoredLicenses (owedPartVendored part)
-    ]
-
--- | The parts that ask that the whole of what they are compiled or loaded
--- into is offered under their license, where that is a program or library of
--- others, beside a part in that whole whose license may not be.
-programCombinationProblems :: Policy -> [ProgramWhole] -> [OweProblem]
-programCombinationProblems policy wholes =
-  let licensesOf :: OwedPart -> [LicenseName]
-      licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
-   in [ OweProblemProgramCombinationRefused (packageName (programWholeProgram whole)) (owedPartName part) target (owedPartName other) refusal
-      | whole <- wholes,
-        let members = map fst (programWholeMembers whole),
-        (part, owed) <- programWholeOwn whole ++ programWholeMembers whole,
-        obligations <- Map.elems (obligationsTo owed),
-        ObligationOfProgram (OfProgramCombinedUnder target) <- obligations,
-        other <- members,
-        license <- licensesOf other,
-        Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
-      ]
-
--- | What is unmet of what the parts of each program of others ask of it, and
--- which programs owe their source to which audiences for that, with the
--- obligations owed in each whole, by the program they are owed of.
--- In the whole of a program of others, what we attest to holds as everywhere,
--- but what is declared of what is ours does not: only a declaration in the
--- program's own entry does, given here by the program, or else one the
--- policy makes of every program of others.
-programObligations :: Policy -> (Package -> Modified) -> (Package -> Map OfProgram Text) -> [ProgramWhole] -> ([OweProblem], Map (Text, Text) (Set Text), [(Package, Obligation)])
-programObligations policy modifiedOf declaredOf wholes =
-  let results =
-        [ (program, audience, part, activation)
-        | whole <- wholes,
-          let program = programWholeProgram whole,
-          (part, owed) <- programWholeMembers whole,
-          (audience, activations) <- Map.toList owed,
-          activation <- activations,
-          bindsUs program (activationObligation activation)
-        ]
-      -- What a program shows as it runs is up to whoever made it, as its
-      -- authors and nixpkgs build it; only where nixpkgs modified it do we
-      -- distribute a modified version, which the GPL and the LGPL hold to
-      -- showing their notices too.
-      bindsUs :: Package -> Obligation -> Bool
-      bindsUs program = \case
-        ObligationOfProgram OfProgramRuntimeNotices -> case modifiedOf program of
-          ModifiedChanged -> True
-          ModifiedUnchanged -> False
-        -- [allow:HsNoCatchAllOwnSum] Only what a program shows as it runs
-        -- is the business of whoever made it.
-        _ -> True
-      declaredIn :: Package -> Map Obligation Text
-      declaredIn program =
-        Map.unions
-          [ Map.filterWithKey (\obligation _ -> isAttested obligation) (policyDeclared policy),
-            Map.mapKeysMonotonic ObligationOfProgram (declaredOf program),
-            Map.mapKeysMonotonic ObligationOfProgram (policyDeclaredOfOthers policy)
-          ]
-      -- The program is to the whole it is what what is ours is to its own:
-      -- its licenses are the terms it is offered under, and its source reaches
-      -- whoever is owed what needs it, because that is owed them too.
-      unmetIn :: Package -> Text -> Obligation -> Maybe Unmet
-      unmetIn program audienceName obligation = do
-        audience <- Map.lookup audienceName (policyAudiences policy)
-        unmetBy policy (declaredIn program) (ourWorkOf policy [program]) audience {audienceOwnSource = OwnSourceReceived} obligation
-   in ( [ OweProblemProgramUnmet (packageName program) (owedPartName part) audience activation unmet
-        | (program, audience, part, activation) <- results,
-          Just unmet <- [unmetIn program audience (activationObligation activation)]
-        ],
-        Map.fromListWith
-          Set.union
-          [ ((packageName program, packageVersion program), Set.singleton audience)
-          | (program, audience, _, activation) <- results,
-            metByProgramSource (activationObligation activation),
-            not (Map.member (activationObligation activation) (declaredIn program))
-          ],
-        [(program, activationObligation activation) | (program, _, _, activation) <- results]
-      )
-
--- | Whether an obligation is one we attest to, which holds of every whole.
--- It is asked only of what is declared, which is never shown nor sourced, so
--- what it says of those changes nothing.
-{-# ANN isAttested ("DisableMutations" :: String) #-}
-isAttested :: Obligation -> Bool
-isAttested = \case
-  ObligationShown _ -> False
-  ObligationSourced _ -> False
-  ObligationOfProgram _ -> False
-  ObligationAttested _ -> True
-
--- | The declarations in the entries of programs of others that nothing owed
--- in their wholes asks for.
-unneededProgramDeclarationProblems :: (Package -> Map OfProgram Text) -> [Package] -> [(Package, Obligation)] -> [OweProblem]
-unneededProgramDeclarationProblems declaredOf programs owed =
-  [ OweProblemProgramDeclarationUnneeded (packageName program) ofProgram
-  | program <- programs,
-    ofProgram <- Map.keys (declaredOf program),
-    (program, ObligationOfProgram ofProgram) `notElem` owed
-  ]
-
--- | The parts, with the source of each program of others owed to those
--- audiences for which what is in it needs that.
-withProgramSources :: Map (Text, Text) (Set Text) -> [OwedPart] -> [OwedPart]
-withProgramSources sources =
-  map $ \part -> case Map.lookup (owedPartName part, owedPartVersion part) sources of
-    Nothing -> part
-    Just audiences ->
-      part
-        { owedPartOwedTo =
-            Map.unionWith
-              (\owed added -> nubOrd (owed ++ added))
-              (owedPartOwedTo part)
-              (Map.fromSet (const [ObligationSourced SourcedSource]) audiences)
-        }
 
 -- | The declarations of how we meet what no licenses page can that nothing
 -- owed asks for: no part listed, and no part refused, under any choice its
@@ -1305,18 +1127,7 @@ data OweProblem
   | -- | A part asks that the whole is offered under a license, but another
     -- part in it is under a license that may not be.
     OweProblemCombinationRefused !Text !LicenseName !Text !Refusal
-  | -- | In the program or library of others named first, with what it loads.
-    OweProblemProgramCombinationRefused !Text !Text !LicenseName !Text !Refusal
-  | -- | In the program or library of others named first, what a part in it
-    -- owes an audience of that whole, which cannot be met.
-    OweProblemProgramUnmet !Text !Text !Text !Activation !Unmet
   | OweProblemDeclarationUnneeded !Obligation
-  | -- | A declaration in the entry of a part, of what is met in its whole as a
-    -- program of others, that nothing owed there asks for.
-    OweProblemProgramDeclarationUnneeded !Text !OfProgram
-  | -- | A declaration of what is met in every program of others that nothing
-    -- owed in their wholes asks for.
-    OweProblemDeclarationOfOthersUnneeded !OfProgram
   | OweProblemStaleVendored !Text
   | -- | Each choice, with why it is refused.
     OweProblemNoChoiceAccepted !Text !Section ![([LicenseName], [OweProblem])]
@@ -1405,34 +1216,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemCombinationRefused name target other refusal ->
     unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but", Text.unpack other, "is compiled or loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
-  OweProblemProgramUnmet program name audience activation unmet ->
-    unwords
-      [ concat [Text.unpack name, ":"],
-        "in",
-        Text.unpack program,
-        "as nixpkgs builds it, it owes",
-        Text.unpack audience,
-        renderOwedObligation (activationObligation activation),
-        concat ["(", Text.unpack (renderLicenseName (activationLicense activation)), ", ", Text.unpack (activationCitation activation), "),"],
-        "which cannot be met:",
-        case unmet of
-          UnmetOurWorkIncompatible incompatibility ->
-            let terms = unwords [Text.unpack program, "may not be offered under that license, as its own licenses say"]
-             in case incompatibility of
-                  IncompatibilityProprietary -> concat [terms, "."]
-                  IncompatibilityRefused refusals -> unwords [concat [terms, ":"], concat [List.intercalate "; " (map renderRefusal (NE.toList refusals)), "."]]
-          UnmetWithoutOwnSource -> renderUnmet audience (activationObligation activation) unmet
-          UnmetWithoutRelinking -> renderUnmet audience (activationObligation activation) unmet
-          UnmetUndeclared -> renderUnmet audience (activationObligation activation) unmet
-      ]
-  OweProblemProgramCombinationRefused program name target other refusal ->
-    unwords [concat [Text.unpack name, ":"], "it asks that the whole of what it is compiled or loaded into is offered under", concat [Text.unpack (renderLicenseName target), ","], "but in", Text.unpack program, "as nixpkgs builds it,", Text.unpack other, "is loaded into that too, under", concat [Text.unpack (renderLicenseName (refusalLicense refusal)), ","], "which may not be:", concat [renderRefusal refusal, "."]]
   OweProblemDeclarationUnneeded obligation ->
     unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
-  OweProblemProgramDeclarationUnneeded name ofProgram ->
-    unwords [concat ["parts.", Text.unpack name, ".declared.", maybe "" Text.unpack (declarationName (ObligationOfProgram ofProgram)), ":"], "nothing owed in its whole as a program of others asks for it any more, so it can go."]
-  OweProblemDeclarationOfOthersUnneeded ofProgram ->
-    unwords [concat ["policy.declaredOfOthers.", maybe "" Text.unpack (declarationName (ObligationOfProgram ofProgram)), ":"], "nothing owed in the whole of any program of others asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
     unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->

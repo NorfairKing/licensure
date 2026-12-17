@@ -165,8 +165,7 @@ emptyManifest =
         Policy
           { policyAudiences = Map.singleton "recipients" recipients,
             policyDeclared = Map.empty,
-            policyLicenseTerms = Map.empty,
-            policyDeclaredOfOthers = Map.empty
+            policyLicenseTerms = Map.empty
           },
       manifestPackages = [],
       manifestParts = Map.empty,
@@ -227,6 +226,5 @@ readStoreScan linked shared static objectCode scripts = do
         storeScanShared = sharedPaths,
         storeScanStatic = staticPaths,
         storeScanObject = objectPaths,
-        storeScanScripts = scriptPaths,
-        storeScanLoads = Map.empty
+        storeScanScripts = scriptPaths
       }

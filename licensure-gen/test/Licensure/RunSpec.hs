@@ -118,8 +118,7 @@ spec =
                   storeScanShared = Set.singleton (StorePath "/nix/store/h-y"),
                   storeScanStatic = Set.singleton (StorePath "/nix/store/h-z"),
                   storeScanObject = Set.singleton (StorePath "/nix/store/h-o"),
-                  storeScanScripts = Set.singleton (StorePath "/nix/store/h-s"),
-                  storeScanLoads = Map.singleton (StorePath "/nix/store/h-o") (Set.singleton (StorePath "/nix/store/h-x"))
+                  storeScanScripts = Set.singleton (StorePath "/nix/store/h-s")
                 }
         inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] scan
         inputs
@@ -130,7 +129,6 @@ spec =
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsObject = Set.singleton (StorePath "/nix/store/h-o"),
               oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
-              oweInputsLoads = Map.singleton (StorePath "/nix/store/h-o") (Set.singleton (StorePath "/nix/store/h-x")),
               oweInputsForeignSources =
                 Map.fromList
                   [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
@@ -345,8 +343,7 @@ spec =
               storeScanShared = storePaths ["shared"],
               storeScanStatic = storePaths ["loaded", "compiled"],
               storeScanObject = storePaths ["loaded", "shared", "tool"],
-              storeScanScripts = storePaths ["shared"],
-              storeScanLoads = Map.empty
+              storeScanScripts = storePaths ["shared"]
             }
         written <- LB.readFile (fromAbsFile outFile)
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]

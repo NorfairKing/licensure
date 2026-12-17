@@ -178,6 +178,15 @@ diffFiles path pristinePath patchedPath = do
       )
   case exitCode of
     ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
+    -- diff takes a file that is not there for an empty one, so it shows
+    -- nothing of one the build creates or removes empty.
+    _ | LB.null out -> do
+      pristine <- try (Files.getSymbolicLinkStatus pristinePath)
+      emptyFileDiff (Text.pack path) <$> case pristine of
+        Right _ -> pure EmptyFileChangeRemoved
+        Left statErr
+          | isDoesNotExistError statErr -> pure EmptyFileChangeCreated
+          | otherwise -> ioError statErr
     _ -> pure (LB.toStrict out)
 
 -- | Where a path is a symbolic link to, if it is one.

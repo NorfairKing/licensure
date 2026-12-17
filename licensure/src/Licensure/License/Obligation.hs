@@ -14,7 +14,6 @@ module Licensure.License.Obligation
     renderObligation,
     parseObligation,
     metBySource,
-    metByProgramSource,
     partOfSource,
     Reach (..),
     obligationReach,
@@ -38,9 +37,8 @@ data Obligation
   | -- | What the sources that come along with what is distributed give.
     ObligationSourced !Sourced
   | -- | What a license asks of the program its code is compiled or loaded
-    -- into: of what is ours, or of a program of others in its own whole.
-    -- Only the source and the terms of that program, or a declaration about
-    -- that program, can meet it.
+    -- into, which is ours: only its source, its terms, or a declaration
+    -- about it can meet it.
     ObligationOfProgram !OfProgram
   | -- | What only we can say of how we distribute what we do, whichever
     -- program it is part of, which the policy declares.
@@ -376,23 +374,3 @@ parseDeclarationName = \case
   "notSoldAlone" -> Just (ObligationAttested AttestedNotSoldAlone)
   "noEndorsement" -> Just (ObligationAttested AttestedNoEndorsement)
   _ -> Nothing
-
--- | Whether an obligation of what is in a program is met by the source of the
--- program it is compiled or loaded into coming along, which is how what is
--- asked of a program of others is met.
-metByProgramSource :: Obligation -> Bool
-metByProgramSource = \case
-  ObligationShown _ -> False
-  ObligationSourced sourced -> case sourced of
-    SourcedSource -> False
-    SourcedNetworkSource -> True
-  ObligationOfProgram ofProgram -> case ofProgram of
-    OfProgramRelinkable -> True
-    OfProgramCombinedUnder _ -> False
-    OfProgramWholeSource -> True
-    OfProgramWholeSourceRedistributable -> False
-    OfProgramModificationPermitted -> False
-    OfProgramNoParserGenerator -> False
-    OfProgramRuntimeNotices -> False
-    OfProgramReplaceable -> False
-  ObligationAttested _ -> False

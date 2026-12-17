@@ -15,7 +15,6 @@ module Licensure.Policy
     Commercial (..),
     LicenseTerms (..),
     Asks (..),
-    ofProgramDeclaredCodec,
   )
 where
 
@@ -42,11 +41,7 @@ data Policy = Policy
     -- | What licenses licensure does not know ask, by the names parts give
     -- them, each with why, where someone read them.
     -- One that is not declared is taken to permit nothing.
-    policyLicenseTerms :: !(Map Text LicenseTerms),
-    -- | How what a license asks of a program of others, whole with what is
-    -- compiled and loaded into it, is met, where only a declaration can say,
-    -- for every program of others but those whose own entry says otherwise.
-    policyDeclaredOfOthers :: !(Map OfProgram Text)
+    policyLicenseTerms :: !(Map Text LicenseTerms)
   }
   deriving (Show, Eq, Generic)
 
@@ -55,8 +50,7 @@ instance Validity Policy where
     mconcat
       [ genericValidate policy,
         declare "There is an audience" $ not (Map.null (policyAudiences policy)),
-        declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy)),
-        declare "Only what a declaration can meet is declared of programs of others" $ all (isJust . declarationName . ObligationOfProgram) (Map.keys (policyDeclaredOfOthers policy))
+        declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
       ]
 
 instance HasCodec Policy where
@@ -74,7 +68,6 @@ instance HasCodec Policy where
           .= policyAudiences
         <*> optionalFieldWithOmittedDefaultWith "declared" declaredCodec mempty "How we meet the obligations no licenses page can, by the name of each" .= policyDeclared
         <*> optionalFieldWithOmittedDefault "licenseTerms" mempty "What licenses licensure does not know ask, by name" .= policyLicenseTerms
-        <*> optionalFieldWithOmittedDefaultWith "declaredOfOthers" ofProgramDeclaredCodec mempty "How what is asked of every program of others is met, where only a declaration can say, by the name of each" .= policyDeclaredOfOthers
 
 data Audience = Audience
   { audienceBinaries :: !Binaries,
@@ -223,39 +216,10 @@ declaredCodec =
         codec
 
 -- | Why the declarations of a policy cannot be read.
-data DeclaredError
+newtype DeclaredError
   = -- | A declaration names no obligation that a declaration can meet.
-    DeclaredErrorUnknownName !Text
-  | -- | A declaration about a program names no obligation of a program that a
-    -- declaration can meet.
-    DeclaredErrorNotOfProgram !Text
-  | -- | A declaration about a program names one about how we distribute what
-    -- we do, which holds of every program.
-    DeclaredErrorAboutDistributing !Text
+    DeclaredErrorUnknownName Text
 
 renderDeclaredError :: DeclaredError -> String
 renderDeclaredError = \case
   DeclaredErrorUnknownName name -> unwords [concat ["policy.declared.", Text.unpack name, ":"], "it names no obligation that a declaration can meet."]
-  DeclaredErrorNotOfProgram name -> unwords [concat ["declared.", Text.unpack name, ":"], "it names no obligation of a program that a declaration can meet."]
-  DeclaredErrorAboutDistributing name -> unwords [concat ["declared.", Text.unpack name, ":"], "it is about how we distribute what we do, whichever program it is part of, so declare it under policy.declared."]
-
--- | Declarations about a program of others, by the name of what each
--- declares is met in its whole, of which one that names nothing a declaration
--- about a program can meet is refused: one about how we distribute holds of
--- every program, and goes under policy.declared.
-ofProgramDeclaredCodec :: JSONCodec (Map OfProgram Text)
-ofProgramDeclaredCodec =
-  let parseDeclaration :: (Text, Text) -> Either DeclaredError (OfProgram, Text)
-      parseDeclaration (name, reason) = case parseDeclarationName name of
-        Just (ObligationOfProgram ofProgram) -> Right (ofProgram, reason)
-        Just (ObligationAttested _) -> Left (DeclaredErrorAboutDistributing name)
-        Just (ObligationShown _) -> Left (DeclaredErrorNotOfProgram name)
-        Just (ObligationSourced _) -> Left (DeclaredErrorNotOfProgram name)
-        Nothing -> Left (DeclaredErrorNotOfProgram name)
-   in bimapCodec
-        ( \byName -> case traverse parseDeclaration (Map.toList byName) of
-            Left err -> Left (renderDeclaredError err)
-            Right declared -> Right (Map.fromList declared)
-        )
-        (\declared -> Map.fromList [(name, reason) | (ofProgram, reason) <- Map.toList declared, Just name <- [declarationName (ObligationOfProgram ofProgram)]])
-        codec

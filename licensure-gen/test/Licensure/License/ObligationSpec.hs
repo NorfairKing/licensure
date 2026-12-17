@@ -80,10 +80,6 @@ spec = do
     it "takes only a source, and the source offered over a network, to be met by the source of a part coming along" $
       filter metBySource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource]
 
-  describe "metByProgramSource" $
-    it "takes relinking, the source of the whole, and the source offered over a network to be met by the source of the program it is in" $
-      filter metByProgramSource obligations `shouldBe` [ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramWholeSource]
-
   describe "partOfSource" $
     it "takes a source, the source offered over a network, and the scripts that build it to be owed as part of its source" $
       filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationAttested AttestedBuildScripts]

@@ -215,7 +215,10 @@ in
 runCommand "obligations.json"
 {
   nativeBuildInputs = [ licensure binutils ];
-  passAsFile = [ "manifest" ];
+  # Each is passed as a file, because an environment variable holds at most
+  # 128 KiB, which the manifest and the outputs of a closure as large as a
+  # web service's outgrow.
+  passAsFile = [ "manifest" "packageOutputs" ];
   inherit manifest;
   passthru = { inherit sources; inherit (walk) packages; };
   # Every output of every package found, built, which licensure looks in for

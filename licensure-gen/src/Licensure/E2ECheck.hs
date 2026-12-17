@@ -81,6 +81,10 @@ spec resultsDir modificationDate = do
     [fmap (Text.isPrefixOf "libdynamic is free software") (partText part) | part <- licensesDynamic licenses, partName part == "libdynamic"] `shouldBe` [Just True]
 
   describe "modified-by-hooks" $ do
+    it "names a file the build creates empty, which diff shows nothing of" $ do
+      diff <- SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/empty-file/diffs/0|]))
+      diff `shouldBe` "--- /dev/null\n+++ b/empty-file\n"
+
     it "diffs a file whose name is no ASCII, though the build runs without a locale" $ do
       diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
       diff `shouldBe` "--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
@@ -201,7 +205,6 @@ spec resultsDir modificationDate = do
         ("undated-changes", "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"),
         ("stale-form", "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."),
         ("stale-use", "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."),
-        ("program-of-others-combined", "tool: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but in tool as nixpkgs builds it, libapache is loaded into that too, under Apache-2.0, which may not be:"),
         ("plugin-library-not-found", "/lib/libplugin.so needs libchained.so, which is in none of:")
       ]
     $ \(failure, message) ->

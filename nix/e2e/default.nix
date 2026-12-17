@@ -167,14 +167,6 @@ let
       modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
       inherit eligibleCompilation;
     } // fixtureDeclared;
-    declaredOfOthers = fixtureDeclaredOfOthers;
-  };
-
-  # The same of the fixtures as programs of others, which nixpkgs builds with
-  # hooks that edit some of them.
-  fixtureDeclaredOfOthers = {
-    modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
-    inherit (fixtureDeclared) runtimeNotices;
   };
 
   # How what the licenses of what the fixtures are built with ask, which no
@@ -230,7 +222,6 @@ let
     policy = {
       audiences.recipients = { binaries = true; ourSource = true; };
       declared = { inherit eligibleCompilation; } // fixtureDeclared;
-      declaredOfOthers = fixtureDeclaredOfOthers;
     };
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     extraRoots = [ libchained ];
@@ -279,6 +270,9 @@ let
   # The tool, with a file whose name is no ASCII added after it is unpacked,
   # where the build runs without a locale.
   nonAsciiTool = tool.overrideAttrs { postPatch = "echo '/* edited */' > naïve.c"; };
+  # The tool, with an empty file created after it is unpacked, which diff
+  # shows nothing of.
+  emptyFileTool = tool.overrideAttrs { postPatch = "touch empty-file"; };
   changes = pkgs.callPackage ../changes.nix { licensure-records = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records; };
 
   # The tool, with a hook of its patch phase that changes no file.
@@ -324,7 +318,8 @@ let
 
   # A program of others under version 2 of the GPL alone, which loads a
   # library under Apache 2.0, which that version does not let be part of a
-  # whole under it.
+  # whole under it: its authors made that combination, not whoever hands it
+  # on, who owes what the license of each copy asks.
   gpl2Tool = stdenv.mkDerivation {
     pname = "tool";
     version = "8.0";
@@ -338,8 +333,6 @@ let
     '';
     meta.license = lib.licenses.gpl2Only;
   };
-  # The same program, under version 3 of the GPL, which does.
-  gpl3Tool = gpl2Tool.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
   toolObligationsOf = programOfOthers: obligationsOf {
     packages = [ (mkApp { spliced = programOfOthers; }) ];
     extraRoots = [ programOfOthers ];
@@ -352,9 +345,6 @@ let
   failures = {
     # A plugin whose library the dynamic loader cannot find.
     plugin-library-not-found = pluginObligations;
-    # A program of others shipped beside what is ours is a whole of its own
-    # with what it loads, which we hand on, and which its license binds.
-    program-of-others-combined = toolObligationsOf gpl2Tool;
     # A library under the GPL compiled into what is ours, which is under no
     # license the GPL may be offered under.
     combined-under-gpl =
@@ -439,6 +429,7 @@ let
     };
     "modified-by-hooks/edited.json" = editedObligations;
     "modified-by-hooks/non-ascii" = changes.changesOf nonAsciiTool;
+    "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
@@ -494,7 +485,7 @@ in
     systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
   };
 
-  program-of-others-permitted = toolObligationsOf gpl3Tool;
+  program-of-others = toolObligationsOf gpl2Tool;
 
   entries = import ./entries.nix { inherit pkgs; };
 }

@@ -9,6 +9,8 @@ module Licensure.Records.Patched
   ( Fingerprinted (..),
     patchedRecord,
     replacedDiff,
+    EmptyFileChange (..),
+    emptyFileDiff,
   )
 where
 
@@ -87,3 +89,16 @@ replacedDiff path before after =
             concat ["@@ -", range before, " +", range after, " @@"]
           ]
    in SB.concat (TE.encodeUtf8 (Text.pack header) : [SB.concat [sign, line, "\n"] | (sign, side) <- [("-", before), ("+", after)], line <- side])
+
+-- | Whether the build created a file that is empty, or removed one that was.
+data EmptyFileChange
+  = EmptyFileChangeCreated
+  | EmptyFileChangeRemoved
+
+-- | The diff of a file the build creates or removes empty, which diff shows
+-- nothing of, because it takes a file that is not there for an empty one.
+emptyFileDiff :: Text -> EmptyFileChange -> SB.ByteString
+emptyFileDiff path change =
+  TE.encodeUtf8 . Text.pack . unlines $ case change of
+    EmptyFileChangeCreated -> ["--- /dev/null", concat ["+++ b/", Text.unpack path]]
+    EmptyFileChangeRemoved -> [concat ["--- a/", Text.unpack path], "+++ /dev/null"]

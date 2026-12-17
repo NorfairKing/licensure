@@ -86,13 +86,13 @@ let
       src = pkgs.linkFarm "licensure-known-check-src" {
         "Main.hs" = ./program/Main.hs;
         "licensure-known-check.cabal" = pkgs.writeText "licensure-known-check.cabal" ''
-        cabal-version: 2.4
-        name: licensure-known-check
-        version: 0
-        executable licensure-known-check
-          main-is: Main.hs
-          default-language: Haskell2010
-          build-depends: base, ${lib.concatStringsSep ", " libraries}
+          cabal-version: 2.4
+          name: licensure-known-check
+          version: 0
+          executable licensure-known-check
+            main-is: Main.hs
+            default-language: Haskell2010
+            build-depends: base, ${lib.concatStringsSep ", " libraries}
         '';
       };
       isLibrary = false;

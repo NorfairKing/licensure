@@ -3,7 +3,7 @@
 
 -- | What the files of the runtime closure are: which hold object code, scripts
 -- or shared libraries, and what the dynamic loader loads into the programs
--- and libraries of each store path of it.
+-- and libraries of what is distributed and of what is ours.
 module Licensure.Scan
   ( ScanInputs (..),
     ClosureScan (..),
@@ -19,7 +19,6 @@ where
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
-import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (mapMaybe)
 import Data.Set (Set)
@@ -50,9 +49,6 @@ data ClosureScan = ClosureScan
   { -- | The store paths that the dynamic loader loads into what is
     -- distributed or ours.
     closureScanLinked :: !(Set StorePath),
-    -- | The store paths that the dynamic loader loads into the programs and
-    -- libraries of each store path of the runtime closure.
-    closureScanLoads :: !(Map StorePath (Set StorePath)),
     -- | The store paths of the runtime closure that hold a shared library.
     closureScanShared :: !(Set StorePath),
     -- | The outputs of the packages found that hold a static archive.
@@ -109,14 +105,12 @@ scanStore inputs = do
           }
   let rootsOf :: StorePath -> [Path Abs File]
       rootsOf storePath = Set.toList (Set.fromList [reachedFile it | it <- reached, reachedStorePath it == storePath, kindAt (reachedFile it) == KindLoadableElf])
-  let loadedBy = Map.fromList [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- scanInputsClosure inputs]
-  let traced = [loaded | (storePath, loaded) <- Map.toList loadedBy, Set.member storePath (scanInputsTraced inputs)]
+  let traced = [traceLoads loaderInputs (rootsOf storePath) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
   let storePathsOf :: Loaded -> Set StorePath
       storePathsOf = Set.fromList . mapMaybe storePathOf . Set.toList . loadedFiles
   pure
     ClosureScan
       { closureScanLinked = Set.unions (map storePathsOf traced),
-        closureScanLoads = Map.filter (not . Set.null) (Map.map storePathsOf loadedBy),
         closureScanShared = holding (isSharedLibrary . reachedPath),
         closureScanStatic = Set.fromList staticPaths,
         closureScanObject = holding (\it -> kindAt (reachedFile it) `elem` [KindLoadableElf, KindOtherElf, KindBytecode]),
