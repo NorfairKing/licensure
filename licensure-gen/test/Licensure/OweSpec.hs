@@ -749,6 +749,28 @@ spec = do
           }
         `shouldBe` Left [OweProblemUnmet "also-ours" (Just "g") "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) UnmetWithoutOwnSource]
 
+    it "holds the code of other projects in what is ours to what its licenses ask in the form what is ours is in" $
+      alone
+        emptyManifest
+          { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestPackages = [(package "ours" "1" []) {packageOurs = True, packageDistributed = True}],
+            manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "z" [LicenseNameZlib] ["z.js"]] [])}
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-ours-1"],
+            oweInputsForeignSources = Map.singleton (StorePath "/src/ours") (ForeignSourceFiles ["z.js"])
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "ours" "1" SectionStatic [] False False)
+                  { owedPartForm = FormSource,
+                    owedPartVendored = [OwedVendored "z" [LicenseNameZlib] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
+
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run
         emptyManifest

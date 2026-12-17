@@ -795,8 +795,15 @@ oursPart policy audiences ourWork inputs (override, origin) package =
           }
     Right [] -> Right Nothing
     Right vendored ->
-      let vendoredOwed :: HeldCode -> Owing
-          vendoredOwed held = heldCodeOwing policy audiences (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
+      let outputs = map outputPath (packageOutputs package)
+          form = heldForm (any (`Set.member` oweInputsObject inputs) outputs) (any (`Set.member` oweInputsScripts inputs) outputs)
+          -- The code of others comes along with the source of what is ours,
+          -- so where an override says that is not owed, it is not owed for
+          -- that code either.
+          vendoredOwed :: HeldCode -> Owing
+          vendoredOwed held =
+            let owing = heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
+             in owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
        in case concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
             [] ->
               Right
@@ -805,7 +812,7 @@ oursPart policy audiences ourWork inputs (override, origin) package =
                       { owedPartName = packageName package,
                         owedPartVersion = packageVersion package,
                         owedPartUse = SectionStatic,
-                        owedPartForm = FormObject,
+                        owedPartForm = form,
                         owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
                         owedPartChosenFrom = Nothing,
                         owedPartSource = packageSource package,
@@ -824,12 +831,22 @@ oursPart policy audiences ourWork inputs (override, origin) package =
                   }
 
 -- | What the licenses of the code of others that a package whose copyright we
--- hold holds ask, as that code is compiled into what is ours, in object form.
+-- hold holds ask, as that code is compiled into what is ours.
 -- No clause tells what is compiled in apart by whether it is embedded, so a
 -- mutant that takes it to be embedded is one no test can tell apart.
 {-# ANN heldCodeOwing ("DisableMutation: ConstConstructor" :: String) #-}
-heldCodeOwing :: Policy -> Map Text Audience -> Modified -> [LicenseName] -> Owing
-heldCodeOwing policy audiences = owingTo policy audiences SectionStatic FormObject
+heldCodeOwing :: Policy -> Map Text Audience -> Form -> Modified -> [LicenseName] -> Owing
+heldCodeOwing policy audiences = owingTo policy audiences SectionStatic
+
+-- | In which form what is ours is, and so the code of others in it, by
+-- whether its outputs hold object code and scripts: what holds neither, such
+-- as a library compiled into a program, is in that program, as object code.
+heldForm :: Bool -> Bool -> Form
+heldForm holdsObject holdsScripts = case (holdsObject, holdsScripts) of
+  (True, True) -> FormBoth
+  (True, False) -> FormObject
+  (False, True) -> FormSource
+  (False, False) -> FormObject
 
 owedVendored :: VendoredCode -> Map Text [Obligation] -> OwedVendored
 owedVendored code owed =
