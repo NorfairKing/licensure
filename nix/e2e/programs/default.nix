@@ -194,11 +194,16 @@ let
       # What it releases, but for the test libraries its packages also build,
       # which hold sydtest.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg)) && pkgs.lib.getName pkg != "smos-e2e") (released sources.smos);
-      ours.packages = ofAuthor "smos";
-      # They declare no license nixpkgs knows, or MIT, but hold no license file
-      # to give its notice with.
-      ours.copyrightHeld = authorHolds [ "smos-stripe-client" "ical" "ical-recurrence" "sydtest" ]
-        // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
+      ours = {
+        packages = ofAuthor "smos";
+        # They declare no license nixpkgs knows, or MIT, but hold no license
+        # file to give its notice with.
+        copyrightHeld = authorHolds [ "smos-stripe-client" "ical" "ical-recurrence" "sydtest" ]
+          // soleAuthor [ "conformance" "cursor-dirforest" "cursor-dirforest-brick" "dirforest" "prometheus-ghc-stats" "prometheus-wai" "template-haskell-reload" "validity-case-insensitive" "validity-network-uri" ];
+        # Its release links to these files of its source rather than copying
+        # them.
+        paths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
+      };
       # Others have contributed to the packages of smos's repository, whose
       # LICENSE is their notice.
       parts = ownSources [ "opt-env-conf" ]
@@ -217,9 +222,6 @@ let
             reason = "It declares no license, but the LICENSE of the smos repository it is in is MIT.";
           };
         });
-      # Its release links to these files of its source rather than copying
-      # them.
-      ours.paths = map (file: builtins.path { path = sources.smos + "/mime/${file}"; }) [ "smos.desktop" "smos.mime-type" ];
     };
     intray = accepted {
       inherit (flakeOf sources.intray) checkPkgs modificationDate;

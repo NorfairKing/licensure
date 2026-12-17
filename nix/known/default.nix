@@ -8,12 +8,12 @@
 builtins.zipAttrsWith
   (name: entries: builtins.foldl'
     (merged: entry:
-      let
-        both = builtins.attrNames (builtins.intersectAttrs merged entry);
-      in
-      if both == [ ] then merged // entry
-      else throw "nix/known: more than one file says ${builtins.concatStringsSep ", " both} of ${name}")
-    { }
+    let
+      both = builtins.attrNames (builtins.intersectAttrs merged entry);
+    in
+    if both == [ ] then merged // entry
+    else throw "nix/known: more than one file says ${builtins.concatStringsSep ", " both} of ${name}")
+  { }
     entries)
   (map import [
     # What code of others the Perl distributions and the system libraries

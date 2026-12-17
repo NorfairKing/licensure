@@ -51,8 +51,8 @@
           (import (hopinion + "/nix/overlay.nix"))
         ];
       };
-      # Only .nix files, and never the cabal2nix-generated ones, which the nix
-      # linters have no say over.
+      # Only .nix files, and never those cabal2nix generates at the top of each
+      # package, which the nix linters have no say over.
       nixSources = pkgs.lib.cleanSourceWith {
         src = ./.;
         filter = path: type:
@@ -60,7 +60,7 @@
             baseName = baseNameOf path;
           in
           (type == "directory" || pkgs.lib.hasSuffix ".nix" baseName) &&
-          baseName != "default.nix";
+          builtins.match "[^/]+/default.nix" (pkgs.lib.removePrefix "${toString ./.}/" (toString path)) == null;
       };
       haskellSources = name: pkgs.lib.cleanSourceWith {
         src = ./${name};
@@ -173,7 +173,7 @@
             ormolu.enable = true;
             nixpkgs-fmt.enable = true;
             nixpkgs-fmt.excludes = [
-              ".*/default.nix"
+              "^[^/]+/default.nix$"
             ];
             cabal2nix.enable = true;
             tagref.enable = true;
