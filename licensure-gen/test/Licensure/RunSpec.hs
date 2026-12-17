@@ -159,7 +159,7 @@ spec =
             }
 
     describe "gatherFulfilInputs" $
-      it "reads the root files and named files of every unpacked source, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
+      it "reads the root files that are there and named files of every unpacked source, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         let record = tmp </> [reldir|store/h-a-changes|]
         ensureDir (record </> [reldir|diffs|])
         writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
@@ -180,6 +180,9 @@ spec =
         ensureDir unpackedDir
         writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
         writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
+        -- A license file at its root that links to one below it, which only
+        -- the top of the source was unpacked of.
+        createFileLink [relfile|doc/LICENSE|] (unpackedDir </> [relfile|LICENSE|])
         ensureDir (unpackedDir </> [reldir|doc|])
         writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
         let spdxDir = tmp </> [reldir|spdx|]

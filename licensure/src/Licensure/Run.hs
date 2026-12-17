@@ -493,12 +493,15 @@ sourceRoot sourcesDir source =
         isDirectory <- doesDirExist dir
         pure (if isDirectory then Just dir else Nothing)
 
--- | By name, rather than in whatever order the file system lists them.
+-- | By name, rather than in whatever order the file system lists them, but
+-- for a link to what is not there, such as to a file below the root of a
+-- source that only the top of was unpacked.
 readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
 readRootFiles root = do
   (_, files) <- listDir root
-  forM (sortOn filename files) $ \file ->
-    (,) (Text.pack (toFilePath (filename file))) <$> SB.readFile (fromAbsFile file)
+  fmap catMaybes $
+    forM (sortOn filename files) $ \file ->
+      fmap ((,) (Text.pack (toFilePath (filename file)))) <$> readFileIfExists file
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)
 readFileIfExists file = whereThere (SB.readFile (fromAbsFile file))
