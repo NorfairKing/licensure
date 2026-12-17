@@ -1,8 +1,8 @@
 { mkDerivation, aeson, aeson-pretty, autodocodec, base, bytestring
 , containers, genvalidity, genvalidity-containers, genvalidity-path
 , genvalidity-sydtest, genvalidity-text, lib, licensure
-, opt-env-conf-test, path, path-io, QuickCheck, sydtest
-, sydtest-discover, text, time
+, licensure-records, opt-env-conf-test, path, path-io, QuickCheck
+, sydtest, sydtest-discover, text, time
 }:
 mkDerivation {
   pname = "licensure-gen";
@@ -16,11 +16,11 @@ mkDerivation {
     genvalidity-text licensure path path-io QuickCheck sydtest text
     time
   ];
-  executableHaskellDepends = [ base ];
+  executableHaskellDepends = [ base licensure-records ];
   testHaskellDepends = [
     aeson-pretty autodocodec base bytestring containers
-    genvalidity-sydtest licensure opt-env-conf-test path path-io
-    QuickCheck sydtest text time
+    genvalidity-sydtest licensure licensure-records opt-env-conf-test
+    path path-io QuickCheck sydtest text time
   ];
   testToolDepends = [ sydtest-discover ];
   homepage = "https://github.com/NorfairKing/licensure#readme";

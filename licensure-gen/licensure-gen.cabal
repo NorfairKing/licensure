@@ -23,6 +23,7 @@ extra-source-files:
     LICENSE
     CHANGELOG.md
     test_resources/cargo/metadata.json
+    test_resources/changes/record.json
     test_resources/documentation.txt
     test_resources/fulfil-problems.txt
     test_resources/fulfilments-invalid-error/notice-file-absolute.txt
@@ -110,6 +111,7 @@ executable licensure-e2e-check
   build-depends:
       base >=4.7 && <5
     , licensure-gen
+    , licensure-records
   default-language: Haskell2010
 
 executable licensure-e2e-golden
@@ -120,6 +122,7 @@ executable licensure-e2e-golden
   build-depends:
       base >=4.7 && <5
     , licensure-gen
+    , licensure-records
   default-language: Haskell2010
 
 executable licensure-e2e-known
@@ -130,6 +133,7 @@ executable licensure-e2e-known
   build-depends:
       base >=4.7 && <5
     , licensure-gen
+    , licensure-records
   default-language: Haskell2010
 
 test-suite licensure-test
@@ -154,6 +158,8 @@ test-suite licensure-test
       Licensure.OptParseSpec
       Licensure.OweSpec
       Licensure.PolicySpec
+      Licensure.Records.BootSpec
+      Licensure.RecordsSpec
       Licensure.RunSpec
       Licensure.ScanSpec
       Licensure.UnpackSpec
@@ -174,6 +180,7 @@ test-suite licensure-test
     , genvalidity-sydtest
     , licensure
     , licensure-gen
+    , licensure-records
     , opt-env-conf-test
     , path
     , path-io

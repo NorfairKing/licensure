@@ -63,6 +63,7 @@ executables:
     - -Wall
     dependencies:
     - licensure-gen
+    - licensure-records
 
   licensure-e2e-known:
     main: E2EKnown.hs
@@ -75,6 +76,7 @@ executables:
     - -Wall
     dependencies:
     - licensure-gen
+    - licensure-records
 
   licensure-e2e-check:
     main: E2ECheck.hs
@@ -87,6 +89,7 @@ executables:
     - -Wall
     dependencies:
     - licensure-gen
+    - licensure-records
 
 tests:
   licensure-test:
@@ -115,6 +118,7 @@ tests:
     - opt-env-conf-test
     - licensure
     - licensure-gen
+    - licensure-records
     - path
     - path-io
     - sydtest
