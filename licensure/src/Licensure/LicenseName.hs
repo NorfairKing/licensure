@@ -303,7 +303,14 @@ parseLicenseName name =
           ("GPL-3.0", LicenseNameGPL3Only),
           ("LGPL-2.0", LicenseNameLGPL2Only),
           ("LGPL-2.1", LicenseNameLGPL21Only),
-          ("LGPL-3.0", LicenseNameLGPL3Only)
+          ("LGPL-3.0", LicenseNameLGPL3Only),
+          ("AGPL-3.0", LicenseNameAGPL3Only),
+          ("GPL-1.0+", LicenseNameGPL1OrLater),
+          ("GPL-2.0+", LicenseNameGPL2OrLater),
+          ("GPL-3.0+", LicenseNameGPL3OrLater),
+          ("LGPL-2.0+", LicenseNameLGPL2OrLater),
+          ("LGPL-2.1+", LicenseNameLGPL21OrLater),
+          ("LGPL-3.0+", LicenseNameLGPL3OrLater)
         ]
       (base, withException) = Text.breakOn " WITH " name
       excepted :: Maybe LicenseName

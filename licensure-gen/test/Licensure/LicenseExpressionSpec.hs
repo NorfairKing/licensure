@@ -88,7 +88,7 @@ spec = do
       parseLicenseExpression "MIT" `shouldBe` Right mit
 
     it "reads a license it does not know as an other one" $
-      parseLicenseExpression "GPL-2.0+" `shouldBe` Right (leaf (LicenseNameOther "GPL-2.0+"))
+      parseLicenseExpression "LicenseRef-Unknown" `shouldBe` Right (leaf (LicenseNameOther "LicenseRef-Unknown"))
 
     it "reads a license with an exception as one license" $
       parseLicenseExpression "Apache-2.0 WITH LLVM-exception OR MIT"

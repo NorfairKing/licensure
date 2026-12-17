@@ -35,8 +35,8 @@ spec = do
         `shouldBe` LicenseNameOther "LicenseRef-Some-Notice"
 
     it "reads the identifiers SPDX deprecated as the licenses they meant" $
-      map parseLicenseName ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0"]
-        `shouldBe` [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only]
+      map parseLicenseName ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0", "AGPL-3.0", "GPL-1.0+", "GPL-2.0+", "GPL-3.0+", "LGPL-2.0+", "LGPL-2.1+", "LGPL-3.0+"]
+        `shouldBe` [LicenseNameGPL2Only, LicenseNameGPL3Only, LicenseNameLGPL2Only, LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameAGPL3Only, LicenseNameGPL1OrLater, LicenseNameGPL2OrLater, LicenseNameGPL3OrLater, LicenseNameLGPL2OrLater, LicenseNameLGPL21OrLater, LicenseNameLGPL3OrLater]
 
     it "reads a license with an exception it knows as that license with that exception" $
       map parseLicenseName ["GPL-3.0-or-later WITH GCC-exception-3.1", "Apache-2.0 WITH LLVM-exception", "LicenseRef-Some-Notice WITH Bison-exception-2.2"]
