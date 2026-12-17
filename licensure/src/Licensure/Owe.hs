@@ -42,7 +42,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct, wholeGrants)
 import qualified Licensure.License as License
 import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
@@ -1066,6 +1066,9 @@ unneededTermsProblems manifest packages =
 -- into is offered under their license, beside a part in that whole, or code
 -- of others it holds, whose license may not be: licensure takes everything
 -- compiled or loaded into what is distributed as one whole.
+-- None is refused where the whole may be under one license that every
+-- license in it permits and that one of them asks for, or lets the whole be
+-- under instead of itself.
 -- Whether a license permits that is a question of the form what it covers is
 -- in, which licensure takes the code of others a part holds to be in
 -- wherever the part is.
@@ -1087,8 +1090,22 @@ combinationProblems policy parts =
         ]
       licensesOf :: OwedPart -> [LicenseName]
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
+      -- A license that asks for the whole to be under it may let it be under
+      -- others instead, as the EUPL does under those its appendix lists.
+      insteadOf :: OwedPart -> [LicenseName]
+      insteadOf part =
+        [ license
+        | target <- targetsOf part,
+          grant <- wholeGrants (licenseUnder policy target) (owedPartForm part),
+          WholeLicensesOnly licenses <- [wholeGrantLicenses grant],
+          license <- licenses
+        ]
+      permittedByEvery :: LicenseName -> Bool
+      permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
+      underOne = any permittedByEvery (concatMap targetsOf whole ++ concatMap insteadOf whole)
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
-      | part <- whole,
+      | not underOne,
+        part <- whole,
         target <- targetsOf part,
         other <- whole,
         license <- licensesOf other,

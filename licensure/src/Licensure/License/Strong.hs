@@ -40,9 +40,8 @@ eupl12 =
               clause "Article 5, Copyleft clause, as Article 1 counts access over a network" (networkInteraction .&& combined .&& notC conveyed) (obliges (ObligationOfProgram (OfProgramCombinedUnder LicenseNameEUPL12)))
             ]
           ],
-      -- Its appendix lists the GPL 2 and 3 and the AGPL 3 among the
-      -- compatible licenses.
-      licenseWholeGrants = [permitsWholeUnder "Article 5, Compatibility clause" WholeFormsAny (WholeLicensesOnly gpl2Family)],
+      -- Of the compatible licenses its appendix lists, those licensure knows.
+      licenseWholeGrants = [permitsWholeUnder "Article 5, Compatibility clause" WholeFormsAny (WholeLicensesOnly (gpl2Family ++ [LicenseNameLGPL21Only, LicenseNameLGPL21OrLater, LicenseNameLGPL3Only, LicenseNameLGPL3OrLater, LicenseNameMPL2]))],
       licenseVersions = []
     }
 

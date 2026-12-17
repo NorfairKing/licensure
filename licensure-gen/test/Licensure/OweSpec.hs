@@ -1328,6 +1328,27 @@ spec = do
               ]
           )
 
+    it "accepts parts in one whole that may all be under a license one of them lets the whole be under instead of its own" $
+      fmap
+        (const ())
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
+                    (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]}
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right ()
+
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
