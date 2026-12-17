@@ -230,27 +230,40 @@ spec resultsDir modificationDate = do
         )
         `shouldBe` (True, False)
 
+  -- Each with what each problem it reports says, in order, and no other, so
+  -- that a fixture that fails for another reason as well does not pass.
+  -- Only part of what a problem says is given where the rest names a store
+  -- path.
   describe "failures"
     $ forM_
-      [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
-        ("dlopen-under-gpl", "libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
-        ("relinkable", "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"),
-        ("unknown-path", "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."),
-        ("stale-override", "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."),
-        ("non-ascii-problem", "naïve-part: it is overridden, but is not part of what is distributed any more"),
-        ("stale-fulfilment", "nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."),
-        ("missing-library", "needs libGL.so.1, which is in none of:"),
-        ("stale-system-library", "systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."),
-        ("undated-changes", "tool: its licenses ask for the date of the changes made to it, so give the date by which they were made"),
-        ("stale-form", "tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."),
-        ("stale-use", "tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."),
-        ("plugin-library-not-found", "/lib/libplugin.so needs libchained.so, which is in none of:")
+      [ ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
+        ("dlopen-under-gpl", ["libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
+        ("relinkable", ["libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"]),
+        ("unknown-path", ["is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."]),
+        ("stale-override", ["nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."]),
+        ("non-ascii-problem", ["naïve-part: it is overridden, but is not part of what is distributed any more"]),
+        ("stale-fulfilment", ["nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."]),
+        ("missing-library", ["needs libGL.so.1, which is in none of:"]),
+        ("stale-system-library", ["systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]),
+        ( "undated-changes",
+          [ Text.unpack (Text.concat [name, ": its licenses ask for the date of the changes made to it, so give the date by which they were made"])
+          | -- GCC, its runtime and glibc are what nixpkgs builds them from,
+            -- changed, as much as the tool is.
+            name <- ["gcc", "glibc", "tool", "xgcc"]
+          ]
+        ),
+        ("stale-form", ["tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."]),
+        ("stale-use", ["tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."]),
+        ("plugin-library-not-found", ["/lib/libplugin.so needs libchained.so, which is in none of:"])
       ]
-    $ \(failure, message) ->
-      it (unwords ["refuses", failure, "saying why"]) $ do
+    $ \(failure, messages) ->
+      it (unwords ["refuses", failure, "saying why, and for nothing else"]) $ do
         logFile <- parseRelFile (concat ["failures/", failure, ".log"])
         logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> logFile))
-        Text.unpack logged `shouldContain` message
+        let problems = filter (not . Text.null) (Text.lines logged)
+        -- Each problem as the message it should say, where it says that.
+        let saying = zipWith (\message problem -> if Text.pack message `Text.isInfixOf` problem then message else Text.unpack problem) messages problems
+        (saying, length problems) `shouldBe` (messages, length messages)
 
   it "unpacks the license files at the root of a source whatever its tarball names its members from, and nothing below them" $ do
     license <- doesFileExist (resultsDir </> [relfile|dotted-source/LICENSE|])

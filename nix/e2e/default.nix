@@ -234,9 +234,10 @@ let
       given = lib.concatMap (act: act.gives) (builtins.attrValues acts);
       copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
-    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" ] // {
+    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
       inherit acts copyrightHeld;
-      parts = fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { });
+      # But for the fixtures it does not hold, whose entries would be stale.
+      parts = removeAttrs (fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { })) (args.without or [ ]);
     });
 
   pluginObligations = pkgs.licensure.stages.obligations {
@@ -442,7 +443,8 @@ let
       in
       obligationsOf {
         packages = [ (mkApp { spliced = libgpl; }) ];
-        extraRoots = [ tool libgpl ];
+        extraRoots = [ libgpl ];
+        without = [ "tool" ];
         parts.libgpl = fixturePart // { use = { is = "dynamic"; reason = "The app loads it with dlopen."; }; };
       };
     # A library under the LGPL compiled into what is ours, for recipients who
@@ -454,6 +456,8 @@ let
     unknown-path =
       obligationsOf {
         packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
+        extraRoots = [ ];
+        without = [ "tool" ];
       };
     stale-override =
       obligationsOf {
@@ -488,12 +492,12 @@ let
     stale-form =
       obligationsOf {
         packages = [ app ];
-        parts.tool.form = { is = "object"; reason = "It is a program."; };
+        parts.tool = fixturePart // { form = { is = "object"; reason = "It is a program."; }; };
       };
     stale-use =
       obligationsOf {
         packages = [ app ];
-        parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
+        parts.tool = fixturePart // { use = { is = "shipped"; reason = "It is shipped."; }; };
       };
   };
 

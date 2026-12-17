@@ -72,7 +72,7 @@ spec = do
           Just license <- [licenseFor name],
           TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}],
           not (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl] && ActConvey `elem` acts),
-          Just (TermsForbidden acts) /= fmap (\license -> evaluate license activity {activityCommercial = CommercialNone}) (licenseFor name)
+          Just (TermsForbidden acts) /= fmap (\uncharged -> evaluate uncharged activity {activityCommercial = CommercialNone}) (licenseFor name)
         ]
           `shouldBe` []
 
