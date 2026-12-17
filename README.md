@@ -3,6 +3,13 @@
 Check that what a set of Nix packages distributes may be distributed, and write
 what a licenses page needs to list.
 
+Status: experimental.
+
+licensure is a tool, not legal advice: it tells what the licenses of what
+you distribute ask, from what nixpkgs and your entries say of them, and a
+pass depends on what is listed under [What a pass depends on](#what-a-pass-depends-on).
+Have what it finds reviewed by someone who can give legal advice.
+
 licensure holds you to what you do, and not to what others did:
 
 - what you make, your program with everything compiled into it or loaded
