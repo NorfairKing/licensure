@@ -203,6 +203,10 @@ spec resultsDir modificationDate = do
     [partText part | part <- licensesShipped licenses, partName part == "doc-licensed"]
       `shouldBe` [Just "Copyright (c) 2026 Deep Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software, to deal in it without restriction.\n"]
 
+  it "passes the example of the README, listing GCC's runtime it compiles in" $ do
+    licenses <- licensesAt [relfile|readme-example/licenses.json|]
+    "gcc" `elem` map partName (licensesStatic licenses) `shouldBe` True
+
   describe "acts" $ do
     it "walks each act from what it gives and its own extra roots alone" $ do
       parts <- obligationsAt [relfile|acts-roots/obligations.json|]

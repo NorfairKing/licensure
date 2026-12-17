@@ -42,6 +42,75 @@ is more than one.
 It reports every problem at once, including any declaration of yours that no
 longer changes anything for any act.
 
+For example, to check what a flake gives its customers as a check, for a C
+program of yours that holds no code of others:
+
+<!-- [check:tag ReadmeExample] nix/e2e/default.nix builds this example's
+arguments over a program like it, so keep the two in step. -->
+```nix
+{
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    licensure.url = "github:NorfairKing/licensure";
+  };
+  outputs = { self, nixpkgs, licensure }:
+    let
+      pkgs = import nixpkgs {
+        system = "x86_64-linux";
+        overlays = [ licensure.overlays.default self.overlays.default ];
+      };
+    in
+    {
+      checks.x86_64-linux.licenses = pkgs.licensure.licenses {
+        # Those who receive what you distribute.
+        audiences.customers = { };
+        # What you hand on, and to whom.
+        acts.release = {
+          gives = [ pkgs.myapp ];
+          to = [ "customers" ];
+        };
+        # What is yours, and that no one else holds any of its copyright.
+        ours = {
+          packages = [ "myapp" ];
+          copyrightHeld.myapp = "No one else has contributed to it.";
+        };
+        # What someone found looking through its source.
+        parts.myapp.vendored = {
+          code = [ ];
+          reason = "Its source holds no code of other projects.";
+        };
+        # How you meet what the licenses of GCC's runtime and glibc ask that no
+        # licenses page can show.
+        policy.declared = {
+          noFurtherRestrictions = "Our terms restrict nothing the licenses of its parts permit.";
+          noConflictingObligations = "No patent license or other obligation binds us about any part.";
+          runtimeNotices = "myapp shows no copyright notices as it runs.";
+          changesLicensed = "Every change made to a part is nixpkgs', under its MIT license.";
+          buildScripts = "We publish the flake every part is built from.";
+          eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
+        };
+        # import nixpkgs keeps no date of its revision, which some licenses
+        # ask for with the changes nixpkgs made.
+        modificationDate = nixpkgs.lastModifiedDate;
+      };
+    };
+}
+```
+
+`nix build .#checks.x86_64-linux.licenses` then builds `licenses.json`.
+Until all of that is said, it fails, listing everything it cannot tell or that
+cannot be met, each with what would resolve it, such as:
+
+```
+myapp: licensure cannot see what code of other projects it holds, so say in
+its vendored what someone found looking through its source, saying how.
+```
+
+Once it passes, have a licenses page read the `licenses.json` it builds, and
+ship that page with what it refers to.
+
+Every argument, with its default:
+
 ```nix
 licenses = pkgs.licensure.licenses {
   # Those we give what is distributed, by a name of our choosing, with what

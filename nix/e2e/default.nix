@@ -381,6 +381,44 @@ let
     policy.declared = policy.declared // declared;
   };
 
+  # [check:ref ReadmeExample] The example of the README, over a program like
+  # the one it imagines.
+  readmeExample =
+    let
+      myapp = stdenv.mkDerivation {
+        pname = "myapp";
+        version = "1";
+        dontUnpack = true;
+        buildPhase = "echo 'int main(void) { return 0; }' > main.c && $CC main.c -o myapp";
+        installPhase = "install -D myapp $out/bin/myapp";
+        meta.license = lib.licenses.mit;
+      };
+    in
+    pkgs.licensure.licenses {
+      audiences.customers = { };
+      acts.release = {
+        gives = [ myapp ];
+        to = [ "customers" ];
+      };
+      ours = {
+        packages = [ "myapp" ];
+        copyrightHeld.myapp = "No one else has contributed to it.";
+      };
+      parts.myapp.vendored = {
+        code = [ ];
+        reason = "Its source holds no code of other projects.";
+      };
+      policy.declared = {
+        noFurtherRestrictions = "Our terms restrict nothing the licenses of its parts permit.";
+        noConflictingObligations = "No patent license or other obligation binds us about any part.";
+        runtimeNotices = "myapp shows no copyright notices as it runs.";
+        changesLicensed = "Every change made to a part is nixpkgs', under its MIT license.";
+        buildScripts = "We publish the flake every part is built from.";
+        eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
+      };
+      inherit modificationDate;
+    };
+
   # What licensure refuses, each of which licensure-e2e-check reads the
   # failure of, for what licensure says.
   failures = {
@@ -495,6 +533,7 @@ let
       parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     };
     "haskell/obligations.json" = haskellObligations;
+    "readme-example/licenses.json" = readmeExample;
     # A license file below the root of a source, which its entry names.
     "deeper-notice/licenses.json" = fulfilOf {
       obligations = obligationsOf {
