@@ -199,6 +199,7 @@ spec = do
                     ("some-python-tool", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Only the bytecode compiled from its scripts is shipped.")}),
                     ("a-rust-program", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."})
                   ],
+              manifestKnownLicenseTerms = Map.singleton "LicenseRef-Genitor" (LicenseTerms AsksNotice "It grants copying provided the author's name and its copyright notice are kept."),
               manifestKnown =
                 Map.fromList
                   [ ( "xz",

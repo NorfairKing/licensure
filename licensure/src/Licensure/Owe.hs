@@ -273,7 +273,9 @@ data ActOwed = ActOwed
 
 owedInAct :: Manifest -> OweInputs -> ActOwed
 owedInAct manifest inputs =
-  let policy = manifestPolicy manifest
+  let -- What licenses licensure does not know of ask, as the policy declares
+      -- it, and else as licensure knows it.
+      policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
       overrideOf :: Package -> (PartOverride, Origin)

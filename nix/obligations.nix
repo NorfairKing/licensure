@@ -63,6 +63,9 @@
   # What licensure knows about parts many users distribute, for those that
   # parts does not name. [ref:Known]
 , knownParts ? (import ./known.nix).parts
+  # What licensure knows that licenses it does not know of ask, for those
+  # the policy does not declare. [ref:Known]
+, knownLicenseTerms ? (import ./known.nix).licenseTerms
 }:
 let
   givenActs =
@@ -200,6 +203,7 @@ let
       })
       givenActs;
     known = knownParts;
+    inherit knownLicenseTerms;
     inherit (walk) packages;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;

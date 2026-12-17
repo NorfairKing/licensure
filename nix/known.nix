@@ -905,6 +905,8 @@ in
     };
   };
 
+  licenseTerms = import ./known/license-terms.nix;
+
   fulfilments = entries.fulfilments // {
     gcc = gccFulfilments;
     xgcc = gccFulfilments;

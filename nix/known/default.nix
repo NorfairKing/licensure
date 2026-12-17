@@ -14,6 +14,8 @@ builtins.zipAttrsWith
     ./perl-3.nix
     ./system-1.nix
     ./system-2.nix
+    # What builds PostgreSQL that puts nothing into libpq.
+    ./postgresql.nix
     # Where the notices of the parts themselves are.
     ./notices.nix
     # That their sources are all of them.

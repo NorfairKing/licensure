@@ -1229,6 +1229,21 @@ spec = do
         noInputs
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameWith (LicenseNameOther "LicenseRef-Notice") ExceptionNameLLVM] True False])
 
+    it "lists what is owed under a license licensure knows the terms of, as the policy declares where it declares them, and reports none of them that nothing is under" $ do
+      let manifest =
+            emptyManifest
+              { manifestKnownLicenseTerms =
+                  Map.fromList
+                    [ ("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept."),
+                      ("LicenseRef-Elsewhere", LicenseTerms AsksNothing "No part here is under it.")
+                    ],
+                manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (LicenseNameOther "LicenseRef-Notice")]}]
+              }
+      run manifest noInputs
+        `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] True False])
+      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNothing "We read it to ask nothing.")}} noInputs
+        `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] False False])
+
     it "reports a declaration of a license no part is under, or that licensure knows" $
       run
         emptyManifest

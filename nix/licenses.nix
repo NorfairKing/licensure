@@ -44,6 +44,7 @@ let
     inherit acts packages audiences extraRoots policy systemLibraries;
     inherit (split) isOurs copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
+    knownLicenseTerms = known.licenseTerms or { };
   };
 in
 fulfil

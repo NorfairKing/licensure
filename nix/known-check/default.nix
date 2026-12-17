@@ -192,21 +192,11 @@ pkgs.licensure.stages.fulfil {
         notSoldAlone = "This check distributes nothing, and sells nothing.";
         distinctName = "This check distributes nothing, and names nothing it runs licensure over as anything else.";
       };
-      licenseTerms = {
-        "LicenseRef-Niemann-Sorting-and-Searching" = { asks = "nothing"; reason = "PostgreSQL's rbtree.c quotes its terms: source code, when part of a software project, may be used freely without reference to the author."; };
-        "LicenseRef-Gary-Brown-CRC32" = { asks = "nothing"; reason = "util-linux's crc32.c says it may be used, or code or tables extracted from it, as desired without restriction."; };
-        "LicenseRef-Genitor" = { asks = "notice"; reason = "PostgreSQL's geqo_erx.c grants copying it for free distribution, provided the author's name and its copyright notice are included in any copy."; };
-        "LicenseRef-BSD-5-Clause-Peter-Wemm" = { asks = "notice"; reason = "libbsd's setproctitle man page permits redistribution and modification provided its copyright notice, conditions and disclaimer are reproduced."; };
-        "LicenseRef-Venema-logdaemon" = { asks = "notice"; reason = "Linux-PAM's pam_access.c permits redistribution and use in source and binary forms provided its entire copyright notice is duplicated in all copies."; };
-        "LicenseRef-Linux-PAM" = { asks = "notice"; reason = "tcb's copies of pam_unix permit redistribution provided the copyright notice, conditions and disclaimer are reproduced, and that the authors' names do not endorse what is derived from it, or else the GPL."; };
-      };
+      # As its own, so that one that no part is under any more is reported.
+      licenseTerms = known.licenseTerms;
     };
     isOurs = name: builtins.elem name selfPolicy.ours.packages;
-    # What postgresql-libpq-pkgconfig is built with for pkg-config, which a
-    # program that loads libpq as a shared library compiles none of.
-    parts = known.parts // lib.genAttrs [ "c-ares" "libedit" "libev" ] (_: {
-      use = { is = "none"; reason = "It is only in the build environment of postgresql-libpq-pkgconfig, and libpq is loaded as a shared library."; };
-    }) // lib.genAttrs [ "llvm" "libpfm" "python3" ] (_: {
+    parts = known.parts // lib.genAttrs [ "llvm" "libpfm" "python3" ] (_: {
       use = { is = "none"; reason = "Only the server of postgresql links against LLVM, which links against libpfm and Python, for its JIT; what is distributed holds only its lib output, libpq, which links against none of them."; };
     }) // {
       licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };
@@ -214,6 +204,7 @@ pkgs.licensure.stages.fulfil {
       licensure-known-system.vendored = { code = [ ]; reason = "It is the one script written for this check."; };
     };
     knownParts = { };
+    knownLicenseTerms = { };
   };
   # Written for this check, under licensure's own license.
   # [check:ref GccSources]

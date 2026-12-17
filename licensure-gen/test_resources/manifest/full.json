@@ -87,6 +87,12 @@
       ]
     }
   },
+  "knownLicenseTerms": {
+    "LicenseRef-Genitor": {
+      "asks": "notice",
+      "reason": "It grants copying provided the author's name and its copyright notice are kept."
+    }
+  },
   "opaque": [
     "a-rust-program"
   ],

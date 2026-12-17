@@ -181,6 +181,7 @@ emptyManifest =
       manifestPackages = [],
       manifestParts = Map.empty,
       manifestKnown = Map.empty,
+      manifestKnownLicenseTerms = Map.empty,
       manifestExtraParts = [],
       manifestOpaque = [],
       manifestCargoMetadata = [],

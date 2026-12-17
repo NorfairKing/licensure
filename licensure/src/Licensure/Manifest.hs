@@ -49,7 +49,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
 import Licensure.License (Form)
-import Licensure.Policy (Audience, Policy)
+import Licensure.Policy (Audience, LicenseTerms, Policy)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -67,6 +67,11 @@ data Manifest = Manifest
     -- It is about parts that many users distribute and need not be about any
     -- part this user does, so no entry of it is ever stale.
     manifestKnown :: !(Map Text PartOverride),
+    -- | What licensure knows that licenses it does not know of ask, by the
+    -- names parts give them, for those the policy does not declare.
+    -- Like what it knows of parts, it need not be about any part this user
+    -- distributes, so no term of it is ever unneeded.
+    manifestKnownLicenseTerms :: !(Map Text LicenseTerms),
     -- | Parts no walk finds.
     manifestExtraParts :: ![ExtraPart],
     -- | The names of packages whose dependencies are vendored in a way no walk
@@ -124,6 +129,7 @@ manifestCodec =
       <*> requiredField "packages" "Every package found" .= manifestPackages
       <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
       <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
+      <*> optionalFieldWithOmittedDefault "knownLicenseTerms" mempty "What licensure knows that licenses it does not know of ask, by name" .= manifestKnownLicenseTerms
       <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
       <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
       <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
