@@ -135,7 +135,7 @@ fulfilmentFor fulfilments name version =
 -- says anything of it, or else licensure.
 noticeOrigin :: Fulfilment -> Origin
 noticeOrigin user
-  | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) || isJust (fulfilmentReason user) = OriginUser
+  | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) = OriginUser
   | otherwise = OriginKnown
 
 -- | Whether a fulfilment is about a version of its part: every version, or
@@ -174,10 +174,10 @@ fulfilPart inputs date (fulfilment, user) part =
           any (`elem` expressionLeaves chosenFrom) namedFor,
           not (any (`elem` owedPartLicenses part) namedFor)
         ]
-      -- Those left that are all named for licenses it is used under are its
-      -- notice, without anyone choosing them.
+      -- Those left, but for those excluded, that are all named for licenses it
+      -- is used under are its notice, without anyone choosing them.
       namedForChosen =
-        case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` otherChoices] of
+        case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` excluded] of
           files@(_ : _)
             | isJust (owedPartChosenFrom part),
               all (any (`elem` owedPartLicenses part) . licensesNamedBy) files ->

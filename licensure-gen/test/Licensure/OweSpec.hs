@@ -1509,6 +1509,36 @@ spec = do
                 }
           ]
 
+    it "accepts code under an exception for object code in a whole under another license only as object code" $
+      map
+        ( \override ->
+            void
+              ( run
+                  emptyManifest
+                    { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramRuntimeNotices : gplCombinedDeclared]) Map.empty,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                            { packageOurs = True,
+                              packageDistributed = True
+                            },
+                          (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
+                          (static "excepted") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]}
+                        ],
+                      manifestParts = maybe Map.empty (\form -> Map.singleton "excepted" emptyPartOverride {partOverrideForm = Just (FormOverride form "As this test says.")}) override
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [Nothing, Just FormSource]
+        `shouldBe` [ Right (),
+                     Left
+                       [ OweProblemCombinationRefused "excepted" LicenseNameGPL2Only "gpl" (Refusal LicenseNameGPL3Only [WholeGrant LicenseNameGPL3Only "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]),
+                         OweProblemCombinationRefused "gpl" LicenseNameGPL3Only "excepted" (Refusal (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) [])
+                       ]
+                   ]
+
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
         emptyManifest
@@ -3031,6 +3061,32 @@ spec = do
                   )
               )
           ]
+
+    it "takes no one to use the code of others in what is ours over a network where an override of what is ours says they never interact with it" $
+      fmap
+        (map (map owedVendoredOwedTo . owedPartVendored) . unObligations)
+        ( alone
+            emptyManifest
+              { manifestAudiences = Map.singleton "users" recipients {audienceNetwork = NetworkInteraction, audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
+                manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (cLibrary "ours")
+                      { packageOurs = True,
+                        packageDistributed = True
+                      }
+                  ],
+                manifestParts =
+                  Map.singleton
+                    "ours"
+                    emptyPartOverride
+                      { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
+                        partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
+                      }
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours-1"], oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]}
+        )
+        `shouldBe` Right [[Map.singleton "users" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]]]
 
     it "takes no one to use an extra part, or the code of others a part holds, over a network where an override says they never interact with it" $ do
       let neverInteract = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")

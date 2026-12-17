@@ -201,15 +201,16 @@ spec = do
                 FulfilProblemAmbiguous "unnamed" ["LICENSE", "COPYING"]
               ]
 
-    it "lists a part whose licenses left a choice with the license files named for its choice, or the one license file left" $
+    it "lists a part whose licenses left a choice with the license files named for its choice, but for those excluded, or the one license file left" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
           chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
-            (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone"])
+            (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone", chosen "excluding"])
             emptyFulfilments
               { fulfilmentsParts =
                   Map.fromList
                     [ ("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYRIGHT", "LICENSE-MIT"]}),
+                      ("excluding", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["COPYING"]}),
                       ("alone", emptyFulfilment {fulfilmentReason = Just "It is ours to say something of."})
                     ]
               }
@@ -219,7 +220,8 @@ spec = do
                     [ (StorePath "/src/named", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("README", "read me")] []),
                       (StorePath "/src/generic", source [("LICENSE", "mit"), ("LICENSE-APACHE", "apache")] []),
                       (StorePath "/src/chosen", source [("COPYRIGHT", "who"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
-                      (StorePath "/src/alone", source [("LICENSE-MIT", "mit")] [])
+                      (StorePath "/src/alone", source [("LICENSE-MIT", "mit")] []),
+                      (StorePath "/src/excluding", source [("COPYING", "its programs'"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] [])
                     ]
               }
             `shouldBe` Right
@@ -227,6 +229,7 @@ spec = do
                 { licensesStatic =
                     [ Part "alone" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "chosen" "1" [LicenseNameMIT] (Just "who\nmit") [] [] Nothing,
+                      Part "excluding" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "generic" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
                     ]

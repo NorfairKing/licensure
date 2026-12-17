@@ -43,7 +43,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct, wholeGrants)
+import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import qualified Licensure.License as License
 import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
@@ -1138,12 +1138,11 @@ combinationProblems policy parts =
       permittedByEvery :: LicenseName -> Bool
       permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
       targets = concatMap targetsOf whole
-      -- A whole is under one version of a license, as a license of every
-      -- version after one lets each part in it take another.
-      versionsOf :: LicenseName -> [LicenseName]
-      versionsOf license = license : License.licenseVersions (licenseUnder policy license)
-      singleVersions = [version | license <- targets ++ concatMap (wholeAlternatives policy) targets, version <- versionsOf license, null (License.licenseVersions (licenseUnder policy version))]
-      underOne = any permittedByEvery singleVersions
+      -- What the whole may be under: one version of any license, as a license
+      -- of every version after one lets each part in it take another, which
+      -- every license in it permits, as the EUPL does of the licenses its
+      -- appendix lists, for one.
+      underOne = any permittedByEvery (filter (null . License.licenseVersions . licenseUnder policy) (targets ++ knownLicenseNames))
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
       | not underOne,
         part <- whole,
@@ -1152,20 +1151,6 @@ combinationProblems policy parts =
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
-
--- | The licenses that a license which asks for the whole of what its code is
--- in to be under it lets that whole be under instead, as the EUPL does under
--- those its appendix lists.
--- Every license that asks that lets the whole be under others in any form,
--- so a mutant that asks of another form is one no test can tell apart.
-{-# ANN wholeAlternatives ("DisableMutation: ConstConstructor" :: String) #-}
-wholeAlternatives :: Policy -> LicenseName -> [LicenseName]
-wholeAlternatives policy target =
-  [ license
-  | grant <- wholeGrants (licenseUnder policy target) FormBoth,
-    WholeLicensesOnly licenses <- [wholeGrantLicenses grant],
-    license <- licenses
-  ]
 
 -- | The declarations of how we meet what no licenses page can that nothing
 -- owed asks for: no part listed, and no part refused, under any choice its
