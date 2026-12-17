@@ -40,7 +40,7 @@ let
   split = entries { inherit ours parts extraParts; };
   firstStage = obligations {
     inherit acts audiences policy systemLibraries;
-    inherit (split) isOurs copyrightHeld ourPaths extraParts parts;
+    inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
   };

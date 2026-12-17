@@ -107,6 +107,9 @@ let
 in
 {
   inherit isOurs;
+  # The names of what is ours, where they are a list, each of which must name
+  # a package some act finds.
+  ourPackageNames = if builtins.isList ourPackages then ourPackages else [ ];
   copyrightHeld = checkedOurs.copyrightHeld or { };
   ourPaths = checkedOurs.paths or [ ];
   extraParts = map (extra: extra.listed) (builtins.attrValues extras);

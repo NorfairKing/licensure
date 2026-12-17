@@ -35,6 +35,9 @@
   # Packages of ours, by package name, which we build, so that what they are
   # built with and compile in is ours to account for.
 , isOurs ? _: false
+  # The names isOurs was given as, where it was a list, each of which must name
+  # a package some act finds, so that a misspelt one fails.
+, ourPackageNames ? [ ]
   # Packages whose whole copyright we hold, by package name, each with how we
   # know, so that their own licenses do not bind us.
 , copyrightHeld ? { }
@@ -200,8 +203,13 @@ let
         --out-dir "$out"
     '';
 
+  unfoundOurs = builtins.filter (name: !(builtins.any (package: package.name == name) walk.packages)) ourPackageNames;
+  manifest =
+    if unfoundOurs != [ ]
+    then throw "licensure: ours.packages names ${builtins.concatStringsSep ", " unfoundOurs}, which no act finds"
+    else manifestJSON;
   # [check:ref ManifestFormat]
-  manifest = builtins.toJSON {
+  manifestJSON = builtins.toJSON {
     audiences = checkedAudiences;
     policy = only "policy" [ "declared" "licenseTerms" ] policy;
     inherit parts extraParts copyrightHeld systemLibraries;
