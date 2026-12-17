@@ -3,10 +3,13 @@
 # Each key a user's own entry for a part says replaces that key here, and the
 # rest of the entry here stays.
 #
-# Every entry is about the versions someone looked at, and an override of
-# licenses about the outputs its reason holds for, so that a part of another
-# version, or with other outputs in the runtime closure, falls back to what
-# nixpkgs says, and fails until someone looks again.
+# Every entry of a part's licenses or vendored, and
+# every one that takes a whole directory of a source to be the part's own, is
+# about the versions someone looked at, and an override of licenses about the
+# outputs its reason holds for, so that a part of another version, or with
+# other outputs in the runtime closure, falls back to what nixpkgs says, and
+# fails until someone looks again. One that names each file of a part's own
+# needs none, as any file it does not name fails.
 # What it says about how a part is used only applies where licensure cannot
 # tell otherwise.
 #
@@ -465,33 +468,71 @@ in
     };
     bytes.cSources.own = [ "cbits/i2d.c" ];
     # Boot libraries of GHC.
-    bytestring.cSources.own = [ "cbits/" "include/" ];
-    containers.cSources.own = [ "include/containers.h" ];
-    directory.cSources.own = [ "System/Directory/Internal/" ];
-    # The ghc library, which nixpkgs builds as GHC itself.
-    ghc.cSources.own = [ "./" ];
-    ghc-heap.cSources.own = [ "cbits/" ];
-    process.cSources.own = [ "cbits/" "include/" ];
-    semaphore-compat.cSources.own = [ "cbits/" ];
-    text.cSources = {
-      own = [ "cbits/" ];
-      vendored = [
-        { name = "simdutf, with code of PyTorch"; licenses = [ "MIT" "BSD-3-Clause" ]; files = [ "simdutf/" ]; }
-      ];
+    # Each that takes a whole directory to be its own is about the versions
+    # someone looked through, as code of others added to one would otherwise
+    # be taken to be its own unseen. [ref:Known]
+    bytestring = {
+      versions = [ "0.12.2.0" ];
+      cSources.own = [ "cbits/" "include/" ];
     };
-    time.cSources.own = [ "lib/cbits/" "lib/include/" ];
+    containers.cSources.own = [ "include/containers.h" ];
+    directory = {
+      versions = [ "1.3.10.1" ];
+      cSources.own = [ "System/Directory/Internal/" ];
+    };
+    # The ghc library, which nixpkgs builds as GHC itself.
+    ghc = {
+      versions = [ "9.10.3" "9.12.4.20261102" ];
+      cSources.own = [ "./" ];
+    };
+    ghc-heap = {
+      versions = [ "9.12.4.20261102" ];
+      cSources.own = [ "cbits/" ];
+    };
+    process = {
+      versions = [ "1.6.30.0" ];
+      cSources.own = [ "cbits/" "include/" ];
+    };
+    semaphore-compat = {
+      versions = [ "2.0.1" ];
+      cSources.own = [ "cbits/" ];
+    };
+    text = {
+      versions = [ "2.1.4" ];
+      cSources = {
+        own = [ "cbits/" ];
+        vendored = [
+          { name = "simdutf, with code of PyTorch"; licenses = [ "MIT" "BSD-3-Clause" ]; files = [ "simdutf/" ]; }
+        ];
+      };
+    };
+    time = {
+      versions = [ "1.14" ];
+      cSources.own = [ "lib/cbits/" "lib/include/" ];
+    };
     unix = {
+      versions = [ "2.8.8.0" ];
       cSources.own = [ "cbits/" "include/" ];
       reason = "Its execvpe.c compiles its derivative of BSD's execvp only where the C library has no execvpe, which glibc and musl have.";
     };
-    ghc-bignum.cSources.own = [ "cbits/" "include/" ];
-    ghc-internal.cSources = {
-      own = [ "cbits/" "include/" ];
-      vendored = [
-        { name = "MD5 by Colin Plumb"; licenses = [ "publicDomain" ]; files = [ "cbits/md5.c" "include/md5.h" ]; }
-      ];
+    ghc-bignum = {
+      versions = [ "1.3" ];
+      cSources.own = [ "cbits/" "include/" ];
     };
-    ghc-prim.cSources.own = [ "cbits/" ];
+    ghc-internal = {
+      versions = [ "9.1204.0" ];
+      cSources = {
+        own = [ "cbits/" "include/" ];
+        vendored = [
+          { name = "MD5 by Colin Plumb"; licenses = [ "publicDomain" ]; files = [ "cbits/md5.c" "include/md5.h" ]; }
+        ];
+      };
+    };
+    ghc-prim = {
+      versions = [ "0.13.0" ];
+      cSources.own = [ "cbits/" ];
+    };
+    rts.versions = [ "1.0.3" ];
     rts.cSources = {
       own = [ "./" ];
       vendored = [
@@ -709,6 +750,7 @@ in
     };
     # The files of GHC itself, and a header of macros of containers, a library
     # of GHC under the same license and copyright holder.
+    ghc-lib-parser.versions = [ "9.12.3.20251228" ];
     ghc-lib-parser.cSources.own = [
       "compiler/Bytecodes.h"
       "compiler/ClosureTypes.h"

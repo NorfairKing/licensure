@@ -172,7 +172,13 @@ let
     installPhase = "mkdir $out";
     meta.license = lib.licenses.mit;
   };
+  # Every entry that takes a whole directory of a source to be the part's own,
+  # or unused, is about the versions someone looked through. [ref:Known]
+  unversioned = builtins.attrNames (lib.filterAttrs
+    (_: part: !(part ? versions) && builtins.any (lib.hasSuffix "/") ((part.cSources.own or [ ]) ++ (part.cSources.unused or [ ])))
+    known.parts);
 in
+assert lib.assertMsg (unversioned == [ ]) "nix/known.nix: these take a whole directory to be their own without saying of which versions: ${lib.concatStringsSep ", " unversioned}";
 pkgs.licensure.stages.fulfil {
   inherit modificationDate;
   obligations = pkgs.licensure.stages.obligations {
