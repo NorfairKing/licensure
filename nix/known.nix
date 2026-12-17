@@ -77,13 +77,21 @@ let
   # More parts, written as a user writes entries, split as the two stages read
   # them.
   entries = import ./entries.nix { parts = import ./known; };
+  # What nix/known/ says of parts, beside what is written here, which must say
+  # nothing of the same parts, as one would replace the other unseen.
+  beside = what: written:
+    let
+      both = builtins.attrNames (builtins.intersectAttrs entries.${what} written);
+    in
+    if both == [ ] then entries.${what} // written
+    else throw "nix/known.nix: both nix/known/ and its own ${what} name ${builtins.concatStringsSep ", " both}";
   noneOfOthers = version: reason: {
     versions = [ version ];
     vendored = { code = [ ]; inherit reason; };
   };
 in
 {
-  parts = entries.parts // {
+  parts = beside "parts" ({
     gcc = gccParts;
     xgcc = gccParts;
     gmp-with-cxx = {
@@ -402,7 +410,7 @@ in
       use = { is = "none"; reason = "It holds no code: it only makes postgresql-libpq find libpq with pkg-config."; };
     };
   }
-    // builtins.listToAttrs (map
+  // builtins.listToAttrs (map
     (name: {
       inherit name;
       value.use = { is = "none"; reason = "It is a setup hook, which only runs shell functions while building."; };
@@ -419,7 +427,7 @@ in
     "cargo-install-hook.sh"
     "cargo-setup-hook.sh"
   ])
-    // {
+  // {
     # The foreign files of Haskell packages, by path, which are their own
     # unless they say otherwise.
     ansi-terminal.cSources = {
@@ -903,11 +911,11 @@ in
         "cbits/cbits.c"
       ];
     };
-  };
+  });
 
   licenseTerms = import ./known/license-terms.nix;
 
-  fulfilments = entries.fulfilments // {
+  fulfilments = beside "fulfilments" {
     gcc = gccFulfilments;
     xgcc = gccFulfilments;
     glibc = {

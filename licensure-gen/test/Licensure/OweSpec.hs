@@ -1244,6 +1244,16 @@ spec = do
       run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNothing "We read it to ask nothing.")}} noInputs
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] False False])
 
+    it "reports a declaration of a license that says what licensure knows of it" $
+      run
+        emptyManifest
+          { manifestKnownLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept."),
+            manifestPolicy = (manifestPolicy emptyManifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")},
+            manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (LicenseNameOther "LicenseRef-Notice")]}]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Notice"]
+
     it "reports a declaration of a license no part is under, or that licensure knows" $
       run
         emptyManifest
@@ -3111,6 +3121,41 @@ spec = do
                   }
               ]
           )
+
+    it "says an override of a part can go where no act needs it, though an act without the part finds the override about nothing" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest,
+              actViewInputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "without",
+              actViewManifest = manifest {manifestPackages = []},
+              actViewInputs = noInputs
+            }
+        ]
+        `shouldBe` Left [OweProblemUseUnneeded "tool" UseShipped]
+
+    it "keeps an override of a part that an act with the part needs, though another finds it changes nothing" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
+              }
+      let view name inputs =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest,
+                actViewInputs = withSources manifest inputs
+              }
+      obligationsOf [view "shipping" noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}, view "needing" noInputs]
+        `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is shipped.")]}])
 
     it "refuses a part compiled in that acts find differently, however it is used" $ do
       let view name license =

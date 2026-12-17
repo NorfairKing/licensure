@@ -427,13 +427,13 @@ let
     # A library under the GPL compiled into what is ours, which is under no
     # license the GPL may be offered under.
     combined-under-gpl =
-      (obligationsOf {
+      obligationsOf {
         packages = [
           (mkApp {
             static = libstatic.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.gpl3Only; }; });
           })
         ];
-      });
+      };
     # A library under the LGPL compiled into what is ours, for recipients who
     # do not receive our source to relink it with.
     relinkable = obligationsOf { packages = [ lgplApp ]; };
@@ -441,49 +441,49 @@ let
     # nothing more, and in another to those who do not.
     acts-relinkable = twoActsOf { };
     unknown-path =
-      (obligationsOf {
+      obligationsOf {
         packages = [ (mkApp { name = "app-splicing"; spliced = pkgs.hello; }) ];
-      });
+      };
     stale-override =
-      (obligationsOf {
+      obligationsOf {
         packages = [ app ];
         parts.nothing-like-it.licenses = [ "MIT" ];
-      });
+      };
     # A build has no locale, and a problem can name what is not ASCII.
     non-ascii-problem =
-      (obligationsOf {
+      obligationsOf {
         packages = [ app ];
         parts."naïve-part".licenses = [ "MIT" ];
-      });
+      };
     stale-fulfilment =
-      (fulfilOf {
+      fulfilOf {
         inherit obligations;
         fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
-      });
+      };
     missing-library =
-      (obligationsOf {
+      obligationsOf {
         packages = [ appWithSystemLibrary ];
-      });
+      };
     stale-system-library =
-      (obligationsOf {
+      obligationsOf {
         packages = [ app ];
         systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";
-      });
+      };
     undated-changes =
-      (fulfilOf {
+      fulfilOf {
         obligations = editedObligations;
         modificationDate = null;
-      });
+      };
     stale-form =
-      (obligationsOf {
+      obligationsOf {
         packages = [ app ];
         parts.tool.form = { is = "object"; reason = "It is a program."; };
-      });
+      };
     stale-use =
-      (obligationsOf {
+      obligationsOf {
         packages = [ app ];
         parts.tool.use = { is = "shipped"; reason = "It is shipped."; };
-      });
+      };
   };
 
   # What licensure makes of the fixtures, each in a file named for what
@@ -545,19 +545,25 @@ let
     # Whether each of these evaluates, which none should: licensure reads no
     # key it does not know of an audience or an act, as a misspelling makes.
     "rejected/evaluated.json" = pkgs.writeText "evaluated.json" (builtins.toJSON (builtins.mapAttrs (_: drv: (builtins.tryEval drv.drvPath).success) {
+      # The same as the two below, but for the key, which does evaluate.
+      accepted = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
       audience-key = obligationsOf { packages = [ app ]; audiences.recipients.binaries = true; };
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
     }));
     # The tool is spliced into the app, which the release act gives, and is
-    # in no part of what the library act gives, though it is said to be
-    # shipped.
+    # in no part of what the library act gives, though its entry says it is
+    # compiled in.
     "acts-roots/obligations.json" = obligationsOf {
       acts = {
         release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };
         library = { gives = [ libdynamic ]; to = [ "readers" ]; };
       };
       audiences = { recipients = { }; readers = { }; };
-      parts.tool = fixturePart // { use = { is = "shipped"; reason = "It is shipped with the app."; }; };
+      parts.tool = fixturePart // {
+        licenses = [ "MIT" ];
+        reason = "Taken under MIT for this check alone.";
+        use = { is = "static"; reason = "Taken to be compiled into the app for this check alone."; };
+      };
     };
     # One part of two acts, which owes what each owes those it gives it to.
     "acts/obligations.json" = twoActsOf { relinkable = "We give customers the object files of the app to relink it with."; };

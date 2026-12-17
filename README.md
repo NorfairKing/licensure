@@ -332,6 +332,7 @@ licenses = pkgs.licensure.licenses {
   # Parts no walk finds, such as a web asset fetched with fetchurl, by name,
   # with its notice, sources, form and obligations as for parts; one that is
   # shipped or embedded is taken to be in both forms.
+  # Every act gives every extra part, to every audience in its to.
   extraParts.bulma = {
     version = "1.0.4";
     licenses = [ "MIT" ];
@@ -470,7 +471,11 @@ It does not check:
   program of others, or the runtime of its compiler, which it does check of
   what is ours;
 - whether the authors of a program of others may combine it with what it
-  compiles in or loads, which is theirs to answer.
+  compiles in or loads, which is theirs to answer;
+- what licenses ask towards those who use what you run over a network without
+  being given it, such as the visitors of a site, as the AGPL's §13 and the
+  EUPL do: an act gives what it gives, so an audience is always given copies,
+  and one that is only served is not checked.
 
 It takes the licenses nixpkgs or an entry gives a part to be all of them, so
 code that carries a notice its license names nowhere, such as MPL 2.0's

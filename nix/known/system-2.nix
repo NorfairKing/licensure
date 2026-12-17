@@ -137,15 +137,4 @@
     };
   };
 
-  numactl = {
-    versions = [ "2.0.18" ];
-    licenses = {
-      are = [ "LGPL-2.1-only" ];
-      reason = "Its library, libnuma, which GHC's runtime loads, is LGPL-2.1; its programs, under GPL-2.0-only, are in the same output.";
-    };
-    vendored = {
-      code = [ ];
-      reason = "Its source holds no code of other projects.";
-    };
-  };
 }

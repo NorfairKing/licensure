@@ -3,9 +3,18 @@
 # projects each holds, where its notices are, and that what nixpkgs builds it
 # from is all of its source.
 # Each file says one thing of many parts, so the entries of a part are merged
-# from every file, none of which says the same thing of it as another.
+# from every file, and two files saying the same thing of one part fail, as
+# one would replace the other unseen.
 builtins.zipAttrsWith
-  (_: entries: builtins.foldl' (merged: entry: merged // entry) { } entries)
+  (name: entries: builtins.foldl'
+    (merged: entry:
+      let
+        both = builtins.attrNames (builtins.intersectAttrs merged entry);
+      in
+      if both == [ ] then merged // entry
+      else throw "nix/known: more than one file says ${builtins.concatStringsSep ", " both} of ${name}")
+    { }
+    entries)
   (map import [
     # What code of others the Perl distributions and the system libraries
     # hold, and where the notice of each is.

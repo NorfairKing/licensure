@@ -171,6 +171,7 @@ obligationsOf views =
         ScopeAct -> True
         ScopeEveryAct -> all ((problem `elem`) . actOwedProblems . snd) owed
         ScopePart name -> all (\(_, other) -> problem `elem` actOwedProblems other || not (Set.member name (actOwedUsed other))) owed
+        ScopeOverride name -> all (\(_, other) -> problem `elem` actOwedProblems other || OweProblemStale name `elem` actOwedProblems other) owed
       named :: Text -> OweProblem -> OweProblem
       named name problem = case (problemScope problem, owed) of
         (ScopeAct, _ : _ : _) -> OweProblemInAct name problem
@@ -191,6 +192,10 @@ data Scope
   | -- | That something the user said of a part, by its name, changes nothing,
     -- which holds of every act only where each that uses the part finds it.
     ScopePart !Text
+  | -- | That something the user's entry of a part, by its name, says changes
+    -- nothing, which holds of every act only where each finds it, or finds the
+    -- entry about nothing it has.
+    ScopeOverride !Text
   deriving (Show)
 
 problemScope :: OweProblem -> Scope
@@ -204,9 +209,9 @@ problemScope = \case
   OweProblemUnclassifiedCSources _ _ -> ScopeAct
   OweProblemCSourcesWithoutC name -> ScopePart name
   OweProblemStale _ -> ScopeEveryAct
-  OweProblemStaleCSources _ -> ScopeEveryAct
+  OweProblemStaleCSources name -> ScopeOverride name
   OweProblemDuplicateName {} -> ScopeAct
-  OweProblemUseUnneeded _ _ -> ScopeEveryAct
+  OweProblemUseUnneeded name _ -> ScopeOverride name
   OweProblemOpaqueUnneeded _ -> ScopeEveryAct
   OweProblemUnused _ -> ScopeAct
   OweProblemUndecided _ _ -> ScopeAct
@@ -221,7 +226,7 @@ problemScope = \case
   OweProblemLicenseTermsUnneeded _ -> ScopeEveryAct
   OweProblemCombinationRefused {} -> ScopeAct
   OweProblemDeclarationUnneeded _ -> ScopeEveryAct
-  OweProblemStaleVendored _ -> ScopeEveryAct
+  OweProblemStaleVendored name -> ScopeOverride name
   OweProblemNoChoiceAccepted {} -> ScopeAct
   OweProblemNotAChoice {} -> ScopeAct
   OweProblemChoiceUnneeded name -> ScopePart name
@@ -1037,7 +1042,8 @@ forbiddenProblems name vendored owing =
   [OweProblemForbidden name vendored audienceName license acts | (audienceName, license, acts) <- owingForbidden owing]
 
 -- | The declarations of what licenses ask that change nothing: of one that
--- licensure knows, or that nothing is under.
+-- licensure knows, or knows the terms of as they are declared, or that
+-- nothing is under.
 unneededTermsProblems :: Manifest -> [Package] -> [OweProblem]
 unneededTermsProblems manifest packages =
   let overrides = Map.elems (manifestParts manifest) ++ Map.elems (manifestKnown manifest)
@@ -1051,9 +1057,9 @@ unneededTermsProblems manifest packages =
               ]
           )
    in [ OweProblemLicenseTermsUnneeded name
-      | name <- Map.keys (policyLicenseTerms (manifestPolicy manifest)),
+      | (name, terms) <- Map.toList (policyLicenseTerms (manifestPolicy manifest)),
         let license = parseLicenseName name
-         in isJust (licenseFor license) || not (Set.member license used)
+         in isJust (licenseFor license) || Map.lookup name (manifestKnownLicenseTerms manifest) == Just terms || not (Set.member license used)
       ]
 
 -- | The parts that ask that the whole of what they are compiled or loaded
@@ -1418,7 +1424,7 @@ renderOweProblem = \case
   OweProblemDeclarationUnneeded obligation ->
     unwords [concat [renderDeclared obligation, ":"], "nothing owed asks for it any more, so it can go."]
   OweProblemLicenseTermsUnneeded name ->
-    unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or no part or code of others is under it any more, so it can go."]
+    unwords [concat ["policy.licenseTerms.\"", Text.unpack name, "\":"], "licensure knows that license, or knows its terms as they are declared, or no part or code of others is under it any more, so it can go."]
   OweProblemVendoredUnlicensed name code ->
     unwords [concat [Text.unpack name, ":"], "the code of", Text.unpack code, "it holds names no license, so say under which it is."]
   OweProblemStaleVendored name ->

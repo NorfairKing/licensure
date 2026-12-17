@@ -11,7 +11,7 @@ a: it is under LicenseRef-a, which does not permit running it, modifying it, giv
 a: the code of v it holds is under LicenseRef-v, which does not permit running it and giving copies of it, as we do towards users. licensure does not know that license, so if someone read it, say what it asks in policy.licenseTerms."LicenseRef-v".
 a: it is under Artistic-2.0, which does not permit giving copies of it, as we do towards users. So it may not be used that way.
 a: the code of v it holds names no license, so say under which it is.
-policy.licenseTerms."LicenseRef-a": licensure knows that license, or no part or code of others is under it any more, so it can go.
+policy.licenseTerms."LicenseRef-a": licensure knows that license, or knows its terms as they are declared, or no part or code of others is under it any more, so it can go.
 a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but b is compiled or loaded into that too, under Apache-2.0, which may not be: Apache-2.0 permits that only under GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later (Apache-2.0, §4).
 a: it asks that the whole of what it is compiled or loaded into is offered under GPL-2.0-only, but c is compiled or loaded into that too, under OpenSSL, which may not be: no clause of OpenSSL permits that.
 a: it asks that the whole of what it is compiled or loaded into is offered under EUPL-1.2, but d is compiled or loaded into that too, under LGPL-2.1-only, which may not be: LGPL-2.1-only permits that only under GPL-2.0-only, GPL-2.0-or-later, GPL-3.0-only, GPL-3.0-or-later, AGPL-3.0-only, AGPL-3.0-or-later (LGPL-2.1-only, §3).

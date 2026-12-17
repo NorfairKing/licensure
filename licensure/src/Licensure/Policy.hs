@@ -42,11 +42,12 @@ data Policy = Policy
   }
   deriving (Show, Eq, Generic)
 
--- [allow:HsValidateExtendsGeneric] What it declares is of obligations that a
--- declaration can meet, none of which has a field, with texts, and the terms
--- of licenses, which are a constructor without fields and a text, none of
--- which anything outside the text library can make invalid, so genericValidate
--- would check nothing that a test, or a mutant, could ever tell apart.
+-- [allow:HsValidateExtendsGeneric] What it declares are obligations that a
+-- declaration can meet, each a constructor whose one field, if any, is itself
+-- a constructor without fields, with texts, and the terms of licenses, which
+-- are such a constructor and a text, none of which anything outside the text
+-- library can make invalid, so genericValidate would check nothing that a
+-- test, or a mutant, could ever tell apart.
 instance Validity Policy where
   validate policy =
     declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
