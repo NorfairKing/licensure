@@ -204,7 +204,8 @@ pkgs.licensure.stages.fulfil {
       # As its own, so that one that no part is under any more is reported.
       licenseTerms = known.licenseTerms;
     };
-    isOurs = name: builtins.elem name selfPolicy.ours.packages;
+    # And the programs written for this check.
+    isOurs = name: builtins.elem name (selfPolicy.ours.packages ++ [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ]);
     parts = known.parts // lib.genAttrs [ "llvm" "libpfm" "python3" ] (_: {
       use = { is = "none"; reason = "Only the server of postgresql links against LLVM, which links against libpfm and Python, for its JIT; what is distributed holds only its lib output, libpq, which links against none of them."; };
     }) // {

@@ -18,6 +18,7 @@ module Licensure.Owe
     obligationsOf,
     Scope (..),
     problemScope,
+    overriding,
     bestChoice,
     resolveGraph,
     OweProblem (..),
@@ -338,7 +339,8 @@ owedInAct manifest inputs =
           [ [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
               Set.member name usedNames || any (\package -> packageName package == name && packageOurs package) packages,
-              isNothing (partOverrideOpaque (overrideByName manifest name))
+              -- Whatever version the user or licensure says it of.
+              all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [manifestParts manifest, manifestKnown manifest]
             ],
             [problem | (_, Left problem) <- decided],
             partProblems,
@@ -457,9 +459,10 @@ overriding over under =
         let reasonOf :: (PartOverride -> Maybe a) -> Maybe Text
             reasonOf thing
               | isJust (thing over) = partOverrideReason over
-              | otherwise = partOverrideReason under
+              | isJust (thing under) = partOverrideReason under
+              | otherwise = Nothing
          in case nubOrd (catMaybes [reasonOf partOverrideLicenses, reasonOf partOverrideCSources]) of
-              [] -> partOverrideReason over <|> partOverrideReason under
+              [] -> Nothing
               reasons -> Just (Text.unwords reasons)
     }
 
@@ -467,13 +470,6 @@ overriding over under =
 -- or else licensure.
 originOf :: (PartOverride -> Maybe a) -> PartOverride -> Origin
 originOf thing user = if isJust (thing user) then OriginUser else OriginKnown
-
--- | The override of a name, for what is about a package whatever its version.
-overrideByName :: Manifest -> Text -> PartOverride
-overrideByName manifest name =
-  overriding
-    (Map.findWithDefault emptyPartOverride name (manifestParts manifest))
-    (Map.findWithDefault emptyPartOverride name (manifestKnown manifest))
 
 -- | Whether an override is about this version of a part, with these of its
 -- outputs in the runtime closure.
@@ -622,7 +618,7 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
       listed :: Section -> Form -> Either Refused (Maybe OwedPart)
       listed partSection derived =
         let form = maybe derived formOverrideForm (partOverrideForm override)
-            formProblems = formUnneededProblems (override, user) name derived
+            formProblems = formUnneededProblems user name derived
             owingUnder :: [LicenseName] -> Owing
             owingUnder = owingTo policy (audiencesUnder override audiences) partSection form modified
             owedUnder :: [LicenseName] -> Map Text [Activation]
@@ -733,11 +729,10 @@ extraPartForm :: PartOverride -> ExtraPart -> Form
 extraPartForm override part = maybe (extraPartDerivedForm (extraPartUse part)) formOverrideForm (partOverrideForm override)
 
 -- | That the user's form of a part is the one licensure derives.
-formUnneededProblems :: (PartOverride, PartOverride) -> Text -> Form -> [OweProblem]
-formUnneededProblems (override, user) name derived =
+formUnneededProblems :: PartOverride -> Text -> Form -> [OweProblem]
+formUnneededProblems user name derived =
   [ OweProblemFormUnneeded name derived
-  | OriginUser <- [originOf partOverrideForm user],
-    Just formOverride <- [partOverrideForm override],
+  | Just formOverride <- [partOverrideForm user],
     formOverrideForm formOverride == derived
   ]
 
@@ -1116,9 +1111,9 @@ unneededTermsProblems manifest packages =
 -- into is offered under their license, beside a part in that whole, or code
 -- of others it holds, whose license may not be: licensure takes everything
 -- compiled or loaded into what is distributed as one whole.
--- None is refused where the whole may be under one license that every
--- license in it permits and that one of them asks for, or lets the whole be
--- under instead of itself.
+-- None is refused where the whole may be under one version of a license that
+-- every license in it permits and that one of them asks for, or lets the
+-- whole be under instead of itself.
 -- Whether a license permits that is a question of the form what it covers is
 -- in, which licensure takes the code of others a part holds to be in
 -- wherever the part is.
@@ -1140,19 +1135,15 @@ combinationProblems policy parts =
         ]
       licensesOf :: OwedPart -> [LicenseName]
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
-      -- A license that asks for the whole to be under it may let it be under
-      -- others instead, as the EUPL does under those its appendix lists.
-      insteadOf :: OwedPart -> [LicenseName]
-      insteadOf part =
-        [ license
-        | target <- targetsOf part,
-          grant <- wholeGrants (licenseUnder policy target) (owedPartForm part),
-          WholeLicensesOnly licenses <- [wholeGrantLicenses grant],
-          license <- licenses
-        ]
       permittedByEvery :: LicenseName -> Bool
       permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
-      underOne = any permittedByEvery (concatMap targetsOf whole ++ concatMap insteadOf whole)
+      targets = concatMap targetsOf whole
+      -- A whole is under one version of a license, as a license of every
+      -- version after one lets each part in it take another.
+      versionsOf :: LicenseName -> [LicenseName]
+      versionsOf license = license : License.licenseVersions (licenseUnder policy license)
+      singleVersions = [version | license <- targets ++ concatMap (wholeAlternatives policy) targets, version <- versionsOf license, null (License.licenseVersions (licenseUnder policy version))]
+      underOne = any permittedByEvery singleVersions
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
       | not underOne,
         part <- whole,
@@ -1161,6 +1152,20 @@ combinationProblems policy parts =
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
+
+-- | The licenses that a license which asks for the whole of what its code is
+-- in to be under it lets that whole be under instead, as the EUPL does under
+-- those its appendix lists.
+-- Every license that asks that lets the whole be under others in any form,
+-- so a mutant that asks of another form is one no test can tell apart.
+{-# ANN wholeAlternatives ("DisableMutation: ConstConstructor" :: String) #-}
+wholeAlternatives :: Policy -> LicenseName -> [LicenseName]
+wholeAlternatives policy target =
+  [ license
+  | grant <- wholeGrants (licenseUnder policy target) FormBoth,
+    WholeLicensesOnly licenses <- [wholeGrantLicenses grant],
+    license <- licenses
+  ]
 
 -- | The declarations of how we meet what no licenses page can that nothing
 -- owed asks for: no part listed, and no part refused, under any choice its
@@ -1255,7 +1260,7 @@ extraPartProblems policy audiences ourWork (override, user) part =
       owing = extraPartOwing policy audiences override part
    in concat
         [ [OweProblemUnlicensed name | null (extraPartLicenses part)],
-          formUnneededProblems (override, user) name (extraPartDerivedForm (extraPartUse part)),
+          formUnneededProblems user name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
           unmetProblems policy audiences ourWork name Nothing (waiveOverridden override activationObligation (owingActivations owing))
         ]

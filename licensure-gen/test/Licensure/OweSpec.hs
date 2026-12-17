@@ -2,6 +2,7 @@
 
 module Licensure.OweSpec (spec) where
 
+import Control.Monad (void)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
@@ -753,7 +754,12 @@ spec = do
       alone
         emptyManifest
           { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
-            manifestPackages = [(package "ours" "1" []) {packageOurs = True, packageDistributed = True}],
+            manifestPackages =
+              [ (package "ours" "1" [])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  }
+              ],
             manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "z" [LicenseNameZlib] ["z.js"]] [])}
           }
         noInputs
@@ -775,7 +781,13 @@ spec = do
       run
         emptyManifest
           { manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageDirect = True}],
-            manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "It is MIT."},
+            manifestParts =
+              Map.singleton
+                "tool"
+                emptyPartOverride
+                  { partOverrideLicenses = Just [LicenseNameMIT],
+                    partOverrideReason = Just "It is MIT."
+                  },
             manifestKnown = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "Its runtime is compiled in.")}
           }
         noInputs
@@ -789,6 +801,38 @@ spec = do
                   }
               ]
           )
+
+    it "takes the choice licensure knows of a part whose user's entry says no choice" $
+      fmap
+        (map (\part -> (owedPartLicenses part, owedPartOverridden part)) . unObligations)
+        ( run
+            emptyManifest
+              { manifestPolicy = declaring gplDeclared,
+                manifestPackages = [package "dual" "1" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])]],
+                manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideVersions = Just ["1"]},
+                manifestKnown = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameGPL3Only] "It is taken under the GPL.")}
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+        )
+        `shouldBe` Right [([LicenseNameGPL3Only], [Overridden "choice" (Just "It is taken under the GPL.")])]
+
+    it "holds the code of others in what is ours in object form where its outputs hold object code, or nothing it can tell, and in both where they hold scripts too" $
+      fmap
+        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
+        ( alone
+            emptyManifest
+              { manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["both", "neither", "object"]],
+                manifestPackages = [(package name "1" []) {packageOurs = True, packageDistributed = True} | name <- ["both", "neither", "object"]],
+                manifestParts = Map.fromList [(name, emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseNameMIT] ["m.c"]] [])}) | name <- ["both", "neither", "object"]]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-both-1", "/nix/store/h-neither-1", "/nix/store/h-object-1"],
+                oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-both-1", "/nix/store/h-object-1"]),
+                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-both-1"],
+                oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles ["m.c"]) | name <- ["both", "neither", "object"]]
+              }
+        )
+        `shouldBe` Right [("both", FormBoth), ("neither", FormObject), ("object", FormObject)]
 
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run
@@ -1374,8 +1418,7 @@ spec = do
           )
 
     it "accepts parts in one whole that may all be under a license one of them lets the whole be under instead of its own" $
-      fmap
-        (const ())
+      void
         ( run
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
@@ -1393,6 +1436,78 @@ spec = do
             noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
         )
         `shouldBe` Right ()
+
+    it "accepts parts in one whole that may all be under only a license one of them lets the whole be under instead of its own" $
+      void
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      },
+                    (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL21Only]},
+                    (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]}
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right ()
+
+    it "refuses parts in one whole where no license that one of them asks for, or lets it be under instead, is one every license in it permits" $ do
+      let apacheRefusal = Refusal LicenseNameApache2 [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
+                (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+                (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left
+          [ OweProblemCombinationRefused "eupl" LicenseNameEUPL12 "apache" apacheRefusal,
+            OweProblemCombinationRefused "eupl" LicenseNameEUPL12 "gpl" (Refusal LicenseNameGPL2Only []),
+            OweProblemCombinationRefused "gpl" LicenseNameGPL2Only "apache" apacheRefusal
+          ]
+
+    it "refuses parts in one whole that each permit a version of a license of every version after one, but no one version" $
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
+                (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+                (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "gpl"
+              LicenseNameGPL2Only
+              "apache"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
 
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
       run
@@ -3403,6 +3518,41 @@ spec = do
                 OweProblemInAct "cache" (OweProblemUnlicensed "a")
               ]
           ]
+
+  describe "overriding" $ do
+    let full reason =
+          PartOverride
+            { partOverrideVersions = Just [reason],
+              partOverrideOnlyOutputs = Just [reason],
+              partOverrideLicenses = Just [LicenseNameOther reason],
+              partOverrideChoice = Just (ChoiceOverride [LicenseNameOther reason] reason),
+              partOverrideCSources = Just (CSources [reason] [] []),
+              partOverrideVendored = Just (VendoredDeclaration [] reason),
+              partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing reason),
+              partOverrideUse = Just (UseOverride UseStatic reason),
+              partOverrideForm = Just (FormOverride FormObject reason),
+              partOverrideOpaque = Just reason,
+              partOverrideReason = Just reason
+            }
+    it "takes each thing the one says over what the other says of it" $
+      overriding (full "user") (full "known") `shouldBe` full "user"
+
+    it "takes each thing the one does not say from the other" $
+      overriding emptyPartOverride (full "known") `shouldBe` full "known"
+
+    it "joins the reasons of the licenses and the foreign sources, where each comes from another, and has none without either" $
+      map
+        (partOverrideReason . uncurry overriding)
+        [ ( emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "User's."},
+            emptyPartOverride {partOverrideCSources = Just (CSources [] [] []), partOverrideReason = Just "Known."}
+          ),
+          ( emptyPartOverride {partOverrideCSources = Just (CSources [] [] []), partOverrideReason = Just "User's."},
+            emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "Known."}
+          ),
+          (emptyPartOverride {partOverrideReason = Just "User's."}, emptyPartOverride {partOverrideReason = Just "Known."}),
+          (emptyPartOverride, emptyPartOverride {partOverrideReason = Just "Known."})
+        ]
+        `shouldBe` [Just "User's. Known.", Just "Known. User's.", Nothing, Nothing]
 
   describe "bestChoice" $ do
     -- What each choice owes: the GPL its source and notice, MIT and Apache

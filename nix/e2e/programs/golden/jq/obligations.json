@@ -2,7 +2,7 @@
     "parts": [
         {
             "changes": [
-                "/nix/store/xm7a6r8imzfc1p04na6i9yf4raj2pwyq-bison-late-changes"
+                "/nix/store/dc8f192jsh7p3kqrb6mysh60nnp813fm-bison-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -37,7 +37,7 @@
         },
         {
             "changes": [
-                "/nix/store/9d04gz8syrp6mbwsiydhpirvhsir2jfy-gcc-changes"
+                "/nix/store/hyx9p6wrm0g78fchx2ykv7is5mnbkjr9-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -141,8 +141,8 @@
         },
         {
             "changes": [
-                "/nix/store/j6fllqzriyavrf6gfjmf4l0l0ffc87nh-glibc-changes",
-                "/nix/store/88hrh3ib4ld05vh7n4bdqcy95p5axlmd-glibc-late-changes"
+                "/nix/store/1a8shbndr1vybddpb1lpxlf4288vn2xb-glibc-changes",
+                "/nix/store/87asx849rgyxxh50yrnxmfk29l80fksr-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -214,7 +214,7 @@
         },
         {
             "changes": [
-                "/nix/store/wh05m2xvvighq15vyaxflay5h34jnf5g-oniguruma-late-changes"
+                "/nix/store/0kj07w99dq8y5kg7rijzr145873ws2rd-oniguruma-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -391,7 +391,7 @@
         },
         {
             "changes": [
-                "/nix/store/abhilsl20fxhjskl1jyjl87n4jlq4yai-xgcc-changes"
+                "/nix/store/xpmzczyn6bgjfyi91sxk17sv1l6ndkwb-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -514,7 +514,7 @@
         },
         {
             "changes": [
-                "/nix/store/y0rqzf38dj6gdzp9qihisz0833ywa16c-zlib-changes"
+                "/nix/store/7bsrg2qiz5a7diyh1v2bicpkml64jrmy-zlib-changes"
             ],
             "form": "object",
             "licenses": [

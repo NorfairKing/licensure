@@ -12,7 +12,7 @@ import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.License (Form (..))
-import Licensure.License.Obligation (Obligation (..), Shown (..), Sourced (..))
+import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Licensure.TestUtils
@@ -592,10 +592,47 @@ spec = do
         (Obligations [owing "u" SectionShipped [LicenseNameMIT] True True])
         emptyFulfilments
           { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})],
-            fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"], fulfilmentExcludedLicenseFiles = ["LICENSE"]})]
+            fulfilmentsKnown =
+              Map.fromList
+                [ ( "u",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING"],
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"]
+                      }
+                  )
+                ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
         `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/src/u"] Nothing]}
+
+    it "keeps how licensure knows a part's source comes along where the user's fulfilment of it says only where its notice is" $
+      fulfil
+        (Obligations [owing "u" SectionShipped [LicenseNameMIT] True True])
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ( "u",
+                    emptyFulfilment
+                      { fulfilmentLicenseFiles = Just ["COPYING"],
+                        fulfilmentExcludedLicenseFiles = ["LICENSE"]
+                      }
+                  )
+                ],
+            fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})]
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/src/u"] Nothing]}
+
+    it "leaves off a part that owes only what no licenses page shows" $
+      fulfil
+        ( Obligations
+            [ (owing "attested" SectionStatic [LicenseNameMIT] False False) {owedPartOwedTo = Map.singleton "recipients" [ObligationAttested AttestedNoFurtherRestrictions]},
+              (owing "of-program" SectionStatic [LicenseNameMIT] False False) {owedPartOwedTo = Map.singleton "recipients" [ObligationOfProgram OfProgramRuntimeNotices]}
+            ]
+        )
+        emptyFulfilments
+        noInputs
+        `shouldBe` Right noLicenses
 
     it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded" $
       fulfil

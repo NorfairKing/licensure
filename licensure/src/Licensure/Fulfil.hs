@@ -123,14 +123,10 @@ fulfilmentFor fulfilments name version =
       notice = case noticeOrigin user of
         OriginUser -> user
         OriginKnown -> known
-   in ( Fulfilment
-          { fulfilmentVersions = fulfilmentVersions user <|> fulfilmentVersions known,
-            fulfilmentLicenseFiles = fulfilmentLicenseFiles notice,
-            fulfilmentExcludedLicenseFiles = fulfilmentExcludedLicenseFiles notice,
-            fulfilmentText = fulfilmentText notice,
-            fulfilmentSources = fulfilmentSources user <|> fulfilmentSources known,
-            fulfilmentVendored = if Map.null (fulfilmentVendored user) then fulfilmentVendored known else fulfilmentVendored user,
-            fulfilmentReason = fulfilmentReason notice
+   in ( -- The notice of whichever says it, with its reason.
+        notice
+          { fulfilmentSources = fulfilmentSources user <|> fulfilmentSources known,
+            fulfilmentVendored = if Map.null (fulfilmentVendored user) then fulfilmentVendored known else fulfilmentVendored user
           },
         user
       )
@@ -139,7 +135,7 @@ fulfilmentFor fulfilments name version =
 -- says anything of it, or else licensure.
 noticeOrigin :: Fulfilment -> Origin
 noticeOrigin user
-  | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) = OriginUser
+  | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) || isJust (fulfilmentReason user) = OriginUser
   | otherwise = OriginKnown
 
 -- | Whether a fulfilment is about a version of its part: every version, or
