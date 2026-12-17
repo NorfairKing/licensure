@@ -173,7 +173,7 @@ combinationRefusal policy form name target =
           -- [allow:HsNoCatchAllOwnSum] Only a license with an exception has one
           -- without it, whatever licenses are added.
           _ -> []
-      grants = concatMap (\version -> wholeGrants (licenseUnder policy version) form) (versionsOf name)
+      grants = concatMap (\version -> wholeGrants (licenseUnder policy version) form) usedUnder
       grantsWhole :: WholeGrant -> Bool
       grantsWhole grant = case wholeGrantLicenses grant of
         WholeLicensesAny -> True

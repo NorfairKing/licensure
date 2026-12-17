@@ -852,6 +852,10 @@ spec = do
               refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
             }
 
+    it "accepts a license with an exception wherever the license without it is accepted" $
+      combinationRefusal policy FormBoth (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20) LicenseNameAGPL3Only
+        `shouldBe` Nothing
+
     it "cites the clauses of every version an or-later license may be used under, where it refuses a whole" $
       combinationRefusal policy FormObject LicenseNameLGPL21OrLater LicenseNameEUPL12
         `shouldBe` Just
@@ -930,7 +934,9 @@ spec = do
                        Refusal
                          { refusalLicense = LicenseNameWith LicenseNameApache2 ExceptionNameLLVM,
                            refusalGrants =
-                             [WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4" (WholeLicensesOnly gpl3Family)]
+                             [ WholeGrant (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM) "§4" (WholeLicensesOnly gpl3Family),
+                               WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly gpl3Family)
+                             ]
                          }
                    ]
 
