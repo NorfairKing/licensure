@@ -143,7 +143,10 @@ licenses = pkgs.licensure.licenses {
       gives = [ pkgs.myapp ];
       to = [ "customers" ];
       # Packages whose store paths end up in its runtime closure only by
-      # being spliced into a script, which no metadata leads to.
+      # being spliced into a script, which no metadata leads to. A library
+      # spliced in for a program to load with dlopen is taken to be shipped
+      # alone, as nothing it links against names it, so say in its entry
+      # that its use is dynamic, so that its license is combined with ours.
       extraRoots = [ pkgs.coreutils ];                      # default [ ]
     };
     cache = {
@@ -310,7 +313,8 @@ licenses = pkgs.licensure.licenses {
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none, such as for a library only an output
     # of a program of others that is not shipped links against, which
-    # licensure takes to be compiled into what is shipped of it.
+    # licensure takes to be compiled into what is shipped of it, or dynamic,
+    # such as for a library a program loads with dlopen.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # In which form it is in what is distributed, where what its outputs hold
     # does not tell: source, object or both.

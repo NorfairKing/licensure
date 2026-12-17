@@ -233,6 +233,7 @@ spec resultsDir modificationDate = do
   describe "failures"
     $ forM_
       [ ("combined-under-gpl", "libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
+        ("dlopen-under-gpl", "libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"),
         ("relinkable", "libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"),
         ("unknown-path", "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."),
         ("stale-override", "nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."),

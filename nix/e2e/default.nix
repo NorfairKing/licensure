@@ -434,6 +434,17 @@ let
           })
         ];
       };
+    # A library under the GPL that what is ours loads with dlopen, from a path
+    # spliced into it, which its entry says, as the README asks.
+    dlopen-under-gpl =
+      let
+        libgpl = libdynamic.overrideAttrs (old: { pname = "libgpl"; meta = old.meta // { license = lib.licenses.gpl3Only; }; });
+      in
+      obligationsOf {
+        packages = [ (mkApp { spliced = libgpl; }) ];
+        extraRoots = [ tool libgpl ];
+        parts.libgpl = fixturePart // { use = { is = "dynamic"; reason = "The app loads it with dlopen."; }; };
+      };
     # A library under the LGPL compiled into what is ours, for recipients who
     # do not receive our source to relink it with.
     relinkable = obligationsOf { packages = [ lgplApp ]; };
