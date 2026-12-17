@@ -73,6 +73,8 @@ artistic1Clauses endorsementCitation =
       [ clause "§1 and §4" (notC commercial) (permits ActConvey),
         clause "§5" (commercial .&& notC advertised) (permits ActConvey),
         clause "§1" conveyed (obliges (ObligationShown ShownNotice)),
+        -- §5 lets it be charged for only in an aggregate, not by itself.
+        clause "§5" (conveyed .&& commercial) (obliges (ObligationAttested AttestedNotSoldAlone)),
         clause "§4(b)" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
         -- How and when each changed file was changed.
         clause "§3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDiff)),

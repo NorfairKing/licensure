@@ -3848,142 +3848,142 @@ Zlib, embedded, both, modified, receiving in an advertised consumer product: cha
 Zlib, embedded, both, modified, over a network: nothing
 Zlib, embedded, both, modified, neither: nothing
 Zlib, embedded, both, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
-Artistic-1.0, static, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, static, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, static, object, unmodified, over a network: nothing
 Artistic-1.0, static, object, unmodified, neither: nothing
 Artistic-1.0, static, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, static, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, static, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, static, object, modified, over a network: nothing
 Artistic-1.0, static, object, modified, neither: nothing
 Artistic-1.0, static, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, dynamic, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, dynamic, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, dynamic, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, dynamic, object, unmodified, over a network: nothing
 Artistic-1.0, dynamic, object, unmodified, neither: nothing
 Artistic-1.0, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, dynamic, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, dynamic, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, dynamic, object, modified, over a network: nothing
 Artistic-1.0, dynamic, object, modified, neither: nothing
 Artistic-1.0, dynamic, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, dynamic, with scripts, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, dynamic, with scripts, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, dynamic, with scripts, unmodified, over a network: nothing
 Artistic-1.0, dynamic, with scripts, unmodified, neither: nothing
 Artistic-1.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, dynamic, with scripts, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, dynamic, with scripts, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, dynamic, with scripts, modified, over a network: nothing
 Artistic-1.0, dynamic, with scripts, modified, neither: nothing
 Artistic-1.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, shipped, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, shipped, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, shipped, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, object, unmodified, over a network: nothing
 Artistic-1.0, shipped, object, unmodified, neither: nothing
 Artistic-1.0, shipped, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, shipped, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, shipped, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, object, modified, over a network: nothing
 Artistic-1.0, shipped, object, modified, neither: nothing
 Artistic-1.0, shipped, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, shipped, source, unmodified, receiving: notice (§1)
+Artistic-1.0, shipped, source, unmodified, receiving: notice (§1) not-sold-alone (§5)
 Artistic-1.0, shipped, source, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, source, unmodified, over a network: nothing
 Artistic-1.0, shipped, source, unmodified, neither: nothing
 Artistic-1.0, shipped, source, unmodified, receiving without being charged, advertised to: notice (§1) no-endorsement (§8)
-Artistic-1.0, shipped, source, modified, receiving: notice (§1) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, shipped, source, modified, receiving: notice (§1) not-sold-alone (§5) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, source, modified, over a network: nothing
 Artistic-1.0, shipped, source, modified, neither: nothing
 Artistic-1.0, shipped, source, modified, receiving without being charged, advertised to: notice (§1) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, shipped, with scripts, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, shipped, with scripts, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, with scripts, unmodified, over a network: nothing
 Artistic-1.0, shipped, with scripts, unmodified, neither: nothing
 Artistic-1.0, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, shipped, with scripts, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, shipped, with scripts, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, shipped, with scripts, modified, over a network: nothing
 Artistic-1.0, shipped, with scripts, modified, neither: nothing
 Artistic-1.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0, embedded, both, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0, embedded, both, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, embedded, both, unmodified, over a network: nothing
 Artistic-1.0, embedded, both, unmodified, neither: nothing
 Artistic-1.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§8)
-Artistic-1.0, embedded, both, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0, embedded, both, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, embedded, both, modified, over a network: nothing
 Artistic-1.0, embedded, both, modified, neither: nothing
 Artistic-1.0, embedded, both, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§8)
-Artistic-1.0-Perl, static, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, static, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, static, object, unmodified, over a network: nothing
 Artistic-1.0-Perl, static, object, unmodified, neither: nothing
 Artistic-1.0-Perl, static, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, static, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, static, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, static, object, modified, over a network: nothing
 Artistic-1.0-Perl, static, object, modified, neither: nothing
 Artistic-1.0-Perl, static, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, dynamic, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, dynamic, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, dynamic, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, dynamic, object, unmodified, over a network: nothing
 Artistic-1.0-Perl, dynamic, object, unmodified, neither: nothing
 Artistic-1.0-Perl, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, dynamic, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, dynamic, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, dynamic, object, modified, over a network: nothing
 Artistic-1.0-Perl, dynamic, object, modified, neither: nothing
 Artistic-1.0-Perl, dynamic, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, dynamic, with scripts, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, dynamic, with scripts, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, dynamic, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, dynamic, with scripts, unmodified, over a network: nothing
 Artistic-1.0-Perl, dynamic, with scripts, unmodified, neither: nothing
 Artistic-1.0-Perl, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, dynamic, with scripts, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, dynamic, with scripts, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, dynamic, with scripts, modified, over a network: nothing
 Artistic-1.0-Perl, dynamic, with scripts, modified, neither: nothing
 Artistic-1.0-Perl, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, object, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, shipped, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, shipped, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, object, unmodified, over a network: nothing
 Artistic-1.0-Perl, shipped, object, unmodified, neither: nothing
 Artistic-1.0-Perl, shipped, object, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, object, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, shipped, object, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, object, modified, over a network: nothing
 Artistic-1.0-Perl, shipped, object, modified, neither: nothing
 Artistic-1.0-Perl, shipped, object, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, source, unmodified, receiving: notice (§1)
+Artistic-1.0-Perl, shipped, source, unmodified, receiving: notice (§1) not-sold-alone (§5)
 Artistic-1.0-Perl, shipped, source, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, source, unmodified, over a network: nothing
 Artistic-1.0-Perl, shipped, source, unmodified, neither: nothing
 Artistic-1.0-Perl, shipped, source, unmodified, receiving without being charged, advertised to: notice (§1) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, source, modified, receiving: notice (§1) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, shipped, source, modified, receiving: notice (§1) not-sold-alone (§5) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, source, modified, over a network: nothing
 Artistic-1.0-Perl, shipped, source, modified, neither: nothing
 Artistic-1.0-Perl, shipped, source, modified, receiving without being charged, advertised to: notice (§1) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, with scripts, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, shipped, with scripts, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, shipped, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, with scripts, unmodified, over a network: nothing
 Artistic-1.0-Perl, shipped, with scripts, unmodified, neither: nothing
 Artistic-1.0-Perl, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, shipped, with scripts, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, shipped, with scripts, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, shipped, with scripts, modified, over a network: nothing
 Artistic-1.0-Perl, shipped, with scripts, modified, neither: nothing
 Artistic-1.0-Perl, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d)) no-endorsement (§9)
-Artistic-1.0-Perl, embedded, both, unmodified, receiving: notice (§1) source (§4(b))
+Artistic-1.0-Perl, embedded, both, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0-Perl, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, embedded, both, unmodified, over a network: nothing
 Artistic-1.0-Perl, embedded, both, unmodified, neither: nothing
 Artistic-1.0-Perl, embedded, both, unmodified, receiving without being charged, advertised to: notice (§1) source (§4(b)) no-endorsement (§9)
-Artistic-1.0-Perl, embedded, both, modified, receiving: notice (§1) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
+Artistic-1.0-Perl, embedded, both, modified, receiving: notice (§1) not-sold-alone (§5) source (§4(b)) changes-diff (§3) changes-dated (§3) changes-licensed (§3, at least one of (a) to (d))
 Artistic-1.0-Perl, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0-Perl, embedded, both, modified, over a network: nothing
 Artistic-1.0-Perl, embedded, both, modified, neither: nothing

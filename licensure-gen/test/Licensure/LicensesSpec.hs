@@ -308,7 +308,7 @@ spec = do
               audienceCommercial = CommercialNone
             }
         ]
-        `shouldBe` [ TermsPermitted [Activation LicenseNameArtistic1 "§1" (ObligationShown ShownNotice)],
+        `shouldBe` [ TermsPermitted [Activation LicenseNameArtistic1 "§1" (ObligationShown ShownNotice), Activation LicenseNameArtistic1 "§5" (ObligationAttested AttestedNotSoldAlone)],
                      TermsForbidden (ActConvey :| []),
                      TermsPermitted
                        [ Activation LicenseNameArtistic1 "§1" (ObligationShown ShownNotice),
