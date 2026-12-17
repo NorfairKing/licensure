@@ -23,7 +23,8 @@
   # fulfilled, for those that fulfilments does not name. [ref:Known]
 , knownFulfilments ? (import ./known.nix).fulfilments
   # The date by which every change made to a part before it was built was
-  # made, as YYYY-MM-DD, which some licenses ask for with the changes: by
+  # made, as YYYY-MM-DD or as a flake's lastModifiedDate, such as that of
+  # nixpkgs, which some licenses ask for with the changes: by
   # default that of the revision of nixpkgs, where its flake records it in
   # the version of its lib, and else none, so that a part whose licenses ask
   # for it fails until it is given.
@@ -49,9 +50,15 @@ let
     parts = withTextPaths fulfilments;
     known = withTextPaths knownFulfilments;
     modificationDate =
+      let
+        # A flake's lastModifiedDate, as YYYYMMDDhhmmss.
+        flakeDate = builtins.match "([0-9]{4})([0-9]{2})([0-9]{2})[0-9]{6}" modificationDate;
+      in
       if modificationDate == null || builtins.match "[0-9]{4}-[0-9]{2}-[0-9]{2}" modificationDate != null
       then modificationDate
-      else throw "licensure: modificationDate is ${modificationDate}, but it must be a date as YYYY-MM-DD";
+      else if flakeDate != null
+      then lib.concatStringsSep "-" flakeDate
+      else throw "licensure: modificationDate is ${modificationDate}, but it must be a date as YYYY-MM-DD, or a flake's lastModifiedDate";
   };
 
   # The first stage unpacks only the top of the source of a part that is not

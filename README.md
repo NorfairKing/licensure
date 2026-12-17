@@ -273,7 +273,8 @@ licenses = pkgs.licensure.licenses {
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
 
   # The date by which every change made to a part before it was built was
-  # made, which some licenses ask for with its changes, as YYYY-MM-DD: that of
+  # made, which some licenses ask for with its changes, as YYYY-MM-DD, or as a
+  # flake's lastModifiedDate, such as nixpkgs.lastModifiedDate: that of
   # the revision of nixpkgs, which nixpkgs' flake records in its lib, and
   # which you give where you import nixpkgs otherwise or change parts yourself.
   # It is never the time of the build, which would make it irreproducible.

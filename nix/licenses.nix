@@ -34,8 +34,9 @@
   # the two stages. [ref:Known]
 , known ? import ./known.nix
   # The date by which every change made to a part before it was built was
-  # made, as YYYY-MM-DD, where some of their licenses ask for it; by default
-  # that of the revision of nixpkgs, where its flake records it.
+  # made, as YYYY-MM-DD or as a flake's lastModifiedDate, where some of their
+  # licenses ask for it; by default that of the revision of nixpkgs, where its
+  # flake records it.
 , modificationDate ? null
 }:
 let

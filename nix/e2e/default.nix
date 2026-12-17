@@ -464,6 +464,11 @@ let
       extraRoots = [ idleHookTool ];
     };
     "changes-listed/gpl.json" = fulfilOf { obligations = editedObligations; };
+    # Dated by a flake's lastModifiedDate, as nixpkgs' flake gives it.
+    "changes-listed/flake-date.json" = fulfilOf {
+      obligations = editedObligations;
+      modificationDate = "20261208123456";
+    };
     "changes-listed/apache.json" = fulfilOf {
       obligations = obligationsOf {
         packages = [ (mkApp { spliced = editedApacheTool; }) ];

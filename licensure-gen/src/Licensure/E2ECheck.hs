@@ -15,6 +15,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Data.Time.Calendar (fromGregorian)
 import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
@@ -113,6 +114,11 @@ spec resultsDir modificationDate = do
         `shouldBe` [[("recipients", [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])]]
 
   describe "changes-listed" $ do
+    it "takes a flake's lastModifiedDate for the date of the changes" $ do
+      licenses <- licensesAt [relfile|changes-listed/flake-date.json|]
+      [partChanges part >>= changesDate | part <- licensesShipped licenses, partName part == "tool"]
+        `shouldBe` [Just (ChangesDate (fromGregorian 2026 12 8))]
+
     it "lists the date of the changes made to a part under the GPL 3, and nothing else of them" $ do
       licenses <- licensesAt [relfile|changes-listed/gpl.json|]
       [partChanges part | part <- licensesShipped licenses, partName part == "tool"]
