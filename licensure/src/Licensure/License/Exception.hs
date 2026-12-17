@@ -60,8 +60,9 @@ gccException20 =
 -- lets the Target Code it is compiled into be conveyed under any terms, so
 -- long as all of that was compiled by an Eligible Compilation Process,
 -- which licensure cannot see, so it owes that.
--- It holds of object code alone, which Target Code is, and not of a copy of
--- the runtime libraries shipped beside what they are compiled into.
+-- It holds of object code alone, which Target Code is, compiled in or
+-- loaded, as libgcc_s and libstdc++ are loaded, and not of a copy of the
+-- runtime libraries that is shipped without anything distributed loading it.
 gccException31 :: Exception
 gccException31 =
   Exception

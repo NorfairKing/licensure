@@ -60,18 +60,21 @@ spec = do
                   { activityCommercial = CommercialNone,
                     activityModified = ModifiedChanged
                   }
-            ]
+            ],
+          (name, acts) `notElem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])]
         ]
-          `shouldSatisfy` all (\(name, acts) -> (name, acts) `elem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])])
+          `shouldBe` []
 
     it "forbids towards an audience we charge only what it forbids towards one we do not, but for giving copies of what version 1 of the Artistic License covers" $
       forAllValid $ \activity ->
-        [(name, acts) | name <- knownLicenseNames, Just license <- [licenseFor name], TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}]]
-          `shouldSatisfy` all
-            ( \(name, acts) ->
-                (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl] && ActConvey `elem` acts)
-                  || Just (TermsForbidden acts) == fmap (\license -> evaluate license activity {activityCommercial = CommercialNone}) (licenseFor name)
-            )
+        [ (name, acts)
+        | name <- knownLicenseNames,
+          Just license <- [licenseFor name],
+          TermsForbidden acts <- [evaluate license activity {activityCommercial = CommercialUse}],
+          not (name `elem` [LicenseNameArtistic1, LicenseNameArtistic1Perl] && ActConvey `elem` acts),
+          Just (TermsForbidden acts) /= fmap (\license -> evaluate license activity {activityCommercial = CommercialNone}) (licenseFor name)
+        ]
+          `shouldBe` []
 
     it "knows a license with an exception only where the exception's text names that license" $
       map
@@ -864,8 +867,8 @@ spec = do
               refusalGrants =
                 [ WholeGrant LicenseNameLGPL21OrLater "§3" (WholeLicensesOnly gpl2Family),
                   WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly gpl2Family),
-                  WholeGrant LicenseNameLGPL3Only "§2" (WholeLicensesOnly gpl3Family),
-                  WholeGrant LicenseNameLGPL3OrLater "§2" (WholeLicensesOnly gpl3Family)
+                  WholeGrant LicenseNameLGPL3Only "GPL-3.0 §7" (WholeLicensesOnly gpl3Family),
+                  WholeGrant LicenseNameLGPL3OrLater "GPL-3.0 §7" (WholeLicensesOnly gpl3Family)
                 ]
             }
 
@@ -911,8 +914,8 @@ spec = do
                                WholeGrant LicenseNameLGPL2Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
                                WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
                                WholeGrant LicenseNameLGPL21OrLater "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
-                               WholeGrant LicenseNameLGPL3Only "§2" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
-                               WholeGrant LicenseNameLGPL3OrLater "§2" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
+                               WholeGrant LicenseNameLGPL3Only "GPL-3.0 §7" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                               WholeGrant LicenseNameLGPL3OrLater "GPL-3.0 §7" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
                              ]
                          }
                    ]

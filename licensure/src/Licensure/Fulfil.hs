@@ -163,6 +163,7 @@ fulfilPart :: FulfilInputs -> Maybe ChangesDate -> (Fulfilment, Fulfilment) -> O
 fulfilPart inputs date (fulfilment, user) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
+      -- [check:ref OverriddenLicenses]
       choice =
         if length (owedPartLicenses part) > 1 || any ((== "licenses") . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
@@ -474,7 +475,21 @@ owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (
 -- | Whether any audience is owed anything of the changes made to a part, for
 -- itself or for the code of others it holds, which they are made to as well.
 owesChanges :: OwedPart -> Bool
-owesChanges part = any (any (any (`elem` [ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]))) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
+owesChanges part = any (any (any aboutChanges)) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
+
+-- | Whether an obligation is to show something of the changes made.
+aboutChanges :: Obligation -> Bool
+aboutChanges = \case
+  ObligationShown shown -> case shown of
+    ShownNotice -> False
+    ShownChangesMarked -> True
+    ShownChangesDated -> True
+    ShownChangedFiles -> True
+    ShownChangesDiff -> True
+    ShownChangesSummary -> True
+  ObligationSourced _ -> False
+  ObligationOfProgram _ -> False
+  ObligationAttested _ -> False
 
 -- | Whether any audience is owed a notice.
 owesNotice :: Map Text [Obligation] -> Bool

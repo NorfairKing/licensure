@@ -1214,7 +1214,9 @@ ourWorkOf policy packages =
 overriddenBy :: PartOverride -> [Overridden]
 overriddenBy override =
   concat
-    [ [Overridden "licenses" (partOverrideReason override) | isJust (partOverrideLicenses override)],
+    [ -- [check:tag OverriddenLicenses] Licensure.Fulfil takes a part whose
+      -- licenses were overridden by this name to need its license files chosen.
+      [Overridden "licenses" (partOverrideReason override) | isJust (partOverrideLicenses override)],
       [Overridden "choice" (Just (choiceOverrideReason choice)) | Just choice <- [partOverrideChoice override]],
       [Overridden "cSources" (partOverrideReason override) | isJust (partOverrideCSources override)],
       [Overridden "vendored" (Just (vendoredDeclarationReason declaration)) | Just declaration <- [partOverrideVendored override]],

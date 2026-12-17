@@ -84,8 +84,9 @@ lgpl21Only = lgpl2 LgplVersion21 LicenseNameLGPL21Only []
 lgpl21OrLater :: License
 lgpl21OrLater = lgpl2 LgplVersion21 LicenseNameLGPL21OrLater [LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameLGPL3OrLater]
 
--- | Version 3, which is the GPL 3 with additional permissions, and which §2
--- lets code under it be offered under the GPL 3 instead.
+-- | Version 3, which is the GPL 3 with additional permissions, which the GPL's
+-- §7 lets be removed, so that code under it may be offered under the GPL 3
+-- instead.
 -- What it is linked with is a Combined Work, which §4 holds to its
 -- conditions; licensure never relies on §5, which lets its code be part of
 -- one library with other code on conditions of its own instead.
@@ -113,7 +114,7 @@ lgpl3 name versions =
               clause "§4(e)" (conveyed .&& objectForm .&& userProduct) (obliges (ObligationAttested AttestedInstallationInformation))
             ]
           ],
-      licenseWholeGrants = [permitsWholeUnder "§2" WholeFormsAny (WholeLicensesOnly gpl3Family)],
+      licenseWholeGrants = [permitsWholeUnder "GPL-3.0 §7" WholeFormsAny (WholeLicensesOnly gpl3Family)],
       licenseVersions = versions
     }
 
