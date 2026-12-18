@@ -464,7 +464,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
-        closure <- readStorePathLines closureFile
+        closure <- readStorePaths closureFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -595,7 +595,7 @@ spec =
         writeFile (fromAbsFile emptyFile) ""
         let outFile = tmp </> [relfile|obligations.json|]
         scan <- readStoreScan emptyFile staticFile staticFile staticFile
-        closure <- readStorePathLines closureFile
+        closure <- readStorePaths closureFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -675,7 +675,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         write emptyFile ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
-        closure <- readStorePathLines closureFile
+        closure <- readStorePaths closureFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -694,7 +694,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
-        closure <- readStorePathLines emptyFile
+        closure <- readStorePaths emptyFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -717,7 +717,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
-        closure <- readStorePathLines emptyFile
+        closure <- readStorePaths emptyFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -736,7 +736,7 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
-        closure <- readStorePathLines emptyFile
+        closure <- readStorePaths emptyFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -752,7 +752,7 @@ spec =
         let manifestFile = tmp </> [relfile|manifest.json|]
         writeFile (fromAbsFile manifestFile) "{}"
         scan <- readStoreScan manifestFile manifestFile manifestFile manifestFile
-        closure <- readStorePathLines manifestFile
+        closure <- readStorePaths manifestFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,
@@ -781,7 +781,7 @@ spec =
                 }
         LB.writeFile (fromAbsFile manifestFile) (encodeJSONViaCodec emptyManifest {manifestActs = Map.fromList [("unknown", act closureFile), ("empty", act emptyFile)]})
         scan <- readStoreScan closureFile closureFile closureFile closureFile
-        closure <- readStorePathLines closureFile
+        closure <- readStorePaths closureFile
         writeObligations
           ObligationsSettings
             { obligationsSettingsManifestFile = manifestFile,

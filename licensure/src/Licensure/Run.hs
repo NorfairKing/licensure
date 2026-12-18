@@ -16,6 +16,7 @@ module Licensure.Run
     gatherOweInputs,
     gatherFulfilInputs,
     readFileIfExists,
+    readStorePaths,
   )
 where
 

@@ -9,7 +9,6 @@ import qualified Data.Aeson.Encode.Pretty as JSON
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
-import Licensure.TestUtils
 import Path
 import Path.IO (makeAbsolute)
 import Test.Syd
@@ -17,6 +16,139 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  -- A short list of the kind the check writes, which, unlike a real one,
+  -- moves only when the format does.
+  let exampleLicenses :: Licenses
+      exampleLicenses =
+        Licenses
+          { licensesStatic =
+              [ Part
+                  { partName = "aeson",
+                    partVersion = "2.2.3.0",
+                    partLicenses = [LicenseNameBSD3Clause],
+                    partText = Just "Copyright (c) 2011, MailRank, Inc.",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources = []
+                  },
+                Part
+                  { partName = "libyaml-clib",
+                    partVersion = "0.2.5",
+                    partLicenses = [LicenseNameMIT],
+                    partText = Just "Copyright (c) 2015 Kazu Yamamoto",
+                    partVendored =
+                      [ VendoredPart
+                          { vendoredPartName = "libyaml",
+                            vendoredPartLicenses = [LicenseNameMIT],
+                            vendoredPartText = Just "Copyright (c) 2006-2016 Kirill Simonov"
+                          }
+                      ],
+                    partChanges = Nothing,
+                    partSources = []
+                  }
+              ],
+            licensesDynamic =
+              [ Part
+                  { partName = "glibc",
+                    partVersion = "2.42",
+                    partLicenses = [LicenseNameLGPL21OrLater],
+                    partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
+                    partVendored = [],
+                    partChanges =
+                      Just
+                        Changes
+                          { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                            changesFiles = Just ["elf/dl-load.c", "nscd/nscd.h"],
+                            changesDiff = Nothing,
+                            changesSummary = Nothing
+                          },
+                    partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
+                  }
+              ],
+            licensesShipped =
+              [ Part
+                  { partName = "bash",
+                    partVersion = "5.3p9",
+                    partLicenses = [LicenseNameGPL3OrLater],
+                    partText = Just "GNU GENERAL PUBLIC LICENSE",
+                    partVendored = [],
+                    partChanges =
+                      Just
+                        Changes
+                          { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                            changesFiles = Nothing,
+                            changesDiff = Nothing,
+                            changesSummary = Nothing
+                          },
+                    partSources =
+                      [ "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
+                        "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
+                      ]
+                  },
+                Part
+                  { partName = "perl",
+                    partVersion = "5.40.0",
+                    partLicenses = [LicenseNameArtistic2],
+                    partText = Just "The Artistic License 2.0",
+                    partVendored = [],
+                    partChanges =
+                      Just
+                        Changes
+                          { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                            changesFiles = Nothing,
+                            changesDiff = Just "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n",
+                            changesSummary = Nothing
+                          },
+                    partSources = ["/nix/store/q2zqlbqb0a9pj2lb3vhgdk3dvqv0b6ic-perl-5.40.0.tar.gz"]
+                  },
+                Part
+                  { partName = "python3",
+                    partVersion = "3.13.9",
+                    partLicenses = [LicenseNamePython2],
+                    partText = Just "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+                    partVendored = [],
+                    partChanges =
+                      Just
+                        Changes
+                          { changesDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+                            changesFiles = Nothing,
+                            changesDiff = Nothing,
+                            changesSummary = Just "Applied no-ldconfig.patch."
+                          },
+                    partSources = ["/nix/store/3m8b4kfbdl5w6pzrnjv0cq6phq4m5zr1-Python-3.13.9.tar.xz"]
+                  },
+                Part
+                  { partName = "zlib",
+                    partVersion = "1.3.1",
+                    partLicenses = [LicenseNameZlib],
+                    partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources = []
+                  },
+                Part
+                  { partName = "zlib",
+                    partVersion = "1.3.2",
+                    partLicenses = [LicenseNameZlib],
+                    partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources = []
+                  }
+              ],
+            licensesEmbedded =
+              [ Part
+                  { partName = "bulma",
+                    partVersion = "1.0.4",
+                    partLicenses = [LicenseNameMIT],
+                    partText = Just "Copyright (c) 2023 Jeremy Thomas",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources = []
+                  }
+              ]
+          }
+
   genValidSpec @Licenses
   genValidSpec @Part
   genValidSpec @Changes
