@@ -937,7 +937,20 @@ spec = do
                 owed "free" "1" SectionStatic [LicenseNameCC0] False False,
                 (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]},
                 (owed "s" "2" SectionShipped [LicenseNameGPL3Only] True True) {owedPartOwedTo = Map.singleton "recipients" gplOwed},
-                OwedPart {owedPartName = "e", owedPartVersion = "3", owedPartUse = SectionEmbedded, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []}
+                OwedPart
+                  { owedPartName = "e",
+                    owedPartVersion = "3",
+                    owedPartUse = SectionEmbedded,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
               ]
           )
 
@@ -2810,10 +2823,62 @@ spec = do
         noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart {owedPartName = "s", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = Map.empty, owedPartChanges = [], owedPartVendored = [], owedPartOverridden = [Overridden "obligations.notice" (Just "Shown elsewhere.")]},
-                OwedPart {owedPartName = "d", owedPartVersion = "1", owedPartUse = SectionDynamic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameLGPL21Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []},
-                OwedPart {owedPartName = "sh", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameGPL3Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" gplOwed), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []},
-                OwedPart {owedPartName = "e", owedPartVersion = "1", owedPartUse = SectionEmbedded, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []}
+              [ OwedPart
+                  { owedPartName = "s",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "obligations.notice" (Just "Shown elsewhere.")]
+                  },
+                OwedPart
+                  { owedPartName = "d",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionDynamic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameLGPL21Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
+                OwedPart
+                  { owedPartName = "sh",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameGPL3Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" gplOwed),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
+                OwedPart
+                  { owedPartName = "e",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionEmbedded,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
               ]
           )
       run
@@ -3915,7 +3980,20 @@ spec = do
                         Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")
                       ]
                   },
-                OwedPart {owedPartName = "web", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameAGPL3Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "customers" agplShipped), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")]}
+                OwedPart
+                  { owedPartName = "web",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameAGPL3Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "customers" agplShipped),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")]
+                  }
               ]
           )
       -- Only what the AGPL asks of the copies they are given, and nothing it
@@ -3992,8 +4070,34 @@ spec = do
       run manifest noInputs
         `shouldBe` Right
           ( Obligations
-              [ OwedPart {owedPartName = "fonts", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormSource, owedPartLicenses = [LicenseNameGPL3Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []},
-                OwedPart {owedPartName = "known", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []}
+              [ OwedPart
+                  { owedPartName = "fonts",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormSource,
+                    owedPartLicenses = [LicenseNameGPL3Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
+                OwedPart
+                  { owedPartName = "known",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
               ]
           )
       run
@@ -4041,7 +4145,20 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
         `shouldBe` Right
           ( Obligations
-              [ OwedPart {owedPartName = "e", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameGPL3Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []},
+              [ OwedPart
+                  { owedPartName = "e",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameGPL3Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]),
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
                 (owed "holder" "1" SectionStatic [LicenseNameMIT] True False)
                   { owedPartForm = FormSource,
                     owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],

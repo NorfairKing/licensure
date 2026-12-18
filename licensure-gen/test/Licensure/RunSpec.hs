@@ -380,10 +380,62 @@ spec =
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
-                [ OwedPart {owedPartName = "compiled", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
-                  OwedPart {owedPartName = "loaded", owedPartVersion = "1", owedPartUse = SectionDynamic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
-                  OwedPart {owedPartName = "shared", owedPartVersion = "1", owedPartUse = SectionDynamic, owedPartForm = FormBoth, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
-                  OwedPart {owedPartName = "tool", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden}
+                [ OwedPart
+                    { owedPartName = "compiled",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
+                  OwedPart
+                    { owedPartName = "loaded",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionDynamic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
+                  OwedPart
+                    { owedPartName = "shared",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionDynamic,
+                      owedPartForm = FormBoth,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
+                  OwedPart
+                    { owedPartName = "tool",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    }
                 ]
             )
 
@@ -623,10 +675,62 @@ spec =
             ( Obligations
                 [ (bootPart "base" [reldir|base|]) {owedPartChanges = [storePathOf (boot </> [reldir|changes/base|])]},
                   bootPart "exeonly" [reldir|exeonly|],
-                  OwedPart {owedPartName = "lib", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = (Just (StorePath "/nix/store/h-lib-src")), owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []},
-                  OwedPart {owedPartName = "libffi", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
-                  OwedPart {owedPartName = "ncurses", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
-                  OwedPart {owedPartName = "notlib", owedPartVersion = "1", owedPartUse = SectionStatic, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = overridden},
+                  OwedPart
+                    { owedPartName = "lib",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = (Just (StorePath "/nix/store/h-lib-src")),
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = []
+                    },
+                  OwedPart
+                    { owedPartName = "libffi",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
+                  OwedPart
+                    { owedPartName = "ncurses",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
+                  OwedPart
+                    { owedPartName = "notlib",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = overridden
+                    },
                   bootPart "rts" [reldir|rts|],
                   bootPart "terminfo" [reldir|terminfo|]
                 ]
@@ -810,7 +914,24 @@ spec =
         writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart {owedPartName = "s", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormObject, owedPartLicenses = [LicenseNameMIT], owedPartChosenFrom = Nothing, owedPartSource = (Just (StorePath "/nix/store/h-s-src")), owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []}])
+          encodeJSONViaCodec
+            ( Obligations
+                [ OwedPart
+                    { owedPartName = "s",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = (Just (StorePath "/nix/store/h-s-src")),
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationShown ShownNotice]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = []
+                    }
+                ]
+            )
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         let outFile = tmp </> [relfile|licenses.json|]
@@ -827,7 +948,24 @@ spec =
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
-          encodeJSONViaCodec (Obligations [OwedPart {owedPartName = "s", owedPartVersion = "1", owedPartUse = SectionShipped, owedPartForm = FormObject, owedPartLicenses = [LicenseNameGPL3Only], owedPartChosenFrom = Nothing, owedPartSource = Nothing, owedPartSources = [], owedPartOwedTo = (Map.singleton "recipients" [ObligationSourced SourcedSource]), owedPartChanges = [], owedPartVendored = [], owedPartOverridden = []}])
+          encodeJSONViaCodec
+            ( Obligations
+                [ OwedPart
+                    { owedPartName = "s",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameGPL3Only],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = (Map.singleton "recipients" [ObligationSourced SourcedSource]),
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartOverridden = []
+                    }
+                ]
+            )
         let fulfilmentsFile = tmp </> [relfile|fulfilments.json|]
         LB.writeFile (fromAbsFile fulfilmentsFile) (encodeJSONViaCodec emptyFulfilments)
         runFulfil

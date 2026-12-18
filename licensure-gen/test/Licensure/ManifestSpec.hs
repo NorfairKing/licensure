@@ -80,7 +80,7 @@ spec = do
 
   describe "ObligationsOverride" $
     it "is read only where it waives an obligation, as false" $
-      (eitherDecodeJSONViaCodec "{\"notice\":true,\"reason\":\"It is owed.\"}" :: Either String ObligationsOverride)
+      eitherDecodeJSONViaCodec @ObligationsOverride "{\"notice\":true,\"reason\":\"It is owed.\"}"
         `shouldBe` Left "Error in $.notice: An override can only say that an obligation is not owed, as false; true would change nothing."
 
   describe "actsProblems" $ do

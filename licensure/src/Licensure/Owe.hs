@@ -750,7 +750,7 @@ sectionAndForm inputs packages =
         OutputsHold
           { outputsHoldObject = any (`Set.member` oweInputsObject inputs) outputs,
             outputsHoldScripts = any (`Set.member` oweInputsScripts inputs) outputs,
-            outputsCompiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
+            outputsHoldOnlyCompiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
           }
 
 -- | What the outputs of a part in the runtime closure hold.
@@ -759,7 +759,7 @@ data OutputsHold = OutputsHold
     outputsHoldScripts :: !Bool,
     -- | Whether it is only compiled into programs of others, none of its
     -- outputs being in the runtime closure.
-    outputsCompiledIntoOthers :: !Bool
+    outputsHoldOnlyCompiledIntoOthers :: !Bool
   }
 
 -- [check:ref GoldenSectionAndForm]
@@ -772,7 +772,7 @@ sectionAndFormOf held = \case
   UseShipped ->
     Just
       ( SectionShipped,
-        case (outputsHoldObject held, outputsHoldScripts held, outputsCompiledIntoOthers held) of
+        case (outputsHoldObject held, outputsHoldScripts held, outputsHoldOnlyCompiledIntoOthers held) of
           (True, True, _) -> FormBoth
           (True, False, _) -> FormObject
           (False, _, True) -> FormObject
