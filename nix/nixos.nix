@@ -49,7 +49,7 @@ let
     drv ? outputHash
     || (drv.meta or { }) ? license
     || builtins.any (input: input ? outputHash) (valuesOf (drv.drvAttrs or { })).derivations;
-  drvPathOf = drv: builtins.unsafeDiscardStringContext drv.drvPath;
+  inherit (import ./derivations.nix) keyOf;
   outputsOf = drv: map (output: builtins.unsafeDiscardStringContext drv.${output}.outPath) (drv.outputs or [ "out" ]);
 
   # Of the configuration, what says what runs, and no more, as other options
@@ -73,10 +73,10 @@ let
   # configuration, through what NixOS makes of its modules, but not through
   # a package.
   reached = builtins.genericClosure {
-    startSet = map (drv: { key = drvPathOf drv; inherit drv; }) ([ toplevel ] ++ configured.derivations);
+    startSet = map (drv: { key = keyOf drv; inherit drv; }) ([ toplevel ] ++ configured.derivations);
     operator = item:
       if isPackage item.drv then [ ]
-      else map (drv: { key = drvPathOf drv; inherit drv; }) (valuesOf (item.drv.drvAttrs or { })).derivations;
+      else map (drv: { key = keyOf drv; inherit drv; }) (valuesOf (item.drv.drvAttrs or { })).derivations;
   };
   reachedPackages = builtins.filter isPackage (map (item: item.drv) reached);
   made = builtins.filter (drv: !(isPackage drv)) (map (item: item.drv) reached);
@@ -88,25 +88,27 @@ let
     let
       inherit (builtins.parseDrvName (lib.removeSuffix ".drv" (builtins.substring 33 (-1) (baseNameOf drvPath)))) name;
       found = builtins.tryEval (pkgs.${name} or null);
-      sameDrv = builtins.tryEval (drvPathOf found.value == drvPath);
+      sameDrv = builtins.tryEval (keyOf found.value == drvPath);
     in
     if found.success && lib.isDerivation found.value && sameDrv.success && sameDrv.value then [ found.value ] else [ ];
 
   reachedKeys = builtins.listToAttrs (map (item: lib.nameValuePair item.key null) reached);
-  named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) (lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings));
+  # The store paths named in strings, each once.
+  inStrings = lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings);
+  named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) inStrings;
   fromStrings = map (drvPath: { inherit drvPath; packages = fromNixpkgs drvPath; }) named;
   used = lib.concatMap (attrPath: let found = builtins.tryEval (lib.attrByPath (lib.splitString "." attrPath) null pkgs); in if found.success && found.value != null then [ found.value ] else [ ]) nixosUses;
   packages = reachedPackages ++ lib.concatMap (found: found.packages) fromStrings ++ used;
   # Files of the source of NixOS, or of the configuration, named in strings.
-  files = builtins.filter (path: !(lib.hasSuffix ".drv" path)) (lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings));
+  files = builtins.filter (path: !(lib.hasSuffix ".drv" path)) inStrings;
   # Those named in strings alone that are no package of nixpkgs, as their
   # .drv files, which a build may read.
-  unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map drvPathOf made ++ map (found: found.drvPath) (builtins.filter (found: found.packages == [ ]) fromStrings));
+  unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map keyOf made ++ map (found: found.drvPath) (builtins.filter (found: found.packages == [ ]) fromStrings));
 in
 {
   inherit toplevel;
   # Each package once, by its derivation.
-  packages = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (drvPathOf drv) drv) packages));
+  packages = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (keyOf drv) drv) packages));
   # The store paths NixOS makes of its modules, one per line.
   generated = runCommand "licensure-nixos-generated"
     {

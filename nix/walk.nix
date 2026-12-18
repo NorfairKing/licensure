@@ -27,8 +27,8 @@
 { lib, changes }:
 { packages, extraRoots, closureRoots, isOurs }:
 let
-  derivationsIn = list: builtins.filter (dep: dep != null && lib.isDerivation dep) (lib.flatten list);
-  keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
+  derivationsIn = list: builtins.filter lib.isDerivation (lib.flatten list);
+  inherit (import ./derivations.nix) keyOf nameOf;
   linksAgainst = pkg: derivationsIn [ (pkg.buildInputs or [ ]) (pkg.propagatedBuildInputs or [ ]) ];
   propagates = pkg: derivationsIn [ (pkg.propagatedBuildInputs or [ ]) ];
   isHaskellLibrary = pkg: pkg.isHaskellLibrary or false;
@@ -137,7 +137,6 @@ let
     "pubspecLock"
     "nugetDeps"
   ];
-  nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
   changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}" ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
 
   # [check:ref ManifestFormat]

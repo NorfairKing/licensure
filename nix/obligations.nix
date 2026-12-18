@@ -99,7 +99,7 @@ let
 
   nixosOf = import ./nixos.nix { inherit lib runCommand licensure; };
 
-  keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
+  inherit (import ./derivations.nix) keyOf nameOf isSet;
 
   # Each once, by key.
   uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
@@ -118,8 +118,6 @@ let
     closureRoots = [ libidn2 libunistring ];
   };
 
-  nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
-  isSet = value: value != null && value != false && value != "" && value != [ ];
 
   # A Rust package whose crates the user accounts for some other way, with
   # its opaque, is one licensure does not ask Cargo about.
