@@ -18,7 +18,7 @@ where
 import Control.Monad (foldM)
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
-import Data.Maybe (catMaybes)
+import Data.Maybe (catMaybes, fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Path
@@ -58,6 +58,9 @@ cargoFeatureFlags features =
         flag : value : rest | flag `elem` ["--features", "-F"] -> "--features" : value : fromExtraArgs rest
         flag : rest
           | "--features=" `Text.isPrefixOf` flag || flag `elem` ["--all-features", "--no-default-features"] -> flag : fromExtraArgs rest
+          -- Cargo takes the value of a short flag in the same argument, with
+          -- or without an equals sign.
+          | Just attached <- Text.stripPrefix "-F" flag, not (Text.null attached) -> "--features" : fromMaybe attached (Text.stripPrefix "=" attached) : fromExtraArgs rest
           | otherwise -> fromExtraArgs rest
         [] -> []
    in concat
