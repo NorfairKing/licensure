@@ -1,7 +1,7 @@
 # What licensure's own release, and checks.known, do and declare.
 {
-  # Built from this repository and its author's own libraries, so what they
-  # are built with is licensure's release to account for.
+  # Built from this repository and a library of its author's own, so what
+  # they are built with is licensure's release to account for.
   ours.packages = [ "licensure" "opt-env-conf" ];
   # opt-env-conf is under the LGPL, which asks for its source, and is built
   # from its src alone, beside the other parts it is built with.

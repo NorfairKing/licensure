@@ -3,13 +3,14 @@
 # Each key a user's own entry for a part says replaces that key here, and the
 # rest of the entry here stays.
 #
-# Every entry of a part's licenses or vendored, and
-# every one that takes a whole directory of a source to be the part's own, is
-# about the versions someone looked at, and an override of licenses about the
-# outputs its reason holds for, so that a part of another version, or with
-# other outputs in the runtime closure, falls back to what nixpkgs says, and
-# fails until someone looks again. One that names each file of a part's own
-# needs none, as any file it does not name fails.
+# Every entry of a part's licenses or vendored, and every one that takes a
+# whole directory of a source to be the part's own, is about the versions
+# someone looked at, and an override of licenses about the outputs its reason
+# holds for, so that a part of another version, or with other outputs in the
+# runtime closure, falls back to what nixpkgs says, and fails until someone
+# looks again.
+# One that names each file of a part's own needs none, as any file it does
+# not name fails.
 # What it says about how a part is used only applies where licensure cannot
 # tell otherwise.
 #

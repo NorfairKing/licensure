@@ -1,6 +1,7 @@
-# licensure as a consuming flake calls it, over small C packages, so that
-# these checks assume no language either: a library compiled in, a library
-# loaded at run time, and a program shipped alongside, all used by one app.
+# licensure as a consuming flake calls it, over small fixtures: mostly C
+# packages, a library compiled in, a library loaded at run time and a program
+# shipped alongside, all used by one app, and besides them a Haskell program
+# and a NixOS system that runs a service.
 { pkgs, modificationDate }:
 let
   inherit (pkgs) lib stdenv;
@@ -619,16 +620,13 @@ let
     # Whether each of these evaluates, which none should: licensure reads no
     # key it does not know of an audience or an act, as a misspelling makes.
     "rejected/evaluated.json" = pkgs.writeText "evaluated.json" (builtins.toJSON (builtins.mapAttrs (_: drv: (builtins.tryEval drv.drvPath).success) {
-      # The same as the two below, but for the key, which does evaluate.
+      # Each of the others without what it gets wrong, which does evaluate.
       accepted = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
       audience-key = obligationsOf { packages = [ app ]; audiences.recipients.binaries = true; };
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
     }));
-    # The tool is spliced into the app, which the release act gives, and is
-    # in no part of what the library act gives, though its entry says it is
-    # compiled in.
     # A system that runs a changed program under the AGPL as a service, beside
     # an unchanged one that runs besides.
     "runs/obligations.json" = obligationsOf {
@@ -660,6 +658,9 @@ let
       };
       without = [ "libstatic" "libdynamic" "tool" ];
     };
+    # The tool is spliced into the app, which the release act gives, and is
+    # in no part of what the library act gives, though its entry says it is
+    # compiled in.
     "acts-roots/obligations.json" = obligationsOf {
       acts = {
         release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };

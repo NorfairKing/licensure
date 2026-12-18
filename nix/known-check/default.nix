@@ -8,8 +8,11 @@ let
   known = import ../known.nix;
   selfPolicy = import ../self-policy.nix;
 
-  # Every Haskell library nix/known.nix names, boot libraries of GHC among
+  # Haskell libraries that nix/known.nix names, boot libraries of GHC among
   # them.
+  # Those it names besides are what these or the other parts here depend on
+  # or are built with, as an entry about a part that nothing here holds fails
+  # as stale.
   libraries = [
     "bytestring"
     "containers"
@@ -135,7 +138,7 @@ let
     pkgs.libmd
     pkgs.numactl
   ];
-  # Built with every tool nix/known.nix names, and holding nothing.
+  # Built with tools that nix/known.nix names, and holding nothing.
   tools = pkgs.stdenv.mkDerivation {
     name = "licensure-known-tools";
     nativeBuildInputs = [
@@ -244,21 +247,25 @@ pkgs.licensure.stages.fulfil {
     knownParts = { };
     knownLicenseTerms = { };
   };
-  # Written for this check, under licensure's own license.
-  # [check:ref GccSources]
-  # The sources of gcc's runtime are owed only where it is shipped without
-  # being loaded, as by the C programs among the e2e programs, and here
-  # licensure loads it, so that entry is left out.
-  fulfilments = lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments // selfPolicy.parts // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ] (_: {
-    text = ../../LICENSE;
-  }) // {
-    # The certificates NixOS builds of nixpkgs' with its own settings, of
-    # Mozilla's NSS, whose notice is the MPL's, which licensure has the text of.
-    nss-cacert = {
-      text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
-      reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
-      sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
+  fulfilments =
+    # [check:ref GccSources]
+    # The sources of gcc's runtime are owed only where it is shipped without
+    # being loaded, as by the C programs among the e2e programs, and here
+    # licensure loads it, so that entry is left out.
+    lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments
+    // selfPolicy.parts
+    # Written for this check, under licensure's own license.
+    // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ] (_: {
+      text = ../../LICENSE;
+    })
+    // {
+      # The certificates NixOS builds of nixpkgs' with its own settings, of
+      # Mozilla's NSS, whose notice is the MPL's, which licensure has the text of.
+      nss-cacert = {
+        text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
+        reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
+        sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
+      };
     };
-  };
   knownFulfilments = { };
 }
