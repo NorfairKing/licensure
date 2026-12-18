@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the first stage is handed: the packages the nix build found, their
@@ -276,7 +277,7 @@ packageCodec =
       <$> requiredField "key" "Its derivation" .= packageKey
       <*> requiredField "name" "Name" .= packageName
       <*> requiredField "version" "Version" .= packageVersion
-      <*> requiredFieldWith "licenses" (listCodec (expressionCodec codec)) "Expressions of its licenses, all of which apply" .= packageLicenses
+      <*> requiredFieldWith "licenses" (listCodec packageLicenseCodec) "Expressions of its licenses, all of which apply" .= packageLicenses
       <*> optionalFieldOrNull "src" "Source" .= packageSource
       <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
       <*> optionalFieldWithOmittedDefault "changes" [] "The records of how stdenv changes its source before building it" .= packageChanges
@@ -403,6 +404,27 @@ ghcCodec =
       <*> requiredField "boot" "Its package database and the sources of its boot libraries" .= ghcBoot
       <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
       <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
+
+-- | An expression of licenses, any of whose operands may also be an SPDX
+-- expression in a string, as nixpkgs gives a license it has no attribute for.
+-- [check:ref ManifestFormat]
+{-# ANN packageLicenseCodec ("DisableMutations" :: String) #-}
+packageLicenseCodec :: JSONCodec (Expression LicenseName)
+packageLicenseCodec =
+  let leafCodec :: JSONCodec (Expression LicenseName)
+      leafCodec =
+        dimapCodec
+          ( \case
+              Left name -> ExpressionLeaf name
+              Right expression -> spdxPackageLicenses expression
+          )
+          ( \case
+              ExpressionLeaf name -> Left name
+              compound@(ExpressionAnd _ _) -> Right (renderExpression renderLicenseName compound)
+              compound@(ExpressionOr _ _) -> Right (renderExpression renderLicenseName compound)
+          )
+          (eitherCodec codec (object "Spdx" (requiredField' "spdx")))
+   in dimapCodec joinExpression (mapLeaves ExpressionLeaf) (expressionCodec leafCodec)
 
 data Output = Output
   { outputName :: !Text,

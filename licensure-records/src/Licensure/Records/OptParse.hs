@@ -87,11 +87,11 @@ workDirSetting =
       name "work-dir"
     ]
 
-buildDirSetting :: Parser (Path Abs Dir)
-buildDirSetting =
+sourceRootSetting :: Parser (Path Abs Dir)
+sourceRootSetting =
   directoryPathSetting
-    [ help "The build directory, that the source root is in",
-      name "build-dir"
+    [ help "The source root, which the build unpacked its src to",
+      name "source-root"
     ]
 
 data PristineSettings = PristineSettings
@@ -102,11 +102,7 @@ data PristineSettings = PristineSettings
 parsePristineSettings :: Parser PristineSettings
 parsePristineSettings = do
   workDir <- workDirSetting
-  sourceRoot <-
-    directoryPathSetting
-      [ help "The source root that unpacking left, in the directory pristine of the work directory",
-        name "source-root"
-      ]
+  sourceRoot <- sourceRootSetting
   pure
     PristineSettings
       { pristineSettingsWorkDir = workDir,
@@ -115,14 +111,14 @@ parsePristineSettings = do
 
 data FingerprintSettings = FingerprintSettings
   { fingerprintSettingsWorkDir :: !(Path Abs Dir),
-    fingerprintSettingsBuildDir :: !(Path Abs Dir),
+    fingerprintSettingsSourceRoot :: !(Path Abs Dir),
     fingerprintSettingsName :: !Text
   }
 
 parseFingerprintSettings :: Parser FingerprintSettings
 parseFingerprintSettings = do
   workDir <- workDirSetting
-  buildDir <- buildDirSetting
+  sourceRoot <- sourceRootSetting
   fingerprintName <-
     setting
       [ help "What to call these fingerprints, by when they are taken",
@@ -134,14 +130,13 @@ parseFingerprintSettings = do
   pure
     FingerprintSettings
       { fingerprintSettingsWorkDir = workDir,
-        fingerprintSettingsBuildDir = buildDir,
+        fingerprintSettingsSourceRoot = sourceRoot,
         fingerprintSettingsName = fingerprintName
       }
 
 data PatchedSettings = PatchedSettings
   { patchedSettingsWorkDir :: !(Path Abs Dir),
-    patchedSettingsBuildDir :: !(Path Abs Dir),
-    patchedSettingsPackage :: !Text,
+    patchedSettingsSourceRoot :: !(Path Abs Dir),
     patchedSettingsPatches :: ![Text],
     patchedSettingsStoreDir :: !(Path Abs Dir),
     patchedSettingsOutputDirs :: ![Path Abs Dir],
@@ -151,15 +146,7 @@ data PatchedSettings = PatchedSettings
 parsePatchedSettings :: Parser PatchedSettings
 parsePatchedSettings = do
   workDir <- workDirSetting
-  buildDir <- buildDirSetting
-  package <-
-    setting
-      [ help "The name of the package, to say which one a problem is with",
-        reader str,
-        option,
-        long "package",
-        metavar "NAME"
-      ]
+  sourceRoot <- sourceRootSetting
   patches <-
     many $
       setting
@@ -190,8 +177,7 @@ parsePatchedSettings = do
   pure
     PatchedSettings
       { patchedSettingsWorkDir = workDir,
-        patchedSettingsBuildDir = buildDir,
-        patchedSettingsPackage = package,
+        patchedSettingsSourceRoot = sourceRoot,
         patchedSettingsPatches = patches,
         patchedSettingsStoreDir = storeDir,
         patchedSettingsOutputDirs = outputDirs,

@@ -149,8 +149,11 @@ let
       cargo-vendor-dir = if attrs ? cargoVendorDir && attrs.cargoVendorDir != null then "${attrs.cargoVendorDir}" else null;
     };
 
+  # [tag:OverrideOut] Overriding a package given by one of its outputs, such
+  # as its bin, gives that output of the result, which an override that keeps
+  # only out lacks, so override its out output instead.
   cargoMetadataOf = pkg:
-    pkg.overrideAttrs (finalAttrs: old: {
+    pkg.out.overrideAttrs (finalAttrs: old: {
       name = "${nameOf pkg}-cargo-metadata.json";
       outputs = [ "out" ];
       separateDebugInfo = false;
@@ -169,7 +172,8 @@ let
   # The units of GHC's boot libraries, among others, that the components of a
   # Haskell package that can be shipped depend on, as Cabal resolved them
   # when it configured the package in its own build environment.
-  haskellUnitsOf = pkg: pkg.overrideAttrs (_: {
+  # [ref:OverrideOut]
+  haskellUnitsOf = pkg: pkg.out.overrideAttrs (_: {
     name = "${nameOf pkg}-haskell-units";
     outputs = [ "out" ];
     separateDebugInfo = false;

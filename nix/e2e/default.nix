@@ -188,6 +188,14 @@ let
     isOurs = name: name == "haskell-app";
   };
 
+  # The same, given by its bin output alone, as a NixOS system names a
+  # program of a package with several outputs.
+  haskellBinObligations = pkgs.licensure.stages.obligations {
+    acts.release = { gives = [ (pkgs.haskell.lib.enableSeparateBinOutput haskellApp).bin ]; to = [ "users" ]; };
+    inherit (import ../self-policy.nix) audiences policy;
+    isOurs = name: name == "haskell-app";
+  };
+
   wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   # Built with the library it links against as a tool as well.
@@ -318,6 +326,19 @@ let
   # The tool, with an empty file created after it is unpacked, which diff
   # shows nothing of.
   emptyFileTool = tool.overrideAttrs { postPatch = "touch empty-file"; };
+  # The tool, edited after it is unpacked into one of its outputs and its
+  # source root renamed, as nixpkgs unpacks the Linux kernel.
+  outputUnpackedTool = editedTool.overrideAttrs {
+    outputs = [ "out" "dev" ];
+    preUnpack = ''
+      mkdir -p "$dev/src"
+      cd "$dev/src"
+    '';
+    postUnpack = ''
+      mv -Tn "$sourceRoot" source
+      sourceRoot=source
+    '';
+  };
   changes = pkgs.callPackage ../changes.nix { licensure-records = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records; };
 
   # The tool, with a hook of its patch phase that changes no file.
@@ -326,6 +347,12 @@ let
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
   perlTermsTool = tool.overrideAttrs (old: {
     meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
+  });
+
+  # A program whose license nixpkgs gives as an SPDX expression in a string,
+  # as cabal2nix does for a Haskell package under more than one license.
+  spdxStringTool = tool.overrideAttrs (old: {
+    meta = old.meta // { license = "MIT AND BSD-3-Clause"; };
   });
 
   # A script under the GPL that the fixup phase edits after it is built,
@@ -537,12 +564,20 @@ let
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];
     };
+    "spdx-string/obligations.json" = obligationsOf {
+      packages = [ (mkApp { spliced = spdxStringTool; }) ];
+      extraRoots = [ spdxStringTool ];
+    };
     "linked-and-tool/licenses.json" = fulfilOf {
       obligations = obligationsOf { packages = [ appAlsoBuiltWithLibrary ]; };
     };
     "modified-by-hooks/edited.json" = editedObligations;
     "modified-by-hooks/non-ascii" = changes.changesOf nonAsciiTool;
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
+    "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
+      touch $out
+    '';
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
@@ -571,6 +606,7 @@ let
       parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     };
     "haskell/obligations.json" = haskellObligations;
+    "haskell-bin/obligations.json" = haskellBinObligations;
     "readme-example/licenses.json" = readmeExample;
     # A license file below the root of a source, which its entry names.
     "deeper-notice/licenses.json" = fulfilOf {

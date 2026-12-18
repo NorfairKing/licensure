@@ -65,43 +65,45 @@ runLate settings = do
   forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) ->
     SB.writeFile (fromAbsDir diffsDir ++ show index) diff
 
--- | Notes the source root that unpacking alone leaves, in the directory
--- pristine of the work directory, and fingerprints it.
+-- | Notes the source root that unpacking alone leaves, which is wherever its
+-- hooks before unpacking take it, and fingerprints it.
 runPristine :: PristineSettings -> IO ()
 runPristine settings = do
   let workDir = pristineSettingsWorkDir settings
-  let pristineDir = workDir </> [reldir|pristine|]
-  let root = maybe "." (Text.dropWhileEnd (== '/') . Text.pack . toFilePath) (stripProperPrefix pristineDir (pristineSettingsSourceRoot settings))
-  SB.writeFile (fromAbsFile (workDir </> [relfile|root|])) (TE.encodeUtf8 root)
-  writeFingerprints workDir pristineDir "unpacked"
+  let sourceRoot = pristineSettingsSourceRoot settings
+  SB.writeFile (fromAbsFile (workDir </> [relfile|pristine-root|])) (TE.encodeUtf8 (Text.pack (fromAbsDir sourceRoot)))
+  writeFingerprints workDir sourceRoot "unpacked"
 
 -- | Fingerprints the source root of the build.
 runFingerprint :: FingerprintSettings -> IO ()
 runFingerprint settings =
-  writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsBuildDir settings) (fingerprintSettingsName settings)
+  writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsSourceRoot settings) (fingerprintSettingsName settings)
 
--- | The source root of the build, as runPristine noted it, from the top of
--- the build directory.
-sourceRootIn :: Path Abs Dir -> IO Text
-sourceRootIn workDir = TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (workDir </> [relfile|root|]))
+-- | The source root that unpacking alone leaves, as runPristine noted it.
+pristineRootIn :: Path Abs Dir -> IO (Path Abs Dir)
+pristineRootIn workDir = do
+  noted <- SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root|]))
+  parseAbsDir (Text.unpack (TE.decodeUtf8Lenient noted))
 
--- | The fingerprints of the source root of a build directory.
--- Only what unpacking leaves is fingerprinted: where that is the build
--- directory itself, the files of the build, and those of the work directory
--- in it, are left out.
+-- | The fingerprints of a source root.
+-- Only what unpacking leaves is fingerprinted: where unpacking leaves its
+-- files in the build directory itself, rather than in a directory of their
+-- own, the files of the build, and those of the work directory in it, are
+-- left out.
 fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
-fingerprintsOf workDir buildDir = do
-  root <- sourceRootIn workDir
-  let buildPath = Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir buildDir))
-  if root == "."
+fingerprintsOf workDir sourceRoot = do
+  pristineRoot <- pristineRootIn workDir
+  let pristineDir = workDir </> [reldir|pristine|]
+  let sourcePath = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir sourceRoot)))
+  if pristineRoot == pristineDir
     then do
-      tops <- entriesOf (TE.encodeUtf8 (Text.pack (fromAbsDir (workDir </> [reldir|pristine|]))))
-      fingerprintTree (TE.encodeUtf8 buildPath) (Just tops)
-    else fingerprintTree (TE.encodeUtf8 (Text.intercalate "/" [buildPath, root])) Nothing
+      tops <- entriesOf (TE.encodeUtf8 (Text.pack (fromAbsDir pristineDir)))
+      fingerprintTree sourcePath (Just tops)
+    else fingerprintTree sourcePath Nothing
 
 writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
-writeFingerprints workDir buildDir fingerprintsName = do
-  fingerprints <- fingerprintsOf workDir buildDir
+writeFingerprints workDir sourceRoot fingerprintsName = do
+  fingerprints <- fingerprintsOf workDir sourceRoot
   file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
   JSON.encodeFile (fromAbsFile file) fingerprints
 
@@ -112,15 +114,8 @@ writeFingerprints workDir buildDir fingerprintsName = do
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
   let workDir = patchedSettingsWorkDir settings
-  let buildDir = patchedSettingsBuildDir settings
-  root <- sourceRootIn workDir
-  rootDir <- if root == "." then pure buildDir else (buildDir </>) <$> parseRelDir (Text.unpack root)
-  pristineRootDir <- if root == "." then pure (workDir </> [reldir|pristine|]) else ((workDir </> [reldir|pristine|]) </>) <$> parseRelDir (Text.unpack root)
-  -- [allow:HsFileExistenceToctou] Nothing but the build changes its source
-  -- root, and it is done.
-  rootThere <- doesDirExist rootDir
-  when (not rootThere) $
-    die (unwords ["licensure: the source root", Text.unpack root, "that unpacking the src of", Text.unpack (patchedSettingsPackage settings), "leaves is not there after its patch phase, so what changed in it cannot be told."])
+  let rootDir = patchedSettingsSourceRoot settings
+  pristineRootDir <- pristineRootIn workDir
   mapM_ ensureDir (patchedSettingsOutputDirs settings)
   let fingerprintsIn :: Text -> IO (Map Text Text)
       fingerprintsIn fingerprintsName = do
@@ -130,7 +125,7 @@ runPatched settings = do
           Left err -> die (unwords ["Could not read the fingerprints in", fromAbsFile file, err])
           Right fingerprints -> pure fingerprints
   unpacked <- fingerprintsIn "unpacked"
-  patched <- fingerprintsOf workDir buildDir
+  patched <- fingerprintsOf workDir rootDir
   -- Either is missing where the patch phase of the package runs no hooks.
   before <- forgivingAbsence (fingerprintsIn "before-patches")
   after <- forgivingAbsence (fingerprintsIn "after-patches")

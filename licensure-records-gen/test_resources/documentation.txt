@@ -41,15 +41,12 @@
       [37mwork-dir[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe build directory, that the source root is in[m
-    option: [37m--build-dir[m [33mDIRECTORY_PATH[m
-    env: [37mBUILD_DIR[m [33mDIRECTORY_PATH[m
+    [34mThe source root, which the build unpacked its src to[m
+    option: [37m--source-root[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
     config:
-      [37mbuild-dir[m: # [32mor null[m
+      [37msource-root[m: # [32mor null[m
         [33m<string>[m
-    
-    [34mThe name of the package, to say which one a problem is with[m
-    option: [37m--package[m [33mNAME[m
     
     [34mThe name of a patch applied, in the order they are[m
     option: [37m--patch[m [33mNAME[m
@@ -149,11 +146,11 @@
       [37mwork-dir[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe build directory, that the source root is in[m
-    option: [37m--build-dir[m [33mDIRECTORY_PATH[m
-    env: [37mBUILD_DIR[m [33mDIRECTORY_PATH[m
+    [34mThe source root, which the build unpacked its src to[m
+    option: [37m--source-root[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
     config:
-      [37mbuild-dir[m: # [32mor null[m
+      [37msource-root[m: # [32mor null[m
         [33m<string>[m
     
     [34mWhat to call these fingerprints, by when they are taken[m
@@ -169,7 +166,7 @@
       [37mwork-dir[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe source root that unpacking left, in the directory pristine of the work directory[m
+    [34mThe source root, which the build unpacked its src to[m
     option: [37m--source-root[m [33mDIRECTORY_PATH[m
     env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
     config:
@@ -186,13 +183,12 @@
       [37m--store-dir[m    [34mThe directory of the Nix store[m                                                       
       [37m--out-dir[m      [34mWhere to write the record[m                                                            
   [35mpatched[m [34mRecord how the patch phase of a package changed its source, from the fingerprints taken of it.[m
-      [37m--work-dir[m   [34mWhere to keep what is found of the build as it goes[m                                           
-      [37m--build-dir[m  [34mThe build directory, that the source root is in[m                                               
-      [37m--package[m    [34mThe name of the package, to say which one a problem is with[m                                   
-      [37m--patch[m      [34mThe name of a patch applied, in the order they are[m                                            
-      [37m--store-dir[m  [34mThe directory of the Nix store[m                                                                
-      [37m--output-dir[m [34mAn output of the build, which is to be made, though the record is written to one of them alone[m
-      [37m--out-dir[m    [34mWhere to write the record[m                                                                     
+      [37m--work-dir[m    [34mWhere to keep what is found of the build as it goes[m                                           
+      [37m--source-root[m [34mThe source root, which the build unpacked its src to[m                                          
+      [37m--patch[m       [34mThe name of a patch applied, in the order they are[m                                            
+      [37m--store-dir[m   [34mThe directory of the Nix store[m                                                                
+      [37m--output-dir[m  [34mAn output of the build, which is to be made, though the record is written to one of them alone[m
+      [37m--out-dir[m     [34mWhere to write the record[m                                                                     
   [35mcargo-metadata[m [34mAsk cargo metadata about the crates of a Rust package, as its build builds them, and say where the source of each is in the store.[m
       [37m--target[m                          [34mThe platform the package is built for, as rustc names it[m                                       
       [37m--subdir[m                          [34mThe directory of the build that cargo is run in, as buildAndTestSubdir says[m                    
@@ -210,19 +206,19 @@
       [37m--work-dir[m     [34mWhere to unpack the source, if it is a tarball[m                          
       [37m--out-dir[m      [34mWhere to lay them out[m                                                   
   [35mfingerprint[m [34mFingerprint every file of the source root of a build, to tell what it changes in it.[m
-      [37m--work-dir[m  [34mWhere to keep what is found of the build as it goes[m    
-      [37m--build-dir[m [34mThe build directory, that the source root is in[m        
-      [37m--name[m      [34mWhat to call these fingerprints, by when they are taken[m
+      [37m--work-dir[m    [34mWhere to keep what is found of the build as it goes[m    
+      [37m--source-root[m [34mThe source root, which the build unpacked its src to[m   
+      [37m--name[m        [34mWhat to call these fingerprints, by when they are taken[m
   [35mpristine[m [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint it.[m
-      [37m--work-dir[m    [34mWhere to keep what is found of the build as it goes[m                                 
-      [37m--source-root[m [34mThe source root that unpacking left, in the directory pristine of the work directory[m
+      [37m--work-dir[m    [34mWhere to keep what is found of the build as it goes[m 
+      [37m--source-root[m [34mThe source root, which the build unpacked its src to[m
 
 [36mEnvironment Variables[m:
   [37mOUTPUTS_FILE[m [33mFILE_PATH[m       [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m          
   [37mSTORE_DIR[m [33mDIRECTORY_PATH[m     [34mThe directory of the Nix store[m                                                                 
   [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to write the record[m                                                                      
   [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                            
-  [37mBUILD_DIR[m [33mDIRECTORY_PATH[m     [34mThe build directory, that the source root is in[m                                                
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                           
   [37mSTORE_DIR[m [33mDIRECTORY_PATH[m     [34mThe directory of the Nix store[m                                                                 
   [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to write the record[m                                                                      
   [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what cargo metadata says, with the store path of the source of each crate as src[m
@@ -231,9 +227,9 @@
   [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to unpack the source, if it is a tarball[m                                                 
   [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to lay them out[m                                                                          
   [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                            
-  [37mBUILD_DIR[m [33mDIRECTORY_PATH[m     [34mThe build directory, that the source root is in[m                                                
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                           
   [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                            
-  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root that unpacking left, in the directory pristine of the work directory[m           
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                           
 
 [36mConfiguration Values[m:
   [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
@@ -252,8 +248,8 @@
   [37mwork-dir[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe build directory, that the source root is in[m
-  [37mbuild-dir[m:
+  [34mThe source root, which the build unpacked its src to[m
+  [37msource-root[m:
     # [32mor null[m
     [33m<string>[m
   [34mThe directory of the Nix store[m
@@ -288,15 +284,15 @@
   [37mwork-dir[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe build directory, that the source root is in[m
-  [37mbuild-dir[m:
+  [34mThe source root, which the build unpacked its src to[m
+  [37msource-root[m:
     # [32mor null[m
     [33m<string>[m
   [34mWhere to keep what is found of the build as it goes[m
   [37mwork-dir[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe source root that unpacking left, in the directory pristine of the work directory[m
+  [34mThe source root, which the build unpacked its src to[m
   [37msource-root[m:
     # [32mor null[m
     [33m<string>[m

@@ -13,6 +13,7 @@ module Licensure.LicenseExpression
     alternativesOfAll,
     expressionLeaves,
     mapLeaves,
+    joinExpression,
     allOf,
     renderExpression,
     parseLicenseExpression,
@@ -106,6 +107,13 @@ mapLeaves f = \case
   ExpressionLeaf leaf -> ExpressionLeaf (f leaf)
   ExpressionAnd first rest -> ExpressionAnd (mapLeaves f first) (NE.map (mapLeaves f) rest)
   ExpressionOr first rest -> ExpressionOr (mapLeaves f first) (NE.map (mapLeaves f) rest)
+
+-- | The expression with each leaf replaced by the expression it holds.
+joinExpression :: Expression (Expression a) -> Expression a
+joinExpression = \case
+  ExpressionLeaf leaf -> leaf
+  ExpressionAnd first rest -> ExpressionAnd (joinExpression first) (NE.map joinExpression rest)
+  ExpressionOr first rest -> ExpressionOr (joinExpression first) (NE.map joinExpression rest)
 
 -- | Every leaf, in the order the expression lists them.
 expressionLeaves :: Expression a -> [a]

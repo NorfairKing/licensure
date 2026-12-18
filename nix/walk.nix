@@ -95,6 +95,9 @@ let
       (if builtins.length license.licenses == 1
       then licenseExpression (builtins.head license.licenses)
       else { ${lib.toLower license.operator} = map licenseExpression license.licenses; })
+    # A license nixpkgs gives as a string is an SPDX expression, as cabal2nix
+    # writes one, which licensure parses.
+    else if builtins.isString license then { spdx = license; }
     else licenseName license;
   # The terms of Perl itself, under which most Perl distributions are
   # released, let the recipient choose the Artistic License 1.0 or the GPL

@@ -77,17 +77,24 @@ in
       record = pkg.overrideAttrs (old: {
         name = "${pkg.pname or (builtins.parseDrvName pkg.name).name}-changes";
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
-        phases = [ "licensurePristinePhase" "unpackPhase" "patchPhase" "licensureChangesPhase" ];
-        postPatch = "licensure-records fingerprint ${work} --build-dir \"$NIX_BUILD_TOP\" --name after-patches\n" + toString (old.postPatch or "");
+        phases = [ "licensurePristinePhase" "unpackPhase" "licensureSourceRootPhase" "patchPhase" "licensureChangesPhase" ];
+        postPatch = "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --name after-patches\n" + toString (old.postPatch or "");
         # Its src as unpacking alone leaves it, in a build directory of its own,
         # without the hooks that run after unpacking, for what the hooks before
         # it make there.
+        # Its outputs are directories of its own too, because a hook before
+        # unpacking may unpack it into one, as nixpkgs does the Linux kernel,
+        # which would leave the source there for unpacking it again.
         licensurePristinePhase = ''
           licensureWork="$NIX_BUILD_TOP/.licensure"
           mkdir -p "$licensureWork/pristine"
           (
             NIX_BUILD_TOP="$licensureWork/pristine"
             cd "$NIX_BUILD_TOP"
+            for licensureOutput in $(getAllOutputNames); do
+              declare "$licensureOutput=$licensureWork/outputs/$licensureOutput"
+              mkdir -p "''${!licensureOutput}"
+            done
             postUnpack=
             postUnpackHooks=()
             runPhase unpackPhase
@@ -95,14 +102,18 @@ in
           )
           # Right before the patches are applied, after every hook before that.
           licensureBeforePatches() {
-            licensure-records fingerprint --work-dir "$licensureWork" --build-dir "$NIX_BUILD_TOP" --name before-patches
+            licensure-records fingerprint --work-dir "$licensureWork" --source-root "$licensureSourceRoot" --name before-patches
           }
           prePatchHooks+=(licensureBeforePatches)
         '';
+        # Where unpacking left its source root, which a hook of the patch phase
+        # may cd out of.
+        licensureSourceRootPhase = ''
+          licensureSourceRoot="$PWD"
+        '';
         licensureChangesPhase = ''
           licensure-records patched ${work} \
-            --build-dir "$NIX_BUILD_TOP" \
-            --package ${lib.escapeShellArg pkg.name} \
+            --source-root "$licensureSourceRoot" \
             ${lib.concatMapStringsSep " " (patch: "--patch ${lib.escapeShellArg patch}") patchNames} \
             --store-dir "$NIX_STORE" \
             ${outputDirs} \
