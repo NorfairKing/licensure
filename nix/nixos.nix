@@ -86,7 +86,7 @@ let
   # very derivation.
   fromNixpkgs = drvPath:
     let
-      name = (builtins.parseDrvName (lib.removeSuffix ".drv" (builtins.substring 33 (-1) (baseNameOf drvPath)))).name;
+      inherit (builtins.parseDrvName (lib.removeSuffix ".drv" (builtins.substring 33 (-1) (baseNameOf drvPath)))) name;
       found = builtins.tryEval (pkgs.${name} or null);
       sameDrv = builtins.tryEval (drvPathOf found.value == drvPath);
     in

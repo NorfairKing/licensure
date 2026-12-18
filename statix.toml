@@ -1,7 +1,5 @@
+# cabal2nix generates the default.nix at the top of each package, which the
+# nix linters have no say over.
 ignore = [
-'.direnv',
-]
-disabled = [
-"eta_reduction",
-"manual_inherit_from",
+'*/default.nix',
 ]

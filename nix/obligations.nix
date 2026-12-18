@@ -295,7 +295,7 @@ runCommand "obligations.json"
   # Every output of every package found, built, which licensure looks in for
   # static archives, because one found only as a dependency of a tool can
   # still be linked against.
-  packageOutputs = walk.packageOutputs;
+  inherit (walk) packageOutputs;
 } ''
   licensure obligations \
     --manifest-file "$manifestPath" \

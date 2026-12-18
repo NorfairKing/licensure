@@ -166,13 +166,18 @@
         pre-commit = pre-commit-hooks.lib.${system}.run {
           src = ./.;
           hooks = {
-            # Only formatters here. The linters are separate checks above, with
-            # filtered sources, so that a formatting hook cannot block a commit
-            # for a reason that is not formatting.
             hpack.enable = true;
             ormolu.enable = true;
+            # cabal2nix generates the default.nix at the top of each package,
+            # which the nix formatter and linters have no say over.
             nixpkgs-fmt.enable = true;
             nixpkgs-fmt.excludes = [
+              "^[^/]+/default.nix$"
+            ];
+            statix.enable = true;
+            statix.settings.config = "statix.toml";
+            deadnix.enable = true;
+            deadnix.excludes = [
               "^[^/]+/default.nix$"
             ];
             cabal2nix.enable = true;
@@ -182,7 +187,7 @@
               name = "marginalia";
               description = "Show [check] annotations near changed lines";
               package = marginalia.packages.${system}.default;
-              entry = "${marginalia.packages.${system}.default}/bin/marginalia --base master";
+              entry = "${marginalia.packages.${system}.default}/bin/marginalia";
               language = "system";
               pass_filenames = false;
               stages = [ "pre-commit" ];

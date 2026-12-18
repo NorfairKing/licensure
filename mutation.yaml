@@ -1,5 +1,3 @@
-debug: true
-
 operators:
   ConstConstructor:
     skip-calls-to:
