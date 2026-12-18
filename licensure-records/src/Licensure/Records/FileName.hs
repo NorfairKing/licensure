@@ -4,7 +4,7 @@
 -- into Text without going through its bytes loses what that byte was.
 module Licensure.Records.FileName
   ( rawFilePath,
-    filePathOfRaw,
+    absDirOfRaw,
     dirText,
     nameOf,
   )
@@ -20,16 +20,20 @@ import Path
 import System.Posix.ByteString (RawFilePath)
 
 -- | The bytes of a path that GHC decoded from the file system.
+-- [allow:HsNoFilePath] This takes any path the file system has, such as one
+-- joined from the name of a file in a record, which path's parsers can
+-- refuse.
 rawFilePath :: FilePath -> IO RawFilePath
 rawFilePath path = do
   encoding <- getFileSystemEncoding
   Foreign.withCStringLen encoding path SB.packCStringLen
 
--- | A path from its bytes, as GHC decodes one from the file system.
-filePathOfRaw :: RawFilePath -> IO FilePath
-filePathOfRaw raw = do
+-- | A directory from the bytes of its path, as GHC decodes one from the file
+-- system.
+absDirOfRaw :: RawFilePath -> IO (Path Abs Dir)
+absDirOfRaw raw = do
   encoding <- getFileSystemEncoding
-  SB.useAsCStringLen raw (Foreign.peekCStringLen encoding)
+  SB.useAsCStringLen raw (Foreign.peekCStringLen encoding) >>= parseAbsDir
 
 -- | The path of a directory without the slash that Path ends it with, for
 -- joining with another by a slash, or to compare with one named elsewhere.

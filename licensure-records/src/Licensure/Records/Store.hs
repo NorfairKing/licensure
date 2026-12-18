@@ -20,7 +20,7 @@ import Licensure.Records.FileName
 import Path
 
 -- | A store directory, such as /nix/store, without a slash after it.
-newtype StoreDir = StoreDir {storeDirPath :: Text}
+newtype StoreDir = StoreDir {unStoreDir :: Text}
 
 storeDirOf :: Path Abs Dir -> StoreDir
 storeDirOf = StoreDir . dirText
@@ -35,11 +35,11 @@ defaultStoreDir = StoreDir "/nix/store"
 
 -- | The bytes that start every path in a store directory.
 storeDirPrefix :: StoreDir -> SB.ByteString
-storeDirPrefix storeDir = TE.encodeUtf8 (Text.concat [storeDirPath storeDir, "/"])
+storeDirPrefix storeDir = TE.encodeUtf8 (Text.concat [unStoreDir storeDir, "/"])
 
 -- | Whether a path is in a store directory.
 isInStore :: StoreDir -> Text -> Bool
-isInStore storeDir = Text.isPrefixOf (Text.concat [storeDirPath storeDir, "/"])
+isInStore storeDir = Text.isPrefixOf (Text.concat [unStoreDir storeDir, "/"])
 
 -- | The name of a store path without its hash, as nixpkgs' stripHash makes
 -- it: the last part of the path, without the hash and the dash that start

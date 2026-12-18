@@ -57,31 +57,31 @@ spec = do
           "ext/lib"
           DiffLines
             { diffLinesLines = [],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             }
           DiffLines
             { diffLinesLines = ["symbolic link to ../lib"],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             },
         replacedDiff
           "ext/lib"
           DiffLines
             { diffLinesLines = ["symbolic link to old", "second"],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             }
           DiffLines
             { diffLinesLines = ["symbolic link to new"],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             },
         replacedDiff
           "gone"
           DiffLines
             { diffLinesLines = ["symbolic link to x"],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             }
           DiffLines
             { diffLinesLines = [],
-              diffLinesFinalNewline = FinalNewline
+              diffLinesFinalNewline = FinalNewlinePresent
             }
       ]
         `shouldBe` [ "--- a/ext/lib\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",

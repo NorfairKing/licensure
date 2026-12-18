@@ -120,7 +120,7 @@ describePath path = \case
     pure
       DiffLines
         { diffLinesLines = [SB.concat ["symbolic link to ", target]],
-          diffLinesFinalNewline = FinalNewline
+          diffLinesFinalNewline = FinalNewlinePresent
         }
   Nothing -> maybe noLines diffLines <$> forgivingAbsence (SB.readFile path)
 

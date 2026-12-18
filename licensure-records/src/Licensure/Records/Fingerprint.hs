@@ -42,7 +42,7 @@ notePristineRoot workDir sourceRoot =
 -- | The source root that unpacking alone leaves, as noted in a work directory.
 pristineRootIn :: Path Abs Dir -> IO (Path Abs Dir)
 pristineRootIn workDir =
-  SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root|])) >>= filePathOfRaw >>= parseAbsDir
+  SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root|])) >>= absDirOfRaw
 
 -- | The fingerprints of every file under the given tops of a directory, by
 -- their paths from it, or under all of it where no tops are given.

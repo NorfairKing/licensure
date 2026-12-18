@@ -12,31 +12,31 @@ spec = do
       map diffLines ["", "\n", "\n\n", "a", "a\n", "a\nb", "a\nb\n"]
         `shouldBe` [ DiffLines
                        { diffLinesLines = [],
-                         diffLinesFinalNewline = FinalNewline
+                         diffLinesFinalNewline = FinalNewlinePresent
                        },
                      DiffLines
                        { diffLinesLines = [""],
-                         diffLinesFinalNewline = FinalNewline
+                         diffLinesFinalNewline = FinalNewlinePresent
                        },
                      DiffLines
                        { diffLinesLines = ["", ""],
-                         diffLinesFinalNewline = FinalNewline
+                         diffLinesFinalNewline = FinalNewlinePresent
                        },
                      DiffLines
                        { diffLinesLines = ["a"],
-                         diffLinesFinalNewline = NoFinalNewline
+                         diffLinesFinalNewline = FinalNewlineMissing
                        },
                      DiffLines
                        { diffLinesLines = ["a"],
-                         diffLinesFinalNewline = FinalNewline
+                         diffLinesFinalNewline = FinalNewlinePresent
                        },
                      DiffLines
                        { diffLinesLines = ["a", "b"],
-                         diffLinesFinalNewline = NoFinalNewline
+                         diffLinesFinalNewline = FinalNewlineMissing
                        },
                      DiffLines
                        { diffLinesLines = ["a", "b"],
-                         diffLinesFinalNewline = FinalNewline
+                         diffLinesFinalNewline = FinalNewlinePresent
                        }
                    ]
 
@@ -48,7 +48,7 @@ spec = do
             diffSideLines =
               DiffLines
                 { diffLinesLines = ["old"],
-                  diffLinesFinalNewline = NoFinalNewline
+                  diffLinesFinalNewline = FinalNewlineMissing
                 }
           }
         DiffSide
@@ -56,7 +56,7 @@ spec = do
             diffSideLines =
               DiffLines
                 { diffLinesLines = ["new", "more"],
-                  diffLinesFinalNewline = NoFinalNewline
+                  diffLinesFinalNewline = FinalNewlineMissing
                 }
           }
         `shouldBe` "--- a/f\n+++ b/f\n@@ -1 +1,2 @@\n-old\n\\ No newline at end of file\n+new\n+more\n\\ No newline at end of file\n"

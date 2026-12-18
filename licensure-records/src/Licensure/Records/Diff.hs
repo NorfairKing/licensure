@@ -29,8 +29,8 @@ data DiffLines = DiffLines
 -- | Whether the last line ends in a newline, which a unified diff marks where
 -- it does not.
 data FinalNewline
-  = FinalNewline
-  | NoFinalNewline
+  = FinalNewlinePresent
+  | FinalNewlineMissing
   deriving (Show, Eq)
 
 -- | The lines of the contents of a file.
@@ -41,14 +41,14 @@ diffLines contents = case SB.stripSuffix "\n" contents of
       { -- SB.split makes no lines of no bytes, where a newline alone is one
         -- empty line.
         diffLinesLines = if SB.null body then [""] else SB.split 10 body,
-        diffLinesFinalNewline = FinalNewline
+        diffLinesFinalNewline = FinalNewlinePresent
       }
   Nothing
     | SB.null contents -> noLines
     | otherwise ->
         DiffLines
           { diffLinesLines = SB.split 10 contents,
-            diffLinesFinalNewline = NoFinalNewline
+            diffLinesFinalNewline = FinalNewlineMissing
           }
 
 -- | What a diff shows of an empty file, or of one that is not there.
@@ -56,7 +56,7 @@ noLines :: DiffLines
 noLines =
   DiffLines
     { diffLinesLines = [],
-      diffLinesFinalNewline = FinalNewline
+      diffLinesFinalNewline = FinalNewlinePresent
     }
 
 -- | One side of a diff: how its header names it and what it shows of it.
@@ -80,8 +80,8 @@ wholeDiff before after =
         concat
           [ [SB.concat [sign, line, "\n"] | line <- diffLinesLines side],
             case diffLinesFinalNewline side of
-              FinalNewline -> []
-              NoFinalNewline -> ["\\ No newline at end of file\n"]
+              FinalNewlinePresent -> []
+              FinalNewlineMissing -> ["\\ No newline at end of file\n"]
           ]
       beforeLines = diffSideLines before
       afterLines = diffSideLines after
