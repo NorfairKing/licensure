@@ -21,8 +21,7 @@ in
 {
   parts = {
     inherit (shared.parts) gcc glibc openssl xgcc;
-    # It has the C library alone.
-    zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.4" ]; };
+    inherit (shared.withoutHaskellLibrary) zlib;
     libgit2-sys = {
       versions = [ "0.17.0+1.8.1" ];
       cSources = {

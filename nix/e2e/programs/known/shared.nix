@@ -71,8 +71,8 @@ in
         reason = "Its COPYRIGHT names the code of others it holds, and the copyright comments of its sources for x86_64 say under which license each is; the memcpy of Bionic and of Arm are only for ARM.";
       };
     };
-    # The C library alone; withHaskellLibrary.zstd is it and the Haskell
-    # library of the same name.
+    # The C library alone; a program that has the Haskell library of the
+    # same name too takes the entry about both instead.
     zstd = at "zstd" [ "1.5.7" ];
     typst = {
       versions = [ "0.15.1" ];
@@ -125,6 +125,12 @@ in
       ];
       reason = "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice; the Haskell library compiles in a copy of it, with the libdivsufsort of its dictionary builder.";
     };
+  };
+
+  # Parts of the programs whose name nix/known.nix shares between a C library
+  # and a Haskell library, of which the programs have the C library alone.
+  withoutHaskellLibrary = {
+    zlib = builtins.removeAttrs known.parts.zlib [ "cSources" ] // { versions = [ "1.4" ]; };
   };
 
   fulfilments = {

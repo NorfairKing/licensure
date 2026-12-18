@@ -90,9 +90,103 @@ let
     in
     if both == [ ] then entries.${what} // written
     else throw "nix/known.nix: both nix/known/ and its own ${what} name ${builtins.concatStringsSep ", " both}";
-  noneOfOthers = version: reason: {
-    versions = [ version ];
+  noneOfOthers = versions: reason: {
+    inherit versions;
     vendored = { code = [ ]; inherit reason; };
+  };
+  # crypton is a fork of cryptonite, whose foreign files are the same but for
+  # the prefix that the names of many of them start with, its own name.
+  cryptonCSources = prefix:
+    let
+      prefixed = file: "cbits/${prefix}_${file}";
+    in
+    {
+      own = [
+        "cbits/aes/block128.h"
+        "cbits/aes/generic.c"
+        "cbits/aes/generic.h"
+        "cbits/aes/gf.c"
+        "cbits/aes/gf.h"
+        "cbits/aes/x86ni.c"
+        "cbits/aes/x86ni.h"
+        "cbits/aes/x86ni_impl.c"
+      ] ++ map prefixed [
+        "aes.c"
+        "aes.h"
+        "align.h"
+        "bitfn.h"
+        "blake2b.c"
+        "blake2b.h"
+        "blake2bp.c"
+        "blake2bp.h"
+        "blake2s.c"
+        "blake2s.h"
+        "blake2sp.c"
+        "blake2sp.h"
+        "chacha.c"
+        "chacha.h"
+        "cpu.c"
+        "cpu.h"
+        "curve25519.h"
+        "md2.c"
+        "md2.h"
+        "md4.c"
+        "md4.h"
+        "md5.c"
+        "md5.h"
+        "poly1305.c"
+        "poly1305.h"
+        "rc4.c"
+        "rc4.h"
+        "ripemd.c"
+        "ripemd.h"
+        "salsa.c"
+        "salsa.h"
+        "scrypt.c"
+        "sha1.c"
+        "sha1.h"
+        "sha256.c"
+        "sha256.h"
+        "sha3.c"
+        "sha3.h"
+        "sha512.c"
+        "sha512.h"
+        "skein.h"
+        "skein256.c"
+        "skein256.h"
+        "skein512.c"
+        "skein512.h"
+        "tiger.c"
+        "tiger.h"
+      ];
+      vendored = [
+        { name = "Argon2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/argon2/" ]; }
+        { name = "BLAKE2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/blake2/" ]; }
+        { name = "curve25519-donna"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/curve25519/" ]; }
+        { name = "ed25519-donna"; licenses = [ "publicDomain" ]; files = [ "cbits/ed25519/" ]; }
+        { name = "Ed448-Goldilocks"; licenses = [ "MIT" ]; files = [ "cbits/decaf/" ]; }
+        { name = "fast-pbkdf2"; licenses = [ "CC0-1.0" ]; files = map prefixed [ "pbkdf2.c" "pbkdf2.h" ]; }
+        { name = "P-256 from the Android Open Source Project"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/p256/" "cbits/include32/p256/" "cbits/include64/p256/" ]; }
+        { name = "Whirlpool"; licenses = [ "publicDomain" ]; files = map prefixed [ "whirlpool.c" "whirlpool.h" ]; }
+        { name = "XSalsa by Brandon Hamilton"; licenses = [ "BSD-3-Clause" ]; files = map prefixed [ "xsalsa.c" "xsalsa.h" ]; }
+        { name = "Hash prefixes by Olivier Chéron"; licenses = [ "BSD-2-Clause" ]; files = map prefixed [ "hash_prefix.c" "hash_prefix.h" ]; }
+        { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ (prefixed "rdrand.c") ]; }
+      ];
+    };
+  cryptonNotices = prefix: {
+    Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
+    BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
+    curve25519-donna.noticeFiles = [ "cbits/curve25519/curve25519-donna.c" ];
+    # Its notice refers to a license file that the library leaves out.
+    Ed448-Goldilocks = {
+      noticeFiles = [ "cbits/decaf/ed448goldilocks/decaf.c" ];
+      spdxTexts = [ "MIT" ];
+    };
+    fast-pbkdf2.noticeFiles = [ "cbits/${prefix}_pbkdf2.c" ];
+    "P-256 from the Android Open Source Project".noticeFiles = [ "cbits/p256/p256.c" ];
+    "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/${prefix}_xsalsa.c" ];
+    "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/${prefix}_hash_prefix.c" ];
+    "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/${prefix}_rdrand.c" ];
   };
 in
 {
@@ -319,24 +413,22 @@ in
         reason = "It installs its test data, which is CC0-1.0, beside the list.";
       };
     };
-    brotli = noneOfOthers "1.2.1" "Its source holds no code of other projects.";
-    bzip2 = noneOfOthers "1.0.8" "Its source holds no code of other projects.";
-    bash = noneOfOthers "5.3p20" "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
-    sqlite = noneOfOthers "3.54.1" "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline." // {
-      versions = [ "3.54.0" "3.54.1" ];
+    brotli = noneOfOthers [ "1.2.1" ] "Its source holds no code of other projects.";
+    bzip2 = noneOfOthers [ "1.0.8" ] "Its source holds no code of other projects.";
+    bash = noneOfOthers [ "5.3p20" ] "The code of others it holds is only compiled where glibc lacks a function, or with options nixpkgs does not pass.";
+    sqlite = noneOfOthers [ "3.54.0" "3.54.1" ] "All its library and its shell compile is in the public domain, and nixpkgs builds it with neither linenoise nor readline." // {
       licenses = [ "publicDomain" ];
       reason = "Its LICENSE.md says that all of it that is built is in the public domain; nixpkgs calls that blessing, after the blessing its files carry in place of a notice.";
     };
-    libunistring = noneOfOthers "1.4.2" "Its source holds no code of other projects.";
-    ncurses = noneOfOthers "6.6" "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
-    numactl = noneOfOthers "2.0.18" "Its source holds no code of other projects." // {
+    libunistring = noneOfOthers [ "1.4.2" ] "Its source holds no code of other projects.";
+    ncurses = noneOfOthers [ "6.6" ] "It compiles no code of other projects: BSD getcap is only compiled with --enable-getcap, which nixpkgs does not pass.";
+    numactl = noneOfOthers [ "2.0.18" ] "Its source holds no code of other projects." // {
       licenses = [ "LGPL-2.1-only" ];
       reason = "Its library, which is what is loaded, is LGPL-2.1; its programs, in the same output and under GPL-2.0-only, are only shipped, and owe their notice and source, which the library's license asks for too.";
     };
     # Both the C library and the Haskell library are named zlib: what is said
     # about each holds for only one of them.
-    zlib = noneOfOthers "1.4" "Its source holds no code of other projects." // {
-      versions = [ "1.4" "0.7.1.1" ];
+    zlib = noneOfOthers [ "1.4" "0.7.1.1" ] "Its source holds no code of other projects." // {
       cSources.own = [ "cbits-extra/hs-zlib.c" "cbits-extra/hs-zlib.h" ];
     };
 
@@ -594,150 +686,8 @@ in
         "cbits/misc.h"
       ];
     };
-    crypton.cSources = {
-      own = [
-        "cbits/aes/block128.h"
-        "cbits/aes/generic.c"
-        "cbits/aes/generic.h"
-        "cbits/aes/gf.c"
-        "cbits/aes/gf.h"
-        "cbits/aes/x86ni.c"
-        "cbits/aes/x86ni.h"
-        "cbits/aes/x86ni_impl.c"
-        "cbits/crypton_aes.c"
-        "cbits/crypton_aes.h"
-        "cbits/crypton_align.h"
-        "cbits/crypton_bitfn.h"
-        "cbits/crypton_blake2b.c"
-        "cbits/crypton_blake2b.h"
-        "cbits/crypton_blake2bp.c"
-        "cbits/crypton_blake2bp.h"
-        "cbits/crypton_blake2s.c"
-        "cbits/crypton_blake2s.h"
-        "cbits/crypton_blake2sp.c"
-        "cbits/crypton_blake2sp.h"
-        "cbits/crypton_chacha.c"
-        "cbits/crypton_chacha.h"
-        "cbits/crypton_cpu.c"
-        "cbits/crypton_cpu.h"
-        "cbits/crypton_curve25519.h"
-        "cbits/crypton_md2.c"
-        "cbits/crypton_md2.h"
-        "cbits/crypton_md4.c"
-        "cbits/crypton_md4.h"
-        "cbits/crypton_md5.c"
-        "cbits/crypton_md5.h"
-        "cbits/crypton_poly1305.c"
-        "cbits/crypton_poly1305.h"
-        "cbits/crypton_rc4.c"
-        "cbits/crypton_rc4.h"
-        "cbits/crypton_ripemd.c"
-        "cbits/crypton_ripemd.h"
-        "cbits/crypton_salsa.c"
-        "cbits/crypton_salsa.h"
-        "cbits/crypton_scrypt.c"
-        "cbits/crypton_sha1.c"
-        "cbits/crypton_sha1.h"
-        "cbits/crypton_sha256.c"
-        "cbits/crypton_sha256.h"
-        "cbits/crypton_sha3.c"
-        "cbits/crypton_sha3.h"
-        "cbits/crypton_sha512.c"
-        "cbits/crypton_sha512.h"
-        "cbits/crypton_skein.h"
-        "cbits/crypton_skein256.c"
-        "cbits/crypton_skein256.h"
-        "cbits/crypton_skein512.c"
-        "cbits/crypton_skein512.h"
-        "cbits/crypton_tiger.c"
-        "cbits/crypton_tiger.h"
-      ];
-      vendored = [
-        { name = "Argon2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/argon2/" ]; }
-        { name = "BLAKE2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/blake2/" ]; }
-        { name = "curve25519-donna"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/curve25519/" ]; }
-        { name = "ed25519-donna"; licenses = [ "publicDomain" ]; files = [ "cbits/ed25519/" ]; }
-        { name = "Ed448-Goldilocks"; licenses = [ "MIT" ]; files = [ "cbits/decaf/" ]; }
-        { name = "fast-pbkdf2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/crypton_pbkdf2.c" "cbits/crypton_pbkdf2.h" ]; }
-        { name = "P-256 from the Android Open Source Project"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/p256/" "cbits/include32/p256/" "cbits/include64/p256/" ]; }
-        { name = "Whirlpool"; licenses = [ "publicDomain" ]; files = [ "cbits/crypton_whirlpool.c" "cbits/crypton_whirlpool.h" ]; }
-        { name = "XSalsa by Brandon Hamilton"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/crypton_xsalsa.c" "cbits/crypton_xsalsa.h" ]; }
-        { name = "Hash prefixes by Olivier Chéron"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/crypton_hash_prefix.c" "cbits/crypton_hash_prefix.h" ]; }
-        { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/crypton_rdrand.c" ]; }
-      ];
-    };
-    cryptonite.cSources = {
-      own = [
-        "cbits/aes/block128.h"
-        "cbits/aes/generic.c"
-        "cbits/aes/generic.h"
-        "cbits/aes/gf.c"
-        "cbits/aes/gf.h"
-        "cbits/aes/x86ni.c"
-        "cbits/aes/x86ni.h"
-        "cbits/aes/x86ni_impl.c"
-        "cbits/cryptonite_aes.c"
-        "cbits/cryptonite_aes.h"
-        "cbits/cryptonite_align.h"
-        "cbits/cryptonite_bitfn.h"
-        "cbits/cryptonite_blake2b.c"
-        "cbits/cryptonite_blake2b.h"
-        "cbits/cryptonite_blake2bp.c"
-        "cbits/cryptonite_blake2bp.h"
-        "cbits/cryptonite_blake2s.c"
-        "cbits/cryptonite_blake2s.h"
-        "cbits/cryptonite_blake2sp.c"
-        "cbits/cryptonite_blake2sp.h"
-        "cbits/cryptonite_chacha.c"
-        "cbits/cryptonite_chacha.h"
-        "cbits/cryptonite_cpu.c"
-        "cbits/cryptonite_cpu.h"
-        "cbits/cryptonite_curve25519.h"
-        "cbits/cryptonite_md2.c"
-        "cbits/cryptonite_md2.h"
-        "cbits/cryptonite_md4.c"
-        "cbits/cryptonite_md4.h"
-        "cbits/cryptonite_md5.c"
-        "cbits/cryptonite_md5.h"
-        "cbits/cryptonite_poly1305.c"
-        "cbits/cryptonite_poly1305.h"
-        "cbits/cryptonite_rc4.c"
-        "cbits/cryptonite_rc4.h"
-        "cbits/cryptonite_ripemd.c"
-        "cbits/cryptonite_ripemd.h"
-        "cbits/cryptonite_salsa.c"
-        "cbits/cryptonite_salsa.h"
-        "cbits/cryptonite_scrypt.c"
-        "cbits/cryptonite_sha1.c"
-        "cbits/cryptonite_sha1.h"
-        "cbits/cryptonite_sha256.c"
-        "cbits/cryptonite_sha256.h"
-        "cbits/cryptonite_sha3.c"
-        "cbits/cryptonite_sha3.h"
-        "cbits/cryptonite_sha512.c"
-        "cbits/cryptonite_sha512.h"
-        "cbits/cryptonite_skein.h"
-        "cbits/cryptonite_skein256.c"
-        "cbits/cryptonite_skein256.h"
-        "cbits/cryptonite_skein512.c"
-        "cbits/cryptonite_skein512.h"
-        "cbits/cryptonite_tiger.c"
-        "cbits/cryptonite_tiger.h"
-      ];
-      vendored = [
-        { name = "Argon2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/argon2/" ]; }
-        { name = "BLAKE2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/blake2/" ]; }
-        { name = "curve25519-donna"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/curve25519/" ]; }
-        { name = "ed25519-donna"; licenses = [ "publicDomain" ]; files = [ "cbits/ed25519/" ]; }
-        { name = "Ed448-Goldilocks"; licenses = [ "MIT" ]; files = [ "cbits/decaf/" ]; }
-        { name = "fast-pbkdf2"; licenses = [ "CC0-1.0" ]; files = [ "cbits/cryptonite_pbkdf2.c" "cbits/cryptonite_pbkdf2.h" ]; }
-        { name = "P-256 from the Android Open Source Project"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/p256/" "cbits/include32/p256/" "cbits/include64/p256/" ]; }
-        { name = "Whirlpool"; licenses = [ "publicDomain" ]; files = [ "cbits/cryptonite_whirlpool.c" "cbits/cryptonite_whirlpool.h" ]; }
-        { name = "XSalsa by Brandon Hamilton"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/cryptonite_xsalsa.c" "cbits/cryptonite_xsalsa.h" ]; }
-        { name = "Hash prefixes by Olivier Chéron"; licenses = [ "BSD-2-Clause" ]; files = [ "cbits/cryptonite_hash_prefix.c" "cbits/cryptonite_hash_prefix.h" ]; }
-        { name = "RDRAND by Thomas DuBuisson"; licenses = [ "BSD-3-Clause" ]; files = [ "cbits/cryptonite_rdrand.c" ]; }
-      ];
-    };
+    crypton.cSources = cryptonCSources "crypton";
+    cryptonite.cSources = cryptonCSources "cryptonite";
     digest.cSources = {
       vendored = [
         { name = "CRC32C"; licenses = [ "BSD-3-Clause" ]; files = [ "external/crc32c/" "include/crc32c/" ]; }
@@ -1159,36 +1109,8 @@ in
       noticeFiles = [ "simdutf/simdutf.h" ];
     };
     cmark-gfm.vendored.libcmark-gfm.inPartLicenseFiles = true;
-    crypton.vendored = {
-      Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
-      BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
-      curve25519-donna.noticeFiles = [ "cbits/curve25519/curve25519-donna.c" ];
-      # Its notice refers to a license file that crypton leaves out.
-      Ed448-Goldilocks = {
-        noticeFiles = [ "cbits/decaf/ed448goldilocks/decaf.c" ];
-        spdxTexts = [ "MIT" ];
-      };
-      fast-pbkdf2.noticeFiles = [ "cbits/crypton_pbkdf2.c" ];
-      "P-256 from the Android Open Source Project".noticeFiles = [ "cbits/p256/p256.c" ];
-      "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/crypton_xsalsa.c" ];
-      "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/crypton_hash_prefix.c" ];
-      "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/crypton_rdrand.c" ];
-    };
-    cryptonite.vendored = {
-      Argon2.noticeFiles = [ "cbits/argon2/argon2.c" ];
-      BLAKE2.noticeFiles = [ "cbits/blake2/ref/blake2b-ref.c" ];
-      curve25519-donna.noticeFiles = [ "cbits/curve25519/curve25519-donna.c" ];
-      # Its notice refers to a license file that cryptonite leaves out.
-      Ed448-Goldilocks = {
-        noticeFiles = [ "cbits/decaf/ed448goldilocks/decaf.c" ];
-        spdxTexts = [ "MIT" ];
-      };
-      fast-pbkdf2.noticeFiles = [ "cbits/cryptonite_pbkdf2.c" ];
-      "P-256 from the Android Open Source Project".noticeFiles = [ "cbits/p256/p256.c" ];
-      "XSalsa by Brandon Hamilton".noticeFiles = [ "cbits/cryptonite_xsalsa.c" ];
-      "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/cryptonite_hash_prefix.c" ];
-      "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/cryptonite_rdrand.c" ];
-    };
+    crypton.vendored = cryptonNotices "crypton";
+    cryptonite.vendored = cryptonNotices "cryptonite";
     digest.vendored.CRC32C.licenseFiles = [ "external/crc32c/LICENSE" ];
     hashable.vendored.xxHash.noticeFiles = [ "xxHash-0.8.3/xxhash.h" ];
     libyaml-clib.vendored.LibYAML.licenseFiles = [ "cbits/License" ];

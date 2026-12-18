@@ -6,8 +6,7 @@ in
 {
   parts = {
     inherit (shared.parts) brotli bzip2 curl elfutils gcc glibc json-c krb5 libffi libpsl libunistring nghttp2 nghttp3 ngtcp2 openssl publicsuffix-list xgcc xz zstd;
-    # It has the C library alone.
-    zlib = builtins.removeAttrs shared.parts.zlib [ "cSources" ] // { versions = [ "1.4" ]; };
+    inherit (shared.withoutHaskellLibrary) zlib;
     # Its author wrote it, as its history shows, and it holds no notice of
     # anyone else.
     autorecorder.cSources.own = [ "cbits/window_size.c" ];
