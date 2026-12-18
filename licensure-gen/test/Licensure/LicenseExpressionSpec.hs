@@ -7,6 +7,7 @@ import Autodocodec
 import Data.List.NonEmpty (NonEmpty (..))
 import Licensure
 import Licensure.Gen ()
+import Licensure.Manifest (spdxPackageLicenses)
 import Licensure.Obligations
 import Test.QuickCheck (forAll)
 import Test.Syd
@@ -75,6 +76,54 @@ spec = do
     it "puts every operand that is itself joined in parentheses" $
       renderExpression renderLicenseName (ExpressionOr (ExpressionAnd mit (apache :| [])) (leaf LicenseNameCC0 :| []))
         `shouldBe` "(MIT AND Apache-2.0) OR CC0-1.0"
+
+  describe "spdxPackageLicenses" $
+    -- [check:tag GoldenLicenseExpressions] Mutation is off for the code that
+    -- refers to this, because this covers every case of it: every token,
+    -- every way operands join, nest and fail to, and a license with an
+    -- exception or not.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "reads every kind of expression, or the reason it is none, and takes one that is none to be a license licensure does not know" $
+      pureGoldenStringFile "test_resources/license-expressions.txt" $
+        unlines
+          [ concat [show input, ": ", show (parseLicenseExpression input), ", so ", show (spdxPackageLicenses input)]
+          | input <-
+              [ "",
+                "MIT",
+                " MIT\t\n",
+                "GPL-2.0+",
+                "Some.License:1_0",
+                "LicenseRef-Some-Notice",
+                "GPL-2.0-or-later WITH GCC-exception-2.0",
+                "GPL-2.0-or-later WITH Classpath-exception-2.0",
+                "MIT OR Apache-2.0",
+                "MIT/Apache-2.0",
+                "MIT AND ISC",
+                "MIT AND ISC AND 0BSD",
+                "MIT OR ISC OR 0BSD",
+                "MIT AND ISC OR 0BSD",
+                "MIT OR ISC AND 0BSD",
+                "(MIT OR ISC) AND 0BSD",
+                "((MIT))",
+                "Apache-2.0 WITH LLVM-exception OR MIT",
+                "MIT WITH",
+                "WITH MIT",
+                "MIT OR",
+                "OR MIT",
+                "AND",
+                "MIT AND",
+                "(MIT",
+                "MIT)",
+                "()",
+                "(MIT OR)",
+                "MIT ISC",
+                "MIT $",
+                "$",
+                "MIT,ISC",
+                "mit or isc"
+              ]
+          ]
 
   describe "parseLicenseExpression" $ do
     -- Leaves that each spell as one SPDX identifier, with an exception or not.

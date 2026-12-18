@@ -15,22 +15,36 @@ import Test.Syd.Path
 spec :: Spec
 spec = do
   describe "kindOf" $
+    -- [check:tag GoldenKinds] Mutation is off for the code that refers to
+    -- this, because this covers every case of it: each kind of ELF file, each
+    -- bytecode extension, a script executable or not, and which of those wins
+    -- where a file is more than one.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "tells a program or shared library from other ELF files, bytecode by its name, and an executable script by its #!" $
-      [ kindOf [absfile|/s/bin/app|] True "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0",
-        kindOf [absfile|/s/lib/libx.so|] False "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0",
-        kindOf [absfile|/s/lib/x.o|] False "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0",
-        kindOf [absfile|/s/lib/x.pyc|] False "\r\r\r\n",
-        kindOf [absfile|/s/lib/x.jar|] False "PK",
-        kindOf [absfile|/s/lib/X.class|] False "\202\254",
-        kindOf [absfile|/s/lib/x.pyo|] False "\r\r",
-        kindOf [absfile|/s/lib/x.wasm|] False "\NULasm",
-        kindOf [absfile|/s/lib/x.beam|] False "FOR1",
-        kindOf [absfile|/s/lib/x.elc|] False ";ELC",
-        kindOf [absfile|/s/bin/script|] True "#!/bin/sh\n",
-        kindOf [absfile|/s/share/script|] False "#!/bin/sh\n",
-        kindOf [absfile|/s/share/doc|] True "plain text"
-      ]
-        `shouldBe` [KindLoadableElf, KindLoadableElf, KindOtherElf, KindBytecode, KindBytecode, KindBytecode, KindBytecode, KindBytecode, KindBytecode, KindBytecode, KindScript, KindOther, KindOther]
+      pureGoldenStringFile "test_resources/kinds.txt" $
+        unlines
+          [ unwords [fromAbsFile file, if executable then "executable" else "not executable", show start, show (kindOf file executable start)]
+          | (file, executable, start) <-
+              [ ([absfile|/s/bin/app|], True, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
+                ([absfile|/s/lib/libx.so|], False, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0"),
+                ([absfile|/s/lib/x.o|], False, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0"),
+                ([absfile|/s/lib/short|], False, "\DELELF\2\1"),
+                ([absfile|/s/lib/elf.jar|], True, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
+                ([absfile|/s/lib/x.pyc|], False, "\r\r\r\n"),
+                ([absfile|/s/lib/x.jar|], False, "PK"),
+                ([absfile|/s/lib/X.class|], False, "\202\254"),
+                ([absfile|/s/lib/x.pyo|], False, "\r\r"),
+                ([absfile|/s/lib/x.wasm|], False, "\NULasm"),
+                ([absfile|/s/lib/x.beam|], False, "FOR1"),
+                ([absfile|/s/lib/x.elc|], False, ";ELC"),
+                ([absfile|/s/bin/run.jar|], True, "#!/bin/sh\n"),
+                ([absfile|/s/bin/script|], True, "#!/bin/sh\n"),
+                ([absfile|/s/share/script|], False, "#!/bin/sh\n"),
+                ([absfile|/s/bin/late|], True, " #!/bin/sh\n"),
+                ([absfile|/s/share/doc|], True, "plain text")
+              ]
+          ]
 
   describe "storePathOf" $
     it "takes the store path a file in the store is in" $

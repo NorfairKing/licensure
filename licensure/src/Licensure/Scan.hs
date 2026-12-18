@@ -177,6 +177,9 @@ readKind file = do
   isExecutable <- executable <$> getPermissions file
   pure (kindOf file isExecutable start)
 
+-- [check:ref GoldenKinds]
+{-# ANN kindOf ("DisableMutations" :: String) #-}
+
 -- | What kind of file a file is, by its name, whether it is executable, and
 -- the start of it: the ELF header up to its type, or a script's #!.
 kindOf :: Path Abs File -> Bool -> SB.ByteString -> Kind

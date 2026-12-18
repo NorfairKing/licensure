@@ -1,0 +1,19 @@
+use SectionStatic: FactConveyed FactCompiledIn FactCombined FactObjectForm FactCommercial; running it, giving copies of it, combining it with other code
+use SectionDynamic: FactConveyed FactCombined FactObjectForm FactCommercial; running it, giving copies of it, combining it with other code
+use SectionShipped: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+use SectionEmbedded: FactConveyed FactCompiledIn FactCombined FactObjectForm FactCommercial; running it, giving copies of it, combining it with other code
+form FormObject: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+form FormSource: FactConveyed FactSourceForm FactCommercial; running it, giving copies of it
+form FormBoth: FactConveyed FactSourceForm FactObjectForm FactCommercial; running it, giving copies of it
+modified ModifiedChanged: FactConveyed FactObjectForm FactModified FactCommercial; running it, modifying it, giving copies of it
+modified ModifiedUnchanged: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+conveyed ConveyedCopies: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+conveyed ConveyedNothing: FactObjectForm FactCommercial; running it
+network NetworkInteraction: FactConveyed FactObjectForm FactNetworkInteraction FactCommercial; running it, giving copies of it
+network NetworkNone: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+advertising AdvertisingDone: FactConveyed FactObjectForm FactAdvertised FactCommercial; running it, giving copies of it
+advertising AdvertisingNone: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+user product UserProductIncluded: FactConveyed FactObjectForm FactUserProduct FactCommercial; running it, giving copies of it
+user product UserProductNone: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+commercial CommercialUse: FactConveyed FactObjectForm FactCommercial; running it, giving copies of it
+commercial CommercialNone: FactConveyed FactObjectForm; running it, giving copies of it

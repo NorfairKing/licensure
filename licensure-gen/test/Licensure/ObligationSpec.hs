@@ -90,6 +90,38 @@ spec = do
           )
 
   describe "unmetBy" $ do
+    -- [check:tag GoldenUnmetObligations] Mutation is off for the code that
+    -- refers to this, because this covers every case of it: every obligation,
+    -- declared or not, towards an audience that receives our source or not,
+    -- with our work proprietary, or under a license the whole may be offered
+    -- under or one it may not.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "says of every obligation why it cannot be met, if it cannot, in every case" $
+      let ourWorks =
+            [ ("proprietary", OurWorkProprietary),
+              ("MIT", OurWorkLicensed (([LicenseNameMIT] :| []) :| [])),
+              ("Some-License", OurWorkLicensed (([LicenseNameOther "Some-License"] :| []) :| []))
+            ]
+          audiences =
+            [ ("withheld", recipients),
+              ("received", recipients {audienceOwnSource = OwnSourceReceived})
+            ]
+       in pureGoldenStringFile "test_resources/unmet-obligations.txt" $
+            unlines
+              [ concat
+                  [ Text.unpack (renderObligation obligation),
+                    ":",
+                    concat
+                      [ concat [" ", declaredName, "/", audienceName, "/", workName, "=", maybe "met" show (unmetBy policy declared ourWork audience obligation)]
+                      | (declaredName, declared) <- [("undeclared", Map.empty), ("declared", Map.singleton obligation "It is declared.")],
+                        (audienceName, audience) <- audiences,
+                        (workName, ourWork) <- ourWorks
+                      ]
+                  ]
+              | obligation <- everyObligation
+              ]
+
     let declaring =
           policy
             { policyDeclared =

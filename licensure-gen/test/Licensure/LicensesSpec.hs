@@ -825,6 +825,21 @@ spec = do
       licenseUnder policy {policyLicenseTerms = Map.singleton "GPL-3.0-only" (LicenseTerms AsksNothing "Wrong.")} LicenseNameGPL3Only
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
+  describe "wholeGrants" $
+    -- [check:tag GoldenWholeGrants] Mutation is off for the code that refers
+    -- to this, because this covers every case of it: every license, one the
+    -- policy declares and one nobody read, in every form.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "knows under what else code under every license, in every form, may be part of a whole" $
+      let declaring = policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")}
+       in pureGoldenStringFile "test_resources/whole-grants.txt" $
+            unlines
+              [ concat [Text.unpack (renderLicenseName name), ", ", show form, ": ", show (wholeGrants (licenseUnder declaring name) form)]
+              | name <- knownLicenseNames ++ [LicenseNameOther "Some-License", LicenseNameOther "LicenseRef-Notice"],
+                form <- [FormObject, FormSource, FormBoth]
+              ]
+
   describe "combinationRefusal" $ do
     -- [check:tag GoldenLicenseRefusals] Mutation is off for the code that refers to this,
     -- because this covers every case of it.

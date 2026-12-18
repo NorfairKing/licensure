@@ -70,6 +70,9 @@ data Unmet
     UnmetUndeclared
   deriving (Show, Eq)
 
+-- [check:ref GoldenUnmetObligations]
+{-# ANN unmetBy ("DisableMutations" :: String) #-}
+
 -- | Why we cannot meet an obligation towards an audience, if we cannot, given
 -- the declarations that hold of the whole it is owed in: a licenses page
 -- shows a notice and what was changed in a part, and the source of a part

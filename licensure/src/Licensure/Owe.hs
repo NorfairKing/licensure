@@ -19,6 +19,8 @@ module Licensure.Owe
     mergeParts,
     namesExtraPart,
     unseenWhereRun,
+    OutputsHold (..),
+    sectionAndFormOf,
     Scope (..),
     problemScope,
     overriding,
@@ -478,6 +480,9 @@ overrideFor manifest name version outputs =
       user = of_ (manifestParts manifest)
    in (overriding user (of_ (manifestKnown manifest)), user)
 
+-- [check:ref GoldenOverriding]
+{-# ANN overriding ("DisableMutations" :: String) #-}
+
 -- | Each thing one override says, or else what the other says of it.
 overriding :: PartOverride -> PartOverride -> PartOverride
 overriding over under =
@@ -735,24 +740,40 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
 -- object code.
 -- Only an extra part is embedded.
 sectionAndForm :: OweInputs -> [Package] -> Use -> Maybe (Section, Form)
-sectionAndForm inputs packages use =
+sectionAndForm inputs packages =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
-      holdsObject = any (`Set.member` oweInputsObject inputs) outputs
-      holdsScripts = any (`Set.member` oweInputsScripts inputs) outputs
-      compiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
-   in case use of
-        UseNone -> Nothing
-        UseStatic -> Just (SectionStatic, FormObject)
-        UseDynamic -> Just (SectionDynamic, if holdsScripts then FormBoth else FormObject)
-        UseShipped ->
-          Just
-            ( SectionShipped,
-              case (holdsObject, holdsScripts, compiledIntoOthers) of
-                (True, True, _) -> FormBoth
-                (True, False, _) -> FormObject
-                (False, _, True) -> FormObject
-                (False, _, False) -> FormSource
-            )
+   in sectionAndFormOf
+        OutputsHold
+          { outputsHoldObject = any (`Set.member` oweInputsObject inputs) outputs,
+            outputsHoldScripts = any (`Set.member` oweInputsScripts inputs) outputs,
+            outputsCompiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
+          }
+
+-- | What the outputs of a part in the runtime closure hold.
+data OutputsHold = OutputsHold
+  { outputsHoldObject :: !Bool,
+    outputsHoldScripts :: !Bool,
+    -- | Whether it is only compiled into programs of others, none of its
+    -- outputs being in the runtime closure.
+    outputsCompiledIntoOthers :: !Bool
+  }
+
+-- [check:ref GoldenSectionAndForm]
+{-# ANN sectionAndFormOf ("DisableMutations" :: String) #-}
+sectionAndFormOf :: OutputsHold -> Use -> Maybe (Section, Form)
+sectionAndFormOf held = \case
+  UseNone -> Nothing
+  UseStatic -> Just (SectionStatic, FormObject)
+  UseDynamic -> Just (SectionDynamic, if outputsHoldScripts held then FormBoth else FormObject)
+  UseShipped ->
+    Just
+      ( SectionShipped,
+        case (outputsHoldObject held, outputsHoldScripts held, outputsCompiledIntoOthers held) of
+          (True, True, _) -> FormBoth
+          (True, False, _) -> FormObject
+          (False, _, True) -> FormObject
+          (False, _, False) -> FormSource
+      )
 
 -- | In which form an extra part is, which licensure cannot look at: what is
 -- compiled in or loaded is object code, and what is embedded or shipped may

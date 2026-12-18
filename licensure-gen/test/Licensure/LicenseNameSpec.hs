@@ -3,6 +3,7 @@
 
 module Licensure.LicenseNameSpec (spec) where
 
+import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
 import Data.Char (toLower)
 import qualified Data.Text as Text
 import Licensure.Gen ()
@@ -61,7 +62,7 @@ spec = do
     it "reads every license it knows, every identifier SPDX deprecated, and every exception it knows or not, as it says" $
       pureGoldenStringFile "test_resources/license-names.txt" $
         unlines
-          [ concat [Text.unpack name, ": ", show (parseLicenseName name), if isValid (parseLicenseName name) then "" else " (invalid)"]
+          [ concat [Text.unpack name, ": ", show (parseLicenseName name), if isValid (parseLicenseName name) then "" else " (invalid)", ", decodes as ", show (eitherDecodeJSONViaCodec (encodeJSONViaCodec name) :: Either String LicenseName), ", encodes as ", show (encodeJSONViaCodec (parseLicenseName name))]
           | name <-
               map renderLicenseName knownLicenseNames
                 ++ ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0", "AGPL-3.0", "GPL-1.0+", "GPL-2.0+", "GPL-3.0+", "LGPL-2.0+", "LGPL-2.1+", "LGPL-3.0+"]

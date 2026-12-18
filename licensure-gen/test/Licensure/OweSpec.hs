@@ -3687,6 +3687,71 @@ spec = do
                      Left [undeclared]
                    ]
 
+  describe "sectionAndFormOf" $
+    -- [check:tag GoldenSectionAndForm] Mutation is off for the code that
+    -- refers to this, because this covers every case of it: every use, with
+    -- every combination of what the outputs of a part hold.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "lists a part used every way in the section and form what its outputs hold say" $
+      pureGoldenStringFile "test_resources/section-and-form.txt" $
+        unlines
+          [ unwords
+              [ concat [show use, ","],
+                if object then "object," else "no object,",
+                if scripts then "scripts," else "no scripts,",
+                if compiledInto then "only compiled into others:" else "in the closure:",
+                show (sectionAndFormOf (OutputsHold object scripts compiledInto) use)
+              ]
+          | use <- [UseStatic, UseDynamic, UseShipped, UseNone],
+            object <- [True, False],
+            scripts <- [True, False],
+            compiledInto <- [True, False]
+          ]
+
+  describe "overriding" $
+    -- [check:tag GoldenOverriding] Mutation is off for the code that refers
+    -- to this, because this covers every case of it: every field said by
+    -- either entry, both or neither, and the reasons of licenses and foreign
+    -- sources said by either.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "takes each field from the entry over another, or else from the one under it, with the reasons of what each says" $
+      let entry :: Text.Text -> LicenseName -> Use -> Form -> PartOverride
+          entry name license use form =
+            PartOverride
+              { partOverrideVersions = Just [name],
+                partOverrideOnlyOutputs = Just [name],
+                partOverrideLicenses = Just [license],
+                partOverrideChoice = Just (ChoiceOverride [license] name),
+                partOverrideCSources = Just (CSources [name] [] []),
+                partOverrideVendored = Just (VendoredDeclaration [] name),
+                partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing name),
+                partOverrideUse = Just (UseOverride use name),
+                partOverrideForm = Just (FormOverride form name),
+                partOverrideOpaque = Just name,
+                partOverrideReason = Just (Text.concat [name, " reason"])
+              }
+          over = entry "over" LicenseNameMIT UseNone FormSource
+          under = entry "under" LicenseNameISC UseShipped FormBoth
+          reasoned reason fields = fields {partOverrideReason = Just reason}
+          licensesOnly = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}
+          cSourcesOnly = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] [])}
+       in pureGoldenStringFile "test_resources/overriding.txt" $
+            unlines
+              [ concat [label, ": ", show (overriding upper lower)]
+              | (label, upper, lower) <-
+                  [ ("both say everything", over, under),
+                    ("only the one over says anything", over, emptyPartOverride),
+                    ("only the one under says anything", emptyPartOverride, under),
+                    ("neither says anything", emptyPartOverride, emptyPartOverride),
+                    ("licenses over, foreign sources under", reasoned "Over." licensesOnly, reasoned "Under." cSourcesOnly),
+                    ("foreign sources over, licenses under", reasoned "Over." cSourcesOnly, reasoned "Under." licensesOnly),
+                    ("both over, for one reason", reasoned "Over." (licensesOnly {partOverrideCSources = partOverrideCSources cSourcesOnly}), emptyPartOverride),
+                    ("a reason over of neither", reasoned "Over." emptyPartOverride, reasoned "Under." licensesOnly)
+                  ]
+              ]
+
   describe "problemScope" $
     -- [check:tag GoldenProblemScopes] Mutation is off for the code that refers to this,
     -- because this covers every case of it.

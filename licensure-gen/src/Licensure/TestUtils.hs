@@ -3,6 +3,7 @@
 
 module Licensure.TestUtils
   ( exampleLicenses,
+    everyObligation,
     emptyManifest,
     recipients,
     emptyFulfilments,
@@ -18,6 +19,7 @@ import qualified Data.Text as Text
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Fulfilments
+import Licensure.License.Obligation
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.Run (StoreScan (..))
@@ -240,3 +242,35 @@ readStoreScan shared static objectCode scripts = do
         storeScanObject = objectPaths,
         storeScanScripts = scriptPaths
       }
+
+-- | Every obligation, with one license for what asks for a whole under it.
+everyObligation :: [Obligation]
+everyObligation =
+  [ ObligationShown ShownNotice,
+    ObligationShown ShownChangesMarked,
+    ObligationShown ShownChangesDated,
+    ObligationShown ShownChangedFiles,
+    ObligationShown ShownChangesDiff,
+    ObligationShown ShownChangesSummary,
+    ObligationSourced SourcedSource,
+    ObligationSourced SourcedNetworkSource,
+    ObligationOfProgram OfProgramRelinkable,
+    ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only),
+    ObligationOfProgram OfProgramWholeSource,
+    ObligationOfProgram OfProgramWholeSourceRedistributable,
+    ObligationOfProgram OfProgramModificationPermitted,
+    ObligationOfProgram OfProgramNoParserGenerator,
+    ObligationOfProgram OfProgramRuntimeNotices,
+    ObligationOfProgram OfProgramReplaceable,
+    ObligationAttested AttestedAdvertisingAcknowledgement,
+    ObligationAttested AttestedMaterialsAcknowledgement,
+    ObligationAttested AttestedInstallationInformation,
+    ObligationAttested AttestedEligibleCompilation,
+    ObligationAttested AttestedNoFurtherRestrictions,
+    ObligationAttested AttestedNoConflictingObligations,
+    ObligationAttested AttestedChangesLicensed,
+    ObligationAttested AttestedBuildScripts,
+    ObligationAttested AttestedDistinctName,
+    ObligationAttested AttestedNotSoldAlone,
+    ObligationAttested AttestedNoEndorsement
+  ]

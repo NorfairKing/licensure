@@ -3,7 +3,10 @@
 
 module Licensure.LicenseSpec (spec) where
 
+import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
+import qualified Data.List.NonEmpty as NE
+import qualified Data.Text as Text
 import Licensure
 import Licensure.Gen ()
 import Licensure.License
@@ -54,6 +57,113 @@ spec = do
     it "consists of running alone what is shipped, unmodified, to nobody" $
       activityActs (activityOf SectionShipped FormObject ModifiedUnchanged recipients) {activityConveyed = ConveyedNothing}
         `shouldBe` ActRun :| []
+
+  describe "holds" $
+    -- [check:tag GoldenActivityFacts] Mutation is off for the code that refers
+    -- to this, because this covers every case of it: each fact reads one field
+    -- of an activity, and this varies every field over every value.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "says which facts hold of an activity, and which acts it consists of, for every value of every field" $
+      let base = activityOf SectionShipped FormObject ModifiedUnchanged recipients
+          variants =
+            concat
+              [ [(concat ["use ", show use], base {activityUse = use}) | use <- [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]],
+                [(concat ["form ", show form], base {activityForm = form}) | form <- [FormObject, FormSource, FormBoth]],
+                [(concat ["modified ", show partModified], base {activityModified = partModified}) | partModified <- [ModifiedChanged, ModifiedUnchanged]],
+                [(concat ["conveyed ", show conveyedTo], base {activityConveyed = conveyedTo}) | conveyedTo <- [ConveyedCopies, ConveyedNothing]],
+                [(concat ["network ", show network], base {activityNetwork = network}) | network <- [NetworkInteraction, NetworkNone]],
+                [(concat ["advertising ", show advertising], base {activityAdvertising = advertising}) | advertising <- [AdvertisingDone, AdvertisingNone]],
+                [(concat ["user product ", show included], base {activityUserProduct = included}) | included <- [UserProductIncluded, UserProductNone]],
+                [(concat ["commercial ", show commerce], base {activityCommercial = commerce}) | commerce <- [CommercialUse, CommercialNone]]
+              ]
+          facts = [FactConveyed, FactCompiledIn, FactCombined, FactSourceForm, FactObjectForm, FactModified, FactNetworkInteraction, FactAdvertised, FactUserProduct, FactCommercial]
+       in pureGoldenStringFile "test_resources/activity-facts.txt" $
+            unlines
+              [ concat
+                  [ label,
+                    ": ",
+                    unwords [show fact | fact <- facts, holds activity fact],
+                    "; ",
+                    List.intercalate ", " (map (Text.unpack . renderAct) (NE.toList (activityActs activity)))
+                  ]
+              | (label, activity) <- variants
+              ]
+
+  describe "building blocks" $
+    -- [check:tag GoldenBuildingBlocks] Mutation is off for the code that
+    -- refers to this, because this covers every case of it: every condition
+    -- a fact makes and every way of joining conditions, of three activities
+    -- that tell them apart; the activity of every value of what it is made
+    -- of; and a license that permits every act, and every way one may not.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "makes conditions, activities and licenses that permit everything as it says" $
+      let base = activityOf SectionShipped FormObject ModifiedUnchanged recipients
+          activities =
+            [ ("conveyed", base),
+              ("modified", base {activityModified = ModifiedChanged}),
+              ("served", base {activityConveyed = ConveyedNothing})
+            ]
+          conditions =
+            [ ("always", always),
+              ("conveyed", conveyed),
+              ("compiledIn", compiledIn),
+              ("combined", combined),
+              ("sourceForm", sourceForm),
+              ("objectForm", objectForm),
+              ("modified", modified),
+              ("networkInteraction", networkInteraction),
+              ("advertised", advertised),
+              ("userProduct", userProduct),
+              ("commercial", commercial),
+              ("any of none", ConditionAny []),
+              ("not conveyed", notC conveyed),
+              ("conveyed and modified", conveyed .&& modified),
+              ("conveyed or modified", conveyed .|| modified),
+              ("not conveyed or modified", notC (conveyed .|| modified))
+            ]
+          audiences =
+            [ ("recipients", recipients),
+              ("served", recipients {audienceDelivery = DeliveryService}),
+              ("not advertised to", recipients {audienceAdvertising = AdvertisingNone}),
+              ("advertised to", recipients {audienceAdvertising = AdvertisingDone}),
+              ("given no user product", recipients {audienceUserProduct = UserProductNone}),
+              ("given a user product", recipients {audienceUserProduct = UserProductIncluded}),
+              ("not charged", recipients {audienceCommercial = CommercialNone}),
+              ("charged", recipients {audienceCommercial = CommercialUse})
+            ]
+          licensed clauses =
+            License
+              { licenseName = LicenseNameMIT,
+                licenseClauses = clauses,
+                licenseWholeGrants = [],
+                licenseVersions = []
+              }
+          everything = permitsEverything "§1"
+          licenses =
+            [ ("everything", licensed everything),
+              ("conditionally", licensed [clause "§1" conveyed (permits act) | act <- [minBound .. maxBound]]),
+              ("with an obligation instead", licensed (clause "§1" always (obliges (ObligationShown ShownNotice)) : drop 1 everything))
+            ]
+              ++ [(concat ["all but ", Text.unpack (renderAct act)], licensed [permitting | permitting <- everything, clauseEffect permitting /= permits act]) | act <- [minBound .. maxBound]]
+       in pureGoldenStringFile "test_resources/license-building-blocks.txt" $
+            unlines $
+              [ concat [label, ": ", show condition, "; ", unwords [concat [name, "=", show (satisfies activity condition)] | (name, activity) <- activities]]
+              | (label, condition) <- conditions
+              ]
+                ++ [ concat [show use, ", ", show form, ", ", show partModified, ", ", label, ": ", show (activityOf use form partModified audience)]
+                   | (label, audience) <- audiences,
+                     (use, form, partModified) <- [(SectionShipped, FormObject, ModifiedUnchanged)]
+                   ]
+                ++ [ concat [show use, ", ", show form, ", ", show partModified, ": ", show (activityOf use form partModified recipients)]
+                   | (use, form, partModified) <-
+                       [(use, FormObject, ModifiedUnchanged) | use <- [SectionStatic, SectionDynamic, SectionEmbedded]]
+                         ++ [(SectionShipped, form, ModifiedUnchanged) | form <- [FormSource, FormBoth]]
+                         ++ [(SectionShipped, FormObject, ModifiedChanged)]
+                   ]
+                ++ [concat ["permits every act, ", label, ": ", show (permitsEveryAct license)] | (label, license) <- licenses]
+                ++ [concat ["permits everything: ", show everything]]
 
   describe "satisfies" $ do
     it "satisfies a condition that holds always" $

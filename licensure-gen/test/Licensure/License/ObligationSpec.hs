@@ -10,6 +10,7 @@ import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.License.Obligation
 import Licensure.LicenseName
+import Licensure.TestUtils (everyObligation)
 import Test.Syd
 import Test.Syd.Validity
 
@@ -21,36 +22,7 @@ spec = do
   genValidSpec @OfProgram
   genValidSpec @Attested
 
-  -- Every obligation, with one license for what asks for a whole under it.
-  let obligations =
-        [ ObligationShown ShownNotice,
-          ObligationShown ShownChangesMarked,
-          ObligationShown ShownChangesDated,
-          ObligationShown ShownChangedFiles,
-          ObligationShown ShownChangesDiff,
-          ObligationShown ShownChangesSummary,
-          ObligationSourced SourcedSource,
-          ObligationSourced SourcedNetworkSource,
-          ObligationOfProgram OfProgramRelinkable,
-          ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only),
-          ObligationOfProgram OfProgramWholeSource,
-          ObligationOfProgram OfProgramWholeSourceRedistributable,
-          ObligationOfProgram OfProgramModificationPermitted,
-          ObligationOfProgram OfProgramNoParserGenerator,
-          ObligationOfProgram OfProgramRuntimeNotices,
-          ObligationOfProgram OfProgramReplaceable,
-          ObligationAttested AttestedAdvertisingAcknowledgement,
-          ObligationAttested AttestedMaterialsAcknowledgement,
-          ObligationAttested AttestedInstallationInformation,
-          ObligationAttested AttestedEligibleCompilation,
-          ObligationAttested AttestedNoFurtherRestrictions,
-          ObligationAttested AttestedNoConflictingObligations,
-          ObligationAttested AttestedChangesLicensed,
-          ObligationAttested AttestedBuildScripts,
-          ObligationAttested AttestedDistinctName,
-          ObligationAttested AttestedNotSoldAlone,
-          ObligationAttested AttestedNoEndorsement
-        ]
+  let obligations = everyObligation
 
   describe "Obligation" $ do
     it "reads back any value it writes" $

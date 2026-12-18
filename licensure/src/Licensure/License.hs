@@ -205,6 +205,9 @@ data Activity = Activity
 
 instance Validity Activity
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN activityOf ("DisableMutations" :: String) #-}
+
 -- | What we do with a part used one way, in one form, towards an audience an
 -- act hands it on to: one given copies of it receives them, and one it is a
 -- service to uses it over a network without receiving any.
@@ -289,6 +292,9 @@ data Act
 
 instance Validity Act
 
+-- [check:ref GoldenActivityFacts]
+{-# ANN activityActs ("DisableMutations" :: String) #-}
+
 -- | The acts an activity consists of.
 activityActs :: Activity -> NonEmpty Act
 activityActs activity =
@@ -345,6 +351,8 @@ data Fact
     FactCommercial
   deriving (Show, Eq)
 
+-- [check:ref GoldenActivityFacts]
+{-# ANN holds ("DisableMutations" :: String) #-}
 holds :: Activity -> Fact -> Bool
 holds activity = \case
   FactConveyed -> case activityConveyed activity of
@@ -384,6 +392,8 @@ holds activity = \case
     CommercialUse -> True
     CommercialNone -> False
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN satisfies ("DisableMutations" :: String) #-}
 satisfies :: Activity -> Condition -> Bool
 satisfies activity = \case
   ConditionFact fact -> holds activity fact
@@ -443,6 +453,9 @@ data WholeGrant = WholeGrant
   }
   deriving (Show, Eq)
 
+-- [check:ref GoldenWholeGrants]
+{-# ANN wholeGrants ("DisableMutations" :: String) #-}
+
 -- | The clauses of a license that permit what it covers, in a form, to be
 -- part of a whole offered under other licenses.
 wholeGrants :: License -> Form -> [WholeGrant]
@@ -469,10 +482,16 @@ clause = Clause
 permits :: Act -> Effect
 permits = EffectPermits
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN permitsEverything ("DisableMutations" :: String) #-}
+
 -- | The clauses of a free license that grant each act, without condition,
 -- all citing where it grants them.
 permitsEverything :: Text -> [Clause]
 permitsEverything citation = [clause citation always (permits act) | act <- [minBound .. maxBound]]
+
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN permitsEveryAct ("DisableMutations" :: String) #-}
 
 -- | Whether a license permits every act unconditionally, as a free license
 -- does, so that what is under it may be modified, combined and conveyed
@@ -495,33 +514,53 @@ waives = EffectWaives
 always :: Condition
 always = ConditionAll []
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN conveyed ("DisableMutations" :: String) #-}
 conveyed :: Condition
 conveyed = ConditionFact FactConveyed
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN compiledIn ("DisableMutations" :: String) #-}
 compiledIn :: Condition
 compiledIn = ConditionFact FactCompiledIn
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN combined ("DisableMutations" :: String) #-}
 combined :: Condition
 combined = ConditionFact FactCombined
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN sourceForm ("DisableMutations" :: String) #-}
 sourceForm :: Condition
 sourceForm = ConditionFact FactSourceForm
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN objectForm ("DisableMutations" :: String) #-}
 objectForm :: Condition
 objectForm = ConditionFact FactObjectForm
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN modified ("DisableMutations" :: String) #-}
 modified :: Condition
 modified = ConditionFact FactModified
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN networkInteraction ("DisableMutations" :: String) #-}
 networkInteraction :: Condition
 networkInteraction = ConditionFact FactNetworkInteraction
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN advertised ("DisableMutations" :: String) #-}
 advertised :: Condition
 advertised = ConditionFact FactAdvertised
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN userProduct ("DisableMutations" :: String) #-}
 userProduct :: Condition
 userProduct = ConditionFact FactUserProduct
 
+-- [check:ref GoldenBuildingBlocks]
+{-# ANN commercial ("DisableMutations" :: String) #-}
 commercial :: Condition
 commercial = ConditionFact FactCommercial
 

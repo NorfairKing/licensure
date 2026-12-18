@@ -128,9 +128,7 @@ data LicenseName
 -- outside the text library can make invalid, so genericValidate would check
 -- nothing that a test, or a mutant, could ever tell apart.
 instance Validity LicenseName where
-  validate license =
-    declare "It is spelled the one way it is parsed" $
-      spelledOneWay license
+  validate = declare "It is spelled the one way it is parsed" . spelledOneWay
 
 -- [check:ref GoldenLicenseNames]
 {-# ANN spelledOneWay ("DisableMutations" :: String) #-}
@@ -138,7 +136,12 @@ spelledOneWay :: LicenseName -> Bool
 spelledOneWay license = parseLicenseName (renderLicenseName license) == license
 
 instance HasCodec LicenseName where
-  codec = dimapCodec parseLicenseName renderLicenseName codec
+  codec = licenseNameCodec
+
+-- [check:ref GoldenLicenseNames]
+{-# ANN licenseNameCodec ("DisableMutations" :: String) #-}
+licenseNameCodec :: JSONCodec LicenseName
+licenseNameCodec = dimapCodec parseLicenseName renderLicenseName codec
 
 {-# ANN knownLicenseNames ("DisableMutations" :: String) #-}
 

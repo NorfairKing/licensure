@@ -445,6 +445,9 @@ outputCodec =
       <$> requiredField "name" "Name, such as out or bin" .= outputName
       <*> requiredField "path" "Store path" .= outputPath
 
+-- [check:ref GoldenLicenseExpressions]
+{-# ANN spdxPackageLicenses ("DisableMutations" :: String) #-}
+
 -- | The licenses of an SPDX expression that a package states itself, rather
 -- than nixpkgs, and an expression that does not parse as one license
 -- licensure does not know.

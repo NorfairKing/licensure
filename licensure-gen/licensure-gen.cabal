@@ -22,6 +22,7 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/activity-facts.txt
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
     test_resources/documentation.txt
@@ -33,7 +34,10 @@ extra-source-files:
     test_resources/fulfilments/full.json
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
+    test_resources/kinds.txt
+    test_resources/license-building-blocks.txt
     test_resources/license-combinations.txt
+    test_resources/license-expressions.txt
     test_resources/license-file-names.txt
     test_resources/license-names.txt
     test_resources/license-obligations.txt
@@ -67,9 +71,13 @@ extra-source-files:
     test_resources/manifest/full.json
     test_resources/obligation-table.txt
     test_resources/obligations/example.json
+    test_resources/overriding.txt
     test_resources/owe-problems.txt
     test_resources/policy/example.json
     test_resources/problem-scopes.txt
+    test_resources/section-and-form.txt
+    test_resources/unmet-obligations.txt
+    test_resources/whole-grants.txt
 
 source-repository head
   type: git
