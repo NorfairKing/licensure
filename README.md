@@ -29,11 +29,13 @@ It builds `licenses.json`, which a licenses page reads, and keeps
 `obligations`.
 
 You say what you do with what you distribute as acts: each act hands on the
-runtime closure of the packages it `gives` to the audiences it names in its
-`to`.
+runtime closure of the packages it `gives`, or runs that of the NixOS
+systems and packages in its `runs` as a service, to the audiences it names in
+its `to`.
 licensure checks each act as though it were all you distribute, holding it
 to what the licenses of its parts ask of handing them on to those audiences,
-and its licenses page lists every part of every act once.
+or of running them for them, and its licenses page lists every part of every
+act once.
 
 It fails on anything it cannot tell, saying what to declare, on any part that
 states no license or whose licenses do not permit what you do with it, and on
@@ -45,19 +47,28 @@ longer changes anything for any act.
 For example, to check what a flake gives its customers as a check, for a C
 program of yours that holds no code of others:
 
-<!-- [check:tag ReadmeExample] nix/e2e/default.nix builds this example's
-arguments over a program like it, so keep the two in step. -->
+<!-- [check:tag ReadmeExample] nix/e2e/default.nix builds this example's -->
+<!-- arguments over a program like it, so keep the two in step. -->
 ```nix
 {
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     licensure.url = "github:NorfairKing/licensure";
   };
-  outputs = { self, nixpkgs, licensure }:
+  outputs = { nixpkgs, licensure, ... }:
     let
       pkgs = import nixpkgs {
         system = "x86_64-linux";
-        overlays = [ licensure.overlays.default self.overlays.default ];
+        overlays = [ licensure.overlays.default ];
+      };
+      # Your program, from the main.c beside this flake.
+      myapp = pkgs.stdenv.mkDerivation {
+        pname = "myapp";
+        version = "1";
+        src = ./.;
+        buildPhase = "$CC main.c -o myapp";
+        installPhase = "install -D myapp $out/bin/myapp";
+        meta.license = pkgs.lib.licenses.mit;
       };
     in
     {
@@ -66,7 +77,7 @@ arguments over a program like it, so keep the two in step. -->
         audiences.customers = { };
         # What you hand on, and to whom.
         acts.release = {
-          gives = [ pkgs.myapp ];
+          gives = [ myapp ];
           to = [ "customers" ];
         };
         # What is yours, and that no one else holds any of its copyright.
@@ -382,6 +393,7 @@ licenses = pkgs.licensure.licenses {
 
 `licenses.json` looks like this:
 
+<!-- [check:ref LicensesFormat] -->
 ```json
 {
   "static":   [<part>],
@@ -393,6 +405,8 @@ licenses = pkgs.licensure.licenses {
 
 with `<part>` being
 `{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources", "changes" }`.
+A `text` is left out where licensure has no notice to show, and `sources`
+where there are none.
 
 A part has `changes` only where it was modified and its licenses, or those of
 the code of others it holds, ask anything of that, which is then the notice
@@ -429,6 +443,40 @@ not kept.
 Refer to it from what you distribute, so that the sources it names come along.
 A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.
+
+`obligations.json`, the `obligations` of what `pkgs.licensure.licenses`
+builds, says why each part owes what it owes, for whoever reviews it:
+
+<!-- [check:ref ObligationsFormat] -->
+```json
+{
+  "parts": [<owed>]
+}
+```
+
+with `<owed>` being
+`{ "name", "version", "use", "form", "licenses", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
+
+- `use`: how it ends up in what is distributed, as the keys of
+  `licenses.json` name it.
+- `form`: in which form it is in what is distributed: `source`, `object` or
+  `both`.
+- `licenses`: the licenses it is used under, all of which apply.
+- `chosenFrom`: where its licenses leave a choice, the expression that
+  `licenses` was chosen from, such as `{ "or": ["Unlicense", "MIT"] }`.
+- `source`: the store path its license files are in.
+- `sources`: its source and the patches applied to it.
+- `owedTo`: what it obliges whoever distributes it to, by the name of each
+  audience that is owed anything, such as `notice` or `source`.
+- `changes`: the records of how its source was changed before it was built,
+  of those that list a file changed.
+- `vendored`: the code of other projects it compiles in, with what each owes.
+- `overridden`: what an entry decided rather than licensure derived, with the
+  entry's reason where it gives one.
+
+A part's `name`, `version`, `use`, `form` and `licenses`, the `name` and
+`licenses` of each code it vendors, and the `what` of each override are always
+there; every other key is left out where it is empty or unknown.
 
 ## Wholes
 
