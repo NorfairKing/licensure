@@ -1,0 +1,104 @@
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | How the source a package is built from differs from its src as unpacked,
+-- from fingerprints of its source root: as unpacking alone leaves it, and as
+-- its patch phase does, and where its hooks can be told apart from its
+-- patches, before and after those.
+module Licensure.Records.Patched
+  ( Fingerprinted (..),
+    patchedRecord,
+    replacedDiff,
+    EmptyFileChange (..),
+    emptyFileDiff,
+  )
+where
+
+import qualified Data.ByteString as SB
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
+import Data.Text (Text)
+import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
+import Licensure.Records
+
+-- | The fingerprints of a source root, each by the path of a file under it:
+-- the hash of its contents, or of its target for a symbolic link.
+data Fingerprinted = Fingerprinted
+  { fingerprintedUnpacked :: !(Map Text Text),
+    fingerprintedPatched :: !(Map Text Text),
+    -- | Those right before and right after the patches are applied, where
+    -- both were taken, which tells the hooks' edits from the patches'.
+    fingerprintedAroundPatches :: !(Maybe (Map Text Text, Map Text Text))
+  }
+
+-- | The record of how the patch phase changed a source, given the names of
+-- the patches applied: every file that differs, but for the backups that GNU
+-- patch makes of what it patches with fuzz, and of those the ones its hooks
+-- rather than its patches changed, where that can be told.
+patchedRecord :: [Text] -> Fingerprinted -> Record
+patchedRecord patches fingerprinted =
+  let unpacked = fingerprintedUnpacked fingerprinted
+      patched = fingerprintedPatched fingerprinted
+      -- A file beside one a patch applied to with fuzz, named for it, that
+      -- applying the patches made and nothing changed after, or, without the
+      -- fingerprints around the patches to tell when, a copy of what unpacking
+      -- left it as.
+      isBackup :: Text -> Bool
+      isBackup path = case Text.stripSuffix ".orig" path of
+        Nothing -> False
+        Just original ->
+          not (Map.member path unpacked)
+            && case fingerprintedAroundPatches fingerprinted of
+              Just (before, after) ->
+                not (Map.member path before)
+                  && Map.member path after
+                  && Map.lookup path after == Map.lookup path patched
+                  && Map.member original before
+              Nothing -> Map.lookup original unpacked == Map.lookup path patched
+      changed :: Map Text Text -> Map Text Text -> [Text]
+      changed from to =
+        [ path
+        | path <- Set.toAscList (Set.union (Map.keysSet from) (Map.keysSet to)),
+          Map.lookup path from /= Map.lookup path to,
+          not (isBackup path)
+        ]
+   in Record
+        { recordPatches = Just patches,
+          recordFiles = changed unpacked patched,
+          recordEditedFiles =
+            (\(before, after) -> Set.toAscList (Set.fromList (changed unpacked before ++ changed after patched)))
+              <$> fingerprintedAroundPatches fingerprinted
+        }
+
+-- | A unified diff of a path, as one hunk that takes away every line of what
+-- it was and adds every line of what it is, for what diff cannot compare,
+-- such as a symbolic link to where it cannot follow.
+replacedDiff :: Text -> [SB.ByteString] -> [SB.ByteString] -> SB.ByteString
+replacedDiff path before after =
+  let range :: [SB.ByteString] -> String
+      range = \case
+        [] -> "0,0"
+        [_] -> "1"
+        several -> concat ["1,", show (length several)]
+      header =
+        unlines
+          [ concat ["--- a/", Text.unpack path],
+            concat ["+++ b/", Text.unpack path],
+            concat ["@@ -", range before, " +", range after, " @@"]
+          ]
+   in SB.concat (TE.encodeUtf8 (Text.pack header) : [SB.concat [sign, line, "\n"] | (sign, side) <- [("-", before), ("+", after)], line <- side])
+
+-- | Whether the build created a file that is empty, or removed one that was.
+data EmptyFileChange
+  = EmptyFileChangeCreated
+  | EmptyFileChangeRemoved
+
+-- | The diff of a file the build creates or removes empty, which diff shows
+-- nothing of, because it takes a file that is not there for an empty one.
+emptyFileDiff :: Text -> EmptyFileChange -> SB.ByteString
+emptyFileDiff path change =
+  TE.encodeUtf8 . Text.pack . unlines $ case change of
+    EmptyFileChangeCreated -> ["--- /dev/null", concat ["+++ b/", Text.unpack path]]
+    EmptyFileChangeRemoved -> [concat ["--- a/", Text.unpack path], "+++ /dev/null"]
