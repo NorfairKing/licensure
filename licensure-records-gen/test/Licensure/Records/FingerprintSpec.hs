@@ -13,7 +13,16 @@ import qualified System.Posix.IO.ByteString as PosixIO
 import Test.Syd
 
 spec :: Spec
-spec =
+spec = do
+  describe "pristineRootIn" $
+    it "reads back the source root noted, though its name is no UTF-8" $
+      withSystemTempDir "fingerprint" $ \workDir -> do
+        -- GHC's file system encoding takes a byte that is no UTF-8 to a
+        -- lone surrogate.
+        sourceRoot <- parseAbsDir "/build/a\xDCFF/"
+        notePristineRoot workDir sourceRoot
+        pristineRootIn workDir `shouldReturn` sourceRoot
+
   describe "fingerprintTree" $ do
     it "takes the name of a file as the UTF-8 it is" $
       withSystemTempDir "fingerprint" $ \dir -> do

@@ -10,7 +10,7 @@ import Control.Monad (forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
-import Data.List (isPrefixOf, sortOn)
+import Data.List (dropWhileEnd, isPrefixOf, sortOn)
 import Data.Map.Strict (Map)
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -19,6 +19,7 @@ import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncodin
 import Licensure.Records (Record (..), withoutStoreHashes)
 import Licensure.Records.Boot
 import Licensure.Records.CargoSources
+import Licensure.Records.FileName
 import Licensure.Records.Fingerprint
 import Licensure.Records.LateChanges
 import Licensure.Records.OptParse
@@ -70,19 +71,13 @@ runPristine :: PristineSettings -> IO ()
 runPristine settings = do
   let workDir = pristineSettingsWorkDir settings
   let sourceRoot = pristineSettingsSourceRoot settings
-  SB.writeFile (fromAbsFile (workDir </> [relfile|pristine-root|])) (TE.encodeUtf8 (Text.pack (fromAbsDir sourceRoot)))
+  notePristineRoot workDir sourceRoot
   writeFingerprints workDir sourceRoot "unpacked"
 
 -- | Fingerprints the source root of the build.
 runFingerprint :: FingerprintSettings -> IO ()
 runFingerprint settings =
   writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsSourceRoot settings) (fingerprintSettingsName settings)
-
--- | The source root that unpacking alone leaves, as runPristine noted it.
-pristineRootIn :: Path Abs Dir -> IO (Path Abs Dir)
-pristineRootIn workDir = do
-  noted <- SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root|]))
-  parseAbsDir (Text.unpack (TE.decodeUtf8Lenient noted))
 
 -- | The fingerprints of a source root.
 -- Only what unpacking leaves is fingerprinted: where unpacking leaves its
@@ -93,10 +88,10 @@ fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
 fingerprintsOf workDir sourceRoot = do
   pristineRoot <- pristineRootIn workDir
   let pristineDir = workDir </> [reldir|pristine|]
-  let sourcePath = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir sourceRoot)))
+  sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir sourceRoot))
   if pristineRoot == pristineDir
     then do
-      tops <- entriesOf (TE.encodeUtf8 (Text.pack (fromAbsDir pristineDir)))
+      tops <- rawFilePath (fromAbsDir pristineDir) >>= entriesOf
       fingerprintTree sourcePath (Just tops)
     else fingerprintTree sourcePath Nothing
 

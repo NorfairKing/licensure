@@ -5,11 +5,14 @@ module Licensure.Records.PatchedSpec (spec) where
 
 import qualified Data.ByteString as SB
 import qualified Data.Map.Strict as Map
+import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
 import Licensure.Records.Patched
 import Path
 import Path.IO (withSystemTempDir)
+import qualified System.Posix.Files.ByteString as Files
 import Test.Syd
 
 spec :: Spec
@@ -66,6 +69,13 @@ spec = do
                      "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
                      "--- a/gone\n+++ b/gone\n@@ -1 +0,0 @@\n-symbolic link to x\n"
                    ]
+
+  describe "linkTarget" $
+    it "reads where a symbolic link is to as the bytes it is, though they are no UTF-8" $
+      withSystemTempDir "patched" $ \dir -> do
+        let link = dir </> [relfile|link|]
+        Files.createSymbolicLink "a\255" (TE.encodeUtf8 (Text.pack (fromAbsFile link)))
+        linkTarget (fromAbsFile link) `shouldReturn` Just "a\255"
 
   describe "describePath" $ do
     it "describes a file of one empty line otherwise than one that is not there" $

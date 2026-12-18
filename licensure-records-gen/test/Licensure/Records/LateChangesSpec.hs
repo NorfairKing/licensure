@@ -5,11 +5,15 @@ module Licensure.Records.LateChangesSpec (spec) where
 
 import Control.Monad (forM_)
 import qualified Data.ByteString as SB
+import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Gen
 import Licensure.Records.LateChanges
 import Path
 import Path.IO (createFileLink, emptyPermissions, ensureDir, setOwnerExecutable, setOwnerReadable, setPermissions, withSystemTempDir)
+import System.IO (hClose)
+import qualified System.Posix.IO.ByteString as PosixIO
 import Test.QuickCheck (forAll, listOf)
 import Test.Syd
 
@@ -115,3 +119,22 @@ spec = do
                              },
                            ["--- /dev/null\n+++ b/$bin/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"]
                          )
+
+    it "takes the name of a script as the UTF-8 it is" $
+      withSystemTempDir "late" $ \dir -> do
+        ensureDir (dir </> [reldir|bin|])
+        let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/na\195\175ve"]
+        handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o755} >>= PosixIO.fdToHandle
+        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        hClose handle
+        map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
+          `shouldReturn` ["$bin/na\239ve"]
+
+    it "fails on the name of a script that is no UTF-8, rather than take it for another" $
+      withSystemTempDir "late" $ \dir -> do
+        ensureDir (dir </> [reldir|bin|])
+        let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]
+        handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o755} >>= PosixIO.fdToHandle
+        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        hClose handle
+        readInstalledFiles "bin" (dir </> [relfile|bin|]) `shouldThrow` anyIOException

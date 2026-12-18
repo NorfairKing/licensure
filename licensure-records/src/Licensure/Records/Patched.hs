@@ -16,19 +16,17 @@ module Licensure.Records.Patched
   )
 where
 
-import Control.Exception (try)
 import qualified Data.ByteString as SB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
+import Licensure.Records.FileName
 import Path.IO (forgivingAbsence)
-import System.IO.Error (isDoesNotExistError)
-import qualified System.Posix.Files as Files
+import qualified System.Posix.Files.ByteString as Files
 
 -- | The fingerprints of a source root, each by the path of a file under it:
 -- the hash of its contents, or of its target for a symbolic link.
@@ -98,13 +96,11 @@ replacedDiff path before after =
 {-# ANN linkTarget ("DisableMutations" :: String) #-}
 linkTarget :: String -> IO (Maybe SB.ByteString)
 linkTarget path = do
-  status <- try (Files.getSymbolicLinkStatus path)
+  raw <- rawFilePath path
+  status <- forgivingAbsence (Files.getSymbolicLinkStatus raw)
   case status of
-    Right found | Files.isSymbolicLink found -> Just . TE.encodeUtf8 . Text.pack <$> Files.readSymbolicLink path
-    Right _ -> pure Nothing
-    Left err
-      | isDoesNotExistError err -> pure Nothing
-      | otherwise -> ioError err
+    Just found | Files.isSymbolicLink found -> Just <$> Files.readSymbolicLink raw
+    _ -> pure Nothing
 
 -- | The lines of a path, as a diff of it shows them: a symbolic link by where
 -- it is to, a file by its lines, and nothing by none.

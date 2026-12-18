@@ -21,6 +21,7 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
+import Licensure.Records.FileName
 import Path
 import Path.IO (doesDirExist, executable, getPermissions, isSymlink, listDirRecur)
 import System.IO (IOMode (ReadMode), withBinaryFile)
@@ -81,8 +82,8 @@ readInstalledFiles outputName output = do
     then do
       (_, installed) <- listDirRecur asDir
       fmap catMaybes $ forM installed $ \file -> do
-        relative <- stripProperPrefix asDir file
-        readScript (Text.pack (concat ["$", Text.unpack outputName, "/", fromRelFile relative])) file
+        relative <- stripProperPrefix asDir file >>= rawFilePath . fromRelFile >>= nameOf
+        readScript (Text.concat ["$", outputName, "/", relative]) file
     else maybe [] pure <$> readScript (Text.concat ["$", outputName]) output
 
 readScript :: Text -> Path Abs File -> IO (Maybe InstalledFile)
