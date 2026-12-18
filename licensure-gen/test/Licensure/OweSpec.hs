@@ -3830,6 +3830,35 @@ spec = do
         )
         `shouldBe` Right [[Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]]]
 
+    it "owes no source for the code of others in what is ours where an override of what is ours says its source is not owed" $
+      fmap
+        (map (map owedVendoredOwedTo . owedPartVendored) . unObligations)
+        ( alone
+            emptyManifest
+              { manifestAudiences = Map.singleton "customers" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : filter (/= ObligationAttested AttestedBuildScripts) gplDeclared),
+                manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (cLibrary "ours")
+                      { packageOurs = True,
+                        packageDistributed = True
+                      }
+                  ],
+                manifestParts =
+                  Map.singleton
+                    "ours"
+                    emptyPartOverride
+                      { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
+                        partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "The source is offered in writing.")
+                      }
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
+              }
+        )
+        `shouldBe` Right [[Map.singleton "customers" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]]]
+
     it "takes no one to use an extra part, or the code of others a part holds, over a network where an override says they never interact with it" $ do
       let neverInteract = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
       -- What the AGPL asks of a copy of what it covers that is only shipped,
