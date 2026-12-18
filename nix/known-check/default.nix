@@ -177,17 +177,40 @@ let
   unversioned = builtins.attrNames (lib.filterAttrs
     (_: part: !(part ? versions) && builtins.any (lib.hasSuffix "/") ((part.cSources.own or [ ]) ++ (part.cSources.unused or [ ])))
     known.parts);
+  nixosSystem = import (pkgs.path + "/nixos/lib/eval-config.nix") {
+    system = "x86_64-linux";
+    modules = [{
+      boot.isContainer = true;
+      system.stateVersion = lib.trivial.release;
+      services.nginx.enable = true;
+      # Nix splices parts of its own into itself that no package of nixpkgs
+      # is, which the users of licensure say what they are of.
+      nix.enable = false;
+    }];
+  };
 in
 assert lib.assertMsg (unversioned == [ ]) "nix/known.nix: these take a whole directory to be their own without saying of which versions: ${lib.concatStringsSep ", " unversioned}";
 pkgs.licensure.stages.fulfil {
   inherit modificationDate;
   obligations = pkgs.licensure.stages.obligations {
-    acts.check = {
-      gives = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage systemScript ];
-      to = [ "users" ];
-      extraRoots = systemRoots;
+    acts = {
+      check = {
+        gives = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage systemScript ];
+        to = [ "users" ];
+        extraRoots = systemRoots;
+      };
+      # A NixOS system that serves a site, so that what licensure knows of
+      # what NixOS runs is checked too.
+      system = {
+        runs.nixos = [ nixosSystem ];
+        to = [ "visitors" ];
+      };
     };
-    inherit (selfPolicy) audiences;
+    audiences = selfPolicy.audiences // { visitors = { }; };
+    knownNixos = known.nixos;
+    # The certificates NixOS builds of nixpkgs' with its own settings, which no
+    # package of nixpkgs is.
+    extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
     policy = selfPolicy.policy // {
       declared = {
         eligibleCompilation = "nixpkgs' compilers compile all of it, GHC, GCC and rustc, which are GPL-compatible free software, without any plugin.";
@@ -202,7 +225,10 @@ pkgs.licensure.stages.fulfil {
         distinctName = "This check distributes nothing, and names nothing it runs licensure over as anything else.";
       };
       # As its own, so that one that no part is under any more is reported.
-      licenseTerms = known.licenseTerms;
+      licenseTerms = known.licenseTerms // lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: {
+        asks = "notice";
+        reason = "Of what the system runs, a sound theme, sudo and a font are under these, which, as licenses nixpkgs calls free, each permit running what they cover, which is all this check does with them.";
+      });
     };
     # And the programs written for this check.
     isOurs = name: builtins.elem name (selfPolicy.ours.packages ++ [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ]);
@@ -212,6 +238,8 @@ pkgs.licensure.stages.fulfil {
       licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };
       licensure-known-tools.vendored = { code = [ ]; reason = "It holds nothing."; };
       licensure-known-system.vendored = { code = [ ]; reason = "It is the one script written for this check."; };
+      # Its EUPL code is in a library of systemd, which no visitor uses.
+      util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it within systemd, which visitors of its site never interact with."; };
     };
     knownParts = { };
     knownLicenseTerms = { };
@@ -223,6 +251,14 @@ pkgs.licensure.stages.fulfil {
   # licensure loads it, so that entry is left out.
   fulfilments = lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments // selfPolicy.parts // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ] (_: {
     text = ../../LICENSE;
-  });
+  }) // {
+    # The certificates NixOS builds of nixpkgs' with its own settings, of
+    # Mozilla's NSS, whose notice is the MPL's, which licensure has the text of.
+    nss-cacert = {
+      text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
+      reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
+      sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
+    };
+  };
   knownFulfilments = { };
 }

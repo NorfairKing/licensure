@@ -8,13 +8,14 @@ module Licensure.Derivation
   ( Term (..),
     parseTerm,
     Derivation (..),
-    Fixed (..),
+    Fixedness (..),
     derivationFrom,
     generatedOutputs,
     isGenerated,
   )
 where
 
+import Data.Bifunctor (first)
 import Data.Char (isAlpha, isAlphaNum)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -41,13 +42,13 @@ parseTerm text = case term text of
 term :: Text -> Maybe (Term, Text)
 term text = case Text.uncons text of
   Just ('"', rest) -> stringFrom [] rest
-  Just ('[', rest) -> (\(items, after) -> (TermList items, after)) <$> itemsUntil ']' rest
-  Just ('(', rest) -> (\(items, after) -> (TermTuple items, after)) <$> itemsUntil ')' rest
-  Just (first, _)
-    | isAlpha first ->
+  Just ('[', rest) -> first TermList <$> itemsUntil ']' rest
+  Just ('(', rest) -> first TermTuple <$> itemsUntil ')' rest
+  Just (initial, _)
+    | isAlpha initial ->
         let (name, rest) = Text.span isAlphaNum text
          in case Text.uncons rest of
-              Just ('(', arguments) -> (\(items, after) -> (TermApplication name items, after)) <$> itemsUntil ')' arguments
+              Just ('(', arguments) -> first (TermApplication name) <$> itemsUntil ')' arguments
               _ -> Nothing
   _ -> Nothing
 
@@ -59,7 +60,7 @@ itemsUntil close text =
       more rest = do
         (item, after) <- term rest
         case Text.uncons after of
-          Just (',', next) -> (\(items, end) -> (item : items, end)) <$> more next
+          Just (',', next) -> first (item :) <$> more next
           Just (character, end) | character == close -> Just ([item], end)
           _ -> Nothing
    in case Text.uncons text of
@@ -85,14 +86,14 @@ stringFrom pieces text =
         _ -> Nothing
 
 -- | Whether a derivation is fixed-output, as one that fetches something is.
-data Fixed
-  = FixedOutput
-  | FloatingOutput
+data Fixedness
+  = FixednessFixed
+  | FixednessFloating
   deriving (Show, Eq)
 
 data Derivation = Derivation
   { derivationOutputs :: ![StorePath],
-    derivationFixed :: !Fixed,
+    derivationFixedness :: !Fixedness,
     -- | The derivations it is built with, by the path of each.
     derivationInputs :: ![StorePath],
     -- | The files it is built with that no derivation builds, such as those
@@ -103,32 +104,36 @@ data Derivation = Derivation
 
 -- | The derivation a .drv file's term says, if it is one.
 derivationFrom :: Term -> Maybe Derivation
-derivationFrom = \case
-  TermApplication "Derive" [TermList outputs, TermList inputs, TermList sources, _, _, _, TermList _] -> do
-    outputPaths <- traverse output outputs
-    inputPaths <- traverse input inputs
-    sourcePaths <- traverse source sources
-    pure
-      Derivation
-        { derivationOutputs = [path | (path, _) <- outputPaths],
-          derivationFixed = if any snd outputPaths then FixedOutput else FloatingOutput,
-          derivationInputs = inputPaths,
-          derivationSources = sourcePaths
-        }
-  _ -> Nothing
-  where
-    output :: Term -> Maybe (StorePath, Bool)
-    output = \case
-      TermTuple (TermString _ : TermString path : TermString _ : TermString hash : _) -> Just (StorePath path, not (Text.null hash))
-      _ -> Nothing
-    input :: Term -> Maybe StorePath
-    input = \case
-      TermTuple (TermString path : _) -> Just (StorePath path)
-      _ -> Nothing
-    source :: Term -> Maybe StorePath
-    source = \case
-      TermString path -> Just (StorePath path)
-      _ -> Nothing
+derivationFrom =
+  let output :: Term -> Maybe (StorePath, Fixedness)
+      output = \case
+        TermTuple (TermString _ : TermString path : TermString _ : TermString hash : _) -> Just (StorePath path, if Text.null hash then FixednessFloating else FixednessFixed)
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no output.
+        _ -> Nothing
+      input :: Term -> Maybe StorePath
+      input = \case
+        TermTuple (TermString path : _) -> Just (StorePath path)
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no input.
+        _ -> Nothing
+      source :: Term -> Maybe StorePath
+      source = \case
+        TermString path -> Just (StorePath path)
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no file.
+        _ -> Nothing
+   in \case
+        TermApplication "Derive" [TermList outputs, TermList inputs, TermList sources, _, _, _, TermList _] -> do
+          outputPaths <- traverse output outputs
+          inputPaths <- traverse input inputs
+          sourcePaths <- traverse source sources
+          pure
+            Derivation
+              { derivationOutputs = map fst outputPaths,
+                derivationFixedness = if FixednessFixed `elem` map snd outputPaths then FixednessFixed else FixednessFloating,
+                derivationInputs = inputPaths,
+                derivationSources = sourcePaths
+              }
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no derivation.
+        _ -> Nothing
 
 -- | The outputs of what NixOS made of its modules, rather than built of a
 -- source, and the files of its own it made them of, among the derivations
@@ -158,6 +163,6 @@ generatedOutputs derivations roots =
 -- them in step.
 isGenerated :: Map StorePath Derivation -> Derivation -> Bool
 isGenerated derivations derivation =
-  let fixedOf :: StorePath -> Fixed
-      fixedOf path = maybe FixedOutput derivationFixed (Map.lookup path derivations)
-   in derivationFixed derivation == FloatingOutput && all ((== FloatingOutput) . fixedOf) (derivationInputs derivation)
+  let fixedOf :: StorePath -> Fixedness
+      fixedOf path = maybe FixednessFixed derivationFixedness (Map.lookup path derivations)
+   in derivationFixedness derivation == FixednessFloating && all ((== FixednessFloating) . fixedOf) (derivationInputs derivation)

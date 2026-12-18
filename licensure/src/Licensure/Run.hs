@@ -181,10 +181,10 @@ runGenerated settings = do
       readDerivation path = do
         text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
         maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is no derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
-      -- Each derivation given, with the derivations it is built with, so that
-      -- whether it fetches anything can be told, and so on from each that is
-      -- made of modules.
-      readAll :: Set StorePath -> Map.Map StorePath Derivation -> [StorePath] -> IO (Map.Map StorePath Derivation)
+  -- Each derivation given, with the derivations it is built with, so that
+  -- whether it fetches anything can be told, and so on from each that is
+  -- made of modules.
+  let readAll :: Set StorePath -> Map.Map StorePath Derivation -> [StorePath] -> IO (Map.Map StorePath Derivation)
       readAll walked found = \case
         [] -> pure found
         path : rest

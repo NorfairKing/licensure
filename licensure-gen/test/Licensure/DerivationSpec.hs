@@ -2,6 +2,7 @@
 
 module Licensure.DerivationSpec (spec) where
 
+import Control.Monad ((>=>))
 import qualified Data.Map.Strict as Map
 import Licensure.Derivation
 import Licensure.Manifest (StorePath (..))
@@ -27,18 +28,18 @@ spec = do
         `shouldBe` Just
           Derivation
             { derivationOutputs = [StorePath "/nix/store/h-greeting"],
-              derivationFixed = FloatingOutput,
+              derivationFixedness = FixednessFloating,
               derivationInputs = [StorePath "/nix/store/h-bash.drv"],
               derivationSources = [StorePath "/nix/store/h-builder.sh"]
             }
 
     it "takes one with a hash of its output for fixed-output" $
-      fmap derivationFixed (parseTerm "Derive([(\"out\",\"/nix/store/h-src.tar.gz\",\"sha256\",\"abc\")],[],[],\"builtin\",\"builtin:fetchurl\",[],[])" >>= derivationFrom)
-        `shouldBe` Just FixedOutput
+      fmap derivationFixedness (parseTerm "Derive([(\"out\",\"/nix/store/h-src.tar.gz\",\"sha256\",\"abc\")],[],[],\"builtin\",\"builtin:fetchurl\",[],[])" >>= derivationFrom)
+        `shouldBe` Just FixednessFixed
 
     it "reads no derivation of another term, nor of one with outputs, inputs or files it does not know" $
       map
-        (\text -> parseTerm text >>= derivationFrom)
+        (parseTerm >=> derivationFrom)
         [ "Other([],[],[],\"\",\"\",[],[])",
           "Derive([\"out\"],[],[],\"\",\"\",[],[])",
           "Derive([],[\"/nix/store/h.drv\"],[],\"\",\"\",[],[])",
@@ -50,11 +51,11 @@ spec = do
     let derivation outputs inputs =
           Derivation
             { derivationOutputs = map StorePath outputs,
-              derivationFixed = FloatingOutput,
+              derivationFixedness = FixednessFloating,
               derivationInputs = map StorePath inputs,
               derivationSources = []
             }
-    let fetch = (derivation ["/nix/store/h-fetched"] []) {derivationFixed = FixedOutput}
+    let fetch = (derivation ["/nix/store/h-fetched"] []) {derivationFixedness = FixednessFixed}
     it "takes the system, and what it is made of that fetches nothing, through any number of those, with the files of its own each is made of, to be made of modules, but nothing through a package" $
       generatedOutputs
         ( Map.fromList

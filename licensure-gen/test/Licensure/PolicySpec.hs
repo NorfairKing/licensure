@@ -17,6 +17,7 @@ spec :: Spec
 spec = do
   genValidSpec @Policy
   genValidSpec @Audience
+  genValidSpec @Delivery
   genValidSpec @OwnSource
   genValidSpec @Network
   genValidSpec @Advertising

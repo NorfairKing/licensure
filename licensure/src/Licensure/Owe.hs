@@ -106,14 +106,17 @@ data ActView = ActView
   deriving (Show, Eq)
 
 -- | The manifest and the inputs of every act, as one act sees them, so that
--- it is checked as though it were all that is distributed: of the packages,
--- those found from what it gives, with the crates and boot libraries those
--- link against, what links against what resolved in its runtime closure, and
--- only what it gives distributed; of the audiences, those it gives to, as
--- what it hands on reaches them; of what is ours, what NixOS made of its
--- modules besides; and of
--- what the dynamic loader loads into each store path traced, what it loads
--- into those of its runtime closure that it gives or that are ours.
+-- it is checked as though it were all that is distributed:
+-- of the packages, those found from what it gives or runs, and, where it
+-- runs them, any in its runtime closure, with the crates and boot libraries
+-- those link against, what links against what resolved in its runtime
+-- closure, and only what it gives or runs taken to be distributed;
+-- of its runtime closure, all but the sources of parts and the records of
+-- their changes;
+-- of the audiences, those it gives to, as what it hands on reaches them;
+-- of what is ours, what NixOS made of its modules besides;
+-- and of what the dynamic loader loads into each store path traced, what it
+-- loads into those of its runtime closure that it gives or that are ours.
 actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> Text -> Act -> [StorePath] -> [StorePath] -> ActView
 actView manifest inputs loads name act closure generated =
   let inClosure = Set.fromList closure
@@ -135,7 +138,19 @@ actView manifest inputs loads name act closure generated =
               key : rest
                 | Set.member key seen -> go seen rest
                 | otherwise -> go (Set.insert key seen) ([link | Just package <- [Map.lookup key byKey], link <- packageLinksAgainst package, any madeHere (Map.lookup link byKey)] ++ rest)
-         in go Set.empty (actFound act)
+         in go Set.empty (actFound act ++ adopted)
+      -- What an act runs is all a machine holds, so a package found by any
+      -- walk whose outputs are in its runtime closure is part of it.
+      adopted = case actDelivery act of
+        DeliveryCopies -> []
+        DeliveryService -> [packageKey package | package <- manifestPackages manifest, any ((`Set.member` inClosure) . outputPath) (packageOutputs package)]
+      -- The sources of parts and the records of the changes made to them,
+      -- which a licenses page that comes along refers to, are what is said of
+      -- parts, rather than parts.
+      referred =
+        Set.difference
+          (Set.fromList (concat [packageSources package ++ packageChanges package | package <- manifestPackages manifest]))
+          (Set.fromList [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package])
       packages =
         [ package {packageDistributed = Set.member (packageKey package) given}
         | package <- manifestPackages manifest,
@@ -158,7 +173,7 @@ actView manifest inputs loads name act closure generated =
               },
           actViewInputs =
             inputs
-              { oweInputsClosure = closure,
+              { oweInputsClosure = filter (`Set.notMember` referred) closure,
                 oweInputsLinked = Set.unions [loaded | (root, loaded) <- Map.toList loads, Set.member root inClosure, Set.member root traced]
               }
         }
@@ -250,19 +265,29 @@ mergeParts :: [(Text, OwedPart)] -> ([OweProblem], [OwedPart])
 mergeParts named =
   let groups :: Map (Section, Text, Text) (NonEmpty (Text, OwedPart))
       groups = Map.fromListWith (<>) [((owedPartUse part, owedPartName part, owedPartVersion part), (act, part) :| []) | (act, part) <- named]
-      apartFromOwed :: OwedPart -> OwedPart
-      apartFromOwed part =
-        part
-          { owedPartOwedTo = Map.empty,
-            owedPartVendored = [vendored {owedVendoredOwedTo = Map.empty} | vendored <- owedPartVendored part]
-          }
       mergeGroup :: ((Section, Text, Text), NonEmpty (Text, OwedPart)) -> Either OweProblem OwedPart
-      mergeGroup ((use, name, version), group)
-        | or [apartFromOwed part /= apartFromOwed other | (act, part) <- NE.toList group, (otherAct, other) <- NE.toList group, act /= otherAct] = Left (OweProblemActsDiffer use name version)
-        | otherwise = let first :| rest = NE.map snd group in Right (foldl' mergeOwed first rest)
+      mergeGroup ((use, name, version), group) =
+        let differing = [aspect | (aspect, differ) <- partAspects, or [differ part other | (act, part) <- NE.toList group, (otherAct, other) <- NE.toList group, act /= otherAct]]
+         in case differing of
+              [] -> let first :| rest = NE.map snd group in Right (foldl' mergeOwed first rest)
+              aspect : more -> Left (OweProblemActsDiffer use name version (aspect :| more))
    in partitionEithers (map mergeGroup (Map.toList groups))
 
--- | A part, owing what either of two listings of it owes.
+-- | What of a part, besides what it owes, one entry of a licenses page shows,
+-- each with whether two listings of a part differ in it.
+partAspects :: [(Text, OwedPart -> OwedPart -> Bool)]
+partAspects =
+  let differIn :: (Eq a) => (OwedPart -> a) -> OwedPart -> OwedPart -> Bool
+      differIn of_ part other = of_ part /= of_ other
+   in [ ("its licenses", \part other -> differIn owedPartLicenses part other || differIn owedPartChosenFrom part other),
+        ("its form", differIn owedPartForm),
+        ("the code of others it holds", differIn (map (\vendored -> vendored {owedVendoredOwedTo = Map.empty}) . owedPartVendored)),
+        ("what overrides it", differIn owedPartOverridden)
+      ]
+
+-- | A part, owing what either of two listings of it owes, with the sources
+-- and the records of the changes of both, as packages of one name and
+-- version in one act are.
 -- Two listings that are alike but for what they owe owe an audience both
 -- are given to the same, because what is owed follows from what they are
 -- alike in and the audience alone.
@@ -270,6 +295,8 @@ mergeOwed :: OwedPart -> OwedPart -> OwedPart
 mergeOwed part other =
   part
     { owedPartOwedTo = Map.union (owedPartOwedTo part) (owedPartOwedTo other),
+      owedPartSources = Set.toList (Set.fromList (owedPartSources part ++ owedPartSources other)),
+      owedPartChanges = Set.toList (Set.fromList (owedPartChanges part ++ owedPartChanges other)),
       owedPartVendored = zipWith (\vendored more -> vendored {owedVendoredOwedTo = Map.union (owedVendoredOwedTo vendored) (owedVendoredOwedTo more)}) (owedPartVendored part) (owedPartVendored other)
     }
 
@@ -1405,7 +1432,7 @@ data OweProblem
   | OweProblemFormUnneeded !Text !Form
   | -- | Acts find a part of one name and version, used one way, differently
     -- in what one entry of a licenses page shows.
-    OweProblemActsDiffer !Section !Text !Text
+    OweProblemActsDiffer !Section !Text !Text !(NonEmpty Text)
   | -- | A problem of one act, by its name, of several.
     OweProblemInAct !Text !OweProblem
   deriving (Show, Eq)
@@ -1514,8 +1541,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its form is overridden as", concat [renderForm form, ","], "which is the form licensure finds it in, so the override can go."]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
-  OweProblemActsDiffer use name version ->
-    unwords [concat [Text.unpack name, ":"], "acts find the", Text.unpack (renderSection use), "part of this name and version", Text.unpack version, "differently, in its licenses, its form, its sources or the code of others it holds, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which."]
+  OweProblemActsDiffer use name version differing ->
+    unwords [concat [Text.unpack name, ":"], "acts find the", Text.unpack (renderSection use), "part of this name and version", Text.unpack version, "differently, in", concat [Text.unpack (Text.intercalate ", " (NE.toList differing)), ","], "which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which."]
   OweProblemInAct act problem ->
     unwords [concat [Text.unpack act, ":"], renderOweProblem problem]
 

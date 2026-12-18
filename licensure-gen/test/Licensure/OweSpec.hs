@@ -79,7 +79,12 @@ spec = do
                     crate "crate:/drv/lib:b" "b",
                     crate "crate:/drv/app:c" "c",
                     (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = True},
-                    crate "crate:/drv/other:d" "d"
+                    crate "crate:/drv/other:d" "d",
+                    package "/drv/elsewhere" "elsewhere" [],
+                    (package "/drv/sourced" "sourced" [])
+                      { packageSources = [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-elsewhere"],
+                        packageChanges = [StorePath "/nix/store/h-sourced-changes"]
+                      }
                   ],
                 manifestOurPaths = [StorePath "/nix/store/h-ours"]
               }
@@ -92,7 +97,7 @@ spec = do
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
-      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated"]
+      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
       let loads =
             Map.fromList
               [ (StorePath "/nix/store/h-app", Set.singleton (StorePath "/nix/store/h-lib")),
@@ -128,12 +133,13 @@ spec = do
                       (crate "crate:/drv/app:c" "c")
                         { packageLinkedIn = True,
                           packageDirect = True
-                        }
+                        },
+                      package "/drv/elsewhere" "elsewhere" []
                     ]
                 },
             actViewInputs =
               inputs
-                { oweInputsClosure = closure,
+                { oweInputsClosure = filter (`notElem` [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]) closure,
                   oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours"]
                 }
           }
@@ -831,7 +837,13 @@ spec = do
         ( alone
             emptyManifest
               { manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["both", "neither", "object"]],
-                manifestPackages = [(package name "1" []) {packageOurs = True, packageDistributed = True} | name <- ["both", "neither", "object"]],
+                manifestPackages =
+                  [ (package name "1" [])
+                      { packageOurs = True,
+                        packageDistributed = True
+                      }
+                  | name <- ["both", "neither", "object"]
+                  ],
                 manifestParts = Map.fromList [(name, emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseNameMIT] ["m.c"]] [])}) | name <- ["both", "neither", "object"]]
               }
             noInputs
@@ -1529,9 +1541,7 @@ spec = do
     it "accepts parts in one whole that may all be under one license, where one of them permits that license only as object code" $
       map
         ( \override ->
-            either
-              (Left . map (\problem -> case problem of OweProblemCombinationRefused part _ other _ -> Just (part, other); _ -> Nothing))
-              (const (Right ()))
+            void
               ( run
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
@@ -1553,7 +1563,14 @@ spec = do
               )
         )
         [Nothing, Just FormSource]
-        `shouldBe` [Right (), Left [Just ("eupl", "apache"), Just ("eupl", "excepted"), Just ("eupl", "lgpl"), Just ("excepted", "apache")]]
+        `shouldBe` [ Right (),
+                     Left
+                       [ OweProblemCombinationRefused "eupl" LicenseNameEUPL12 "apache" (Refusal LicenseNameApache2 [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]),
+                         OweProblemCombinationRefused "eupl" LicenseNameEUPL12 "excepted" (Refusal (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20) []),
+                         OweProblemCombinationRefused "eupl" LicenseNameEUPL12 "lgpl" (Refusal LicenseNameLGPL21Only [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]),
+                         OweProblemCombinationRefused "excepted" LicenseNameGPL2Only "apache" (Refusal LicenseNameApache2 [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])])
+                       ]
+                   ]
 
     it "accepts code under an exception for object code in a whole under another license only as object code" $
       map
@@ -2319,8 +2336,7 @@ spec = do
           )
 
     it "takes a store path named for an extra part, or for an output of it, to be that part" $
-      fmap
-        (const ())
+      void
         ( run
             emptyManifest {manifestExtraParts = [ExtraPart "nss-cacert" "3.1" [LicenseNameMIT] SectionShipped]}
             noInputs {oweInputsClosure = map StorePath ["/nix/store/00000000000000000000000000000000-nss-cacert-3.1", "/nix/store/00000000000000000000000000000000-nss-cacert-3.1-p11kit", "/nix/store/00000000000000000000000000000000-nss-cacert-3.10"]}
@@ -3172,7 +3188,10 @@ spec = do
                         partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
                       }
               }
-            noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours-1"], oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]}
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
+                oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
+              }
         )
         `shouldBe` Right [[Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]]]
 
@@ -3430,7 +3449,7 @@ spec = do
       obligationsOf [view "first" [ExpressionLeaf LicenseNameMIT], view "second" []]
         `shouldBe` Left [OweProblemInAct "second" (OweProblemUnlicensed "tool")]
       obligationsOf [view "first" [ExpressionLeaf LicenseNameMIT], view "second" [ExpressionLeaf LicenseNameISC]]
-        `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1"]
+        `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])]
 
     it "says a declaration can go only where no act needs it, once" $ do
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -3446,7 +3465,7 @@ spec = do
                     actViewInputs = withSources manifest inputs
                   }
       obligationsOf [view "gpl" LicenseNameGPL3Only, view "mit" LicenseNameMIT]
-        `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1"]
+        `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])]
       obligationsOf [view "first" LicenseNameMIT, view "second" LicenseNameMIT]
         `shouldBe` Left (map OweProblemDeclarationUnneeded gplDeclared)
 
@@ -3509,6 +3528,29 @@ spec = do
       obligationsOf [view "shipping" noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}, view "needing" noInputs]
         `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is shipped.")]}])
 
+    it "lists a part that two acts find with other sources once, with the sources and the records of the changes of both" $ do
+      let manifest source changes =
+            emptyManifest
+              { manifestPackages =
+                  [ (package "tool" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageSources = [StorePath source],
+                        packageChanges = [StorePath changes]
+                      }
+                  ]
+              }
+      let view name source changes =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest source changes,
+                actViewInputs =
+                  (withSources (manifest source changes) noInputs)
+                    { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+                      oweInputsChanged = Map.singleton (StorePath changes) []
+                    }
+              }
+      fmap (map (\part -> (owedPartSources part, owedPartChanges part)) . unObligations) (obligationsOf [view "one" "/src/one" "/changes/one", view "other" "/src/other" "/changes/other"])
+        `shouldBe` Right [(map StorePath ["/src/one", "/src/other"], map StorePath ["/changes/one", "/changes/other"])]
+
     it "refuses a part compiled in that acts find differently, however it is used" $ do
       let view name license =
             let manifest = emptyManifest {manifestPackages = [(static "lib") {packageLicenses = [ExpressionLeaf license]}]}
@@ -3518,7 +3560,7 @@ spec = do
                     actViewInputs = withSources manifest noInputs
                   }
       obligationsOf [view "first" LicenseNameMIT, view "second" LicenseNameISC]
-        `shouldBe` Left [OweProblemActsDiffer SectionStatic "lib" "1"]
+        `shouldBe` Left [OweProblemActsDiffer SectionStatic "lib" "1" ("its licenses" :| [])]
 
     it "says the classification of the foreign files of what we hold the copyright of can go only where no act that uses it needs it" $ do
       let manifest =
@@ -3658,7 +3700,7 @@ spec = do
                 OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
                 OweProblemCopyrightHeldUnneeded "a",
                 OweProblemFormUnneeded "a" FormBoth,
-                OweProblemActsDiffer SectionShipped "a" "1",
+                OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
                 OweProblemInAct "cache" (OweProblemUnlicensed "a")
               ]
           ]
@@ -3687,11 +3729,23 @@ spec = do
     it "joins the reasons of the licenses and the foreign sources, where each comes from another, and has none without either" $
       map
         (partOverrideReason . uncurry overriding)
-        [ ( emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "User's."},
-            emptyPartOverride {partOverrideCSources = Just (CSources [] [] []), partOverrideReason = Just "Known."}
+        [ ( emptyPartOverride
+              { partOverrideLicenses = Just [LicenseNameMIT],
+                partOverrideReason = Just "User's."
+              },
+            emptyPartOverride
+              { partOverrideCSources = Just (CSources [] [] []),
+                partOverrideReason = Just "Known."
+              }
           ),
-          ( emptyPartOverride {partOverrideCSources = Just (CSources [] [] []), partOverrideReason = Just "User's."},
-            emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just "Known."}
+          ( emptyPartOverride
+              { partOverrideCSources = Just (CSources [] [] []),
+                partOverrideReason = Just "User's."
+              },
+            emptyPartOverride
+              { partOverrideLicenses = Just [LicenseNameMIT],
+                partOverrideReason = Just "Known."
+              }
           ),
           (emptyPartOverride {partOverrideReason = Just "User's."}, emptyPartOverride {partOverrideReason = Just "Known."}),
           (emptyPartOverride, emptyPartOverride {partOverrideReason = Just "Known."})
@@ -4024,6 +4078,6 @@ spec = do
               OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
               OweProblemCopyrightHeldUnneeded "a",
               OweProblemFormUnneeded "a" FormBoth,
-              OweProblemActsDiffer SectionShipped "a" "1",
+              OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
               OweProblemInAct "cache" (OweProblemUnlicensed "a")
             ]
