@@ -131,6 +131,16 @@ spec = do
         map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` ["$bin/na\239ve"]
 
+    it "reads past a file that is no script, though its name is no UTF-8" $
+      withSystemTempDir "late" $ \dir -> do
+        ensureDir (dir </> [reldir|bin|])
+        let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]
+        handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644} >>= PosixIO.fdToHandle
+        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        hClose handle
+        map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
+          `shouldReturn` []
+
     it "fails on the name of a script that is no UTF-8, rather than take it for another" $
       withSystemTempDir "late" $ \dir -> do
         ensureDir (dir </> [reldir|bin|])

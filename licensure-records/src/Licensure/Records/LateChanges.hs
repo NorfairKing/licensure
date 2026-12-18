@@ -68,7 +68,8 @@ addedDiff storeDir file =
 
 -- | The scripts an output installs: the output itself where it is a single
 -- file, and else every executable file in it but links.
--- Only the start of every other file is read, so that a package that installs
+-- Of an executable that is no script, only the first two bytes are read, and
+-- nothing of a file that is not executable, so that a package that installs
 -- large libraries is not read whole.
 readInstalledFiles :: Text -> Path Abs File -> IO [InstalledFile]
 readInstalledFiles outputName output = do
@@ -81,15 +82,31 @@ readInstalledFiles outputName output = do
     then do
       (_, installed) <- listDirRecur asDir
       fmap catMaybes $ forM installed $ \file -> do
-        relative <- stripProperPrefix asDir file >>= rawFilePath . fromRelFile >>= nameOf
-        readScript (Text.concat ["$", outputName, "/", relative]) file
-    else maybe [] pure <$> readScript (Text.concat ["$", outputName]) output
+        script <- readScript file
+        forM script $ \contents -> do
+          relative <- stripProperPrefix asDir file >>= rawFilePath . fromRelFile >>= nameOf
+          pure
+            InstalledFile
+              { installedFilePath = Text.concat ["$", outputName, "/", relative],
+                installedFileContents = contents
+              }
+    else do
+      script <- readScript output
+      pure
+        [ InstalledFile
+            { installedFilePath = Text.concat ["$", outputName],
+              installedFileContents = contents
+            }
+        | Just contents <- [script]
+        ]
 
-readScript :: Text -> Path Abs File -> IO (Maybe InstalledFile)
-readScript path file = do
+-- | The contents of a file, if it is a script: executable, not a link, and
+-- starting with #!.
+readScript :: Path Abs File -> IO (Maybe SB.ByteString)
+readScript file = do
   isLink <- isSymlink file
   isExecutable <- if isLink then pure False else executable <$> getPermissions file
   start <- if isExecutable then withBinaryFile (fromAbsFile file) ReadMode (`SB.hGet` 2) else pure ""
   if start == "#!"
-    then Just . InstalledFile path <$> SB.readFile (fromAbsFile file)
+    then Just <$> SB.readFile (fromAbsFile file)
     else pure Nothing
