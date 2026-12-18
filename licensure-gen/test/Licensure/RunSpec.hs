@@ -315,7 +315,10 @@ spec =
                   packageDirect = False
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1"])
+        writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1", "/nix/store/h-generated"])
+        -- What NixOS makes of its modules is in the closure, as no package is.
+        let generatedFile = tmp </> [relfile|generated|]
+        writeFile (fromAbsFile generatedFile) (unlines ["/nix/store/h-generated"])
         LB.writeFile (fromAbsFile manifestFile) $
           encodeJSONViaCodec
             emptyManifest
@@ -328,7 +331,7 @@ spec =
                         actTo = "recipients" :| [],
                         actFound = ["app", "loaded", "compiled", "shared", "tool"],
                         actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                        actGenerated = Nothing
+                        actGenerated = Just (StorePath (Text.pack (fromAbsFile generatedFile)))
                       },
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =

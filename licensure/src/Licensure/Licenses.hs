@@ -26,6 +26,10 @@ import Licensure.License.Weak
 import Licensure.LicenseName
 import Licensure.Policy
 
+-- The golden test of what every license obliges us to, and the test of which
+-- licenses each exception is an exception to, cover every case.
+{-# ANN licenseFor ("DisableMutations" :: String) #-}
+
 -- | What a license licensure knows says, and what one it knows says with an
 -- exception it knows that is an exception to that license.
 licenseFor :: LicenseName -> Maybe License

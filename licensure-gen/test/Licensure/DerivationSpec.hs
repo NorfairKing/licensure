@@ -16,8 +16,8 @@ spec = do
         `shouldBe` Just (TermApplication "Derive" [TermList [TermTuple [TermString "a\"b\\c\nd\te\rf", TermList []]], TermList [], TermTuple []])
 
     it "reads nothing of what is not one whole term" $
-      map parseTerm ["", "\"open", "[\"a\" \"b\"]", "(\"a\"", "Derive", "\"a\" \"b\"", "?"]
-        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
+      map parseTerm ["", "\"open", "[\"a\" \"b\"]", "(\"a\"", "Derive", "\"a\" \"b\"", "?", "1()", "[\"a\")"]
+        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
 
     it "reads a term with space after it" $
       parseTerm "[]\n" `shouldBe` Just (TermList [])
@@ -79,3 +79,15 @@ spec = do
           Map.singleton (StorePath "system.drv") (derivation ["/nix/store/h-system"] ["unread.drv"])
         ]
         `shouldBe` [[], [], []]
+
+    it "takes each derivation once, whichever roots name it, and every root after it" $
+      generatedOutputs
+        ( Map.fromList
+            [ (StorePath "a.drv", derivation ["/nix/store/h-a"] []),
+              (StorePath "b.drv", derivation ["/nix/store/h-b"] []),
+              (StorePath "package.drv", derivation ["/nix/store/h-package"] ["fetch.drv"]),
+              (StorePath "fetch.drv", fetch)
+            ]
+        )
+        (map StorePath ["package.drv", "a.drv", "a.drv", "package.drv", "a.drv", "b.drv"])
+        `shouldBe` map StorePath ["/nix/store/h-a", "/nix/store/h-b"]

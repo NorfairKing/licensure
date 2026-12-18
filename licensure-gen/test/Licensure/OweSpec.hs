@@ -143,6 +143,10 @@ spec = do
                   oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours"]
                 }
           }
+      -- An act that gives copies holds only what its walk finds, so it
+      -- takes up nothing else whose outputs are in its closure.
+      map packageName (manifestPackages (actViewManifest (actView manifest inputs loads "release" act {actDelivery = DeliveryCopies} closure [])))
+        `shouldBe` ["app", "lib", "x", "y", "b", "c"]
 
   describe "obligationsOf" $ do
     let noInputs =
@@ -3588,6 +3592,100 @@ spec = do
         `shouldBe` Right (Obligations [])
       obligationsOf [view "without" [], view "also-without" []]
         `shouldBe` Left [OweProblemCSourcesWithoutC "ours"]
+
+  describe "mergeParts" $ do
+    let part =
+          OwedPart
+            { owedPartName = "tool",
+              owedPartVersion = "1",
+              owedPartUse = SectionShipped,
+              owedPartForm = FormObject,
+              owedPartLicenses = [LicenseNameMIT],
+              owedPartChosenFrom = Nothing,
+              owedPartSource = Nothing,
+              owedPartSources = [],
+              owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
+              owedPartChanges = [],
+              owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice])],
+              owedPartOverridden = []
+            }
+    it "lists a part that acts find alike once, owing what each owes, whoever the code of others it holds is owed to" $
+      mergeParts
+        [ ("sold", part),
+          ( "given",
+            part
+              { owedPartOwedTo = Map.singleton "donors" [ObligationShown ShownNotice],
+                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "donors" [ObligationShown ShownNotice])]
+              }
+          )
+        ]
+        `shouldBe` ( [],
+                     [ part
+                         { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])])]
+                         }
+                     ]
+                   )
+
+    it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
+      mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
+        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])], [])
+
+    it "says every way in which acts find a part differently" $
+      mergeParts
+        [ ("sold", part),
+          ( "given",
+            part
+              { owedPartLicenses = [LicenseNameISC],
+                owedPartForm = FormBoth,
+                owedPartVendored = [],
+                owedPartOverridden = [Overridden "form" Nothing]
+              }
+          )
+        ]
+        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["its form", "the code of others it holds", "what overrides it"])], [])
+
+  describe "namesExtraPart" $ do
+    let extra =
+          ExtraPart
+            { extraPartName = "nix-manual",
+              extraPartVersion = "2.30",
+              extraPartLicenses = [LicenseNameLGPL21OrLater],
+              extraPartUse = SectionShipped
+            }
+    it "names a store path of the part, or of an output of it, by its name and version, wherever the store is" $
+      map
+        (namesExtraPart extra . StorePath)
+        [ "/nix/store/h-nix-manual-2.30",
+          "/nix/store/h-nix-manual-2.30-man",
+          "/var/my-store/h-nix-manual-2.30",
+          "/nix/store/h-nix-manual-2.31",
+          "/nix/store/h-nix-manual-2.300",
+          "/nix/store/h-other-nix-manual-2.30"
+        ]
+        `shouldBe` [True, True, True, False, False, False]
+
+  describe "unseenWhereRun" $ do
+    let undeclared = OweProblemVendoredUndeclared "tool"
+    let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
+    let run = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}
+    it "takes what no one has looked into to hold no code of others where an act only runs it" $
+      map
+        (fmap length . unseenWhereRun run . Left)
+        [[undeclared], [unclassified, undeclared]]
+        `shouldBe` [Right 0, Right 0]
+
+    it "keeps every problem where any other is among them, or an act gives it to anyone, or to no one" $
+      map
+        (fmap length)
+        [ unseenWhereRun run (Left [undeclared, OweProblemUnlicensed "tool"]),
+          unseenWhereRun (Map.insert "customers" recipients run) (Left [undeclared]),
+          unseenWhereRun Map.empty (Left [undeclared])
+        ]
+        `shouldBe` [ Left [undeclared, OweProblemUnlicensed "tool"],
+                     Left [undeclared],
+                     Left [undeclared]
+                   ]
 
   describe "problemScope" $
     it "says of what every problem one act finds holds" $

@@ -2,6 +2,10 @@ debug: true
 
 operators:
   ConstConstructor:
+    # LicenseName has over a hundred constructors, so without a cap nearly
+    # half of all mutants would swap one license for another, and a test that
+    # tells a license from one other tells it from all of them.
+    max-replacements: 3
     skip-calls-to:
       - minBound
       # The empty map, which Tip also is.
@@ -11,3 +15,7 @@ operators:
   SwitchFunctionArguments:
     skip-calls-to:
       - union
+      # Whether two listings of a part differ in an aspect, which is
+      # symmetric.
+      - differIn
+      - differ

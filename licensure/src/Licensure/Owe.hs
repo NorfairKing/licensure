@@ -16,6 +16,9 @@ module Licensure.Owe
     ActView (..),
     actView,
     obligationsOf,
+    mergeParts,
+    namesExtraPart,
+    unseenWhereRun,
     Scope (..),
     problemScope,
     overriding,
@@ -219,6 +222,8 @@ data Scope
     ScopeOverride !Text
   deriving (Show)
 
+-- The golden test of the scope of every problem covers every case.
+{-# ANN problemScope ("DisableMutations" :: String) #-}
 problemScope :: OweProblem -> Scope
 problemScope = \case
   OweProblemOpaque _ -> ScopeAct

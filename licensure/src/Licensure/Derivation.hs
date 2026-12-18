@@ -151,7 +151,7 @@ generatedOutputs derivations roots =
               Just derivation
                 | isGenerated derivations derivation ->
                     derivationOutputs derivation ++ derivationSources derivation ++ go (Set.insert path seen) (derivationInputs derivation ++ rest)
-              _ -> go (Set.insert path seen) rest
+              _ -> go seen rest
    in go Set.empty roots
 
 -- | [tag:MadeOfModules] Whether a derivation is something NixOS made of its

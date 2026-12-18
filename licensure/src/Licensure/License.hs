@@ -169,6 +169,10 @@ data Exception = Exception
     exceptionWholeGrants :: ![WholeClause]
   }
 
+-- The golden test of what every license obliges us to covers every license
+-- with every exception that is one to it.
+{-# ANN withException ("DisableMutations" :: String) #-}
+
 -- | A license with an exception, which a whole offered under it may be
 -- offered under with any version of it instead that the exception is an
 -- exception to, with the same exception.
