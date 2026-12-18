@@ -1,10 +1,15 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.Records.PatchedSpec (spec) where
 
+import qualified Data.ByteString as SB
 import qualified Data.Map.Strict as Map
 import Licensure.Records
+import Licensure.Records.Diff
 import Licensure.Records.Patched
+import Path
+import Path.IO (withSystemTempDir)
 import Test.Syd
 
 spec :: Spec
@@ -44,14 +49,40 @@ spec = do
 
   describe "replacedDiff" $
     it "diffs what is described of a path before and after, line by line, as one hunk" $
-      [ replacedDiff "ext/lib" [] ["symbolic link to ../lib"],
-        replacedDiff "ext/lib" ["symbolic link to old", "second"] ["symbolic link to new"],
-        replacedDiff "gone" ["symbolic link to x"] []
+      [ replacedDiff
+          "ext/lib"
+          DiffLines {diffLinesLines = [], diffLinesFinalNewline = FinalNewline}
+          DiffLines {diffLinesLines = ["symbolic link to ../lib"], diffLinesFinalNewline = FinalNewline},
+        replacedDiff
+          "ext/lib"
+          DiffLines {diffLinesLines = ["symbolic link to old", "second"], diffLinesFinalNewline = FinalNewline}
+          DiffLines {diffLinesLines = ["symbolic link to new"], diffLinesFinalNewline = FinalNewline},
+        replacedDiff
+          "gone"
+          DiffLines {diffLinesLines = ["symbolic link to x"], diffLinesFinalNewline = FinalNewline}
+          DiffLines {diffLinesLines = [], diffLinesFinalNewline = FinalNewline}
       ]
         `shouldBe` [ "--- a/ext/lib\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
                      "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
                      "--- a/gone\n+++ b/gone\n@@ -1 +0,0 @@\n-symbolic link to x\n"
                    ]
+
+  describe "describePath" $ do
+    it "describes a file of one empty line otherwise than one that is not there" $
+      withSystemTempDir "patched" $ \dir -> do
+        let missing = fromAbsFile (dir </> [relfile|missing|])
+        let newline = fromAbsFile (dir </> [relfile|newline|])
+        SB.writeFile newline "\n"
+        replacedDiff "f" <$> describePath missing Nothing <*> describePath newline Nothing
+          `shouldReturn` "--- a/f\n+++ b/f\n@@ -0,0 +1 @@\n+\n"
+
+    it "says where a file does not end in a newline" $
+      withSystemTempDir "patched" $ \dir -> do
+        let missing = fromAbsFile (dir </> [relfile|missing|])
+        let unterminated = fromAbsFile (dir </> [relfile|unterminated|])
+        SB.writeFile unterminated "a\nb"
+        replacedDiff "f" <$> describePath unterminated Nothing <*> describePath missing Nothing
+          `shouldReturn` "--- a/f\n+++ b/f\n@@ -1,2 +0,0 @@\n-a\n-b\n\\ No newline at end of file\n"
 
   describe "emptyFileDiff" $
     it "names a file the build creates or removes empty, which diff shows nothing of" $

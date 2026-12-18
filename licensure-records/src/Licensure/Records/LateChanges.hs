@@ -15,11 +15,12 @@ where
 
 import Control.Monad (forM)
 import qualified Data.ByteString as SB
-import Data.Maybe (catMaybes, fromMaybe)
+import Data.Maybe (catMaybes)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
+import Licensure.Records.Diff
 import Path
 import Path.IO (doesDirExist, executable, getPermissions, isSymlink, listDirRecur)
 import System.IO (IOMode (ReadMode), withBinaryFile)
@@ -55,19 +56,15 @@ lateChanges storeDir files =
 -- | A unified diff that adds a file as it is.
 addedDiff :: SB.ByteString -> InstalledFile -> SB.ByteString
 addedDiff storePrefix file =
-  let contents = installedFileContents file
-      fileLines = SB.split 10 (fromMaybe contents (SB.stripSuffix "\n" contents))
-      header =
-        TE.encodeUtf8
-          ( Text.pack
-              ( unlines
-                  [ "--- /dev/null",
-                    concat ["+++ b/", Text.unpack (installedFilePath file)],
-                    concat ["@@ -0,0 +1,", show (length fileLines), " @@"]
-                  ]
-              )
-          )
-   in SB.concat (header : [SB.concat ["+", withoutStoreHashes storePrefix line, "\n"] | line <- fileLines])
+  wholeDiff
+    DiffSide
+      { diffSideLabel = "/dev/null",
+        diffSideLines = noLines
+      }
+    DiffSide
+      { diffSideLabel = Text.concat ["b/", installedFilePath file],
+        diffSideLines = diffLines (withoutStoreHashes storePrefix (installedFileContents file))
+      }
 
 -- | The scripts an output installs: the output itself where it is a single
 -- file, and else every executable file in it but links.

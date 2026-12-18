@@ -58,6 +58,19 @@ spec = do
                      ]
                    )
 
+    it "says where a script does not end in a newline" $
+      lateChanges
+        "/nix/store"
+        [InstalledFile "$out/bin/run" "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"]
+        `shouldBe` ( Record
+                       { recordPatches = Just [],
+                         recordFiles = ["$out/bin/run"],
+                         recordEditedFiles = Just ["$out/bin/run"]
+                       },
+                     [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo run\n\\ No newline at end of file\n"
+                     ]
+                   )
+
     it "records exactly the scripts that name a path in the store" $
       forAll (listOf genInstalledFile) $ \files ->
         recordFiles (fst (lateChanges "/nix/store" files))

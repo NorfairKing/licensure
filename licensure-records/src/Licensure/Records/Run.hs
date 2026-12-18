@@ -12,7 +12,6 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (isPrefixOf, sortOn)
 import Data.Map.Strict (Map)
-import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
@@ -150,7 +149,7 @@ runPatched settings = do
     patchedLink <- linkTarget patchedPath
     diff <- case (pristineLink, patchedLink) of
       (Nothing, Nothing) -> diffFiles path pristinePath patchedPath
-      _ -> replacedDiff file <$> describe pristinePath pristineLink <*> describe patchedPath patchedLink
+      _ -> replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
     SB.writeFile (fromAbsDir diffsDir ++ show index) (withoutStoreHashes storePrefix diff)
 
 -- | What diff makes of a file before and after the patch phase.
@@ -183,32 +182,6 @@ diffFiles path pristinePath patchedPath = do
           | isDoesNotExistError statErr -> pure EmptyFileChangeCreated
           | otherwise -> ioError statErr
     _ -> pure (LB.toStrict out)
-
--- | Where a path is a symbolic link to, if it is one.
-{-# ANN linkTarget ("DisableMutations" :: String) #-}
-linkTarget :: String -> IO (Maybe SB.ByteString)
-linkTarget path = do
-  status <- try (Files.getSymbolicLinkStatus path)
-  case status of
-    Right found | Files.isSymbolicLink found -> Just . TE.encodeUtf8 . Text.pack <$> Files.readSymbolicLink path
-    Right _ -> pure Nothing
-    Left err
-      | isDoesNotExistError err -> pure Nothing
-      | otherwise -> ioError err
-
--- | The lines of a path, as a diff of it shows them: a symbolic link by where
--- it is to, a file by its lines, and nothing by none.
-{-# ANN describe ("DisableMutations" :: String) #-}
-describe :: String -> Maybe SB.ByteString -> IO [SB.ByteString]
-describe path = \case
-  Just target -> pure [SB.concat ["symbolic link to ", target]]
-  Nothing -> do
-    contents <- try (SB.readFile path)
-    case contents of
-      Right found -> pure (SB.split 10 (fromMaybe found (SB.stripSuffix "\n" found)))
-      Left err
-        | isDoesNotExistError err -> pure []
-        | otherwise -> ioError err
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src.

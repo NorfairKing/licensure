@@ -9,11 +9,14 @@ module Licensure.Records.Patched
   ( Fingerprinted (..),
     patchedRecord,
     replacedDiff,
+    linkTarget,
+    describePath,
     EmptyFileChange (..),
     emptyFileDiff,
   )
 where
 
+import Control.Exception (try)
 import qualified Data.ByteString as SB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -22,6 +25,10 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
+import Licensure.Records.Diff
+import Path.IO (forgivingAbsence)
+import System.IO.Error (isDoesNotExistError)
+import qualified System.Posix.Files as Files
 
 -- | The fingerprints of a source root, each by the path of a file under it:
 -- the hash of its contents, or of its target for a symbolic link.
@@ -75,20 +82,42 @@ patchedRecord patches fingerprinted =
 -- | A unified diff of a path, as one hunk that takes away every line of what
 -- it was and adds every line of what it is, for what diff cannot compare,
 -- such as a symbolic link to where it cannot follow.
-replacedDiff :: Text -> [SB.ByteString] -> [SB.ByteString] -> SB.ByteString
+replacedDiff :: Text -> DiffLines -> DiffLines -> SB.ByteString
 replacedDiff path before after =
-  let range :: [SB.ByteString] -> String
-      range = \case
-        [] -> "0,0"
-        [_] -> "1"
-        several -> concat ["1,", show (length several)]
-      header =
-        unlines
-          [ concat ["--- a/", Text.unpack path],
-            concat ["+++ b/", Text.unpack path],
-            concat ["@@ -", range before, " +", range after, " @@"]
-          ]
-   in SB.concat (TE.encodeUtf8 (Text.pack header) : [SB.concat [sign, line, "\n"] | (sign, side) <- [("-", before), ("+", after)], line <- side])
+  wholeDiff
+    DiffSide
+      { diffSideLabel = Text.concat ["a/", path],
+        diffSideLines = before
+      }
+    DiffSide
+      { diffSideLabel = Text.concat ["b/", path],
+        diffSideLines = after
+      }
+
+-- | Where a path is a symbolic link to, if it is one.
+{-# ANN linkTarget ("DisableMutations" :: String) #-}
+linkTarget :: String -> IO (Maybe SB.ByteString)
+linkTarget path = do
+  status <- try (Files.getSymbolicLinkStatus path)
+  case status of
+    Right found | Files.isSymbolicLink found -> Just . TE.encodeUtf8 . Text.pack <$> Files.readSymbolicLink path
+    Right _ -> pure Nothing
+    Left err
+      | isDoesNotExistError err -> pure Nothing
+      | otherwise -> ioError err
+
+-- | The lines of a path, as a diff of it shows them: a symbolic link by where
+-- it is to, a file by its lines, and nothing by none.
+{-# ANN describePath ("DisableMutations" :: String) #-}
+describePath :: String -> Maybe SB.ByteString -> IO DiffLines
+describePath path = \case
+  Just target ->
+    pure
+      DiffLines
+        { diffLinesLines = [SB.concat ["symbolic link to ", target]],
+          diffLinesFinalNewline = FinalNewline
+        }
+  Nothing -> maybe noLines diffLines <$> forgivingAbsence (SB.readFile path)
 
 -- | Whether the build created a file that is empty, or removed one that was.
 data EmptyFileChange
@@ -98,7 +127,6 @@ data EmptyFileChange
 -- | The diff of a file the build creates or removes empty, which diff shows
 -- nothing of, because it takes a file that is not there for an empty one.
 emptyFileDiff :: Text -> EmptyFileChange -> SB.ByteString
-emptyFileDiff path change =
-  TE.encodeUtf8 . Text.pack . unlines $ case change of
-    EmptyFileChangeCreated -> ["--- /dev/null", concat ["+++ b/", Text.unpack path]]
-    EmptyFileChangeRemoved -> [concat ["--- a/", Text.unpack path], "+++ /dev/null"]
+emptyFileDiff path = \case
+  EmptyFileChangeCreated -> diffHeader "/dev/null" (Text.concat ["b/", path])
+  EmptyFileChangeRemoved -> diffHeader (Text.concat ["a/", path]) "/dev/null"

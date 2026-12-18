@@ -49,6 +49,7 @@ test-suite licensure-records-test
   other-modules:
       Licensure.Records.BootSpec
       Licensure.Records.CargoSourcesSpec
+      Licensure.Records.DiffSpec
       Licensure.Records.FingerprintSpec
       Licensure.Records.LateChangesSpec
       Licensure.Records.OptParseSpec
