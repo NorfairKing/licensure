@@ -20,6 +20,637 @@ import Test.Syd
 
 spec :: Spec
 spec = do
+  describe "problemScope" $
+    -- [check:tag GoldenProblemScopes]
+    -- Mutation is off for the code that refers to this, because this
+    -- covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "says of what every problem one act finds holds" $
+      pureGoldenStringFile "test_resources/problem-scopes.txt" $
+        unlines
+          [ concat [takeWhile (/= ' ') (show problem), ": ", show (problemScope problem)]
+          | problem <-
+              [ OweProblemOpaque "a",
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
+                OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
+                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
+                OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
+                OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
+                OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
+                OweProblemVendoredUnlicensed "a" "v",
+                OweProblemLicenseTermsUnneeded "LicenseRef-a",
+                OweProblemCombinationRefused
+                  "a"
+                  LicenseNameGPL2Only
+                  "b"
+                  Refusal
+                    { refusalLicense = LicenseNameApache2,
+                      refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                    },
+                OweProblemCombinationRefused
+                  "a"
+                  LicenseNameGPL2Only
+                  "c"
+                  Refusal
+                    { refusalLicense = LicenseNameOpenSSL,
+                      refusalGrants = []
+                    },
+                OweProblemCombinationRefused
+                  "a"
+                  LicenseNameEUPL12
+                  "d"
+                  Refusal
+                    { refusalLicense = LicenseNameLGPL21Only,
+                      refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                    },
+                OweProblemUnmet
+                  "a"
+                  Nothing
+                  "users"
+                  (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
+                  ( UnmetOurWorkIncompatible
+                      ( IncompatibilityRefused
+                          ( Refusal
+                              { refusalLicense = LicenseNameOpenSSL,
+                                refusalGrants = []
+                              }
+                              :| [ Refusal
+                                     { refusalLicense = LicenseNameGPL2Only,
+                                       refusalGrants = []
+                                     }
+                                 ]
+                          )
+                      )
+                  ),
+                OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
+                OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
+                OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
+                OweProblemUnlicensed "a",
+                OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+                OweProblemUnparseableCabalFile "a",
+                OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
+                OweProblemCSourcesWithoutC "a",
+                OweProblemStale "a",
+                OweProblemStaleCSources "a",
+                OweProblemDuplicateName SectionStatic "a" "1",
+                OweProblemDuplicateName SectionDynamic "a" "1",
+                OweProblemDuplicateName SectionShipped "a" "1",
+                OweProblemDuplicateName SectionEmbedded "a" "1",
+                OweProblemUseUnneeded "a" UseStatic,
+                OweProblemUseUnneeded "a" UseDynamic,
+                OweProblemUseUnneeded "a" UseShipped,
+                OweProblemUseUnneeded "a" UseNone,
+                OweProblemOpaqueUnneeded "a",
+                OweProblemUnused "a",
+                OweProblemUndecided "a" SharedLibrariesNone,
+                OweProblemUndecided "a" SharedLibrariesHeld,
+                OweProblemCrateSourceUnresolved "a",
+                OweProblemMembersDiffer "a" "1",
+                OweProblemNoForeignSource "a",
+                OweProblemNoCabalFile "a",
+                OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
+                OweProblemCSourcesOverlap "a" "cbits/a.c",
+                OweProblemCSourcesUnmatched "a" "cbits/",
+                OweProblemVendoredUndeclared "a",
+                OweProblemStaleVendored "a",
+                OweProblemNoChoiceAccepted
+                  "a"
+                  SectionStatic
+                  [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
+                    ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
+                  ],
+                OweProblemNoChoiceAccepted
+                  "a"
+                  SectionShipped
+                  [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
+                    ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
+                  ],
+                OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
+                OweProblemChoiceUnneeded "a",
+                OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
+                OweProblemCopyrightHeldUnneeded "a",
+                OweProblemFormUnneeded "a" FormBoth,
+                OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
+                OweProblemInAct "cache" (OweProblemUnlicensed "a")
+              ]
+          ]
+
+  describe "mergeParts" $ do
+    let part =
+          OwedPart
+            { owedPartName = "tool",
+              owedPartVersion = "1",
+              owedPartUse = SectionShipped,
+              owedPartForm = FormObject,
+              owedPartLicenses = [LicenseNameMIT],
+              owedPartChosenFrom = Nothing,
+              owedPartSource = Nothing,
+              owedPartSources = [],
+              owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
+              owedPartChanges = [],
+              owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice])],
+              owedPartOverridden = []
+            }
+    it "lists a part that acts find alike once, owing what each owes, whoever the code of others it holds is owed to" $
+      mergeParts
+        [ ("sold", part),
+          ( "given",
+            part
+              { owedPartOwedTo = Map.singleton "donors" [ObligationShown ShownNotice],
+                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "donors" [ObligationShown ShownNotice])]
+              }
+          )
+        ]
+        `shouldBe` ( [],
+                     [ part
+                         { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])])]
+                         }
+                     ]
+                   )
+
+    it "owes an audience that two acts give a part to, copies in one and a service in the other, what either act owes it" $
+      mergeParts
+        [ ("sold", part),
+          ( "served",
+            part
+              { owedPartOwedTo = Map.singleton "customers" [ObligationSourced SourcedNetworkSource],
+                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationSourced SourcedNetworkSource])]
+              }
+          )
+        ]
+        `shouldBe` ( [],
+                     [ part
+                         { owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource],
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource])]
+                         }
+                     ]
+                   )
+
+    it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
+      mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
+        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])], [])
+
+    it "says every way in which acts find a part differently" $
+      mergeParts
+        [ ("sold", part),
+          ( "given",
+            part
+              { owedPartLicenses = [LicenseNameISC],
+                owedPartForm = FormBoth,
+                owedPartVendored = [],
+                owedPartOverridden = [Overridden "form" Nothing]
+              }
+          )
+        ]
+        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["its form", "the code of others it holds", "what overrides it"])], [])
+
+  describe "resolveGraph" $ do
+    let node key =
+          Package
+            { packageKey = key,
+              packageName = key,
+              packageVersion = "1",
+              packageLicenses = [],
+              packageSource = Nothing,
+              packageSources = [],
+              packageChanges = [],
+              packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
+              packageLinksAgainst = [],
+              packagePropagates = [],
+              packageCompiledInWith = [],
+              packageBuiltWith = [],
+              packageLinkedIn = False,
+              packageCompiledInto = [],
+              packageOurs = False,
+              packageDistributed = False,
+              packageKind = PackageKindNix,
+              packageCompiler = Nothing,
+              packageDirect = False
+            }
+    let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
+
+    it "takes what a program of others in the runtime closure links against, and what that hands on and compiles in with it, but is not in the runtime closure itself, to be compiled into it" $
+      [ (packageKey package, packageCompiledInto package)
+      | package <-
+          resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-tool", StorePath "/nix/store/h-tool2", StorePath "/nix/store/h-shared", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-ours-shipped"])
+            [ (node "tool") {packageLinksAgainst = ["static", "shared"]},
+              (node "tool2") {packageLinksAgainst = ["static"]},
+              (node "ours-shipped")
+                { packageOurs = True,
+                  packageLinksAgainst = ["only-ours-shipped"]
+                },
+              node "only-ours-shipped",
+              (node "static")
+                { packagePropagates = ["handed-on"],
+                  packageCompiledInWith = ["with-it"]
+                },
+              node "handed-on",
+              node "with-it",
+              (node "shared") {packageCompiledInWith = ["with-shared"]},
+              node "with-shared",
+              (node "not-shipped") {packageLinksAgainst = ["only-not-shipped"]},
+              node "only-not-shipped",
+              (node "ours")
+                { packageOurs = True,
+                  packageDistributed = True,
+                  packageLinksAgainst = ["only-ours"]
+                },
+              node "only-ours"
+            ]
+      ]
+        `shouldBe` [ ("tool", []),
+                     ("tool2", []),
+                     ("ours-shipped", []),
+                     ("only-ours-shipped", []),
+                     ("static", ["tool2", "tool"]),
+                     ("handed-on", ["tool2", "tool"]),
+                     ("with-it", ["tool2", "tool"]),
+                     ("shared", []),
+                     ("with-shared", []),
+                     ("not-shipped", []),
+                     ("only-not-shipped", []),
+                     ("ours", []),
+                     ("only-ours", [])
+                   ]
+
+    it "takes what what is distributed links against, and what that hands on, for linked in and built with directly, with what builds and is compiled in with those" $
+      flags
+        ( resolveGraph
+            Set.empty
+            [ (node "app")
+                { packageDistributed = True,
+                  packageOurs = True,
+                  packageLinksAgainst = ["lib"],
+                  packageBuiltWith = ["compiler"]
+                },
+              (node "lib")
+                { packagePropagates = ["handed-on"],
+                  packageCompiledInWith = ["static-dep"],
+                  packageBuiltWith = ["generator"]
+                },
+              node "handed-on",
+              node "static-dep",
+              node "generator",
+              node "compiler",
+              node "unrelated"
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("lib", True, True),
+                     ("handed-on", True, True),
+                     ("static-dep", False, True),
+                     ("generator", False, True),
+                     ("compiler", False, True),
+                     ("unrelated", False, False)
+                   ]
+
+    it "follows what is handed on through cycles, from everything what is distributed links against" $
+      flags
+        ( resolveGraph
+            Set.empty
+            [ (node "app")
+                { packageDistributed = True,
+                  packageLinksAgainst = ["a", "b"]
+                },
+              (node "a") {packagePropagates = ["c"]},
+              node "b",
+              (node "c") {packagePropagates = ["a"]}
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("a", True, True),
+                     ("b", True, True),
+                     ("c", True, True)
+                   ]
+
+    it "leaves how a library that what is distributed loads from the runtime closure is built to it" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-loaded"])
+            [ (node "app")
+                { packageDistributed = True,
+                  packageLinksAgainst = ["loaded"]
+                },
+              (node "loaded")
+                { packageCompiledInWith = ["its-static-dep"],
+                  packageBuiltWith = ["its-compiler"]
+                },
+              node "its-static-dep",
+              node "its-compiler"
+            ]
+        )
+        `shouldBe` [ ("app", False, False),
+                     ("loaded", True, True),
+                     ("its-static-dep", False, False),
+                     ("its-compiler", False, False)
+                   ]
+
+    it "leaves what a shipped package of others links against and is built with to it" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-tool"])
+            [ (node "tool")
+                { packageLinksAgainst = ["its-lib"],
+                  packageBuiltWith = ["its-compiler"]
+                },
+              node "its-lib",
+              node "its-compiler"
+            ]
+        )
+        `shouldBe` [ ("tool", False, False),
+                     ("its-lib", False, False),
+                     ("its-compiler", False, False)
+                   ]
+
+    it "treats a shipped package of ours as what is distributed" $
+      flags
+        ( resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-wrapped"])
+            [ (node "wrapped")
+                { packageOurs = True,
+                  packageLinksAgainst = ["lib"],
+                  packageBuiltWith = ["compiler"]
+                },
+              node "lib",
+              node "compiler",
+              (node "not-shipped")
+                { packageOurs = True,
+                  packageBuiltWith = ["other-compiler"]
+                },
+              node "other-compiler"
+            ]
+        )
+        `shouldBe` [ ("wrapped", False, False),
+                     ("lib", True, True),
+                     ("compiler", False, True),
+                     ("not-shipped", False, False),
+                     ("other-compiler", False, False)
+                   ]
+
+  describe "overriding" $
+    -- [check:tag GoldenOverriding] Mutation is off for the code that refers
+    -- to this, because this covers every case of it: every field said by
+    -- either entry, both or neither, and the reasons of licenses and foreign
+    -- sources said by either.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "takes each field from the entry over another, or else from the one under it, with the reasons of what each says" $
+      let entry :: Text.Text -> LicenseName -> Use -> Form -> PartOverride
+          entry name license use form =
+            PartOverride
+              { partOverrideVersions = Just [name],
+                partOverrideOnlyOutputs = Just [name],
+                partOverrideLicenses = Just [license],
+                partOverrideChoice = Just (ChoiceOverride [license] name),
+                partOverrideCSources = Just (CSources [name] [] []),
+                partOverrideVendored = Just (VendoredDeclaration [] name),
+                partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing name),
+                partOverrideUse = Just (UseOverride use name),
+                partOverrideForm = Just (FormOverride form name),
+                partOverrideOpaque = Just name,
+                partOverrideReason = Just (Text.concat [name, " reason"])
+              }
+          over = entry "over" LicenseNameMIT UseNone FormSource
+          under = entry "under" LicenseNameISC UseShipped FormBoth
+          reasoned reason fields = fields {partOverrideReason = Just reason}
+          licensesOnly = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}
+          cSourcesOnly = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] [])}
+       in pureGoldenStringFile "test_resources/overriding.txt" $
+            unlines
+              [ concat [label, ": ", show (overriding upper lower)]
+              | (label, upper, lower) <-
+                  [ ("both say everything", over, under),
+                    ("only the one over says anything", over, emptyPartOverride),
+                    ("only the one under says anything", emptyPartOverride, under),
+                    ("neither says anything", emptyPartOverride, emptyPartOverride),
+                    ("licenses over, foreign sources under", reasoned "Over." licensesOnly, reasoned "Under." cSourcesOnly),
+                    ("foreign sources over, licenses under", reasoned "Over." cSourcesOnly, reasoned "Under." licensesOnly),
+                    ("both over, for one reason", reasoned "Over." (licensesOnly {partOverrideCSources = partOverrideCSources cSourcesOnly}), emptyPartOverride),
+                    ("a reason over of neither", reasoned "Over." emptyPartOverride, reasoned "Under." licensesOnly)
+                  ]
+              ]
+
+  describe "sectionAndFormOf" $
+    -- [check:tag GoldenSectionAndForm] Mutation is off for the code that
+    -- refers to this, because this covers every case of it: every use, with
+    -- every combination of what the outputs of a part hold.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "lists a part used every way in the section and form what its outputs hold say" $
+      pureGoldenStringFile "test_resources/section-and-form.txt" $
+        unlines
+          [ unwords
+              [ concat [show use, ","],
+                if object then "object," else "no object,",
+                if scripts then "scripts," else "no scripts,",
+                if compiledInto then "only compiled into others:" else "in the closure:",
+                show (sectionAndFormOf (OutputsHold object scripts compiledInto) use)
+              ]
+          | use <- [UseStatic, UseDynamic, UseShipped, UseNone],
+            object <- [True, False],
+            scripts <- [True, False],
+            compiledInto <- [True, False]
+          ]
+
+  describe "bestChoice" $ do
+    -- What each choice owes: the GPL its source and notice, MIT and Apache
+    -- their notice, and CC0 nothing.
+    let owedBy licenses = concat [[ObligationShown ShownNotice | any (`elem` [LicenseNameGPL3Only, LicenseNameMIT, LicenseNameApache2]) licenses], [ObligationSourced SourcedSource | LicenseNameGPL3Only `elem` licenses]]
+    it "takes nothing where nothing is accepted" $
+      bestChoice (const False) owedBy (const True) ([LicenseNameMIT] :| []) `shouldBe` Nothing
+
+    it "takes, of those accepted, the one that asks least, preferring notices it can find, and else the first" $
+      bestChoice
+        (notElem LicenseNameCC0)
+        owedBy
+        (== LicenseNameApache2)
+        ([LicenseNameGPL3Only] :| [[LicenseNameMIT], [LicenseNameApache2], [LicenseNameCC0]])
+        `shouldBe` Just [LicenseNameApache2]
+
+    it "takes one that asks nothing of the whole a part is in over one that does, then nothing of what is ours, then nothing of its own source, before what its notices cost" $ do
+      let reaching licenses =
+            concat
+              [ [ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only) | LicenseNameGPL3Only `elem` licenses],
+                [ObligationOfProgram OfProgramRelinkable | LicenseNameLGPL3Only `elem` licenses],
+                [ObligationSourced SourcedSource | LicenseNameMPL2 `elem` licenses],
+                [ObligationShown ShownNotice | LicenseNameMIT `elem` licenses]
+              ]
+      map
+        (bestChoice (const True) reaching (const True))
+        [ [LicenseNameGPL3Only] :| [[LicenseNameLGPL3Only]],
+          [LicenseNameLGPL3Only] :| [[LicenseNameMPL2]],
+          [LicenseNameMPL2] :| [[LicenseNameMIT]]
+        ]
+        `shouldBe` [Just [LicenseNameLGPL3Only], Just [LicenseNameMPL2], Just [LicenseNameMIT]]
+
+  describe "renderOweProblem" $
+    -- [check:tag GoldenOweProblems]
+    -- Mutation is off for the code that refers to this, because this
+    -- says what to do about every problem.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "says what to do about every problem" $
+      pureGoldenStringFile "test_resources/owe-problems.txt" $
+        unlines $
+          map
+            renderOweProblem
+            [ OweProblemOpaque "a",
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
+              OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
+              OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
+              OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
+              OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
+              OweProblemVendoredUnlicensed "a" "v",
+              OweProblemLicenseTermsUnneeded "LicenseRef-a",
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameGPL2Only
+                "b"
+                Refusal
+                  { refusalLicense = LicenseNameApache2,
+                    refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                  },
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameGPL2Only
+                "c"
+                Refusal
+                  { refusalLicense = LicenseNameOpenSSL,
+                    refusalGrants = []
+                  },
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameEUPL12
+                "d"
+                Refusal
+                  { refusalLicense = LicenseNameLGPL21Only,
+                    refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                  },
+              OweProblemUnmet
+                "a"
+                Nothing
+                "users"
+                (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
+                ( UnmetOurWorkIncompatible
+                    ( IncompatibilityRefused
+                        ( Refusal
+                            { refusalLicense = LicenseNameOpenSSL,
+                              refusalGrants = []
+                            }
+                            :| [ Refusal
+                                   { refusalLicense = LicenseNameGPL2Only,
+                                     refusalGrants = []
+                                   }
+                               ]
+                        )
+                    )
+                ),
+              OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
+              OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
+              OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
+              OweProblemUnlicensed "a",
+              OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+              OweProblemUnparseableCabalFile "a",
+              OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
+              OweProblemCSourcesWithoutC "a",
+              OweProblemStale "a",
+              OweProblemStaleCSources "a",
+              OweProblemDuplicateName SectionStatic "a" "1",
+              OweProblemDuplicateName SectionDynamic "a" "1",
+              OweProblemDuplicateName SectionShipped "a" "1",
+              OweProblemDuplicateName SectionEmbedded "a" "1",
+              OweProblemUseUnneeded "a" UseStatic,
+              OweProblemUseUnneeded "a" UseDynamic,
+              OweProblemUseUnneeded "a" UseShipped,
+              OweProblemUseUnneeded "a" UseNone,
+              OweProblemOpaqueUnneeded "a",
+              OweProblemUnused "a",
+              OweProblemUndecided "a" SharedLibrariesNone,
+              OweProblemUndecided "a" SharedLibrariesHeld,
+              OweProblemCrateSourceUnresolved "a",
+              OweProblemMembersDiffer "a" "1",
+              OweProblemNoForeignSource "a",
+              OweProblemNoCabalFile "a",
+              OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
+              OweProblemCSourcesOverlap "a" "cbits/a.c",
+              OweProblemCSourcesUnmatched "a" "cbits/",
+              OweProblemVendoredUndeclared "a",
+              OweProblemStaleVendored "a",
+              OweProblemNoChoiceAccepted
+                "a"
+                SectionStatic
+                [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
+                  ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
+                ],
+              OweProblemNoChoiceAccepted
+                "a"
+                SectionShipped
+                [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
+                  ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
+                ],
+              OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
+              OweProblemChoiceUnneeded "a",
+              OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
+              OweProblemCopyrightHeldUnneeded "a",
+              OweProblemFormUnneeded "a" FormBoth,
+              OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
+              OweProblemInAct "cache" (OweProblemUnlicensed "a")
+            ]
+
+  describe "namesExtraPart" $ do
+    let extra =
+          ExtraPart
+            { extraPartName = "nix-manual",
+              extraPartVersion = "2.30",
+              extraPartLicenses = [LicenseNameLGPL21OrLater],
+              extraPartUse = SectionShipped
+            }
+    it "names a store path of the part, or of an output of it, by its name and version, wherever the store is" $
+      map
+        (namesExtraPart extra . StorePath)
+        [ "/nix/store/h-nix-manual-2.30",
+          "/nix/store/h-nix-manual-2.30-man",
+          "/var/my-store/h-nix-manual-2.30",
+          "/nix/store/h-nix-manual-2.31",
+          "/nix/store/h-nix-manual-2.300",
+          "/nix/store/h-other-nix-manual-2.30"
+        ]
+        `shouldBe` [True, True, True, False, False, False]
+
+  describe "unseenWhereRun" $ do
+    let undeclared = OweProblemVendoredUndeclared "tool"
+    let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
+    let run = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}
+    it "takes what no one has looked into to hold no code of others where an act only runs it" $
+      map
+        (unseenWhereRun run . Left)
+        [[undeclared], [unclassified, undeclared]]
+        `shouldBe` [Right [], Right []]
+
+    it "keeps every problem where any other is among them, or an act gives it to anyone, or to no one" $
+      [ unseenWhereRun run (Left [undeclared, OweProblemUnlicensed "tool"]),
+        unseenWhereRun (Map.insert "customers" recipients run) (Left [undeclared]),
+        unseenWhereRun Map.empty (Left [undeclared])
+      ]
+        `shouldBe` [ Left [undeclared, OweProblemUnlicensed "tool"],
+                     Left [undeclared],
+                     Left [undeclared]
+                   ]
+
   describe "actView" $
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
       let package key name links =
@@ -3592,634 +4223,3 @@ spec = do
         `shouldBe` Right (Obligations [])
       obligationsOf [view "without" [], view "also-without" []]
         `shouldBe` Left [OweProblemCSourcesWithoutC "ours"]
-
-  describe "mergeParts" $ do
-    let part =
-          OwedPart
-            { owedPartName = "tool",
-              owedPartVersion = "1",
-              owedPartUse = SectionShipped,
-              owedPartForm = FormObject,
-              owedPartLicenses = [LicenseNameMIT],
-              owedPartChosenFrom = Nothing,
-              owedPartSource = Nothing,
-              owedPartSources = [],
-              owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
-              owedPartChanges = [],
-              owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice])],
-              owedPartOverridden = []
-            }
-    it "lists a part that acts find alike once, owing what each owes, whoever the code of others it holds is owed to" $
-      mergeParts
-        [ ("sold", part),
-          ( "given",
-            part
-              { owedPartOwedTo = Map.singleton "donors" [ObligationShown ShownNotice],
-                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "donors" [ObligationShown ShownNotice])]
-              }
-          )
-        ]
-        `shouldBe` ( [],
-                     [ part
-                         { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
-                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])])]
-                         }
-                     ]
-                   )
-
-    it "owes an audience that two acts give a part to, copies in one and a service in the other, what either act owes it" $
-      mergeParts
-        [ ("sold", part),
-          ( "served",
-            part
-              { owedPartOwedTo = Map.singleton "customers" [ObligationSourced SourcedNetworkSource],
-                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationSourced SourcedNetworkSource])]
-              }
-          )
-        ]
-        `shouldBe` ( [],
-                     [ part
-                         { owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource],
-                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource])]
-                         }
-                     ]
-                   )
-
-    it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
-      mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
-        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])], [])
-
-    it "says every way in which acts find a part differently" $
-      mergeParts
-        [ ("sold", part),
-          ( "given",
-            part
-              { owedPartLicenses = [LicenseNameISC],
-                owedPartForm = FormBoth,
-                owedPartVendored = [],
-                owedPartOverridden = [Overridden "form" Nothing]
-              }
-          )
-        ]
-        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["its form", "the code of others it holds", "what overrides it"])], [])
-
-  describe "namesExtraPart" $ do
-    let extra =
-          ExtraPart
-            { extraPartName = "nix-manual",
-              extraPartVersion = "2.30",
-              extraPartLicenses = [LicenseNameLGPL21OrLater],
-              extraPartUse = SectionShipped
-            }
-    it "names a store path of the part, or of an output of it, by its name and version, wherever the store is" $
-      map
-        (namesExtraPart extra . StorePath)
-        [ "/nix/store/h-nix-manual-2.30",
-          "/nix/store/h-nix-manual-2.30-man",
-          "/var/my-store/h-nix-manual-2.30",
-          "/nix/store/h-nix-manual-2.31",
-          "/nix/store/h-nix-manual-2.300",
-          "/nix/store/h-other-nix-manual-2.30"
-        ]
-        `shouldBe` [True, True, True, False, False, False]
-
-  describe "unseenWhereRun" $ do
-    let undeclared = OweProblemVendoredUndeclared "tool"
-    let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
-    let run = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}
-    it "takes what no one has looked into to hold no code of others where an act only runs it" $
-      map
-        (unseenWhereRun run . Left)
-        [[undeclared], [unclassified, undeclared]]
-        `shouldBe` [Right [], Right []]
-
-    it "keeps every problem where any other is among them, or an act gives it to anyone, or to no one" $
-      [ unseenWhereRun run (Left [undeclared, OweProblemUnlicensed "tool"]),
-        unseenWhereRun (Map.insert "customers" recipients run) (Left [undeclared]),
-        unseenWhereRun Map.empty (Left [undeclared])
-      ]
-        `shouldBe` [ Left [undeclared, OweProblemUnlicensed "tool"],
-                     Left [undeclared],
-                     Left [undeclared]
-                   ]
-
-  describe "sectionAndFormOf" $
-    -- [check:tag GoldenSectionAndForm] Mutation is off for the code that
-    -- refers to this, because this covers every case of it: every use, with
-    -- every combination of what the outputs of a part hold.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "lists a part used every way in the section and form what its outputs hold say" $
-      pureGoldenStringFile "test_resources/section-and-form.txt" $
-        unlines
-          [ unwords
-              [ concat [show use, ","],
-                if object then "object," else "no object,",
-                if scripts then "scripts," else "no scripts,",
-                if compiledInto then "only compiled into others:" else "in the closure:",
-                show (sectionAndFormOf (OutputsHold object scripts compiledInto) use)
-              ]
-          | use <- [UseStatic, UseDynamic, UseShipped, UseNone],
-            object <- [True, False],
-            scripts <- [True, False],
-            compiledInto <- [True, False]
-          ]
-
-  describe "overriding" $
-    -- [check:tag GoldenOverriding] Mutation is off for the code that refers
-    -- to this, because this covers every case of it: every field said by
-    -- either entry, both or neither, and the reasons of licenses and foreign
-    -- sources said by either.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "takes each field from the entry over another, or else from the one under it, with the reasons of what each says" $
-      let entry :: Text.Text -> LicenseName -> Use -> Form -> PartOverride
-          entry name license use form =
-            PartOverride
-              { partOverrideVersions = Just [name],
-                partOverrideOnlyOutputs = Just [name],
-                partOverrideLicenses = Just [license],
-                partOverrideChoice = Just (ChoiceOverride [license] name),
-                partOverrideCSources = Just (CSources [name] [] []),
-                partOverrideVendored = Just (VendoredDeclaration [] name),
-                partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing name),
-                partOverrideUse = Just (UseOverride use name),
-                partOverrideForm = Just (FormOverride form name),
-                partOverrideOpaque = Just name,
-                partOverrideReason = Just (Text.concat [name, " reason"])
-              }
-          over = entry "over" LicenseNameMIT UseNone FormSource
-          under = entry "under" LicenseNameISC UseShipped FormBoth
-          reasoned reason fields = fields {partOverrideReason = Just reason}
-          licensesOnly = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}
-          cSourcesOnly = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] [])}
-       in pureGoldenStringFile "test_resources/overriding.txt" $
-            unlines
-              [ concat [label, ": ", show (overriding upper lower)]
-              | (label, upper, lower) <-
-                  [ ("both say everything", over, under),
-                    ("only the one over says anything", over, emptyPartOverride),
-                    ("only the one under says anything", emptyPartOverride, under),
-                    ("neither says anything", emptyPartOverride, emptyPartOverride),
-                    ("licenses over, foreign sources under", reasoned "Over." licensesOnly, reasoned "Under." cSourcesOnly),
-                    ("foreign sources over, licenses under", reasoned "Over." cSourcesOnly, reasoned "Under." licensesOnly),
-                    ("both over, for one reason", reasoned "Over." (licensesOnly {partOverrideCSources = partOverrideCSources cSourcesOnly}), emptyPartOverride),
-                    ("a reason over of neither", reasoned "Over." emptyPartOverride, reasoned "Under." licensesOnly)
-                  ]
-              ]
-
-  describe "problemScope" $
-    -- [check:tag GoldenProblemScopes]
-    -- Mutation is off for the code that refers to this, because this
-    -- covers every case of it.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "says of what every problem one act finds holds" $
-      pureGoldenStringFile "test_resources/problem-scopes.txt" $
-        unlines
-          [ concat [takeWhile (/= ' ') (show problem), ": ", show (problemScope problem)]
-          | problem <-
-              [ OweProblemOpaque "a",
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
-                OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
-                OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
-                OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
-                OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
-                OweProblemVendoredUnlicensed "a" "v",
-                OweProblemLicenseTermsUnneeded "LicenseRef-a",
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameGPL2Only
-                  "b"
-                  Refusal
-                    { refusalLicense = LicenseNameApache2,
-                      refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                    },
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameGPL2Only
-                  "c"
-                  Refusal
-                    { refusalLicense = LicenseNameOpenSSL,
-                      refusalGrants = []
-                    },
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameEUPL12
-                  "d"
-                  Refusal
-                    { refusalLicense = LicenseNameLGPL21Only,
-                      refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                    },
-                OweProblemUnmet
-                  "a"
-                  Nothing
-                  "users"
-                  (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
-                  ( UnmetOurWorkIncompatible
-                      ( IncompatibilityRefused
-                          ( Refusal
-                              { refusalLicense = LicenseNameOpenSSL,
-                                refusalGrants = []
-                              }
-                              :| [ Refusal
-                                     { refusalLicense = LicenseNameGPL2Only,
-                                       refusalGrants = []
-                                     }
-                                 ]
-                          )
-                      )
-                  ),
-                OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
-                OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
-                OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
-                OweProblemUnlicensed "a",
-                OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
-                OweProblemUnparseableCabalFile "a",
-                OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
-                OweProblemCSourcesWithoutC "a",
-                OweProblemStale "a",
-                OweProblemStaleCSources "a",
-                OweProblemDuplicateName SectionStatic "a" "1",
-                OweProblemDuplicateName SectionDynamic "a" "1",
-                OweProblemDuplicateName SectionShipped "a" "1",
-                OweProblemDuplicateName SectionEmbedded "a" "1",
-                OweProblemUseUnneeded "a" UseStatic,
-                OweProblemUseUnneeded "a" UseDynamic,
-                OweProblemUseUnneeded "a" UseShipped,
-                OweProblemUseUnneeded "a" UseNone,
-                OweProblemOpaqueUnneeded "a",
-                OweProblemUnused "a",
-                OweProblemUndecided "a" SharedLibrariesNone,
-                OweProblemUndecided "a" SharedLibrariesHeld,
-                OweProblemCrateSourceUnresolved "a",
-                OweProblemMembersDiffer "a" "1",
-                OweProblemNoForeignSource "a",
-                OweProblemNoCabalFile "a",
-                OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
-                OweProblemCSourcesOverlap "a" "cbits/a.c",
-                OweProblemCSourcesUnmatched "a" "cbits/",
-                OweProblemVendoredUndeclared "a",
-                OweProblemStaleVendored "a",
-                OweProblemNoChoiceAccepted
-                  "a"
-                  SectionStatic
-                  [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
-                    ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
-                  ],
-                OweProblemNoChoiceAccepted
-                  "a"
-                  SectionShipped
-                  [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
-                    ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
-                  ],
-                OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
-                OweProblemChoiceUnneeded "a",
-                OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
-                OweProblemCopyrightHeldUnneeded "a",
-                OweProblemFormUnneeded "a" FormBoth,
-                OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
-                OweProblemInAct "cache" (OweProblemUnlicensed "a")
-              ]
-          ]
-
-  describe "bestChoice" $ do
-    -- What each choice owes: the GPL its source and notice, MIT and Apache
-    -- their notice, and CC0 nothing.
-    let owedBy licenses = concat [[ObligationShown ShownNotice | any (`elem` [LicenseNameGPL3Only, LicenseNameMIT, LicenseNameApache2]) licenses], [ObligationSourced SourcedSource | LicenseNameGPL3Only `elem` licenses]]
-    it "takes nothing where nothing is accepted" $
-      bestChoice (const False) owedBy (const True) ([LicenseNameMIT] :| []) `shouldBe` Nothing
-
-    it "takes, of those accepted, the one that asks least, preferring notices it can find, and else the first" $
-      bestChoice
-        (notElem LicenseNameCC0)
-        owedBy
-        (== LicenseNameApache2)
-        ([LicenseNameGPL3Only] :| [[LicenseNameMIT], [LicenseNameApache2], [LicenseNameCC0]])
-        `shouldBe` Just [LicenseNameApache2]
-
-    it "takes one that asks nothing of the whole a part is in over one that does, then nothing of what is ours, then nothing of its own source, before what its notices cost" $ do
-      let reaching licenses =
-            concat
-              [ [ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only) | LicenseNameGPL3Only `elem` licenses],
-                [ObligationOfProgram OfProgramRelinkable | LicenseNameLGPL3Only `elem` licenses],
-                [ObligationSourced SourcedSource | LicenseNameMPL2 `elem` licenses],
-                [ObligationShown ShownNotice | LicenseNameMIT `elem` licenses]
-              ]
-      map
-        (bestChoice (const True) reaching (const True))
-        [ [LicenseNameGPL3Only] :| [[LicenseNameLGPL3Only]],
-          [LicenseNameLGPL3Only] :| [[LicenseNameMPL2]],
-          [LicenseNameMPL2] :| [[LicenseNameMIT]]
-        ]
-        `shouldBe` [Just [LicenseNameLGPL3Only], Just [LicenseNameMPL2], Just [LicenseNameMIT]]
-
-  describe "resolveGraph" $ do
-    let node key =
-          Package
-            { packageKey = key,
-              packageName = key,
-              packageVersion = "1",
-              packageLicenses = [],
-              packageSource = Nothing,
-              packageSources = [],
-              packageChanges = [],
-              packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
-              packageLinksAgainst = [],
-              packagePropagates = [],
-              packageCompiledInWith = [],
-              packageBuiltWith = [],
-              packageLinkedIn = False,
-              packageCompiledInto = [],
-              packageOurs = False,
-              packageDistributed = False,
-              packageKind = PackageKindNix,
-              packageCompiler = Nothing,
-              packageDirect = False
-            }
-    let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
-
-    it "takes what a program of others in the runtime closure links against, and what that hands on and compiles in with it, but is not in the runtime closure itself, to be compiled into it" $
-      [ (packageKey package, packageCompiledInto package)
-      | package <-
-          resolveGraph
-            (Set.fromList [StorePath "/nix/store/h-tool", StorePath "/nix/store/h-tool2", StorePath "/nix/store/h-shared", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-ours-shipped"])
-            [ (node "tool") {packageLinksAgainst = ["static", "shared"]},
-              (node "tool2") {packageLinksAgainst = ["static"]},
-              (node "ours-shipped")
-                { packageOurs = True,
-                  packageLinksAgainst = ["only-ours-shipped"]
-                },
-              node "only-ours-shipped",
-              (node "static")
-                { packagePropagates = ["handed-on"],
-                  packageCompiledInWith = ["with-it"]
-                },
-              node "handed-on",
-              node "with-it",
-              (node "shared") {packageCompiledInWith = ["with-shared"]},
-              node "with-shared",
-              (node "not-shipped") {packageLinksAgainst = ["only-not-shipped"]},
-              node "only-not-shipped",
-              (node "ours")
-                { packageOurs = True,
-                  packageDistributed = True,
-                  packageLinksAgainst = ["only-ours"]
-                },
-              node "only-ours"
-            ]
-      ]
-        `shouldBe` [ ("tool", []),
-                     ("tool2", []),
-                     ("ours-shipped", []),
-                     ("only-ours-shipped", []),
-                     ("static", ["tool2", "tool"]),
-                     ("handed-on", ["tool2", "tool"]),
-                     ("with-it", ["tool2", "tool"]),
-                     ("shared", []),
-                     ("with-shared", []),
-                     ("not-shipped", []),
-                     ("only-not-shipped", []),
-                     ("ours", []),
-                     ("only-ours", [])
-                   ]
-
-    it "takes what what is distributed links against, and what that hands on, for linked in and built with directly, with what builds and is compiled in with those" $
-      flags
-        ( resolveGraph
-            Set.empty
-            [ (node "app")
-                { packageDistributed = True,
-                  packageOurs = True,
-                  packageLinksAgainst = ["lib"],
-                  packageBuiltWith = ["compiler"]
-                },
-              (node "lib")
-                { packagePropagates = ["handed-on"],
-                  packageCompiledInWith = ["static-dep"],
-                  packageBuiltWith = ["generator"]
-                },
-              node "handed-on",
-              node "static-dep",
-              node "generator",
-              node "compiler",
-              node "unrelated"
-            ]
-        )
-        `shouldBe` [ ("app", False, False),
-                     ("lib", True, True),
-                     ("handed-on", True, True),
-                     ("static-dep", False, True),
-                     ("generator", False, True),
-                     ("compiler", False, True),
-                     ("unrelated", False, False)
-                   ]
-
-    it "follows what is handed on through cycles, from everything what is distributed links against" $
-      flags
-        ( resolveGraph
-            Set.empty
-            [ (node "app")
-                { packageDistributed = True,
-                  packageLinksAgainst = ["a", "b"]
-                },
-              (node "a") {packagePropagates = ["c"]},
-              node "b",
-              (node "c") {packagePropagates = ["a"]}
-            ]
-        )
-        `shouldBe` [ ("app", False, False),
-                     ("a", True, True),
-                     ("b", True, True),
-                     ("c", True, True)
-                   ]
-
-    it "leaves how a library that what is distributed loads from the runtime closure is built to it" $
-      flags
-        ( resolveGraph
-            (Set.fromList [StorePath "/nix/store/h-loaded"])
-            [ (node "app")
-                { packageDistributed = True,
-                  packageLinksAgainst = ["loaded"]
-                },
-              (node "loaded")
-                { packageCompiledInWith = ["its-static-dep"],
-                  packageBuiltWith = ["its-compiler"]
-                },
-              node "its-static-dep",
-              node "its-compiler"
-            ]
-        )
-        `shouldBe` [ ("app", False, False),
-                     ("loaded", True, True),
-                     ("its-static-dep", False, False),
-                     ("its-compiler", False, False)
-                   ]
-
-    it "leaves what a shipped package of others links against and is built with to it" $
-      flags
-        ( resolveGraph
-            (Set.fromList [StorePath "/nix/store/h-tool"])
-            [ (node "tool")
-                { packageLinksAgainst = ["its-lib"],
-                  packageBuiltWith = ["its-compiler"]
-                },
-              node "its-lib",
-              node "its-compiler"
-            ]
-        )
-        `shouldBe` [ ("tool", False, False),
-                     ("its-lib", False, False),
-                     ("its-compiler", False, False)
-                   ]
-
-    it "treats a shipped package of ours as what is distributed" $
-      flags
-        ( resolveGraph
-            (Set.fromList [StorePath "/nix/store/h-wrapped"])
-            [ (node "wrapped")
-                { packageOurs = True,
-                  packageLinksAgainst = ["lib"],
-                  packageBuiltWith = ["compiler"]
-                },
-              node "lib",
-              node "compiler",
-              (node "not-shipped")
-                { packageOurs = True,
-                  packageBuiltWith = ["other-compiler"]
-                },
-              node "other-compiler"
-            ]
-        )
-        `shouldBe` [ ("wrapped", False, False),
-                     ("lib", True, True),
-                     ("compiler", False, True),
-                     ("not-shipped", False, False),
-                     ("other-compiler", False, False)
-                   ]
-
-  describe "renderOweProblem" $
-    -- [check:tag GoldenOweProblems]
-    -- Mutation is off for the code that refers to this, because this
-    -- says what to do about every problem.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "says what to do about every problem" $
-      pureGoldenStringFile "test_resources/owe-problems.txt" $
-        unlines $
-          map
-            renderOweProblem
-            [ OweProblemOpaque "a",
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
-              OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
-              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
-              OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
-              OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
-              OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
-              OweProblemVendoredUnlicensed "a" "v",
-              OweProblemLicenseTermsUnneeded "LicenseRef-a",
-              OweProblemCombinationRefused
-                "a"
-                LicenseNameGPL2Only
-                "b"
-                Refusal
-                  { refusalLicense = LicenseNameApache2,
-                    refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                  },
-              OweProblemCombinationRefused
-                "a"
-                LicenseNameGPL2Only
-                "c"
-                Refusal
-                  { refusalLicense = LicenseNameOpenSSL,
-                    refusalGrants = []
-                  },
-              OweProblemCombinationRefused
-                "a"
-                LicenseNameEUPL12
-                "d"
-                Refusal
-                  { refusalLicense = LicenseNameLGPL21Only,
-                    refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                  },
-              OweProblemUnmet
-                "a"
-                Nothing
-                "users"
-                (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
-                ( UnmetOurWorkIncompatible
-                    ( IncompatibilityRefused
-                        ( Refusal
-                            { refusalLicense = LicenseNameOpenSSL,
-                              refusalGrants = []
-                            }
-                            :| [ Refusal
-                                   { refusalLicense = LicenseNameGPL2Only,
-                                     refusalGrants = []
-                                   }
-                               ]
-                        )
-                    )
-                ),
-              OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
-              OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
-              OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
-              OweProblemUnlicensed "a",
-              OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
-              OweProblemUnparseableCabalFile "a",
-              OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
-              OweProblemCSourcesWithoutC "a",
-              OweProblemStale "a",
-              OweProblemStaleCSources "a",
-              OweProblemDuplicateName SectionStatic "a" "1",
-              OweProblemDuplicateName SectionDynamic "a" "1",
-              OweProblemDuplicateName SectionShipped "a" "1",
-              OweProblemDuplicateName SectionEmbedded "a" "1",
-              OweProblemUseUnneeded "a" UseStatic,
-              OweProblemUseUnneeded "a" UseDynamic,
-              OweProblemUseUnneeded "a" UseShipped,
-              OweProblemUseUnneeded "a" UseNone,
-              OweProblemOpaqueUnneeded "a",
-              OweProblemUnused "a",
-              OweProblemUndecided "a" SharedLibrariesNone,
-              OweProblemUndecided "a" SharedLibrariesHeld,
-              OweProblemCrateSourceUnresolved "a",
-              OweProblemMembersDiffer "a" "1",
-              OweProblemNoForeignSource "a",
-              OweProblemNoCabalFile "a",
-              OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
-              OweProblemCSourcesOverlap "a" "cbits/a.c",
-              OweProblemCSourcesUnmatched "a" "cbits/",
-              OweProblemVendoredUndeclared "a",
-              OweProblemStaleVendored "a",
-              OweProblemNoChoiceAccepted
-                "a"
-                SectionStatic
-                [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
-                  ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
-                ],
-              OweProblemNoChoiceAccepted
-                "a"
-                SectionShipped
-                [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
-                  ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
-                ],
-              OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
-              OweProblemChoiceUnneeded "a",
-              OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
-              OweProblemCopyrightHeldUnneeded "a",
-              OweProblemFormUnneeded "a" FormBoth,
-              OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
-              OweProblemInAct "cache" (OweProblemUnlicensed "a")
-            ]
