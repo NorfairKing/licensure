@@ -3627,6 +3627,24 @@ spec = do
                      ]
                    )
 
+    it "owes an audience that two acts give a part to, copies in one and a service in the other, what either act owes it" $
+      mergeParts
+        [ ("sold", part),
+          ( "served",
+            part
+              { owedPartOwedTo = Map.singleton "customers" [ObligationSourced SourcedNetworkSource],
+                owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationSourced SourcedNetworkSource])]
+              }
+          )
+        ]
+        `shouldBe` ( [],
+                     [ part
+                         { owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource],
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource])]
+                         }
+                     ]
+                   )
+
     it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
       mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
         `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])], [])

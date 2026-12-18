@@ -295,17 +295,19 @@ partAspects =
 -- | A part, owing what either of two listings of it owes, with the sources
 -- and the records of the changes of both, as packages of one name and
 -- version in one act are.
--- Two listings that are alike but for what they owe owe an audience both
--- are given to the same, because what is owed follows from what they are
--- alike in and the audience alone.
+-- An audience both are given to is owed what either owes it, because one act
+-- may give it copies where another serves it, and each owes it something
+-- different for that.
 mergeOwed :: OwedPart -> OwedPart -> OwedPart
 mergeOwed part other =
-  part
-    { owedPartOwedTo = Map.union (owedPartOwedTo part) (owedPartOwedTo other),
-      owedPartSources = Set.toList (Set.fromList (owedPartSources part ++ owedPartSources other)),
-      owedPartChanges = Set.toList (Set.fromList (owedPartChanges part ++ owedPartChanges other)),
-      owedPartVendored = zipWith (\vendored more -> vendored {owedVendoredOwedTo = Map.union (owedVendoredOwedTo vendored) (owedVendoredOwedTo more)}) (owedPartVendored part) (owedPartVendored other)
-    }
+  let owedBoth :: Map Text [Obligation] -> Map Text [Obligation] -> Map Text [Obligation]
+      owedBoth = Map.unionWith (\owed more -> Set.toList (Set.fromList (owed ++ more)))
+   in part
+        { owedPartOwedTo = owedBoth (owedPartOwedTo part) (owedPartOwedTo other),
+          owedPartSources = Set.toList (Set.fromList (owedPartSources part ++ owedPartSources other)),
+          owedPartChanges = Set.toList (Set.fromList (owedPartChanges part ++ owedPartChanges other)),
+          owedPartVendored = zipWith (\vendored more -> vendored {owedVendoredOwedTo = owedBoth (owedVendoredOwedTo vendored) (owedVendoredOwedTo more)}) (owedPartVendored part) (owedPartVendored other)
+        }
 
 -- | What one act owes: its problems, its parts, and the names of the parts
 -- it uses, listed or refused, but for its extra parts, which every act uses
