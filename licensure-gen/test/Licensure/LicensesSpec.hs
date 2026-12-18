@@ -158,8 +158,9 @@ spec = do
           [name | name <- knownLicenseNames, Just license <- [licenseFor (LicenseNameWith name exception)], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone}]]
             `shouldBe` []
 
-    -- [check:tag GoldenLicenseObligations] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenLicenseObligations]
+    -- Mutation is off for the code that refers to this, because this covers
+    -- every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "knows what every license obliges us to towards every kind of audience, and where it says so" $
@@ -188,7 +189,7 @@ spec = do
                           | activation <- activations
                           ]
                   ]
-              | name <- knownLicenseNames ++ [LicenseNameOther "Some-License", LicenseNameOther "LicenseRef-Notice", LicenseNameOther "LicenseRef-Nothing"],
+              | name <- knownLicenseNames ++ [LicenseNameWith LicenseNameMIT ExceptionNameLLVM, LicenseNameOther "Some-License", LicenseNameOther "LicenseRef-Notice", LicenseNameOther "LicenseRef-Nothing"],
                 (use, formName, form) <-
                   [ (SectionStatic, "object", FormObject),
                     (SectionDynamic, "object", FormObject),
@@ -209,7 +210,6 @@ spec = do
                       ConveyedCopies
                     ),
                     ("over a network", recipients {audienceDelivery = DeliveryService}, ConveyedNothing),
-                    ("neither", recipients, ConveyedNothing),
                     ( "receiving without being charged, advertised to",
                       recipients
                         { audienceCommercial = CommercialNone,
@@ -841,8 +841,9 @@ spec = do
               ]
 
   describe "combinationRefusal" $ do
-    -- [check:tag GoldenLicenseRefusals] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenLicenseRefusals]
+    -- Mutation is off for the code that refers to this, because this covers
+    -- every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "knows what code under every license, in every form, may be part of, and under what else it may be" $

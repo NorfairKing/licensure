@@ -971,6 +971,11 @@ spec = do
       summariseChanges (record Nothing ["a.c"] Nothing) `shouldBe` "Changed: a.c."
 
   describe "renderFulfilProblem" $
+    -- [check:tag GoldenFulfilProblems]
+    -- Mutation is off for the code that refers to this, because this
+    -- says what to do about every problem.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "says what to do about every problem" $
       pureGoldenStringFile "test_resources/fulfil-problems.txt" $
         unlines $

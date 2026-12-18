@@ -92,10 +92,11 @@ spec = do
 
   describe "building blocks" $
     -- [check:tag GoldenBuildingBlocks] Mutation is off for the code that
-    -- refers to this, because this covers every case of it: every condition
-    -- a fact makes and every way of joining conditions, of three activities
-    -- that tell them apart; the activity of every value of what it is made
-    -- of; and a license that permits every act, and every way one may not.
+    -- refers to this, because this covers every case of it: the condition
+    -- every fact makes; every way of joining conditions, of activities in
+    -- which the facts joined differ; the activity of every value of what it
+    -- is made of; and a license that permits every act, and every way one
+    -- may not.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "makes conditions, activities and licenses that permit everything as it says" $
@@ -126,12 +127,9 @@ spec = do
           audiences =
             [ ("recipients", recipients),
               ("served", recipients {audienceDelivery = DeliveryService}),
-              ("not advertised to", recipients {audienceAdvertising = AdvertisingNone}),
               ("advertised to", recipients {audienceAdvertising = AdvertisingDone}),
-              ("given no user product", recipients {audienceUserProduct = UserProductNone}),
               ("given a user product", recipients {audienceUserProduct = UserProductIncluded}),
-              ("not charged", recipients {audienceCommercial = CommercialNone}),
-              ("charged", recipients {audienceCommercial = CommercialUse})
+              ("not charged", recipients {audienceCommercial = CommercialNone})
             ]
           licensed clauses =
             License

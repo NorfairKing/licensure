@@ -122,6 +122,8 @@ scanStore inputs = do
       }
 
 -- | The store path a file in the store is in.
+-- licensure assumes the store is /nix/store, the one every binary cache of
+-- nixpkgs is built for, so a file anywhere else is in no store path.
 storePathOf :: Path Abs File -> Maybe StorePath
 storePathOf file = case Text.splitOn "/" (Text.pack (toFilePath file)) of
   "" : "nix" : "store" : name : _ -> Just (StorePath (Text.concat ["/nix/store/", name]))
@@ -154,11 +156,14 @@ filesOfStorePath storePath = do
           Nothing -> pure []
           Just file -> (\real -> [(file, real)]) <$> canonicalizePath file
 
+-- It reads the store, which the checks of nix/e2e cover on real store
+-- paths, and mutation testing does not run those.
+{-# ANN filesUnder ("DisableMutations" :: String) #-}
+
 -- | Every file under a directory, following symbolic links within a store, as
 -- reached and as the file it is.
 -- A link to a directory it is already in is not followed, as find -L does
 -- not, because that leads back to where it came from.
-{-# ANN filesUnder ("DisableMutations" :: String) #-}
 filesUnder :: Path Abs Dir -> Set (Path Abs Dir) -> Path Abs Dir -> IO [(Path Abs File, Path Abs File)]
 filesUnder store ancestors dir = do
   real <- canonicalizePath dir
@@ -170,6 +175,8 @@ filesUnder store ancestors dir = do
       reached <- forM files $ \file -> (,) file <$> canonicalizePath file
       pure (filter (isProperPrefixOf store . snd) reached ++ inDirs)
 
+-- It reads the store, which the checks of nix/e2e cover on real store
+-- paths, and mutation testing does not run those.
 {-# ANN readKind ("DisableMutations" :: String) #-}
 readKind :: Path Abs File -> IO Kind
 readKind file = do
@@ -192,9 +199,12 @@ kindOf file isExecutable start
   | isExecutable && "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
 
+-- It reads the store, which the checks of nix/e2e cover on real store
+-- paths, and mutation testing does not run those.
+{-# ANN holdsStaticArchive ("DisableMutations" :: String) #-}
+
 -- | Whether a store path holds a static archive, within the store it is in,
 -- looked for only until one is found.
-{-# ANN holdsStaticArchive ("DisableMutations" :: String) #-}
 holdsStaticArchive :: StorePath -> IO Bool
 holdsStaticArchive storePath =
   case parseAbsDir (Text.unpack (unStorePath storePath)) of
@@ -209,6 +219,8 @@ holdsStaticArchive storePath =
           anyArchiveUnder store Set.empty dir
         else pure False
 
+-- It reads the store, which the checks of nix/e2e cover on real store
+-- paths, and mutation testing does not run those.
 {-# ANN anyArchiveUnder ("DisableMutations" :: String) #-}
 anyArchiveUnder :: Path Abs Dir -> Set (Path Abs Dir) -> Path Abs Dir -> IO Bool
 anyArchiveUnder store ancestors dir = do
@@ -219,18 +231,15 @@ anyArchiveUnder store ancestors dir = do
       (dirs, files) <- listDir dir
       if any ((== Just ".a") . fileExtension) files
         then pure True
-        else anyM (anyArchiveUnder store (Set.insert real ancestors)) dirs
+        else
+          -- Looked for one directory at a time, so that it stops at the first.
+          foldr (\under rest -> anyArchiveUnder store (Set.insert real ancestors) under >>= \found -> if found then pure True else rest) (pure False) dirs
 
-{-# ANN anyM ("DisableMutations" :: String) #-}
-anyM :: (a -> IO Bool) -> [a] -> IO Bool
-anyM predicate = \case
-  [] -> pure False
-  x : rest -> do
-    found <- predicate x
-    if found then pure True else anyM predicate rest
+-- It reads the store, which the checks of nix/e2e cover on real store
+-- paths, and mutation testing does not run those.
+{-# ANN readElfObject ("DisableMutations" :: String) #-}
 
 -- | What readelf says the dynamic loader reads of an ELF file.
-{-# ANN readElfObject ("DisableMutations" :: String) #-}
 readElfObject :: Path Abs File -> IO (Either ElfReadError ElfObject)
 readElfObject file = do
   (dynamicExit, dynamicOut, dynamicErr) <- readProcess (proc "readelf" ["--wide", "--dynamic", toFilePath file])

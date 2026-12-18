@@ -52,6 +52,7 @@ instance Validity Fulfilments
 instance HasCodec Fulfilments where
   codec = fulfilmentsCodec
 
+-- [check:ref GoldenFulfilmentsJson]
 {-# ANN fulfilmentsCodec ("DisableMutations" :: String) #-}
 fulfilmentsCodec :: JSONCodec Fulfilments
 fulfilmentsCodec =
@@ -108,6 +109,7 @@ emptyFulfilment =
 instance HasCodec Fulfilment where
   codec = fulfilmentCodec
 
+-- [check:ref GoldenFulfilmentsJson]
 {-# ANN fulfilmentCodec ("DisableMutations" :: String) #-}
 fulfilmentCodec :: JSONCodec Fulfilment
 fulfilmentCodec =
@@ -135,6 +137,7 @@ instance Validity SourcesFulfilment
 instance HasCodec SourcesFulfilment where
   codec = sourcesFulfilmentCodec
 
+-- [check:ref GoldenFulfilmentsJson]
 {-# ANN sourcesFulfilmentCodec ("DisableMutations" :: String) #-}
 sourcesFulfilmentCodec :: JSONCodec SourcesFulfilment
 sourcesFulfilmentCodec =
@@ -172,6 +175,7 @@ emptyVendoredFulfilment =
 instance HasCodec VendoredFulfilment where
   codec = vendoredFulfilmentCodec
 
+-- [check:ref GoldenFulfilmentsJson]
 {-# ANN vendoredFulfilmentCodec ("DisableMutations" :: String) #-}
 vendoredFulfilmentCodec :: JSONCodec VendoredFulfilment
 vendoredFulfilmentCodec =

@@ -55,6 +55,7 @@ instance Validity Licenses
 instance HasCodec Licenses where
   codec = licensesCodec
 
+-- [check:ref GoldenLicensesJson]
 {-# ANN licensesCodec ("DisableMutations" :: String) #-}
 licensesCodec :: JSONCodec Licenses
 licensesCodec =
@@ -130,6 +131,7 @@ instance Validity Part
 instance HasCodec Part where
   codec = partCodec
 
+-- [check:ref GoldenLicensesJson]
 {-# ANN partCodec ("DisableMutations" :: String) #-}
 partCodec :: JSONCodec Part
 partCodec =
@@ -164,6 +166,7 @@ instance Validity Changes
 instance HasCodec Changes where
   codec = changesCodec
 
+-- [check:ref GoldenLicensesJson]
 {-# ANN changesCodec ("DisableMutations" :: String) #-}
 changesCodec :: JSONCodec Changes
 changesCodec =
@@ -206,6 +209,7 @@ instance Validity VendoredPart
 instance HasCodec VendoredPart where
   codec = vendoredPartCodec
 
+-- [check:ref GoldenLicensesJson]
 {-# ANN vendoredPartCodec ("DisableMutations" :: String) #-}
 vendoredPartCodec :: JSONCodec VendoredPart
 vendoredPartCodec =

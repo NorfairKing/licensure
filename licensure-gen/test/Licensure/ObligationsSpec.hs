@@ -73,6 +73,12 @@ spec = do
                 }
             ]
     -- [check:ref ObligationsFormat]
+    -- [check:tag GoldenObligationsJson]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes a value with every field, and every value reads back as
+    -- written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "writes obligations as it always has" $
       pureGoldenLazyByteStringFile "test_resources/obligations/example.json" $
         JSON.encodePretty'

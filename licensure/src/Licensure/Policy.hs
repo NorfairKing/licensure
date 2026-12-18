@@ -64,8 +64,9 @@ instance HasCodec Policy where
 -- they use it.
 data Audience = Audience
   { audienceOwnSource :: !OwnSource,
-    -- | How what an act hands on reaches them, which the act says, and not the
-    -- audience.
+    -- | How what an act hands on reaches them, which licensure sets from the
+    -- act each view of an audience is in, as the manifest gives it of the act
+    -- and not of the audience.
     audienceDelivery :: !Delivery,
     audienceAdvertising :: !Advertising,
     audienceUserProduct :: !UserProduct,
@@ -80,7 +81,7 @@ instance HasCodec Audience where
     object "Audience" $
       Audience
         <$> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
-        <*> optionalFieldWithOmittedDefault "delivery" DeliveryCopies "How what an act hands on reaches them, which the act it is of says" .= audienceDelivery
+        <*> optionalFieldWithOmittedDefault "delivery" DeliveryCopies "How what an act hands on reaches them, which licensure sets from the act; the manifest leaves it out" .= audienceDelivery
         <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
         <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
         <*> optionalFieldWithOmittedDefaultWith "commercial" (flag CommercialUse CommercialNone) CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
@@ -156,6 +157,7 @@ instance Validity LicenseTerms
 instance HasCodec LicenseTerms where
   codec = licenseTermsCodec
 
+-- [check:ref GoldenPolicyJson]
 {-# ANN licenseTermsCodec ("DisableMutations" :: String) #-}
 licenseTermsCodec :: JSONCodec LicenseTerms
 licenseTermsCodec =
@@ -175,6 +177,7 @@ instance Validity Asks
 instance HasCodec Asks where
   codec = asksCodec
 
+-- [check:ref GoldenEnumCodecs]
 {-# ANN asksCodec ("DisableMutations" :: String) #-}
 asksCodec :: JSONCodec Asks
 asksCodec =

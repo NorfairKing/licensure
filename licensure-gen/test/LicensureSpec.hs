@@ -30,6 +30,12 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec licenses) `shouldBe` Right (licenses :: Licenses)
 
     -- [check:ref LicensesFormat]
+    -- [check:tag GoldenLicensesJson]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes a value with every field, and every value reads back as
+    -- written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "writes the example as it always has" $
       pureGoldenLazyByteStringFile "test_resources/licenses/example.json" $
         JSON.encodePretty'

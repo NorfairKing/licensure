@@ -18,6 +18,9 @@ where
 import Licensure.License
 import Licensure.LicenseName
 
+-- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 -- | The licenses that make a whole their own, of version 2 or later of the

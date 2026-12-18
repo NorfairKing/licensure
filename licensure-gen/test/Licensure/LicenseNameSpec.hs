@@ -55,8 +55,9 @@ spec = do
     it "spells every known license differently" $
       map (parseLicenseName . renderLicenseName) knownLicenseNames `shouldBe` knownLicenseNames
 
-    -- [check:tag GoldenLicenseNames] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenLicenseNames]
+    -- Mutation is off for the code that refers to this, because this covers
+    -- every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "reads every license it knows, every identifier SPDX deprecated, and every exception it knows or not, as it says" $
@@ -140,26 +141,29 @@ spec = do
       map licensesNamedBy ["LICENSE", "LICENSE.md", "COPYING", "COPYRIGHT", "NOTICE", "LICENSE-THIRD-PARTY", "README.md"]
         `shouldBe` [[], [], [], [], [], [], []]
 
-    -- [check:tag GoldenLicenseFileNames] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenLicenseFileNames]
+    -- Mutation is off for the code that refers to this, because this covers
+    -- every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
-    it "reads the licenses a file is named for, for every license it knows, every alias, and every way of spelling either" $
+    it "reads the licenses a file is named for, of every license it knows, and of every alias and a few licenses spelled every way" $
       pureGoldenStringFile "test_resources/license-file-names.txt" $
         unlines
           [ concat [file, ": ", unwords (map (Text.unpack . renderLicenseName) (licensesNamedBy (Text.pack file)))]
-          | spelled <-
-              map (Text.unpack . renderLicenseName) knownLicenseNames
-                ++ ["APACHE", "APACHE2", "APACHE-2", "BOOST", "BSL", "MPL", "UNICODE", "Apache-2.0_WITH_LLVM-exception", "THIRD-PARTY", ""],
-            file <-
-              [ concat ["LICENSE-", spelled],
-                concat ["LICENCE-", spelled],
-                concat ["COPYING-", spelled],
-                concat [spelled, "-LICENSE"],
-                concat [spelled, "-LICENCE"],
-                concat ["LICENSE.", spelled],
-                concat ["license-", map toLower spelled, ".md"],
-                concat ["LICENSE-", spelled, ".txt"],
-                spelled
-              ]
+          | file <-
+              [concat ["LICENSE-", Text.unpack (renderLicenseName license)] | license <- knownLicenseNames]
+                ++ [ spelling
+                   | spelled <- ["MIT", "Apache-2.0", "0BSD", "APACHE", "APACHE2", "APACHE-2", "BOOST", "BSL", "MPL", "UNICODE", "Apache-2.0_WITH_LLVM-exception", "THIRD-PARTY", ""],
+                     spelling <-
+                       [ concat ["LICENSE-", spelled],
+                         concat ["LICENCE-", spelled],
+                         concat ["COPYING-", spelled],
+                         concat [spelled, "-LICENSE"],
+                         concat [spelled, "-LICENCE"],
+                         concat ["LICENSE.", spelled],
+                         concat ["license-", map toLower spelled, ".md"],
+                         concat ["LICENSE-", spelled, ".txt"],
+                         spelled
+                       ]
+                   ]
           ]

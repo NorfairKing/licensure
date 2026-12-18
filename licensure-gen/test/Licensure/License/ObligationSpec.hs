@@ -42,8 +42,9 @@ spec = do
         _ -> obligations `shouldContain` [obligation]
 
   describe "obligations" $
-    -- [check:tag GoldenObligationTable] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenObligationTable]
+    -- Mutation is off for the code that refers to this, because this covers
+    -- every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "names, reads back and classifies every obligation as it says" $
@@ -59,7 +60,8 @@ spec = do
                   concat ["declared as ", show (declarationName obligation), ","],
                   concat ["whose name reads back as ", show (declarationName obligation >>= parseDeclarationName), ","],
                   if metBySource obligation then "met by its source," else "not met by its source,",
-                  if partOfSource obligation then "part of its source" else "not part of its source"
+                  if partOfSource obligation then "part of its source," else "not part of its source,",
+                  concat ["owed as ", show (renderOwedObligation obligation)]
                 ]
             | obligation <- obligations ++ [ObligationOfProgram (OfProgramCombinedUnder (LicenseNameOther "LicenseRef-Some-Notice"))]
             ]

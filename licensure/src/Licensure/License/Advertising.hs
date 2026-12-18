@@ -17,6 +17,9 @@ import Data.Text (Text)
 import Licensure.License
 import Licensure.LicenseName
 
+-- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 advertisingLicense :: LicenseName -> Text -> Text -> Text -> License

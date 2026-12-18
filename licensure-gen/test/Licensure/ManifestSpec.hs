@@ -44,11 +44,44 @@ spec = do
   genValidSpec @Waived
   genValidSpec @ExtraPart
 
+  describe "codecs" $ do
+    -- [check:tag GoldenEnumCodecs]
+    -- Mutation is off for the code that refers to this, because this spells
+    -- every value of every type it is about, and reads each back.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "spells every use, kind of package, form and terms of a license as it says, and reads each back" $
+      let line :: (Show a, HasCodec a) => a -> String
+          line value =
+            unwords
+              [ concat [show value, ":"],
+                show (encodeJSONViaCodec value),
+                "reads back as",
+                show (eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `asTypeOf` Right value)
+              ]
+       in pureGoldenStringFile "test_resources/enum-codecs.txt" $
+            unlines
+              ( map line [UseStatic, UseDynamic, UseShipped, UseNone]
+                  ++ map line [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBoot]
+                  ++ map line [FormObject, FormSource, FormBoth]
+                  ++ map line [AsksNotice, AsksNothing]
+              )
+
+    it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $
+      fmap
+        packageLicenses
+        ( eitherDecodeJSONViaCodec
+            "{\"key\":\"/drv/lukko\",\"name\":\"lukko\",\"version\":\"1\",\"licenses\":[{\"spdx\":\"GPL-2.0-or-later AND BSD-3-Clause\"},\"MIT\"],\"outputs\":[],\"ours\":false,\"distributed\":false,\"kind\":\"haskell\"}"
+        )
+        `shouldBe` Right
+          [ ExpressionAnd (ExpressionLeaf LicenseNameGPL2OrLater) (ExpressionLeaf LicenseNameBSD3Clause :| []),
+            ExpressionLeaf LicenseNameMIT
+          ]
+
   describe "ObligationsOverride" $
     it "is read only where it waives an obligation, as false" $
-      case eitherDecodeJSONViaCodec "{\"notice\":true,\"reason\":\"It is owed.\"}" of
-        Left _ -> pure ()
-        Right override -> expectationFailure (unwords ["Expected a failure, but read:", show (override :: ObligationsOverride)])
+      (eitherDecodeJSONViaCodec "{\"notice\":true,\"reason\":\"It is owed.\"}" :: Either String ObligationsOverride)
+        `shouldBe` Left "Error in $.notice: An override can only say that an obligation is not owed, as false; true would change nothing."
 
   describe "actsProblems" $ do
     let act to =
@@ -232,6 +265,12 @@ spec = do
               manifestSystemLibraries = Map.fromList [("libGL.so.1", "The graphics driver of the system it runs on provides it.")]
             }
     -- [check:ref ManifestFormat]
+    -- [check:tag GoldenManifestJson]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes a value with every field, and every value reads back as
+    -- written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "writes a manifest as nix/obligations.nix does" $
       pureGoldenLazyByteStringFile "test_resources/manifest/full.json" $
         JSON.encodePretty'

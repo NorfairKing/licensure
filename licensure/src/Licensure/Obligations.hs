@@ -37,6 +37,7 @@ instance Validity Obligations
 instance HasCodec Obligations where
   codec = obligationsCodec
 
+-- [check:ref GoldenObligationsJson]
 {-# ANN obligationsCodec ("DisableMutations" :: String) #-}
 obligationsCodec :: JSONCodec Obligations
 obligationsCodec =
@@ -77,6 +78,7 @@ instance Validity OwedPart
 instance HasCodec OwedPart where
   codec = owedPartCodec
 
+-- [check:ref GoldenObligationsJson]
 {-# ANN owedPartCodec ("DisableMutations" :: String) #-}
 owedPartCodec :: JSONCodec OwedPart
 owedPartCodec =
@@ -108,6 +110,7 @@ instance Validity OwedVendored
 instance HasCodec OwedVendored where
   codec = owedVendoredCodec
 
+-- [check:ref GoldenObligationsJson]
 {-# ANN owedVendoredCodec ("DisableMutations" :: String) #-}
 owedVendoredCodec :: JSONCodec OwedVendored
 owedVendoredCodec =
@@ -129,6 +132,7 @@ instance Validity Overridden
 instance HasCodec Overridden where
   codec = overriddenCodec
 
+-- [check:ref GoldenObligationsJson]
 {-# ANN overriddenCodec ("DisableMutations" :: String) #-}
 overriddenCodec :: JSONCodec Overridden
 overriddenCodec =

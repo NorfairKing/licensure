@@ -114,6 +114,7 @@ instance Validity Manifest where
 instance HasCodec Manifest where
   codec = manifestCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN manifestCodec ("DisableMutations" :: String) #-}
 manifestCodec :: JSONCodec Manifest
 manifestCodec =
@@ -167,6 +168,7 @@ instance Validity Act
 instance HasCodec Act where
   codec = actCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN actCodec ("DisableMutations" :: String) #-}
 actCodec :: JSONCodec Act
 actCodec =
@@ -269,6 +271,7 @@ instance Validity Package
 instance HasCodec Package where
   codec = packageCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN packageCodec ("DisableMutations" :: String) #-}
 packageCodec :: JSONCodec Package
 packageCodec =
@@ -316,6 +319,7 @@ instance Validity PackageKind
 instance HasCodec PackageKind where
   codec = packageKindCodec
 
+-- [check:ref GoldenEnumCodecs]
 {-# ANN packageKindCodec ("DisableMutations" :: String) #-}
 packageKindCodec :: JSONCodec PackageKind
 packageKindCodec =
@@ -342,6 +346,7 @@ instance Validity CargoMetadata
 instance HasCodec CargoMetadata where
   codec = cargoMetadataCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN cargoMetadataCodec ("DisableMutations" :: String) #-}
 cargoMetadataCodec :: JSONCodec CargoMetadata
 cargoMetadataCodec =
@@ -365,6 +370,7 @@ instance Validity HaskellUnits
 instance HasCodec HaskellUnits where
   codec = haskellUnitsCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN haskellUnitsCodec ("DisableMutations" :: String) #-}
 haskellUnitsCodec :: JSONCodec HaskellUnits
 haskellUnitsCodec =
@@ -395,6 +401,7 @@ instance Validity Ghc
 instance HasCodec Ghc where
   codec = ghcCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN ghcCodec ("DisableMutations" :: String) #-}
 ghcCodec :: JSONCodec Ghc
 ghcCodec =
@@ -437,6 +444,7 @@ instance Validity Output
 instance HasCodec Output where
   codec = outputCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN outputCodec ("DisableMutations" :: String) #-}
 outputCodec :: JSONCodec Output
 outputCodec =
@@ -511,6 +519,7 @@ emptyPartOverride =
 instance HasCodec PartOverride where
   codec = partOverrideCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN partOverrideCodec ("DisableMutations" :: String) #-}
 partOverrideCodec :: JSONCodec PartOverride
 partOverrideCodec =
@@ -542,6 +551,7 @@ instance Validity ChoiceOverride
 instance HasCodec ChoiceOverride where
   codec = choiceOverrideCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN choiceOverrideCodec ("DisableMutations" :: String) #-}
 choiceOverrideCodec :: JSONCodec ChoiceOverride
 choiceOverrideCodec =
@@ -564,6 +574,7 @@ instance Validity UseOverride
 instance HasCodec UseOverride where
   codec = useOverrideCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN useOverrideCodec ("DisableMutations" :: String) #-}
 useOverrideCodec :: JSONCodec UseOverride
 useOverrideCodec =
@@ -588,6 +599,7 @@ instance Validity Use
 instance HasCodec Use where
   codec = useCodec
 
+-- [check:ref GoldenEnumCodecs]
 {-# ANN useCodec ("DisableMutations" :: String) #-}
 useCodec :: JSONCodec Use
 useCodec =
@@ -613,6 +625,7 @@ instance Validity FormOverride
 instance HasCodec FormOverride where
   codec = formOverrideCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN formOverrideCodec ("DisableMutations" :: String) #-}
 formOverrideCodec :: JSONCodec FormOverride
 formOverrideCodec =
@@ -646,6 +659,7 @@ instance Validity CSources
 instance HasCodec CSources where
   codec = cSourcesCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN cSourcesCodec ("DisableMutations" :: String) #-}
 cSourcesCodec :: JSONCodec CSources
 cSourcesCodec =
@@ -669,6 +683,7 @@ instance Validity VendoredSources
 instance HasCodec VendoredSources where
   codec = vendoredSourcesCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN vendoredSourcesCodec ("DisableMutations" :: String) #-}
 vendoredSourcesCodec :: JSONCodec VendoredSources
 vendoredSourcesCodec =
@@ -691,6 +706,7 @@ instance Validity VendoredDeclaration
 instance HasCodec VendoredDeclaration where
   codec = vendoredDeclarationCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN vendoredDeclarationCodec ("DisableMutations" :: String) #-}
 vendoredDeclarationCodec :: JSONCodec VendoredDeclaration
 vendoredDeclarationCodec =
@@ -715,6 +731,7 @@ instance Validity VendoredCode
 instance HasCodec VendoredCode where
   codec = vendoredCodeCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN vendoredCodeCodec ("DisableMutations" :: String) #-}
 vendoredCodeCodec :: JSONCodec VendoredCode
 vendoredCodeCodec =
@@ -740,6 +757,7 @@ instance Validity ObligationsOverride
 instance HasCodec ObligationsOverride where
   codec = obligationsOverrideCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN obligationsOverrideCodec ("DisableMutations" :: String) #-}
 obligationsOverrideCodec :: JSONCodec ObligationsOverride
 obligationsOverrideCodec =
@@ -787,6 +805,7 @@ instance Validity ExtraPart
 instance HasCodec ExtraPart where
   codec = extraPartCodec
 
+-- [check:ref GoldenManifestJson]
 {-# ANN extraPartCodec ("DisableMutations" :: String) #-}
 extraPartCodec :: JSONCodec ExtraPart
 extraPartCodec =

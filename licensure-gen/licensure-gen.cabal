@@ -26,6 +26,7 @@ extra-source-files:
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
     test_resources/documentation.txt
+    test_resources/enum-codecs.txt
     test_resources/fulfil-problems.txt
     test_resources/fulfilments-invalid-error/notice-file-absolute.txt
     test_resources/fulfilments-invalid-error/spdx-dir-relative.txt

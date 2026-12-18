@@ -15,6 +15,7 @@ import OptEnvConf
 import Path
 import Paths_licensure (version)
 
+-- [check:ref GoldenDocumentation]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 getInstructions :: IO Instructions

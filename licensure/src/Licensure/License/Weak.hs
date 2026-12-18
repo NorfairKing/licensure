@@ -16,6 +16,9 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family)
 import Licensure.LicenseName
 
+-- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 -- | What MPL 2.0 asks of what it covers, under either name it goes by.

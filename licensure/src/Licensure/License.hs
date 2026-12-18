@@ -170,6 +170,8 @@ data Exception = Exception
   }
 
 -- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN withException ("DisableMutations" :: String) #-}
 
 -- | A license with an exception, which a whole offered under it may be
@@ -247,6 +249,7 @@ instance Validity Form
 instance HasCodec Form where
   codec = formCodec
 
+-- [check:ref GoldenEnumCodecs]
 {-# ANN formCodec ("DisableMutations" :: String) #-}
 formCodec :: JSONCodec Form
 formCodec =

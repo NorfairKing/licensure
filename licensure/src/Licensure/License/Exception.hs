@@ -13,6 +13,9 @@ where
 import Licensure.License
 import Licensure.LicenseName
 
+-- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 -- | What is compiled into what is distributed, or loaded into it, as object

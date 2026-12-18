@@ -150,6 +150,7 @@ instance Validity Attested
 instance HasCodec Obligation where
   codec = bimapCodec (\name -> maybe (Left (unwords ["Unknown obligation:", Text.unpack name])) Right (parseObligation name)) renderObligation codec
 
+-- [check:ref GoldenObligationTable]
 {-# ANN renderObligation ("DisableMutations" :: String) #-}
 renderObligation :: Obligation -> Text
 renderObligation = \case
@@ -297,6 +298,7 @@ obligationReach = \case
     AttestedNotSoldAlone -> ReachPart
     AttestedNoEndorsement -> ReachPart
 
+-- [check:ref GoldenObligationTable]
 {-# ANN renderOwedObligation ("DisableMutations" :: String) #-}
 
 -- | What an obligation says is owed, as what follows "it owes them" in a

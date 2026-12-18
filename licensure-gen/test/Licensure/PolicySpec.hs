@@ -47,6 +47,12 @@ spec = do
           }
         `shouldBe` False
 
+    -- [check:tag GoldenPolicyJson]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes a value with every field, and every value reads back as
+    -- written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "writes a policy as it always has" $
       pureGoldenLazyByteStringFile "test_resources/policy/example.json" $
         JSON.encodePretty'

@@ -551,6 +551,7 @@ data FulfilProblem
   | FulfilProblemEditsUnshown !Text
   deriving (Show, Eq)
 
+-- [check:ref GoldenFulfilProblems]
 {-# ANN renderFulfilProblem ("DisableMutations" :: String) #-}
 renderFulfilProblem :: FulfilProblem -> String
 renderFulfilProblem = \case

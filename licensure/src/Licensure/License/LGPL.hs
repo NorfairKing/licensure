@@ -17,6 +17,9 @@ import Licensure.License
 import Licensure.License.GPL (gpl2Family, gpl3Family)
 import Licensure.LicenseName
 
+-- [check:ref GoldenLicenseObligations]
+-- [check:ref GoldenWholeGrants]
+-- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 -- | Which of versions 2 and 2.1 of the LGPL a license is: 2.1 offers what loads

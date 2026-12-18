@@ -3771,8 +3771,9 @@ spec = do
               ]
 
   describe "problemScope" $
-    -- [check:tag GoldenProblemScopes] Mutation is off for the code that refers to this,
-    -- because this covers every case of it.
+    -- [check:tag GoldenProblemScopes]
+    -- Mutation is off for the code that refers to this, because this
+    -- covers every case of it.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "says of what every problem one act finds holds" $
@@ -4153,6 +4154,11 @@ spec = do
                    ]
 
   describe "renderOweProblem" $
+    -- [check:tag GoldenOweProblems]
+    -- Mutation is off for the code that refers to this, because this
+    -- says what to do about every problem.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "says what to do about every problem" $
       pureGoldenStringFile "test_resources/owe-problems.txt" $
         unlines $

@@ -143,6 +143,7 @@ instance HasCodec LicenseName where
 licenseNameCodec :: JSONCodec LicenseName
 licenseNameCodec = dimapCodec parseLicenseName renderLicenseName codec
 
+-- [check:ref GoldenLicenseNames]
 {-# ANN knownLicenseNames ("DisableMutations" :: String) #-}
 
 -- | The licenses licensure knows, and those with an exception that what it
@@ -230,6 +231,7 @@ knownLicenseNames =
 knownByName :: Map Text LicenseName
 knownByName = Map.fromList [(renderLicenseName license, license) | license <- knownLicenseNames]
 
+-- [check:ref GoldenLicenseNames]
 {-# ANN renderLicenseName ("DisableMutations" :: String) #-}
 renderLicenseName :: LicenseName -> Text
 renderLicenseName = \case

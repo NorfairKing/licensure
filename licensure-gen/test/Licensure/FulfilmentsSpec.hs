@@ -55,6 +55,12 @@ spec = do
               fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30))
             }
     -- [check:ref FulfilmentsFormat]
+    -- [check:tag GoldenFulfilmentsJson]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes a value with every field, and every value reads back as
+    -- written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "writes fulfilments as nix/fulfil.nix does" $
       pureGoldenLazyByteStringFile "test_resources/fulfilments/full.json" $
         JSON.encodePretty'

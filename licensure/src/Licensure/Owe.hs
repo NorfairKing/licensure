@@ -1465,6 +1465,7 @@ data OweProblem
     OweProblemInAct !Text !OweProblem
   deriving (Show, Eq)
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderOweProblem ("DisableMutations" :: String) #-}
 renderOweProblem :: OweProblem -> String
 renderOweProblem = \case
@@ -1574,6 +1575,7 @@ renderOweProblem = \case
   OweProblemInAct act problem ->
     unwords [concat [Text.unpack act, ":"], renderOweProblem problem]
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderActs ("DisableMutations" :: String) #-}
 
 -- | Acts as a list in a sentence.
@@ -1584,6 +1586,7 @@ renderActs acts =
         [] -> NE.last rendered
         before -> unwords [List.intercalate ", " before, "and", NE.last rendered]
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderUnmet ("DisableMutations" :: String) #-}
 renderUnmet :: Text -> Obligation -> Unmet -> String
 renderUnmet audience obligation = \case
@@ -1603,6 +1606,7 @@ renderUsedAs = \case
   SectionShipped -> "in the runtime closure of what is distributed,"
   SectionEmbedded -> "embedded in what is distributed,"
 
+-- [check:ref GoldenOweProblems]
 {-# ANN intercalateChoices ("DisableMutations" :: String) #-}
 intercalateChoices :: [[LicenseName]] -> String
 intercalateChoices = List.intercalate "; or " . map (List.intercalate " AND " . map (Text.unpack . renderLicenseName))
@@ -1620,18 +1624,21 @@ renderUse = \case
   UseShipped -> "shipped"
   UseNone -> "none"
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderLicenses ("DisableMutations" :: String) #-}
 renderLicenses :: [LicenseName] -> String
 renderLicenses = \case
   [] -> "none"
   licenses -> Text.unpack (Text.intercalate ", " (map renderLicenseName licenses))
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderDeclared ("DisableMutations" :: String) #-}
 
 -- | Where the policy declares how we meet an obligation.
 renderDeclared :: Obligation -> String
 renderDeclared obligation = concat ["policy.declared.", Text.unpack (fromMaybe (renderObligation obligation) (declarationName obligation))]
 
+-- [check:ref GoldenOweProblems]
 {-# ANN renderRefusal ("DisableMutations" :: String) #-}
 
 -- | Why code under a license may not be part of a whole, citing the clauses
