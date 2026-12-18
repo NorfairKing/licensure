@@ -3,6 +3,8 @@
 
 module Licensure.LicenseNameSpec (spec) where
 
+import Data.Char (toLower)
+import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.LicenseName
 import Test.Syd
@@ -51,6 +53,29 @@ spec = do
 
     it "spells every known license differently" $
       map (parseLicenseName . renderLicenseName) knownLicenseNames `shouldBe` knownLicenseNames
+
+    -- [check:tag GoldenLicenseNames] Mutation is off for the code that refers to this,
+    -- because this covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "reads every license it knows, every identifier SPDX deprecated, and every exception it knows or not, as it says" $
+      pureGoldenStringFile "test_resources/license-names.txt" $
+        unlines
+          [ concat [Text.unpack name, ": ", show (parseLicenseName name), if isValid (parseLicenseName name) then "" else " (invalid)"]
+          | name <-
+              map renderLicenseName knownLicenseNames
+                ++ ["GPL-2.0", "GPL-3.0", "LGPL-2.0", "LGPL-2.1", "LGPL-3.0", "AGPL-3.0", "GPL-1.0+", "GPL-2.0+", "GPL-3.0+", "LGPL-2.0+", "LGPL-2.1+", "LGPL-3.0+"]
+                ++ [ "LicenseRef-Some-Notice",
+                     "LicenseRef-Some-Notice WITH Bison-exception-2.2",
+                     "GPL-2.0-or-later WITH Classpath-exception-2.0",
+                     "GPL-2.0-or-later WITH",
+                     "WITH GCC-exception-2.0"
+                   ]
+          ]
+          ++ unlines
+            [ concat ["another license spelled ", Text.unpack name, if isValid (LicenseNameOther name) then ": valid" else ": invalid"]
+            | name <- map renderLicenseName knownLicenseNames ++ ["LicenseRef-Some-Notice"]
+            ]
 
   describe "parseExceptionName" $ do
     it "reads back every exception renderExceptionName writes" $
@@ -113,3 +138,27 @@ spec = do
     it "reads no license of a file named for none" $
       map licensesNamedBy ["LICENSE", "LICENSE.md", "COPYING", "COPYRIGHT", "NOTICE", "LICENSE-THIRD-PARTY", "README.md"]
         `shouldBe` [[], [], [], [], [], [], []]
+
+    -- [check:tag GoldenLicenseFileNames] Mutation is off for the code that refers to this,
+    -- because this covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "reads the licenses a file is named for, for every license it knows, every alias, and every way of spelling either" $
+      pureGoldenStringFile "test_resources/license-file-names.txt" $
+        unlines
+          [ concat [file, ": ", unwords (map (Text.unpack . renderLicenseName) (licensesNamedBy (Text.pack file)))]
+          | spelled <-
+              map (Text.unpack . renderLicenseName) knownLicenseNames
+                ++ ["APACHE", "APACHE2", "APACHE-2", "BOOST", "BSL", "MPL", "UNICODE", "Apache-2.0_WITH_LLVM-exception", "THIRD-PARTY", ""],
+            file <-
+              [ concat ["LICENSE-", spelled],
+                concat ["LICENCE-", spelled],
+                concat ["COPYING-", spelled],
+                concat [spelled, "-LICENSE"],
+                concat [spelled, "-LICENCE"],
+                concat ["LICENSE.", spelled],
+                concat ["license-", map toLower spelled, ".md"],
+                concat ["LICENSE-", spelled, ".txt"],
+                spelled
+              ]
+          ]

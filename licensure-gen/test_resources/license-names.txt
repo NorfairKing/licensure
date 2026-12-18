@@ -1,0 +1,164 @@
+0BSD: LicenseName0BSD
+AGPL-3.0-only: LicenseNameAGPL3Only
+AGPL-3.0-or-later: LicenseNameAGPL3OrLater
+Apache-2.0: LicenseNameApache2
+Apache-2.0 WITH LLVM-exception: LicenseNameWith LicenseNameApache2 ExceptionNameLLVM
+Beerware: LicenseNameBeerware
+Brian-Gladman-3-Clause: LicenseNameBrianGladman3Clause
+BSD-2-Clause: LicenseNameBSD2Clause
+BSD-3-Clause: LicenseNameBSD3Clause
+BSD-4-Clause: LicenseNameBSD4Clause
+BSD-4-Clause-UC: LicenseNameBSD4ClauseUC
+BSL-1.0: LicenseNameBSL1
+bzip2-1.0.6: LicenseNameBzip2106
+CC0-1.0: LicenseNameCC0
+CC-BY-4.0: LicenseNameCCBY4
+curl: LicenseNameCurl
+GPL-2.0-only: LicenseNameGPL2Only
+GPL-2.0-or-later: LicenseNameGPL2OrLater
+GPL-3.0-only: LicenseNameGPL3Only
+GPL-3.0-or-later: LicenseNameGPL3OrLater
+GPL-3.0-or-later WITH GCC-exception-3.1: LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31
+GPL-2.0-or-later WITH GCC-exception-2.0: LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20
+GPL-2.0-only WITH GCC-exception-2.0: LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20
+LGPL-2.1-or-later WITH GCC-exception-2.0: LicenseNameWith LicenseNameLGPL21OrLater ExceptionNameGCC20
+LicenseRef-HP-SGI-STL: LicenseNameRefHPSGISTL
+LicenseRef-MIT-SIPB: LicenseNameRefMITSIPB
+LicenseRef-RPI-RC4: LicenseNameRefRPIRC4
+LicenseRef-Costello-Punycode: LicenseNameRefCostelloPunycode
+GPL-3.0-or-later WITH Bison-exception-2.2: LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22
+ICU: LicenseNameICU
+dtoa: LicenseNameDtoa
+HPND-Markus-Kuhn: LicenseNameHPNDMarkusKuhn
+ISC: LicenseNameISC
+LGPL-2.0-only: LicenseNameLGPL2Only
+LGPL-2.0-or-later: LicenseNameLGPL2OrLater
+LGPL-2.1-only: LicenseNameLGPL21Only
+LGPL-2.1-or-later: LicenseNameLGPL21OrLater
+LGPL-3.0-only: LicenseNameLGPL3Only
+LGPL-3.0-or-later: LicenseNameLGPL3OrLater
+MIT: LicenseNameMIT
+MIT-0: LicenseNameMIT0
+MPL-2.0: LicenseNameMPL2
+MPL-2.0-no-copyleft-exception: LicenseNameMPL2NoCopyleftException
+NCSA: LicenseNameNCSA
+OFL-1.1: LicenseNameOFL11
+OpenSSL: LicenseNameOpenSSL
+PostgreSQL: LicenseNamePostgreSQL
+publicDomain: LicenseNamePublicDomain
+SunPro: LicenseNameSunPro
+Unicode-3.0: LicenseNameUnicode3
+Unicode-DFS-2016: LicenseNameUnicodeDFS2016
+Unlicense: LicenseNameUnlicense
+WTFPL: LicenseNameWTFPL
+X11: LicenseNameX11
+Zlib: LicenseNameZlib
+Artistic-1.0: LicenseNameArtistic1
+Artistic-1.0-Perl: LicenseNameArtistic1Perl
+Artistic-2.0: LicenseNameArtistic2
+blessing: LicenseNameBlessing
+Boehm-GC: LicenseNameBoehmGC
+BSD-2-Clause-Views: LicenseNameBSD2ClauseViews
+BSD-4.3TAHOE: LicenseNameBSD43Tahoe
+EUPL-1.2: LicenseNameEUPL12
+GPL-1.0-or-later: LicenseNameGPL1OrLater
+Info-ZIP: LicenseNameInfoZIP
+Python-2.0: LicenseNamePython2
+RSA-MD: LicenseNameRSAMD
+Sleepycat: LicenseNameSleepycat
+Spencer-86: LicenseNameSpencer86
+Spencer-99: LicenseNameSpencer99
+TCL: LicenseNameTCL
+TTWL: LicenseNameTTWL
+Unicode-DFS-2015: LicenseNameUnicodeDFS2015
+GPL-2.0: LicenseNameGPL2Only
+GPL-3.0: LicenseNameGPL3Only
+LGPL-2.0: LicenseNameLGPL2Only
+LGPL-2.1: LicenseNameLGPL21Only
+LGPL-3.0: LicenseNameLGPL3Only
+AGPL-3.0: LicenseNameAGPL3Only
+GPL-1.0+: LicenseNameGPL1OrLater
+GPL-2.0+: LicenseNameGPL2OrLater
+GPL-3.0+: LicenseNameGPL3OrLater
+LGPL-2.0+: LicenseNameLGPL2OrLater
+LGPL-2.1+: LicenseNameLGPL21OrLater
+LGPL-3.0+: LicenseNameLGPL3OrLater
+LicenseRef-Some-Notice: LicenseNameOther "LicenseRef-Some-Notice"
+LicenseRef-Some-Notice WITH Bison-exception-2.2: LicenseNameWith (LicenseNameOther "LicenseRef-Some-Notice") ExceptionNameBison22
+GPL-2.0-or-later WITH Classpath-exception-2.0: LicenseNameOther "GPL-2.0-or-later WITH Classpath-exception-2.0"
+GPL-2.0-or-later WITH: LicenseNameOther "GPL-2.0-or-later WITH"
+WITH GCC-exception-2.0: LicenseNameOther "WITH GCC-exception-2.0"
+another license spelled 0BSD: invalid
+another license spelled AGPL-3.0-only: invalid
+another license spelled AGPL-3.0-or-later: invalid
+another license spelled Apache-2.0: invalid
+another license spelled Apache-2.0 WITH LLVM-exception: invalid
+another license spelled Beerware: invalid
+another license spelled Brian-Gladman-3-Clause: invalid
+another license spelled BSD-2-Clause: invalid
+another license spelled BSD-3-Clause: invalid
+another license spelled BSD-4-Clause: invalid
+another license spelled BSD-4-Clause-UC: invalid
+another license spelled BSL-1.0: invalid
+another license spelled bzip2-1.0.6: invalid
+another license spelled CC0-1.0: invalid
+another license spelled CC-BY-4.0: invalid
+another license spelled curl: invalid
+another license spelled GPL-2.0-only: invalid
+another license spelled GPL-2.0-or-later: invalid
+another license spelled GPL-3.0-only: invalid
+another license spelled GPL-3.0-or-later: invalid
+another license spelled GPL-3.0-or-later WITH GCC-exception-3.1: invalid
+another license spelled GPL-2.0-or-later WITH GCC-exception-2.0: invalid
+another license spelled GPL-2.0-only WITH GCC-exception-2.0: invalid
+another license spelled LGPL-2.1-or-later WITH GCC-exception-2.0: invalid
+another license spelled LicenseRef-HP-SGI-STL: invalid
+another license spelled LicenseRef-MIT-SIPB: invalid
+another license spelled LicenseRef-RPI-RC4: invalid
+another license spelled LicenseRef-Costello-Punycode: invalid
+another license spelled GPL-3.0-or-later WITH Bison-exception-2.2: invalid
+another license spelled ICU: invalid
+another license spelled dtoa: invalid
+another license spelled HPND-Markus-Kuhn: invalid
+another license spelled ISC: invalid
+another license spelled LGPL-2.0-only: invalid
+another license spelled LGPL-2.0-or-later: invalid
+another license spelled LGPL-2.1-only: invalid
+another license spelled LGPL-2.1-or-later: invalid
+another license spelled LGPL-3.0-only: invalid
+another license spelled LGPL-3.0-or-later: invalid
+another license spelled MIT: invalid
+another license spelled MIT-0: invalid
+another license spelled MPL-2.0: invalid
+another license spelled MPL-2.0-no-copyleft-exception: invalid
+another license spelled NCSA: invalid
+another license spelled OFL-1.1: invalid
+another license spelled OpenSSL: invalid
+another license spelled PostgreSQL: invalid
+another license spelled publicDomain: invalid
+another license spelled SunPro: invalid
+another license spelled Unicode-3.0: invalid
+another license spelled Unicode-DFS-2016: invalid
+another license spelled Unlicense: invalid
+another license spelled WTFPL: invalid
+another license spelled X11: invalid
+another license spelled Zlib: invalid
+another license spelled Artistic-1.0: invalid
+another license spelled Artistic-1.0-Perl: invalid
+another license spelled Artistic-2.0: invalid
+another license spelled blessing: invalid
+another license spelled Boehm-GC: invalid
+another license spelled BSD-2-Clause-Views: invalid
+another license spelled BSD-4.3TAHOE: invalid
+another license spelled EUPL-1.2: invalid
+another license spelled GPL-1.0-or-later: invalid
+another license spelled Info-ZIP: invalid
+another license spelled Python-2.0: invalid
+another license spelled RSA-MD: invalid
+another license spelled Sleepycat: invalid
+another license spelled Spencer-86: invalid
+another license spelled Spencer-99: invalid
+another license spelled TCL: invalid
+another license spelled TTWL: invalid
+another license spelled Unicode-DFS-2015: invalid
+another license spelled LicenseRef-Some-Notice: valid

@@ -185,6 +185,8 @@ renderObligation = \case
     AttestedNotSoldAlone -> "not-sold-alone"
     AttestedNoEndorsement -> "no-endorsement"
 
+-- [check:ref GoldenObligationTable]
+{-# ANN parseObligation ("DisableMutations" :: String) #-}
 parseObligation :: Text -> Maybe Obligation
 parseObligation = \case
   "notice" -> Just (ObligationShown ShownNotice)
@@ -215,6 +217,9 @@ parseObligation = \case
   "no-endorsement" -> Just (ObligationAttested AttestedNoEndorsement)
   name -> ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
 
+-- [check:ref GoldenObligationTable]
+{-# ANN metBySource ("DisableMutations" :: String) #-}
+
 -- | Whether an obligation is met by the source of a part coming along: its
 -- own, which comes with its patches, and which is what is offered to those
 -- who use it over a network.
@@ -226,6 +231,9 @@ metBySource = \case
   ObligationSourced _ -> True
   ObligationOfProgram _ -> False
   ObligationAttested _ -> False
+
+-- [check:ref GoldenObligationTable]
+{-# ANN partOfSource ("DisableMutations" :: String) #-}
 
 -- | Whether an obligation is owed as part of the source of a part, so that
 -- where that is not owed, such as where it is offered otherwise, neither is
@@ -259,6 +267,8 @@ data Reach
     ReachWhole
   deriving (Eq)
 
+-- [check:ref GoldenObligationTable]
+{-# ANN obligationReach ("DisableMutations" :: String) #-}
 obligationReach :: Obligation -> Reach
 obligationReach = \case
   ObligationShown _ -> ReachPart
@@ -325,6 +335,9 @@ renderOwedObligation = \case
     AttestedNotSoldAlone -> "that it is not sold by itself, nor licensed for a fee of its own"
     AttestedNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
 
+-- [check:ref GoldenObligationTable]
+{-# ANN declarationName ("DisableMutations" :: String) #-}
+
 -- | The name by which a declaration says how we meet an obligation, for one
 -- that no licenses page can meet in every case, and that a declaration can:
 -- under policy.declared for one we attest to, and for one of a program,
@@ -355,6 +368,8 @@ declarationName = \case
     AttestedNotSoldAlone -> "notSoldAlone"
     AttestedNoEndorsement -> "noEndorsement"
 
+-- [check:ref GoldenObligationTable]
+{-# ANN parseDeclarationName ("DisableMutations" :: String) #-}
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
   "relinkable" -> Just (ObligationOfProgram OfProgramRelinkable)

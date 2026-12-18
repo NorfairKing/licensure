@@ -130,7 +130,12 @@ data LicenseName
 instance Validity LicenseName where
   validate license =
     declare "It is spelled the one way it is parsed" $
-      parseLicenseName (renderLicenseName license) == license
+      spelledOneWay license
+
+-- [check:ref GoldenLicenseNames]
+{-# ANN spelledOneWay ("DisableMutations" :: String) #-}
+spelledOneWay :: LicenseName -> Bool
+spelledOneWay license = parseLicenseName (renderLicenseName license) == license
 
 instance HasCodec LicenseName where
   codec = dimapCodec parseLicenseName renderLicenseName codec
@@ -217,6 +222,8 @@ knownLicenseNames =
     LicenseNameUnicodeDFS2015
   ]
 
+-- [check:ref GoldenLicenseNames]
+{-# ANN knownByName ("DisableMutations" :: String) #-}
 knownByName :: Map Text LicenseName
 knownByName = Map.fromList [(renderLicenseName license, license) | license <- knownLicenseNames]
 
@@ -293,6 +300,9 @@ renderLicenseName = \case
   LicenseNameWith license exception -> Text.pack (unwords [Text.unpack (renderLicenseName license), "WITH", Text.unpack (renderExceptionName exception)])
   LicenseNameOther name -> name
 
+-- [check:ref GoldenLicenseNames]
+{-# ANN parseLicenseName ("DisableMutations" :: String) #-}
+
 -- | Total: what licensure does not know is another license.
 parseLicenseName :: Text -> LicenseName
 parseLicenseName name =
@@ -346,6 +356,9 @@ parseExceptionName = \case
   "GCC-exception-3.1" -> Just ExceptionNameGCC31
   "LLVM-exception" -> Just ExceptionNameLLVM
   _ -> Nothing
+
+-- [check:ref GoldenLicenseFileNames]
+{-# ANN licensesNamedBy ("DisableMutations" :: String) #-}
 
 -- | The licenses that a license file's name says it is the text of, such as
 -- LICENSE-MIT or UNLICENSE, where a source holds one for each license it

@@ -222,7 +222,7 @@ data Scope
     ScopeOverride !Text
   deriving (Show)
 
--- The golden test of the scope of every problem covers every case.
+-- [check:ref GoldenProblemScopes]
 {-# ANN problemScope ("DisableMutations" :: String) #-}
 problemScope :: OweProblem -> Scope
 problemScope = \case

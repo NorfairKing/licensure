@@ -1,0 +1,747 @@
+LICENSE-0BSD: 0BSD
+LICENCE-0BSD: 0BSD
+COPYING-0BSD: 0BSD
+0BSD-LICENSE: 0BSD
+0BSD-LICENCE: 0BSD
+LICENSE.0BSD: 0BSD
+license-0bsd.md: 0BSD
+LICENSE-0BSD.txt: 0BSD
+0BSD: 0BSD
+LICENSE-AGPL-3.0-only: AGPL-3.0-only
+LICENCE-AGPL-3.0-only: AGPL-3.0-only
+COPYING-AGPL-3.0-only: AGPL-3.0-only
+AGPL-3.0-only-LICENSE: AGPL-3.0-only
+AGPL-3.0-only-LICENCE: AGPL-3.0-only
+LICENSE.AGPL-3.0-only: AGPL-3.0-only
+license-agpl-3.0-only.md: AGPL-3.0-only
+LICENSE-AGPL-3.0-only.txt: AGPL-3.0-only
+AGPL-3.0-only: AGPL-3.0-only
+LICENSE-AGPL-3.0-or-later: AGPL-3.0-or-later
+LICENCE-AGPL-3.0-or-later: AGPL-3.0-or-later
+COPYING-AGPL-3.0-or-later: AGPL-3.0-or-later
+AGPL-3.0-or-later-LICENSE: AGPL-3.0-or-later
+AGPL-3.0-or-later-LICENCE: AGPL-3.0-or-later
+LICENSE.AGPL-3.0-or-later: AGPL-3.0-or-later
+license-agpl-3.0-or-later.md: AGPL-3.0-or-later
+LICENSE-AGPL-3.0-or-later.txt: AGPL-3.0-or-later
+AGPL-3.0-or-later: AGPL-3.0-or-later
+LICENSE-Apache-2.0: Apache-2.0
+LICENCE-Apache-2.0: Apache-2.0
+COPYING-Apache-2.0: Apache-2.0
+Apache-2.0-LICENSE: Apache-2.0
+Apache-2.0-LICENCE: Apache-2.0
+LICENSE.Apache-2.0: Apache-2.0
+license-apache-2.0.md: Apache-2.0
+LICENSE-Apache-2.0.txt: Apache-2.0
+Apache-2.0: Apache-2.0
+LICENSE-Apache-2.0 WITH LLVM-exception: Apache-2.0 WITH LLVM-exception
+LICENCE-Apache-2.0 WITH LLVM-exception: Apache-2.0 WITH LLVM-exception
+COPYING-Apache-2.0 WITH LLVM-exception: Apache-2.0 WITH LLVM-exception
+Apache-2.0 WITH LLVM-exception-LICENSE: Apache-2.0 WITH LLVM-exception
+Apache-2.0 WITH LLVM-exception-LICENCE: Apache-2.0 WITH LLVM-exception
+LICENSE.Apache-2.0 WITH LLVM-exception: Apache-2.0 WITH LLVM-exception
+license-apache-2.0 with llvm-exception.md: Apache-2.0 WITH LLVM-exception
+LICENSE-Apache-2.0 WITH LLVM-exception.txt: Apache-2.0 WITH LLVM-exception
+Apache-2.0 WITH LLVM-exception: Apache-2.0 WITH LLVM-exception
+LICENSE-Beerware: Beerware
+LICENCE-Beerware: Beerware
+COPYING-Beerware: Beerware
+Beerware-LICENSE: Beerware
+Beerware-LICENCE: Beerware
+LICENSE.Beerware: Beerware
+license-beerware.md: Beerware
+LICENSE-Beerware.txt: Beerware
+Beerware: Beerware
+LICENSE-Brian-Gladman-3-Clause: Brian-Gladman-3-Clause
+LICENCE-Brian-Gladman-3-Clause: Brian-Gladman-3-Clause
+COPYING-Brian-Gladman-3-Clause: Brian-Gladman-3-Clause
+Brian-Gladman-3-Clause-LICENSE: Brian-Gladman-3-Clause
+Brian-Gladman-3-Clause-LICENCE: Brian-Gladman-3-Clause
+LICENSE.Brian-Gladman-3-Clause: Brian-Gladman-3-Clause
+license-brian-gladman-3-clause.md: Brian-Gladman-3-Clause
+LICENSE-Brian-Gladman-3-Clause.txt: Brian-Gladman-3-Clause
+Brian-Gladman-3-Clause: Brian-Gladman-3-Clause
+LICENSE-BSD-2-Clause: BSD-2-Clause
+LICENCE-BSD-2-Clause: BSD-2-Clause
+COPYING-BSD-2-Clause: BSD-2-Clause
+BSD-2-Clause-LICENSE: BSD-2-Clause
+BSD-2-Clause-LICENCE: BSD-2-Clause
+LICENSE.BSD-2-Clause: BSD-2-Clause
+license-bsd-2-clause.md: BSD-2-Clause
+LICENSE-BSD-2-Clause.txt: BSD-2-Clause
+BSD-2-Clause: BSD-2-Clause
+LICENSE-BSD-3-Clause: BSD-3-Clause
+LICENCE-BSD-3-Clause: BSD-3-Clause
+COPYING-BSD-3-Clause: BSD-3-Clause
+BSD-3-Clause-LICENSE: BSD-3-Clause
+BSD-3-Clause-LICENCE: BSD-3-Clause
+LICENSE.BSD-3-Clause: BSD-3-Clause
+license-bsd-3-clause.md: BSD-3-Clause
+LICENSE-BSD-3-Clause.txt: BSD-3-Clause
+BSD-3-Clause: BSD-3-Clause
+LICENSE-BSD-4-Clause: BSD-4-Clause
+LICENCE-BSD-4-Clause: BSD-4-Clause
+COPYING-BSD-4-Clause: BSD-4-Clause
+BSD-4-Clause-LICENSE: BSD-4-Clause
+BSD-4-Clause-LICENCE: BSD-4-Clause
+LICENSE.BSD-4-Clause: BSD-4-Clause
+license-bsd-4-clause.md: BSD-4-Clause
+LICENSE-BSD-4-Clause.txt: BSD-4-Clause
+BSD-4-Clause: BSD-4-Clause
+LICENSE-BSD-4-Clause-UC: BSD-4-Clause-UC
+LICENCE-BSD-4-Clause-UC: BSD-4-Clause-UC
+COPYING-BSD-4-Clause-UC: BSD-4-Clause-UC
+BSD-4-Clause-UC-LICENSE: BSD-4-Clause-UC
+BSD-4-Clause-UC-LICENCE: BSD-4-Clause-UC
+LICENSE.BSD-4-Clause-UC: BSD-4-Clause-UC
+license-bsd-4-clause-uc.md: BSD-4-Clause-UC
+LICENSE-BSD-4-Clause-UC.txt: BSD-4-Clause-UC
+BSD-4-Clause-UC: BSD-4-Clause-UC
+LICENSE-BSL-1.0: BSL-1.0
+LICENCE-BSL-1.0: BSL-1.0
+COPYING-BSL-1.0: BSL-1.0
+BSL-1.0-LICENSE: BSL-1.0
+BSL-1.0-LICENCE: BSL-1.0
+LICENSE.BSL-1.0: BSL-1.0
+license-bsl-1.0.md: BSL-1.0
+LICENSE-BSL-1.0.txt: BSL-1.0
+BSL-1.0: BSL-1.0
+LICENSE-bzip2-1.0.6: bzip2-1.0.6
+LICENCE-bzip2-1.0.6: bzip2-1.0.6
+COPYING-bzip2-1.0.6: bzip2-1.0.6
+bzip2-1.0.6-LICENSE: bzip2-1.0.6
+bzip2-1.0.6-LICENCE: bzip2-1.0.6
+LICENSE.bzip2-1.0.6: bzip2-1.0.6
+license-bzip2-1.0.6.md: bzip2-1.0.6
+LICENSE-bzip2-1.0.6.txt: bzip2-1.0.6
+bzip2-1.0.6: bzip2-1.0.6
+LICENSE-CC0-1.0: CC0-1.0
+LICENCE-CC0-1.0: CC0-1.0
+COPYING-CC0-1.0: CC0-1.0
+CC0-1.0-LICENSE: CC0-1.0
+CC0-1.0-LICENCE: CC0-1.0
+LICENSE.CC0-1.0: CC0-1.0
+license-cc0-1.0.md: CC0-1.0
+LICENSE-CC0-1.0.txt: CC0-1.0
+CC0-1.0: CC0-1.0
+LICENSE-CC-BY-4.0: CC-BY-4.0
+LICENCE-CC-BY-4.0: CC-BY-4.0
+COPYING-CC-BY-4.0: CC-BY-4.0
+CC-BY-4.0-LICENSE: CC-BY-4.0
+CC-BY-4.0-LICENCE: CC-BY-4.0
+LICENSE.CC-BY-4.0: CC-BY-4.0
+license-cc-by-4.0.md: CC-BY-4.0
+LICENSE-CC-BY-4.0.txt: CC-BY-4.0
+CC-BY-4.0: CC-BY-4.0
+LICENSE-curl: curl
+LICENCE-curl: curl
+COPYING-curl: curl
+curl-LICENSE: curl
+curl-LICENCE: curl
+LICENSE.curl: curl
+license-curl.md: curl
+LICENSE-curl.txt: curl
+curl: curl
+LICENSE-GPL-2.0-only: GPL-2.0-only
+LICENCE-GPL-2.0-only: GPL-2.0-only
+COPYING-GPL-2.0-only: GPL-2.0-only
+GPL-2.0-only-LICENSE: GPL-2.0-only
+GPL-2.0-only-LICENCE: GPL-2.0-only
+LICENSE.GPL-2.0-only: GPL-2.0-only
+license-gpl-2.0-only.md: GPL-2.0-only
+LICENSE-GPL-2.0-only.txt: GPL-2.0-only
+GPL-2.0-only: GPL-2.0-only
+LICENSE-GPL-2.0-or-later: GPL-2.0-or-later
+LICENCE-GPL-2.0-or-later: GPL-2.0-or-later
+COPYING-GPL-2.0-or-later: GPL-2.0-or-later
+GPL-2.0-or-later-LICENSE: GPL-2.0-or-later
+GPL-2.0-or-later-LICENCE: GPL-2.0-or-later
+LICENSE.GPL-2.0-or-later: GPL-2.0-or-later
+license-gpl-2.0-or-later.md: GPL-2.0-or-later
+LICENSE-GPL-2.0-or-later.txt: GPL-2.0-or-later
+GPL-2.0-or-later: GPL-2.0-or-later
+LICENSE-GPL-3.0-only: GPL-3.0-only
+LICENCE-GPL-3.0-only: GPL-3.0-only
+COPYING-GPL-3.0-only: GPL-3.0-only
+GPL-3.0-only-LICENSE: GPL-3.0-only
+GPL-3.0-only-LICENCE: GPL-3.0-only
+LICENSE.GPL-3.0-only: GPL-3.0-only
+license-gpl-3.0-only.md: GPL-3.0-only
+LICENSE-GPL-3.0-only.txt: GPL-3.0-only
+GPL-3.0-only: GPL-3.0-only
+LICENSE-GPL-3.0-or-later: GPL-3.0-or-later
+LICENCE-GPL-3.0-or-later: GPL-3.0-or-later
+COPYING-GPL-3.0-or-later: GPL-3.0-or-later
+GPL-3.0-or-later-LICENSE: GPL-3.0-or-later
+GPL-3.0-or-later-LICENCE: GPL-3.0-or-later
+LICENSE.GPL-3.0-or-later: GPL-3.0-or-later
+license-gpl-3.0-or-later.md: GPL-3.0-or-later
+LICENSE-GPL-3.0-or-later.txt: GPL-3.0-or-later
+GPL-3.0-or-later: GPL-3.0-or-later
+LICENSE-GPL-3.0-or-later WITH GCC-exception-3.1: GPL-3.0-or-later WITH GCC-exception-3.1
+LICENCE-GPL-3.0-or-later WITH GCC-exception-3.1: GPL-3.0-or-later WITH GCC-exception-3.1
+COPYING-GPL-3.0-or-later WITH GCC-exception-3.1: GPL-3.0-or-later WITH GCC-exception-3.1
+GPL-3.0-or-later WITH GCC-exception-3.1-LICENSE: GPL-3.0-or-later WITH GCC-exception-3.1
+GPL-3.0-or-later WITH GCC-exception-3.1-LICENCE: GPL-3.0-or-later WITH GCC-exception-3.1
+LICENSE.GPL-3.0-or-later WITH GCC-exception-3.1: GPL-3.0-or-later WITH GCC-exception-3.1
+license-gpl-3.0-or-later with gcc-exception-3.1.md: GPL-3.0-or-later WITH GCC-exception-3.1
+LICENSE-GPL-3.0-or-later WITH GCC-exception-3.1.txt: GPL-3.0-or-later WITH GCC-exception-3.1
+GPL-3.0-or-later WITH GCC-exception-3.1: GPL-3.0-or-later WITH GCC-exception-3.1
+LICENSE-GPL-2.0-or-later WITH GCC-exception-2.0: GPL-2.0-or-later WITH GCC-exception-2.0
+LICENCE-GPL-2.0-or-later WITH GCC-exception-2.0: GPL-2.0-or-later WITH GCC-exception-2.0
+COPYING-GPL-2.0-or-later WITH GCC-exception-2.0: GPL-2.0-or-later WITH GCC-exception-2.0
+GPL-2.0-or-later WITH GCC-exception-2.0-LICENSE: GPL-2.0-or-later WITH GCC-exception-2.0
+GPL-2.0-or-later WITH GCC-exception-2.0-LICENCE: GPL-2.0-or-later WITH GCC-exception-2.0
+LICENSE.GPL-2.0-or-later WITH GCC-exception-2.0: GPL-2.0-or-later WITH GCC-exception-2.0
+license-gpl-2.0-or-later with gcc-exception-2.0.md: GPL-2.0-or-later WITH GCC-exception-2.0
+LICENSE-GPL-2.0-or-later WITH GCC-exception-2.0.txt: GPL-2.0-or-later WITH GCC-exception-2.0
+GPL-2.0-or-later WITH GCC-exception-2.0: GPL-2.0-or-later WITH GCC-exception-2.0
+LICENSE-GPL-2.0-only WITH GCC-exception-2.0: GPL-2.0-only WITH GCC-exception-2.0
+LICENCE-GPL-2.0-only WITH GCC-exception-2.0: GPL-2.0-only WITH GCC-exception-2.0
+COPYING-GPL-2.0-only WITH GCC-exception-2.0: GPL-2.0-only WITH GCC-exception-2.0
+GPL-2.0-only WITH GCC-exception-2.0-LICENSE: GPL-2.0-only WITH GCC-exception-2.0
+GPL-2.0-only WITH GCC-exception-2.0-LICENCE: GPL-2.0-only WITH GCC-exception-2.0
+LICENSE.GPL-2.0-only WITH GCC-exception-2.0: GPL-2.0-only WITH GCC-exception-2.0
+license-gpl-2.0-only with gcc-exception-2.0.md: GPL-2.0-only WITH GCC-exception-2.0
+LICENSE-GPL-2.0-only WITH GCC-exception-2.0.txt: GPL-2.0-only WITH GCC-exception-2.0
+GPL-2.0-only WITH GCC-exception-2.0: GPL-2.0-only WITH GCC-exception-2.0
+LICENSE-LGPL-2.1-or-later WITH GCC-exception-2.0: LGPL-2.1-or-later WITH GCC-exception-2.0
+LICENCE-LGPL-2.1-or-later WITH GCC-exception-2.0: LGPL-2.1-or-later WITH GCC-exception-2.0
+COPYING-LGPL-2.1-or-later WITH GCC-exception-2.0: LGPL-2.1-or-later WITH GCC-exception-2.0
+LGPL-2.1-or-later WITH GCC-exception-2.0-LICENSE: LGPL-2.1-or-later WITH GCC-exception-2.0
+LGPL-2.1-or-later WITH GCC-exception-2.0-LICENCE: LGPL-2.1-or-later WITH GCC-exception-2.0
+LICENSE.LGPL-2.1-or-later WITH GCC-exception-2.0: LGPL-2.1-or-later WITH GCC-exception-2.0
+license-lgpl-2.1-or-later with gcc-exception-2.0.md: LGPL-2.1-or-later WITH GCC-exception-2.0
+LICENSE-LGPL-2.1-or-later WITH GCC-exception-2.0.txt: LGPL-2.1-or-later WITH GCC-exception-2.0
+LGPL-2.1-or-later WITH GCC-exception-2.0: LGPL-2.1-or-later WITH GCC-exception-2.0
+LICENSE-LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
+LICENCE-LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
+COPYING-LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
+LicenseRef-HP-SGI-STL-LICENSE: LicenseRef-HP-SGI-STL
+LicenseRef-HP-SGI-STL-LICENCE: LicenseRef-HP-SGI-STL
+LICENSE.LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
+license-licenseref-hp-sgi-stl.md: LicenseRef-HP-SGI-STL
+LICENSE-LicenseRef-HP-SGI-STL.txt: LicenseRef-HP-SGI-STL
+LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
+LICENSE-LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
+LICENCE-LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
+COPYING-LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
+LicenseRef-MIT-SIPB-LICENSE: LicenseRef-MIT-SIPB
+LicenseRef-MIT-SIPB-LICENCE: LicenseRef-MIT-SIPB
+LICENSE.LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
+license-licenseref-mit-sipb.md: LicenseRef-MIT-SIPB
+LICENSE-LicenseRef-MIT-SIPB.txt: LicenseRef-MIT-SIPB
+LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
+LICENSE-LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
+LICENCE-LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
+COPYING-LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
+LicenseRef-RPI-RC4-LICENSE: LicenseRef-RPI-RC4
+LicenseRef-RPI-RC4-LICENCE: LicenseRef-RPI-RC4
+LICENSE.LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
+license-licenseref-rpi-rc4.md: LicenseRef-RPI-RC4
+LICENSE-LicenseRef-RPI-RC4.txt: LicenseRef-RPI-RC4
+LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
+LICENSE-LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+LICENCE-LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+COPYING-LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+LicenseRef-Costello-Punycode-LICENSE: LicenseRef-Costello-Punycode
+LicenseRef-Costello-Punycode-LICENCE: LicenseRef-Costello-Punycode
+LICENSE.LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+license-licenseref-costello-punycode.md: LicenseRef-Costello-Punycode
+LICENSE-LicenseRef-Costello-Punycode.txt: LicenseRef-Costello-Punycode
+LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+LICENSE-GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
+LICENCE-GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
+COPYING-GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
+GPL-3.0-or-later WITH Bison-exception-2.2-LICENSE: GPL-3.0-or-later WITH Bison-exception-2.2
+GPL-3.0-or-later WITH Bison-exception-2.2-LICENCE: GPL-3.0-or-later WITH Bison-exception-2.2
+LICENSE.GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
+license-gpl-3.0-or-later with bison-exception-2.2.md: GPL-3.0-or-later WITH Bison-exception-2.2
+LICENSE-GPL-3.0-or-later WITH Bison-exception-2.2.txt: GPL-3.0-or-later WITH Bison-exception-2.2
+GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
+LICENSE-ICU: ICU
+LICENCE-ICU: ICU
+COPYING-ICU: ICU
+ICU-LICENSE: ICU
+ICU-LICENCE: ICU
+LICENSE.ICU: ICU
+license-icu.md: ICU
+LICENSE-ICU.txt: ICU
+ICU: ICU
+LICENSE-dtoa: dtoa
+LICENCE-dtoa: dtoa
+COPYING-dtoa: dtoa
+dtoa-LICENSE: dtoa
+dtoa-LICENCE: dtoa
+LICENSE.dtoa: dtoa
+license-dtoa.md: dtoa
+LICENSE-dtoa.txt: dtoa
+dtoa: dtoa
+LICENSE-HPND-Markus-Kuhn: HPND-Markus-Kuhn
+LICENCE-HPND-Markus-Kuhn: HPND-Markus-Kuhn
+COPYING-HPND-Markus-Kuhn: HPND-Markus-Kuhn
+HPND-Markus-Kuhn-LICENSE: HPND-Markus-Kuhn
+HPND-Markus-Kuhn-LICENCE: HPND-Markus-Kuhn
+LICENSE.HPND-Markus-Kuhn: HPND-Markus-Kuhn
+license-hpnd-markus-kuhn.md: HPND-Markus-Kuhn
+LICENSE-HPND-Markus-Kuhn.txt: HPND-Markus-Kuhn
+HPND-Markus-Kuhn: HPND-Markus-Kuhn
+LICENSE-ISC: ISC
+LICENCE-ISC: ISC
+COPYING-ISC: ISC
+ISC-LICENSE: ISC
+ISC-LICENCE: ISC
+LICENSE.ISC: ISC
+license-isc.md: ISC
+LICENSE-ISC.txt: ISC
+ISC: ISC
+LICENSE-LGPL-2.0-only: LGPL-2.0-only
+LICENCE-LGPL-2.0-only: LGPL-2.0-only
+COPYING-LGPL-2.0-only: LGPL-2.0-only
+LGPL-2.0-only-LICENSE: LGPL-2.0-only
+LGPL-2.0-only-LICENCE: LGPL-2.0-only
+LICENSE.LGPL-2.0-only: LGPL-2.0-only
+license-lgpl-2.0-only.md: LGPL-2.0-only
+LICENSE-LGPL-2.0-only.txt: LGPL-2.0-only
+LGPL-2.0-only: LGPL-2.0-only
+LICENSE-LGPL-2.0-or-later: LGPL-2.0-or-later
+LICENCE-LGPL-2.0-or-later: LGPL-2.0-or-later
+COPYING-LGPL-2.0-or-later: LGPL-2.0-or-later
+LGPL-2.0-or-later-LICENSE: LGPL-2.0-or-later
+LGPL-2.0-or-later-LICENCE: LGPL-2.0-or-later
+LICENSE.LGPL-2.0-or-later: LGPL-2.0-or-later
+license-lgpl-2.0-or-later.md: LGPL-2.0-or-later
+LICENSE-LGPL-2.0-or-later.txt: LGPL-2.0-or-later
+LGPL-2.0-or-later: LGPL-2.0-or-later
+LICENSE-LGPL-2.1-only: LGPL-2.1-only
+LICENCE-LGPL-2.1-only: LGPL-2.1-only
+COPYING-LGPL-2.1-only: LGPL-2.1-only
+LGPL-2.1-only-LICENSE: LGPL-2.1-only
+LGPL-2.1-only-LICENCE: LGPL-2.1-only
+LICENSE.LGPL-2.1-only: LGPL-2.1-only
+license-lgpl-2.1-only.md: LGPL-2.1-only
+LICENSE-LGPL-2.1-only.txt: LGPL-2.1-only
+LGPL-2.1-only: LGPL-2.1-only
+LICENSE-LGPL-2.1-or-later: LGPL-2.1-or-later
+LICENCE-LGPL-2.1-or-later: LGPL-2.1-or-later
+COPYING-LGPL-2.1-or-later: LGPL-2.1-or-later
+LGPL-2.1-or-later-LICENSE: LGPL-2.1-or-later
+LGPL-2.1-or-later-LICENCE: LGPL-2.1-or-later
+LICENSE.LGPL-2.1-or-later: LGPL-2.1-or-later
+license-lgpl-2.1-or-later.md: LGPL-2.1-or-later
+LICENSE-LGPL-2.1-or-later.txt: LGPL-2.1-or-later
+LGPL-2.1-or-later: LGPL-2.1-or-later
+LICENSE-LGPL-3.0-only: LGPL-3.0-only
+LICENCE-LGPL-3.0-only: LGPL-3.0-only
+COPYING-LGPL-3.0-only: LGPL-3.0-only
+LGPL-3.0-only-LICENSE: LGPL-3.0-only
+LGPL-3.0-only-LICENCE: LGPL-3.0-only
+LICENSE.LGPL-3.0-only: LGPL-3.0-only
+license-lgpl-3.0-only.md: LGPL-3.0-only
+LICENSE-LGPL-3.0-only.txt: LGPL-3.0-only
+LGPL-3.0-only: LGPL-3.0-only
+LICENSE-LGPL-3.0-or-later: LGPL-3.0-or-later
+LICENCE-LGPL-3.0-or-later: LGPL-3.0-or-later
+COPYING-LGPL-3.0-or-later: LGPL-3.0-or-later
+LGPL-3.0-or-later-LICENSE: LGPL-3.0-or-later
+LGPL-3.0-or-later-LICENCE: LGPL-3.0-or-later
+LICENSE.LGPL-3.0-or-later: LGPL-3.0-or-later
+license-lgpl-3.0-or-later.md: LGPL-3.0-or-later
+LICENSE-LGPL-3.0-or-later.txt: LGPL-3.0-or-later
+LGPL-3.0-or-later: LGPL-3.0-or-later
+LICENSE-MIT: MIT
+LICENCE-MIT: MIT
+COPYING-MIT: MIT
+MIT-LICENSE: MIT
+MIT-LICENCE: MIT
+LICENSE.MIT: MIT
+license-mit.md: MIT
+LICENSE-MIT.txt: MIT
+MIT: MIT
+LICENSE-MIT-0: MIT-0
+LICENCE-MIT-0: MIT-0
+COPYING-MIT-0: MIT-0
+MIT-0-LICENSE: MIT-0
+MIT-0-LICENCE: MIT-0
+LICENSE.MIT-0: MIT-0
+license-mit-0.md: MIT-0
+LICENSE-MIT-0.txt: MIT-0
+MIT-0: MIT-0
+LICENSE-MPL-2.0: MPL-2.0
+LICENCE-MPL-2.0: MPL-2.0
+COPYING-MPL-2.0: MPL-2.0
+MPL-2.0-LICENSE: MPL-2.0
+MPL-2.0-LICENCE: MPL-2.0
+LICENSE.MPL-2.0: MPL-2.0
+license-mpl-2.0.md: MPL-2.0
+LICENSE-MPL-2.0.txt: MPL-2.0
+MPL-2.0: MPL-2.0
+LICENSE-MPL-2.0-no-copyleft-exception: MPL-2.0-no-copyleft-exception
+LICENCE-MPL-2.0-no-copyleft-exception: MPL-2.0-no-copyleft-exception
+COPYING-MPL-2.0-no-copyleft-exception: MPL-2.0-no-copyleft-exception
+MPL-2.0-no-copyleft-exception-LICENSE: MPL-2.0-no-copyleft-exception
+MPL-2.0-no-copyleft-exception-LICENCE: MPL-2.0-no-copyleft-exception
+LICENSE.MPL-2.0-no-copyleft-exception: MPL-2.0-no-copyleft-exception
+license-mpl-2.0-no-copyleft-exception.md: MPL-2.0-no-copyleft-exception
+LICENSE-MPL-2.0-no-copyleft-exception.txt: MPL-2.0-no-copyleft-exception
+MPL-2.0-no-copyleft-exception: MPL-2.0-no-copyleft-exception
+LICENSE-NCSA: NCSA
+LICENCE-NCSA: NCSA
+COPYING-NCSA: NCSA
+NCSA-LICENSE: NCSA
+NCSA-LICENCE: NCSA
+LICENSE.NCSA: NCSA
+license-ncsa.md: NCSA
+LICENSE-NCSA.txt: NCSA
+NCSA: NCSA
+LICENSE-OFL-1.1: OFL-1.1
+LICENCE-OFL-1.1: OFL-1.1
+COPYING-OFL-1.1: OFL-1.1
+OFL-1.1-LICENSE: OFL-1.1
+OFL-1.1-LICENCE: OFL-1.1
+LICENSE.OFL-1.1: OFL-1.1
+license-ofl-1.1.md: OFL-1.1
+LICENSE-OFL-1.1.txt: OFL-1.1
+OFL-1.1: OFL-1.1
+LICENSE-OpenSSL: OpenSSL
+LICENCE-OpenSSL: OpenSSL
+COPYING-OpenSSL: OpenSSL
+OpenSSL-LICENSE: OpenSSL
+OpenSSL-LICENCE: OpenSSL
+LICENSE.OpenSSL: OpenSSL
+license-openssl.md: OpenSSL
+LICENSE-OpenSSL.txt: OpenSSL
+OpenSSL: OpenSSL
+LICENSE-PostgreSQL: PostgreSQL
+LICENCE-PostgreSQL: PostgreSQL
+COPYING-PostgreSQL: PostgreSQL
+PostgreSQL-LICENSE: PostgreSQL
+PostgreSQL-LICENCE: PostgreSQL
+LICENSE.PostgreSQL: PostgreSQL
+license-postgresql.md: PostgreSQL
+LICENSE-PostgreSQL.txt: PostgreSQL
+PostgreSQL: PostgreSQL
+LICENSE-publicDomain: publicDomain
+LICENCE-publicDomain: publicDomain
+COPYING-publicDomain: publicDomain
+publicDomain-LICENSE: publicDomain
+publicDomain-LICENCE: publicDomain
+LICENSE.publicDomain: publicDomain
+license-publicdomain.md: publicDomain
+LICENSE-publicDomain.txt: publicDomain
+publicDomain: publicDomain
+LICENSE-SunPro: SunPro
+LICENCE-SunPro: SunPro
+COPYING-SunPro: SunPro
+SunPro-LICENSE: SunPro
+SunPro-LICENCE: SunPro
+LICENSE.SunPro: SunPro
+license-sunpro.md: SunPro
+LICENSE-SunPro.txt: SunPro
+SunPro: SunPro
+LICENSE-Unicode-3.0: Unicode-3.0
+LICENCE-Unicode-3.0: Unicode-3.0
+COPYING-Unicode-3.0: Unicode-3.0
+Unicode-3.0-LICENSE: Unicode-3.0
+Unicode-3.0-LICENCE: Unicode-3.0
+LICENSE.Unicode-3.0: Unicode-3.0
+license-unicode-3.0.md: Unicode-3.0
+LICENSE-Unicode-3.0.txt: Unicode-3.0
+Unicode-3.0: Unicode-3.0
+LICENSE-Unicode-DFS-2016: Unicode-DFS-2016
+LICENCE-Unicode-DFS-2016: Unicode-DFS-2016
+COPYING-Unicode-DFS-2016: Unicode-DFS-2016
+Unicode-DFS-2016-LICENSE: Unicode-DFS-2016
+Unicode-DFS-2016-LICENCE: Unicode-DFS-2016
+LICENSE.Unicode-DFS-2016: Unicode-DFS-2016
+license-unicode-dfs-2016.md: Unicode-DFS-2016
+LICENSE-Unicode-DFS-2016.txt: Unicode-DFS-2016
+Unicode-DFS-2016: Unicode-DFS-2016
+LICENSE-Unlicense: Unlicense
+LICENCE-Unlicense: Unlicense
+COPYING-Unlicense: Unlicense
+Unlicense-LICENSE: Unlicense
+Unlicense-LICENCE: Unlicense
+LICENSE.Unlicense: Unlicense
+license-unlicense.md: Unlicense
+LICENSE-Unlicense.txt: Unlicense
+Unlicense: Unlicense
+LICENSE-WTFPL: WTFPL
+LICENCE-WTFPL: WTFPL
+COPYING-WTFPL: WTFPL
+WTFPL-LICENSE: WTFPL
+WTFPL-LICENCE: WTFPL
+LICENSE.WTFPL: WTFPL
+license-wtfpl.md: WTFPL
+LICENSE-WTFPL.txt: WTFPL
+WTFPL: WTFPL
+LICENSE-X11: X11
+LICENCE-X11: X11
+COPYING-X11: X11
+X11-LICENSE: X11
+X11-LICENCE: X11
+LICENSE.X11: X11
+license-x11.md: X11
+LICENSE-X11.txt: X11
+X11: X11
+LICENSE-Zlib: Zlib
+LICENCE-Zlib: Zlib
+COPYING-Zlib: Zlib
+Zlib-LICENSE: Zlib
+Zlib-LICENCE: Zlib
+LICENSE.Zlib: Zlib
+license-zlib.md: Zlib
+LICENSE-Zlib.txt: Zlib
+Zlib: Zlib
+LICENSE-Artistic-1.0: Artistic-1.0
+LICENCE-Artistic-1.0: Artistic-1.0
+COPYING-Artistic-1.0: Artistic-1.0
+Artistic-1.0-LICENSE: Artistic-1.0
+Artistic-1.0-LICENCE: Artistic-1.0
+LICENSE.Artistic-1.0: Artistic-1.0
+license-artistic-1.0.md: Artistic-1.0
+LICENSE-Artistic-1.0.txt: Artistic-1.0
+Artistic-1.0: Artistic-1.0
+LICENSE-Artistic-1.0-Perl: Artistic-1.0-Perl
+LICENCE-Artistic-1.0-Perl: Artistic-1.0-Perl
+COPYING-Artistic-1.0-Perl: Artistic-1.0-Perl
+Artistic-1.0-Perl-LICENSE: Artistic-1.0-Perl
+Artistic-1.0-Perl-LICENCE: Artistic-1.0-Perl
+LICENSE.Artistic-1.0-Perl: Artistic-1.0-Perl
+license-artistic-1.0-perl.md: Artistic-1.0-Perl
+LICENSE-Artistic-1.0-Perl.txt: Artistic-1.0-Perl
+Artistic-1.0-Perl: Artistic-1.0-Perl
+LICENSE-Artistic-2.0: Artistic-2.0
+LICENCE-Artistic-2.0: Artistic-2.0
+COPYING-Artistic-2.0: Artistic-2.0
+Artistic-2.0-LICENSE: Artistic-2.0
+Artistic-2.0-LICENCE: Artistic-2.0
+LICENSE.Artistic-2.0: Artistic-2.0
+license-artistic-2.0.md: Artistic-2.0
+LICENSE-Artistic-2.0.txt: Artistic-2.0
+Artistic-2.0: Artistic-2.0
+LICENSE-blessing: blessing
+LICENCE-blessing: blessing
+COPYING-blessing: blessing
+blessing-LICENSE: blessing
+blessing-LICENCE: blessing
+LICENSE.blessing: blessing
+license-blessing.md: blessing
+LICENSE-blessing.txt: blessing
+blessing: blessing
+LICENSE-Boehm-GC: Boehm-GC
+LICENCE-Boehm-GC: Boehm-GC
+COPYING-Boehm-GC: Boehm-GC
+Boehm-GC-LICENSE: Boehm-GC
+Boehm-GC-LICENCE: Boehm-GC
+LICENSE.Boehm-GC: Boehm-GC
+license-boehm-gc.md: Boehm-GC
+LICENSE-Boehm-GC.txt: Boehm-GC
+Boehm-GC: Boehm-GC
+LICENSE-BSD-2-Clause-Views: BSD-2-Clause-Views
+LICENCE-BSD-2-Clause-Views: BSD-2-Clause-Views
+COPYING-BSD-2-Clause-Views: BSD-2-Clause-Views
+BSD-2-Clause-Views-LICENSE: BSD-2-Clause-Views
+BSD-2-Clause-Views-LICENCE: BSD-2-Clause-Views
+LICENSE.BSD-2-Clause-Views: BSD-2-Clause-Views
+license-bsd-2-clause-views.md: BSD-2-Clause-Views
+LICENSE-BSD-2-Clause-Views.txt: BSD-2-Clause-Views
+BSD-2-Clause-Views: BSD-2-Clause-Views
+LICENSE-BSD-4.3TAHOE: BSD-4.3TAHOE
+LICENCE-BSD-4.3TAHOE: BSD-4.3TAHOE
+COPYING-BSD-4.3TAHOE: BSD-4.3TAHOE
+BSD-4.3TAHOE-LICENSE: BSD-4.3TAHOE
+BSD-4.3TAHOE-LICENCE: BSD-4.3TAHOE
+LICENSE.BSD-4.3TAHOE: BSD-4.3TAHOE
+license-bsd-4.3tahoe.md: BSD-4.3TAHOE
+LICENSE-BSD-4.3TAHOE.txt: BSD-4.3TAHOE
+BSD-4.3TAHOE: BSD-4.3TAHOE
+LICENSE-EUPL-1.2: EUPL-1.2
+LICENCE-EUPL-1.2: EUPL-1.2
+COPYING-EUPL-1.2: EUPL-1.2
+EUPL-1.2-LICENSE: EUPL-1.2
+EUPL-1.2-LICENCE: EUPL-1.2
+LICENSE.EUPL-1.2: EUPL-1.2
+license-eupl-1.2.md: EUPL-1.2
+LICENSE-EUPL-1.2.txt: EUPL-1.2
+EUPL-1.2: EUPL-1.2
+LICENSE-GPL-1.0-or-later: GPL-1.0-or-later
+LICENCE-GPL-1.0-or-later: GPL-1.0-or-later
+COPYING-GPL-1.0-or-later: GPL-1.0-or-later
+GPL-1.0-or-later-LICENSE: GPL-1.0-or-later
+GPL-1.0-or-later-LICENCE: GPL-1.0-or-later
+LICENSE.GPL-1.0-or-later: GPL-1.0-or-later
+license-gpl-1.0-or-later.md: GPL-1.0-or-later
+LICENSE-GPL-1.0-or-later.txt: GPL-1.0-or-later
+GPL-1.0-or-later: GPL-1.0-or-later
+LICENSE-Info-ZIP: Info-ZIP
+LICENCE-Info-ZIP: Info-ZIP
+COPYING-Info-ZIP: Info-ZIP
+Info-ZIP-LICENSE: Info-ZIP
+Info-ZIP-LICENCE: Info-ZIP
+LICENSE.Info-ZIP: Info-ZIP
+license-info-zip.md: Info-ZIP
+LICENSE-Info-ZIP.txt: Info-ZIP
+Info-ZIP: Info-ZIP
+LICENSE-Python-2.0: Python-2.0
+LICENCE-Python-2.0: Python-2.0
+COPYING-Python-2.0: Python-2.0
+Python-2.0-LICENSE: Python-2.0
+Python-2.0-LICENCE: Python-2.0
+LICENSE.Python-2.0: Python-2.0
+license-python-2.0.md: Python-2.0
+LICENSE-Python-2.0.txt: Python-2.0
+Python-2.0: Python-2.0
+LICENSE-RSA-MD: 
+LICENCE-RSA-MD: 
+COPYING-RSA-MD: 
+RSA-MD-LICENSE: RSA-MD
+RSA-MD-LICENCE: RSA-MD
+LICENSE.RSA-MD: 
+license-rsa-md.md: RSA-MD
+LICENSE-RSA-MD.txt: RSA-MD
+RSA-MD: 
+LICENSE-Sleepycat: Sleepycat
+LICENCE-Sleepycat: Sleepycat
+COPYING-Sleepycat: Sleepycat
+Sleepycat-LICENSE: Sleepycat
+Sleepycat-LICENCE: Sleepycat
+LICENSE.Sleepycat: Sleepycat
+license-sleepycat.md: Sleepycat
+LICENSE-Sleepycat.txt: Sleepycat
+Sleepycat: Sleepycat
+LICENSE-Spencer-86: Spencer-86
+LICENCE-Spencer-86: Spencer-86
+COPYING-Spencer-86: Spencer-86
+Spencer-86-LICENSE: Spencer-86
+Spencer-86-LICENCE: Spencer-86
+LICENSE.Spencer-86: Spencer-86
+license-spencer-86.md: Spencer-86
+LICENSE-Spencer-86.txt: Spencer-86
+Spencer-86: Spencer-86
+LICENSE-Spencer-99: Spencer-99
+LICENCE-Spencer-99: Spencer-99
+COPYING-Spencer-99: Spencer-99
+Spencer-99-LICENSE: Spencer-99
+Spencer-99-LICENCE: Spencer-99
+LICENSE.Spencer-99: Spencer-99
+license-spencer-99.md: Spencer-99
+LICENSE-Spencer-99.txt: Spencer-99
+Spencer-99: Spencer-99
+LICENSE-TCL: TCL
+LICENCE-TCL: TCL
+COPYING-TCL: TCL
+TCL-LICENSE: TCL
+TCL-LICENCE: TCL
+LICENSE.TCL: TCL
+license-tcl.md: TCL
+LICENSE-TCL.txt: TCL
+TCL: TCL
+LICENSE-TTWL: TTWL
+LICENCE-TTWL: TTWL
+COPYING-TTWL: TTWL
+TTWL-LICENSE: TTWL
+TTWL-LICENCE: TTWL
+LICENSE.TTWL: TTWL
+license-ttwl.md: TTWL
+LICENSE-TTWL.txt: TTWL
+TTWL: TTWL
+LICENSE-Unicode-DFS-2015: Unicode-DFS-2015
+LICENCE-Unicode-DFS-2015: Unicode-DFS-2015
+COPYING-Unicode-DFS-2015: Unicode-DFS-2015
+Unicode-DFS-2015-LICENSE: Unicode-DFS-2015
+Unicode-DFS-2015-LICENCE: Unicode-DFS-2015
+LICENSE.Unicode-DFS-2015: Unicode-DFS-2015
+license-unicode-dfs-2015.md: Unicode-DFS-2015
+LICENSE-Unicode-DFS-2015.txt: Unicode-DFS-2015
+Unicode-DFS-2015: Unicode-DFS-2015
+LICENSE-APACHE: Apache-2.0
+LICENCE-APACHE: Apache-2.0
+COPYING-APACHE: Apache-2.0
+APACHE-LICENSE: Apache-2.0
+APACHE-LICENCE: Apache-2.0
+LICENSE.APACHE: Apache-2.0
+license-apache.md: Apache-2.0
+LICENSE-APACHE.txt: Apache-2.0
+APACHE: Apache-2.0
+LICENSE-APACHE2: Apache-2.0
+LICENCE-APACHE2: Apache-2.0
+COPYING-APACHE2: Apache-2.0
+APACHE2-LICENSE: Apache-2.0
+APACHE2-LICENCE: Apache-2.0
+LICENSE.APACHE2: Apache-2.0
+license-apache2.md: Apache-2.0
+LICENSE-APACHE2.txt: Apache-2.0
+APACHE2: Apache-2.0
+LICENSE-APACHE-2: Apache-2.0
+LICENCE-APACHE-2: Apache-2.0
+COPYING-APACHE-2: Apache-2.0
+APACHE-2-LICENSE: Apache-2.0
+APACHE-2-LICENCE: Apache-2.0
+LICENSE.APACHE-2: Apache-2.0
+license-apache-2.md: Apache-2.0
+LICENSE-APACHE-2.txt: Apache-2.0
+APACHE-2: Apache-2.0
+LICENSE-BOOST: BSL-1.0
+LICENCE-BOOST: BSL-1.0
+COPYING-BOOST: BSL-1.0
+BOOST-LICENSE: BSL-1.0
+BOOST-LICENCE: BSL-1.0
+LICENSE.BOOST: BSL-1.0
+license-boost.md: BSL-1.0
+LICENSE-BOOST.txt: BSL-1.0
+BOOST: BSL-1.0
+LICENSE-BSL: BSL-1.0
+LICENCE-BSL: BSL-1.0
+COPYING-BSL: BSL-1.0
+BSL-LICENSE: BSL-1.0
+BSL-LICENCE: BSL-1.0
+LICENSE.BSL: BSL-1.0
+license-bsl.md: BSL-1.0
+LICENSE-BSL.txt: BSL-1.0
+BSL: BSL-1.0
+LICENSE-MPL: MPL-2.0
+LICENCE-MPL: MPL-2.0
+COPYING-MPL: MPL-2.0
+MPL-LICENSE: MPL-2.0
+MPL-LICENCE: MPL-2.0
+LICENSE.MPL: MPL-2.0
+license-mpl.md: MPL-2.0
+LICENSE-MPL.txt: MPL-2.0
+MPL: MPL-2.0
+LICENSE-UNICODE: Unicode-3.0 Unicode-DFS-2016
+LICENCE-UNICODE: Unicode-3.0 Unicode-DFS-2016
+COPYING-UNICODE: Unicode-3.0 Unicode-DFS-2016
+UNICODE-LICENSE: Unicode-3.0 Unicode-DFS-2016
+UNICODE-LICENCE: Unicode-3.0 Unicode-DFS-2016
+LICENSE.UNICODE: Unicode-3.0 Unicode-DFS-2016
+license-unicode.md: Unicode-3.0 Unicode-DFS-2016
+LICENSE-UNICODE.txt: Unicode-3.0 Unicode-DFS-2016
+UNICODE: Unicode-3.0 Unicode-DFS-2016
+LICENSE-Apache-2.0_WITH_LLVM-exception: Apache-2.0 WITH LLVM-exception
+LICENCE-Apache-2.0_WITH_LLVM-exception: Apache-2.0 WITH LLVM-exception
+COPYING-Apache-2.0_WITH_LLVM-exception: Apache-2.0 WITH LLVM-exception
+Apache-2.0_WITH_LLVM-exception-LICENSE: Apache-2.0 WITH LLVM-exception
+Apache-2.0_WITH_LLVM-exception-LICENCE: Apache-2.0 WITH LLVM-exception
+LICENSE.Apache-2.0_WITH_LLVM-exception: Apache-2.0 WITH LLVM-exception
+license-apache-2.0_with_llvm-exception.md: Apache-2.0 WITH LLVM-exception
+LICENSE-Apache-2.0_WITH_LLVM-exception.txt: Apache-2.0 WITH LLVM-exception
+Apache-2.0_WITH_LLVM-exception: Apache-2.0 WITH LLVM-exception
+LICENSE-THIRD-PARTY: 
+LICENCE-THIRD-PARTY: 
+COPYING-THIRD-PARTY: 
+THIRD-PARTY-LICENSE: 
+THIRD-PARTY-LICENCE: 
+LICENSE.THIRD-PARTY: 
+license-third-party.md: 
+LICENSE-THIRD-PARTY.txt: 
+THIRD-PARTY: 
+LICENSE-: 
+LICENCE-: 
+COPYING-: 
+-LICENSE: 
+-LICENCE: 
+LICENSE.: 
+license-.md: 
+LICENSE-.txt: 
+: 

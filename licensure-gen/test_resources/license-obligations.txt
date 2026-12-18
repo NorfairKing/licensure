@@ -5178,3 +5178,143 @@ Some-License, embedded, both, modified, receiving in an advertised consumer prod
 Some-License, embedded, both, modified, over a network: forbids running it, modifying it, combining it with other code
 Some-License, embedded, both, modified, neither: forbids running it, modifying it, combining it with other code
 Some-License, embedded, both, modified, receiving without being charged, advertised to: forbids running it, modifying it, giving copies of it, combining it with other code
+LicenseRef-Notice, static, object, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, static, object, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, static, object, unmodified, over a network: nothing
+LicenseRef-Notice, static, object, unmodified, neither: nothing
+LicenseRef-Notice, static, object, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, static, object, modified, receiving: notice (the policy)
+LicenseRef-Notice, static, object, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, static, object, modified, over a network: nothing
+LicenseRef-Notice, static, object, modified, neither: nothing
+LicenseRef-Notice, static, object, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, dynamic, object, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, dynamic, object, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, dynamic, object, unmodified, over a network: nothing
+LicenseRef-Notice, dynamic, object, unmodified, neither: nothing
+LicenseRef-Notice, dynamic, object, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, dynamic, object, modified, receiving: notice (the policy)
+LicenseRef-Notice, dynamic, object, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, dynamic, object, modified, over a network: nothing
+LicenseRef-Notice, dynamic, object, modified, neither: nothing
+LicenseRef-Notice, dynamic, object, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, unmodified, over a network: nothing
+LicenseRef-Notice, dynamic, with scripts, unmodified, neither: nothing
+LicenseRef-Notice, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, modified, receiving: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, dynamic, with scripts, modified, over a network: nothing
+LicenseRef-Notice, dynamic, with scripts, modified, neither: nothing
+LicenseRef-Notice, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, object, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, object, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, object, unmodified, over a network: nothing
+LicenseRef-Notice, shipped, object, unmodified, neither: nothing
+LicenseRef-Notice, shipped, object, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, object, modified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, object, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, object, modified, over a network: nothing
+LicenseRef-Notice, shipped, object, modified, neither: nothing
+LicenseRef-Notice, shipped, object, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, source, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, source, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, source, unmodified, over a network: nothing
+LicenseRef-Notice, shipped, source, unmodified, neither: nothing
+LicenseRef-Notice, shipped, source, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, source, modified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, source, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, source, modified, over a network: nothing
+LicenseRef-Notice, shipped, source, modified, neither: nothing
+LicenseRef-Notice, shipped, source, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, unmodified, over a network: nothing
+LicenseRef-Notice, shipped, with scripts, unmodified, neither: nothing
+LicenseRef-Notice, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, modified, receiving: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, shipped, with scripts, modified, over a network: nothing
+LicenseRef-Notice, shipped, with scripts, modified, neither: nothing
+LicenseRef-Notice, shipped, with scripts, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, embedded, both, unmodified, receiving: notice (the policy)
+LicenseRef-Notice, embedded, both, unmodified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, embedded, both, unmodified, over a network: nothing
+LicenseRef-Notice, embedded, both, unmodified, neither: nothing
+LicenseRef-Notice, embedded, both, unmodified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Notice, embedded, both, modified, receiving: notice (the policy)
+LicenseRef-Notice, embedded, both, modified, receiving in an advertised consumer product: notice (the policy)
+LicenseRef-Notice, embedded, both, modified, over a network: nothing
+LicenseRef-Notice, embedded, both, modified, neither: nothing
+LicenseRef-Notice, embedded, both, modified, receiving without being charged, advertised to: notice (the policy)
+LicenseRef-Nothing, static, object, unmodified, receiving: nothing
+LicenseRef-Nothing, static, object, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, static, object, unmodified, over a network: nothing
+LicenseRef-Nothing, static, object, unmodified, neither: nothing
+LicenseRef-Nothing, static, object, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, static, object, modified, receiving: nothing
+LicenseRef-Nothing, static, object, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, static, object, modified, over a network: nothing
+LicenseRef-Nothing, static, object, modified, neither: nothing
+LicenseRef-Nothing, static, object, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, dynamic, object, unmodified, receiving: nothing
+LicenseRef-Nothing, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, dynamic, object, unmodified, over a network: nothing
+LicenseRef-Nothing, dynamic, object, unmodified, neither: nothing
+LicenseRef-Nothing, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, dynamic, object, modified, receiving: nothing
+LicenseRef-Nothing, dynamic, object, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, dynamic, object, modified, over a network: nothing
+LicenseRef-Nothing, dynamic, object, modified, neither: nothing
+LicenseRef-Nothing, dynamic, object, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, dynamic, with scripts, unmodified, receiving: nothing
+LicenseRef-Nothing, dynamic, with scripts, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, dynamic, with scripts, unmodified, over a network: nothing
+LicenseRef-Nothing, dynamic, with scripts, unmodified, neither: nothing
+LicenseRef-Nothing, dynamic, with scripts, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, dynamic, with scripts, modified, receiving: nothing
+LicenseRef-Nothing, dynamic, with scripts, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, dynamic, with scripts, modified, over a network: nothing
+LicenseRef-Nothing, dynamic, with scripts, modified, neither: nothing
+LicenseRef-Nothing, dynamic, with scripts, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, object, unmodified, receiving: nothing
+LicenseRef-Nothing, shipped, object, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, object, unmodified, over a network: nothing
+LicenseRef-Nothing, shipped, object, unmodified, neither: nothing
+LicenseRef-Nothing, shipped, object, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, object, modified, receiving: nothing
+LicenseRef-Nothing, shipped, object, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, object, modified, over a network: nothing
+LicenseRef-Nothing, shipped, object, modified, neither: nothing
+LicenseRef-Nothing, shipped, object, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, source, unmodified, receiving: nothing
+LicenseRef-Nothing, shipped, source, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, source, unmodified, over a network: nothing
+LicenseRef-Nothing, shipped, source, unmodified, neither: nothing
+LicenseRef-Nothing, shipped, source, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, source, modified, receiving: nothing
+LicenseRef-Nothing, shipped, source, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, source, modified, over a network: nothing
+LicenseRef-Nothing, shipped, source, modified, neither: nothing
+LicenseRef-Nothing, shipped, source, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, with scripts, unmodified, receiving: nothing
+LicenseRef-Nothing, shipped, with scripts, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, with scripts, unmodified, over a network: nothing
+LicenseRef-Nothing, shipped, with scripts, unmodified, neither: nothing
+LicenseRef-Nothing, shipped, with scripts, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, shipped, with scripts, modified, receiving: nothing
+LicenseRef-Nothing, shipped, with scripts, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, shipped, with scripts, modified, over a network: nothing
+LicenseRef-Nothing, shipped, with scripts, modified, neither: nothing
+LicenseRef-Nothing, shipped, with scripts, modified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, embedded, both, unmodified, receiving: nothing
+LicenseRef-Nothing, embedded, both, unmodified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, embedded, both, unmodified, over a network: nothing
+LicenseRef-Nothing, embedded, both, unmodified, neither: nothing
+LicenseRef-Nothing, embedded, both, unmodified, receiving without being charged, advertised to: nothing
+LicenseRef-Nothing, embedded, both, modified, receiving: nothing
+LicenseRef-Nothing, embedded, both, modified, receiving in an advertised consumer product: nothing
+LicenseRef-Nothing, embedded, both, modified, over a network: nothing
+LicenseRef-Nothing, embedded, both, modified, neither: nothing
+LicenseRef-Nothing, embedded, both, modified, receiving without being charged, advertised to: nothing

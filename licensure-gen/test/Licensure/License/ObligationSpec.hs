@@ -6,6 +6,7 @@ module Licensure.License.ObligationSpec (spec) where
 import Autodocodec
 import Control.Monad ((>=>))
 import Data.Maybe (isJust)
+import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.License.Obligation
 import Licensure.LicenseName
@@ -67,6 +68,33 @@ spec = do
         -- [allow:HsNoCatchAllOwnSum] Every other obligation is to be in the
         -- tables here, so that one added later fails this until it is.
         _ -> obligations `shouldContain` [obligation]
+
+  describe "obligations" $
+    -- [check:tag GoldenObligationTable] Mutation is off for the code that refers to this,
+    -- because this covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "names, reads back and classifies every obligation as it says" $
+      pureGoldenStringFile "test_resources/obligation-table.txt" $
+        unlines
+          ( [ unwords
+                [ concat [Text.unpack (renderObligation obligation), ":"],
+                  concat ["reads back as ", show (parseObligation (renderObligation obligation)), ","],
+                  case obligationReach obligation of
+                    ReachPart -> "reaches the part,"
+                    ReachOurs -> "reaches what is ours,"
+                    ReachWhole -> "reaches the whole,",
+                  concat ["declared as ", show (declarationName obligation), ","],
+                  concat ["whose name reads back as ", show (declarationName obligation >>= parseDeclarationName), ","],
+                  if metBySource obligation then "met by its source," else "not met by its source,",
+                  if partOfSource obligation then "part of its source" else "not part of its source"
+                ]
+            | obligation <- obligations ++ [ObligationOfProgram (OfProgramCombinedUnder (LicenseNameOther "LicenseRef-Some-Notice"))]
+            ]
+              ++ [ concat [Text.unpack name, ": reads as ", show (parseObligation name), ", declares ", show (parseDeclarationName name)]
+                 | name <- ["something-else", "combined-under", "combined-under LicenseRef-Some-Notice", "notice", "relinkable", "advertisingAcknowledgement"]
+                 ]
+          )
 
   describe "parseObligation" $ do
     it "reads back every obligation renderObligation writes" $

@@ -34,7 +34,10 @@ extra-source-files:
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
     test_resources/license-combinations.txt
+    test_resources/license-file-names.txt
+    test_resources/license-names.txt
     test_resources/license-obligations.txt
+    test_resources/license-refusals.txt
     test_resources/licenses-invalid-error/no-embedded.txt
     test_resources/licenses-invalid-error/part-without-name.txt
     test_resources/licenses-invalid-error/sections-as-maps.txt
@@ -62,6 +65,7 @@ extra-source-files:
     test_resources/manifest-invalid/use-embedded.json
     test_resources/manifest-invalid/use-without-reason.json
     test_resources/manifest/full.json
+    test_resources/obligation-table.txt
     test_resources/obligations/example.json
     test_resources/owe-problems.txt
     test_resources/policy/example.json

@@ -158,55 +158,67 @@ spec = do
           [name | name <- knownLicenseNames, Just license <- [licenseFor (LicenseNameWith name exception)], TermsForbidden _ <- [evaluate license activity {activityCommercial = CommercialNone}]]
             `shouldBe` []
 
+    -- [check:tag GoldenLicenseObligations] Mutation is off for the code that refers to this,
+    -- because this covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "knows what every license obliges us to towards every kind of audience, and where it says so" $
-      pureGoldenStringFile "test_resources/license-obligations.txt" $
-        unlines
-          [ unwords
-              [ concat [Text.unpack (renderLicenseName name), ","],
-                concat [Text.unpack (renderSection use), ","],
-                concat [formName, ","],
-                concat [modifiedName, ","],
-                concat [audienceName, ":"],
-                case evaluate (licenseUnder policy name) (activityOf use form partModified audience) {activityConveyed = conveyedTo} of
-                  TermsForbidden acts -> unwords ["forbids", List.intercalate ", " (map (Text.unpack . renderAct) (NE.toList acts))]
-                  TermsPermitted [] -> "nothing"
-                  TermsPermitted activations ->
-                    unwords
-                      [ concat [Text.unpack (renderObligation (activationObligation activation)), " (", Text.unpack (activationCitation activation), ")"]
-                      | activation <- activations
-                      ]
+      let declaring =
+            policy
+              { policyLicenseTerms =
+                  Map.fromList
+                    [ ("LicenseRef-Notice", LicenseTerms AsksNotice "It asks that its notice be kept."),
+                      ("LicenseRef-Nothing", LicenseTerms AsksNothing "It asks nothing.")
+                    ]
+              }
+       in pureGoldenStringFile "test_resources/license-obligations.txt" $
+            unlines
+              [ unwords
+                  [ concat [Text.unpack (renderLicenseName name), ","],
+                    concat [Text.unpack (renderSection use), ","],
+                    concat [formName, ","],
+                    concat [modifiedName, ","],
+                    concat [audienceName, ":"],
+                    case evaluate (licenseUnder declaring name) (activityOf use form partModified audience) {activityConveyed = conveyedTo} of
+                      TermsForbidden acts -> unwords ["forbids", List.intercalate ", " (map (Text.unpack . renderAct) (NE.toList acts))]
+                      TermsPermitted [] -> "nothing"
+                      TermsPermitted activations ->
+                        unwords
+                          [ concat [Text.unpack (renderObligation (activationObligation activation)), " (", Text.unpack (activationCitation activation), ")"]
+                          | activation <- activations
+                          ]
+                  ]
+              | name <- knownLicenseNames ++ [LicenseNameOther "Some-License", LicenseNameOther "LicenseRef-Notice", LicenseNameOther "LicenseRef-Nothing"],
+                (use, formName, form) <-
+                  [ (SectionStatic, "object", FormObject),
+                    (SectionDynamic, "object", FormObject),
+                    (SectionDynamic, "with scripts", FormBoth),
+                    (SectionShipped, "object", FormObject),
+                    (SectionShipped, "source", FormSource),
+                    (SectionShipped, "with scripts", FormBoth),
+                    (SectionEmbedded, "both", FormBoth)
+                  ],
+                (modifiedName, partModified) <- [("unmodified", ModifiedUnchanged), ("modified", ModifiedChanged)],
+                (audienceName, audience, conveyedTo) <-
+                  [ ("receiving", recipients, ConveyedCopies),
+                    ( "receiving in an advertised consumer product",
+                      recipients
+                        { audienceAdvertising = AdvertisingDone,
+                          audienceUserProduct = UserProductIncluded
+                        },
+                      ConveyedCopies
+                    ),
+                    ("over a network", recipients {audienceDelivery = DeliveryService}, ConveyedNothing),
+                    ("neither", recipients, ConveyedNothing),
+                    ( "receiving without being charged, advertised to",
+                      recipients
+                        { audienceCommercial = CommercialNone,
+                          audienceAdvertising = AdvertisingDone
+                        },
+                      ConveyedCopies
+                    )
+                  ]
               ]
-          | name <- knownLicenseNames ++ [LicenseNameOther "Some-License"],
-            (use, formName, form) <-
-              [ (SectionStatic, "object", FormObject),
-                (SectionDynamic, "object", FormObject),
-                (SectionDynamic, "with scripts", FormBoth),
-                (SectionShipped, "object", FormObject),
-                (SectionShipped, "source", FormSource),
-                (SectionShipped, "with scripts", FormBoth),
-                (SectionEmbedded, "both", FormBoth)
-              ],
-            (modifiedName, partModified) <- [("unmodified", ModifiedUnchanged), ("modified", ModifiedChanged)],
-            (audienceName, audience, conveyedTo) <-
-              [ ("receiving", recipients, ConveyedCopies),
-                ( "receiving in an advertised consumer product",
-                  recipients
-                    { audienceAdvertising = AdvertisingDone,
-                      audienceUserProduct = UserProductIncluded
-                    },
-                  ConveyedCopies
-                ),
-                ("over a network", recipients {audienceDelivery = DeliveryService}, ConveyedNothing),
-                ("neither", recipients, ConveyedNothing),
-                ( "receiving without being charged, advertised to",
-                  recipients
-                    { audienceCommercial = CommercialNone,
-                      audienceAdvertising = AdvertisingDone
-                    },
-                  ConveyedCopies
-                )
-              ]
-          ]
 
     it "owes an audience that neither receives nor uses a part nothing for it" $
       forAllValid $ \use ->
@@ -814,6 +826,43 @@ spec = do
         `shouldBe` licenseUnder policy LicenseNameGPL3Only
 
   describe "combinationRefusal" $ do
+    -- [check:tag GoldenLicenseRefusals] Mutation is off for the code that refers to this,
+    -- because this covers every case of it.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "knows what code under every license, in every form, may be part of, and under what else it may be" $
+      let declaring = policy {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")}
+          names = knownLicenseNames ++ [LicenseNameOther "Some-License", LicenseNameOther "LicenseRef-Notice"]
+          renderGrant :: WholeGrant -> String
+          renderGrant grant =
+            concat
+              [ Text.unpack (renderLicenseName (wholeGrantLicense grant)),
+                " ",
+                Text.unpack (wholeGrantCitation grant),
+                " (",
+                case wholeGrantLicenses grant of
+                  WholeLicensesAny -> "any license"
+                  WholeLicensesOnly licenses -> unwords (map (Text.unpack . renderLicenseName) licenses),
+                ")"
+              ]
+       in pureGoldenStringFile "test_resources/license-refusals.txt" $
+            unlines
+              [ concat
+                  [ Text.unpack (renderLicenseName name),
+                    ", ",
+                    formName,
+                    ": part of a whole under ",
+                    unwords [Text.unpack (renderLicenseName target) | (target, Nothing) <- refusals],
+                    concat
+                      [ concat ["; refused as ", Text.unpack (renderLicenseName (refusalLicense refusal)), ", permitted only under: ", List.intercalate ", " (map renderGrant (refusalGrants refusal))]
+                      | refusal <- take 1 [refusal | (_, Just refusal) <- refusals]
+                      ]
+                  ]
+              | name <- names,
+                (formName, form) <- [("object", FormObject), ("source", FormSource), ("both", FormBoth)],
+                let refusals = [(target, combinationRefusal declaring form name target) | target <- names]
+              ]
+
     it "permits code under every license to be part of a whole under that same license" $
       forAllValid $ \form ->
         forAllValid $ \name ->

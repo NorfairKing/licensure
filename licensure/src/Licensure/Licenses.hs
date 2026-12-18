@@ -26,8 +26,7 @@ import Licensure.License.Weak
 import Licensure.LicenseName
 import Licensure.Policy
 
--- The golden test of what every license obliges us to, and the test of which
--- licenses each exception is an exception to, cover every case.
+-- [check:ref GoldenLicenseObligations]
 {-# ANN licenseFor ("DisableMutations" :: String) #-}
 
 -- | What a license licensure knows says, and what one it knows says with an
@@ -117,6 +116,9 @@ exceptionFor = \case
   ExceptionNameGCC31 -> gccException31
   ExceptionNameLLVM -> llvmException
 
+-- [check:ref GoldenLicenseObligations]
+{-# ANN licenseUnder ("DisableMutations" :: String) #-}
+
 -- | What a license says: what licensure knows it says, or else what the
 -- policy declares it asks, or else that it permits nothing, because nobody
 -- has read it.
@@ -132,6 +134,9 @@ licenseUnder policy name = case licenseFor name of
           licenseWholeGrants = [],
           licenseVersions = []
         }
+
+-- [check:ref GoldenLicenseObligations]
+{-# ANN declaredLicense ("DisableMutations" :: String) #-}
 
 -- | A license that the policy declares asks its notice or nothing, which
 -- permits everything.
@@ -159,6 +164,9 @@ data Refusal = Refusal
     refusalGrants :: ![WholeGrant]
   }
   deriving (Show, Eq)
+
+-- [check:ref GoldenLicenseRefusals]
+{-# ANN combinationRefusal ("DisableMutations" :: String) #-}
 
 -- | Why code under one license, in a form, may not be part of a whole offered
 -- under another, if it may not: no clause of any version it
