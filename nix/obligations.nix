@@ -3,10 +3,10 @@
 # Each act is checked as though it were all that is distributed, and the
 # parts of every act are listed once.
 # The build fails on any part whose licences oblige us to what the policy
-# says we cannot do for an audience, on anything in the runtime closure or loaded into an executable
-# it cannot account for, on any package it cannot tell the use of, and on any
-# code of other projects that a part may hold unseen, reporting every problem
-# of each kind at once.
+# says we cannot do for an audience, on anything in the runtime closure or
+# loaded into an executable it cannot account for, on any package it cannot
+# tell the use of, and on any code of other projects that a part may hold
+# unseen, reporting every problem of each kind at once.
 # Each failure says what would resolve it, and an override, wrapper or system
 # library that no longer changes anything is a failure too.
 { lib
@@ -126,21 +126,19 @@ let
   accountedFor = pkg: (parts.${nameOf pkg} or { }) ? opaque;
   rustPackages = builtins.filter (pkg: !(accountedFor pkg)) walk.rust;
 
-  # What cargo metadata says of the crates of a Rust package, asked in the
-  # environment its own build sets up, so with the crates it vendors, for the
-  # platform it is built for and with the features it is built with, and with
-  # the store path of each vendored crate's source.
-  # [ref:CargoMetadata]
   # How a Rust package's build builds its crates, and where it keeps those it
   # vendors, by what its derivation says, as nixpkgs' buildRustPackage and
   # crane set it: the derivation as it is built, because renaming it renames
   # the crates it vendors as well.
+  # The package is one that mkDerivation builds, which keeps its stdenv,
+  # because only such a package can be overridden to ask cargo in its own
+  # environment.
   cargoMetadataArgs = pkg: attrs:
     let
       setTo = value: if isSet value then toString value else null;
     in
     lib.cli.toGNUCommandLineShell { } {
-      target = (pkg.stdenv or { inherit (lib.systems.elaborate "x86_64-linux") hostPlatform; }).hostPlatform.rust.rustcTarget;
+      target = pkg.stdenv.hostPlatform.rust.rustcTarget;
       subdir = setTo (attrs.buildAndTestSubdir or null);
       cargo-build-features = setTo (attrs.cargoBuildFeatures or null);
       cargo-build-no-default-features = setTo (attrs.cargoBuildNoDefaultFeatures or null);
@@ -149,6 +147,11 @@ let
       cargo-vendor-dir = if attrs ? cargoVendorDir && attrs.cargoVendorDir != null then "${attrs.cargoVendorDir}" else null;
     };
 
+  # What cargo metadata says of the crates of a Rust package, asked in the
+  # environment its own build sets up, so with the crates it vendors, for the
+  # platform it is built for and with the features it is built with, and with
+  # the store path of each vendored crate's source.
+  # [ref:CargoMetadata]
   # [tag:OverrideOut] Overriding a package given by one of its outputs, such
   # as its bin, gives that output of the result, which an override that keeps
   # only out lacks, so override its out output instead.

@@ -5,7 +5,8 @@
 { obligations, fulfil, entries }:
 {
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing: each act hands on the runtime closure of the packages it gives
+  # choosing: each act hands on the runtime closure of the packages it gives,
+  # or runs that of the NixOS systems and packages in its runs as a service,
   # to the audiences it names in its to, with the packages that end up in that
   # closure only by being spliced into a script, which no metadata leads to,
   # in its extraRoots.
