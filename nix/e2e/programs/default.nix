@@ -216,7 +216,7 @@ let
             text = sources.smos + "/LICENSE";
             reason = "Its source holds no license file of its own, but its repository holds that of all its packages.";
           };
-        } // pkgs.lib.optionalAttrs (builtins.elem name [ "smos-cursor" ]) {
+        } // pkgs.lib.optionalAttrs (name == "smos-cursor") {
           licenses = {
             are = [ "MIT" ];
             reason = "It declares no license, but the LICENSE of the smos repository it is in is MIT.";
@@ -335,22 +335,22 @@ let
             reason = "It is taken under MIT, and COPYING says it is under Apache-2.0 or MIT, at the recipient's choice.";
           };
         };
-      };
-      parts.pcre2-sys = {
-        versions = [ "0.2.10" ];
-        cSources = {
-          unused = [ "upstream/" ];
-          reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.";
+        pcre2-sys = {
+          versions = [ "0.2.10" ];
+          cSources = {
+            unused = [ "upstream/" ];
+            reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build; rg needs libpcre2-8.so.0.";
+          };
         };
-      };
-      parts.ripgrep = {
-        licenses = {
-          are = [ "Unlicense" ];
-          reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
-        };
-        vendored = {
-          code = [ ];
-          reason = "Its workspace holds only crates of its own; those it depends on are crates of their own.";
+        ripgrep = {
+          licenses = {
+            are = [ "Unlicense" ];
+            reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
+          };
+          vendored = {
+            code = [ ];
+            reason = "Its workspace holds only crates of its own; those it depends on are crates of their own.";
+          };
         };
       };
     };
