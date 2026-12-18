@@ -180,16 +180,8 @@ let
   unversioned = builtins.attrNames (lib.filterAttrs
     (_: part: !(part ? versions) && builtins.any (lib.hasSuffix "/") ((part.cSources.own or [ ]) ++ (part.cSources.unused or [ ])))
     known.parts);
-  nixosSystem = import (pkgs.path + "/nixos/lib/eval-config.nix") {
-    system = "x86_64-linux";
-    modules = [{
-      boot.isContainer = true;
-      system.stateVersion = lib.trivial.release;
-      services.nginx.enable = true;
-      # Nix splices parts of its own into itself that no package of nixpkgs
-      # is, which the users of licensure say what they are of.
-      nix.enable = false;
-    }];
+  nixosSystem = import ../container-system.nix { inherit pkgs; } {
+    services.nginx.enable = true;
   };
 in
 assert lib.assertMsg (unversioned == [ ]) "nix/known.nix: these take a whole directory to be their own without saying of which versions: ${lib.concatStringsSep ", " unversioned}";

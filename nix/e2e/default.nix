@@ -54,19 +54,12 @@ let
     meta = old.meta // { license = lib.licenses.agpl3Only; };
   });
   # A system that runs a program as a service, and little else.
-  servingSystem = program: import (pkgs.path + "/nixos/lib/eval-config.nix") {
-    system = "x86_64-linux";
-    modules = [{
-      boot.isContainer = true;
-      system.stateVersion = "26.11";
-      # Nix splices parts of its own into itself that no package of nixpkgs is.
-      nix.enable = false;
-      documentation.enable = false;
-      systemd.services.served = {
-        wantedBy = [ "multi-user.target" ];
-        serviceConfig.ExecStart = "${program}/bin/tool";
-      };
-    }];
+  servingSystem = program: import ../container-system.nix { inherit pkgs; } {
+    documentation.enable = false;
+    systemd.services.served = {
+      wantedBy = [ "multi-user.target" ];
+      serviceConfig.ExecStart = "${program}/bin/tool";
+    };
   };
 
   libgpl = stdenv.mkDerivation {
