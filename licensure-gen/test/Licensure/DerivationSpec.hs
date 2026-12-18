@@ -4,6 +4,7 @@ module Licensure.DerivationSpec (spec) where
 
 import Control.Monad ((>=>))
 import qualified Data.Map.Strict as Map
+import Data.Text (Text)
 import Licensure.Derivation
 import Licensure.Manifest (StorePath (..))
 import Test.Syd
@@ -54,7 +55,8 @@ spec = do
         `shouldBe` [Nothing, Nothing, Nothing, Nothing]
 
   describe "generatedOutputs" $ do
-    let derivation outputs inputs =
+    let derivation :: [Text] -> [Text] -> Derivation
+        derivation outputs inputs =
           Derivation
             { derivationOutputs = map StorePath outputs,
               derivationFixedness = FixednessFloating,

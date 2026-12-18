@@ -6,6 +6,7 @@ module Licensure.UnpackSpec (spec) where
 
 import Autodocodec
 import qualified Data.Set as Set
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.Manifest
@@ -20,7 +21,8 @@ spec = do
 
   describe "sourcesToUnpack" $
     it "unpacks the source of every Haskell package whole, and of every other package that can be a part, as code, in the runtime closure or used by an override, its top alone" $
-      let package name kind =
+      let package :: Text -> PackageKind -> Package
+          package name kind =
             Package
               { packageKey = Text.concat ["/drv/", name],
                 packageName = name,

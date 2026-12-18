@@ -109,6 +109,7 @@ spec = do
               ("given a user product", recipients {audienceUserProduct = UserProductIncluded}),
               ("not charged", recipients {audienceCommercial = CommercialNone})
             ]
+          licensed :: [Clause] -> License
           licensed clauses =
             License
               { licenseName = LicenseNameMIT,

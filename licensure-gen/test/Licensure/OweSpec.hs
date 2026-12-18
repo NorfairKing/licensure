@@ -6,6 +6,7 @@ import Control.Monad (void)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.License (Act (..), Activation (..), Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), WholeGrant (..), WholeLicenses (..))
@@ -212,7 +213,8 @@ spec = do
         `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["its form", "the code of others it holds", "what overrides it"])], [])
 
   describe "resolveGraph" $ do
-    let node key =
+    let node :: Text -> Package
+        node key =
           Package
             { packageKey = key,
               packageName = key,
@@ -234,7 +236,8 @@ spec = do
               packageCompiler = Nothing,
               packageDirect = False
             }
-    let flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
+    let flags :: [Package] -> [(Text, Bool, Bool)]
+        flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
 
     it "takes what a program of others in the runtime closure links against, and what that hands on and compiles in with it, but is not in the runtime closure itself, to be compiled into it" $
       [ (packageKey package, packageCompiledInto package)
@@ -420,6 +423,7 @@ spec = do
               }
           over = entry "over" LicenseNameMIT UseNone FormSource
           under = entry "under" LicenseNameISC UseShipped FormBoth
+          reasoned :: Text -> PartOverride -> PartOverride
           reasoned reason fields = fields {partOverrideReason = Just reason}
           licensesOnly = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}
           cSourcesOnly = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] [])}
@@ -463,7 +467,8 @@ spec = do
   describe "bestChoice" $ do
     -- What each choice owes: the GPL its source and notice, MIT and Apache
     -- their notice, and CC0 nothing.
-    let owedBy licenses = concat [[ObligationShown ShownNotice | any (`elem` [LicenseNameGPL3Only, LicenseNameMIT, LicenseNameApache2]) licenses], [ObligationSourced SourcedSource | LicenseNameGPL3Only `elem` licenses]]
+    let owedBy :: [LicenseName] -> [Obligation]
+        owedBy licenses = concat [[ObligationShown ShownNotice | any (`elem` [LicenseNameGPL3Only, LicenseNameMIT, LicenseNameApache2]) licenses], [ObligationSourced SourcedSource | LicenseNameGPL3Only `elem` licenses]]
     it "takes nothing where nothing is accepted" $
       bestChoice (const False) owedBy (const True) ([LicenseNameMIT] :| []) `shouldBe` Nothing
 
@@ -476,7 +481,8 @@ spec = do
         `shouldBe` Just [LicenseNameApache2]
 
     it "takes one that asks nothing of the whole a part is in over one that does, then nothing of what is ours, then nothing of its own source, before what its notices cost" $ do
-      let reaching licenses =
+      let reaching :: [LicenseName] -> [Obligation]
+          reaching licenses =
             concat
               [ [ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only) | LicenseNameGPL3Only `elem` licenses],
                 [ObligationOfProgram OfProgramRelinkable | LicenseNameLGPL3Only `elem` licenses],
@@ -653,7 +659,8 @@ spec = do
 
   describe "actView" $
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
-      let package key name links =
+      let package :: Text -> Text -> [Text] -> Package
+          package key name links =
             Package
               { packageKey = key,
                 packageName = name,
@@ -675,12 +682,14 @@ spec = do
                 packageCompiler = Nothing,
                 packageDirect = False
               }
-      let crate key name =
+      let crate :: Text -> Text -> Package
+          crate key name =
             (package key name [])
               { packageKind = PackageKindCrate,
                 packageOutputs = []
               }
-      let boot key name links =
+      let boot :: Text -> Text -> [Text] -> Package
+          boot key name links =
             (package key name links)
               { packageKind = PackageKindBoot,
                 packageOutputs = []
@@ -794,7 +803,8 @@ spec = do
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
-    let package name version licenses =
+    let package :: Text -> Text -> [Expression LicenseName] -> Package
+        package name version licenses =
           Package
             { packageKey = Text.concat ["/drv/", name, "-", version],
               packageName = name,
@@ -816,14 +826,17 @@ spec = do
               packageCompiler = Nothing,
               packageDirect = False
             }
-    let static name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True}
+    let static :: Text -> Package
+        static name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True}
     -- A library that is no Haskell library, with what it holds declared.
-    let cLibrary name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
+    let cLibrary :: Text -> Package
+        cLibrary name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
     let declaredNone = emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}
     -- Inputs in which every Haskell library of the manifest compiles nothing
     -- but Haskell, and every package holds a static archive and object code,
     -- unless the inputs say otherwise.
-    let withSources manifest inputs =
+    let withSources :: Manifest -> OweInputs -> OweInputs
+        withSources manifest inputs =
           inputs
             { oweInputsForeignSources =
                 Map.union
@@ -833,7 +846,8 @@ spec = do
               oweInputsObject = Set.union (oweInputsObject inputs) (Set.fromList [outputPath output | p <- manifestPackages manifest, output <- packageOutputs p])
             }
     -- What one act owes, alone.
-    let alone manifest inputs =
+    let alone :: Manifest -> OweInputs -> Either [OweProblem] Obligations
+        alone manifest inputs =
           obligationsOf
             [ ActView
                 { actViewName = "act",
@@ -841,11 +855,13 @@ spec = do
                   actViewInputs = inputs
                 }
             ]
-    let run manifest inputs = alone manifest (withSources manifest inputs)
+    let run :: Manifest -> OweInputs -> Either [OweProblem] Obligations
+        run manifest inputs = alone manifest (withSources manifest inputs)
     -- What licensure owes for a part found by the walk, used the given way,
     -- with nothing overridden, where it owes the one audience of the default
     -- policy only a notice, its source, or both.
-    let owed name version use licenses notice source =
+    let owed :: Text -> Text -> Section -> [LicenseName] -> Bool -> Bool -> OwedPart
+        owed name version use licenses notice source =
           OwedPart
             { owedPartName = name,
               owedPartVersion = version,
@@ -868,7 +884,8 @@ spec = do
             }
     -- The default policy, declaring how we meet each of the given obligations,
     -- which no licenses page can.
-    let declaring obligations = (manifestPolicy emptyManifest) {policyDeclared = Map.fromList [(obligation, "We do.") | obligation <- obligations]}
+    let declaring :: [Obligation] -> Policy
+        declaring obligations = (manifestPolicy emptyManifest) {policyDeclared = Map.fromList [(obligation, "We do.") | obligation <- obligations]}
     -- What the GPL 2 and 3 ask of a copy in object form of what they cover,
     -- which only a declaration meets.
     let gplDeclared = [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]
@@ -2319,7 +2336,8 @@ spec = do
           ]
 
     it "takes the code of others a part holds to be modified only where the files it is in were changed, where its entry names them" $
-      let manifest files =
+      let manifest :: Maybe [Text] -> Manifest
+          manifest files =
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients,
                 manifestPolicy = Policy (Map.singleton (ObligationAttested AttestedMaterialsAcknowledgement) "Our documentation acknowledges it.") Map.empty,
@@ -2331,6 +2349,7 @@ spec = do
                   ],
                 manifestParts = Map.singleton "util" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "more" [LicenseNameBSD43Tahoe] files] "It holds more of BSD.")}
               }
+          inputs :: Text -> OweInputs
           inputs changed =
             noInputs
               { oweInputsClosure = [StorePath "/nix/store/h-util-1"],
@@ -3393,8 +3412,10 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-library-1", StorePath "/nix/store/h-library-1-bin"]}
         `shouldBe` Left [OweProblemStale "library"]
 
-    let eitherOf first rest = ExpressionOr (ExpressionLeaf first) (fmap ExpressionLeaf rest)
-    let chosen name use licenses notice source from =
+    let eitherOf :: LicenseName -> NonEmpty LicenseName -> Expression LicenseName
+        eitherOf first rest = ExpressionOr (ExpressionLeaf first) (fmap ExpressionLeaf rest)
+    let chosen :: Text -> Section -> [LicenseName] -> Bool -> Bool -> Expression LicenseName -> OwedPart
+        chosen name use licenses notice source from =
           (owed name "1" use licenses notice source) {owedPartChosenFrom = Just from}
 
     it "takes the choice of a part's licenses that asks least of us, and records what it chose from" $
@@ -3562,7 +3583,8 @@ spec = do
           )
 
     it "compiles in a crate that what is distributed links against, without any static archive, and asks whose the foreign files of its source are" $
-      let crate name =
+      let crate :: Text -> Package
+          crate name =
             (static name)
               { packageKind = PackageKindCrate,
                 packageOutputs = []
@@ -3898,7 +3920,8 @@ spec = do
           )
       -- Only what the AGPL asks of the copies they are given, and nothing it
       -- asks of use over a network, is owed them.
-      let undeclared name code =
+      let undeclared :: Text -> Maybe Text -> [OweProblem]
+          undeclared name code =
             [ OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only citation obligation) UnmetUndeclared
             | (citation, obligation) <-
                 [ ("§1 and §6", ObligationAttested AttestedBuildScripts),
@@ -3910,7 +3933,8 @@ spec = do
         `shouldBe` Left (undeclared "holder" (Just "a") ++ undeclared "web" Nothing)
       -- Compiled into what is ours, it owes them what the AGPL asks of what it
       -- is part of besides, but still nothing it asks of use over a network.
-      let compiledIn name code =
+      let compiledIn :: Text -> Maybe Text -> [OweProblem]
+          compiledIn name code =
             undeclared name code
               ++ [ OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
                    OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only "§5(d)" (ObligationOfProgram OfProgramRuntimeNotices)) UnmetUndeclared
@@ -4103,7 +4127,8 @@ spec = do
 
     it "names the act of a problem where there are several, and refuses a part that acts find differently, which one entry could not show" $ do
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
-      let view name licenses =
+      let view :: Text -> [Expression LicenseName] -> ActView
+          view name licenses =
             let manifest = emptyManifest {manifestPackages = [package "tool" "1" licenses]}
              in ActView
                   { actViewName = name,
@@ -4117,7 +4142,8 @@ spec = do
 
     it "says a declaration can go only where no act needs it, once" $ do
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
-      let view name license =
+      let view :: Text -> LicenseName -> ActView
+          view name license =
             let manifest =
                   emptyManifest
                     { manifestPolicy = declaring gplDeclared,
@@ -4139,7 +4165,8 @@ spec = do
               { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
                 manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
               }
-      let view name inputs =
+      let view :: Text -> OweInputs -> ActView
+          view name inputs =
             ActView
               { actViewName = name,
                 actViewManifest = manifest,
@@ -4183,7 +4210,8 @@ spec = do
               { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
                 manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
               }
-      let view name inputs =
+      let view :: Text -> OweInputs -> ActView
+          view name inputs =
             ActView
               { actViewName = name,
                 actViewManifest = manifest,
@@ -4193,7 +4221,8 @@ spec = do
         `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is shipped.")]}])
 
     it "lists a part that two acts find with other sources once, with the sources and the records of the changes of both" $ do
-      let manifest source changes =
+      let manifest :: Text -> Text -> Manifest
+          manifest source changes =
             emptyManifest
               { manifestPackages =
                   [ (package "tool" "1" [ExpressionLeaf LicenseNameMIT])
@@ -4202,7 +4231,8 @@ spec = do
                       }
                   ]
               }
-      let view name source changes =
+      let view :: Text -> Text -> Text -> ActView
+          view name source changes =
             ActView
               { actViewName = name,
                 actViewManifest = manifest source changes,
@@ -4216,7 +4246,8 @@ spec = do
         `shouldBe` Right [(map StorePath ["/src/one", "/src/other"], map StorePath ["/changes/one", "/changes/other"])]
 
     it "refuses a part compiled in that acts find differently, however it is used" $ do
-      let view name license =
+      let view :: Text -> LicenseName -> ActView
+          view name license =
             let manifest = emptyManifest {manifestPackages = [(static "lib") {packageLicenses = [ExpressionLeaf license]}]}
              in ActView
                   { actViewName = name,
@@ -4238,7 +4269,8 @@ spec = do
                   ],
                 manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])}
               }
-      let view name files =
+      let view :: Text -> [Text] -> ActView
+          view name files =
             ActView
               { actViewName = name,
                 actViewManifest = manifest,

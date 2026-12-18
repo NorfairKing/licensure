@@ -17,7 +17,8 @@ spec :: Spec
 spec = do
   genValidSpec @(Expression LicenseName)
 
-  let leaf = ExpressionLeaf
+  let leaf :: LicenseName -> Expression LicenseName
+      leaf = ExpressionLeaf
   let mit = leaf LicenseNameMIT
   let apache = leaf LicenseNameApache2
 

@@ -5,6 +5,7 @@ module Licensure.CargoSpec (spec) where
 import Autodocodec
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Cargo
@@ -13,7 +14,8 @@ import Test.Syd
 
 spec :: Spec
 spec = do
-  let crate crateId name license kinds source =
+  let crate :: Text -> Text -> Maybe Text -> [[Text]] -> Maybe StorePath -> MetadataPackage
+      crate crateId name license kinds source =
         MetadataPackage
           { metadataPackageId = crateId,
             metadataPackageName = name,
@@ -24,8 +26,10 @@ spec = do
             metadataPackageSource = source
           }
   let registry = Just "registry+https://github.com/rust-lang/crates.io-index"
-  let vendored crateId = (crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))) {metadataPackageOrigin = registry}
-  let node crateId deps = MetadataNode crateId [MetadataDep dep kinds | (dep, kinds) <- deps]
+  let vendored :: Text -> MetadataPackage
+      vendored crateId = (crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))) {metadataPackageOrigin = registry}
+  let node :: Text -> [(Text, [Maybe Text])] -> MetadataNode
+      node crateId deps = MetadataNode crateId [MetadataDep dep kinds | (dep, kinds) <- deps]
 
   describe "Metadata" $ do
     let written =
@@ -139,7 +143,8 @@ spec = do
               metadataWorkspaceMembers = ["app"],
               metadataNodes = [node "app" [("dual", [Nothing]), ("odd", [Nothing]), ("unknown", [Nothing])]]
             }
-    let crateOf crateId licenses =
+    let crateOf :: Text -> [Expression LicenseName] -> Package
+        crateOf crateId licenses =
           Package
             { packageKey = Text.concat ["crate:/drv/rust:", crateId],
               packageName = crateId,

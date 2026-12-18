@@ -6,6 +6,7 @@ import qualified Data.ByteString as SB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Data.Text (Text)
 import Licensure
 import Licensure.Ghc
 import Licensure.Manifest
@@ -64,7 +65,8 @@ spec = do
 
   describe "withBootLibraries" $ do
     it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead, each boot library with the record of how GHC's build changes its source" $ do
-      let unit uid depends extra hasCode =
+      let unit :: Text -> [Text] -> [Text] -> Bool -> Unit
+          unit uid depends extra hasCode =
             Unit
               { unitId = uid,
                 unitName = uid,
@@ -74,7 +76,8 @@ spec = do
                 unitExtraLibraries = extra,
                 unitHasCode = hasCode
               }
-      let package key =
+      let package :: Text -> Package
+          package key =
             Package
               { packageKey = key,
                 packageName = key,
@@ -96,7 +99,8 @@ spec = do
                 packageCompiler = Nothing,
                 packageDirect = False
               }
-      let bootPackage uid links =
+      let bootPackage :: Text -> [Text] -> Package
+          bootPackage uid links =
             Package
               { packageKey = bootKey "/drv/ghc" uid,
                 packageName = uid,
@@ -170,7 +174,8 @@ spec = do
                    ]
 
     it "links each Haskell package against the boot libraries of the GHC that builds it, where GHCs share the ids of their units" $ do
-      let unit uid depends =
+      let unit :: Text -> [Text] -> Unit
+          unit uid depends =
             Unit
               { unitId = uid,
                 unitName = uid,
@@ -180,7 +185,8 @@ spec = do
                 unitExtraLibraries = [],
                 unitHasCode = True
               }
-      let bootOf ghc =
+      let bootOf :: Text -> Boot
+          bootOf ghc =
             Boot
               { bootGhc = ghc,
                 bootSources = [],
@@ -189,7 +195,8 @@ spec = do
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
               }
-      let package key ghc =
+      let package :: Text -> Text -> Package
+          package key ghc =
             Package
               { packageKey = key,
                 packageName = key,

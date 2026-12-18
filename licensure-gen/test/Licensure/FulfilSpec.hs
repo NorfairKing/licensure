@@ -3,8 +3,10 @@
 
 module Licensure.FulfilSpec (spec) where
 
+import Data.ByteString (ByteString)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Time.Calendar (fromGregorian)
 import Licensure
@@ -16,7 +18,7 @@ import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Licensure.TestUtils
-import Path (relfile)
+import Path (File, Path, Rel, relfile)
 import Test.Syd
 
 spec :: Spec
@@ -152,7 +154,8 @@ spec = do
               fulfilInputsChanges = Map.empty
             }
     -- A part owing what is given, with a source named for it.
-    let owing name use licenses notice source =
+    let owing :: Text -> Section -> [LicenseName] -> Bool -> Bool -> OwedPart
+        owing name use licenses notice source =
           OwedPart
             { owedPartName = name,
               owedPartVersion = "1",
@@ -173,7 +176,8 @@ spec = do
               owedPartVendored = [],
               owedPartOverridden = []
             }
-    let source rootFiles namedFiles =
+    let source :: [(Text, ByteString)] -> [(Path Rel File, ByteString)] -> Source
+        source rootFiles namedFiles =
           Source
             { sourceRootFiles = rootFiles,
               sourceNamedFiles = Map.fromList namedFiles
@@ -183,6 +187,7 @@ spec = do
 
     it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
+          chosen :: Text -> OwedPart
           chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
             (Obligations [chosen "named", chosen "beside", chosen "unnamed"])
@@ -203,6 +208,7 @@ spec = do
 
     it "lists a part whose licenses left a choice with the license files named for its choice, but for those excluded, or the one license file left" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
+          chosen :: Text -> OwedPart
           chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
             (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone", chosen "excluding", chosen "twice"])
@@ -771,7 +777,8 @@ spec = do
           ]
 
     it "lists what the licenses of each modified part ask of its changes, and only that, from the records of them" $ do
-      let record path patches files editedFiles diffs =
+      let record :: Text -> Maybe [Text] -> [Text] -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
+          record path patches files editedFiles diffs =
             ( StorePath path,
               RecordedChanges
                 { recordedChangesRecord =
@@ -783,7 +790,8 @@ spec = do
                   recordedChangesDiffs = diffs
                 }
             )
-      let modifiedPart name obligations records =
+      let modifiedPart :: Text -> [Obligation] -> [Text] -> OwedPart
+          modifiedPart name obligations records =
             (owing name SectionStatic [LicenseNameMIT] False False)
               { owedPartOwedTo = Map.fromList [("recipients", ObligationShown ShownNotice : obligations), ("others", [])],
                 owedPartChanges = map StorePath records
@@ -853,7 +861,8 @@ spec = do
         `shouldBe` Right noLicenses {licensesStatic = [Part "holder" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
-      let record path editedFiles diffs =
+      let record :: Text -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
+          record path editedFiles diffs =
             ( StorePath path,
               RecordedChanges
                 { recordedChangesRecord =
@@ -865,7 +874,8 @@ spec = do
                   recordedChangesDiffs = diffs
                 }
             )
-      let changedPart name records = (owing name SectionShipped [LicenseNameMPL2] False True) {owedPartChanges = map StorePath records}
+      let changedPart :: Text -> [Text] -> OwedPart
+          changedPart name records = (owing name SectionShipped [LicenseNameMPL2] False True) {owedPartChanges = map StorePath records}
       let given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/given/all"]) "This is all of it.")}
       let inputs =
             noInputs
@@ -950,7 +960,8 @@ spec = do
             }
 
   describe "summariseChanges" $ do
-    let record patches files editedFiles =
+    let record :: Maybe [Text] -> [Text] -> Maybe [Text] -> ChangesRecord
+        record patches files editedFiles =
           ChangesRecord
             { changesRecordPatches = patches,
               changesRecordFiles = files,

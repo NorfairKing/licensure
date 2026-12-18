@@ -9,6 +9,7 @@ import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Cargo
@@ -59,7 +60,8 @@ spec =
         write (sourcesDir </> [relfile|h-n-src/README|]) "read me"
         write (sourcesDir </> [relfile|h-u-src/u.cabal|]) "\255"
         write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
-        let programCabal name = concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nexecutable ", name, "\n  main-is: Main.hs\n  c-sources: ", name, ".c\n"]
+        let programCabal :: String -> String
+            programCabal name = concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nexecutable ", name, "\n  main-is: Main.hs\n  c-sources: ", name, ".c\n"]
         mapM_ (\(dir, name) -> write (sourcesDir </> dir </> [relfile|p.cabal|]) (programCabal name) >> write (sourcesDir </> dir </> [relfile|p.c|]) "") [([reldir|h-p-src|], "p"), ([reldir|h-q-src|], "p"), ([reldir|h-r-src|], "p")]
         let crateWithBuildScript = tmp </> [reldir|store/h-k|]
         write (crateWithBuildScript </> [relfile|Cargo.toml|]) ""
@@ -76,7 +78,8 @@ spec =
         write (crateWithout </> [relfile|l.c|]) ""
         let storePathOf :: Path Abs Dir -> Text.Text
             storePathOf = Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        let package name src =
+        let package :: Text -> Text -> Package
+            package name src =
               Package
                 { packageKey = name,
                   packageName = name,
@@ -197,8 +200,10 @@ spec =
         let givenVendoredFile = tmp </> [relfile|v-NOTICE|]
         writeFile (fromAbsFile givenVendoredFile) "v notice"
         writeFile (fromAbsFile (spdxDir </> [relfile|ISC.txt|])) "ISC text"
-        let storePath path = StorePath (Text.pack (fromAbsFile path))
-        let part name src =
+        let storePath :: Path Abs File -> StorePath
+            storePath path = StorePath (Text.pack (fromAbsFile path))
+        let part :: Text -> Text -> OwedPart
+            part name src =
               OwedPart
                 { owedPartName = name,
                   owedPartVersion = "1",
@@ -292,7 +297,8 @@ spec =
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let manifestFile = tmp </> [relfile|manifest.json|]
-        let cPackage name =
+        let cPackage :: Text -> Package
+            cPackage name =
               Package
                 { packageKey = name,
                   packageName = name,
@@ -396,7 +402,8 @@ spec =
         write (plain </> [relfile|x.c|]) ""
         let storePathOf :: Path Abs Dir -> StorePath
             storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        let crate crateId license kinds dir =
+        let crate :: Text -> Text -> [[Text]] -> Path Abs Dir -> MetadataPackage
+            crate crateId license kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
                   metadataPackageName = crateId,
@@ -527,7 +534,8 @@ spec =
         write unitsFile "lib-1\n\n"
         let libUnitsFile = tmp </> [relfile|store/h-lib-units|]
         write libUnitsFile "exeonly-1\n"
-        let package name kind outputs =
+        let package :: Text -> PackageKind -> [Path Abs Dir] -> Package
+            package name kind outputs =
               Package
                 { packageKey = name,
                   packageName = name,
@@ -606,7 +614,8 @@ spec =
           closure
           scan
         written <- LB.readFile (fromAbsFile outFile)
-        let bootPart name dir =
+        let bootPart :: Text -> Path Rel Dir -> OwedPart
+            bootPart name dir =
               OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
@@ -770,7 +779,8 @@ spec =
         let emptyFile = tmp </> [relfile|empty|]
         writeFile (fromAbsFile emptyFile) ""
         let manifestFile = tmp </> [relfile|manifest.json|]
-        let act closure =
+        let act :: Path Abs File -> Act
+            act closure =
               Act
                 { actRoots = [],
                   actDelivery = DeliveryCopies,
