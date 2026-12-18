@@ -55,16 +55,34 @@ spec = do
     it "diffs what is described of a path before and after, line by line, as one hunk" $
       [ replacedDiff
           "ext/lib"
-          DiffLines {diffLinesLines = [], diffLinesFinalNewline = FinalNewline}
-          DiffLines {diffLinesLines = ["symbolic link to ../lib"], diffLinesFinalNewline = FinalNewline},
+          DiffLines
+            { diffLinesLines = [],
+              diffLinesFinalNewline = FinalNewline
+            }
+          DiffLines
+            { diffLinesLines = ["symbolic link to ../lib"],
+              diffLinesFinalNewline = FinalNewline
+            },
         replacedDiff
           "ext/lib"
-          DiffLines {diffLinesLines = ["symbolic link to old", "second"], diffLinesFinalNewline = FinalNewline}
-          DiffLines {diffLinesLines = ["symbolic link to new"], diffLinesFinalNewline = FinalNewline},
+          DiffLines
+            { diffLinesLines = ["symbolic link to old", "second"],
+              diffLinesFinalNewline = FinalNewline
+            }
+          DiffLines
+            { diffLinesLines = ["symbolic link to new"],
+              diffLinesFinalNewline = FinalNewline
+            },
         replacedDiff
           "gone"
-          DiffLines {diffLinesLines = ["symbolic link to x"], diffLinesFinalNewline = FinalNewline}
-          DiffLines {diffLinesLines = [], diffLinesFinalNewline = FinalNewline}
+          DiffLines
+            { diffLinesLines = ["symbolic link to x"],
+              diffLinesFinalNewline = FinalNewline
+            }
+          DiffLines
+            { diffLinesLines = [],
+              diffLinesFinalNewline = FinalNewline
+            }
       ]
         `shouldBe` [ "--- a/ext/lib\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
                      "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
