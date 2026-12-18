@@ -1,18 +1,23 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.UnpackSpec (spec) where
 
 import Autodocodec
 import qualified Data.Set as Set
 import qualified Data.Text as Text
+import Licensure.Gen ()
 import Licensure.Manifest
 import Licensure.Unpack
 import Path (relfile)
 import Test.Syd
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @Extraction
+
   describe "sourcesToUnpack" $
     it "unpacks the source of every Haskell package whole, and of every other package that can be a part, as code, in the runtime closure or used by an override, its top alone" $
       let package name kind =
@@ -59,7 +64,11 @@ spec = do
       namedFiles ["docs/LICENSE", "./COPYING", "docs/../LICENSE", "docs/", "/etc/passwd", ""]
         `shouldBe` [[relfile|docs/LICENSE|], [relfile|COPYING|]]
 
-  describe "Extraction" $
+  describe "Extraction" $ do
+    it "reads back any value it writes" $
+      forAllValid $ \extraction ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec extraction) `shouldBe` Right (extraction :: Extraction)
+
     -- [check:ref ExtractionFormat]
     it "reads what nix/fulfil.nix writes" $
       eitherDecodeJSONViaCodec "[{\"files\":[\"doc/COPYING\"],\"src\":\"/nix/store/h-a-1.tar.gz\"}]"

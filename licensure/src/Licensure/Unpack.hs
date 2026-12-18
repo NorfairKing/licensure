@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Which sources of the packages found are unpacked, and how far, for both
@@ -24,6 +25,9 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Data.Validity (Validity)
+import Data.Validity.Text ()
+import GHC.Generics (Generic)
 import Licensure.Manifest
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, listDir)
@@ -114,7 +118,9 @@ data Extraction = Extraction
   { extractionSource :: !StorePath,
     extractionFiles :: ![Text]
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity Extraction
 
 instance HasCodec Extraction where
   codec = extractionCodec
