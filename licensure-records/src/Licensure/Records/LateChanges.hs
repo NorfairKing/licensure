@@ -33,7 +33,6 @@ data InstalledFile = InstalledFile
     installedFilePath :: !Text,
     installedFileContents :: !SB.ByteString
   }
-  deriving (Show)
 
 -- | The record of what was edited after the build in what a package installs,
 -- given its store directory: every script that names a path in it, with a

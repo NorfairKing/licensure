@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
@@ -14,6 +15,9 @@ import Control.Monad (forM, forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Text (Text)
+import Data.Validity (Validity)
+import Data.Validity.Text ()
+import GHC.Generics (Generic)
 import Path
 import Path.IO (ensureDir)
 
@@ -29,7 +33,9 @@ data Record = Record
     -- did is not known.
     recordEditedFiles :: !(Maybe [Text])
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity Record
 
 -- [check:ref ChangesRecordFormat]
 instance HasCodec Record where

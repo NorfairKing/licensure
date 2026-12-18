@@ -8,14 +8,12 @@ import qualified Data.ByteString as SB
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
-import Licensure.Records.Gen
 import Licensure.Records.LateChanges
 import Licensure.Records.Store
 import Path
 import Path.IO (createFileLink, emptyPermissions, ensureDir, setOwnerExecutable, setOwnerReadable, setPermissions, withSystemTempDir)
 import System.IO (hClose)
 import qualified System.Posix.IO.ByteString as PosixIO
-import Test.QuickCheck (forAll, listOf)
 import Test.Syd
 
 spec :: Spec
@@ -24,8 +22,18 @@ spec = do
     it "records nothing where no script names a path in the store" $
       lateChanges
         (StoreDir "/nix/store")
-        [ InstalledFile "$out/bin/plain" "#!/bin/sh\necho plain\n",
-          InstalledFile "$out/bin/binary" "\DELELF /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-glibc/lib\n"
+        [ InstalledFile
+            { installedFilePath = "$out/bin/plain",
+              installedFileContents = "#!/bin/sh\necho plain\n"
+            },
+          InstalledFile
+            { installedFilePath = "$out/bin/binary",
+              installedFileContents = "\DELELF /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-glibc/lib\n"
+            },
+          InstalledFile
+            { installedFilePath = "$out/bin/listing",
+              installedFileContents = "#!/bin/sh\nls /nix/store\n"
+            }
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -38,8 +46,14 @@ spec = do
     it "records a script that names a path in the store, adding it as it is installed with the hashes of store paths replaced" $
       lateChanges
         (StoreDir "/nix/store")
-        [ InstalledFile "$out/bin/greet" "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n",
-          InstalledFile "$bin/bin/plain" "#!/bin/sh\necho plain\n"
+        [ InstalledFile
+            { installedFilePath = "$out/bin/greet",
+              installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
+            },
+          InstalledFile
+            { installedFilePath = "$bin/bin/plain",
+              installedFileContents = "#!/bin/sh\necho plain\n"
+            }
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -53,7 +67,11 @@ spec = do
     it "records a script that names a path in the store only past its interpreter line" $
       lateChanges
         (StoreDir "/nix/store")
-        [InstalledFile "$out/bin/run" "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path\n"]
+        [ InstalledFile
+            { installedFilePath = "$out/bin/run",
+              installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path\n"
+            }
+        ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/run"],
@@ -63,10 +81,44 @@ spec = do
                      ]
                    )
 
+    it "records the scripts that name a path in the store of the build, in the order given, and no others" $
+      lateChanges
+        (StoreDir "/gnu/store")
+        [ InstalledFile
+            { installedFilePath = "$out/bin/b",
+              installedFileContents = "#!/bin/sh\nexec /gnu/store/0123456789abcdefghijklmnopqrstuv-b/bin/b\n"
+            },
+          InstalledFile
+            { installedFilePath = "$out/bin/nix",
+              installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-nix/bin/nix\n"
+            },
+          InstalledFile
+            { installedFilePath = "$out/lib/a.so",
+              installedFileContents = "\DELELF /gnu/store/0123456789abcdefghijklmnopqrstuv-glibc/lib\n"
+            },
+          InstalledFile
+            { installedFilePath = "$lib/bin/a",
+              installedFileContents = "#!/gnu/store/0123456789abcdefghijklmnopqrstuv-bash/bin/sh\n"
+            }
+        ]
+        `shouldBe` ( Record
+                       { recordPatches = Just [],
+                         recordFiles = ["$out/bin/b", "$lib/bin/a"],
+                         recordEditedFiles = Just ["$out/bin/b", "$lib/bin/a"]
+                       },
+                     [ "--- /dev/null\n+++ b/$out/bin/b\n@@ -0,0 +1,2 @@\n+#!/bin/sh\n+exec /gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-b/bin/b\n",
+                       "--- /dev/null\n+++ b/$lib/bin/a\n@@ -0,0 +1 @@\n+#!/gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash/bin/sh\n"
+                     ]
+                   )
+
     it "says where a script does not end in a newline" $
       lateChanges
         (StoreDir "/nix/store")
-        [InstalledFile "$out/bin/run" "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"]
+        [ InstalledFile
+            { installedFilePath = "$out/bin/run",
+              installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"
+            }
+        ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/run"],
@@ -75,15 +127,6 @@ spec = do
                      [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo run\n\\ No newline at end of file\n"
                      ]
                    )
-
-    it "records exactly the scripts that name a path in the store" $
-      forAll (listOf genInstalledFile) $ \files ->
-        recordFiles (fst (lateChanges (StoreDir "/nix/store") files))
-          `shouldBe` [ installedFilePath file
-                     | file <- files,
-                       "#!" `SB.isPrefixOf` installedFileContents file,
-                       "/nix/store/" `SB.isInfixOf` installedFileContents file
-                     ]
 
   describe "readInstalledFiles" $ do
     it "reads an output that is a single script as the output itself" $

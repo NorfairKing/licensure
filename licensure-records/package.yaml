@@ -46,6 +46,8 @@ library:
   - text
   - typed-process
   - unix
+  - validity
+  - validity-text
 
 executables:
   licensure-records:
