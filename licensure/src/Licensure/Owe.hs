@@ -950,6 +950,7 @@ data HeldCode = HeldCode
   { heldCodeCode :: !VendoredCode,
     heldCodePaths :: !(Maybe [Text])
   }
+  deriving (Show, Eq)
 
 -- | Whether the code of another project a part holds was changed from what
 -- its authors released: where the paths it is in are known, whether a file
