@@ -26,14 +26,54 @@ spec = do
     it "takes from every record of GHC's the files under the directory of the library, by their paths inside it, without the names of the patches" $
       bootRecord
         "libraries/base"
-        [ (Record (Just ["fix.patch"]) ["libraries/base/A.hs", "libraries/based/B.hs", "rts/C.c"] (Just []), ["a", "b", "c"]),
-          (Record (Just []) ["$out/bin/ghc", "libraries/base/D.hs"] (Just ["$out/bin/ghc"]), ["out", "d"])
+        [ ( Record
+              { recordPatches = Just ["fix.patch"],
+                recordFiles = ["libraries/base/A.hs", "libraries/based/B.hs", "rts/C.c"],
+                recordEditedFiles = Just []
+              },
+            ["a", "b", "c"]
+          ),
+          ( Record
+              { recordPatches = Just [],
+                recordFiles = ["$out/bin/ghc", "libraries/base/D.hs"],
+                recordEditedFiles = Just ["$out/bin/ghc"]
+              },
+            ["out", "d"]
+          )
         ]
-        `shouldBe` (Record Nothing ["A.hs", "D.hs"] Nothing, ["a", "d"])
+        `shouldBe` ( Record
+                       { recordPatches = Nothing,
+                         recordFiles = ["A.hs", "D.hs"],
+                         recordEditedFiles = Nothing
+                       },
+                     ["a", "d"]
+                   )
 
-    it "takes every file for a library at the top of GHC's source" $
-      bootRecord "." [(Record (Just []) ["rts/C.c"] Nothing, ["c"])]
-        `shouldBe` (Record Nothing ["rts/C.c"] Nothing, ["c"])
+    it "takes every file of GHC's source for a library at the top of it, but none of what GHC installs" $
+      bootRecord
+        "."
+        [ ( Record
+              { recordPatches = Just [],
+                recordFiles = ["rts/C.c"],
+                recordEditedFiles = Nothing
+              },
+            ["c"]
+          ),
+          ( Record
+              { recordPatches = Just [],
+                recordFiles = ["$out/bin/ghc"],
+                recordEditedFiles = Just ["$out/bin/ghc"]
+              },
+            ["out"]
+          )
+        ]
+        `shouldBe` ( Record
+                       { recordPatches = Nothing,
+                         recordFiles = ["rts/C.c"],
+                         recordEditedFiles = Nothing
+                       },
+                     ["c"]
+                   )
 
   describe "isLicenseFileName" $
     it "takes licen[cs]e* and copying* in any case for license files" $

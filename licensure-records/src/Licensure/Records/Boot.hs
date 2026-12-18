@@ -44,12 +44,19 @@ confUnitName conf =
 
 -- | The record of how GHC's build changes the source of a boot library, given
 -- the directory of its cabal file inside GHC's source, . for the top of it,
--- and GHC's records, each with its diffs, with each file by its path inside
--- the library's source, as everything else about the library names it.
+-- and GHC's records, each with its diffs, with each file of GHC's source by
+-- its path inside the library's source, as everything else about the library
+-- names it.
 bootRecord :: Text -> [(Record, [SB.ByteString])] -> (Record, [SB.ByteString])
 bootRecord dir records =
   let inside :: Text -> Maybe Text
-      inside file = if dir == "." then Just file else Text.stripPrefix (Text.concat [dir, "/"]) file
+      inside file
+        -- GHC's records of what it edits after its build name what it
+        -- installs by the output that holds it, as $out, which is not in its
+        -- source.
+        | "$" `Text.isPrefixOf` file = Nothing
+        | dir == "." = Just file
+        | otherwise = Text.stripPrefix (Text.concat [dir, "/"]) file
       entries = [(path, diff) | (record, diffs) <- records, (file, diff) <- zip (recordFiles record) diffs, Just path <- [inside file]]
    in ( Record
           { recordPatches = Nothing,
