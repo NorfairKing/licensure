@@ -34,8 +34,14 @@ spec = do
             }
 
     it "takes one with a hash of its output for fixed-output" $
-      fmap derivationFixedness (parseTerm "Derive([(\"out\",\"/nix/store/h-src.tar.gz\",\"sha256\",\"abc\")],[],[],\"builtin\",\"builtin:fetchurl\",[],[])" >>= derivationFrom)
-        `shouldBe` Just FixednessFixed
+      (parseTerm "Derive([(\"out\",\"/nix/store/h-src.tar.gz\",\"sha256\",\"abc\")],[],[],\"builtin\",\"builtin:fetchurl\",[],[])" >>= derivationFrom)
+        `shouldBe` Just
+          Derivation
+            { derivationOutputs = [StorePath "/nix/store/h-src.tar.gz"],
+              derivationFixedness = FixednessFixed,
+              derivationInputs = [],
+              derivationSources = []
+            }
 
     it "reads no derivation of another term, nor of one with outputs, inputs or files it does not know" $
       map

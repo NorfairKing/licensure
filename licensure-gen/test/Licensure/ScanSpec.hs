@@ -99,7 +99,7 @@ spec = do
         createDirLink outside (storePath </> [reldir|etc|])
         createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])
         files <- filesOfStorePath (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
-        map snd files
-          `shouldBe` [ storePath </> [relfile|bin/x|],
-                       other </> [relfile|y|]
+        files
+          `shouldBe` [ (storePath </> [relfile|bin/x|], storePath </> [relfile|bin/x|]),
+                       (storePath </> [relfile|y/y|], other </> [relfile|y|])
                      ]
