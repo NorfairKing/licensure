@@ -14,6 +14,7 @@ module Licensure.Records.Boot
 where
 
 import qualified Data.ByteString as SB
+import Data.Char (isAsciiLower, isAsciiUpper)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Records
@@ -28,7 +29,7 @@ fromCabalTemplate =
         (before, rest)
           | Text.null rest -> before
           | otherwise ->
-              let afterName = Text.dropWhile (`elem` ['A' .. 'Z'] ++ ['a' .. 'z']) (Text.drop (Text.length "@ProjectVersion") rest)
+              let afterName = Text.dropWhile (\c -> isAsciiUpper c || isAsciiLower c) (Text.drop (Text.length "@ProjectVersion") rest)
                in case Text.stripPrefix "@" afterName of
                     Just afterVariable -> Text.concat [before, "0", withoutProjectVersions afterVariable]
                     Nothing -> Text.concat [before, "@ProjectVersion", withoutProjectVersions (Text.drop (Text.length "@ProjectVersion") rest)]

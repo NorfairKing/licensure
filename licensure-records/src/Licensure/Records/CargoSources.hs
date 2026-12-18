@@ -21,6 +21,8 @@ import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Maybe (catMaybes, fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Licensure.Records.FileName
+import Licensure.Records.Store
 import Path
 import Path.IO (canonicalizePath, doesDirExist)
 
@@ -95,12 +97,12 @@ crateSource layout manifest = do
   let dir = Text.dropWhileEnd (/= '/') manifest
   let name = Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') dir)
   let inStore :: Text -> Bool
-      inStore = Text.isPrefixOf "/nix/store/"
+      inStore = isInStore defaultStoreDir
   -- What realpath says of a directory, or the path itself where it is none.
   let real :: Text -> IO Text
       real path = case parseAbsDir (Text.unpack path) of
         Nothing -> pure path
-        Just found -> Text.dropWhileEnd (== '/') . Text.pack . toFilePath <$> canonicalizePath found
+        Just found -> dirText <$> canonicalizePath found
   let isDirectory :: Text -> IO Bool
       isDirectory path = maybe (pure False) doesDirExist (parseAbsDir (Text.unpack path))
   built <- real dir
@@ -108,7 +110,7 @@ crateSource layout manifest = do
     Nothing -> pure Nothing
     Just deps -> do
       isDeps <- isDirectory deps
-      pure (if isDeps then Just (Text.intercalate "/" [cargoLayoutBuildTop layout, Text.drop 33 (Text.takeWhileEnd (/= '/') deps)]) else Nothing)
+      pure (if isDeps then Just (Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]) else Nothing)
   copied <- case (vendorCopy, cargoLayoutCargoDeps layout) of
     (Just copy, Just deps)
       | not (inStore built),

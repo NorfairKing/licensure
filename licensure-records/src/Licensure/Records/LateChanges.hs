@@ -18,10 +18,10 @@ import qualified Data.ByteString as SB
 import Data.Maybe (catMaybes)
 import Data.Text (Text)
 import qualified Data.Text as Text
-import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
 import Licensure.Records.FileName
+import Licensure.Records.Store
 import Path
 import Path.IO (doesDirExist, executable, getPermissions, isSymlink, listDirRecur)
 import System.IO (IOMode (ReadMode), withBinaryFile)
@@ -41,22 +41,21 @@ data InstalledFile = InstalledFile
 -- it was edited is not kept.
 -- The hashes of the store paths in those diffs are replaced by e's, as the
 -- records of the changes before the build replace them.
-lateChanges :: Text -> [InstalledFile] -> (Record, [SB.ByteString])
+lateChanges :: StoreDir -> [InstalledFile] -> (Record, [SB.ByteString])
 lateChanges storeDir files =
-  let storePrefix = TE.encodeUtf8 (Text.concat [storeDir, "/"])
-      edited = [file | file <- files, "#!" `SB.isPrefixOf` installedFileContents file, storePrefix `SB.isInfixOf` installedFileContents file]
+  let edited = [file | file <- files, "#!" `SB.isPrefixOf` installedFileContents file, storeDirPrefix storeDir `SB.isInfixOf` installedFileContents file]
       paths = map installedFilePath edited
    in ( Record
           { recordPatches = Just [],
             recordFiles = paths,
             recordEditedFiles = Just paths
           },
-        map (addedDiff storePrefix) edited
+        map (addedDiff storeDir) edited
       )
 
 -- | A unified diff that adds a file as it is.
-addedDiff :: SB.ByteString -> InstalledFile -> SB.ByteString
-addedDiff storePrefix file =
+addedDiff :: StoreDir -> InstalledFile -> SB.ByteString
+addedDiff storeDir file =
   wholeDiff
     DiffSide
       { diffSideLabel = "/dev/null",
@@ -64,7 +63,7 @@ addedDiff storePrefix file =
       }
     DiffSide
       { diffSideLabel = Text.concat ["b/", installedFilePath file],
-        diffSideLines = diffLines (withoutStoreHashes storePrefix (installedFileContents file))
+        diffSideLines = diffLines (withoutStoreHashes storeDir (installedFileContents file))
       }
 
 -- | The scripts an output installs: the output itself where it is a single

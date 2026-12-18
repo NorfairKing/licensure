@@ -4,8 +4,6 @@
 
 module Licensure.Records.Run (runLicensureRecords) where
 
-import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
-import Control.Exception (try)
 import Control.Monad (forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
@@ -16,7 +14,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
-import Licensure.Records (Record (..), withoutStoreHashes)
+import Licensure.Records (Record (..), readRecord, writeRecord)
 import Licensure.Records.Boot
 import Licensure.Records.CargoSources
 import Licensure.Records.FileName
@@ -24,10 +22,10 @@ import Licensure.Records.Fingerprint
 import Licensure.Records.LateChanges
 import Licensure.Records.OptParse
 import Licensure.Records.Patched
+import Licensure.Records.Store
 import Path
 import Path.IO (copyFile, doesDirExist, ensureDir, forgivingAbsence, isSymlink, listDir, removeFile)
 import System.Exit (ExitCode (..), die)
-import System.IO.Error (isDoesNotExistError)
 import qualified System.Posix.Files as Files
 import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_, setWorkingDir)
 
@@ -57,13 +55,8 @@ runLate settings = do
     case break (== '\t') outputLine of
       (outputName, '\t' : outputPath) -> parseAbsFile outputPath >>= readInstalledFiles (Text.pack outputName)
       _ -> die (unwords ["Not an output name, a tab and a store path:", outputLine])
-  let (record, diffs) = lateChanges (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir (lateSettingsStoreDir settings)))) files
-  let outDir = lateSettingsOutDir settings
-  let diffsDir = outDir </> [reldir|diffs|]
-  ensureDir diffsDir
-  LB.writeFile (fromAbsFile (outDir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
-  forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) ->
-    SB.writeFile (fromAbsDir diffsDir ++ show index) diff
+  let (record, diffs) = lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
+  writeRecord (lateSettingsOutDir settings) record diffs
 
 -- | Notes the source root that unpacking alone leaves, which is wherever its
 -- hooks before unpacking take it, and fingerprints it.
@@ -129,14 +122,17 @@ runPatched settings = do
           Fingerprinted
             { fingerprintedUnpacked = unpacked,
               fingerprintedPatched = patched,
-              fingerprintedAroundPatches = (,) <$> before <*> after
+              fingerprintedAroundPatches = do
+                beforePatches <- before
+                afterPatches <- after
+                pure
+                  AroundPatches
+                    { aroundPatchesBefore = beforePatches,
+                      aroundPatchesAfter = afterPatches
+                    }
             }
-  let outDir = patchedSettingsOutDir settings
-  let diffsDir = outDir </> [reldir|diffs|]
-  ensureDir diffsDir
-  LB.writeFile (fromAbsFile (outDir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
-  let storePrefix = TE.encodeUtf8 (Text.concat [Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir (patchedSettingsStoreDir settings))), "/"])
-  forM_ (zip [0 :: Int ..] (recordFiles record)) $ \(index, file) -> do
+  let storeDir = storeDirOf (patchedSettingsStoreDir settings)
+  diffs <- forM (recordFiles record) $ \file -> do
     let path = Text.unpack file
     let pristinePath = concat [fromAbsDir pristineRootDir, path]
     let patchedPath = concat [fromAbsDir rootDir, path]
@@ -145,7 +141,8 @@ runPatched settings = do
     diff <- case (pristineLink, patchedLink) of
       (Nothing, Nothing) -> diffFiles path pristinePath patchedPath
       _ -> replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
-    SB.writeFile (fromAbsDir diffsDir ++ show index) (withoutStoreHashes storePrefix diff)
+    pure (withoutStoreHashes storeDir diff)
+  writeRecord (patchedSettingsOutDir settings) record diffs
 
 -- | What diff makes of a file before and after the patch phase.
 {-# ANN diffFiles ("DisableMutations" :: String) #-}
@@ -170,12 +167,11 @@ diffFiles path pristinePath patchedPath = do
     -- diff takes a file that is not there for an empty one, so it shows
     -- nothing of one the build creates or removes empty.
     _ | LB.null out -> do
-      pristine <- try (Files.getSymbolicLinkStatus pristinePath)
-      emptyFileDiff (Text.pack path) <$> case pristine of
-        Right _ -> pure EmptyFileChangeRemoved
-        Left statErr
-          | isDoesNotExistError statErr -> pure EmptyFileChangeCreated
-          | otherwise -> ioError statErr
+      pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
+      pure $
+        emptyFileDiff (Text.pack path) $ case pristine of
+          Just _ -> EmptyFileChangeRemoved
+          Nothing -> EmptyFileChangeCreated
     _ -> pure (LB.toStrict out)
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
@@ -189,7 +185,7 @@ runCargoSources settings = do
               cargoFeaturesNoDefaultFeatures = cargoSourcesSettingsNoDefaultFeatures settings,
               cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings
             }
-  output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)] ++ map Text.unpack flags)))
+  output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (concat [["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)], map Text.unpack flags])))
   case JSON.eitherDecode output of
     Left err -> die (unwords ["cargo metadata wrote what is no JSON:", err])
     Right metadata -> do
@@ -212,7 +208,7 @@ runCargoSources settings = do
 runBoot :: BootSettings -> IO ()
 runBoot settings = do
   let source = Text.unpack (bootSettingsSource settings)
-  let ghcName = Text.drop 33 (Text.dropWhileEnd (== '/') (Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir (bootSettingsGhcDir settings))))))
+  let ghcName = stripHash (dirText (bootSettingsGhcDir settings))
   root <- do
     isDirectory <- maybe (pure False) doesDirExist (parseAbsDir source)
     case (isDirectory, parseAbsDir source) of
@@ -233,14 +229,7 @@ runBoot settings = do
     (_, files) <- listDir (dir </> [reldir|lib/package.conf.d|])
     pure (sortOn filename [file | file <- files, fileExtension file == Just ".conf"])
   recordDirs <- mapM parseAbsDir . filter (not . null) . lines =<< readFile (fromAbsFile (bootSettingsRecordsFile settings))
-  records <- forM recordDirs $ \dir -> do
-    decoded <- eitherDecodeJSONViaCodec <$> LB.readFile (fromAbsFile (dir </> [relfile|changes.json|]))
-    case decoded of
-      Left err -> die (unwords ["Could not read the record of changes in", fromAbsDir dir, err])
-      Right record -> do
-        diffs <- forM (zipWith const [0 :: Int ..] (recordFiles record)) $ \index ->
-          SB.readFile (concat [fromAbsDir (dir </> [reldir|diffs|]), show index])
-        pure (record, diffs)
+  records <- mapM readRecord recordDirs
   cabalFiles <- cabalFilesUnder root
   forM_ confs $ \conf -> do
     copyFile conf (outDir </> [reldir|package.conf.d|] </> filename conf)
@@ -267,13 +256,10 @@ runBoot settings = do
           when (not $ any (isLicenseFileName . Text.pack . toFilePath . filename) destFiles) $
             copyFile (root </> [relfile|LICENSE|]) (dest </> [relfile|LICENSE|])
           when (not $ null records) $ do
-            let dir = maybe "." (Text.dropWhileEnd (== '/') . Text.pack . toFilePath) (stripProperPrefix root (parent cabalFile))
+            let dir = maybe "." dirText (stripProperPrefix root (parent cabalFile))
             let (record, diffs) = bootRecord dir records
             changesDir <- ((outDir </> [reldir|changes|]) </>) <$> parseRelDir (Text.unpack name)
-            ensureDir (changesDir </> [reldir|diffs|])
-            LB.writeFile (fromAbsFile (changesDir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
-            forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) ->
-              SB.writeFile (concat [fromAbsDir (changesDir </> [reldir|diffs|]), show index]) diff
+            writeRecord changesDir record diffs
         found ->
           die (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show (length found), ":"], unwords (map fromAbsFile found)])
 
@@ -284,7 +270,7 @@ cabalFilesUnder :: Path Abs Dir -> IO [Path Abs File]
 cabalFilesUnder root =
   let pruned :: Path Abs Dir -> Bool
       pruned dir =
-        let name = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir)))
+        let name = dirText (dirname dir)
          in "testsuite" `Text.isSuffixOf` name
               || "tests" `Text.isSuffixOf` name
               || (parent dir == root && name `elem` ["nofib", "hadrian", "linters", ".gitlab"])
@@ -294,5 +280,5 @@ cabalFilesUnder root =
         walked <- forM [sub | sub <- dirs, not (pruned sub)] $ \sub -> do
           isLink <- isSymlink sub
           if isLink then pure [] else go sub
-        pure (filter (\file -> any (`Text.isSuffixOf` Text.pack (toFilePath (filename file))) [".cabal", ".cabal.in"]) files ++ concat walked)
+        pure (concat (filter (\file -> any (`Text.isSuffixOf` Text.pack (toFilePath (filename file))) [".cabal", ".cabal.in"]) files : walked))
    in go root

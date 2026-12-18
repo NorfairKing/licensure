@@ -40,9 +40,10 @@ spec = do
             fingerprintedPatched = Map.fromList [("a", "2"), ("b", "5"), ("d", "7"), ("a.orig", "1"), ("d.orig", "1")],
             fingerprintedAroundPatches =
               Just
-                ( Map.fromList [("a", "1"), ("b", "1"), ("d", "7"), ("d.orig", "1")],
-                  Map.fromList [("a", "2"), ("b", "1"), ("d", "7"), ("a.orig", "1"), ("d.orig", "1")]
-                )
+                AroundPatches
+                  { aroundPatchesBefore = Map.fromList [("a", "1"), ("b", "1"), ("d", "7"), ("d.orig", "1")],
+                    aroundPatchesAfter = Map.fromList [("a", "2"), ("b", "1"), ("d", "7"), ("a.orig", "1"), ("d.orig", "1")]
+                  }
           }
         `shouldBe` Record
           { recordPatches = Just ["fix.patch"],

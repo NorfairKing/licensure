@@ -39,6 +39,7 @@ library
       Licensure.Records.OptParse
       Licensure.Records.Patched
       Licensure.Records.Run
+      Licensure.Records.Store
   other-modules:
       Paths_licensure_records
   hs-source-dirs:

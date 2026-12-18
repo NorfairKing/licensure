@@ -7,6 +7,7 @@
 -- patches, before and after those.
 module Licensure.Records.Patched
   ( Fingerprinted (..),
+    AroundPatches (..),
     patchedRecord,
     replacedDiff,
     linkTarget,
@@ -33,9 +34,15 @@ import qualified System.Posix.Files.ByteString as Files
 data Fingerprinted = Fingerprinted
   { fingerprintedUnpacked :: !(Map Text Text),
     fingerprintedPatched :: !(Map Text Text),
-    -- | Those right before and right after the patches are applied, where
-    -- both were taken, which tells the hooks' edits from the patches'.
-    fingerprintedAroundPatches :: !(Maybe (Map Text Text, Map Text Text))
+    -- | Those around the patches, where both were taken.
+    fingerprintedAroundPatches :: !(Maybe AroundPatches)
+  }
+
+-- | The fingerprints of a source root right before and right after the
+-- patches are applied, which tell the hooks' edits from the patches'.
+data AroundPatches = AroundPatches
+  { aroundPatchesBefore :: !(Map Text Text),
+    aroundPatchesAfter :: !(Map Text Text)
   }
 
 -- | The record of how the patch phase changed a source, given the names of
@@ -56,11 +63,13 @@ patchedRecord patches fingerprinted =
         Just original ->
           not (Map.member path unpacked)
             && case fingerprintedAroundPatches fingerprinted of
-              Just (before, after) ->
-                not (Map.member path before)
-                  && Map.member path after
-                  && Map.lookup path after == Map.lookup path patched
-                  && Map.member original before
+              Just around ->
+                let before = aroundPatchesBefore around
+                    after = aroundPatchesAfter around
+                 in not (Map.member path before)
+                      && Map.member path after
+                      && Map.lookup path after == Map.lookup path patched
+                      && Map.member original before
               Nothing -> Map.lookup original unpacked == Map.lookup path patched
       changed :: Map Text Text -> Map Text Text -> [Text]
       changed from to =
@@ -73,7 +82,7 @@ patchedRecord patches fingerprinted =
         { recordPatches = Just patches,
           recordFiles = changed unpacked patched,
           recordEditedFiles =
-            (\(before, after) -> Set.toAscList (Set.fromList (changed unpacked before ++ changed after patched)))
+            (\around -> Set.toAscList (Set.fromList (concat [changed unpacked (aroundPatchesBefore around), changed (aroundPatchesAfter around) patched])))
               <$> fingerprintedAroundPatches fingerprinted
         }
 

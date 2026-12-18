@@ -1,16 +1,21 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 -- | A record of how nixpkgs changes what it builds, as licensure reads it.
 module Licensure.Records
   ( Record (..),
-    withoutStoreHashes,
+    writeRecord,
+    readRecord,
   )
 where
 
 import Autodocodec
+import Control.Monad (forM, forM_)
 import qualified Data.ByteString as SB
+import qualified Data.ByteString.Lazy as LB
 import Data.Text (Text)
-import Data.Word (Word8)
+import Path
+import Path.IO (ensureDir)
 
 -- | What changes.json in a record holds, beside which the record holds the
 -- diff of the n-th of its files in diffs/n.
@@ -35,21 +40,26 @@ instance HasCodec Record where
         <*> requiredField "files" "The files that differ" .= recordFiles
         <*> optionalFieldOrNull "editedFiles" "The files that its hooks changed" .= recordEditedFiles
 
--- | Bytes with the hash of every store path in them replaced by e's, as
--- nixpkgs' nuke-refs does, given the store directory with a slash after it,
--- so that a record does not refer to what the build used.
-withoutStoreHashes :: SB.ByteString -> SB.ByteString -> SB.ByteString
-withoutStoreHashes storePrefix =
-  let isHashByte :: Word8 -> Bool
-      isHashByte byte = (byte >= 48 && byte <= 57) || (byte >= 97 && byte <= 122)
-      chunks :: SB.ByteString -> [SB.ByteString]
-      chunks bytes = case SB.breakSubstring storePrefix bytes of
-        (before, rest)
-          | SB.null rest -> [before]
-          | otherwise ->
-              let afterPrefix = SB.drop (SB.length storePrefix) rest
-                  (hash, afterHash) = SB.splitAt 32 afterPrefix
-               in if SB.length hash == 32 && SB.all isHashByte hash && "-" `SB.isPrefixOf` afterHash
-                    then before : storePrefix : SB.replicate 32 101 : chunks afterHash
-                    else before : storePrefix : chunks afterPrefix
-   in SB.concat . chunks
+-- | Writes a record into a directory, with the diff of each of its files.
+-- [check:ref ChangesRecordFormat]
+writeRecord :: Path Abs Dir -> Record -> [SB.ByteString] -> IO ()
+writeRecord dir record diffs = do
+  let diffsDir = dir </> [reldir|diffs|]
+  ensureDir diffsDir
+  LB.writeFile (fromAbsFile (dir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
+  forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) -> do
+    file <- (diffsDir </>) <$> parseRelFile (show index)
+    SB.writeFile (fromAbsFile file) diff
+
+-- | Reads a record from a directory, with the diff of each of its files.
+-- [check:ref ChangesRecordFormat]
+readRecord :: Path Abs Dir -> IO (Record, [SB.ByteString])
+readRecord dir = do
+  decoded <- eitherDecodeJSONViaCodec <$> LB.readFile (fromAbsFile (dir </> [relfile|changes.json|]))
+  case decoded of
+    Left err -> ioError (userError (unwords ["Could not read the record of changes in", fromAbsDir dir, err]))
+    Right record -> do
+      diffs <- forM (zipWith const [0 :: Int ..] (recordFiles record)) $ \index -> do
+        file <- ((dir </> [reldir|diffs|]) </>) <$> parseRelFile (show index)
+        SB.readFile (fromAbsFile file)
+      pure (record, diffs)

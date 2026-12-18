@@ -5,15 +5,18 @@
 module Licensure.Records.FileName
   ( rawFilePath,
     filePathOfRaw,
+    dirText,
     nameOf,
   )
 where
 
 import qualified Data.ByteString as SB
 import Data.Text (Text)
+import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import qualified GHC.Foreign as Foreign
 import GHC.IO.Encoding (getFileSystemEncoding)
+import Path
 import System.Posix.ByteString (RawFilePath)
 
 -- | The bytes of a path that GHC decoded from the file system.
@@ -27,6 +30,13 @@ filePathOfRaw :: RawFilePath -> IO FilePath
 filePathOfRaw raw = do
   encoding <- getFileSystemEncoding
   SB.useAsCStringLen raw (Foreign.peekCStringLen encoding)
+
+-- | The path of a directory without the slash that Path ends it with, for
+-- joining with another by a slash, or to compare with one named elsewhere.
+-- It loses what a byte that is no UTF-8 was, so a path to read or write
+-- goes through rawFilePath instead.
+dirText :: Path b Dir -> Text
+dirText = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
 
 -- | The name of a file in a record, which fails for one that is no UTF-8,
 -- because the records name files in JSON text, in which two such names could

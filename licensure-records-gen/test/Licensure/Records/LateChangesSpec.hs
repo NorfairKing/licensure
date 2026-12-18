@@ -10,6 +10,7 @@ import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Gen
 import Licensure.Records.LateChanges
+import Licensure.Records.Store
 import Path
 import Path.IO (createFileLink, emptyPermissions, ensureDir, setOwnerExecutable, setOwnerReadable, setPermissions, withSystemTempDir)
 import System.IO (hClose)
@@ -22,7 +23,7 @@ spec = do
   describe "lateChanges" $ do
     it "records nothing where no script names a path in the store" $
       lateChanges
-        "/nix/store"
+        (StoreDir "/nix/store")
         [ InstalledFile "$out/bin/plain" "#!/bin/sh\necho plain\n",
           InstalledFile "$out/bin/binary" "\DELELF /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-glibc/lib\n"
         ]
@@ -36,7 +37,7 @@ spec = do
 
     it "records a script that names a path in the store, adding it as it is installed with the hashes of store paths replaced" $
       lateChanges
-        "/nix/store"
+        (StoreDir "/nix/store")
         [ InstalledFile "$out/bin/greet" "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n",
           InstalledFile "$bin/bin/plain" "#!/bin/sh\necho plain\n"
         ]
@@ -51,7 +52,7 @@ spec = do
 
     it "records a script that names a path in the store only past its interpreter line" $
       lateChanges
-        "/nix/store"
+        (StoreDir "/nix/store")
         [InstalledFile "$out/bin/run" "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path\n"]
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -64,7 +65,7 @@ spec = do
 
     it "says where a script does not end in a newline" $
       lateChanges
-        "/nix/store"
+        (StoreDir "/nix/store")
         [InstalledFile "$out/bin/run" "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"]
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -77,7 +78,7 @@ spec = do
 
     it "records exactly the scripts that name a path in the store" $
       forAll (listOf genInstalledFile) $ \files ->
-        recordFiles (fst (lateChanges "/nix/store" files))
+        recordFiles (fst (lateChanges (StoreDir "/nix/store") files))
           `shouldBe` [ installedFilePath file
                      | file <- files,
                        "#!" `SB.isPrefixOf` installedFileContents file,
@@ -90,7 +91,7 @@ spec = do
         let script = dir </> [relfile|out|]
         SB.writeFile (fromAbsFile script) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho out\n"
         setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
-        lateChanges "/nix/store" <$> readInstalledFiles "out" script
+        lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "out" script
           `shouldReturn` ( Record
                              { recordPatches = Just [],
                                recordFiles = ["$out"],
@@ -111,7 +112,7 @@ spec = do
           SB.writeFile (fromAbsFile file) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
         setPermissions executableScript (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
         createFileLink executableScript link
-        lateChanges "/nix/store" <$> readInstalledFiles "bin" output
+        lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "bin" output
           `shouldReturn` ( Record
                              { recordPatches = Just [],
                                recordFiles = ["$bin/bin/greet"],
