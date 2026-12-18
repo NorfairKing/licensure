@@ -43,6 +43,7 @@ let
     inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
+    knownNixos = known.nixos or [ ];
   };
 in
 fulfil

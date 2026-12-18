@@ -205,7 +205,7 @@ spec = do
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
           chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
-            (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone", chosen "excluding"])
+            (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone", chosen "excluding", chosen "twice"])
             emptyFulfilments
               { fulfilmentsParts =
                   Map.fromList
@@ -221,7 +221,8 @@ spec = do
                       (StorePath "/src/generic", source [("LICENSE", "mit"), ("LICENSE-APACHE", "apache")] []),
                       (StorePath "/src/chosen", source [("COPYRIGHT", "who"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
                       (StorePath "/src/alone", source [("LICENSE-MIT", "mit")] []),
-                      (StorePath "/src/excluding", source [("COPYING", "its programs'"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] [])
+                      (StorePath "/src/excluding", source [("COPYING", "its programs'"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
+                      (StorePath "/src/twice", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("MIT-LICENSE", "mit too")] [])
                     ]
               }
             `shouldBe` Right
@@ -231,7 +232,8 @@ spec = do
                       Part "chosen" "1" [LicenseNameMIT] (Just "who\nmit") [] [] Nothing,
                       Part "excluding" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "generic" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
+                      Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "twice" "1" [LicenseNameMIT] (Just "mit\nmit too") [] [] Nothing
                     ]
                 }
 
@@ -666,6 +668,13 @@ spec = do
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
         `shouldBe` Left [FulfilProblemChoiceUnneeded "one"]
+
+    it "reports an exclusion of a license file that is not there, but no choice as unneeded, of a part whose license files licensure takes as named for its choice" $
+      fulfil
+        (Obligations [(owing "chosen" SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| []))}])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["LICENSE-GPL"]})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/chosen", source [("LICENSE-MIT", "mit")] [])]}
+        `shouldBe` Left [FulfilProblemExcludedMissing "chosen" "LICENSE-GPL"]
 
     it "reports a license file licensure knows to choose that is not there" $
       fulfil

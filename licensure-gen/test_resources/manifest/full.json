@@ -2,12 +2,13 @@
   "acts": {
     "cache": {
       "closure": "/nix/store/h-cache-closure/store-paths",
+      "delivery": "copies",
       "found": [
         "/nix/store/h-app.drv",
         "/nix/store/h-glibc.drv",
         "/nix/store/h-hashable.drv"
       ],
-      "gives": [
+      "roots": [
         "/nix/store/h-app.drv"
       ],
       "to": [
@@ -17,11 +18,12 @@
     },
     "release": {
       "closure": "/nix/store/h-release-closure/store-paths",
+      "delivery": "copies",
       "found": [
         "/nix/store/h-app.drv",
         "/nix/store/h-glibc.drv"
       ],
-      "gives": [
+      "roots": [
         "/nix/store/h-app.drv"
       ],
       "to": [

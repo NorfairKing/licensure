@@ -1,7 +1,7 @@
 a: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.
 a: it owes users that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable.
 a: the code of v it holds owes users that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license.
-a: it owes users its source, and that of what it is part of, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource.
+a: it owes users its source, as they use it over a network (AGPL-3.0-only, §13), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.users.ourSource.
 a: it owes users its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.advertisingAcknowledgement.
 a: it owes users what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.installationInformation.
 a: it owes users that what it is compiled or loaded into may be modified for their own use, and reverse engineered to debug that (LGPL-2.1-only, §6), which cannot be met: no licenses page can meet it, so say how we do in policy.declared.modificationPermitted.
@@ -20,7 +20,7 @@ policy.declared.advertisingAcknowledgement: nothing owed asks for it any more, s
 policy.declared.installationInformation: nothing owed asks for it any more, so it can go.
 policy.declared.modificationPermitted: nothing owed asks for it any more, so it can go.
 a: it is part of what is distributed, but states no license, so say in its licenses which it is under.
-/nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths.
+/nix/store/h-a-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.
 a: its cabal file could not be parsed, so what it compiles is unknown.
 a: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: cbits/a.c cbits/b.c
 a: its cSources are classified, but it compiles no foreign sources, so they can go.

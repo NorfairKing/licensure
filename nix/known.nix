@@ -152,6 +152,20 @@ in
       };
     };
 
+    # The locales of glibc, built of its source, which nixpkgs says no license
+    # of.
+    glibc-locales = {
+      versions = [ "2.44" ];
+      licenses = [ "LGPL-2.1-or-later" ];
+      reason = "It is the locale archive glibc builds of its own source, whose COPYING.LIB is the LGPL 2.1 or later; its locale data files say the Free Software Foundation claims no copyright interest in them.";
+    };
+    # The configuration of a Linux kernel, generated from its Kconfig, which
+    # nixpkgs says no license of.
+    linux-config = {
+      versions = [ "6.18.67" ];
+      licenses = [ "GPL-2.0-only" ];
+      reason = "It is generated from the Kconfig files of Linux, which are under its COPYING, the GPL 2.0 only.";
+    };
     glibc = {
       versions = [ "2.44" ];
       vendored = {
@@ -957,6 +971,26 @@ in
   });
 
   licenseTerms = import ./known/license-terms.nix;
+  # Packages that what NixOS makes of its modules runs, by the path of the
+  # attribute of nixpkgs that builds each, which nothing outside the .drv files
+  # of what it makes leads to, such as those nixos-generate-config runs.
+  nixos = [
+    "bcachefs-tools"
+    "btrfs-progs"
+    "dejavu_fonts.minimal"
+    "dns-root-data"
+    "hostname-debian"
+    "e2fsprogs"
+    "kbd"
+    "makeInitrdNGTool"
+    "perlPackages.ConfigIniFiles"
+    "perlPackages.FileSlurp"
+    "perlPackages.IOStringy"
+    "perlPackages.JSON"
+    "pkgsStatic.linuxHeaders"
+    "switch-to-configuration-ng"
+    "xauth"
+  ];
 
   fulfilments = beside "fulfilments" {
     gcc = gccFulfilments;

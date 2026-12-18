@@ -76,15 +76,15 @@ spec = do
       eitherDecodeJSONViaCodec "{}" `shouldBe` Right recipients
 
     it "reads what an audience says it does not receive or do as such" $
-      eitherDecodeJSONViaCodec "{\"ourSource\":false,\"network\":false,\"advertising\":false,\"userProduct\":false,\"commercial\":false}"
+      eitherDecodeJSONViaCodec "{\"ourSource\":false,\"advertising\":false,\"userProduct\":false,\"commercial\":false}"
         `shouldBe` Right recipients {audienceCommercial = CommercialNone}
 
-    it "reads that an audience receives our source and a consumer product, uses it over a network, and is advertised it" $
-      eitherDecodeJSONViaCodec "{\"ourSource\":true,\"network\":true,\"advertising\":true,\"userProduct\":true,\"commercial\":true}"
+    it "reads that an audience receives our source and a consumer product, is a service used over a network, and is advertised it" $
+      eitherDecodeJSONViaCodec "{\"ourSource\":true,\"delivery\":\"service\",\"advertising\":true,\"userProduct\":true,\"commercial\":true}"
         `shouldBe` Right
           Audience
             { audienceOwnSource = OwnSourceReceived,
-              audienceNetwork = NetworkInteraction,
+              audienceDelivery = DeliveryService,
               audienceAdvertising = AdvertisingDone,
               audienceUserProduct = UserProductIncluded,
               audienceCommercial = CommercialUse

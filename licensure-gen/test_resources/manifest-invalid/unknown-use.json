@@ -1,1 +1,1 @@
-{"policy": {}, "audiences": {"recipients": {}}, "acts": {"distribution": {"gives": [], "to": ["recipients"], "found": [], "closure": "/nix/store/h-closure"}}, "packages": [], "extraParts": [{"name": "a", "version": "1", "licenses": ["MIT"], "use": "haskell"}]}
+{"policy": {}, "audiences": {"recipients": {}}, "acts": {"distribution": {"delivery": "copies", "roots": [], "to": ["recipients"], "found": [], "closure": "/nix/store/h-closure"}}, "packages": [], "extraParts": [{"name": "a", "version": "1", "licenses": ["MIT"], "use": "haskell"}]}

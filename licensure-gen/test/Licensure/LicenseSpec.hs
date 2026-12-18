@@ -21,7 +21,7 @@ spec = do
   genValidSpec @Act
 
   describe "activityOf" $ do
-    it "gives copies to the audience, which an act gives what it gives to, as it receives and uses them" $
+    it "gives copies to an audience given copies, and none to one it is a service to, which uses it over a network instead, as it receives and uses them" $
       forAllValid $ \use ->
         forAllValid $ \form ->
           forAllValid $ \partModified ->
@@ -31,8 +31,12 @@ spec = do
                   { activityUse = use,
                     activityForm = form,
                     activityModified = partModified,
-                    activityConveyed = ConveyedCopies,
-                    activityNetwork = audienceNetwork audience,
+                    activityConveyed = case audienceDelivery audience of
+                      DeliveryCopies -> ConveyedCopies
+                      DeliveryService -> ConveyedNothing,
+                    activityNetwork = case audienceDelivery audience of
+                      DeliveryCopies -> NetworkNone
+                      DeliveryService -> NetworkInteraction,
                     activityAdvertising = audienceAdvertising audience,
                     activityUserProduct = audienceUserProduct audience,
                     activityCommercial = audienceCommercial audience

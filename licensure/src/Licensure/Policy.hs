@@ -10,6 +10,7 @@ module Licensure.Policy
     Audience (..),
     OwnSource (..),
     Network (..),
+    Delivery (..),
     Advertising (..),
     UserProduct (..),
     Commercial (..),
@@ -63,7 +64,9 @@ instance HasCodec Policy where
 -- they use it.
 data Audience = Audience
   { audienceOwnSource :: !OwnSource,
-    audienceNetwork :: !Network,
+    -- | How what an act hands on reaches them, which the act says, and not the
+    -- audience.
+    audienceDelivery :: !Delivery,
     audienceAdvertising :: !Advertising,
     audienceUserProduct :: !UserProduct,
     audienceCommercial :: !Commercial
@@ -77,7 +80,7 @@ instance HasCodec Audience where
     object "Audience" $
       Audience
         <$> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
-        <*> optionalFieldWithOmittedDefaultWith "network" (flag NetworkInteraction NetworkNone) NetworkNone "Whether they use what is distributed over a network" .= audienceNetwork
+        <*> optionalFieldWithOmittedDefault "delivery" DeliveryCopies "How what an act hands on reaches them, which the act it is of says" .= audienceDelivery
         <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
         <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
         <*> optionalFieldWithOmittedDefaultWith "commercial" (flag CommercialUse CommercialNone) CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
@@ -95,6 +98,18 @@ data OwnSource
   deriving (Show, Eq, Generic)
 
 instance Validity OwnSource
+
+-- | How what is distributed reaches an audience: as copies they are given,
+-- or as a service they use over a network, without being given it.
+data Delivery
+  = DeliveryCopies
+  | DeliveryService
+  deriving (Show, Eq, Generic)
+
+instance Validity Delivery
+
+instance HasCodec Delivery where
+  codec = stringConstCodec ((DeliveryCopies, "copies") :| [(DeliveryService, "service")])
 
 data Network
   = NetworkInteraction

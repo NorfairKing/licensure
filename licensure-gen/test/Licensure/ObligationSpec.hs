@@ -103,18 +103,18 @@ spec = do
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
 
-    it "meets a notice, a source and the changes made in any case" $
-      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]
-        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
+    it "meets a notice, a source, also as those it is a service to use it, and the changes made in any case" $
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]
+        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
 
     it "makes what is compiled in relinkable without our source where the policy declares how" $
       unmetBy policy (Map.singleton (ObligationOfProgram OfProgramRelinkable) "We give them its object files.") OurWorkProprietary recipients (ObligationOfProgram OfProgramRelinkable) `shouldBe` Nothing
 
-    it "needs our source to make what is compiled in relinkable, or to offer it, or that of what a part is in, to those who use it over a network" $ do
-      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationOfProgram OfProgramRelinkable, ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramWholeSource]
-        `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutOwnSource, Just UnmetWithoutOwnSource]
-      map (unmetBy policy (policyDeclared policy) OurWorkProprietary withOwnSource) [ObligationOfProgram OfProgramRelinkable, ObligationSourced SourcedNetworkSource, ObligationOfProgram OfProgramWholeSource]
-        `shouldBe` [Nothing, Nothing, Nothing]
+    it "needs our source to make what is compiled in relinkable, or to offer it, or that of what a part is in" $ do
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramWholeSource]
+        `shouldBe` [Just UnmetWithoutRelinking, Just UnmetWithoutOwnSource]
+      map (unmetBy policy (policyDeclared policy) OurWorkProprietary withOwnSource) [ObligationOfProgram OfProgramRelinkable, ObligationOfProgram OfProgramWholeSource]
+        `shouldBe` [Nothing, Nothing]
 
     it "takes what is loaded to be replaceable with a modified version of it without our source, because what nixpkgs builds loads it from a file of its own" $
       unmetBy policy (policyDeclared policy) OurWorkProprietary recipients (ObligationOfProgram OfProgramReplaceable) `shouldBe` Nothing

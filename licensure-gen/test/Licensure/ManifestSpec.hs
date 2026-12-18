@@ -53,10 +53,12 @@ spec = do
   describe "actsProblems" $ do
     let act to =
           Act
-            { actGives = [],
+            { actRoots = [],
+              actDelivery = DeliveryCopies,
               actTo = to,
               actFound = [],
-              actClosure = StorePath "/nix/store/h-closure"
+              actClosure = StorePath "/nix/store/h-closure",
+              actGenerated = Nothing
             }
     it "finds nothing wrong with acts that give to audiences there are, and to each of them" $
       actsProblems
@@ -102,18 +104,22 @@ spec = do
                 Map.fromList
                   [ ( "cache",
                       Act
-                        { actGives = ["/nix/store/h-app.drv"],
+                        { actRoots = ["/nix/store/h-app.drv"],
+                          actDelivery = DeliveryCopies,
                           actTo = "self-hosters" :| ["anyone"],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
-                          actClosure = StorePath "/nix/store/h-cache-closure/store-paths"
+                          actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
+                          actGenerated = Nothing
                         }
                     ),
                     ( "release",
                       Act
-                        { actGives = ["/nix/store/h-app.drv"],
+                        { actRoots = ["/nix/store/h-app.drv"],
+                          actDelivery = DeliveryCopies,
                           actTo = "self-hosters" :| [],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv"],
-                          actClosure = StorePath "/nix/store/h-release-closure/store-paths"
+                          actClosure = StorePath "/nix/store/h-release-closure/store-paths",
+                          actGenerated = Nothing
                         }
                     )
                   ],

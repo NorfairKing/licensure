@@ -45,6 +45,29 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
+  # A program under the AGPL, changed as nixpkgs builds it or not, which a
+  # NixOS system runs as a service, as a server is.
+  agplService = changed: tool.overrideAttrs (old: {
+    pname = if changed then "agpl-changed" else "agpl-unchanged";
+    postPatch = lib.optionalString changed "echo '// Changed.' >> tool.c";
+    meta = old.meta // { license = lib.licenses.agpl3Only; };
+  });
+  # A system that runs a program as a service, and little else.
+  servingSystem = program: import (pkgs.path + "/nixos/lib/eval-config.nix") {
+    system = "x86_64-linux";
+    modules = [{
+      boot.isContainer = true;
+      system.stateVersion = "26.11";
+      # Nix splices parts of its own into itself that no package of nixpkgs is.
+      nix.enable = false;
+      documentation.enable = false;
+      systemd.services.served = {
+        wantedBy = [ "multi-user.target" ];
+        serviceConfig.ExecStart = "${program}/bin/tool";
+      };
+    }];
+  };
+
   libgpl = stdenv.mkDerivation {
     pname = "libgpl";
     version = "4.0";
@@ -231,7 +254,7 @@ let
           extraRoots = args.extraRoots or [ tool ];
         };
       };
-      given = lib.concatMap (act: act.gives) (builtins.attrValues acts);
+      given = lib.concatMap (act: act.gives or [ ]) (builtins.attrValues acts);
       copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
     pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
@@ -570,6 +593,37 @@ let
     # The tool is spliced into the app, which the release act gives, and is
     # in no part of what the library act gives, though its entry says it is
     # compiled in.
+    # A system that runs a changed program under the AGPL as a service, beside
+    # an unchanged one that runs besides.
+    "runs/obligations.json" = obligationsOf {
+      acts.hosting = {
+        runs = {
+          nixos = [ (servingSystem (agplService true)) ];
+          # The program the system runs, which only its unit names, and
+          # another beside it.
+          packages = [ (agplService true) (agplService false) ];
+        };
+        to = [ "visitors" ];
+      };
+      audiences.visitors = { };
+      # What the AGPL asks of what is used over a network, changed.
+      policy = {
+        declared = {
+          inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
+          materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
+        };
+        # What licensure does not know of licenses of what the system runs,
+        # which nothing asks of it as it is only run.
+        licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
+      };
+      # The certificates NixOS overrides nixpkgs' of, which no package of it is.
+      extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
+      parts = lib.genAttrs [ "agpl-changed" "agpl-unchanged" ] (_: fixturePart) // {
+        # Its EUPL code is in a library of systemd that visitors never reach.
+        util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
+      };
+      without = [ "libstatic" "libdynamic" "tool" ];
+    };
     "acts-roots/obligations.json" = obligationsOf {
       acts = {
         release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };

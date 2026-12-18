@@ -27,6 +27,7 @@ import qualified Data.Text as Text
 import Licensure.Manifest
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, listDir)
+import System.Exit (ExitCode (..))
 import System.Process.Typed (proc, runProcess, runProcess_)
 
 -- | Which sources are unpacked, and how much of each.
@@ -63,7 +64,8 @@ sourcesToUnpack codeKeys closure used packages =
 
 -- | Unpacks each source into a directory of its own, named for its store
 -- path: a directory by copying it, a zip file with unzip, and anything else
--- with tar.
+-- with tar, or, where tar cannot read it, as a file of its own, such as a
+-- script that is all of a package's source.
 -- It is to be run in the store, which only the checks of nix/e2e have, and
 -- which they cover; what it unpacks is chosen by sourcesToUnpack.
 {-# ANN unpackSources ("DisableMutations" :: String) #-}
@@ -86,10 +88,14 @@ unpackSources outDir unpacking =
       else
         if ".zip" `Text.isSuffixOf` unStorePath source
           then runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
-          else case depth of
-            DepthWhole -> runProcess_ (proc "tar" ["-xf", path, "-C", toFilePath dest])
-            -- A tarball can name its members from ./, which is no level of its own.
-            DepthTop -> runProcess_ (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
+          else do
+            unpacked <- case depth of
+              DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
+              -- A tarball can name its members from ./, which is no level of its own.
+              DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
+            case unpacked of
+              ExitSuccess -> pure ()
+              ExitFailure _ -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
 
 -- | Lays out the sources the first stage unpacked again, as links to them in
 -- directories that can be written to, to unpack more beside them.

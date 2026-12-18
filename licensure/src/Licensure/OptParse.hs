@@ -7,6 +7,7 @@ module Licensure.OptParse
     FulfilSettings (..),
     UnpackSettings (..),
     ExtractSettings (..),
+    GeneratedSettings (..),
   )
 where
 
@@ -24,6 +25,7 @@ data Instructions
   | InstructionsFulfil !FulfilSettings
   | InstructionsUnpack !UnpackSettings
   | InstructionsExtract !ExtractSettings
+  | InstructionsGenerated !GeneratedSettings
 
 instance HasParser Instructions where
   settingsParser =
@@ -36,7 +38,9 @@ instance HasParser Instructions where
           command "unpack" "Unpack the sources of the packages that can be parts, for both stages to read." $
             InstructionsUnpack <$> parseUnpackSettings,
           command "extract" "Unpack the files that fulfilments name, beside what is unpacked of each source already." $
-            InstructionsExtract <$> parseExtractSettings
+            InstructionsExtract <$> parseExtractSettings,
+          command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
+            InstructionsGenerated <$> parseGeneratedSettings
         ]
 
 data ObligationsSettings = ObligationsSettings
@@ -180,4 +184,27 @@ parseExtractSettings = do
       { extractSettingsSourcesDir = sourcesDir,
         extractSettingsExtractionsFile = extractionsFile,
         extractSettingsOutDir = outDir
+      }
+
+data GeneratedSettings = GeneratedSettings
+  { generatedSettingsDerivationsFile :: !(Path Abs File),
+    generatedSettingsOutFile :: !(Path Abs File)
+  }
+
+parseGeneratedSettings :: Parser GeneratedSettings
+parseGeneratedSettings = do
+  derivationsFile <-
+    filePathSetting
+      [ help "The derivations to look through, by the paths of their .drv files, one per line",
+        name "derivations-file"
+      ]
+  outFile <-
+    filePathSetting
+      [ help "Where to write the store paths NixOS made of its modules, one per line",
+        name "out-file"
+      ]
+  pure
+    GeneratedSettings
+      { generatedSettingsDerivationsFile = derivationsFile,
+        generatedSettingsOutFile = outFile
       }

@@ -202,16 +202,21 @@ data Activity = Activity
 
 instance Validity Activity
 
--- | What we do with a part used one way, in one form, towards an audience
--- that an act gives it to, which so receives a copy of it.
+-- | What we do with a part used one way, in one form, towards an audience an
+-- act hands it on to: one given copies of it receives them, and one it is a
+-- service to uses it over a network without receiving any.
 activityOf :: Section -> Form -> Modified -> Audience -> Activity
 activityOf use form partModified audience =
   Activity
     { activityUse = use,
       activityForm = form,
       activityModified = partModified,
-      activityConveyed = ConveyedCopies,
-      activityNetwork = audienceNetwork audience,
+      activityConveyed = case audienceDelivery audience of
+        DeliveryCopies -> ConveyedCopies
+        DeliveryService -> ConveyedNothing,
+      activityNetwork = case audienceDelivery audience of
+        DeliveryCopies -> NetworkNone
+        DeliveryService -> NetworkInteraction,
       activityAdvertising = audienceAdvertising audience,
       activityUserProduct = audienceUserProduct audience,
       activityCommercial = audienceCommercial audience

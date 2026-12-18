@@ -302,7 +302,7 @@ renderOwedObligation = \case
     ShownChangesSummary -> "a brief summary of the changes made to it"
   ObligationSourced sourced -> case sourced of
     SourcedSource -> "its source"
-    SourcedNetworkSource -> "its source, and that of what it is part of, as they use it over a network"
+    SourcedNetworkSource -> "its source, as they use it over a network"
   ObligationOfProgram ofProgram -> case ofProgram of
     OfProgramCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
     OfProgramRelinkable -> "that what it is compiled into can be relinked with a modified version of it"

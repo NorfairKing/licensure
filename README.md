@@ -119,7 +119,6 @@ licenses = pkgs.licensure.licenses {
   audiences = {
     customers = {
       ourSource = true;    # receives the source of what is ours
-      network = false;     # uses what it is given over a network
       advertising = false; # we advertise what is distributed to them
       userProduct = false; # receives it in a consumer device (GPL 3)
       # We charge them for what is distributed, or use it in commerce
@@ -130,14 +129,17 @@ licenses = pkgs.licensure.licenses {
       commercial = true;
     };
     mirrors.commercial = false;
+    visitors = { };
   };
 
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing: each act hands on the runtime closure of what it gives to
-  # every audience in its to, which must name audiences there are, and at
-  # least one; every audience must be in the to of some act.
-  # Each act is walked from what it gives and its own extraRoots alone, and
-  # an act or an audience with a key licensure does not read fails.
+  # choosing: each act either hands on the runtime closure of what it gives,
+  # or runs that of what it runs, as a service, to every audience in its to,
+  # which must name audiences there are, and at least one; every audience
+  # must be in the to of some act.
+  # Each act is walked from what it gives or runs and its own extraRoots
+  # alone, and an act or an audience with a key licensure does not read
+  # fails.
   acts = {
     release = {
       gives = [ pkgs.myapp ];
@@ -153,6 +155,20 @@ licenses = pkgs.licensure.licenses {
       gives = [ pkgs.myapp pkgs.myapp-cli ];
       to = [ "customers" "mirrors" ];
       extraRoots = [ pkgs.coreutils ];
+    };
+    # What runs as a service its audiences use over a network, without being
+    # given it, which owes them only what licenses ask of such use, as the
+    # AGPL's §13 and the EUPL do.
+    hosting = {
+      runs = {
+        # NixOS systems, as nixpkgs.lib.nixosSystem returns them, whose
+        # runtime closure is walked from what their configuration says they
+        # run and what NixOS makes of its modules, which is its own.
+        nixos = [ self.nixosConfigurations.server ];       # default [ ]
+        # Packages that run besides, or that licensure cannot find in them.
+        packages = [ pkgs.myapp-server ];                  # default [ ]
+      };
+      to = [ "visitors" ];
     };
   };
 
@@ -307,8 +323,8 @@ licenses = pkgs.licensure.licenses {
     a-tool.notice.text = ./a-tool-LICENSE;
     # An obligation licensure derives that does not apply: notice; source,
     # with the build scripts that are part of it; or networkSource, that those
-    # who use what is distributed over a network never interact with it, so
-    # that nothing is owed them for it, such as its source.
+    # an act runs it for never interact with it over a network, so that
+    # nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped, or none, such as for a library only an output
@@ -338,6 +354,9 @@ licenses = pkgs.licensure.licenses {
   # with its notice, sources, form and obligations as for parts; one that is
   # shipped or embedded is taken to be in both forms.
   # Every act gives every extra part, to every audience in its to.
+  # A store path named for one, by its name and version, or for an output of
+  # it, is taken to be it, as for a part spliced into another that no package
+  # of nixpkgs is, such as nix-manual in nix.
   extraParts.bulma = {
     version = "1.0.4";
     licenses = [ "MIT" ];
@@ -477,10 +496,17 @@ It does not check:
   what is ours;
 - whether the authors of a program of others may combine it with what it
   compiles in or loads, which is theirs to answer;
-- what licenses ask towards those who use what you run over a network without
-  being given it, such as the visitors of a site, as the AGPL's §13 and the
-  EUPL do: an act gives what it gives, so an audience is always given copies,
-  and one that is only served is not checked.
+- that those an act runs something for use all of it over a network: each
+  audience in its to is taken to, unless a part's entry says they never
+  interact with it;
+- that the code of others in a package an act only runs, and what a tool it
+  is built with puts into it unseen, is under no network
+  clause: licensure asks no one to look for it there, as it does in what an
+  act gives;
+- that what NixOS makes of its modules holds no code of others: licensure
+  takes what fetches nothing, itself or as what it is built directly with,
+  and says no license, to be NixOS's own, as it takes files of the
+  configuration or of NixOS named by path to be.
 
 It takes the licenses nixpkgs or an entry gives a part to be all of them, so
 code that carries a notice its license names nowhere, such as MPL 2.0's

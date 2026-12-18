@@ -24,10 +24,11 @@
 {
   # What we do with what is distributed, and for whom, by a name of our
   # choosing: each act hands on the runtime closure of what it gives, which
-  # is listed as shipped, to the audiences it names in its to, with the
-  # packages whose store paths end up in that closure without any walked
-  # package taking them as an input, such as one spliced into a script, in
-  # its extraRoots. [ref:Walk]
+  # is listed as shipped, to the audiences it names in its to, or runs that
+  # of the NixOS systems and packages in its runs, as a service those
+  # audiences use over a network, with the packages whose store paths end up
+  # in that closure without any walked package taking them as an input, such
+  # as one spliced into a script, in its extraRoots. [ref:Walk]
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -66,30 +67,44 @@
   # What licensure knows that licenses it does not know of ask, for those
   # the policy does not declare. [ref:Known]
 , knownLicenseTerms ? (import ./known.nix).licenseTerms
+  # The packages that what NixOS makes of its modules runs, which nothing
+  # outside its own .drv files leads to. [ref:Known]
+, knownNixos ? (import ./known.nix).nixos
 }:
 let
   only = import ./only.nix;
 
   # [check:ref ManifestFormat] The keys licensure reads of an audience.
-  checkedAudiences = builtins.mapAttrs (name: only "audiences.${name}" [ "ourSource" "network" "advertising" "userProduct" "commercial" ]) audiences;
+  checkedAudiences = builtins.mapAttrs (name: only "audiences.${name}" [ "ourSource" "advertising" "userProduct" "commercial" ]) audiences;
   checkedActs = builtins.mapAttrs
     (name: act:
       let
-        checked = only "acts.${name}" [ "gives" "to" "extraRoots" ] act;
+        checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" ] act;
+        runs = only "acts.${name}.runs" [ "nixos" "packages" ] (checked.runs or { });
+        systems = map (system: nixosOf { inherit system; nixosUses = knownNixos; }) (runs.nixos or [ ]);
+        gives = checked ? gives;
       in
-      {
-        gives = checked.gives or (throw "licensure: acts.${name}: say in its gives what it hands on");
+      if gives == checked ? runs
+      then throw "licensure: acts.${name}: say in its gives what it hands on, or in its runs what it runs as a service, but not both"
+      else {
+        # What is walked from, and what is handed on or run.
+        roots = if gives then checked.gives else uniquePackages ((runs.packages or [ ]) ++ lib.concatMap (system: system.packages) systems);
+        closureRoots = if gives then checked.gives else map (system: system.toplevel) systems ++ (runs.packages or [ ]);
+        delivery = if gives then "copies" else "service";
+        generated = if systems == [ ] then null else runCommand "licensure-generated" { } "cat ${lib.concatMapStringsSep " " (system: "${system.generated}") systems} > $out";
         to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
         extraRoots = checked.extraRoots or [ ];
       })
     acts;
 
+  nixosOf = import ./nixos.nix { inherit lib runCommand licensure; };
+
   keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
 
   # Each once, by key.
   uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
-  # What any act gives.
-  given = uniquePackages (lib.concatMap (act: act.gives) (builtins.attrValues checkedActs));
+  # What any act gives or runs.
+  given = uniquePackages (lib.concatMap (act: act.roots) (builtins.attrValues checkedActs));
 
   changes = import ./changes.nix { inherit lib runCommand licensure-records; };
 
@@ -215,10 +230,12 @@ let
     inherit parts extraParts copyrightHeld systemLibraries;
     acts = builtins.mapAttrs
       (_: act: {
-        gives = map keyOf act.gives;
-        inherit (act) to;
-        found = walk.foundKeysOf (act.gives ++ act.extraRoots);
-        closure = "${closureInfo { rootPaths = act.gives; }}/store-paths";
+        roots = map keyOf act.roots;
+        inherit (act) to delivery;
+        found = walk.foundKeysOf (act.roots ++ act.extraRoots);
+        closure = "${closureInfo { rootPaths = act.closureRoots; }}/store-paths";
+      } // lib.optionalAttrs (act.generated != null) {
+        generated = "${act.generated}";
       })
       checkedActs;
     known = knownParts;

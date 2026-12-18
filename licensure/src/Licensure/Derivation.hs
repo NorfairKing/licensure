@@ -1,0 +1,163 @@
+{-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE OverloadedStrings #-}
+
+-- | What a store derivation says, as its .drv file writes it, as far as
+-- licensure reads one: enough to tell what NixOS made of its modules from
+-- what was built of a source.
+module Licensure.Derivation
+  ( Term (..),
+    parseTerm,
+    Derivation (..),
+    Fixed (..),
+    derivationFrom,
+    generatedOutputs,
+    isGenerated,
+  )
+where
+
+import Data.Char (isAlpha, isAlphaNum)
+import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
+import qualified Data.Set as Set
+import Data.Text (Text)
+import qualified Data.Text as Text
+import Licensure.Manifest (StorePath (..))
+
+-- | A term of the ATerm that a .drv file is written in.
+data Term
+  = TermString !Text
+  | TermList ![Term]
+  | TermTuple ![Term]
+  | TermApplication !Text ![Term]
+  deriving (Show, Eq)
+
+-- | The one term a whole text is, if it is one.
+parseTerm :: Text -> Maybe Term
+parseTerm text = case term text of
+  Just (parsed, rest) | Text.null (Text.strip rest) -> Just parsed
+  _ -> Nothing
+
+-- | A term at the start of a text, and what follows it.
+term :: Text -> Maybe (Term, Text)
+term text = case Text.uncons text of
+  Just ('"', rest) -> stringFrom [] rest
+  Just ('[', rest) -> (\(items, after) -> (TermList items, after)) <$> itemsUntil ']' rest
+  Just ('(', rest) -> (\(items, after) -> (TermTuple items, after)) <$> itemsUntil ')' rest
+  Just (first, _)
+    | isAlpha first ->
+        let (name, rest) = Text.span isAlphaNum text
+         in case Text.uncons rest of
+              Just ('(', arguments) -> (\(items, after) -> (TermApplication name items, after)) <$> itemsUntil ')' arguments
+              _ -> Nothing
+  _ -> Nothing
+
+-- | The terms, separated by commas, up to the character that closes them,
+-- and what follows that.
+itemsUntil :: Char -> Text -> Maybe ([Term], Text)
+itemsUntil close text =
+  let more :: Text -> Maybe ([Term], Text)
+      more rest = do
+        (item, after) <- term rest
+        case Text.uncons after of
+          Just (',', next) -> (\(items, end) -> (item : items, end)) <$> more next
+          Just (character, end) | character == close -> Just ([item], end)
+          _ -> Nothing
+   in case Text.uncons text of
+        Just (character, rest) | character == close -> Just ([], rest)
+        _ -> more text
+
+-- | The rest of a string after its opening quote, with its escapes undone,
+-- given the pieces of it read so far, last first.
+stringFrom :: [Text] -> Text -> Maybe (Term, Text)
+stringFrom pieces text =
+  let (chunk, rest) = Text.break (\character -> character == '"' || character == '\\') text
+   in case Text.uncons rest of
+        Just ('"', after) -> Just (TermString (Text.concat (reverse (chunk : pieces))), after)
+        Just ('\\', escaped) -> case Text.uncons escaped of
+          Just (character, after) ->
+            let unescaped = case character of
+                  'n' -> "\n"
+                  't' -> "\t"
+                  'r' -> "\r"
+                  _ -> Text.singleton character
+             in stringFrom (unescaped : chunk : pieces) after
+          Nothing -> Nothing
+        _ -> Nothing
+
+-- | Whether a derivation is fixed-output, as one that fetches something is.
+data Fixed
+  = FixedOutput
+  | FloatingOutput
+  deriving (Show, Eq)
+
+data Derivation = Derivation
+  { derivationOutputs :: ![StorePath],
+    derivationFixed :: !Fixed,
+    -- | The derivations it is built with, by the path of each.
+    derivationInputs :: ![StorePath],
+    -- | The files it is built with that no derivation builds, such as those
+    -- of the source of NixOS, by the path of each.
+    derivationSources :: ![StorePath]
+  }
+  deriving (Show, Eq)
+
+-- | The derivation a .drv file's term says, if it is one.
+derivationFrom :: Term -> Maybe Derivation
+derivationFrom = \case
+  TermApplication "Derive" [TermList outputs, TermList inputs, TermList sources, _, _, _, TermList _] -> do
+    outputPaths <- traverse output outputs
+    inputPaths <- traverse input inputs
+    sourcePaths <- traverse source sources
+    pure
+      Derivation
+        { derivationOutputs = [path | (path, _) <- outputPaths],
+          derivationFixed = if any snd outputPaths then FixedOutput else FloatingOutput,
+          derivationInputs = inputPaths,
+          derivationSources = sourcePaths
+        }
+  _ -> Nothing
+  where
+    output :: Term -> Maybe (StorePath, Bool)
+    output = \case
+      TermTuple (TermString _ : TermString path : TermString _ : TermString hash : _) -> Just (StorePath path, not (Text.null hash))
+      _ -> Nothing
+    input :: Term -> Maybe StorePath
+    input = \case
+      TermTuple (TermString path : _) -> Just (StorePath path)
+      _ -> Nothing
+    source :: Term -> Maybe StorePath
+    source = \case
+      TermString path -> Just (StorePath path)
+      _ -> Nothing
+
+-- | The outputs of what NixOS made of its modules, rather than built of a
+-- source, and the files of its own it made them of, among the derivations
+-- given by the path of each, from some of them: each that is made of
+-- modules, and what it is made of that is the same, through any number of
+-- such derivations, but not through a package.
+generatedOutputs :: Map StorePath Derivation -> [StorePath] -> [StorePath]
+generatedOutputs derivations roots =
+  let go :: Set.Set StorePath -> [StorePath] -> [StorePath]
+      go seen = \case
+        [] -> []
+        path : rest
+          | Set.member path seen -> go seen rest
+          | otherwise -> case Map.lookup path derivations of
+              Just derivation
+                | isGenerated derivations derivation ->
+                    derivationOutputs derivation ++ derivationSources derivation ++ go (Set.insert path seen) (derivationInputs derivation ++ rest)
+              _ -> go (Set.insert path seen) rest
+   in go Set.empty roots
+
+-- | [tag:MadeOfModules] Whether a derivation is something NixOS made of its
+-- modules, rather than a package built of a source: whether it fetches
+-- nothing, itself or as any derivation it is built with, given the
+-- derivations it is built with, where one licensure cannot read is taken to
+-- fetch something.
+-- nix/nixos.nix tells the two apart by the same rule as it evaluates, so keep
+-- them in step.
+isGenerated :: Map StorePath Derivation -> Derivation -> Bool
+isGenerated derivations derivation =
+  let fixedOf :: StorePath -> Fixed
+      fixedOf path = maybe FixedOutput derivationFixed (Map.lookup path derivations)
+   in derivationFixed derivation == FloatingOutput && all ((== FloatingOutput) . fixedOf) (derivationInputs derivation)

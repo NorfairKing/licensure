@@ -143,6 +143,7 @@ test-suite licensure-test
       Licensure.CabalSpec
       Licensure.CargoSpec
       Licensure.ChangesSpec
+      Licensure.DerivationSpec
       Licensure.FulfilmentsSpec
       Licensure.FulfilSpec
       Licensure.GhcSpec

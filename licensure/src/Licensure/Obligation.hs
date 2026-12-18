@@ -87,7 +87,9 @@ unmetBy policy declared ourWork audience obligation =
           ObligationShown _ -> Nothing
           ObligationSourced sourced -> case sourced of
             SourcedSource -> Nothing
-            SourcedNetworkSource -> ownSource
+            -- That of what it is part of is owed as the whole being offered
+            -- under its license, which needs our source.
+            SourcedNetworkSource -> Nothing
           ObligationOfProgram ofProgram -> case ofProgram of
             OfProgramCombinedUnder license -> case ourWorkIncompatibility policy ourWork license of
               Nothing -> ownSource

@@ -1,0 +1,121 @@
+# What a NixOS system runs, as licensure walks it. [ref:Walk]
+# Its configuration and what NixOS makes of its modules name the packages the
+# system runs as values, which keep what nixpkgs says of each, or by store
+# path inside strings, which keep the derivation they name, but not the
+# package, so each of those is found again in the nixpkgs the system is
+# built with, by name, where it is that very derivation.
+# What has no source is what NixOS makes of its modules, its own, as are the
+# derivations named in strings alone that have none, which only their .drv
+# files tell, so licensure reads those as it builds.
+# What is neither fails, as anything in the runtime closure licensure cannot
+# account for does.
+{ lib, runCommand, licensure }:
+{
+  # A system as nixpkgs.lib.nixosSystem returns it.
+  system
+  # Packages that what NixOS makes of its modules runs, by the path of the
+  # attribute of nixpkgs that builds each, which nothing it says outside its
+  # own .drv files leads to.
+, nixosUses ? [ ]
+}:
+let
+  inherit (system) config pkgs;
+  toplevel = config.system.build.toplevel;
+
+  # The strings and the derivations a value holds, but for what fails to
+  # evaluate, which is no part of what the system runs, and for what a
+  # derivation holds, which is walked as it is reached.
+  valuesOf = held:
+    let
+      tried = builtins.tryEval held;
+      inherit (tried) value;
+      none = { strings = [ ]; derivations = [ ]; };
+      merged = results: {
+        strings = lib.concatMap (result: result.strings) results;
+        derivations = lib.concatMap (result: result.derivations) results;
+      };
+    in
+    if !tried.success then none
+    else if lib.isDerivation value then { strings = [ ]; derivations = [ value ]; }
+    else if builtins.isString value then { strings = [ value ]; derivations = [ ]; }
+    else if builtins.isList value then merged (map valuesOf value)
+    else if builtins.isAttrs value then merged (map valuesOf (builtins.attrValues value))
+    else none;
+
+  # A package, rather than something NixOS makes of its modules: what fetches
+  # something, itself or as what it is built with, or says what license it is
+  # under. [ref:MadeOfModules]
+  isPackage = drv:
+    drv ? outputHash
+    || (drv.meta or { }) ? license
+    || builtins.any (input: input ? outputHash) (valuesOf (drv.drvAttrs or { })).derivations;
+  drvPathOf = drv: builtins.unsafeDiscardStringContext drv.drvPath;
+  outputsOf = drv: map (output: builtins.unsafeDiscardStringContext drv.${output}.outPath) (drv.outputs or [ "out" ]);
+
+  # Of the configuration, what says what runs, and no more, as other options
+  # hold values only the modules that read them may evaluate.
+  servicesOf = services: lib.mapAttrsToList
+    (_: service: {
+      inherit (service) path;
+      scripts = map (attr: service.${attr} or "") [ "script" "preStart" "postStart" "preStop" "postStop" "reload" ];
+    })
+    services;
+  configured = valuesOf {
+    inherit (config.environment) systemPackages;
+    etc = lib.mapAttrsToList (_: file: [ (file.source or null) ]) config.environment.etc;
+    inherit (config.systemd) packages;
+    units = lib.mapAttrsToList (_: unit: unit.text or "") (config.systemd.units // config.systemd.user.units);
+    services = servicesOf (config.systemd.services // config.systemd.user.services);
+    wrappers = lib.mapAttrsToList (_: wrapper: wrapper.source) config.security.wrappers;
+  };
+
+  # Every derivation reached as a value, from the system and from its
+  # configuration, through what NixOS makes of its modules, but not through
+  # a package.
+  reached = builtins.genericClosure {
+    startSet = map (drv: { key = drvPathOf drv; inherit drv; }) ([ toplevel ] ++ configured.derivations);
+    operator = item:
+      if isPackage item.drv then [ ]
+      else map (drv: { key = drvPathOf drv; inherit drv; }) (valuesOf (item.drv.drvAttrs or { })).derivations;
+  };
+  reachedPackages = builtins.filter isPackage (map (item: item.drv) reached);
+  made = builtins.filter (drv: !(isPackage drv)) (map (item: item.drv) reached);
+  strings = configured.strings ++ lib.concatMap (drv: (valuesOf (drv.drvAttrs or { })).strings) made;
+
+  # The package of nixpkgs that a derivation is, by its name, if it is that
+  # very derivation.
+  fromNixpkgs = drvPath:
+    let
+      name = (builtins.parseDrvName (lib.removeSuffix ".drv" (builtins.substring 33 (-1) (baseNameOf drvPath)))).name;
+      found = builtins.tryEval (pkgs.${name} or null);
+      sameDrv = builtins.tryEval (drvPathOf found.value == drvPath);
+    in
+    if found.success && lib.isDerivation found.value && sameDrv.success && sameDrv.value then [ found.value ] else [ ];
+
+  reachedKeys = builtins.listToAttrs (map (item: lib.nameValuePair item.key null) reached);
+  named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) (lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings));
+  fromStrings = map (drvPath: { inherit drvPath; packages = fromNixpkgs drvPath; }) named;
+  used = lib.concatMap (attrPath: let found = builtins.tryEval (lib.attrByPath (lib.splitString "." attrPath) null pkgs); in if found.success && found.value != null then [ found.value ] else [ ]) nixosUses;
+  packages = reachedPackages ++ lib.concatMap (found: found.packages) fromStrings ++ used;
+  # Files of the source of NixOS, or of the configuration, named in strings.
+  files = builtins.filter (path: !(lib.hasSuffix ".drv" path)) (lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings));
+  # Those named in strings alone that are no package of nixpkgs, as their
+  # .drv files, which a build may read.
+  unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map drvPathOf made ++ map (found: found.drvPath) (builtins.filter (found: found.packages == [ ]) fromStrings));
+in
+{
+  inherit toplevel;
+  # Each package once, by its derivation.
+  packages = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (drvPathOf drv) drv) packages));
+  # The store paths NixOS makes of its modules, one per line.
+  generated = runCommand "licensure-nixos-generated"
+    {
+      nativeBuildInputs = [ licensure ];
+      passAsFile = [ "made" "unread" ];
+      made = lib.concatMapStrings (path: "${path}\n") (lib.concatMap outputsOf made ++ files);
+      unread = lib.concatMapStrings (path: "${path}\n") unread;
+    } ''
+    licensure generated --derivations-file "$unreadPath" --out-file unread-made
+    cat "$madePath" unread-made > "$out"
+  '';
+}

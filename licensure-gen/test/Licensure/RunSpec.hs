@@ -20,6 +20,7 @@ import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
+import Licensure.Policy (Delivery (..))
 import Licensure.Run
 import Licensure.TestUtils
 import Path
@@ -322,10 +323,12 @@ spec =
                   Map.singleton
                     "release"
                     Act
-                      { actGives = ["app"],
+                      { actRoots = ["app"],
+                        actDelivery = DeliveryCopies,
                         actTo = "recipients" :| [],
                         actFound = ["app", "loaded", "compiled", "shared", "tool"],
-                        actClosure = StorePath (Text.pack (fromAbsFile closureFile))
+                        actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
+                        actGenerated = Nothing
                       },
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
@@ -419,10 +422,12 @@ spec =
                   Map.singleton
                     "release"
                     Act
-                      { actGives = ["app"],
+                      { actRoots = ["app"],
+                        actDelivery = DeliveryCopies,
                         actTo = "recipients" :| [],
                         actFound = ["app"],
-                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|])))
+                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                        actGenerated = Nothing
                       },
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
@@ -549,10 +554,12 @@ spec =
                   Map.singleton
                     "release"
                     Act
-                      { actGives = ["app"],
+                      { actRoots = ["app"],
+                        actDelivery = DeliveryCopies,
                         actTo = "recipients" :| [],
                         actFound = ["app", "lib", "notlib", "libffi", "ncurses"],
-                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|])))
+                        actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                        actGenerated = Nothing
                       },
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
@@ -631,10 +638,12 @@ spec =
                   Map.singleton
                     "release"
                     Act
-                      { actGives = [],
+                      { actRoots = [],
+                        actDelivery = DeliveryCopies,
                         actTo = "recipients" :| [],
                         actFound = ["program"],
-                        actClosure = StorePath (Text.pack (fromAbsFile closureFile))
+                        actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
+                        actGenerated = Nothing
                       },
                 manifestPackages =
                   [ Package
@@ -760,10 +769,12 @@ spec =
         let manifestFile = tmp </> [relfile|manifest.json|]
         let act closure =
               Act
-                { actGives = [],
+                { actRoots = [],
+                  actDelivery = DeliveryCopies,
                   actTo = "recipients" :| [],
                   actFound = [],
-                  actClosure = StorePath (Text.pack (fromAbsFile closure))
+                  actClosure = StorePath (Text.pack (fromAbsFile closure)),
+                  actGenerated = Nothing
                 }
         LB.writeFile (fromAbsFile manifestFile) (encodeJSONViaCodec emptyManifest {manifestActs = Map.fromList [("unknown", act closureFile), ("empty", act emptyFile)]})
         scan <- readStoreScan closureFile closureFile closureFile closureFile
@@ -777,7 +788,7 @@ spec =
             }
           closure
           scan
-          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths.\n")
+          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.\n")
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do

@@ -132,6 +132,23 @@
         [33m<string>[m
     
   
+  [34mFind the store paths NixOS made of its modules, rather than built of a source, among what a system is built from.[m
+  command: [35mgenerated[m
+    [34mThe derivations to look through, by the paths of their .drv files, one per line[m
+    option: [37m--derivations-file[m [33mFILE_PATH[m
+    env: [37mDERIVATIONS_FILE[m [33mFILE_PATH[m
+    config:
+      [37mderivations-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write the store paths NixOS made of its modules, one per line[m
+    option: [37m--out-file[m [33mFILE_PATH[m
+    env: [37mOUT_FILE[m [33mFILE_PATH[m
+    config:
+      [37mout-file[m: # [32mor null[m
+        [33m<string>[m
+    
+  
 
 [36mOptions[m:
   [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
@@ -156,6 +173,9 @@
       [37m--sources-dir[m      [34mThe unpacked sources, each in a directory named for its store path[m                  
       [37m--extractions-file[m [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
       [37m--out-dir[m          [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m  
+  [35mgenerated[m [34mFind the store paths NixOS made of its modules, rather than built of a source, among what a system is built from.[m
+      [37m--derivations-file[m [34mThe derivations to look through, by the paths of their .drv files, one per line[m
+      [37m--out-file[m         [34mWhere to write the store paths NixOS made of its modules, one per line[m         
 
 [36mEnvironment Variables[m:
   [37mMANIFEST_FILE[m [33mFILE_PATH[m      [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
@@ -174,6 +194,8 @@
   [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
   [37mEXTRACTIONS_FILE[m [33mFILE_PATH[m   [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
   [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m  
+  [37mDERIVATIONS_FILE[m [33mFILE_PATH[m   [34mThe derivations to look through, by the paths of their .drv files, one per line[m     
+  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write the store paths NixOS made of its modules, one per line[m              
 
 [36mConfiguration Values[m:
   [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
@@ -238,6 +260,14 @@
     [33m<string>[m
   [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m
   [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe derivations to look through, by the paths of their .drv files, one per line[m
+  [37mderivations-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write the store paths NixOS made of its modules, one per line[m
+  [37mout-file[m:
     # [32mor null[m
     [33m<string>[m
 

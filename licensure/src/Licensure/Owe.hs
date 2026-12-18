@@ -109,13 +109,15 @@ data ActView = ActView
 -- it is checked as though it were all that is distributed: of the packages,
 -- those found from what it gives, with the crates and boot libraries those
 -- link against, what links against what resolved in its runtime closure, and
--- only what it gives distributed; of the audiences, those it gives to; and of
+-- only what it gives distributed; of the audiences, those it gives to, as
+-- what it hands on reaches them; of what is ours, what NixOS made of its
+-- modules besides; and of
 -- what the dynamic loader loads into each store path traced, what it loads
 -- into those of its runtime closure that it gives or that are ours.
-actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> Text -> Act -> [StorePath] -> ActView
-actView manifest inputs loads name act closure =
+actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> Text -> Act -> [StorePath] -> [StorePath] -> ActView
+actView manifest inputs loads name act closure generated =
   let inClosure = Set.fromList closure
-      given = Set.fromList (actGives act)
+      given = Set.fromList (actRoots act)
       byKey = Map.fromList [(packageKey package, package) | package <- manifestPackages manifest]
       -- Crates and boot libraries licensure makes of what Cargo and GHC say,
       -- so that no walk finds them.
@@ -148,7 +150,10 @@ actView manifest inputs loads name act closure =
         { actViewName = name,
           actViewManifest =
             manifest
-              { manifestAudiences = Map.restrictKeys (manifestAudiences manifest) (Set.fromList (NE.toList (actTo act))),
+              { manifestAudiences = Map.map (\audience -> audience {audienceDelivery = actDelivery act}) (Map.restrictKeys (manifestAudiences manifest) (Set.fromList (NE.toList (actTo act)))),
+                -- What NixOS made of its modules is taken to be ours, as what
+                -- is written to say what runs.
+                manifestOurPaths = manifestOurPaths manifest ++ filter (`Set.member` inClosure) generated,
                 manifestPackages = resolveGraph inClosure packages
               },
           actViewInputs =
@@ -286,7 +291,10 @@ owedInAct manifest inputs =
       inClosure = Set.fromList (oweInputsClosure inputs)
       overrideOf :: Package -> (PartOverride, PartOverride)
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
-      packages = map (\package -> overrideLicenses (fst (overrideOf package)) package) (manifestPackages manifest)
+      -- What is only run owes nothing but under a network clause, which what
+      -- it is built with and puts nothing of its own into is taken to be under
+      -- none of, so how such a package is used need not be said.
+      packages = map (\package -> (overrideLicenses (fst (overrideOf package)) package) {packageDirect = packageDirect package && not (onlyRun (manifestAudiences manifest))}) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
       held :: Package -> Bool
       held package = Map.member (packageName package) (manifestCopyrightHeld manifest)
@@ -329,7 +337,7 @@ owedInAct manifest inputs =
       -- installs as it is, ships that source as part of itself.
       sourcePaths = Set.fromList (concatMap packageSources packages)
       ourPaths = Set.fromList (manifestOurPaths manifest)
-      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths)]
+      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
@@ -606,7 +614,7 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
   let package = foldl' mergePackages first rest
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
-      vendoredResult = vendoredOf (oweInputsForeignSources inputs) (override, user) package
+      vendoredResult = unseenWhereRun audiences (vendoredOf (oweInputsForeignSources inputs) (override, user) package)
       rootFiles = maybe [] (\source -> Map.findWithDefault [] source (oweInputsRootFiles inputs)) (packageSource package)
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
@@ -1041,12 +1049,12 @@ mergePackages package other =
     }
 
 -- | The audiences as they are towards a part: where an override says that
--- those who use what is distributed over a network never interact with the
--- part, none of them uses it over a network, so that nothing a license asks
--- of such use is owed for it.
+-- those who use what an act runs over a network never interact with the
+-- part, it is nothing to those it is a service to, so that nothing a license
+-- asks of such use is owed for it.
 audiencesUnder :: PartOverride -> Map Text Audience -> Map Text Audience
 audiencesUnder override audiences = case partOverrideObligations override >>= obligationsOverrideNetworkSource of
-  Just Waived -> Map.map (\audience -> audience {audienceNetwork = NetworkNone}) audiences
+  Just Waived -> Map.filter ((== DeliveryCopies) . audienceDelivery) audiences
   Nothing -> audiences
 
 -- | What licenses say of what we do with a part towards each audience, by
@@ -1137,12 +1145,11 @@ combinationProblems policy parts =
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
       permittedByEvery :: LicenseName -> Bool
       permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
-      targets = concatMap targetsOf whole
       -- What the whole may be under: one version of any license, as a license
       -- of every version after one lets each part in it take another, which
       -- every license in it permits, as the EUPL does of the licenses its
       -- appendix lists, for one.
-      underOne = any permittedByEvery (filter (null . License.licenseVersions . licenseUnder policy) (targets ++ knownLicenseNames))
+      underOne = any permittedByEvery (filter (null . License.licenseVersions . licenseUnder policy) knownLicenseNames)
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
       | not underOne,
         part <- whole,
@@ -1436,7 +1443,7 @@ renderOweProblem = \case
   OweProblemUnlicensed name ->
     unwords [concat [Text.unpack name, ":"], "it is part of what is distributed, but states no license, so say in its licenses which it is under."]
   OweProblemUnknownPath path ->
-    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."]
+    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack name, ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->
@@ -1589,3 +1596,37 @@ renderRefusal refusal =
    in case refusalGrants refusal of
         [] -> unwords ["no clause of", license, "permits that"]
         grants -> unwords [license, "permits that only under", List.intercalate ", or under " (map renderGrant grants)]
+
+-- | Whether a store path is named for an extra part, or for an output of it,
+-- by its name and version, as what nixpkgs builds is named, so that a part no
+-- package of nixpkgs is found for, such as one spliced into another, can be
+-- said to be one.
+namesExtraPart :: ExtraPart -> StorePath -> Bool
+namesExtraPart part path =
+  let named = Text.concat [extraPartName part, "-", extraPartVersion part]
+      name = Text.drop 1 (Text.dropWhile (/= '-') (Text.takeWhileEnd (/= '/') (unStorePath path)))
+   in name == named || Text.isPrefixOf (Text.concat [named, "-"]) name
+
+-- | What code of others a part holds, but where it is only run, as a service,
+-- none where no one has looked, which only a network clause, which the code of
+-- others a package holds is taken to be under none of, would ask anything of.
+unseenWhereRun :: Map Text Audience -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
+unseenWhereRun audiences found =
+  let unseen :: OweProblem -> Bool
+      unseen = \case
+        OweProblemVendoredUndeclared _ -> True
+        OweProblemUnclassifiedCSources _ _ -> True
+        -- [allow:HsNoCatchAllOwnSum] Only these two say that no one has looked,
+        -- whatever problems are added.
+        _ -> False
+   in case found of
+        Left problems
+          | onlyRun audiences,
+            all unseen problems ->
+              Right []
+        _ -> found
+
+-- | Whether an act only runs what it holds for its audiences, as a service,
+-- rather than giving it to them.
+onlyRun :: Map Text Audience -> Bool
+onlyRun audiences = not (Map.null audiences) && all ((== DeliveryService) . audienceDelivery) audiences

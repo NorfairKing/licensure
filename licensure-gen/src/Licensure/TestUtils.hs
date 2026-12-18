@@ -173,10 +173,12 @@ emptyManifest =
         Map.singleton
           "distribution"
           Act
-            { actGives = [],
+            { actRoots = [],
+              actDelivery = DeliveryCopies,
               actTo = "recipients" :| [],
               actFound = [],
-              actClosure = StorePath "/nix/store/h-closure"
+              actClosure = StorePath "/nix/store/h-closure",
+              actGenerated = Nothing
             },
       manifestPackages = [],
       manifestParts = Map.empty,
@@ -209,7 +211,7 @@ recipients :: Audience
 recipients =
   Audience
     { audienceOwnSource = OwnSourceWithheld,
-      audienceNetwork = NetworkNone,
+      audienceDelivery = DeliveryCopies,
       audienceAdvertising = AdvertisingNone,
       audienceUserProduct = UserProductNone,
       audienceCommercial = CommercialUse

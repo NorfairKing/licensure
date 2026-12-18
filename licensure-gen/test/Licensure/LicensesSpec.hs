@@ -196,7 +196,7 @@ spec = do
                     },
                   ConveyedCopies
                 ),
-                ("over a network", recipients {audienceNetwork = NetworkInteraction}, ConveyedNothing),
+                ("over a network", recipients {audienceDelivery = DeliveryService}, ConveyedNothing),
                 ("neither", recipients, ConveyedNothing),
                 ( "receiving without being charged, advertised to",
                   recipients
@@ -247,7 +247,7 @@ spec = do
             SectionStatic
             FormObject
             ModifiedUnchanged
-            recipients {audienceNetwork = NetworkInteraction}
+            recipients {audienceDelivery = DeliveryService}
         )
           { activityConveyed = ConveyedNothing
           }
@@ -258,7 +258,7 @@ spec = do
         (evaluate (licenseUnder policy LicenseNameRSAMD))
         [ activityOf SectionStatic FormObject ModifiedUnchanged recipients,
           activityOf SectionStatic FormObject ModifiedChanged recipients,
-          (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceNetwork = NetworkInteraction}) {activityConveyed = ConveyedNothing}
+          (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing}
         ]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameRSAMD "that the notice is retained in copies" (ObligationShown ShownNotice),
@@ -289,7 +289,7 @@ spec = do
             SectionShipped
             FormObject
             ModifiedChanged
-            recipients {audienceNetwork = NetworkInteraction}
+            recipients {audienceDelivery = DeliveryService}
         )
           { activityConveyed = ConveyedNothing
           }
@@ -419,7 +419,7 @@ spec = do
             SectionShipped
             FormObject
             ModifiedChanged
-            recipients {audienceNetwork = NetworkInteraction}
+            recipients {audienceDelivery = DeliveryService}
         )
           { activityConveyed = ConveyedNothing
           }
@@ -541,7 +541,7 @@ spec = do
                   SectionShipped
                   FormObject
                   ModifiedChanged
-                  recipients {audienceNetwork = NetworkInteraction}
+                  recipients {audienceDelivery = DeliveryService}
               )
                 { activityConveyed = ConveyedNothing
                 }
@@ -595,7 +595,7 @@ spec = do
                   SectionStatic
                   FormObject
                   ModifiedUnchanged
-                  recipients {audienceNetwork = NetworkInteraction}
+                  recipients {audienceDelivery = DeliveryService}
               )
                 { activityConveyed = ConveyedNothing
                 }
@@ -702,7 +702,7 @@ spec = do
             SectionShipped
             FormSource
             ModifiedChanged
-            recipients {audienceNetwork = NetworkInteraction}
+            recipients {audienceDelivery = DeliveryService}
         )
           { activityConveyed = ConveyedNothing
           }

@@ -223,6 +223,13 @@ spec resultsDir modificationDate = do
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "libstatic"]
         `shouldBe` [[("customers", lgplCompiledIn), ("developers", lgplCompiledIn)]]
 
+    it "owes those a NixOS system runs a changed program under the AGPL for, as a service, its source, and nothing for one unchanged" $ do
+      parts <- obligationsAt [relfile|runs/obligations.json|]
+      [(owedPartName part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part `elem` ["agpl-changed", "agpl-unchanged"]]
+        `shouldBe` [ ("agpl-changed", [("visitors", [ObligationSourced SourcedNetworkSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedChangesLicensed, ObligationAttested AttestedBuildScripts])]),
+                     ("agpl-unchanged", [])
+                   ]
+
     it "refuses what only one act cannot do, naming that act alone" $ do
       logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable.log|]))
       ( "binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable." `Text.isInfixOf` logged,
@@ -239,7 +246,7 @@ spec resultsDir modificationDate = do
       [ ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("dlopen-under-gpl", ["libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("relinkable", ["libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"]),
-        ("unknown-path", ["is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or, if it is a file of our own, to ours.paths."]),
+        ("unknown-path", ["is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]),
         ("stale-override", ["nothing-like-it: it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."]),
         ("non-ascii-problem", ["naïve-part: it is overridden, but is not part of what is distributed any more"]),
         ("stale-fulfilment", ["nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."]),

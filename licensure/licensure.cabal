@@ -33,6 +33,7 @@ library
       Licensure.Cabal
       Licensure.Cargo
       Licensure.Changes
+      Licensure.Derivation
       Licensure.Fulfil
       Licensure.Fulfilments
       Licensure.Ghc

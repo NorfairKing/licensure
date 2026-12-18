@@ -21,7 +21,7 @@ where
 
 import Autodocodec
 import Control.Exception (Exception, handle, throwIO, try)
-import Control.Monad (filterM, forM)
+import Control.Monad (filterM, forM, (>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
@@ -32,12 +32,14 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
 import GHC.IO.Exception (IOErrorType (InappropriateType))
 import Licensure
 import Licensure.Cabal
 import Licensure.Cargo
 import Licensure.Changes
+import Licensure.Derivation (Derivation (..), derivationFrom, generatedOutputs, isGenerated, parseTerm)
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Ghc
@@ -74,6 +76,7 @@ runLicensure = do
       InstructionsFulfil settings -> runFulfil settings
       InstructionsUnpack settings -> runUnpack settings
       InstructionsExtract settings -> runExtract settings
+      InstructionsGenerated settings -> runGenerated settings
 
 -- | Why licensure stops, as it tells the person who ran it, which it prints
 -- before it exits with failure, without a backtrace.
@@ -142,7 +145,8 @@ writeObligations settings closure scan = do
   inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure scan
   views <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
     closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
-    pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct)
+    generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
+    pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated)
   case obligationsOf views of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
     Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
@@ -164,6 +168,34 @@ runExtract settings = do
   extractions <- readJSONFile "files to unpack" (extractSettingsExtractionsFile settings)
   linkSources (extractSettingsSourcesDir settings) (extractSettingsOutDir settings)
   extractNamedFiles (extractSettingsOutDir settings) extractions
+
+-- | Writes what NixOS made of its modules among the derivations given, and
+-- what they are made of.
+-- It reads the .drv files of the store, which only the checks of nix/e2e run,
+-- and which they cover.
+{-# ANN runGenerated ("DisableMutations" :: String) #-}
+runGenerated :: GeneratedSettings -> IO ()
+runGenerated settings = do
+  roots <- readStorePaths (generatedSettingsDerivationsFile settings)
+  let readDerivation :: StorePath -> IO Derivation
+      readDerivation path = do
+        text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
+        maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is no derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
+      -- Each derivation given, with the derivations it is built with, so that
+      -- whether it fetches anything can be told, and so on from each that is
+      -- made of modules.
+      readAll :: Set StorePath -> Map.Map StorePath Derivation -> [StorePath] -> IO (Map.Map StorePath Derivation)
+      readAll walked found = \case
+        [] -> pure found
+        path : rest
+          | Set.member path walked -> readAll walked found rest
+          | otherwise -> do
+              derivation <- maybe (readDerivation path) pure (Map.lookup path found)
+              inputs <- forM (filter (`Map.notMember` found) (derivationInputs derivation)) $ \input -> (,) input <$> readDerivation input
+              let withInputs = Map.insert path derivation (Map.union found (Map.fromList inputs))
+              readAll (Set.insert path walked) withInputs (if isGenerated withInputs derivation then derivationInputs derivation ++ rest else rest)
+  derivations <- readAll Set.empty Map.empty roots
+  writeFile (fromAbsFile (generatedSettingsOutFile settings)) (unlines (map (Text.unpack . unStorePath) (generatedOutputs derivations roots)))
 
 runFulfil :: FulfilSettings -> IO ()
 runFulfil settings = do

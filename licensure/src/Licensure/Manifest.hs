@@ -50,7 +50,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
 import Licensure.License (Form)
-import Licensure.Policy (Audience, LicenseTerms, Policy)
+import Licensure.Policy (Audience, Delivery, LicenseTerms, Policy)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -143,8 +143,10 @@ manifestCodec =
 -- | One thing we do with what is distributed: handing on the runtime closure
 -- of some packages to some audiences.
 data Act = Act
-  { -- | The packages it hands on, by key.
-    actGives :: ![Text],
+  { -- | The packages it hands on, or runs, by key.
+    actRoots :: ![Text],
+    -- | Whether it gives copies of them, or runs them as a service.
+    actDelivery :: !Delivery,
     -- | Those it hands them on to, by the name of their audience.
     actTo :: !(NonEmpty Text),
     -- | Every package found from what it hands on, as though it were all that
@@ -152,7 +154,10 @@ data Act = Act
     actFound :: ![Text],
     -- | The store paths of the runtime closure of what it hands on, one per
     -- line.
-    actClosure :: !StorePath
+    actClosure :: !StorePath,
+    -- | Where it runs NixOS, the store paths NixOS made of its modules, rather
+    -- than built of a source, one per line, which are taken to be its own.
+    actGenerated :: !(Maybe StorePath)
   }
   deriving (Show, Eq, Generic)
 
@@ -166,7 +171,8 @@ actCodec :: JSONCodec Act
 actCodec =
   object "Act" $
     Act
-      <$> requiredField "gives" "The packages it hands on, by key" .= actGives
+      <$> requiredField "roots" "The packages it hands on, or runs, by key" .= actRoots
+      <*> requiredField "delivery" "Whether it gives copies of them, or runs them as a service" .= actDelivery
       <*> requiredFieldWith
         "to"
         ( bimapCodec
@@ -178,6 +184,7 @@ actCodec =
         .= actTo
       <*> requiredField "found" "Every package found from what it hands on, by key" .= actFound
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
+      <*> optionalField "generated" "Where it runs NixOS, the store paths NixOS made of its modules, one per line" .= actGenerated
 
 -- | What is wrong with which audiences acts give to: that there is no act,
 -- that an act names an audience there is not, or that no act names an
