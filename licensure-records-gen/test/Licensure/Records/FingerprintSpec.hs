@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.Records.FingerprintSpec (spec) where
 
@@ -8,7 +9,8 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records.Fingerprint
 import Path
-import Path.IO (withSystemTempDir)
+import Path.IO (ensureDir, withSystemTempDir)
+import qualified System.Posix.Files.ByteString as Files
 import qualified System.Posix.IO.ByteString as PosixIO
 import Test.Syd
 
@@ -24,6 +26,18 @@ spec = do
         pristineRootIn workDir `shouldReturn` sourceRoot
 
   describe "fingerprintTree" $ do
+    it "fingerprints a file by the hash of its contents and a symbolic link by that of its target, under every directory" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
+        ensureDir (dir </> [reldir|sub|])
+        SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
+        Files.createSymbolicLink "sub/hello" (SB.concat [root, "/link"])
+        fingerprintTree root Nothing
+          `shouldReturn` Map.fromList
+            [ ("sub/hello", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"),
+              ("link", "link-95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390")
+            ]
+
     it "takes the name of a file as the UTF-8 it is" $
       withSystemTempDir "fingerprint" $ \dir -> do
         let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
