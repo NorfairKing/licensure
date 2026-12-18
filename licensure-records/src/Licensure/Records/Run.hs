@@ -276,8 +276,11 @@ runBoot settings = do
   cabalFiles <- cabalFilesUnder root
   forM_ confs $ \conf -> do
     copyFile conf (outDir </> [reldir|package.conf.d|] </> filename conf)
-    confLines <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile conf)
-    let name = Text.strip (Text.concat [rest | line <- take 1 [line | line <- confLines, "name:" `Text.isPrefixOf` line], Just rest <- [Text.stripPrefix "name:" line]])
+    confContents <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile conf)
+    let confLines = Text.lines confContents
+    name <- case confUnitName confContents of
+      Just found -> pure found
+      Nothing -> die (unwords ["The file", fromAbsFile conf, "of the package database of", Text.unpack ghcName, "names no unit."])
     -- A unit without Haskell libraries, such as system-cxx-std-lib, holds no
     -- code, and only stands for what it links against.
     when (any ("hs-libraries:" `Text.isPrefixOf`) confLines) $ do

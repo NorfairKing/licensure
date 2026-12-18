@@ -7,6 +7,7 @@
 -- because which of them change which library is not known.
 module Licensure.Records.Boot
   ( fromCabalTemplate,
+    confUnitName,
     bootRecord,
     isLicenseFileName,
   )
@@ -32,6 +33,14 @@ fromCabalTemplate =
                     Just afterVariable -> Text.concat [before, "0", withoutProjectVersions afterVariable]
                     Nothing -> Text.concat [before, "@ProjectVersion", withoutProjectVersions (Text.drop (Text.length "@ProjectVersion") rest)]
    in Text.replace "@SourceRoot@" "." . Text.replace "@Suffix@" "" . withoutProjectVersions
+
+-- | The name of the unit a file of GHC's package database is about, by its
+-- name field, if it has one.
+confUnitName :: Text -> Maybe Text
+confUnitName conf =
+  case [Text.strip rest | line <- Text.lines conf, Just rest <- [Text.stripPrefix "name:" line]] of
+    name : _ | not (Text.null name) -> Just name
+    _ -> Nothing
 
 -- | The record of how GHC's build changes the source of a boot library, given
 -- the directory of its cabal file inside GHC's source, . for the top of it,

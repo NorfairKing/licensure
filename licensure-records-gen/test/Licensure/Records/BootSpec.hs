@@ -13,6 +13,15 @@ spec = do
       fromCabalTemplate "name: ghc-boot@Suffix@\nversion: @ProjectVersionMunged@\nbuild-depends: base == @ProjectVersionForLib@\nhs-source-dirs: @SourceRoot@\nmail: me@ProjectVersion.org\n"
         `shouldBe` "name: ghc-boot\nversion: 0\nbuild-depends: base == 0\nhs-source-dirs: .\nmail: me@ProjectVersion.org\n"
 
+  describe "confUnitName" $ do
+    it "takes the name of a unit from its name field" $
+      confUnitName "id: base-4.21\nname: base\nversion: 4.21\n"
+        `shouldBe` Just "base"
+
+    it "takes no name from a file without a name field, or with an empty one" $
+      map confUnitName ["id: base-4.21\nversion: 4.21\n", "name:  \nid: x\n"]
+        `shouldBe` [Nothing, Nothing]
+
   describe "bootRecord" $ do
     it "takes from every record of GHC's the files under the directory of the library, by their paths inside it, without the names of the patches" $
       bootRecord
