@@ -16,7 +16,7 @@ spec = do
   genValidSpec @LicenseName
   genValidSpec @ExceptionName
 
-  describe "License" $ do
+  describe "LicenseName" $ do
     it "is invalid as an other license spelled like a known one" $
       isValid (LicenseNameOther "MIT") `shouldBe` False
 

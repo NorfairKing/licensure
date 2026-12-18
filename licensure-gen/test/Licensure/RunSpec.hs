@@ -126,7 +126,7 @@ spec =
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
-              oweInputsLinked = Set.fromList [StorePath "/nix/store/h-w", StorePath "/nix/store/h-x"],
+              oweInputsLinked = Set.empty,
               oweInputsShared = Set.singleton (StorePath "/nix/store/h-y"),
               oweInputsStatic = Set.singleton (StorePath "/nix/store/h-z"),
               oweInputsObject = Set.singleton (StorePath "/nix/store/h-o"),

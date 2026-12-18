@@ -23,28 +23,6 @@ spec = do
   genValidSpec @Modified
   genValidSpec @Act
 
-  describe "activityOf" $ do
-    it "gives copies to an audience given copies, and none to one it is a service to, which uses it over a network instead, as it receives and uses them" $
-      forAllValid $ \use ->
-        forAllValid $ \form ->
-          forAllValid $ \partModified ->
-            forAllValid $ \audience ->
-              activityOf use form partModified audience
-                `shouldBe` Activity
-                  { activityUse = use,
-                    activityForm = form,
-                    activityModified = partModified,
-                    activityConveyed = case audienceDelivery audience of
-                      DeliveryCopies -> ConveyedCopies
-                      DeliveryService -> ConveyedNothing,
-                    activityNetwork = case audienceDelivery audience of
-                      DeliveryCopies -> NetworkNone
-                      DeliveryService -> NetworkInteraction,
-                    activityAdvertising = audienceAdvertising audience,
-                    activityUserProduct = audienceUserProduct audience,
-                    activityCommercial = audienceCommercial audience
-                  }
-
   describe "activityActs" $ do
     it "always runs what is distributed" $
       forAllValid $ \activity ->

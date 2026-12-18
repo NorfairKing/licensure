@@ -199,9 +199,16 @@ obligationsOf views =
         ScopePart name -> all (\(_, other) -> problem `elem` actOwedProblems other || not (Set.member name (actOwedUsed other))) owed
         ScopeOverride name -> all (\(_, other) -> problem `elem` actOwedProblems other || OweProblemStale name `elem` actOwedProblems other) owed
       named :: Text -> OweProblem -> OweProblem
-      named name problem = case (problemScope problem, owed) of
-        (ScopeAct, _ : _ : _) -> OweProblemInAct name problem
-        _ -> problem
+      named name problem =
+        let inAct :: OweProblem
+            inAct = case owed of
+              _ : _ : _ -> OweProblemInAct name problem
+              _ -> problem
+         in case problemScope problem of
+              ScopeAct -> inAct
+              ScopeEveryAct -> problem
+              ScopePart _ -> problem
+              ScopeOverride _ -> problem
       reported = [named name problem | (name, act) <- owed, problem <- actOwedProblems act, holdsOfWhole problem]
       (differ, parts) = mergeParts [(name, part) | (name, act) <- owed, part <- actOwedParts act]
    in case nubOrdOn renderOweProblem (reported ++ differ) of
@@ -499,9 +506,9 @@ overriding over under =
       partOverrideUse = partOverrideUse over <|> partOverrideUse under,
       partOverrideForm = partOverrideForm over <|> partOverrideForm under,
       partOverrideOpaque = partOverrideOpaque over <|> partOverrideOpaque under,
-      -- The reason is of the licenses and the foreign sources together, as
-      -- nix/entries.nix joins theirs, so it is joined of those of whichever
-      -- says each.
+      -- An entry of a part gives one reason for its licenses and its foreign
+      -- sources together, so the reason is joined of those of whichever
+      -- entry says each.
       partOverrideReason =
         let reasonOf :: (PartOverride -> Maybe a) -> Maybe Text
             reasonOf thing
@@ -681,13 +688,8 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                   unmetProblems policy audiences ourWork name Nothing (owedUnder licenses)
                 ]
             chosen = chooseLicenses (override, user) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
-            -- The code of others a part holds comes along with the part's
-            -- source, so where an override says that is not owed, it is not
-            -- owed for that code either.
             vendoredOwed :: HeldCode -> Owing
-            vendoredOwed held =
-              let owing = owingTo policy (audiencesUnder override audiences) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held))
-               in owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
+            vendoredOwed held = waiveVendoredSource override (owingTo policy (audiencesUnder override audiences) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held)))
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -888,13 +890,8 @@ oursPart policy audiences ourWork inputs (override, user) package =
     Right vendored ->
       let outputs = map outputPath (packageOutputs package)
           form = heldForm (any (`Set.member` oweInputsObject inputs) outputs) (any (`Set.member` oweInputsScripts inputs) outputs)
-          -- The code of others comes along with the source of what is ours,
-          -- so where an override says that is not owed, it is not owed for
-          -- that code either.
           vendoredOwed :: HeldCode -> Owing
-          vendoredOwed held =
-            let owing = heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held))
-             in owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
+          vendoredOwed held = waiveVendoredSource override (heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
        in case concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
             [] ->
               Right
@@ -1004,20 +1001,18 @@ vendoredOf foreignSources (override, user) package =
 classifyForeign :: Text -> (PartOverride, PartOverride) -> ForeignSource -> Either [OweProblem] [HeldCode]
 classifyForeign name (override, user) source =
   let classification = partOverrideCSources override
-      byUser = case originOf partOverrideCSources user of
-        OriginUser -> True
-        OriginKnown -> False
+      origin = originOf partOverrideCSources user
    in case (source, classification) of
         (ForeignSourceNoCabalFile, _) -> Left [OweProblemNoCabalFile name]
         (ForeignSourceSeveralCabalFiles files, _) -> Left [OweProblemSeveralCabalFiles name files]
-        (ForeignSourceUnparseableCabalFile, Just _)
+        (ForeignSourceUnparseableCabalFile, Just cSources)
           -- What the user says it compiles is all there is to go on.
-          | byUser -> Right (maybe [] (map heldOf . cSourcesVendored) classification)
+          | OriginUser <- origin -> Right (map heldOf (cSourcesVendored cSources))
         (ForeignSourceUnparseableCabalFile, _) -> Left [OweProblemUnparseableCabalFile name]
         (ForeignSourceFiles [], Nothing) -> Right []
-        (ForeignSourceFiles [], Just _)
-          | byUser -> Left [OweProblemCSourcesWithoutC name]
-          | otherwise -> Right []
+        (ForeignSourceFiles [], Just _) -> case origin of
+          OriginUser -> Left [OweProblemCSourcesWithoutC name]
+          OriginKnown -> Right []
         (ForeignSourceFiles files, Nothing) -> Left [OweProblemUnclassifiedCSources name files]
         (ForeignSourceFiles files, Just cSources) ->
           let classes :: [(Int, Maybe HeldCode, [Text])]
@@ -1040,7 +1035,7 @@ classifyForeign name (override, user) source =
               winning = Set.fromList (concatMap snd winners)
               unmatched =
                 [ OweProblemCSourcesUnmatched name path
-                | byUser,
+                | OriginUser <- [origin],
                   (index, _, paths) <- classes,
                   path <- paths,
                   not (Set.member (index, path) winning)
@@ -1332,6 +1327,13 @@ waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
   (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationShown ShownNotice)
     || sourceWaivedBy obligations obligation
+
+-- | What the code of others a part holds owes, but for what an override of
+-- the part says its source does not owe: that code comes along with the
+-- part's source, so it is not owed for that code either.
+waiveVendoredSource :: PartOverride -> Owing -> Owing
+waiveVendoredSource override owing =
+  owing {owingActivations = maybe id (\obligations -> without (sourceWaivedBy obligations . activationObligation)) (partOverrideObligations override) (owingActivations owing)}
 
 -- | Whether an override says a part does not owe its source, which an
 -- obligation is part of.

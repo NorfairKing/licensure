@@ -163,7 +163,7 @@ extractNamedFiles outDir extractions =
         void $
           if ".zip" `Text.isSuffixOf` unStorePath source
             then runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
-            else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (("*/" ++) . toFilePath) files))
+            else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
 
 -- | What a fulfilment names that is a file below the root of a source: not a
 -- directory, nor a path that leaves it.

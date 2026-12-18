@@ -340,10 +340,8 @@ renderOwedObligation = \case
 -- [check:ref GoldenObligationTable]
 {-# ANN declarationName ("DisableMutations" :: String) #-}
 
--- | The name by which a declaration says how we meet an obligation, for one
--- that no licenses page can meet in every case, and that a declaration can:
--- under policy.declared for one we attest to, and for one of a program,
--- there for what is ours, and under the program's own entry otherwise.
+-- | The name by which policy.declared says how we meet an obligation, for one
+-- that no licenses page can meet in every case, and that a declaration can.
 declarationName :: Obligation -> Maybe Text
 declarationName = \case
   ObligationShown _ -> Nothing

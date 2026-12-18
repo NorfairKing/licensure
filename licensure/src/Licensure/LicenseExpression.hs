@@ -44,25 +44,26 @@ instance (Validity a) => Validity (Expression a)
 
 -- | A leaf as its own codec has it, and a conjunction or disjunction as an
 -- object with its operands under and or or.
-expressionCodec :: JSONCodec a -> JSONCodec (Expression a)
+expressionCodec :: forall a. JSONCodec a -> JSONCodec (Expression a)
 expressionCodec leafCodec =
-  named "Expression" $
-    dimapCodec fromEither toEither $
-      eitherCodec
-        (object "And" (requiredFieldWith' "and" (operandsCodec (expressionCodec leafCodec))))
-        ( eitherCodec
-            (object "Or" (requiredFieldWith' "or" (operandsCodec (expressionCodec leafCodec))))
-            leafCodec
-        )
-  where
-    fromEither = \case
-      Left (first, rest) -> ExpressionAnd first rest
-      Right (Left (first, rest)) -> ExpressionOr first rest
-      Right (Right leaf) -> ExpressionLeaf leaf
-    toEither = \case
-      ExpressionAnd first rest -> Left (first, rest)
-      ExpressionOr first rest -> Right (Left (first, rest))
-      ExpressionLeaf leaf -> Right (Right leaf)
+  let fromEither :: Either (Expression a, NonEmpty (Expression a)) (Either (Expression a, NonEmpty (Expression a)) a) -> Expression a
+      fromEither = \case
+        Left (first, rest) -> ExpressionAnd first rest
+        Right (Left (first, rest)) -> ExpressionOr first rest
+        Right (Right leaf) -> ExpressionLeaf leaf
+      toEither :: Expression a -> Either (Expression a, NonEmpty (Expression a)) (Either (Expression a, NonEmpty (Expression a)) a)
+      toEither = \case
+        ExpressionAnd first rest -> Left (first, rest)
+        ExpressionOr first rest -> Right (Left (first, rest))
+        ExpressionLeaf leaf -> Right (Right leaf)
+   in named "Expression" $
+        dimapCodec fromEither toEither $
+          eitherCodec
+            (object "And" (requiredFieldWith' "and" (operandsCodec (expressionCodec leafCodec))))
+            ( eitherCodec
+                (object "Or" (requiredFieldWith' "or" (operandsCodec (expressionCodec leafCodec))))
+                leafCodec
+            )
 
 -- | At least two operands.
 operandsCodec :: JSONCodec b -> JSONCodec (b, NonEmpty b)

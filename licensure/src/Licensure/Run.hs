@@ -25,6 +25,7 @@ import Control.Monad (filterM, forM, (>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
+import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
 import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
@@ -346,14 +347,15 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> do
       (_, files) <- listDir root
-      pure (source, sortOn id (map (Text.pack . toFilePath . filename) files))
+      pure (source, List.sort (map (Text.pack . toFilePath . filename) files))
   changed <- fmap catMaybes $ forM (Set.toList (Set.fromList (concatMap packageChanges (manifestPackages manifest)))) $ \record -> do
     changes <- readChangesRecord record
     pure (if null (changesRecordFiles changes) then Nothing else Just (record, changesRecordFiles changes))
   pure
     OweInputs
       { oweInputsClosure = closure,
-        oweInputsLinked = Set.unions (Map.elems (storeScanLoads scan)),
+        -- actView works out what each act links against, of what it traces.
+        oweInputsLinked = Set.empty,
         oweInputsShared = storeScanShared scan,
         oweInputsStatic = storeScanStatic scan,
         oweInputsObject = storeScanObject scan,
@@ -503,27 +505,26 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
 -- or else the source itself, if it is a directory.
 sourceRoot :: Path Abs Dir -> StorePath -> IO (Maybe (Path Abs Dir))
 sourceRoot sourcesDir source =
-  case parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source))) of
-    Nothing -> pure Nothing
-    Just name -> do
-      let dir = sourcesDir </> name
-      listed <- whereThere (listDir dir)
-      case listed of
-        Just ([only], []) -> pure (Just only)
-        Just _ -> pure (Just dir)
-        Nothing -> storeDirectory
-  where
-    -- A source that is a directory of the store, such as a vendored crate,
-    -- needs no unpacking, so it is read where it is.
-    storeDirectory :: IO (Maybe (Path Abs Dir))
-    storeDirectory = case parseAbsDir (Text.unpack (unStorePath source)) of
-      Nothing -> pure Nothing
-      Just dir -> do
-        -- [allow:HsFileExistenceToctou] A source in the store is a directory or a
-        -- file such as a tarball, which nothing removes, and only a directory
-        -- is read where it is.
-        isDirectory <- doesDirExist dir
-        pure (if isDirectory then Just dir else Nothing)
+  let -- A source that is a directory of the store, such as a vendored crate,
+      -- needs no unpacking, so it is read where it is.
+      storeDirectory :: IO (Maybe (Path Abs Dir))
+      storeDirectory = case parseAbsDir (Text.unpack (unStorePath source)) of
+        Nothing -> pure Nothing
+        Just dir -> do
+          -- [allow:HsFileExistenceToctou] A source in the store is a directory or a
+          -- file such as a tarball, which nothing removes, and only a directory
+          -- is read where it is.
+          isDirectory <- doesDirExist dir
+          pure (if isDirectory then Just dir else Nothing)
+   in case parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source))) of
+        Nothing -> pure Nothing
+        Just name -> do
+          let dir = sourcesDir </> name
+          listed <- whereThere (listDir dir)
+          case listed of
+            Just ([only], []) -> pure (Just only)
+            Just _ -> pure (Just dir)
+            Nothing -> storeDirectory
 
 -- | By name, rather than in whatever order the file system lists them, but
 -- for a link to what is not there, such as to a file below the root of a

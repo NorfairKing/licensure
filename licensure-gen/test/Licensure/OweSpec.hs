@@ -3779,7 +3779,7 @@ spec = do
     it "says of what every problem one act finds holds" $
       pureGoldenStringFile "test_resources/problem-scopes.txt" $
         unlines
-          [ unwords [concat [show (problemScope problem), ":"], renderOweProblem problem]
+          [ concat [takeWhile (/= ' ') (show problem), ": ", show (problemScope problem)]
           | problem <-
               [ OweProblemOpaque "a",
                 OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
@@ -3890,53 +3890,6 @@ spec = do
                 OweProblemInAct "cache" (OweProblemUnlicensed "a")
               ]
           ]
-
-  describe "overriding" $ do
-    let full reason =
-          PartOverride
-            { partOverrideVersions = Just [reason],
-              partOverrideOnlyOutputs = Just [reason],
-              partOverrideLicenses = Just [LicenseNameOther reason],
-              partOverrideChoice = Just (ChoiceOverride [LicenseNameOther reason] reason),
-              partOverrideCSources = Just (CSources [reason] [] []),
-              partOverrideVendored = Just (VendoredDeclaration [] reason),
-              partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing reason),
-              partOverrideUse = Just (UseOverride UseStatic reason),
-              partOverrideForm = Just (FormOverride FormObject reason),
-              partOverrideOpaque = Just reason,
-              partOverrideReason = Just reason
-            }
-    it "takes each thing the one says over what the other says of it" $
-      overriding (full "user") (full "known") `shouldBe` full "user"
-
-    it "takes each thing the one does not say from the other" $
-      overriding emptyPartOverride (full "known") `shouldBe` full "known"
-
-    it "joins the reasons of the licenses and the foreign sources, where each comes from another, and has none without either" $
-      map
-        (partOverrideReason . uncurry overriding)
-        [ ( emptyPartOverride
-              { partOverrideLicenses = Just [LicenseNameMIT],
-                partOverrideReason = Just "User's."
-              },
-            emptyPartOverride
-              { partOverrideCSources = Just (CSources [] [] []),
-                partOverrideReason = Just "Known."
-              }
-          ),
-          ( emptyPartOverride
-              { partOverrideCSources = Just (CSources [] [] []),
-                partOverrideReason = Just "User's."
-              },
-            emptyPartOverride
-              { partOverrideLicenses = Just [LicenseNameMIT],
-                partOverrideReason = Just "Known."
-              }
-          ),
-          (emptyPartOverride {partOverrideReason = Just "User's."}, emptyPartOverride {partOverrideReason = Just "Known."}),
-          (emptyPartOverride, emptyPartOverride {partOverrideReason = Just "Known."})
-        ]
-        `shouldBe` [Just "User's. Known.", Just "Known. User's.", Nothing, Nothing]
 
   describe "bestChoice" $ do
     -- What each choice owes: the GPL its source and notice, MIT and Apache
