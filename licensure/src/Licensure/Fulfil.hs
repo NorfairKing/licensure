@@ -36,6 +36,7 @@ import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.Either (lefts, partitionEithers)
 import Data.List (intercalate, isInfixOf, isSuffixOf, sortOn)
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -422,7 +423,7 @@ licenseText name choice chosenFiles excluded sourceFiles =
       textOf files =
         case partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (decodeFile name file) (contentsOf file) | file <- files] of
           ([], []) -> Right Nothing
-          ([], texts) -> Right (Just (Text.intercalate "\n" texts))
+          ([], text : texts) -> Right (Just (blankLineApart (text :| texts)))
           (problems, _) -> Left problems
    in case chosenFiles of
         Nothing -> case (choice, distinct) of
@@ -442,6 +443,13 @@ licenseText name choice chosenFiles excluded sourceFiles =
                in case unchosen of
                     [] -> textOf chosen
                     _ -> Left unchosen
+
+-- | Texts one after the other, with a blank line between each and the next,
+-- so that a reader can tell where one license file ends and the next begins.
+blankLineApart :: NonEmpty Text -> Text
+blankLineApart (text :| rest) = case rest of
+  [] -> text
+  next : more -> Text.concat [text, if "\n" `Text.isSuffixOf` text then "\n" else "\n\n", blankLineApart (next :| more)]
 
 -- | What is left of a license file without its whitespace and digits.
 essence :: SB.ByteString -> Text

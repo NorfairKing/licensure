@@ -93,9 +93,11 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "Copyright 2020 A\nthe license"), ("COPYING", "Copyright  2021 A the license")]
         `shouldBe` Right (Just "Copyright 2020 A\nthe license")
 
-    it "takes the chosen license files, a line apart" $
+    it "takes the chosen license files, a blank line apart, whether or not each ends in a newline" $ do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
-        `shouldBe` Right (Just "two\none")
+        `shouldBe` Right (Just "two\n\none")
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one\n"), ("COPYING", "two\n")]
+        `shouldBe` Right (Just "two\n\none\n")
 
     it "takes the one license file that is not excluded, and a choice of it where it must" $ do
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
@@ -111,9 +113,9 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("README", "read me"), ("doc/COPYING", "the license")]
         `shouldBe` Right Nothing
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["doc/COPYING", "doc/COPYING.LGPL"]) [] [("README", "read me"), ("doc/COPYING", "one"), ("doc/COPYING.LGPL", "two")]
-        `shouldBe` Right (Just "one\ntwo")
+        `shouldBe` Right (Just "one\n\ntwo")
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "doc/LICENSE"]) [] [("LICENSE", "one"), ("doc/LICENSE", "two")]
-        `shouldBe` Right (Just "one\ntwo")
+        `shouldBe` Right (Just "one\n\ntwo")
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["doc/COPYING"]) [] [("README", "read me")]
         `shouldBe` Left [FulfilProblemChoiceMissing "a" "doc/COPYING" []]
 
@@ -235,11 +237,11 @@ spec = do
               noLicenses
                 { licensesStatic =
                     [ Part "alone" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "chosen" "1" [LicenseNameMIT] (Just "who\nmit") [] [] Nothing,
+                      Part "chosen" "1" [LicenseNameMIT] (Just "who\n\nmit") [] [] Nothing,
                       Part "excluding" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "generic" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
                       Part "named" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "twice" "1" [LicenseNameMIT] (Just "mit\nmit too") [] [] Nothing
+                      Part "twice" "1" [LicenseNameMIT] (Just "mit\n\nmit too") [] [] Nothing
                     ]
                 }
 
@@ -257,7 +259,7 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic =
-                [ Part "below" "1" [LicenseNameMIT] (Just "gpl\nlgpl") [] [] Nothing,
+                [ Part "below" "1" [LicenseNameMIT] (Just "gpl\n\nlgpl") [] [] Nothing,
                   Part "vendoring" "1" [LicenseNameMIT] (Just "mit") [] [] Nothing
                 ]
             }
@@ -284,7 +286,7 @@ spec = do
         )
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] [])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\nunicode") [] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\n\nunicode") [] [] Nothing]}
 
     it "asks which license files make the notice of a part under several licenses that left no choice, though each is named for one" $
       fulfil
