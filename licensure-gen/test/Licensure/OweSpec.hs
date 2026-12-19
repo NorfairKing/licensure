@@ -3117,6 +3117,25 @@ spec = do
               ]
           )
 
+    it "owes the source of a part in a whole that what of ours an act gives asks for the source of, without asking the whole to be offered under its license, as Sleepycat does" $
+      fmap
+        (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy Map.empty Map.empty,
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameSleepycat])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    static "mit"
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right [("mit", [ObligationSourced (SourcedInWhole LicenseNameSleepycat)]), ("app", [])]
+
     it "accepts parts in one whole that may all be under one license, where one of them permits that license only as object code" $
       map
         ( \override ->

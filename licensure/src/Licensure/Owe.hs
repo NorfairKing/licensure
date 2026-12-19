@@ -1528,11 +1528,14 @@ systemLibrary package licenses =
 -- machine-readable 'work that uses the Library', as object code and/or source
 -- code", which its relinking obligation asks for, and nothing of the source
 -- of the rest.
+-- What of ours an act gives asks this of the whole its licenses would, even
+-- where they ask for its source without asking that it be offered under
+-- them, as Sleepycat's does.
 -- A part that owes its source already, or that is only in source form
 -- towards those given copies of it, which are its source, owes nothing more.
 withWholeSource :: Map Text Audience -> [Listed] -> [Listed]
 withWholeSource audiences listed =
-  let asked = Map.unionsWith (++) (map listedAsksSource (askingOf listed))
+  let asked = Map.unionsWith (++) (map listedAsksSource listed)
       inForm :: OwedPart -> Audience -> Bool
       inForm part audience = case (owedPartForm part, audienceDelivery audience) of
         (FormSource, DeliveryCopies) -> False
