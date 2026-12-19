@@ -387,8 +387,10 @@ owedInAct manifest inputs =
       -- for what an entry about some outputs applies to.
       -- It reads the packages as found, since what an entry says of their
       -- licenses depends on it.
+      -- That takes in those whose copyright we hold, which share a name with
+      -- no package of others, so they change how none of those is found used.
       derived :: Package -> Derived
-      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (filter (not . held) (manifestPackages manifest))
+      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (manifestPackages manifest)
       decided :: [(Package, Either OweProblem Use)]
       decided = [(package, decideUse (overrideOf package) package (derived package)) | package <- theirs]
       -- Packages of the same name and version, used the same way, are one
