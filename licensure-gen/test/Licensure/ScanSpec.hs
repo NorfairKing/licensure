@@ -94,7 +94,16 @@ spec = do
           }
 
   describe "filesOfStorePath" $
-    tempDirSpec "licensure-scan" $
+    tempDirSpec "licensure-scan" $ do
+      it "takes a store path that is a file, as reached and as the file it is" $ \tmp -> do
+        let target = tmp </> [relfile|store/h-x|]
+        ensureDir (tmp </> [reldir|store|])
+        writeFile (fromAbsFile target) "x"
+        let link = tmp </> [relfile|store/h-link|]
+        createFileLink target link
+        files <- filesOfStorePath (StorePath (Text.pack (fromAbsFile link)))
+        files `shouldBe` [(link, target)]
+
       it "follows links within the store, but none out of it" $ \tmp -> do
         let storePath = tmp </> [reldir|store/h-x|]
         ensureDir (storePath </> [reldir|bin|])

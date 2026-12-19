@@ -150,7 +150,6 @@ isSharedLibrary path =
 -- | Every file a store path holds, or is, following symbolic links within the
 -- store it is in, but none out of it, which nothing distributed holds, as
 -- reached and as the file it is.
-{-# ANN filesOfStorePath ("DisableMutations" :: String) #-}
 filesOfStorePath :: StorePath -> IO [(Path Abs File, Path Abs File)]
 filesOfStorePath storePath = do
   let path = Text.unpack (unStorePath storePath)

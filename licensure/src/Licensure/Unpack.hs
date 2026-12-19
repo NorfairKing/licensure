@@ -122,11 +122,13 @@ data Extraction = Extraction
 
 instance Validity Extraction
 
+-- [check:tag ExtractionFormat] nix/fulfil.nix writes this with
+-- builtins.toJSON, so the two must stay in step.
 instance HasCodec Extraction where
   codec = extractionCodec
 
--- [check:tag ExtractionFormat] nix/fulfil.nix writes this with
--- builtins.toJSON, so the two must stay in step.
+-- [check:ref ExtractionFormat]
+-- [check:ref ExtractionJson]
 {-# ANN extractionCodec ("DisableMutations" :: String) #-}
 extractionCodec :: JSONCodec Extraction
 extractionCodec =

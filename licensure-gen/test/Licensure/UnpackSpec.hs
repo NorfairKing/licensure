@@ -72,6 +72,11 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec extraction) `shouldBe` Right (extraction :: Extraction)
 
     -- [check:ref ExtractionFormat]
+    -- [check:tag ExtractionJson]
+    -- Mutation is off for the code that refers to this, because this reads a
+    -- value with every field.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
     it "reads what nix/fulfil.nix writes" $
       eitherDecodeJSONViaCodec "[{\"files\":[\"doc/COPYING\"],\"src\":\"/nix/store/h-a-1.tar.gz\"}]"
         `shouldBe` Right [Extraction (StorePath "/nix/store/h-a-1.tar.gz") ["doc/COPYING"]]

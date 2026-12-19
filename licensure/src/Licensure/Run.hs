@@ -157,6 +157,8 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
+-- It reads the store, which only the checks of nix/e2e have, and which they
+-- cover.
 {-# ANN runUnpack ("DisableMutations" :: String) #-}
 runUnpack :: UnpackSettings -> IO ()
 runUnpack settings = do
@@ -167,6 +169,8 @@ runUnpack settings = do
   unpackSources (unpackSettingsOutDir settings) (sourcesToUnpack (Set.fromList codeKeys) closure (Set.fromList used) (manifestPackages manifest))
 
 -- | Unpacks the files that fulfilments name.
+-- It reads the store, which only the checks of nix/e2e have, and which they
+-- cover.
 {-# ANN runExtract ("DisableMutations" :: String) #-}
 runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
@@ -228,8 +232,6 @@ storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
   Nothing -> throwIO (LicensureFailure (unwords ["Not a file:", Text.unpack (unStorePath path)]))
   Just file -> pure file
 
--- Only what reads the store, which the checks of nix/e2e cover, reads these.
-{-# ANN readStorePaths ("DisableMutations" :: String) #-}
 readStorePaths :: Path Abs File -> IO [StorePath]
 readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
 

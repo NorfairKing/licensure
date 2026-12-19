@@ -490,26 +490,19 @@ ghcCodec =
       <*> optionalFieldWithOmittedDefault "handsOn" [] "What it hands on to what it builds" .= ghcHandsOn
       <*> optionalFieldWithOmittedDefault "sources" [] "What it is built from" .= ghcSources
 
--- | An expression of licenses, any of whose operands may also be an SPDX
--- expression in a string, as nixpkgs gives a license it has no attribute for.
 -- [check:ref ManifestFormat]
+-- [check:ref GoldenManifestJson]
 {-# ANN packageLicenseCodec ("DisableMutations" :: String) #-}
+
+-- | An expression of licenses, any of whose operands may instead be an object
+-- holding an SPDX expression, which is how the walk passes on a license that
+-- nixpkgs gives as a string.
+-- licensure writes each license by its name.
 packageLicenseCodec :: JSONCodec (Expression LicenseName)
 packageLicenseCodec =
-  let leafCodec :: JSONCodec (Expression LicenseName)
-      leafCodec =
-        dimapCodec
-          ( \case
-              Left name -> ExpressionLeaf name
-              Right expression -> spdxPackageLicenses expression
-          )
-          ( \case
-              ExpressionLeaf name -> Left name
-              compound@(ExpressionAnd _ _) -> Right (renderExpression renderLicenseName compound)
-              compound@(ExpressionOr _ _) -> Right (renderExpression renderLicenseName compound)
-          )
-          (eitherCodec codec (object "Spdx" (requiredField' "spdx")))
-   in dimapCodec joinExpression (mapLeaves ExpressionLeaf) (expressionCodec leafCodec)
+  let leafCodec :: JSONCodec (Either LicenseName Text)
+      leafCodec = eitherCodec codec (object "Spdx" (requiredField' "spdx"))
+   in dimapCodec (joinExpression . mapLeaves (either ExpressionLeaf spdxPackageLicenses)) (mapLeaves Left) (expressionCodec leafCodec)
 
 data Output = Output
   { outputName :: !Text,
