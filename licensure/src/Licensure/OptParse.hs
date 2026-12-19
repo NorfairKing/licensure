@@ -15,9 +15,8 @@ import OptEnvConf
 import Path
 import Paths_licensure (version)
 
--- [check:ref GoldenDocumentation]
-{-# ANN module ("DisableMutations" :: String) #-}
-
+-- Only --help shows this description, and no test runs the program.
+{-# ANN getInstructions ("DisableMutations" :: String) #-}
 getInstructions :: IO Instructions
 getInstructions = runSettingsParser version "Check the licenses of what a set of Nix packages distributes, in two stages: what we owe, and whether we pay it."
 
@@ -29,20 +28,25 @@ data Instructions
   | InstructionsGenerated !GeneratedSettings
 
 instance HasParser Instructions where
-  settingsParser =
-    withoutConfig $
-      commands
-        [ command "obligations" "Find what is distributed, how, under which licenses, and so what we owe for it." $
-            InstructionsObligations <$> parseObligationsSettings,
-          command "fulfil" "Find what fulfils every obligation, and write what a licenses page lists." $
-            InstructionsFulfil <$> parseFulfilSettings,
-          command "unpack" "Unpack the sources of the packages that can be parts, for both stages to read." $
-            InstructionsUnpack <$> parseUnpackSettings,
-          command "extract" "Unpack the files that fulfilments name, beside what is unpacked of each source already." $
-            InstructionsExtract <$> parseExtractSettings,
-          command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
-            InstructionsGenerated <$> parseGeneratedSettings
-        ]
+  settingsParser = parseInstructions
+
+-- [check:ref GoldenDocumentation]
+{-# ANN parseInstructions ("DisableMutations" :: String) #-}
+parseInstructions :: Parser Instructions
+parseInstructions =
+  withoutConfig $
+    commands
+      [ command "obligations" "Find what is distributed, how, under which licenses, and so what we owe for it." $
+          InstructionsObligations <$> parseObligationsSettings,
+        command "fulfil" "Find what fulfils every obligation, and write what a licenses page lists." $
+          InstructionsFulfil <$> parseFulfilSettings,
+        command "unpack" "Unpack the sources of the packages that can be parts, for both stages to read." $
+          InstructionsUnpack <$> parseUnpackSettings,
+        command "extract" "Unpack the files that fulfilments name, beside what is unpacked of each source already." $
+          InstructionsExtract <$> parseExtractSettings,
+        command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
+          InstructionsGenerated <$> parseGeneratedSettings
+      ]
 
 data ObligationsSettings = ObligationsSettings
   { obligationsSettingsManifestFile :: !(Path Abs File),
@@ -51,6 +55,8 @@ data ObligationsSettings = ObligationsSettings
     obligationsSettingsOutFile :: !(Path Abs File)
   }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN parseObligationsSettings ("DisableMutations" :: String) #-}
 parseObligationsSettings :: Parser ObligationsSettings
 parseObligationsSettings = do
   manifestFile <-
@@ -84,6 +90,8 @@ data FulfilSettings = FulfilSettings
     fulfilSettingsOutFile :: !(Path Abs File)
   }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN parseFulfilSettings ("DisableMutations" :: String) #-}
 parseFulfilSettings :: Parser FulfilSettings
 parseFulfilSettings = do
   obligationsFile <-
@@ -110,6 +118,8 @@ parseFulfilSettings = do
         fulfilSettingsOutFile = outFile
       }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN sourcesDirSetting ("DisableMutations" :: String) #-}
 sourcesDirSetting :: Parser (Path Abs Dir)
 sourcesDirSetting =
   directoryPathSetting
@@ -125,6 +135,8 @@ data UnpackSettings = UnpackSettings
     unpackSettingsOutDir :: !(Path Abs Dir)
   }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN parseUnpackSettings ("DisableMutations" :: String) #-}
 parseUnpackSettings :: Parser UnpackSettings
 parseUnpackSettings = do
   manifestFile <-
@@ -167,6 +179,8 @@ data ExtractSettings = ExtractSettings
     extractSettingsOutDir :: !(Path Abs Dir)
   }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN parseExtractSettings ("DisableMutations" :: String) #-}
 parseExtractSettings :: Parser ExtractSettings
 parseExtractSettings = do
   sourcesDir <- sourcesDirSetting
@@ -192,6 +206,8 @@ data GeneratedSettings = GeneratedSettings
     generatedSettingsOutFile :: !(Path Abs File)
   }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN parseGeneratedSettings ("DisableMutations" :: String) #-}
 parseGeneratedSettings :: Parser GeneratedSettings
 parseGeneratedSettings = do
   derivationsFile <-
