@@ -836,6 +836,7 @@ spec =
                               owedVendoredOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice]
                             }
                         ],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
                     },
                   OwedPart
@@ -850,6 +851,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = []
                     }
                 ]
