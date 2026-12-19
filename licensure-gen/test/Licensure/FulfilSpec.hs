@@ -155,9 +155,10 @@ spec = do
               fulfilInputsTexts = Map.empty,
               fulfilInputsChanges = Map.empty
             }
-    -- A part owing what is given, with a source named for it.
-    let owing :: Text -> Section -> [LicenseName] -> Bool -> Bool -> OwedPart
-        owing name use licenses notice source =
+    -- A part that owes the one audience the given obligations, with a source
+    -- named for it.
+    let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
+        owing name use licenses obligations =
           OwedPart
             { owedPartName = name,
               owedPartVersion = "1",
@@ -171,9 +172,9 @@ spec = do
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
               owedPartSources = [StorePath (Text.concat ["/src/", name])],
-              owedPartOwedTo = case [obligation | (True, obligation) <- [(notice, ObligationShown ShownNotice), (source, ObligationSourced SourcedSource)]] of
+              owedPartOwedTo = case obligations of
                 [] -> Map.empty
-                obligations -> Map.singleton "recipients" obligations,
+                _ : _ -> Map.singleton "recipients" obligations,
               owedPartChanges = [],
               owedPartVendored = [],
               owedPartOverridden = []
@@ -190,7 +191,7 @@ spec = do
     it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
           chosen :: Text -> OwedPart
-          chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
+          chosen name = (owing name SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
             (Obligations [chosen "named", chosen "beside", chosen "unnamed"])
             emptyFulfilments
@@ -211,7 +212,7 @@ spec = do
     it "lists a part whose licenses left a choice with the license files named for its choice, but for those excluded, or the one license file left" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
           chosen :: Text -> OwedPart
-          chosen name = (owing name SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just mitOrApache}
+          chosen name = (owing name SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartChosenFrom = Just mitOrApache}
        in fulfil
             (Obligations [chosen "named", chosen "generic", chosen "chosen", chosen "alone", chosen "excluding", chosen "twice"])
             emptyFulfilments
@@ -247,7 +248,7 @@ spec = do
 
     it "lists a part with the license files its entry names below the root of its source, and takes no other file below it for one of its own" $
       fulfil
-        (Obligations [owing "below" SectionStatic [LicenseNameMIT] True False, owing "vendoring" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "below" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice], owing "vendoring" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsParts = Map.singleton "below" emptyFulfilment {fulfilmentLicenseFiles = Just ["doc/COPYING", "doc/COPYING.LGPL"]}}
         noInputs
           { fulfilInputsSources =
@@ -266,7 +267,7 @@ spec = do
 
     it "takes a file at the root that the entry of the code of others a part holds names for one license file, not two" $
       fulfil
-        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("COPYING", "two"), ("LICENSE", "one")] [([relfile|COPYING|], "two")])}
         `shouldBe` Left [FulfilProblemAmbiguous "a" ["COPYING", "LICENSE"]]
@@ -274,7 +275,7 @@ spec = do
     it "takes every license file named for a license a part is used under, where its licenses left a choice" $
       fulfil
         ( Obligations
-            [ (owing "a" SectionStatic [LicenseNameMIT, LicenseNameUnicodeDFS2016] True False)
+            [ (owing "a" SectionStatic [LicenseNameMIT, LicenseNameUnicodeDFS2016] [ObligationShown ShownNotice])
                 { owedPartChosenFrom =
                     Just
                       ( ExpressionAnd
@@ -290,7 +291,7 @@ spec = do
 
     it "asks which license files make the notice of a part under several licenses that left no choice, though each is named for one" $
       fulfil
-        (Obligations [owing "a" SectionStatic [LicenseNameMIT, LicenseNameISC] True False])
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice]])
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-ISC", "isc"), ("LICENSE-MIT", "mit")] [])]}
         `shouldBe` Left [FulfilProblemChoiceNeeded "a" ["LICENSE-ISC", "LICENSE-MIT"]]
@@ -300,7 +301,7 @@ spec = do
 
     it "takes a part to owe its source where only the code of others it holds asks for it, because that comes along with it" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationSourced SourcedSource])]}])
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationSourced SourcedSource])]}])
         emptyFulfilments
         noInputs
         `shouldBe` Left [FulfilProblemSourcesUnconfirmed SectionStatic "a"]
@@ -308,14 +309,14 @@ spec = do
     it "lists every part that owes something, in the section of its use, by name and version, and leaves out the rest" $
       fulfil
         ( Obligations
-            [ owing "a" SectionStatic [LicenseNameMIT] True False,
-              owing "free" SectionStatic [LicenseNameCC0] False False,
-              (owing "free-vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameCC0] Map.empty]},
-              owing "source-only" SectionShipped [LicenseNameCC0] False True,
-              owing "l" SectionDynamic [LicenseNameLGPL21Only] True True,
-              (owing "s" SectionShipped [LicenseNameGPL3Only] True True) {owedPartVersion = "2"},
-              owing "s" SectionShipped [LicenseNameGPL3Only] True True,
-              (owing "e" SectionEmbedded [LicenseNameMIT] True False)
+            [ owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              owing "free" SectionStatic [LicenseNameCC0] [],
+              (owing "free-vendoring" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameCC0] Map.empty]},
+              owing "source-only" SectionShipped [LicenseNameCC0] [ObligationSourced SourcedSource],
+              owing "l" SectionDynamic [LicenseNameLGPL21Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource],
+              (owing "s" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartVersion = "2"},
+              owing "s" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource],
+              (owing "e" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice])
                 { owedPartSource = Nothing,
                   owedPartSources = []
                 }
@@ -354,10 +355,10 @@ spec = do
     it "asks which license files make the notice of a part under several licenses, or licenses that were overridden" $
       fulfil
         ( Obligations
-            [ owing "several" SectionStatic [LicenseNameMIT, LicenseNameISC] True False,
-              (owing "overridden" SectionStatic [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
-              owing "chosen" SectionStatic [LicenseNameMIT, LicenseNameISC] True False,
-              (owing "use-overridden" SectionStatic [LicenseNameMIT] True False) {owedPartOverridden = [Overridden "use" (Just "It is compiled in.")]}
+            [ owing "several" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
+              (owing "overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
+              owing "chosen" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
+              (owing "use-overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "use" (Just "It is compiled in.")]}
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
@@ -377,7 +378,7 @@ spec = do
 
     it "lists the code a part vendors, with its notices, or with the part's" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "x" [LicenseNameCC0] Map.empty]}])
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "x" [LicenseNameCC0] Map.empty]}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -415,7 +416,7 @@ spec = do
 
     it "takes the notice of vendored code given as a file" $
       fulfil
-        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]}])
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -432,8 +433,8 @@ spec = do
     it "fulfils a part of a version by the fulfilment of its name and version, before that of its name" $
       fulfil
         ( Obligations
-            [ owing "a" SectionStatic [LicenseNameMIT] True False,
-              (owing "a" SectionShipped [LicenseNameMIT] True False)
+            [ owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              (owing "a" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
                 { owedPartVersion = "2",
                   owedPartSource = Just (StorePath "/src/a2")
                 }
@@ -472,8 +473,8 @@ spec = do
     it "fulfils only the parts of the versions a fulfilment is scoped to" $
       fulfil
         ( Obligations
-            [ owing "a" SectionStatic [LicenseNameMIT] True False,
-              (owing "a" SectionShipped [LicenseNameMIT] True False)
+            [ owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              (owing "a" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
                 { owedPartVersion = "2",
                   owedPartSource = Just (StorePath "/src/a2")
                 }
@@ -502,7 +503,7 @@ spec = do
 
     it "reports a fulfilment scoped to versions no part of its name has as stale" $
       fulfil
-        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -519,7 +520,7 @@ spec = do
 
     it "reports a fulfilment of a name that one of a version of every part of that name shadows as stale" $
       fulfil
-        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -532,14 +533,14 @@ spec = do
 
     it "reports a fulfilment of a version of a part that no part of that name has as stale" $
       fulfil
-        (Obligations [owing "a" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsParts = Map.fromList [("a@2", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-notice")})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE", "one")] [])]}
         `shouldBe` Left [FulfilProblemStale "a@2"]
 
     it "takes chosen license files, excluded ones, and sources given outright" $
       fulfil
-        (Obligations [(owing "s" SectionShipped [LicenseNameGPL3Only] True True) {owedPartSources = []}])
+        (Obligations [(owing "s" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartSources = []}])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -557,7 +558,7 @@ spec = do
 
     it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
       fulfil
-        (Obligations [owing "k" SectionStatic [LicenseNameMIT] True False, owing "u" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice], owing "u" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -602,7 +603,7 @@ spec = do
 
     it "keeps how licensure knows a part's notice is fulfilled where the user's fulfilment of it says only where its source is" $
       fulfil
-        (Obligations [owing "u" SectionShipped [LicenseNameMIT] True True])
+        (Obligations [owing "u" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource]])
         emptyFulfilments
           { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})],
             fulfilmentsKnown =
@@ -620,7 +621,7 @@ spec = do
 
     it "keeps how licensure knows a part's source comes along where the user's fulfilment of it says only where its notice is" $
       fulfil
-        (Obligations [owing "u" SectionShipped [LicenseNameMIT] True True])
+        (Obligations [owing "u" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource]])
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
@@ -639,8 +640,8 @@ spec = do
     it "leaves off a part that owes only what no licenses page shows" $
       fulfil
         ( Obligations
-            [ (owing "attested" SectionStatic [LicenseNameMIT] False False) {owedPartOwedTo = Map.singleton "recipients" [ObligationAttested AttestedNoFurtherRestrictions]},
-              (owing "of-program" SectionStatic [LicenseNameMIT] False False) {owedPartOwedTo = Map.singleton "recipients" [ObligationOfProgram OfProgramRuntimeNotices]}
+            [ (owing "attested" SectionStatic [LicenseNameMIT] []) {owedPartOwedTo = Map.singleton "recipients" [ObligationAttested AttestedNoFurtherRestrictions]},
+              (owing "of-program" SectionStatic [LicenseNameMIT] []) {owedPartOwedTo = Map.singleton "recipients" [ObligationOfProgram OfProgramRuntimeNotices]}
             ]
         )
         emptyFulfilments
@@ -649,7 +650,7 @@ spec = do
 
     it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded" $
       fulfil
-        (Obligations [owing "one" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "one" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
           { fulfilmentsKnown =
               Map.fromList
@@ -669,7 +670,7 @@ spec = do
 
     it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
       fulfil
-        (Obligations [owing "one" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "one" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments
           { fulfilmentsParts = Map.fromList [("one", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})],
             fulfilmentsKnown = Map.fromList [("one", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"]})]
@@ -679,14 +680,14 @@ spec = do
 
     it "reports an exclusion of a license file that is not there, but no choice as unneeded, of a part whose license files licensure takes as named for its choice" $
       fulfil
-        (Obligations [(owing "chosen" SectionStatic [LicenseNameMIT] True False) {owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| []))}])
+        (Obligations [(owing "chosen" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| []))}])
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["LICENSE-GPL"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/chosen", source [("LICENSE-MIT", "mit")] [])]}
         `shouldBe` Left [FulfilProblemExcludedMissing "chosen" "LICENSE-GPL"]
 
     it "reports a license file licensure knows to choose that is not there" $
       fulfil
-        (Obligations [owing "k" SectionStatic [LicenseNameMIT] True False])
+        (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
         `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE"]
@@ -694,21 +695,21 @@ spec = do
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
         ( Obligations
-            [ (owing "nosource" SectionDynamic [LicenseNameLGPL21Only] False True) {owedPartSources = []},
-              (owing "shipped-nosource" SectionShipped [LicenseNameGPL3Only] False True) {owedPartSources = []},
-              owing "given-nosource" SectionShipped [LicenseNameGPL3Only] False True,
-              owing "given-nosource-loaded" SectionDynamic [LicenseNameLGPL21Only] False True,
-              owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] False True,
-              owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] False True,
-              owing "unowed-sources" SectionStatic [LicenseNameMIT] True False,
-              (owing "ambiguous" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
-              owing "missing-text" SectionEmbedded [LicenseNameMIT] True False,
-              owing "garbled-text" SectionEmbedded [LicenseNameMIT] True False,
-              owing "unnoticed" SectionStatic [LicenseNameMIT] True False,
-              owing "excluding" SectionStatic [LicenseNameMIT] True False,
-              (owing "v" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "y" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
-              (owing "vendoring" SectionStatic [LicenseNameCC0] False False) {owedPartVendored = [OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
-              owing "free" SectionStatic [LicenseNameCC0] False False
+            [ (owing "nosource" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource]) {owedPartSources = []},
+              (owing "shipped-nosource" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]) {owedPartSources = []},
+              owing "given-nosource" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
+              owing "given-nosource-loaded" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource],
+              owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
+              owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource],
+              owing "unowed-sources" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              (owing "ambiguous" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
+              owing "missing-text" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice],
+              owing "garbled-text" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice],
+              owing "unnoticed" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              owing "excluding" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+              (owing "v" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "x" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "y" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice]), OwedVendored "w" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
+              (owing "vendoring" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "z" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
+              owing "free" SectionStatic [LicenseNameCC0] []
             ]
         )
         emptyFulfilments
@@ -794,7 +795,7 @@ spec = do
             )
       let modifiedPart :: Text -> [Obligation] -> [Text] -> OwedPart
           modifiedPart name obligations records =
-            (owing name SectionStatic [LicenseNameMIT] False False)
+            (owing name SectionStatic [LicenseNameMIT] [])
               { owedPartOwedTo = Map.fromList [("recipients", ObligationShown ShownNotice : obligations), ("others", [])],
                 owedPartChanges = map StorePath records
               }
@@ -836,7 +837,7 @@ spec = do
     it "lists what the licenses of the code of others a part holds ask of the changes made to the part" $
       fulfil
         ( Obligations
-            [ (owing "holder" SectionStatic [LicenseNameMIT] True False)
+            [ (owing "holder" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
                 { owedPartChanges = [StorePath "/r/a"],
                   owedPartVendored = [OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])]
                 }
@@ -877,7 +878,7 @@ spec = do
                 }
             )
       let changedPart :: Text -> [Text] -> OwedPart
-          changedPart name records = (owing name SectionShipped [LicenseNameMPL2] False True) {owedPartChanges = map StorePath records}
+          changedPart name records = (owing name SectionShipped [LicenseNameMPL2] [ObligationSourced SourcedSource]) {owedPartChanges = map StorePath records}
       let given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/given/all"]) "This is all of it.")}
       let inputs =
             noInputs
@@ -912,15 +913,15 @@ spec = do
     it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
       fulfil
         ( Obligations
-            [ (owing "undated" SectionStatic [LicenseNameMIT] False False)
+            [ (owing "undated" SectionStatic [LicenseNameMIT] [])
                 { owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownChangesDated],
                   owedPartChanges = [StorePath "/r/a"]
                 },
-              (owing "unrecorded" SectionStatic [LicenseNameMIT] False False)
+              (owing "unrecorded" SectionStatic [LicenseNameMIT] [])
                 { owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownChangesMarked],
                   owedPartChanges = [StorePath "/r/gone"]
                 },
-              (owing "unrecorded-anywhere" SectionStatic [LicenseNameMIT] False False)
+              (owing "unrecorded-anywhere" SectionStatic [LicenseNameMIT] [])
                 { owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownChangesMarked]
                 }
             ]
@@ -949,8 +950,8 @@ spec = do
     it "keeps where the notice of code is that only one of several parts of a name vendors" $
       fulfil
         ( Obligations
-            [ (owing "z" SectionStatic [LicenseNameMIT] True False) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
-              (owing "z" SectionDynamic [LicenseNameMIT] True False) {owedPartVersion = "2"}
+            [ (owing "z" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
+              (owing "z" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVersion = "2"}
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("z", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]})]}

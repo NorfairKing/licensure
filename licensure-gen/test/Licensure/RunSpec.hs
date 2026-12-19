@@ -184,8 +184,8 @@ spec =
         ensureDir unpackedDir
         writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
         writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
-        -- A license file at its root that links to one below it, which only
-        -- the top of the source was unpacked of.
+        -- A license file at the root that links to a file below it, which is
+        -- missing because only the top of the source was unpacked.
         createFileLink [relfile|doc/LICENSE|] (unpackedDir </> [relfile|LICENSE|])
         ensureDir (unpackedDir </> [reldir|doc|])
         writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
@@ -321,7 +321,8 @@ spec =
                 }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1", "/nix/store/h-generated"])
-        -- What NixOS makes of its modules is in the closure, as no package is.
+        -- The closure holds what NixOS generates from its modules, which
+        -- belongs to no package.
         let generatedFile = tmp </> [relfile|generated|]
         writeFile (fromAbsFile generatedFile) (unlines ["/nix/store/h-generated"])
         let manifest =

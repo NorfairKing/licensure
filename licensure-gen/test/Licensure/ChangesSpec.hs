@@ -19,8 +19,8 @@ spec = do
       forAllValid $ \record ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec record) `shouldBe` Right (record :: ChangesRecord)
 
-    -- [check:ref ChangesRecordFormat] licensure-records writes this file in
-    -- RecordsSpec.
+    -- [check:ref ChangesRecordFormat] licensure-records' golden test writes
+    -- this file.
     it "reads a record as licensure-records writes it" $ do
       contents <- LB.readFile "test_resources/changes/record.json"
       eitherDecodeJSONViaCodec contents

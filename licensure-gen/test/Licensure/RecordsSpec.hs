@@ -9,8 +9,7 @@ import Test.Syd
 spec :: Spec
 spec =
   describe "Record" $
-    -- [check:ref ChangesRecordFormat] licensure reads the same file back in
-    -- ChangesSpec.
+    -- [check:ref ChangesRecordFormat] licensure's test reads this file back.
     it "writes a record as licensure reads it" $
       pureGoldenLazyByteStringFile "test_resources/changes/record.json" $
         encodeJSONViaCodec
