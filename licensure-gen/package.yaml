@@ -1,8 +1,8 @@
 name: licensure-gen
 version: 0.0.0.0
 github: NorfairKing/licensure
-synopsis: Generators for licensure
-description: ! 'Generators for <https://hackage.haskell.org/package/licensure
+synopsis: Generators, test utilities and end-to-end checks for licensure
+description: ! 'Generators, test utilities and end-to-end checks for <https://hackage.haskell.org/package/licensure
   licensure>.
 
 

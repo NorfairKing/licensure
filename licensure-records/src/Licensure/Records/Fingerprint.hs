@@ -4,8 +4,8 @@
 -- | Fingerprints of a source root, to tell what a build changes in it: every
 -- file under it by its path, with the hash of its contents, or of its target
 -- for a symbolic link, which is not followed.
--- Paths are read as bytes, as the file system has them, and a name that is no
--- UTF-8 fails.
+-- Paths are read as bytes, as the file system has them, and a name that is
+-- not valid UTF-8 fails.
 module Licensure.Records.Fingerprint
   ( notePristineRoot,
     pristineRootIn,
@@ -77,7 +77,7 @@ fingerprintsUnder root relative = do
           pure [(name, hex hash)]
       | otherwise -> pure []
 
--- | The names in a directory, but for . and ...
+-- | The names in a directory, except `.` and `..`.
 entriesOf :: RawFilePath -> IO [RawFilePath]
 entriesOf dir =
   bracket (Directory.openDirStream dir) Directory.closeDirStream $ \stream ->

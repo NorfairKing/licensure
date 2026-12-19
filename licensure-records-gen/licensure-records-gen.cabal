@@ -6,8 +6,8 @@ cabal-version: 1.12
 
 name:           licensure-records-gen
 version:        0.0.0.0
-synopsis:       Tests for licensure-records
-description:    Tests for <https://hackage.haskell.org/package/licensure-records licensure-records>.
+synopsis:       Generators and tests for licensure-records
+description:    Generators and tests for <https://hackage.haskell.org/package/licensure-records licensure-records>.
                 .
                 For more info, see <https://github.com/NorfairKing/licensure the readme>.
 category:       Nix

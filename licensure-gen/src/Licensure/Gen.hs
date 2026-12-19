@@ -51,8 +51,8 @@ instance GenValid Section where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
--- | Checked, because an other license spelled like a known one is invalid,
--- which is what the default does.
+-- | Uses the default generator, which filters by validity, because an other
+-- license spelled like a known one is invalid.
 instance GenValid LicenseName
 
 instance GenValid ExceptionName where

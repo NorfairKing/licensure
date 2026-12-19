@@ -4,4 +4,4 @@
 
 ### Added
 
-* Generators for the types of `Licensure`.
+* Generators, test utilities and end-to-end checks for licensure.

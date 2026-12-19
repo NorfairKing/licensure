@@ -1,8 +1,8 @@
 name: licensure-records-gen
 version: 0.0.0.0
 github: NorfairKing/licensure
-synopsis: Tests for licensure-records
-description: ! 'Tests for <https://hackage.haskell.org/package/licensure-records
+synopsis: Generators and tests for licensure-records
+description: ! 'Generators and tests for <https://hackage.haskell.org/package/licensure-records
   licensure-records>.
 
 

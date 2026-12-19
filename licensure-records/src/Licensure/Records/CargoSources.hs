@@ -1,11 +1,10 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Where the source of each crate that cargo metadata lists is in the store,
--- as a Rust package's build lays out the crates it vendors: in a store path
--- of its own, which the vendor directory links to, or in the vendor directory
--- that nixpkgs' cargoSetupHook copies into the top of the build, under its
--- name.
+-- | Where the source of each crate in cargo metadata lives in the store.
+-- A Rust build vendors each crate either in its own store path, which the
+-- vendor directory links to, or in the vendor directory that cargoSetupHook
+-- copies into the top of the build.
 -- [ref:CargoMetadata]
 module Licensure.Records.CargoSources
   ( CargoLayout (..),
@@ -72,8 +71,9 @@ cargoFeatureFlags features =
         ]
 
 -- | What cargo metadata says, with the store path of the source of each crate
--- as src, or null for one whose source is left in the build, as a crate from
--- a registry or a git repository whose source licensure does not find.
+-- as src, or null where that source is not in the store, such as the
+-- package's own crates in the build directory, or a vendored crate whose
+-- store path is not found.
 withCrateSources :: CargoLayout -> JSON.Value -> IO JSON.Value
 withCrateSources layout =
   let withSource :: JSON.Value -> IO JSON.Value
@@ -98,7 +98,8 @@ crateSource layout manifest = do
   let name = Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') dir)
   let inStore :: Text -> Bool
       inStore = isInStore defaultStoreDir
-  -- What realpath says of a directory, or the path itself where it is none.
+  -- The canonical path of a directory, or the path unchanged when it is not
+  -- absolute.
   let real :: Text -> IO Text
       real path = case parseAbsDir (Text.unpack path) of
         Nothing -> pure path

@@ -1,10 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What nixpkgs edits in what a package installs after building it, as its
--- fixup phase rewrites the interpreter a script names, or a hook substitutes
--- paths into one: the scripts it installs that name paths in the Nix store.
--- That counts too a script the build itself generates with such paths
--- substituted in, which over-counts, on the side of owing more.
+-- | What nixpkgs edits in a package's installed files after building it, such
+-- as the fixup phase rewriting a script's interpreter or a hook substituting
+-- store paths: every installed script that names a path in the Nix store.
+-- This also counts scripts the build itself generates with store paths in
+-- them, which over-counts on the side of owing more.
 -- [ref:Changes]
 module Licensure.Records.LateChanges
   ( InstalledFile (..),
@@ -65,11 +65,10 @@ addedDiff storeDir file =
         diffSideLines = diffLines (withoutStoreHashes storeDir (installedFileContents file))
       }
 
--- | The scripts an output installs: the output itself where it is a single
--- file, and else every executable file in it but links.
--- Of an executable that is no script, only the first two bytes are read, and
--- nothing of a file that is not executable, so that a package that installs
--- large libraries is not read whole.
+-- | The scripts an output installs, in it or as it where it is a single file:
+-- each executable file that is not a link and starts with #!.
+-- Only the first two bytes of any other executable are read, and nothing of a
+-- file that is not executable, so large libraries are not read whole.
 readInstalledFiles :: Text -> Path Abs File -> IO [InstalledFile]
 readInstalledFiles outputName output = do
   asDir <- parseAbsDir (fromAbsFile output)

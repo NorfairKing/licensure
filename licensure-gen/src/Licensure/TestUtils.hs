@@ -81,9 +81,9 @@ recipients =
       audienceCommercial = CommercialUse
     }
 
--- | What the files of the runtime closure are, as files list the store paths
--- of each kind: those holding shared libraries, static archives, object
--- code, and scripts, with nothing loaded into any of them.
+-- | A store scan read from four files listing the store paths that hold
+-- shared libraries, static archives, object code and scripts, with nothing
+-- loaded into any of them.
 readStoreScan :: Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> IO StoreScan
 readStoreScan shared static objectCode scripts = do
   let readSet :: Path Abs File -> IO (Set.Set StorePath)

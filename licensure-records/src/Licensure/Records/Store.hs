@@ -25,11 +25,8 @@ newtype StoreDir = StoreDir {unStoreDir :: Text}
 storeDirOf :: Path Abs Dir -> StoreDir
 storeDirOf = StoreDir . dirText
 
--- | The store directory of a build that licensure-records is not told it
--- of.
--- Licensure assumes the default store there, because the builds that
--- lay out the sources of crates and of GHC's boot libraries do not pass
--- theirs.
+-- | The store directory licensure-records assumes where a command is not
+-- given one, because the build that calls it does not pass its own.
 defaultStoreDir :: StoreDir
 defaultStoreDir = StoreDir "/nix/store"
 
@@ -70,8 +67,8 @@ withoutStoreHashes storeDir =
                     else before : storePrefix : chunks afterPrefix
    in SB.concat . chunks
 
--- | Whether bytes are as long as the hash of a store path and made of what
--- it is made of, digits and lowercase letters.
+-- | Whether bytes have the length of a store path hash and consist only of
+-- digits and lowercase letters.
 isStoreHash :: SB.ByteString -> Bool
 isStoreHash hash =
   SB.length hash == 32 && SB.all (\byte -> (byte >= 48 && byte <= 57) || (byte >= 97 && byte <= 122)) hash

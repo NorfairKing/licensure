@@ -1,8 +1,9 @@
 -- | Compares what licensure made of real programs, as nix built it, with
 -- golden files: what each owes and what its licenses page lists, or what
 -- licensure says is wrong with it.
--- It reads both from the environment, because sydtest takes the command line,
--- with which --golden-start and --golden-reset write the golden files from
+-- It reads both directories from the environment, because sydtest takes the
+-- command line.
+-- Run it with --golden-start or --golden-reset to write the golden files from
 -- what nix built.
 module Licensure.E2EGolden (runE2EGolden) where
 

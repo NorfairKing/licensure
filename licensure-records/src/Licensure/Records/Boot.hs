@@ -1,10 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | GHC's boot libraries laid out as licensure reads them: GHC's package
--- database, the source of each boot library where its cabal file is, and the
--- record of how GHC's build changes that source, which is the part of GHC's
--- own records about the files under it, without the names of the patches,
--- because which of them change which library is not known.
+-- | GHC's boot libraries laid out for licensure: GHC's package database,
+-- the source of each boot library (the directory of its cabal file), and a
+-- record of how GHC's build changes that source.
+-- The record is the part of GHC's own records about files in that directory.
+-- It has no patch names, because it is not known which patch changes which
+-- library.
 module Licensure.Records.Boot
   ( fromCabalTemplate,
     confUnitName,
@@ -19,9 +20,11 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Records
 
--- | A cabal file from the template GHC's build fills in for the libraries it
--- ships, with the versions, name suffix and source root it leaves to that,
--- for which licensure takes the versions from the package database.
+-- | Fills in a cabal file template from GHC's build.
+-- GHC's version variables become 0, the name suffix becomes empty, and the
+-- source root becomes the cabal file's directory.
+-- The versions do not matter, because licensure takes them from the package
+-- database.
 fromCabalTemplate :: Text -> Text
 fromCabalTemplate =
   let withoutProjectVersions :: Text -> Text
@@ -43,18 +46,17 @@ confUnitName conf =
     name : _ | not (Text.null name) -> Just name
     _ -> Nothing
 
--- | The record of how GHC's build changes the source of a boot library, given
--- the directory of its cabal file inside GHC's source, . for the top of it,
--- and GHC's records, each with its diffs, with each file of GHC's source by
--- its path inside the library's source, as everything else about the library
--- names it.
+-- | The record of how GHC's build changes the source of one boot library.
+-- Takes the directory of the library's cabal file inside GHC's source
+-- ("." for the top) and GHC's records with their diffs.
+-- Keeps only files under that directory, named by their path inside it.
 bootRecord :: Text -> [(Record, [SB.ByteString])] -> (Record, [SB.ByteString])
 bootRecord dir records =
   let inside :: Text -> Maybe Text
       inside file
-        -- GHC's records of what it edits after its build name what it
-        -- installs by the output that holds it, as $out, which is not in its
-        -- source.
+        -- Records of edits after the build name installed files by their
+        -- output, such as $out/bin/ghc.
+        -- Those are not in the source.
         | "$" `Text.isPrefixOf` file = Nothing
         | dir == "." = Just file
         | otherwise = Text.stripPrefix (Text.concat [dir, "/"]) file

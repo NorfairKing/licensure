@@ -47,9 +47,9 @@ runLicensureRecords = do
 -- | Writes the record of what nixpkgs edited after building a package in what
 -- it installs: changes.json, and the diff of the n-th file it lists in
 -- diffs/n.
--- [check:ref ChangesRecordFormat]
 runLate :: LateSettings -> IO ()
 runLate settings = do
+  -- [check:ref ChangesRecordFormat]
   outputLines <- lines <$> readFile (fromAbsFile (lateSettingsOutputsFile settings))
   files <- fmap concat $ forM outputLines $ \outputLine ->
     case break (== '\t') outputLine of
@@ -73,10 +73,10 @@ runFingerprint settings =
   writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsSourceRoot settings) (fingerprintSettingsName settings)
 
 -- | The fingerprints of a source root.
--- Only what unpacking leaves is fingerprinted: where unpacking leaves its
--- files in the build directory itself, rather than in a directory of their
--- own, the files of the build, and those of the work directory in it, are
--- left out.
+-- Only what unpacking left is fingerprinted.
+-- When unpacking leaves files directly in the build directory rather than in
+-- a subdirectory, only the entries unpacking created are fingerprinted, not
+-- the rest of the build directory or the work directory in it.
 fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
 fingerprintsOf workDir sourceRoot = do
   pristineRoot <- pristineRootIn workDir
@@ -97,9 +97,9 @@ writeFingerprints workDir sourceRoot fingerprintsName = do
 -- | Writes the record of how the patch phase changed a package's source:
 -- changes.json, and the unified diff of the n-th file it lists in diffs/n,
 -- with the hashes of the store paths in it replaced.
--- [check:ref ChangesRecordFormat]
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
+  -- [check:ref ChangesRecordFormat]
   let workDir = patchedSettingsWorkDir settings
   let rootDir = patchedSettingsSourceRoot settings
   pristineRootDir <- pristineRootIn workDir
@@ -167,8 +167,8 @@ diffFiles path pristinePath patchedPath = do
       )
   case exitCode of
     ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
-    -- diff takes a file that is not there for an empty one, so it shows
-    -- nothing of one the build creates or removes empty.
+    -- With -N, diff treats a missing file as empty, so it prints nothing for
+    -- an empty file the patch phase creates or removes.
     _ | LB.null out -> do
       pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
       pure $
@@ -190,7 +190,7 @@ runCargoSources settings = do
             }
   output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (concat [["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)], map Text.unpack flags])))
   case JSON.eitherDecode output of
-    Left err -> die (unwords ["cargo metadata wrote what is no JSON:", err])
+    Left err -> die (unwords ["cargo metadata wrote what is not valid JSON:", err])
     Right metadata -> do
       withSources <-
         withCrateSources
@@ -207,9 +207,9 @@ runCargoSources settings = do
 -- build of the GHC changes that, from all of the GHC's records.
 -- GHC's own license covers the boot libraries without one of their own, such
 -- as its runtime system.
--- [check:ref ChangesRecordFormat]
 runBoot :: BootSettings -> IO ()
 runBoot settings = do
+  -- [check:ref ChangesRecordFormat]
   let source = Text.unpack (bootSettingsSource settings)
   let ghcName = stripHash (dirText (bootSettingsGhcDir settings))
   root <- do
@@ -267,8 +267,8 @@ runBoot settings = do
           die (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show (length found), ":"], unwords (map fromAbsFile found)])
 
 -- | Every cabal file and cabal file template of GHC's source, but for those of
--- its tests, its benchmarks and its own build, without following symbolic
--- links.
+-- its tests, benchmarks, build system, linters and CI, without following
+-- symbolic links.
 cabalFilesUnder :: Path Abs Dir -> IO [Path Abs File]
 cabalFilesUnder root =
   let pruned :: Path Abs Dir -> Bool

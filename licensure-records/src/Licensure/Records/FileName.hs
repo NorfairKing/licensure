@@ -1,7 +1,8 @@
--- | Paths as the bytes the file system has them.
--- GHC decodes a path with its file system encoding, which takes a byte that
--- is no UTF-8 to a lone surrogate, which Text cannot hold, so a path turned
--- into Text without going through its bytes loses what that byte was.
+-- | Paths as the bytes the file system holds.
+-- GHC decodes a path with its file system encoding, which turns a byte that
+-- is not valid UTF-8 into a lone surrogate.
+-- Text cannot hold a lone surrogate, so a path converted to Text without
+-- going through its bytes loses that byte.
 module Licensure.Records.FileName
   ( rawFilePath,
     absDirOfRaw,
@@ -21,8 +22,8 @@ import System.Posix.ByteString (RawFilePath)
 
 -- | The bytes of a path that GHC decoded from the file system.
 -- [allow:HsNoFilePath] This takes any path the file system has, such as one
--- joined from the name of a file in a record, which path's parsers can
--- refuse.
+-- joined from the name of a file in a record, which the path library's
+-- parsers may reject.
 rawFilePath :: FilePath -> IO RawFilePath
 rawFilePath path = do
   encoding <- getFileSystemEncoding
@@ -37,15 +38,15 @@ absDirOfRaw raw = do
 
 -- | The path of a directory without the slash that Path ends it with, for
 -- joining with another by a slash, or to compare with one named elsewhere.
--- It loses what a byte that is no UTF-8 was, so a path to read or write
--- goes through rawFilePath instead.
+-- It loses what a byte that is not valid UTF-8 was, so a path to read or
+-- write goes through its raw bytes instead.
 dirText :: Path b Dir -> Text
 dirText = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
 
--- | The name of a file in a record, which fails for one that is no UTF-8,
--- because the records name files in JSON text, in which two such names could
--- not be told apart.
+-- | The name of a file in a record, which fails for one that is not valid
+-- UTF-8, because the records name files in JSON text, in which two such names
+-- could not be told apart.
 nameOf :: RawFilePath -> IO Text
 nameOf raw = case TE.decodeUtf8' raw of
   Right name -> pure name
-  Left _ -> ioError (userError (unwords ["licensure-records: the name of", show raw, "is no UTF-8, which a record of changes cannot name."]))
+  Left _ -> ioError (userError (unwords ["licensure-records: the name of", show raw, "is not valid UTF-8, which a record of changes cannot name."]))

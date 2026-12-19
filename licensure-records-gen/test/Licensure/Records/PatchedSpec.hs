@@ -90,7 +90,7 @@ spec = do
                    ]
 
   describe "linkTarget" $ do
-    it "reads where a symbolic link is to as the bytes it is, though they are no UTF-8" $
+    it "reads where a symbolic link is to as the bytes it is, though they are not valid UTF-8" $
       withSystemTempDir "patched" $ \dir -> do
         let link = dir </> [relfile|link|]
         Files.createSymbolicLink "a\255" (TE.encodeUtf8 (Text.pack (fromAbsFile link)))
@@ -110,7 +110,7 @@ spec = do
         replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
           `shouldReturn` "--- a/f\n+++ b/f\n@@ -1 +0,0 @@\n-symbolic link to target\n"
 
-    it "describes a file of one empty line otherwise than one that is not there" $
+    it "describes a file with one empty line differently from a missing file" $
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])
         let newline = fromAbsFile (dir </> [relfile|newline|])

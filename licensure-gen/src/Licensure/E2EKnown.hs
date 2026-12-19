@@ -1,11 +1,11 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Checks what licensure makes of the real programs of nix/e2e/programs with
--- each one's known file as licensure's own: that where it refuses one, none
--- of what it says is wrong is that an entry of that file can go, because
--- every entry is about something the program holds.
--- It reads where nix put that from the environment, because sydtest takes
--- the command line.
+-- | Checks that where licensure refuses one of the real programs of
+-- nix/e2e/programs, with that program's known file as the user's own
+-- overrides, it never says that an entry of that file can go.
+-- Every entry is about something the program holds.
+-- It reads where nix put the results from the environment, because sydtest
+-- takes the command line.
 module Licensure.E2EKnown (runE2EKnown) where
 
 import Control.Monad (forM_)

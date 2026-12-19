@@ -21,16 +21,16 @@ import GHC.Generics (Generic)
 import Path
 import Path.IO (ensureDir)
 
--- | What changes.json in a record holds, beside which the record holds the
--- diff of the n-th of its files in diffs/n.
+-- | The contents of a record's changes.json.
+-- The record also holds the diff of its n-th file in diffs/n, counting from 0.
 data Record = Record
-  { -- | The names of the patches applied, or none where which patches change
-    -- what the record is about is not known.
+  { -- | The names of the patches applied, or Nothing when it is not known
+    -- which patches changed these files.
     recordPatches :: !(Maybe [Text]),
     -- | The files that differ.
     recordFiles :: ![Text],
-    -- | The files that hooks rather than patches changed, or none where which
-    -- did is not known.
+    -- | The files that hooks rather than patches changed, or Nothing when
+    -- hooks cannot be told apart from patches.
     recordEditedFiles :: !(Maybe [Text])
   }
   deriving (Show, Eq, Generic)
@@ -47,9 +47,9 @@ instance HasCodec Record where
         <*> optionalFieldOrNull "editedFiles" "The files that its hooks changed" .= recordEditedFiles
 
 -- | Writes a record into a directory, with the diff of each of its files.
--- [check:ref ChangesRecordFormat]
 writeRecord :: Path Abs Dir -> Record -> [SB.ByteString] -> IO ()
 writeRecord dir record diffs = do
+  -- [check:ref ChangesRecordFormat]
   let diffsDir = dir </> [reldir|diffs|]
   ensureDir diffsDir
   LB.writeFile (fromAbsFile (dir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
@@ -58,9 +58,9 @@ writeRecord dir record diffs = do
     SB.writeFile (fromAbsFile file) diff
 
 -- | Reads a record from a directory, with the diff of each of its files.
--- [check:ref ChangesRecordFormat]
 readRecord :: Path Abs Dir -> IO (Record, [SB.ByteString])
 readRecord dir = do
+  -- [check:ref ChangesRecordFormat]
   decoded <- eitherDecodeJSONViaCodec <$> LB.readFile (fromAbsFile (dir </> [relfile|changes.json|]))
   case decoded of
     Left err -> ioError (userError (unwords ["Could not read the record of changes in", fromAbsDir dir, err]))

@@ -151,7 +151,7 @@ parsePatchedSettings = do
   patches <-
     many $
       setting
-        [ help "The name of a patch applied, in the order they are",
+        [ help "The name of a patch applied, in the order they are applied",
           reader str,
           option,
           long "patch",
@@ -165,7 +165,7 @@ parsePatchedSettings = do
   outputDirs <-
     many $
       directoryPathSetting
-        [ help "An output of the build, which is to be made, though the record is written to one of them alone",
+        [ help "An output of the build to create, as Nix requires; the record goes to --out-dir",
           option,
           long "output-dir",
           metavar "DIR"
@@ -280,7 +280,7 @@ parseBootSettings = do
       ]
   recordsFile <-
     filePathSetting
-      [ help "The records of how the build of the GHC changes its source, one per line",
+      [ help "A file listing the directories of the records of how the GHC's build changes its source, one per line",
         name "records-file"
       ]
   workDir <-
@@ -290,7 +290,7 @@ parseBootSettings = do
       ]
   outDir <-
     directoryPathSetting
-      [ help "Where to lay them out",
+      [ help "Where to lay out the boot libraries",
         name "out-dir"
       ]
   pure

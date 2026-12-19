@@ -1,10 +1,10 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | How the source a package is built from differs from its src as unpacked,
--- from fingerprints of its source root: as unpacking alone leaves it, and as
--- its patch phase does, and where its hooks can be told apart from its
--- patches, before and after those.
+-- | How the source a package is built from differs from its src as unpacked.
+-- Compares fingerprints of the source root right after unpacking and after
+-- the patch phase, and, where hooks can be told apart from patches, right
+-- before and after the patches.
 module Licensure.Records.Patched
   ( Fingerprinted (..),
     AroundPatches (..),
@@ -29,8 +29,9 @@ import Licensure.Records.FileName
 import Path.IO (forgivingAbsence)
 import qualified System.Posix.Files.ByteString as Files
 
--- | The fingerprints of a source root, each by the path of a file under it:
--- the hash of its contents, or of its target for a symbolic link.
+-- | Fingerprints of a source root at several points of the build, each a map
+-- from a file's path to the hash of its contents, or of its target for a
+-- symbolic link.
 data Fingerprinted = Fingerprinted
   { fingerprintedUnpacked :: !(Map Text Text),
     fingerprintedPatched :: !(Map Text Text),
@@ -46,17 +47,20 @@ data AroundPatches = AroundPatches
   }
 
 -- | The record of how the patch phase changed a source, given the names of
--- the patches applied: every file that differs, but for the backups that GNU
--- patch makes of what it patches with fuzz, and of those the ones its hooks
--- rather than its patches changed, where that can be told.
+-- the patches applied.
+-- It lists every file that differs, except the .orig backups GNU patch makes
+-- when it applies a patch with fuzz.
+-- Where possible, it also lists which of those files the hooks changed rather
+-- than the patches.
 patchedRecord :: [Text] -> Fingerprinted -> Record
 patchedRecord patches fingerprinted =
   let unpacked = fingerprintedUnpacked fingerprinted
       patched = fingerprintedPatched fingerprinted
-      -- A file beside one a patch applied to with fuzz, named for it, that
-      -- applying the patches made and nothing changed after, or, without the
-      -- fingerprints around the patches to tell when, a copy of what unpacking
-      -- left it as.
+      -- A .orig file next to a file a patch applied to with fuzz.
+      -- With fingerprints around the patches, it is one that applying the
+      -- patches created and nothing changed afterwards.
+      -- Without them, it is one whose contents equal what unpacking left of
+      -- the original.
       isBackup :: Text -> Bool
       isBackup path = case Text.stripSuffix ".orig" path of
         Nothing -> False
@@ -88,7 +92,7 @@ patchedRecord patches fingerprinted =
 
 -- | A unified diff of a path, as one hunk that takes away every line of what
 -- it was and adds every line of what it is, for what diff cannot compare,
--- such as a symbolic link to where it cannot follow.
+-- such as a symbolic link.
 replacedDiff :: Text -> DiffLines -> DiffLines -> SB.ByteString
 replacedDiff path before after =
   wholeDiff
@@ -111,7 +115,7 @@ linkTarget path = do
     _ -> pure Nothing
 
 -- | The lines of a path, as a diff of it shows them: a symbolic link by where
--- it is to, a file by its lines, and nothing by none.
+-- it is to, a file by its lines, and a missing path as no lines.
 describePath :: String -> Maybe SB.ByteString -> IO DiffLines
 describePath path = \case
   Just target ->
@@ -127,8 +131,7 @@ data EmptyFileChange
   = EmptyFileChangeCreated
   | EmptyFileChangeRemoved
 
--- | The diff of a file the build creates or removes empty, which diff shows
--- nothing of, because it takes a file that is not there for an empty one.
+-- | The diff of an empty file the build creates or removes.
 emptyFileDiff :: Text -> EmptyFileChange -> SB.ByteString
 emptyFileDiff path = \case
   EmptyFileChangeCreated -> diffHeader "/dev/null" (Text.concat ["b/", path])

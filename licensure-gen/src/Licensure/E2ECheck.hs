@@ -86,7 +86,7 @@ spec resultsDir modificationDate = do
       diff <- SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/empty-file/diffs/0|]))
       diff `shouldBe` "--- /dev/null\n+++ b/empty-file\n"
 
-    it "diffs a file whose name is no ASCII, though the build runs without a locale" $ do
+    it "diffs a file whose name is not ASCII, though the build runs without a locale" $ do
       diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
       diff `shouldBe` "--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
 
@@ -241,10 +241,10 @@ spec resultsDir modificationDate = do
         )
         `shouldBe` (True, False)
 
-  -- Each with what each problem it reports says, in order, and no other, so
-  -- that a fixture that fails for another reason as well does not pass.
-  -- Only part of what a problem says is given where the rest names a store
-  -- path.
+  -- Each fixture lists every problem it reports, in order, so that a fixture
+  -- that also fails for another reason does not pass.
+  -- An expected message need only be part of the problem, so it can leave out
+  -- store paths and long advice.
   describe "failures"
     $ forM_
       [ ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
@@ -258,8 +258,8 @@ spec resultsDir modificationDate = do
         ("stale-system-library", ["systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]),
         ( "undated-changes",
           [ Text.unpack (Text.concat [name, ": its licenses ask for the date of the changes made to it, so give the date by which they were made"])
-          | -- GCC, its runtime and glibc are what nixpkgs builds them from,
-            -- changed, as much as the tool is.
+          | -- nixpkgs builds GCC, its runtime and glibc from changed sources,
+            -- just like the tool, so they need a date too.
             name <- ["gcc", "glibc", "tool", "xgcc"]
           ]
         ),
@@ -272,7 +272,8 @@ spec resultsDir modificationDate = do
         logFile <- parseRelFile (concat ["failures/", failure, ".log"])
         logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> logFile))
         let problems = filter (not . Text.null) (Text.lines logged)
-        -- Each problem as the message it should say, where it says that.
+        -- Each problem that contains its expected message is replaced by that
+        -- message, so a mismatch shows the whole problem.
         let saying = zipWith (\message problem -> if Text.pack message `Text.isInfixOf` problem then message else Text.unpack problem) messages problems
         (saying, length problems) `shouldBe` (messages, length messages)
 

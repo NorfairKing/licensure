@@ -174,7 +174,7 @@ spec = do
         map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` ["$bin/na\239ve"]
 
-    it "reads past a file that is no script, though its name is no UTF-8" $
+    it "reads past a file that is not a script, though its name is not valid UTF-8" $
       withSystemTempDir "late" $ \dir -> do
         ensureDir (dir </> [reldir|bin|])
         let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]
@@ -184,7 +184,7 @@ spec = do
         map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` []
 
-    it "fails on the name of a script that is no UTF-8, rather than take it for another" $
+    it "fails on the name of a script that is not valid UTF-8, rather than take it for another" $
       withSystemTempDir "late" $ \dir -> do
         ensureDir (dir </> [reldir|bin|])
         let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]

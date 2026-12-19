@@ -6,8 +6,8 @@ cabal-version: 1.12
 
 name:           licensure-gen
 version:        0.0.0.0
-synopsis:       Generators for licensure
-description:    Generators for <https://hackage.haskell.org/package/licensure licensure>.
+synopsis:       Generators, test utilities and end-to-end checks for licensure
+description:    Generators, test utilities and end-to-end checks for <https://hackage.haskell.org/package/licensure licensure>.
                 .
                 For more info, see <https://github.com/NorfairKing/licensure the readme>.
 category:       Nix
