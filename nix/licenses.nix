@@ -48,4 +48,7 @@ fulfil
     obligations = firstStage;
     inherit (split) fulfilments;
     knownFulfilments = known.fulfilments;
-  } // (if modificationDate == null then { } else { inherit modificationDate; }))
+  } // (if modificationDate == null then { } else { inherit modificationDate; })) // {
+  # What the builder returns keeps the first stage, for whoever reviews it.
+  obligations = firstStage;
+}
