@@ -1,7 +1,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Licenses besides the GPL family that make the whole of what their code is
--- part of their own.
+-- | Licenses besides the GPL family whose conditions reach the whole of what
+-- their code is part of.
 module Licensure.License.Strong
   ( eupl12,
     sleepycat,
@@ -52,9 +52,10 @@ eupl12 =
 -- covers comes with where to get its source, which must be freely
 -- redistributable under reasonable conditions, but not that it is offered
 -- under this license.
--- licensure takes what it is compiled or loaded into for that, and not
--- other programs distributed with it that use it, which are parts of their
--- own, held to this as they use it.
+-- licensure takes "everything that uses it" to be what it is compiled or
+-- loaded into.
+-- Other programs distributed alongside that use it are parts of their own,
+-- and this license binds each of them as it uses it.
 sleepycat :: License
 sleepycat =
   License

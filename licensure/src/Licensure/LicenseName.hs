@@ -29,7 +29,8 @@ import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 
--- | A license by its SPDX identifier, or by nixpkgs' name where it has none.
+-- | A license by its SPDX identifier, or where it has none, by nixpkgs' name
+-- or a LicenseRef- name of licensure's own.
 data LicenseName
   = LicenseName0BSD
   | LicenseNameAGPL3Only
@@ -124,9 +125,11 @@ data LicenseName
     LicenseNameOther !Text
   deriving (Show, Eq, Ord, Generic)
 
--- [allow:HsValidateExtendsGeneric] Its only field is a Text, which nothing
--- outside the text library can make invalid, so genericValidate would check
--- nothing that a test, or a mutant, could ever tell apart.
+-- [allow:HsValidateExtendsGeneric] Its fields are a Text, which nothing
+-- outside the text library can make invalid, and a license with an exception,
+-- whose whole spelling this already checks.
+-- So genericValidate would check nothing that a test, or a mutant, could tell
+-- apart.
 instance Validity LicenseName where
   validate = declare "It is spelled the one way it is parsed" . spelledOneWay
 
@@ -146,9 +149,10 @@ licenseNameCodec = dimapCodec parseLicenseName renderLicenseName codec
 -- [check:ref GoldenLicenseNames]
 {-# ANN knownLicenseNames ("DisableMutations" :: String) #-}
 
--- | The licenses licensure knows, and those with an exception that what it
--- knows of is under, though it knows every license it knows with every
--- exception it knows that is an exception to that license.
+-- | The licenses licensure knows, and the combinations of a license with an
+-- exception that it has seen in use.
+-- licensure also knows every unlisted combination of a known license with a
+-- known exception to it.
 knownLicenseNames :: [LicenseName]
 knownLicenseNames =
   [ LicenseName0BSD,

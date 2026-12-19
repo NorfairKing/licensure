@@ -36,8 +36,8 @@ mpl2Clauses =
       ]
     ]
 
--- | MPL 2.0, as a part that goes by its name alone has it: without Exhibit B,
--- which no name of it says a file carries otherwise.
+-- | MPL 2.0 without Exhibit B: a part named only MPL-2.0 is taken not to carry
+-- it, because only the no-copyleft-exception name says a file does.
 mpl2 :: License
 mpl2 =
   License
@@ -62,9 +62,9 @@ mpl2NoCopyleftException =
       licenseVersions = []
     }
 
--- | Version 1 of the Artistic License, which lets what it covers be
--- distributed in object form with its source, which comes along with it
--- here, as one of the ways §4 offers.
+-- | Version 1 of the Artistic License.
+-- Of the ways §4 offers to distribute it in object form, licensure takes the
+-- one where its source comes along with it.
 -- §5 forbids charging a fee for it itself, but lets it be distributed in a
 -- commercial aggregate that does not advertise it as a product of our own;
 -- licensure takes what is distributed to be such an aggregate, and any
@@ -79,7 +79,6 @@ artistic1Clauses endorsementCitation =
         -- §5 lets it be charged for only in an aggregate, not by itself.
         clause "§5" (conveyed .&& commercial) (obliges (ObligationAttested AttestedNotSoldAlone)),
         clause "§4(b)" (conveyed .&& objectForm) (obliges (ObligationSourced SourcedSource)),
-        -- How and when each changed file was changed.
         clause "§3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDiff)),
         clause "§3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesDated)),
         -- Such as making the changes Freely Available, or renaming what is
@@ -126,7 +125,9 @@ artistic2 =
               clause "§4 and §6, one of (a) to (c)" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed))
             ]
           ],
-      -- It lets a modified version be distributed under the GPL.
+      -- §4(c)(ii) lets a modified version be distributed under a license that
+      -- keeps it free and its source available, which licensure takes version
+      -- 2 or later of the GPL family to be.
       licenseWholeGrants = [permitsWholeUnder "§4(c)(ii)" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = []
     }

@@ -27,9 +27,11 @@ combinedObjectCode = combined .&& objectForm .&& notC sourceForm
 -- | The exception for the skeleton of Bison, which lets a larger work that
 -- holds it, such as a parser Bison generates, be distributed under any
 -- terms, so long as that work is not itself a parser generator that uses
--- the skeleton as one, which licensure cannot see, so it owes that.
+-- the skeleton as one; licensure cannot see that, so it obliges a
+-- declaration of it.
 -- Bison added it to its skeleton under version 2 of the GPL or later, and
--- keeps it under version 3 or later.
+-- keeps it under version 3 or later, so it holds under whichever of those
+-- versions the skeleton is taken under.
 bisonException22 :: Exception
 bisonException22 =
   Exception
@@ -42,10 +44,11 @@ bisonException22 =
       exceptionWholeGrants = [permitsWholeUnder "its special exception" WholeFormsAny WholeLicensesAny]
     }
 
--- | The exception of the FSF that lets any program link the compiled file it
--- covers, and be distributed without any restriction coming from that file,
--- such as libiberty's demangler in libstdc++, libgit2, or glibc's soft-fp in
--- libgcc, under version 2 of the GPL or the LGPL.
+-- | The FSF's exception, under version 2 of the GPL or the LGPL, that lets any
+-- program link the compiled file it covers and be distributed without any
+-- restriction coming from that file.
+-- libiberty's demangler in libstdc++, libgit2 and glibc's soft-fp in libgcc
+-- carry it.
 -- The GPL still covers modifying the file, as the exception says, so the
 -- changes to a modified one are still to be stated, and to be under it.
 gccException20 :: Exception
@@ -61,11 +64,11 @@ gccException20 =
 
 -- | The exception for the runtime of GCC, under version 3 of the GPL, which
 -- lets the Target Code it is compiled into be conveyed under any terms, so
--- long as all of that was compiled by an Eligible Compilation Process,
--- which licensure cannot see, so it owes that.
--- It holds of object code alone, which Target Code is, compiled in or
--- loaded, as libgcc_s and libstdc++ are loaded, and not of a copy of the
--- runtime libraries that is shipped without anything distributed loading it.
+-- long as all of that was compiled by an Eligible Compilation Process;
+-- licensure cannot see that, so it obliges a declaration of it.
+-- It applies only to object code, which Target Code is, whether compiled in
+-- or loaded (as libgcc_s and libstdc++ are), and not to a shipped copy of the
+-- runtime libraries that nothing distributed loads.
 gccException31 :: Exception
 gccException31 =
   Exception
@@ -82,9 +85,10 @@ gccException31 =
 -- it.
 -- It waives §4(a), §4(b) and §4(d) for the portions of what it covers that
 -- compiling one's own source embeds in object code, which licensure cannot
--- tell from a library of LLVM that is compiled in, so it waives none of
--- them, and a part where only such portions are compiled in can say in its
--- obligations that its notice is not owed.
+-- tell apart from a compiled-in LLVM library, so licensure waives none of
+-- them.
+-- A part where only such portions are compiled in can declare in its
+-- obligations override that its notice is not owed.
 -- It lets what it covers be combined with code under the GPL 2 only where a
 -- court finds that Apache 2.0 conflicts with that, which licensure cannot
 -- know either, so it permits that only as Apache 2.0 does.

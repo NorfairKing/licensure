@@ -2,8 +2,10 @@
 
 -- | The original BSD license and its descendants, whose advertising clause
 -- binds all advertising that mentions what they cover, whoever sees it.
--- That clause is a further restriction than the GPL permits, so none of
--- them permits what it covers to be part of a whole under another license.
+-- A whole offered under another license would not carry that clause, so
+-- none of them permits what it covers to be part of one.
+-- For the GPL family in particular, the clause is a further restriction than
+-- the GPL permits.
 module Licensure.License.Advertising
   ( bsd4Clause,
     bsd4ClauseUC,
@@ -45,9 +47,11 @@ bsd4ClauseUC :: License
 bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3" "condition 4"
 
 -- | The license of 4.3BSD Tahoe, which grants redistribution and use, but
--- not modification, and asks that the documentation and other materials
--- related to that, which licensure takes those of everyone who receives or
--- uses what it covers to be, acknowledge the University of California.
+-- not modification.
+-- It asks that documentation and other materials related to that
+-- acknowledge the University of California.
+-- licensure takes those to be the materials of everyone who receives or uses
+-- what it covers.
 bsd43Tahoe :: License
 bsd43Tahoe =
   License
@@ -68,9 +72,9 @@ bsd43Tahoe =
 -- | The licenses of OpenSSL and of SSLeay together.
 -- OpenSSL's condition 6 asks every copy to retain its acknowledgement, which
 -- its notice quotes, so the notice carries it.
--- Its condition 5 forbids calling a product derived from it OpenSSL, which
--- licensure takes what it is combined with or a modified version of it to
--- be.
+-- Its condition 5 forbids calling a product derived from it OpenSSL.
+-- licensure counts what it is combined with, and a modified version of it, as
+-- such a product.
 -- SSLeay's condition 4 asks an acknowledgement of code specific to Windows,
 -- which no build for Linux holds.
 openSSL :: License
@@ -79,10 +83,11 @@ openSSL =
    in license {licenseClauses = licenseClauses license ++ [clause "condition 5" (conveyed .&& (modified .|| combined)) (obliges (ObligationAttested AttestedDistinctName))]}
 
 -- | The license of RSA's MD5, which grants copying and using what it covers,
--- which licensure takes to grant giving copies of it, and making and using
--- works derived from it, but not giving copies of those,
--- each as long as all material mentioning it identifies it as RSA's, in
--- words that differ for a derived work.
+-- and making and using works derived from it.
+-- licensure takes copying to include giving copies of it, but not of a
+-- derived work.
+-- Each grant holds as long as all material mentioning it identifies it as
+-- RSA's, in words that differ for a derived work.
 rsaMD :: License
 rsaMD =
   License

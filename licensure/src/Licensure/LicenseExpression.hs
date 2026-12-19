@@ -32,8 +32,8 @@ import GHC.Generics (Generic)
 import Licensure.LicenseName
 
 -- | An expression over leaves of some type, such as licenses.
--- A conjunction or disjunction joins at least two, so that each is spelled
--- one way.
+-- A conjunction or disjunction joins at least two operands, so that no single
+-- leaf is also a one-operand AND or OR.
 data Expression a
   = ExpressionLeaf !a
   | ExpressionAnd !(Expression a) !(NonEmpty (Expression a))
@@ -43,7 +43,7 @@ data Expression a
 instance (Validity a) => Validity (Expression a)
 
 -- | A leaf as its own codec has it, and a conjunction or disjunction as an
--- object with its operands under and or or.
+-- object holding its operands under the key "and" or "or".
 expressionCodec :: forall a. JSONCodec a -> JSONCodec (Expression a)
 expressionCodec leafCodec =
   let fromEither :: Either (Expression a, NonEmpty (Expression a)) (Either (Expression a, NonEmpty (Expression a)) a) -> Expression a
@@ -85,7 +85,8 @@ alternatives = \case
   ExpressionAnd first rest -> foldl' combine (alternatives first) (map alternatives (NE.toList rest))
 
 -- | Every choice that expressions which all apply leave together.
--- No expression leaves one choice: that of no leaves at all.
+-- An empty list of expressions leaves a single choice: that of no leaves at
+-- all.
 alternativesOfAll :: [Expression a] -> NonEmpty [a]
 alternativesOfAll = foldr (combine . alternatives) ([] :| [])
 
@@ -141,7 +142,7 @@ renderExpression renderLeaf =
         ExpressionAnd first rest -> joinedBy "AND" first rest
         ExpressionOr first rest -> joinedBy "OR" first rest
 
--- | Why text is no license expression.
+-- | Why text is not a license expression.
 data LicenseExpressionError
   = LicenseExpressionErrorCharacter !Char
   | LicenseExpressionErrorTrailing

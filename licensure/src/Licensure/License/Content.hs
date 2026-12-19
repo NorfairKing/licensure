@@ -16,9 +16,10 @@ import Licensure.LicenseName
 -- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
--- | Creative Commons' Attribution 4.0, whose conditions bind sharing what it
--- covers, which its §1(i) counts making it available to the public as, so
--- that they bind towards those who use it over a network as well.
+-- | Creative Commons Attribution 4.0.
+-- Its conditions bind sharing, and its §1(i) counts making the work available
+-- to the public as sharing, so they bind towards those who use it over a
+-- network too.
 ccBY4 :: License
 ccBY4 =
   License
@@ -42,8 +43,9 @@ ccBY4 =
 -- distributed under it alone, so that it may be part of no whole under
 -- another license, and under no further terms of ours.
 -- Its condition 1 forbids selling it by itself, which licensure cannot tell
--- from selling it with what it is part of, and its condition 3 reserves its
--- Reserved Font Names, which it cannot see, from modified versions.
+-- apart from selling it with what it is part of.
+-- Its condition 3 reserves its Reserved Font Names from modified versions,
+-- and licensure cannot see which names those are.
 ofl11 :: License
 ofl11 =
   License

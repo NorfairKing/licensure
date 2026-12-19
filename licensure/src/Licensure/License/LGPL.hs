@@ -1,8 +1,9 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The GNU Lesser General Public Licenses, which let what loads their code
--- stay as it is, but ask that what it is compiled into can be relinked with a
--- modified version of it.
+-- | The GNU Lesser General Public Licenses, which do not ask that what uses
+-- their code is offered under them, but ask that a user can put a modified
+-- version of it in place: by relinking what it is compiled into, or by
+-- replacing the copy that what loads it uses.
 module Licensure.License.LGPL
   ( lgpl2Only,
     lgpl2OrLater,
@@ -22,24 +23,28 @@ import Licensure.LicenseName
 -- [check:ref GoldenLicenseRefusals]
 {-# ANN module ("DisableMutations" :: String) #-}
 
--- | Which of versions 2 and 2.1 of the LGPL a license is: 2.1 offers what loads
--- the library a shared library mechanism in §6(b), and 2.0 asks of all that
--- the library is linked with that it can be relinked, which a loaded copy is
--- only where it can be replaced.
+-- | Which of versions 2.0 and 2.1 of the LGPL a license is.
+-- Version 2.1's §6(b) lets what loads the library use a shared library
+-- mechanism.
+-- Version 2.0's §6(a) asks that whatever the library is linked with can be
+-- relinked, which a loaded copy allows only where it can be replaced.
 data LgplVersion
   = LgplVersion20
   | LgplVersion21
 
--- | Versions 2 and 2.1, which number their clauses alike: §1 is about copies
--- of its source, and §4 about copies in object form, which also come under
--- §1, and which ask for their source, which §0 says holds the scripts that
--- control its compilation and installation.
--- A modified library is to stay a library, its changes are to be under it,
--- and it is not to depend on what an application supplies, as §2(a), §2(c)
--- and §2(d) ask.
--- What it is linked with is a work that uses the Library, which §6 holds to
--- its conditions; licensure never relies on §7, which lets its code be part
--- of one library with other code on conditions of its own instead.
+-- | Versions 2.0 and 2.1, which number their clauses alike.
+-- §1 covers copies of its source.
+-- §4 covers copies in object form, which §1 also covers, and asks for their
+-- source.
+-- §0 counts the scripts that control compilation and installation as part of
+-- that source.
+-- §2(a), §2(c) and §2(d) ask that a modified library stays a library, that
+-- its changes are under this license, and that it does not depend on what an
+-- application supplies.
+-- §6 holds what it is linked with, a work that uses the Library, to its
+-- conditions.
+-- licensure never relies on §7, which lets its code be part of one library
+-- with other code on conditions of its own instead.
 lgpl2Clauses :: LgplVersion -> [Clause]
 lgpl2Clauses version =
   concat
@@ -62,15 +67,15 @@ lgpl2Clauses version =
       ]
     ]
 
--- | A version 2 license, which §3 lets code under it be offered under the GPL
--- instead.
+-- | A version 2.0 or 2.1 license, whose §3 lets code under it be offered under
+-- the GPL instead.
 lgpl2 :: LgplVersion -> LicenseName -> [LicenseName] -> License
 lgpl2 version name versions =
   License
     { licenseName = name,
       licenseClauses = lgpl2Clauses version,
-      -- It may be offered under the GPL 2 or a later version instead, which
-      -- the GPL 3 lets be combined with the AGPL 3.
+      -- It may be offered under version 2 or later of the GPL instead, and the
+      -- GPL 3 lets that be combined with the AGPL 3.
       licenseWholeGrants = [permitsWholeUnder "§3" WholeFormsAny (WholeLicensesOnly gpl2Family)],
       licenseVersions = versions
     }
@@ -87,12 +92,12 @@ lgpl21Only = lgpl2 LgplVersion21 LicenseNameLGPL21Only []
 lgpl21OrLater :: License
 lgpl21OrLater = lgpl2 LgplVersion21 LicenseNameLGPL21OrLater [LicenseNameLGPL21Only, LicenseNameLGPL3Only, LicenseNameLGPL3OrLater]
 
--- | Version 3, which is the GPL 3 with additional permissions, which the GPL's
--- §7 lets be removed, so that code under it may be offered under the GPL 3
--- instead.
--- What it is linked with is a Combined Work, which §4 holds to its
--- conditions; licensure never relies on §5, which lets its code be part of
--- one library with other code on conditions of its own instead.
+-- | Version 3, which is the GPL 3 with additional permissions.
+-- The GPL's §7 lets those be removed, so code under it may be offered under
+-- the GPL 3 instead.
+-- §4 holds what it is linked with, a Combined Work, to its conditions.
+-- licensure never relies on §5, which lets its code be part of one library
+-- with other code on conditions of its own instead.
 lgpl3 :: LicenseName -> [LicenseName] -> License
 lgpl3 name versions =
   License

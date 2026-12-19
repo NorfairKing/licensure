@@ -2,9 +2,9 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What a license can oblige us to, by how it is met, and what holds of each
--- obligation whichever license it comes from, each as one function over every
--- obligation.
+-- | What a license can oblige us to, grouped by how it is met, and the
+-- properties of each obligation that do not depend on the license it comes
+-- from.
 module Licensure.License.Obligation
   ( Obligation (..),
     Shown (..),
@@ -98,8 +98,8 @@ data OfProgram
     -- reads commands interactively, shows among them those its license asks
     -- for.
     OfProgramRuntimeNotices
-  | -- | That what loads it uses the copy of it on their system, which they can
-    -- replace with a modified version of it.
+  | -- | That what loads it uses the copy on the recipient's system, which they
+    -- can replace with a modified version of it.
     OfProgramReplaceable
   deriving (Show, Eq, Ord, Generic)
 
@@ -221,11 +221,11 @@ parseObligation = \case
 -- [check:ref GoldenObligationTable]
 {-# ANN metBySource ("DisableMutations" :: String) #-}
 
--- | Whether an obligation is met by the source of a part coming along: its
--- own, which comes with its patches, and which is what is offered to those
--- who use it over a network.
--- What was changed in it is not: its patches are not all its changes, and a
--- licenses page lists what of them is owed instead.
+-- | Whether the part's own source, with its patches, coming along meets an
+-- obligation; that source is also what is offered to those who use it over a
+-- network.
+-- It does not meet what asks about the changes made, because its patches are
+-- not all its changes; a licenses page lists what of them is owed instead.
 metBySource :: Obligation -> Bool
 metBySource = \case
   ObligationShown _ -> False
@@ -236,9 +236,9 @@ metBySource = \case
 -- [check:ref GoldenObligationTable]
 {-# ANN partOfSource ("DisableMutations" :: String) #-}
 
--- | Whether an obligation is owed as part of the source of a part, so that
--- where that is not owed, such as where it is offered otherwise, neither is
--- it.
+-- | Whether an obligation is owed only as part of a part's source, so that it
+-- falls away wherever the source is not owed, such as where it is offered
+-- otherwise.
 partOfSource :: Obligation -> Bool
 partOfSource = \case
   ObligationShown _ -> False

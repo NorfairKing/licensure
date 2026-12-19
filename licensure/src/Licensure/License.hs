@@ -2,18 +2,16 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What a license is: clauses, each of which what we do with what it covers
--- activates, and which then permit some of what we do or oblige us to
--- something.
--- What we do is permitted exactly when an active clause permits each act it
--- consists of, and then we owe what every active clause obliges us to, but
--- for what an active clause waives.
+-- | What a license is: clauses that what we do with its code can activate,
+-- each of which then permits an act, obliges us to something, or waives
+-- obligations.
+-- What we do is permitted exactly when, for each act it consists of, some
+-- active clause permits that act.
+-- We then owe what every active clause obliges us to, except what an active
+-- clause waives.
 --
 -- The licenses licensure knows are values of 'License', written down one
--- family per module under "Licensure.License", with the exceptions to them in
--- "Licensure.License.Exception", and looked up by name in
--- "Licensure.Licenses"; what holds of each obligation whatever license it
--- comes from is in "Licensure.License.Obligation".
+-- license family per module, and looked up by name.
 module Licensure.License
   ( -- * Licenses
     License (..),
@@ -92,21 +90,20 @@ import Licensure.Policy
 -- | A license, as what its text says.
 data License = License
   { licenseName :: !LicenseName,
-    -- | Every clause that permits something or obliges us to something.
+    -- | Every clause that permits, obliges us to, or waives something.
     -- What no clause permits, the license does not permit.
     licenseClauses :: ![Clause],
-    -- | Every clause that permits what it covers to be part of a whole offered
-    -- under other licenses, which a license that obliges us to offer the whole
-    -- of what its code is part of under it needs of every other part of that
-    -- whole.
+    -- | The clauses that let what it covers be part of a whole offered under
+    -- other licenses.
+    -- A license that requires the whole its code is part of to be offered
+    -- under it needs such a clause from every other part of that whole.
     -- Offering it under the license itself needs no clause, because that is
     -- what the license is.
     licenseWholeGrants :: ![WholeClause],
-    -- | The licenses that what is offered under it may be offered under
-    -- instead, besides itself, such as the later versions an "or later"
-    -- license names: a whole offered under it may be offered under any of
-    -- them, and what it covers may be part of any whole that one of them
-    -- permits.
+    -- | Other licenses that what it covers may be offered under instead, such
+    -- as the later versions an "or later" license names.
+    -- A whole offered under it may be offered under any of them, and what it
+    -- covers may be part of any whole that one of them permits.
     licenseVersions :: ![LicenseName]
   }
   deriving (Show, Eq)
@@ -114,7 +111,8 @@ data License = License
 -- | One thing a license says: when it applies, and what it then does.
 data Clause = Clause
   { -- | Where the license says it, such as "§2(b)", or what it says, where
-    -- its text has no sections, so that a refusal can point there.
+    -- its text has no sections, so that what licensure reports can cite the
+    -- license's text.
     clauseCitation :: !Text,
     clauseCondition :: !Condition,
     clauseEffect :: !Effect
@@ -138,32 +136,31 @@ data WholeClause = WholeClause
   }
   deriving (Show, Eq)
 
--- | In which forms what is part of a whole may be for a clause to permit
--- that.
--- That it is combined into the whole is what being part of it is, so its
--- form is all else a clause can ask of it.
+-- | The forms in which code must be for a whole-clause to permit it in a
+-- whole.
+-- Being part of a whole already means being combined into it, so the form is
+-- the only thing left for a clause to require.
 data WholeForms
   = WholeFormsAny
-  | -- | As object code alone, which is what the exceptions for compiled code
-    -- are about: a copy that is also in source form is not.
+  | -- | Only in object form, as the exceptions for compiled code require; a
+    -- copy that is also in source form does not qualify.
     WholeFormsObjectCode
   deriving (Show, Eq)
 
 -- | Which obligations a clause waives.
 data Waiver
-  = -- | Every obligation but these, such as one that the clause's own
-    -- condition asks for.
+  = -- | Every obligation except these, which are typically what the exception
+    -- requires in return for its waiver.
     WaiverAllBut ![Obligation]
   | WaiverOnly ![Obligation]
   deriving (Show, Eq)
 
--- | An exception to a license, as SPDX adds one with WITH: clauses to add to
--- those of the license, which permit more of what it covers, or waive what
--- it obliges us to.
+-- | An exception to a license, as SPDX adds one with WITH: clauses added to
+-- the license's own, which permit more of what it covers or waive what it
+-- obliges us to.
 data Exception = Exception
   { exceptionName :: !ExceptionName,
-    -- | The licenses its text is an exception to, with which alone it means
-    -- what its clauses say.
+    -- | The licenses it is written for; it applies to no other license.
     exceptionLicenses :: ![LicenseName],
     exceptionClauses :: ![Clause],
     exceptionWholeGrants :: ![WholeClause]
@@ -174,9 +171,9 @@ data Exception = Exception
 -- [check:ref GoldenLicenseRefusals]
 {-# ANN withException ("DisableMutations" :: String) #-}
 
--- | A license with an exception, which a whole offered under it may be
--- offered under with any version of it instead that the exception is an
--- exception to, with the same exception.
+-- | A license with an exception added.
+-- Its alternative versions keep the exception, but only those versions the
+-- exception is written for remain.
 withException :: License -> Exception -> License
 withException license exception =
   License
@@ -270,8 +267,8 @@ data Conveyed
 instance Validity Conveyed
 
 -- | Whether a part was changed from what its authors released: whether the
--- source it is built from differs from its src, as the patches and hooks
--- that stdenv runs before building it leave it. [ref:Changes]
+-- patches and hooks of its build change its source, or edit the scripts it
+-- installs. [ref:Changes]
 data Modified
   = ModifiedChanged
   | ModifiedUnchanged
@@ -283,8 +280,8 @@ instance Validity Modified
 data Act
   = -- | Running it, which is what everything is distributed for.
     ActRun
-  | -- | Running and conveying a version of it changed from what its authors
-    -- released, which we do with what is changed before it is built.
+  | -- | Using a version of it changed from what its authors released, which we
+    -- do whenever it was modified.
     ActModify
   | -- | Giving others copies of it.
     ActConvey
@@ -412,7 +409,7 @@ data Terms
     TermsPermitted ![Activation]
   deriving (Show, Eq)
 
--- | An obligation, with the clause of which license it comes from.
+-- | An obligation, with the license and clause it comes from.
 data Activation = Activation
   { activationLicense :: !LicenseName,
     activationCitation :: !Text,

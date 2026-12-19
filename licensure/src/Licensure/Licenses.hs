@@ -29,8 +29,9 @@ import Licensure.Policy
 -- [check:ref GoldenLicenseObligations]
 {-# ANN licenseFor ("DisableMutations" :: String) #-}
 
--- | What a license licensure knows says, and what one it knows says with an
--- exception it knows that is an exception to that license.
+-- | The terms of a license licensure knows, if it knows it.
+-- A license with an exception is known only when both are known and the
+-- exception is one to that license.
 licenseFor :: LicenseName -> Maybe License
 licenseFor = \case
   LicenseName0BSD -> Just bsd0Clause
@@ -138,8 +139,8 @@ licenseUnder policy name = case licenseFor name of
 -- [check:ref GoldenLicenseObligations]
 {-# ANN declaredLicense ("DisableMutations" :: String) #-}
 
--- | A license that the policy declares asks its notice or nothing, which
--- permits everything.
+-- | A license the policy declares: it permits every act and every whole, and
+-- asks at most that its notice is shown.
 declaredLicense :: LicenseName -> LicenseTerms -> License
 declaredLicense name terms =
   License
@@ -159,8 +160,9 @@ declaredLicense name terms =
 -- another.
 data Refusal = Refusal
   { refusalLicense :: !LicenseName,
-    -- | The clauses of its versions that permit a whole under other licenses,
-    -- none of them that one, which may be none.
+    -- | What every version it may be used under, in that form, permits a whole
+    -- to be offered under.
+    -- None of it permits the license refused, and it may be empty.
     refusalGrants :: ![WholeGrant]
   }
   deriving (Show, Eq)
@@ -169,9 +171,11 @@ data Refusal = Refusal
 {-# ANN combinationRefusal ("DisableMutations" :: String) #-}
 
 -- | Why code under one license, in a form, may not be part of a whole offered
--- under another, if it may not: no clause of any version it
--- may be used under permits that license, or any version a whole under that
--- license may be offered under instead, and neither is one of those versions.
+-- under another, if it may not.
+-- It may be when some version it may be used under is a version the whole
+-- may be offered under, or when a whole grant of some version it may be used
+-- under, in that form, permits one of the versions the whole may be offered
+-- under.
 combinationRefusal :: Policy -> Form -> LicenseName -> LicenseName -> Maybe Refusal
 combinationRefusal policy form name target =
   let versionsOf :: LicenseName -> [LicenseName]

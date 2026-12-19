@@ -1,8 +1,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Licenses that ask only that their notice is kept, beside what some ask of
--- the changes to a modified copy, and those that ask nothing at all of what
--- is distributed as programs.
+-- | Licenses that ask that their notice is kept, some also asking about
+-- changes to a modified copy or the use of their names, and those that ask
+-- nothing at all of what is distributed as programs.
 module Licensure.License.Permissive
   ( -- * Notice
     beerware,
@@ -103,7 +103,7 @@ unconditional name =
       licenseVersions = []
     }
 
--- | A license with clauses besides those it has.
+-- | A license with the given clauses added to its own.
 withClauses :: [Clause] -> License -> License
 withClauses clauses license = license {licenseClauses = licenseClauses license ++ clauses}
 
@@ -139,10 +139,11 @@ bsd3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNam
 bzip2106 :: License
 bzip2106 = withClauses [clause "condition 3" (conveyed .&& modified .&& sourceForm) (obliges (ObligationShown ShownChangesMarked)), noEndorsement "condition 4"] (noticeLicense LicenseNameBzip2106)
 
--- | The permission notice of Adam M. Costello's Punycode code in libidn2,
--- which asks that derivative works hold no misleading author or version
--- information, which a modified version listed under the version it was
--- changed from alone would hold, so a notice that it was modified is owed.
+-- | The permission notice of Adam M. Costello's Punycode code in libidn2.
+-- It asks that derivative works carry no misleading author or version
+-- information.
+-- Listing a modified version only under the version it was changed from
+-- would mislead, so a notice that it was modified is owed.
 costelloPunycode :: License
 costelloPunycode = withClauses [clause "its permission notice" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked))] (noticeLicense LicenseNameRefCostelloPunycode)
 
@@ -193,7 +194,7 @@ python2 = noticeAndChangesLicense LicenseNamePython2 "§2" (clause "§3" (convey
 
 -- | The RC4 of Rensselaer Polytechnic Institute in krb5, which states no
 -- license beside its copyright, and which krb5 distributes as part of
--- itself, under its own permissive terms.
+-- itself, under krb5's permissive terms.
 rpiRC4 :: License
 rpiRC4 = noticeLicense LicenseNameRefRPIRC4
 
@@ -223,8 +224,8 @@ ttwl = noticeLicense LicenseNameTTWL
 unicode3 :: License
 unicode3 = withClauses [noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicode3)
 
--- | Unicode's license of 2015, which also asks for a clear notice that data or
--- software that was modified has been.
+-- | Unicode's license of 2015, which also asks for a clear notice on modified
+-- data or software that it was modified.
 unicodeDFS2015 :: License
 unicodeDFS2015 = withClauses [clause "(c)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)), noEndorsement "its permission notice"] (noticeLicense LicenseNameUnicodeDFS2015)
 

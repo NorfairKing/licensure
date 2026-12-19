@@ -32,22 +32,23 @@ gpl2Family = LicenseNameGPL2Only : LicenseNameGPL2OrLater : gpl3Family
 gpl3Family :: [LicenseName]
 gpl3Family = [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]
 
--- | Which of versions 1 and 2 of the GPL a license is, which differ in what
--- they ask beyond what they number alike.
+-- | Version 1 or 2 of the GPL: they number their clauses alike but differ in
+-- what they ask beyond that.
 data GplVersion
   = GplVersion1
   | GplVersion2
 
--- | Versions 1 and 2 of the GPL, which number their clauses alike: §1 is
--- about copies of its source, and §3 about copies in object form, which
--- also come under §1, and which ask for their source.
--- A modified program, or one combined with what is ours, which licensure
--- takes as a work based on the Program as §2 says, owes the announcement
--- §2(c) asks of one that reads commands interactively, which licensure
--- cannot see, and its changes, as §2(b) asks, are under it.
+-- | Versions 1 and 2 of the GPL, which number their clauses alike.
+-- §1 is about copies in source form, and §3 about copies in object form,
+-- which also fall under §1 and must come with their source.
+-- licensure takes a modified program, or one combined with what is ours, as a
+-- work based on the Program as §2 says.
+-- Such a work owes the announcement §2(c) asks of an interactive program,
+-- which licensure cannot see, and §2(b) puts its changes under the GPL.
 -- Version 2 also counts the scripts that control compilation and
--- installation as part of the source §3 asks for, and forbids distributing
--- it where an obligation such as a patent license conflicts with it, in §7.
+-- installation as part of the source §3 asks for, and §7 forbids
+-- distributing it where an obligation such as a patent license conflicts
+-- with it.
 gpl2Clauses :: GplVersion -> LicenseName -> [Clause]
 gpl2Clauses version name =
   concat
@@ -102,14 +103,15 @@ gpl2OrLater =
 gplJointCombination :: WholeClause
 gplJointCombination = permitsWholeUnder "§13" WholeFormsAny (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])
 
--- | Version 3 of the GPL, which the AGPL numbers its clauses like: §4 and §5
--- are about copies of its source, and §6 about copies in object form, which
--- it asks the source of besides what §4 and §5 ask, which §1 says holds the
--- scripts that control its compilation and installation.
--- A modified work, or one combined with what is ours, which licensure takes
--- as a work based on the Program, owes the Appropriate Legal Notices §5(d)
--- asks of its interactive user interfaces, which licensure cannot see, and
--- its changes, as §5(c) asks, are under it.
+-- | Version 3 of the GPL, whose clause numbering the AGPL shares.
+-- §4 and §5 are about copies in source form; §6 is about copies in object
+-- form, which must also come with their source, and §1 says that source
+-- includes the build and install scripts.
+-- licensure takes a modified work, or one combined with what is ours, as a
+-- work based on the Program.
+-- Such a work owes the Appropriate Legal Notices §5(d) asks of interactive
+-- user interfaces, which licensure cannot see, and §5(c) puts its changes
+-- under the GPL.
 gpl3Clauses :: LicenseName -> [Clause]
 gpl3Clauses name =
   concat
@@ -150,9 +152,9 @@ gpl3OrLater =
       licenseVersions = [LicenseNameGPL3Only]
     }
 
--- | The GPL 3, and an offer of its source to everyone who interacts with a
--- modified version of it over a network, which a version combined with what
--- is ours is.
+-- | The GPL 3, plus an offer of its source to everyone who interacts with a
+-- modified version over a network.
+-- licensure counts a version combined with what is ours as modified.
 agpl3Clauses :: LicenseName -> [Clause]
 agpl3Clauses name =
   let usedOverNetwork = networkInteraction .&& (combined .|| modified)
@@ -167,8 +169,8 @@ agpl3Clauses name =
           ]
         ]
 
--- | What the GPL 3 says of combining its code with the AGPL's, the other way
--- around.
+-- | That §13 of the AGPL 3 permits its code to be combined with code under the
+-- GPL 3 into one work.
 agplJointCombination :: WholeClause
 agplJointCombination = permitsWholeUnder "§13" WholeFormsAny (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater])
 
