@@ -102,6 +102,16 @@
         release = self.packages.${system}.default;
         tests = pkgs.haskellPackages.licensure-gen;
         shell = self.devShells.${system}.default;
+        # The overlay adds licensure to every Haskell package set of nixpkgs,
+        # including those kept in a set of package sets of their own.
+        # It is applied alone, as a consuming flake may, because the overlays
+        # of the libraries licensure pins do not handle such sets.
+        haskell-package-sets =
+          let
+            overlaid = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
+          in
+          pkgs.writeText "haskell-package-sets"
+            (builtins.unsafeDiscardStringContext overlaid.haskell.packages.native-bignum.ghc912.licensure.drvPath);
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs modificationDate; });
         self = import ./nix/self.nix { inherit pkgs modificationDate; };
         known = import ./nix/known-check { inherit pkgs modificationDate; };
