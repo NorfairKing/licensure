@@ -31,7 +31,10 @@ data Record = Record
     recordFiles :: ![Text],
     -- | The files that hooks rather than patches changed, or Nothing when
     -- hooks cannot be told apart from patches.
-    recordEditedFiles :: !(Maybe [Text])
+    recordEditedFiles :: !(Maybe [Text]),
+    -- | The directory inside the source that the build builds, where that is
+    -- not the root of the source, inside which the files are.
+    recordSourceSubdir :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -45,6 +48,7 @@ instance HasCodec Record where
         <$> optionalFieldOrNull "patches" "The names of the patches applied" .= recordPatches
         <*> requiredField "files" "The files that differ" .= recordFiles
         <*> optionalFieldOrNull "editedFiles" "The files that its hooks changed" .= recordEditedFiles
+        <*> optionalFieldOrNull "sourceSubdir" "The directory inside the source that the build builds" .= recordSourceSubdir
 
 -- | Writes a record into a directory, with the diff of each of its files.
 writeRecord :: Path Abs Dir -> Record -> [SB.ByteString] -> IO ()

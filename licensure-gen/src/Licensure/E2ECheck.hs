@@ -72,6 +72,15 @@ spec resultsDir modificationDate = do
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["libdynamic", "libstatic"]]
       `shouldBe` [("libstatic", SectionStatic), ("libdynamic", SectionDynamic)]
 
+  it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
+    records <- readResult (resultsDir </> [relfile|walk/records.json|])
+    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map.Map Text.Text Int)
+
+  it "lists the crates compiled into a Rust program of others that a wrapper script runs" $ do
+    parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
+    [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part == "memchr"]
+      `shouldBe` [("memchr", SectionShipped)]
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
@@ -92,6 +101,24 @@ spec resultsDir modificationDate = do
 
     it "takes a part whose patch phase edits its source without a patch to be modified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]
+      [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
+        `shouldBe` [ [ ( "recipients",
+                         [ ObligationShown ShownNotice,
+                           ObligationShown ShownChangesMarked,
+                           ObligationShown ShownChangesDated,
+                           ObligationSourced SourcedSource,
+                           ObligationOfProgram OfProgramRuntimeNotices,
+                           ObligationAttested AttestedNoFurtherRestrictions,
+                           ObligationAttested AttestedNoConflictingObligations,
+                           ObligationAttested AttestedChangesLicensed,
+                           ObligationAttested AttestedBuildScripts
+                         ]
+                       )
+                     ]
+                   ]
+
+    it "takes a part whose source a setup hook of what builds it edits to be modified" $ do
+      parts <- obligationsAt [relfile|modified-by-hooks/setup-hook.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
         `shouldBe` [ [ ( "recipients",
                          [ ObligationShown ShownNotice,
@@ -180,6 +207,10 @@ spec resultsDir modificationDate = do
     parts <- obligationsAt [relfile|use/obligations.json|]
     [owedPartName part | part <- parts, owedPartName part == "tool"] `shouldBe` []
 
+  it "fetches no dependency of a package again for the derivations it makes of that package" $ do
+    fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
+    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
+
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]
@@ -247,7 +278,14 @@ spec resultsDir modificationDate = do
   -- store paths and long advice.
   describe "failures"
     $ forM_
-      [ ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
+      [ ( "runs-unlisted",
+          [ "-agpl-changed-3.0 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it",
+            -- Only the program, which is no part here, asks these of the policy.
+            "policy.declared.noConflictingObligations: nothing owed asks for it any more",
+            "policy.declared.buildScripts: nothing owed asks for it any more"
+          ]
+        ),
+        ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("dlopen-under-gpl", ["libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("relinkable", ["libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"]),
         ("unknown-path", ["is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]),

@@ -27,10 +27,10 @@
 # the user accounts for it, such as by adding its package to the extraRoots
 # of the act that gives it.
 { lib, changes }:
-{ packages, extraRoots, closureRoots, isOurs }:
+{ packages, extraRoots, closureRoots, isOurs, usedByOverride }:
 let
   derivationsIn = list: builtins.filter lib.isDerivation (lib.flatten list);
-  inherit (import ./derivations.nix) keyOf nameOf;
+  inherit (import ./derivations.nix) keyOf nameOf unpacksSource;
   linksAgainst = pkg: derivationsIn [ (pkg.buildInputs or [ ]) (pkg.propagatedBuildInputs or [ ]) ];
   propagates = pkg: derivationsIn [ (pkg.propagatedBuildInputs or [ ]) ];
   isHaskellLibrary = pkg: pkg.isHaskellLibrary or false;
@@ -53,30 +53,39 @@ let
     else null;
   isHaskell = pkg: compilerOf pkg != null;
   isCompilerOf = pkg: tool: isHaskell pkg && keyOf tool == keyOf (compilerOf pkg);
-  builtWith = pkg:
+  toolsOf = pkg: builtins.filter (tool: !(isCompilerOf pkg tool)) (derivationsIn [ (pkg.nativeBuildInputs or [ ]) ]);
+  # What the tools that build a package put into what they build, and the
+  # libraries its compiler links into everything it builds, which end up in
+  # the runtime closure of nearly every program, such as libc.
+  runtimeOf = pkg:
     let
       cc = pkg.stdenv.cc or null;
-      native = derivationsIn [ (pkg.nativeBuildInputs or [ ]) ];
-      tools = builtins.filter (tool: !(isCompilerOf pkg tool)) native;
     in
-    tools ++ lib.concatMap handedOn tools
+    lib.concatMap handedOn (toolsOf pkg)
     ++ derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
+  builtWith = pkg: toolsOf pkg ++ runtimeOf pkg;
   bootLinksAgainst = pkg: if isHaskell pkg then handedOn (compilerOf pkg) else [ ];
 
   item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
-  # Every package that the given ones, or what they ship, can be built from,
-  # as code, whose code can be shipped, or as a tool, which only builds it.
+  # Every package that the given ones, or what they ship, can be built from:
+  # as code, whose code can be shipped; as a library that a tool links
+  # against, which a tool in the runtime closure can have compiled in; as
+  # the runtime of a tool; or as a tool, which only builds it.
   foundFrom = roots: builtins.genericClosure {
     startSet = map (item "code") (roots ++ closureRoots);
     operator = it:
       if it.kind == "code"
-      then map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg) ++ map (item "tool") (builtWith it.pkg)
-      else map (item "tool") (linksAgainst it.pkg);
+      then
+        map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg)
+        ++ map (item "tool") (toolsOf it.pkg)
+        ++ map (item "runtime") (runtimeOf it.pkg)
+      else map (item "library") (linksAgainst it.pkg);
   };
   found = foundFrom (packages ++ extraRoots);
-  # Each package once, as code where it is found as both, which sorts first
-  # for listToAttrs to keep.
-  byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: a.kind < b.kind) found));
+  # Each package once, as the first of the kinds it is found as, in the order
+  # they are listed in, which sorts the one listToAttrs keeps first.
+  kindOrder = { code = 0; runtime = 1; library = 2; tool = 3; };
+  byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: kindOrder.${a.kind} < kindOrder.${b.kind}) found));
   isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);
 
   # A licence by its SPDX identifier, with nixpkgs' WITH and + spelled as
@@ -139,7 +148,20 @@ let
     "pubspecLock"
     "nugetDeps"
   ];
-  changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}" ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
+  # Only a package whose source stdenv unpacks can run its unpack and patch
+  # phases alone. [ref:UnpacksSource]
+  changesRecordsOf = pkg:
+    lib.optional (unpacksSource pkg) "${changes.changesOf pkg}"
+    ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
+  # Whether a package found can be a part by what the walk tells: as code, as
+  # a library that a tool links against, which a tool in the runtime closure
+  # can have compiled in or hold, as the runtime of a tool, or where an
+  # override says it is used.
+  # Only those get the records of their changes, so that a tool that only
+  # builds code, such as cmake, is not unpacked again.
+  # A tool whose store path ends up in the runtime closure some other way is
+  # a part too, but without those, so it counts as unchanged.
+  canBePart = it: builtins.elem it.kind [ "code" "library" "runtime" ] || builtins.elem (nameOf it.pkg) usedByOverride;
 
   # [check:ref ManifestFormat]
   packageOf = it:
@@ -160,7 +182,7 @@ let
       sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ]));
       # How stdenv changes its source before building it, which some licenses
       # ask to be made known. [ref:Changes]
-      changes = changesRecordsOf pkg;
+      changes = lib.optionals (canBePart it) (changesRecordsOf pkg);
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);
@@ -187,10 +209,10 @@ in
   # The keys of the packages found as code, whose code can be shipped, rather
   # than as tools alone.
   codeKeys = map (it: keyOf it.pkg) code;
-  # The Rust packages that are distributed or ours, whose crates are compiled
-  # into what is distributed; those of others are handed on as nixpkgs builds
-  # them.
-  rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
+  # The Rust packages that can be parts, whose crates are compiled into them,
+  # those of others as much as those that are distributed or ours, because a
+  # program of others in the runtime closure ships its crates too.
+  rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && canBePart it) (builtins.attrValues byKey));
   # The Haskell packages that are distributed or ours.
   # For each, Cabal says which boot libraries its components link, which
   # works for executables too, unlike the package database of an output,
@@ -206,8 +228,11 @@ in
       changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
-  # Every output of every package found, built, to look in for static
-  # archives, because one found only as a dependency of a tool can still be
-  # linked against.
-  packageOutputs = lib.concatMap (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ])) (builtins.attrValues byKey);
+  # Every output of every package that can be a part, built, to look in for
+  # static archives.
+  # A tool that only builds code is linked against by nothing, and the
+  # outputs of one in the runtime closure are built anyway.
+  packageOutputs = lib.concatMap
+    (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ]))
+    (builtins.filter canBePart (builtins.attrValues byKey));
 }

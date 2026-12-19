@@ -1,1 +1,1 @@
-{"patches":["fix.patch"],"files":["src/a.c","src/b.c"],"editedFiles":["src/b.c"]}
+{"patches":["fix.patch"],"files":["src/a.c","src/b.c"],"editedFiles":["src/b.c"],"sourceSubdir":"sub"}

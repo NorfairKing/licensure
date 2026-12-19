@@ -82,7 +82,8 @@ data OweInputs = OweInputs
     -- files that name their interpreter, which are shipped as their source.
     oweInputsScripts :: !(Set StorePath),
     -- | The foreign files of each Haskell package, boot library and crate, by
-    -- the store path of its source, for the sources that could be read.
+    -- the directory its build builds, its source or a directory inside it,
+    -- for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
     -- | The names of the files at the root of each readable source, by its
     -- store path; a file's name can say which license it is the text of.
@@ -1158,7 +1159,7 @@ vendoredOf :: Map StorePath ForeignSource -> (PartOverride, PartOverride) -> Pac
 vendoredOf foreignSources (override, user) package =
   let name = packageName package
       classified :: WithUnneeded (Either [OweProblem] [HeldCode])
-      classified = case packageSource package >>= (`Map.lookup` foreignSources) of
+      classified = case packageBuiltSource package >>= (`Map.lookup` foreignSources) of
         Nothing -> WithUnneeded [] (Left [OweProblemNoForeignSource name])
         Just source -> classifyForeign name (override, user) source
       -- licensure leaves out the crates of the Rust package's own source, so a
@@ -1193,6 +1194,9 @@ classifyForeign name (override, user) source =
   let classification = partOverrideCSources override
       origin = originOf partOverrideCSources user
    in case (source, classification) of
+        (ForeignSourceNoCabalFile, Just cSources)
+          -- What the user says it compiles is all there is to go on.
+          | OriginUser <- origin -> WithUnneeded [] (Right (map heldOf (cSourcesVendored cSources)))
         (ForeignSourceNoCabalFile, _) -> WithUnneeded [] (Left [OweProblemNoCabalFile name])
         (ForeignSourceSeveralCabalFiles files, _) -> WithUnneeded [] (Left [OweProblemSeveralCabalFiles name files])
         (ForeignSourceUnparseableCabalFile, Just cSources)
@@ -1909,7 +1913,7 @@ renderOweProblem = \case
   OweProblemNoForeignSource name ->
     unwords [concat [Text.unpack name, ":"], "its source could not be read, so what it compiles besides Haskell or Rust is unknown."]
   OweProblemNoCabalFile name ->
-    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown."]
+    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the directory of its source that its build builds holds no cabal file, so what it compiles besides Haskell is unknown; say in its cSources what it compiles, saying how you know."]
   OweProblemSeveralCabalFiles name files ->
     unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
   OweProblemCSourcesOverlap name file ->

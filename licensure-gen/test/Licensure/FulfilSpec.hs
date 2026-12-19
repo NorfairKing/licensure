@@ -817,7 +817,8 @@ spec = do
                     ChangesRecord
                       { changesRecordPatches = patches,
                         changesRecordFiles = files,
-                        changesRecordEditedFiles = editedFiles
+                        changesRecordEditedFiles = editedFiles,
+                        changesRecordSourceSubdir = Nothing
                       },
                   recordedChangesDiffs = diffs
                 }
@@ -883,7 +884,8 @@ spec = do
                           ChangesRecord
                             { changesRecordPatches = Just ["v.patch"],
                               changesRecordFiles = ["v/v.c"],
-                              changesRecordEditedFiles = Just []
+                              changesRecordEditedFiles = Just [],
+                              changesRecordSourceSubdir = Nothing
                             },
                         recordedChangesDiffs = ["--- a/v/v.c\n+++ b/v/v.c\n"]
                       }
@@ -914,7 +916,8 @@ spec = do
                           ChangesRecord
                             { changesRecordPatches = Just ["a.patch"],
                               changesRecordFiles = ["a.c", "b.cabal", "c.c"],
-                              changesRecordEditedFiles = Just ["b.cabal"]
+                              changesRecordEditedFiles = Just ["b.cabal"],
+                              changesRecordSourceSubdir = Nothing
                             },
                         recordedChangesDiffs = ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n", "\xff\xfe"]
                       }
@@ -925,7 +928,8 @@ spec = do
                           ChangesRecord
                             { changesRecordPatches = Just [],
                               changesRecordFiles = ["d.c"],
-                              changesRecordEditedFiles = Just ["d.c"]
+                              changesRecordEditedFiles = Just ["d.c"],
+                              changesRecordSourceSubdir = Nothing
                             },
                         recordedChangesDiffs = ["--- a/d.c\n+++ b/d.c\n\xff"]
                       }
@@ -947,7 +951,8 @@ spec = do
                     ChangesRecord
                       { changesRecordPatches = Just ["a.patch"],
                         changesRecordFiles = ["a.c", "b.cabal"],
-                        changesRecordEditedFiles = editedFiles
+                        changesRecordEditedFiles = editedFiles,
+                        changesRecordSourceSubdir = Nothing
                       },
                   recordedChangesDiffs = diffs
                 }
@@ -1011,7 +1016,8 @@ spec = do
                       ChangesRecord
                         { changesRecordPatches = Just [],
                           changesRecordFiles = ["a.c"],
-                          changesRecordEditedFiles = Just ["a.c"]
+                          changesRecordEditedFiles = Just ["a.c"],
+                          changesRecordSourceSubdir = Nothing
                         },
                     recordedChangesDiffs = ["diff"]
                   }
@@ -1043,7 +1049,8 @@ spec = do
           ChangesRecord
             { changesRecordPatches = patches,
               changesRecordFiles = files,
-              changesRecordEditedFiles = editedFiles
+              changesRecordEditedFiles = editedFiles,
+              changesRecordSourceSubdir = Nothing
             }
     it "names the patches and the files edited without one" $
       summariseChanges (record (Just ["a.patch", "b.patch"]) ["a.c", "b.c", "c.c"] (Just ["b.c", "c.c"]))

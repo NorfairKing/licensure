@@ -90,6 +90,7 @@ spec =
                   packageVersion = "1",
                   packageLicenses = [],
                   packageSource = Just (StorePath src),
+                  packageSourceSubdir = Nothing,
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [],
@@ -183,6 +184,7 @@ spec =
                           packageVersion = "1",
                           packageLicenses = [],
                           packageSource = Just source,
+                          packageSourceSubdir = Nothing,
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [],
@@ -217,6 +219,103 @@ spec =
               oweInputsRootFiles = Map.singleton source [],
               oweInputsChanged = Map.empty
             }
+
+      it "reads the foreign files of a Haskell package from the cabal file of the directory inside its source that its build builds, apart from those of another package built from the root of the same source" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let root = sourcesDir </> [reldir|h-mono-src|]
+        ensureDir (root </> [reldir|sub/cbits|])
+        writeFile (fromAbsFile (root </> [relfile|root.cabal|])) "cabal-version: 2.4\nname: root\nversion: 1\nlibrary\n  exposed-modules: Root\n"
+        writeFile (fromAbsFile (root </> [relfile|sub/sub.cabal|])) "cabal-version: 2.4\nname: sub\nversion: 1\nlibrary\n  exposed-modules: Sub\n  c-sources: cbits/zlib.c\n"
+        writeFile (fromAbsFile (root </> [relfile|sub/cbits/zlib.c|])) ""
+        let package :: Text -> Maybe Text -> Package
+            package name subdir =
+              Package
+                { packageKey = name,
+                  packageName = name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [],
+                  packageSource = Just (StorePath "/nix/store/h-mono-src"),
+                  packageSourceSubdir = subdir,
+                  packageSources = [],
+                  packageChanges = [],
+                  packageOutputs = [],
+                  packageLinkedIn = LinkageLinkedIn,
+                  packageCompiledInto = [],
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
+                  packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
+                  packageDirect = DirectnessIndirect
+                }
+        let scan =
+              StoreScan
+                { storeScanLoads = Map.empty,
+                  storeScanShared = Set.empty,
+                  storeScanStatic = Set.empty,
+                  storeScanObject = Set.empty,
+                  storeScanScripts = Set.empty
+                }
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package "root" Nothing, package "sub" (Just "sub")]} Set.empty sourcesDir [] scan
+        inputs
+          `shouldBe` OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources =
+                Map.fromList
+                  [ (StorePath "/nix/store/h-mono-src", ForeignSourceFiles []),
+                    (StorePath "/nix/store/h-mono-src/sub", ForeignSourceFiles ["cbits/zlib.c"])
+                  ],
+              oweInputsRootFiles = Map.singleton (StorePath "/nix/store/h-mono-src") ["root.cabal"],
+              oweInputsChanged = Map.empty
+            }
+
+    describe "withSourceSubdirs" $
+      it "takes the directory inside its source that a package's build builds from the records of how its source is changed" $ \tmp -> do
+        let record = tmp </> [reldir|store/h-sub-changes|]
+        ensureDir record
+        writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": [], \"sourceSubdir\": \"sub\"}"
+        let lateRecord = tmp </> [reldir|store/h-sub-late-changes|]
+        ensureDir lateRecord
+        writeFile (fromAbsFile (lateRecord </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": []}"
+        let storePathOf :: Path Abs Dir -> StorePath
+            storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let package :: Text -> [StorePath] -> Package
+            package name changes =
+              Package
+                { packageKey = name,
+                  packageName = name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [],
+                  packageSource = Just (StorePath "/nix/store/h-mono-src"),
+                  packageSourceSubdir = Nothing,
+                  packageSources = [],
+                  packageChanges = changes,
+                  packageOutputs = [],
+                  packageLinkedIn = LinkageNone,
+                  packageCompiledInto = [],
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
+                  packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
+                  packageDirect = DirectnessIndirect
+                }
+        withSourceSubdirs [package "sub" [storePathOf lateRecord, storePathOf record], package "root" [storePathOf lateRecord], package "none" []]
+          `shouldReturn` [ (package "sub" [storePathOf lateRecord, storePathOf record]) {packageSourceSubdir = Just "sub"},
+                           package "root" [storePathOf lateRecord],
+                           package "none" []
+                         ]
 
     describe "gatherFulfilInputs" $
       it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
@@ -347,7 +446,8 @@ spec =
                         ChangesRecord
                           { changesRecordPatches = Just ["a.patch"],
                             changesRecordFiles = ["a.c", "b.c"],
-                            changesRecordEditedFiles = Just ["b.c"]
+                            changesRecordEditedFiles = Just ["b.c"],
+                            changesRecordSourceSubdir = Nothing
                           },
                       recordedChangesDiffs = ["a diff", "b diff"]
                     }
@@ -369,6 +469,7 @@ spec =
                   packageVersion = "1",
                   packageLicenses = [ExpressionLeaf LicenseNameMIT],
                   packageSource = Nothing,
+                  packageSourceSubdir = Nothing,
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
@@ -562,6 +663,7 @@ spec =
                           packageVersion = "1",
                           packageLicenses = [],
                           packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
@@ -667,6 +769,7 @@ spec =
                           packageVersion = "1",
                           packageLicenses = [],
                           packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
@@ -775,6 +878,7 @@ spec =
                           packageVersion = "1",
                           packageLicenses = [],
                           packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
@@ -920,6 +1024,7 @@ spec =
                   packageVersion = "1",
                   packageLicenses = [ExpressionLeaf LicenseNameMIT],
                   packageSource = Nothing,
+                  packageSourceSubdir = Nothing,
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
@@ -1091,6 +1196,7 @@ spec =
                           packageVersion = "1",
                           packageLicenses = [ExpressionLeaf LicenseNameMIT],
                           packageSource = Just (StorePath "/nix/store/h-program-src"),
+                          packageSourceSubdir = Nothing,
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-program-1")],

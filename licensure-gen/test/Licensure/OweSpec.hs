@@ -225,6 +225,7 @@ spec = do
               packageVersion = "1",
               packageLicenses = [],
               packageSource = Nothing,
+              packageSourceSubdir = Nothing,
               packageSources = [],
               packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", key]))],
@@ -719,6 +720,7 @@ spec = do
                 packageVersion = "1",
                 packageLicenses = [ExpressionLeaf LicenseNameMIT],
                 packageSource = Nothing,
+                packageSourceSubdir = Nothing,
                 packageSources = [],
                 packageChanges = [],
                 packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name]))],
@@ -866,6 +868,7 @@ spec = do
               packageVersion = version,
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
+              packageSourceSubdir = Nothing,
               packageSources = [StorePath (Text.concat ["/src/", name])],
               packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-", version]))],
@@ -1385,6 +1388,22 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemCSourcesWithoutC "user"]
 
+    it "takes what a user's classification says a library compiles where the root of its source holds no cabal file" $
+      run
+        emptyManifest
+          { manifestPackages = [static "no-cabal"],
+            manifestParts = Map.fromList [("no-cabal", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [VendoredSources "v" [LicenseNameMIT] ["v/"]] [])})]
+          }
+        noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/no-cabal", ForeignSourceNoCabalFile)]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "no-cabal" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
+
     it "lists only the code of other projects that licensure knows of and that a library compiles" $
       run
         emptyManifest
@@ -1529,6 +1548,7 @@ spec = do
                   { packageKey = "/drv/ours-1-copy",
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-1-copy")],
                     packageSource = Nothing,
+                    packageSourceSubdir = Nothing,
                     packageSources = [],
                     packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven
@@ -4057,6 +4077,7 @@ spec = do
                   { packageKind = PackageKindCrate,
                     packageOutputs = [],
                     packageSource = Nothing,
+                    packageSourceSubdir = Nothing,
                     packageSources = []
                   }
               ]

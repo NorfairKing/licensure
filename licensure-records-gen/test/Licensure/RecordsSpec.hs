@@ -27,7 +27,8 @@ spec = do
               Record
                 { recordPatches = Just ["fix.patch"],
                   recordFiles = ["src/a.c", "src/b.c"],
-                  recordEditedFiles = Just ["src/b.c"]
+                  recordEditedFiles = Just ["src/b.c"],
+                  recordSourceSubdir = Just "sub"
                 }
         writeRecord dir record ["a diff", ""]
         readRecord dir `shouldReturn` (record, ["a diff", ""])

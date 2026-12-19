@@ -64,7 +64,8 @@ bootRecord dir records =
    in ( Record
           { recordPatches = Nothing,
             recordFiles = map fst entries,
-            recordEditedFiles = Nothing
+            recordEditedFiles = Nothing,
+            recordSourceSubdir = Nothing
           },
         map snd entries
       )

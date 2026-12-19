@@ -31,7 +31,8 @@ spec = do
             { derivationOutputs = [StorePath "/nix/store/h-greeting"],
               derivationFixedness = FixednessFloating,
               derivationInputs = [StorePath "/nix/store/h-bash.drv"],
-              derivationSources = [StorePath "/nix/store/h-builder.sh"]
+              derivationSources = [StorePath "/nix/store/h-builder.sh"],
+              derivationUnpacking = UnpackingNone
             }
 
     it "takes one with a hash of its output for fixed-output" $
@@ -41,18 +42,63 @@ spec = do
             { derivationOutputs = [StorePath "/nix/store/h-src.tar.gz"],
               derivationFixedness = FixednessFixed,
               derivationInputs = [],
-              derivationSources = []
+              derivationSources = [],
+              derivationUnpacking = UnpackingNone
             }
 
-    it "reads no derivation of another term, nor of one with outputs, inputs or files it does not know" $
+    it "reads no derivation of another term, nor of one with outputs, inputs, files, arguments or variables it does not know" $
       map
         (parseTerm >=> derivationFrom)
         [ "Other([],[],[],\"\",\"\",[],[])",
           "Derive([\"out\"],[],[],\"\",\"\",[],[])",
           "Derive([],[\"/nix/store/h.drv\"],[],\"\",\"\",[],[])",
-          "Derive([],[],[(\"name\")],\"\",\"\",[],[])"
+          "Derive([],[],[(\"name\")],\"\",\"\",[],[])",
+          "Derive([],[],[],\"\",\"\",[(\"-e\")],[])",
+          "Derive([],[],[],\"\",\"\",[],[(\"name\")])"
         ]
-        `shouldBe` [Nothing, Nothing, Nothing, Nothing]
+        `shouldBe` [Nothing, Nothing, Nothing, Nothing, Nothing, Nothing]
+
+    it "takes a derivation that a builder of its own builds, rather than stdenv's generic builder, to unpack no source of its own, though it has a src" $
+      map
+        (\arguments -> derivationUnpacking <$> (parseTerm (mconcat ["Derive([],[],[],\"\",\"\",[", arguments, "],[(\"src\",\"/nix/store/h-src\")])"]) >>= derivationFrom))
+        [ "\"-e\",\"/nix/store/h-source-stdenv.sh\",\"/nix/store/h-default-builder.sh\"",
+          "\"-e\",\"/nix/store/h-source-stdenv.sh\",\"/nix/store/h-substitute.sh\"",
+          "\"-e\",\"/nix/store/h-default-builder.sh\",\"/nix/store/h-other.sh\"",
+          ""
+        ]
+        `shouldBe` map Just [UnpackingSource, UnpackingNone, UnpackingNone, UnpackingNone]
+
+    it "reads whether a derivation that stdenv's generic builder builds unpacks a source of its own from its variables, or from its structured attributes" $
+      map
+        (\variables -> derivationUnpacking <$> (parseTerm (mconcat ["Derive([],[],[],\"\",\"\",[\"-e\",\"/nix/store/h-default-builder.sh\"],[", variables, "])"]) >>= derivationFrom))
+        [ "(\"src\",\"/nix/store/h-src\")",
+          "(\"srcs\",\"/nix/store/h-a /nix/store/h-b\")",
+          "(\"src\",\"/nix/store/h-src\"),(\"dontUnpack\",\"1\")",
+          "(\"src\",\"/nix/store/h-src\"),(\"buildCommand\",\"cp $src $out\")",
+          "(\"src\",\"\"),(\"srcs\",\"\")",
+          "(\"name\",\"unit\")",
+          "(\"__json\",\"{\\\"src\\\":\\\"/nix/store/h-src\\\",\\\"dontUnpack\\\":false,\\\"buildCommand\\\":null}\")",
+          "(\"__json\",\"{\\\"srcs\\\":[\\\"/nix/store/h-src\\\"],\\\"dontUnpack\\\":true}\")",
+          "(\"__json\",\"{\\\"src\\\":\\\"\\\",\\\"srcs\\\":[]}\")",
+          "(\"__json\",\"{\\\"src\\\":{\\\"outPath\\\":\\\"/nix/store/h-src\\\"}}\")",
+          "(\"__json\",\"{\\\"src\\\":\\\"/nix/store/h-src\\\",\\\"dontUnpack\\\":1}\")",
+          "(\"__json\",\"not json\"),(\"src\",\"/nix/store/h-src\")"
+        ]
+        `shouldBe` map
+          Just
+          [ UnpackingSource,
+            UnpackingSource,
+            UnpackingNone,
+            UnpackingNone,
+            UnpackingNone,
+            UnpackingNone,
+            UnpackingSource,
+            UnpackingNone,
+            UnpackingNone,
+            UnpackingSource,
+            UnpackingNone,
+            UnpackingSource
+          ]
 
   describe "generatedOutputs" $ do
     let derivation :: [Text] -> [Text] -> Derivation
@@ -61,7 +107,8 @@ spec = do
             { derivationOutputs = map StorePath outputs,
               derivationFixedness = FixednessFloating,
               derivationInputs = map StorePath inputs,
-              derivationSources = []
+              derivationSources = [],
+              derivationUnpacking = UnpackingNone
             }
     let fetch = (derivation ["/nix/store/h-fetched"] []) {derivationFixedness = FixednessFixed}
     it "takes the system, and what it is made of that fetches nothing, through any number of those, with the files of its own each is made of, to be made of modules, but nothing through a package" $
@@ -79,14 +126,15 @@ spec = do
         [StorePath "system.drv"]
         `shouldBe` map StorePath ["/nix/store/h-system", "/nix/store/h-units", "/nix/store/h-units.sh", "/nix/store/h-unit", "/nix/store/h-unit-doc"]
 
-    it "takes what fetches something, itself, as what it is built with, or as what licensure cannot read, to be made of nothing of modules" $
+    it "takes what fetches something, itself, as what it is built with, or as what licensure cannot read, or unpacks a source of its own, to be made of nothing of modules" $
       map
         (\derivations -> generatedOutputs derivations [StorePath "system.drv"])
         [ Map.singleton (StorePath "system.drv") fetch,
           Map.fromList [(StorePath "system.drv", derivation ["/nix/store/h-system"] ["fetch.drv"]), (StorePath "fetch.drv", fetch)],
-          Map.singleton (StorePath "system.drv") (derivation ["/nix/store/h-system"] ["unread.drv"])
+          Map.singleton (StorePath "system.drv") (derivation ["/nix/store/h-system"] ["unread.drv"]),
+          Map.singleton (StorePath "system.drv") ((derivation ["/nix/store/h-system"] []) {derivationUnpacking = UnpackingSource})
         ]
-        `shouldBe` [[], [], []]
+        `shouldBe` [[], [], [], []]
 
     it "takes each derivation once, whichever roots name it, and every root after it" $
       generatedOutputs

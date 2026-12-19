@@ -2,14 +2,17 @@ final: prev:
 let
   overrides = final.callPackage ./overrides.nix { };
   addOverrides = old: { overrides = final.lib.composeExtensions (old.overrides or (_: _: { })) overrides; };
+  # A package set, or a set of package sets, such as those of the GHCs built
+  # with native-bignum.
+  withOverrides = sets:
+    if sets ? override then sets.override addOverrides
+    else builtins.mapAttrs (_: withOverrides) sets;
   licensureExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure;
   licensureRecordsExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure-records;
 in
 {
   haskell = prev.haskell // {
-    packages = builtins.mapAttrs
-      (_: haskellPackages: haskellPackages.override addOverrides)
-      prev.haskell.packages;
+    packages = builtins.mapAttrs (_: withOverrides) prev.haskell.packages;
   };
   haskellPackages = prev.haskellPackages.override addOverrides;
 

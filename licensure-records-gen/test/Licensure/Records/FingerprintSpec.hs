@@ -38,6 +38,19 @@ spec = do
               ("link", "link-95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390")
             ]
 
+    it "tells an executable file from one that is not, though their contents are the same" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
+        SB.writeFile (fromAbsFile (dir </> [relfile|plain|])) "hello\n"
+        SB.writeFile (fromAbsFile (dir </> [relfile|executable|])) "hello\n"
+        Files.setFileMode (SB.concat [root, "/executable"]) 0o755
+        Files.setFileMode (SB.concat [root, "/plain"]) 0o644
+        fingerprintTree root Nothing
+          `shouldReturn` Map.fromList
+            [ ("plain", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"),
+              ("executable", "executable-5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")
+            ]
+
     it "takes the name of a file as the UTF-8 it is" $
       withSystemTempDir "fingerprint" $ \dir -> do
         let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))

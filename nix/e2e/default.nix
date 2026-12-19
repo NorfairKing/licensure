@@ -236,7 +236,7 @@ let
   # compilation process compiles.
   eligibleCompilation = "nixpkgs' GCC compiles every fixture, without any plugin.";
 
-  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
+  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "rg-wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
   # Of the packages given, those that are ours are fixtures written for these
   # checks alone, so their whole copyright is held.
@@ -313,6 +313,32 @@ let
     inherit obligations;
   };
 
+  # Only a script that runs a Rust program of others is distributed, which
+  # ships that program with the crates compiled into it.
+  rustWrapped = obligationsOf {
+    packages = [ (pkgs.writeShellScriptBin "rg-wrapper" "exec ${pkgs.ripgrep}/bin/rg \"$@\"") ];
+    extraRoots = [ pkgs.ripgrep pkgs.runtimeShellPackage ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    # What is ours is a script, which nothing is compiled into and which
+    # loads nothing.
+    policy.declared = fixtureDeclared;
+    parts = {
+      bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
+      pcre2-sys = {
+        cSources = { unused = [ "upstream/" ]; vendored = [ ]; };
+        reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build.";
+      };
+      ripgrep = {
+        licenses = [ "Unlicense" ];
+        reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
+        vendored = {
+          code = [ ];
+          reason = "Its workspace holds only crates of its own; those it depends on are crates of their own.";
+        };
+      };
+    };
+  };
+
   # A program under the GPL shipped as a script, which is its own source.
   scriptTool = (pkgs.writeShellScriptBin "script-tool" "echo script-tool").overrideAttrs (old: {
     meta = (old.meta or { }) // { license = lib.licenses.gpl3Only; };
@@ -348,10 +374,56 @@ let
       sourceRoot=source
     '';
   };
-  changes = pkgs.callPackage ../changes.nix { licensure-records = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records; };
+  # The tool, unpacked into the build directory itself rather than a
+  # directory of its own, with a file created and one edited after that.
+  flatTool = tool.overrideAttrs {
+    src = ./fixtures/tool/tool.c;
+    unpackPhase = "cp $src tool.c && chmod u+w tool.c";
+    postPatch = "echo 'all: ; cc tool.c' > Makefile && echo '/* edited */' >> tool.c";
+  };
+  # The tool, in a directory below the root of its source, which its build
+  # changes into after unpacking it, as cabal2nix's --subpath does.
+  nestedTool = editedTool.overrideAttrs {
+    src = pkgs.runCommand "nested-tool" { } ''
+      mkdir -p $out/sub
+      cp ${./fixtures/tool}/* $out/sub/
+      echo 'Not built.' > $out/README
+    '';
+    postUnpack = "sourceRoot+=/sub";
+  };
+  # The tool, made executable after it is unpacked, and nothing else.
+  executableTool = tool.overrideAttrs { postPatch = "chmod +x tool.c"; };
+  # The tool, edited after it is unpacked by a setup hook of what builds it,
+  # as nixpkgs' pyprojectVersionPatchHook edits what it builds, rather than by
+  # anything its own derivation says.
+  hookedTool = tool.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+      (pkgs.makeSetupHook { name = "edit-tool-hook"; } (pkgs.writeText "edit-tool-hook.sh" ''
+        editTool() {
+          echo '/* edited */' >> tool.c
+        }
+        postPatchHooks+=(editTool)
+      ''))
+    ];
+  });
+
+  licensureRecords = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records;
+  changes = pkgs.callPackage ../changes.nix { licensure-records = licensureRecords; };
+  cargoMetadataOf = import ../cargo-metadata.nix { inherit lib; licensure-records = licensureRecords; };
 
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
+
+  # A Rust program whose build turns on a feature, and with it an optional
+  # dependency, in the flags it passes to cargo build alone.
+  featured = pkgs.rustPlatform.buildRustPackage {
+    pname = "featured";
+    version = "0.1.0";
+    src = ./fixtures/featured;
+    cargoLock.lockFile = ./fixtures/featured/Cargo.lock;
+    cargoBuildFlags = [ "--features=extra" ];
+    meta.license = lib.licenses.mit;
+  };
 
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
   perlTermsTool = tool.overrideAttrs (old: {
@@ -479,9 +551,46 @@ let
       inherit modificationDate;
     };
 
+  # An act that runs a system serving a changed program under the AGPL, which
+  # only the system's unit names, with the given programs beside the system.
+  runsOf = programs: obligationsOf {
+    acts.hosting = {
+      runs = {
+        nixos = [ (servingSystem (agplService true)) ];
+        packages = programs;
+      };
+      to = [ "visitors" ];
+    };
+    audiences.visitors = { advertising = false; userProduct = false; };
+    # What the licenses of what the system runs ask where it is used over a
+    # network, which no licenses page can show.
+    policy = {
+      declared = {
+        inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
+        materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
+      };
+      # Terms of licenses licensure does not know, among what the system runs.
+      # They are taken to ask for at most their notice, which running the
+      # system owes no one.
+      licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
+    };
+    # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
+    # No package found is that bundle, so it is named here.
+    extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
+    parts = lib.genAttrs (map (program: program.pname) programs) (_: fixturePart) // {
+      # Its EUPL code is in a library of systemd that visitors never reach.
+      util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
+    };
+    without = [ "libstatic" "libdynamic" "tool" ];
+  };
+
   # Inputs licensure must refuse.
   # The failure log of each is kept, to assert what licensure says.
   failures = {
+    # The program a system runs, which only its unit names, not listed in the
+    # runs.packages of the act, though no package of nixpkgs is it.
+    # It is built of a source of its own, so it is no part of NixOS.
+    runs-unlisted = runsOf [ ];
     # A plugin whose library the dynamic loader cannot find.
     plugin-library-not-found = pluginObligations;
     # A library under the GPL compiled into what is ours, which is under no
@@ -569,6 +678,18 @@ let
     # though that program were distributed, because it is shipped, and is
     # ours.
     "wrapper/obligations.json" = wrapped;
+    # How many records of changes there are of the app, a library compiled
+    # into it and a tool that only builds it, which can be no part.
+    "walk/records.json" = pkgs.writeText "records.json" (builtins.toJSON (builtins.listToAttrs (map
+      (package: lib.nameValuePair package.name (builtins.length package.changes))
+      (builtins.filter (package: builtins.elem package.name [ "app" "libstatic" "generator" ])
+        (obligationsOf {
+          packages = [ appBuiltWithGenerator ];
+          parts.generator.use = { is = "none"; reason = "It generates nothing into the app."; };
+        }).passthru.packages))));
+    # The crates compiled into a Rust program of others that is shipped are
+    # parts like any other library compiled into it.
+    "rust-of-others/obligations.json" = rustWrapped;
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];
@@ -585,6 +706,26 @@ let
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
     "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '.files == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/flat" = pkgs.runCommand "flat" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "Makefile", "tool.c" ]' ${changes.changesOf flatTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "tool.c" ]' ${changes.changesOf executableTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/setup-hook.json" = obligationsOf {
+      packages = [ (mkApp { spliced = hookedTool; }) ];
+      extraRoots = [ hookedTool ];
+    };
+    "cargo-features/build-flags" = pkgs.runCommand "build-flags" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}
       touch $out
     '';
     "modified-by-hooks/idle.json" = obligationsOf {
@@ -638,40 +779,17 @@ let
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
     }));
-    # An act that runs a system serving a changed program under the AGPL, and
-    # an unchanged copy of it beside the system.
-    "runs/obligations.json" = obligationsOf {
-      acts.hosting = {
-        runs = {
-          nixos = [ (servingSystem (agplService true)) ];
-          # The program the system runs, which only its unit names, and
-          # another beside it.
-          packages = [ (agplService true) (agplService false) ];
-        };
-        to = [ "visitors" ];
-      };
-      audiences.visitors = { advertising = false; userProduct = false; };
-      # What the licenses of what the system runs ask where it is used over a
-      # network, which no licenses page can show.
-      policy = {
-        declared = {
-          inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
-          materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
-        };
-        # Terms of licenses licensure does not know, among what the system runs.
-        # They are taken to ask for at most their notice, which running the
-        # system owes no one.
-        licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
-      };
-      # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
-      # No package found is that bundle, so it is named here.
-      extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
-      parts = lib.genAttrs [ "agpl-changed" "agpl-unchanged" ] (_: fixturePart) // {
-        # Its EUPL code is in a library of systemd that visitors never reach.
-        util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
-      };
-      without = [ "libstatic" "libdynamic" "tool" ];
-    };
+    # Whether the derivations licensure makes of a package, which are named
+    # after it, depend on the very dependencies its builder fetches under the
+    # package's own name, so that none is fetched again.
+    "renamed/fetched.json" = pkgs.writeText "fetched.json" (builtins.toJSON (builtins.mapAttrs (_: same: same.original.drvPath == same.renamed.drvPath) {
+      changes-cargo-deps = { original = pkgs.ripgrep.cargoDeps; renamed = (changes.changesOf pkgs.ripgrep).cargoDeps; };
+      cargo-metadata-cargo-deps = { original = pkgs.ripgrep.cargoDeps; renamed = (cargoMetadataOf pkgs.ripgrep).cargoDeps; };
+      changes-go-modules = { original = pkgs.fzf.goModules; renamed = (changes.changesOf pkgs.fzf).goModules; };
+    }));
+    # The program the system runs, which only its unit names, and another
+    # beside it.
+    "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
     # The tool is spliced into the app, which the release act gives, and is
     # in no part of what the library act gives, though its entry says it is
     # compiled in.

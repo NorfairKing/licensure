@@ -29,7 +29,8 @@ spec = do
         `shouldBe` Record
           { recordPatches = Just ["fix.patch"],
             recordFiles = ["a", "b.orig", "c", "gone"],
-            recordEditedFiles = Nothing
+            recordEditedFiles = Nothing,
+            recordSourceSubdir = Nothing
           }
 
     it "tells what hooks edited from what the patches changed, and the backup of one patched with fuzz by when it appeared" $
@@ -48,7 +49,8 @@ spec = do
         `shouldBe` Record
           { recordPatches = Just ["fix.patch"],
             recordFiles = ["a", "b", "d", "d.orig"],
-            recordEditedFiles = Just ["b", "d", "d.orig"]
+            recordEditedFiles = Just ["b", "d", "d.orig"],
+            recordSourceSubdir = Nothing
           }
 
   describe "replacedDiff" $
@@ -130,3 +132,21 @@ spec = do
     it "names a file the build creates or removes empty, which diff shows nothing of" $
       [emptyFileDiff "NEWS" EmptyFileChangeCreated, emptyFileDiff "NEWS" EmptyFileChangeRemoved]
         `shouldBe` ["--- /dev/null\n+++ b/NEWS\n", "--- a/NEWS\n+++ /dev/null\n"]
+
+  describe "executableOf" $
+    it "tells whether the owner of a file may execute it" $
+      withSystemTempDir "patched" $ \dir -> do
+        let path = TE.encodeUtf8 (Text.pack (fromAbsFile (dir </> [relfile|file|])))
+        SB.writeFile (fromAbsFile (dir </> [relfile|file|])) ""
+        Files.setFileMode path 0o644
+        readable <- executableOf <$> Files.getFileStatus path
+        Files.setFileMode path 0o744
+        runnable <- executableOf <$> Files.getFileStatus path
+        (readable, runnable) `shouldBe` (ExecutableForbidden, ExecutableAllowed)
+
+  describe "modeChangeDiff" $
+    it "names a file the build makes executable or not without changing it, as git does" $
+      [modeChangeDiff "run.sh" ExecutableForbidden ExecutableAllowed, modeChangeDiff "run.sh" ExecutableAllowed ExecutableForbidden]
+        `shouldBe` [ "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n",
+                     "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n"
+                   ]

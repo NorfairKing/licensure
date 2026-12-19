@@ -43,7 +43,10 @@ data CargoFeatures = CargoFeatures
     -- | Its cargoBuildNoDefaultFeatures, which nixpkgs' buildRustPackage sets.
     cargoFeaturesNoDefaultFeatures :: !(Maybe Text),
     -- | Its cargoExtraArgs, which crane sets, as words.
-    cargoFeaturesExtraArgs :: !(Maybe Text)
+    cargoFeaturesExtraArgs :: !(Maybe Text),
+    -- | Its cargoBuildFlags, which nixpkgs' buildRustPackage passes to cargo
+    -- build, as words.
+    cargoFeaturesBuildFlags :: !(Maybe Text)
   }
 
 -- | The arguments that ask cargo for the features a Rust package's build
@@ -54,20 +57,21 @@ cargoFeatureFlags features =
       set = \case
         Just value | not (Text.null value) -> Just value
         _ -> Nothing
-      fromExtraArgs :: [Text] -> [Text]
-      fromExtraArgs = \case
-        flag : value : rest | flag `elem` ["--features", "-F"] -> "--features" : value : fromExtraArgs rest
+      fromCargoArgs :: [Text] -> [Text]
+      fromCargoArgs = \case
+        flag : value : rest | flag `elem` ["--features", "-F"] -> "--features" : value : fromCargoArgs rest
         flag : rest
-          | "--features=" `Text.isPrefixOf` flag || flag `elem` ["--all-features", "--no-default-features"] -> flag : fromExtraArgs rest
+          | "--features=" `Text.isPrefixOf` flag || flag `elem` ["--all-features", "--no-default-features"] -> flag : fromCargoArgs rest
           -- Cargo takes the value of a short flag in the same argument, with
           -- or without an equals sign.
-          | Just attached <- Text.stripPrefix "-F" flag, not (Text.null attached) -> "--features" : fromMaybe attached (Text.stripPrefix "=" attached) : fromExtraArgs rest
-          | otherwise -> fromExtraArgs rest
+          | Just attached <- Text.stripPrefix "-F" flag, not (Text.null attached) -> "--features" : fromMaybe attached (Text.stripPrefix "=" attached) : fromCargoArgs rest
+          | otherwise -> fromCargoArgs rest
         [] -> []
    in concat
         [ [Text.concat ["--features=", Text.intercalate "," (Text.words buildFeatures)] | Just buildFeatures <- [set (cargoFeaturesBuildFeatures features)]],
           ["--no-default-features" | Just _ <- [set (cargoFeaturesNoDefaultFeatures features)]],
-          maybe [] (fromExtraArgs . Text.words) (set (cargoFeaturesExtraArgs features))
+          maybe [] (fromCargoArgs . Text.words) (set (cargoFeaturesExtraArgs features)),
+          maybe [] (fromCargoArgs . Text.words) (set (cargoFeaturesBuildFlags features))
         ]
 
 -- | What cargo metadata says, with the store path of the source of each crate

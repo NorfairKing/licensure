@@ -1,0 +1,10 @@
+[package]
+name = "featured"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+extra = { path = "extra", optional = true }
+
+[features]
+extra = ["dep:extra"]

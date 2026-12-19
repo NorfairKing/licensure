@@ -13,6 +13,7 @@ module Licensure.Manifest
     actsProblems,
     StorePath (..),
     Package (..),
+    packageBuiltSource,
     Linkage (..),
     linkageCodec,
     Ownership (..),
@@ -235,6 +236,12 @@ data Package = Package
     -- | Its source as its authors released it, where licensure looks for its
     -- license files and foreign sources.
     packageSource :: !(Maybe StorePath),
+    -- | The directory inside its source that its build builds, where that is
+    -- not the root of the source, which is where a Haskell package's cabal
+    -- file is.
+    -- The manifest leaves it out; licensure sets it from the records of how
+    -- its source is changed.
+    packageSourceSubdir :: !(Maybe Text),
     -- | Everything it is built from: its sources and the patches nixpkgs
     -- applies to them.
     packageSources :: ![StorePath],
@@ -295,6 +302,7 @@ packageCodec =
       <*> requiredField "version" "Version" .= packageVersion
       <*> requiredFieldWith "licenses" (listCodec packageLicenseCodec) "Expressions of its licenses, all of which apply" .= packageLicenses
       <*> optionalFieldOrNull "src" "Source" .= packageSource
+      <*> optionalFieldOrNull "sourceSubdir" "The directory inside its source that its build builds" .= packageSourceSubdir
       <*> optionalFieldWithOmittedDefault "sources" [] "Sources and patches" .= packageSources
       <*> optionalFieldWithOmittedDefault "changes" [] "The records of how stdenv changes its source before building it" .= packageChanges
       <*> requiredField "outputs" "Its outputs" .= packageOutputs
@@ -309,6 +317,17 @@ packageCodec =
       <*> requiredField "kind" "What kind of code it is" .= packageKind
       <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
       <*> optionalFieldWithOmittedDefaultWith "direct" directnessCodec DirectnessIndirect "Whether what is shipped is built with it directly" .= packageDirect
+
+-- | The directory that a package's build builds, as its source's store path
+-- followed by the directory inside the source, where that is not the root of
+-- the source; packages built from the same source can build different
+-- directories of it.
+packageBuiltSource :: Package -> Maybe StorePath
+packageBuiltSource package = do
+  source <- packageSource package
+  pure $ case packageSourceSubdir package of
+    Nothing -> source
+    Just subdir -> StorePath (Text.intercalate "/" [unStorePath source, subdir])
 
 data Linkage = LinkageLinkedIn | LinkageNone
   deriving (Show, Eq, Generic)

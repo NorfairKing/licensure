@@ -28,5 +28,6 @@ spec = do
           ChangesRecord
             { changesRecordPatches = Just ["fix.patch"],
               changesRecordFiles = ["src/a.c", "src/b.c"],
-              changesRecordEditedFiles = Just ["src/b.c"]
+              changesRecordEditedFiles = Just ["src/b.c"],
+              changesRecordSourceSubdir = Just "sub"
             }

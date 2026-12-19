@@ -22,6 +22,7 @@ import Licensure.Records.Fingerprint
 import Licensure.Records.LateChanges
 import Licensure.Records.OptParse
 import Licensure.Records.Patched
+import Licensure.Records.SourceRoot
 import Licensure.Records.Store
 import Path
 import Path.IO (copyFile, doesDirExist, ensureDir, forgivingAbsence, isSymlink, listDir, removeFile)
@@ -58,13 +59,17 @@ runLate settings = do
   let (record, diffs) = lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
   writeRecord (lateSettingsOutDir settings) record diffs
 
--- | Notes the source root that unpacking alone leaves, which is wherever its
--- hooks before unpacking take it, and fingerprints it.
+-- | Notes the top of the build, as it is before the build unpacks anything,
+-- and the source root that unpacking alone leaves in a build directory of its
+-- own, which is wherever its hooks before unpacking take it, with the name
+-- stdenv gives it, and fingerprints that source root.
 runPristine :: PristineSettings -> IO ()
 runPristine settings = do
   let workDir = pristineSettingsWorkDir settings
   let sourceRoot = pristineSettingsSourceRoot settings
+  noteBuildTop workDir (pristineSettingsBuildTop settings)
   notePristineRoot workDir sourceRoot
+  notePristineRootName workDir (pristineSettingsSourceRootName settings)
   writeFingerprints workDir sourceRoot "unpacked"
 
 -- | Fingerprints the source root of the build.
@@ -72,21 +77,13 @@ runFingerprint :: FingerprintSettings -> IO ()
 runFingerprint settings =
   writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsSourceRoot settings) (fingerprintSettingsName settings)
 
--- | The fingerprints of a source root.
--- Only what unpacking left is fingerprinted.
--- When unpacking leaves files directly in the build directory rather than in
--- a subdirectory, only the entries unpacking created are fingerprinted, not
--- the rest of the build directory or the work directory in it.
+-- | The fingerprints of a source root, of what unpacking and later phases
+-- left in it.
 fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
 fingerprintsOf workDir sourceRoot = do
-  pristineRoot <- pristineRootIn workDir
-  let pristineDir = workDir </> [reldir|pristine|]
   sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir sourceRoot))
-  if pristineRoot == pristineDir
-    then do
-      tops <- rawFilePath (fromAbsDir pristineDir) >>= entriesOf
-      fingerprintTree sourcePath (Just tops)
-    else fingerprintTree sourcePath Nothing
+  tops <- sourceTopsIn workDir sourcePath
+  fingerprintTree sourcePath tops
 
 writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
 writeFingerprints workDir sourceRoot fingerprintsName = do
@@ -102,7 +99,18 @@ runPatched settings = do
   -- [check:ref ChangesRecordFormat]
   let workDir = patchedSettingsWorkDir settings
   let rootDir = patchedSettingsSourceRoot settings
-  pristineRootDir <- pristineRootIn workDir
+  let rootName = patchedSettingsSourceRootName settings
+  pristineRootName <- pristineRootNameIn workDir
+  let change = rootChange pristineRootName rootName
+  -- Where a hook after unpacking moved the source root into a directory of
+  -- the source, that directory as unpacking alone left it is what the build
+  -- changed.
+  pristineRootDir <- do
+    pristineRoot <- pristineRootIn workDir
+    case change of
+      RootChangeInside dir -> (pristineRoot </>) <$> parseRelDir (Text.unpack dir)
+      RootChangeSame -> pure pristineRoot
+      RootChangeElsewhere -> pure pristineRoot
   mapM_ ensureDir (patchedSettingsOutputDirs settings)
   let fingerprintsIn :: Text -> IO (Map Text Text)
       fingerprintsIn fingerprintsName = do
@@ -111,12 +119,16 @@ runPatched settings = do
         case decoded of
           Left err -> die (unwords ["Could not read the fingerprints in", fromAbsFile file, err])
           Right fingerprints -> pure fingerprints
-  unpacked <- fingerprintsIn "unpacked"
+  unpackedRoot <- fingerprintsIn "unpacked"
+  let unpacked = case change of
+        RootChangeInside dir -> insideDirectory dir unpackedRoot
+        RootChangeSame -> unpackedRoot
+        RootChangeElsewhere -> unpackedRoot
   patched <- fingerprintsOf workDir rootDir
   -- Either is missing where the patch phase of the package runs no hooks.
   before <- forgivingAbsence (fingerprintsIn "before-patches")
   after <- forgivingAbsence (fingerprintsIn "after-patches")
-  let record =
+  let changedFiles =
         patchedRecord
           (patchedSettingsPatches settings)
           Fingerprinted
@@ -131,6 +143,7 @@ runPatched settings = do
                       aroundPatchesAfter = afterPatches
                     }
             }
+  let record = changedFiles {recordSourceSubdir = sourceSubdir pristineRootName rootName}
   let storeDir = storeDirOf (patchedSettingsStoreDir settings)
   diffs <- forM (recordFiles record) $ \file -> do
     let path = Text.unpack file
@@ -168,13 +181,16 @@ diffFiles path pristinePath patchedPath = do
   case exitCode of
     ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
     -- With -N, diff treats a missing file as empty, so it prints nothing for
-    -- an empty file the patch phase creates or removes.
+    -- an empty file the patch phase creates or removes, and diff compares
+    -- contents alone, so it prints nothing for a file whose mode alone the
+    -- patch phase changes.
     _ | LB.null out -> do
       pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
-      pure $
-        emptyFileDiff (Text.pack path) $ case pristine of
-          Just _ -> EmptyFileChangeRemoved
-          Nothing -> EmptyFileChangeCreated
+      patched <- forgivingAbsence (Files.getSymbolicLinkStatus patchedPath)
+      pure $ case (pristine, patched) of
+        (Just before, Just after) -> modeChangeDiff (Text.pack path) (executableOf before) (executableOf after)
+        (Just _, Nothing) -> emptyFileDiff (Text.pack path) EmptyFileChangeRemoved
+        (Nothing, _) -> emptyFileDiff (Text.pack path) EmptyFileChangeCreated
     _ -> pure (LB.toStrict out)
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
@@ -186,7 +202,8 @@ runCargoSources settings = do
           CargoFeatures
             { cargoFeaturesBuildFeatures = cargoSourcesSettingsBuildFeatures settings,
               cargoFeaturesNoDefaultFeatures = cargoSourcesSettingsNoDefaultFeatures settings,
-              cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings
+              cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings,
+              cargoFeaturesBuildFlags = cargoSourcesSettingsBuildFlags settings
             }
   output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (concat [["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)], map Text.unpack flags])))
   case JSON.eitherDecode output of

@@ -15,6 +15,7 @@ module Licensure.Run
     LicensureFailure (..),
     StoreScan (..),
     gatherOweInputs,
+    withSourceSubdirs,
     gatherFulfilInputs,
     readFileIfExists,
     readStorePaths,
@@ -31,7 +32,7 @@ import Data.List (sortOn)
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes, fromMaybe, mapMaybe)
+import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -151,7 +152,8 @@ writeObligations readManifest sourcesDir outFile closure scan = do
             cratesOfBuildScripts = ofBuildScripts
           }
       )
-  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates crates (manifestPackages readManifest))}
+  withSubdirs <- withSourceSubdirs (manifestPackages readManifest)
+  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates crates withSubdirs)}
   let buildScripts =
         Set.fromList
           [ source
@@ -343,15 +345,30 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   -- runtime closure, and only its libraries can be compiled in otherwise.
   let shipsPrograms :: Package -> Bool
       shipsPrograms package = packageDistributed package == DistributionGiven || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
-  let programSources = Set.fromList [source | package <- manifestPackages manifest, shipsPrograms package, Just source <- [packageSource package]]
+  let programSources = Set.fromList [built | package <- manifestPackages manifest, shipsPrograms package, Just built <- [packageBuiltSource package]]
   let componentsOf :: StorePath -> Components
-      componentsOf source =
-        if Set.member source programSources
+      componentsOf built =
+        if Set.member built programSources
           then ComponentsLibrariesAndExecutables
           else ComponentsLibraries
-  haskellSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindHaskell) (sourcesOf PackageKindBoot))) $ \source -> do
-    mRoot <- sourceRoot sourcesDir source
-    forM mRoot $ \root -> (,) source <$> readForeignSource (componentsOf source) root
+  -- Packages built from the same source can build different directories of
+  -- it, each with a cabal file of its own.
+  let haskellBuilt =
+        Map.fromList
+          [ (built, (source, packageSourceSubdir package))
+          | package <- manifestPackages manifest,
+            packageKind package `elem` [PackageKindHaskell, PackageKindBoot],
+            Just source <- [packageSource package],
+            Just built <- [packageBuiltSource package]
+          ]
+  haskellSources <- fmap catMaybes $ forM (Map.toList haskellBuilt) $ \(built, (source, subdir)) -> do
+    mSourceRoot <- sourceRoot sourcesDir source
+    let mRoot = do
+          root <- mSourceRoot
+          case subdir of
+            Nothing -> Just root
+            Just dir -> (root </>) <$> parseRelDir (Text.unpack dir)
+    forM mRoot $ \root -> (,) built <$> readForeignSource (componentsOf built) root
   crateSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindCrate) (sourcesOf PackageKindBuildCrate))) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root ->
@@ -381,6 +398,14 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsRootFiles = Map.fromList rootFiles,
         oweInputsChanged = Map.fromList changed
       }
+
+-- | The packages, each with the directory inside its source that its build
+-- builds, where the records of how its source is changed name one.
+withSourceSubdirs :: [Package] -> IO [Package]
+withSourceSubdirs packages =
+  forM packages $ \package -> do
+    records <- mapM readChangesRecord (packageChanges package)
+    pure package {packageSourceSubdir = listToMaybe (mapMaybe changesRecordSourceSubdir records)}
 
 -- | What a record of how stdenv changes the source of a package says.
 readChangesRecord :: StorePath -> IO ChangesRecord

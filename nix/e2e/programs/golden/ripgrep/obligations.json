@@ -12,9 +12,9 @@
                 "Unlicense"
             ],
             "name": "aho-corasick",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/aho-corasick-1.1.4",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/aho-corasick-1.1.4"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4"
             ],
             "use": "static",
             "version": "1.1.4"
@@ -36,9 +36,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/anyhow-1.0.103",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/anyhow-1.0.103"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103"
             ],
             "use": "static",
             "version": "1.0.103"
@@ -60,9 +60,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/bstr-1.13.0",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/bstr-1.13.0"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0"
             ],
             "use": "static",
             "version": "1.13.0"
@@ -84,9 +84,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/cfg-if-1.0.4",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/cfg-if-1.0.4"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4"
             ],
             "use": "static",
             "version": "1.0.4"
@@ -108,9 +108,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-deque-0.8.7",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-deque-0.8.7"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7"
             ],
             "use": "static",
             "version": "0.8.7"
@@ -132,9 +132,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-epoch-0.9.20",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-epoch-0.9.20"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20"
             ],
             "use": "static",
             "version": "0.9.20"
@@ -156,9 +156,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-utils-0.8.22",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/crossbeam-utils-0.8.22"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22"
             ],
             "use": "static",
             "version": "0.8.22"
@@ -186,9 +186,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs-0.8.35",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs-0.8.35"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35"
             ],
             "use": "static",
             "version": "0.8.35"
@@ -210,9 +210,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs_io-0.1.7",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/encoding_rs_io-0.1.7"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7"
             ],
             "use": "static",
             "version": "0.1.7"
@@ -234,9 +234,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/itoa-1.0.18",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/itoa-1.0.18"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18"
             ],
             "use": "static",
             "version": "1.0.18"
@@ -252,9 +252,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/lexopt-0.3.2",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/lexopt-0.3.2"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2"
             ],
             "use": "static",
             "version": "0.3.2"
@@ -276,9 +276,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/libc-0.2.186",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/libc-0.2.186"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186"
             ],
             "use": "static",
             "version": "0.2.186"
@@ -300,9 +300,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/log-0.4.33",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/log-0.4.33"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33"
             ],
             "use": "static",
             "version": "0.4.33"
@@ -319,9 +319,9 @@
                 "Unlicense"
             ],
             "name": "memchr",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memchr-2.8.3",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memchr-2.8.3"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3"
             ],
             "use": "static",
             "version": "2.8.3"
@@ -343,9 +343,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memmap2-0.9.11",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/memmap2-0.9.11"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11"
             ],
             "use": "static",
             "version": "0.9.11"
@@ -362,9 +362,9 @@
                 "Unlicense"
             ],
             "name": "pcre2",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-0.2.11",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-0.2.11"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11"
             ],
             "use": "static",
             "version": "0.2.11"
@@ -387,9 +387,9 @@
                     "what": "cSources"
                 }
             ],
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-sys-0.2.10",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/pcre2-sys-0.2.10"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10"
             ],
             "use": "static",
             "version": "0.2.10"
@@ -411,9 +411,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-automata-0.4.15",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-automata-0.4.15"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15"
             ],
             "use": "static",
             "version": "0.4.15"
@@ -435,9 +435,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-syntax-0.8.11",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/regex-syntax-0.8.11"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11"
             ],
             "use": "static",
             "version": "0.8.11"
@@ -645,9 +645,9 @@
                 "Unlicense"
             ],
             "name": "same-file",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/same-file-1.0.6",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/same-file-1.0.6"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6"
             ],
             "use": "static",
             "version": "1.0.6"
@@ -669,9 +669,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde-1.0.228",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde-1.0.228"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228"
             ],
             "use": "static",
             "version": "1.0.228"
@@ -693,9 +693,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_core-1.0.228",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_core-1.0.228"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228"
             ],
             "use": "static",
             "version": "1.0.228"
@@ -717,9 +717,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_json-1.0.150",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/serde_json-1.0.150"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150"
             ],
             "use": "static",
             "version": "1.0.150"
@@ -736,9 +736,9 @@
                 "Unlicense"
             ],
             "name": "termcolor",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/termcolor-1.4.1",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/termcolor-1.4.1"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1"
             ],
             "use": "static",
             "version": "1.4.1"
@@ -754,9 +754,9 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/textwrap-0.16.2",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/textwrap-0.16.2"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2"
             ],
             "use": "static",
             "version": "0.16.2"
@@ -773,9 +773,9 @@
                 "Unlicense"
             ],
             "name": "walkdir",
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/walkdir-2.5.0",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/walkdir-2.5.0"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0"
             ],
             "use": "static",
             "version": "2.5.0"
@@ -791,16 +791,16 @@
                     "notice"
                 ]
             },
-            "source": "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/zmij-1.0.23",
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23",
             "sources": [
-                "/nix/store/rhrq034z00rw7vf9a3zjl2gl7ymaynf5-ripgrep-cargo-metadata.json-vendor/source-registry-0/zmij-1.0.23"
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23"
             ],
             "use": "static",
             "version": "1.0.23"
         },
         {
             "changes": [
-                "/nix/store/n7f8z2fgddlnqzw7z7zciyrm4jcjm57m-gcc-changes"
+                "/nix/store/hlrwdgkbwk7pic2m1lr6gixc7bsb0zii-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -904,8 +904,8 @@
         },
         {
             "changes": [
-                "/nix/store/frlvv7q8fl0zl03mbdrjpp426sgfrfx3-glibc-changes",
-                "/nix/store/vsjhmkw44n5h166xypv60087lylannkh-glibc-late-changes"
+                "/nix/store/dhs6apl179fcb0j2wzpfffsiilrqskl7-glibc-changes",
+                "/nix/store/vp2b51lk1zjxw1478c6rgk0kms246z8p-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -977,7 +977,7 @@
         },
         {
             "changes": [
-                "/nix/store/smrrcd89yhxbr3mmx5lkbrlx4a9ljc9c-pcre2-late-changes"
+                "/nix/store/7qla3fv821xkvz1ygh8q0qc1a6p8ra06-pcre2-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -1128,7 +1128,7 @@
         },
         {
             "changes": [
-                "/nix/store/1n7qm8g53a2q8gj8srwjnxxr9vxxbsh1-xgcc-changes"
+                "/nix/store/18w6nrnsb40i8lr5fh51v5a6m953j396-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -1251,8 +1251,8 @@
         },
         {
             "changes": [
-                "/nix/store/183f4sr1i69433y9gbl03yr4jiqxjhh5-zlib-changes",
-                "/nix/store/3i07s9whjvx8nnjf2r730x116jwi4m61-zlib-changes"
+                "/nix/store/njgzns8n68dknnsxc77klkcqc5xviy3w-zlib-changes",
+                "/nix/store/i03kgk47nrnpnp7ly1jddpabx0jrz4zj-zlib-changes"
             ],
             "form": "object",
             "licenses": [

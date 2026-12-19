@@ -95,19 +95,39 @@ sourceRootSetting =
       name "source-root"
     ]
 
+sourceRootNameSetting :: Parser Text
+sourceRootNameSetting =
+  setting
+    [ help "The source root, as stdenv's sourceRoot names it once unpacking is done",
+      reader str,
+      option,
+      long "source-root-name",
+      metavar "PATH"
+    ]
+
 data PristineSettings = PristineSettings
   { pristineSettingsWorkDir :: !(Path Abs Dir),
-    pristineSettingsSourceRoot :: !(Path Abs Dir)
+    pristineSettingsSourceRoot :: !(Path Abs Dir),
+    pristineSettingsSourceRootName :: !Text,
+    pristineSettingsBuildTop :: !(Path Abs Dir)
   }
 
 parsePristineSettings :: Parser PristineSettings
 parsePristineSettings = do
   workDir <- workDirSetting
   sourceRoot <- sourceRootSetting
+  sourceRootName <- sourceRootNameSetting
+  buildTop <-
+    directoryPathSetting
+      [ help "The top of the build, before it unpacks anything there",
+        name "build-top"
+      ]
   pure
     PristineSettings
       { pristineSettingsWorkDir = workDir,
-        pristineSettingsSourceRoot = sourceRoot
+        pristineSettingsSourceRoot = sourceRoot,
+        pristineSettingsSourceRootName = sourceRootName,
+        pristineSettingsBuildTop = buildTop
       }
 
 data FingerprintSettings = FingerprintSettings
@@ -138,6 +158,7 @@ parseFingerprintSettings = do
 data PatchedSettings = PatchedSettings
   { patchedSettingsWorkDir :: !(Path Abs Dir),
     patchedSettingsSourceRoot :: !(Path Abs Dir),
+    patchedSettingsSourceRootName :: !Text,
     patchedSettingsPatches :: ![Text],
     patchedSettingsStoreDir :: !(Path Abs Dir),
     patchedSettingsOutputDirs :: ![Path Abs Dir],
@@ -148,6 +169,7 @@ parsePatchedSettings :: Parser PatchedSettings
 parsePatchedSettings = do
   workDir <- workDirSetting
   sourceRoot <- sourceRootSetting
+  sourceRootName <- sourceRootNameSetting
   patches <-
     many $
       setting
@@ -179,6 +201,7 @@ parsePatchedSettings = do
     PatchedSettings
       { patchedSettingsWorkDir = workDir,
         patchedSettingsSourceRoot = sourceRoot,
+        patchedSettingsSourceRootName = sourceRootName,
         patchedSettingsPatches = patches,
         patchedSettingsStoreDir = storeDir,
         patchedSettingsOutputDirs = outputDirs,
@@ -191,6 +214,7 @@ data CargoSourcesSettings = CargoSourcesSettings
     cargoSourcesSettingsBuildFeatures :: !(Maybe Text),
     cargoSourcesSettingsNoDefaultFeatures :: !(Maybe Text),
     cargoSourcesSettingsExtraArgs :: !(Maybe Text),
+    cargoSourcesSettingsBuildFlags :: !(Maybe Text),
     cargoSourcesSettingsBuildTop :: !Text,
     cargoSourcesSettingsCargoDeps :: !(Maybe Text),
     cargoSourcesSettingsCargoVendorDir :: !(Maybe Text),
@@ -211,6 +235,7 @@ parseCargoSourcesSettings = do
   buildFeatures <- optionalText "cargo-build-features" "The cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it"
   noDefaultFeatures <- optionalText "cargo-build-no-default-features" "The cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it"
   extraArgs <- optionalText "cargo-extra-args" "The cargoExtraArgs of the package, as crane sets it"
+  buildFlags <- optionalText "cargo-build-flags" "The cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it"
   buildTop <-
     setting
       [ help "The top of the build",
@@ -249,6 +274,7 @@ parseCargoSourcesSettings = do
         cargoSourcesSettingsBuildFeatures = buildFeatures,
         cargoSourcesSettingsNoDefaultFeatures = noDefaultFeatures,
         cargoSourcesSettingsExtraArgs = extraArgs,
+        cargoSourcesSettingsBuildFlags = buildFlags,
         cargoSourcesSettingsBuildTop = buildTop,
         cargoSourcesSettingsCargoDeps = cargoDeps,
         cargoSourcesSettingsCargoVendorDir = cargoVendorDir,

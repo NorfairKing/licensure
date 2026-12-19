@@ -26,7 +26,10 @@ data ChangesRecord = ChangesRecord
     changesRecordFiles :: ![Text],
     -- | The files that its hooks rather than its patches changed, or none
     -- where which did is not known.
-    changesRecordEditedFiles :: !(Maybe [Text])
+    changesRecordEditedFiles :: !(Maybe [Text]),
+    -- | The directory inside its source that its build builds, where that is
+    -- not the root of the source, inside which the files are.
+    changesRecordSourceSubdir :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
 
@@ -42,3 +45,4 @@ instance HasCodec ChangesRecord where
         <$> optionalFieldOrNull "patches" "The names of the patches applied" .= changesRecordPatches
         <*> requiredField "files" "The files that differ" .= changesRecordFiles
         <*> optionalFieldOrNull "editedFiles" "The files that its hooks changed" .= changesRecordEditedFiles
+        <*> optionalFieldOrNull "sourceSubdir" "The directory inside the source that the build builds" .= changesRecordSourceSubdir

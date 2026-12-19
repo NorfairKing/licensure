@@ -9,12 +9,16 @@ module Licensure.Derivation
     parseTerm,
     Derivation (..),
     Fixedness (..),
+    Unpacking (..),
     derivationFrom,
     generatedOutputs,
     isGenerated,
   )
 where
 
+import qualified Data.Aeson as JSON
+import qualified Data.Aeson.Key as Key
+import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Bifunctor (first)
 import Data.Char (isAlpha, isAlphaNum)
 import Data.Map.Strict (Map)
@@ -22,6 +26,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Manifest (StorePath (..))
 
 -- | A term of the ATerm that a .drv file is written in.
@@ -91,6 +96,13 @@ data Fixedness
   | FixednessFloating
   deriving (Show, Eq)
 
+-- | Whether a derivation unpacks a source of its own in stdenv's unpack
+-- phase, as a package built of a source does.
+data Unpacking
+  = UnpackingSource
+  | UnpackingNone
+  deriving (Show, Eq)
+
 data Derivation = Derivation
   { derivationOutputs :: ![StorePath],
     derivationFixedness :: !Fixedness,
@@ -98,9 +110,40 @@ data Derivation = Derivation
     derivationInputs :: ![StorePath],
     -- | The files it is built with that no derivation builds, such as those
     -- of the source of NixOS, by the path of each.
-    derivationSources :: ![StorePath]
+    derivationSources :: ![StorePath],
+    derivationUnpacking :: !Unpacking
   }
   deriving (Show, Eq)
+
+-- | Whether a derivation with the given arguments of its builder and
+-- environment unpacks a source of its own: whether stdenv's generic builder
+-- builds it, which runs the phases, and it has a src or srcs, and neither a
+-- buildCommand, which replaces the phases, nor dontUnpack.
+-- A derivation with structured attributes keeps them in JSON in one variable.
+-- [ref:UnpacksSource]
+unpackingOf :: [Text] -> [(Text, Text)] -> Unpacking
+unpackingOf arguments environment =
+  let variables = Map.fromList environment
+      genericBuilder = case reverse arguments of
+        script : _ -> "-default-builder.sh" `Text.isSuffixOf` script
+        [] -> False
+      structured :: Maybe JSON.Object
+      structured = Map.lookup "__json" variables >>= JSON.decodeStrict . TE.encodeUtf8
+      valueIsSet :: JSON.Value -> Bool
+      valueIsSet = \case
+        JSON.Null -> False
+        JSON.Bool set -> set
+        JSON.String value -> not (Text.null value)
+        JSON.Array values -> not (null values)
+        JSON.Object _ -> True
+        JSON.Number _ -> True
+      isSet :: Text -> Bool
+      isSet name = case structured of
+        Just attributes -> maybe False valueIsSet (KeyMap.lookup (Key.fromText name) attributes)
+        Nothing -> maybe False (not . Text.null) (Map.lookup name variables)
+   in if genericBuilder && (isSet "src" || isSet "srcs") && not (isSet "dontUnpack") && not (isSet "buildCommand")
+        then UnpackingSource
+        else UnpackingNone
 
 -- | The derivation a .drv file's term says, if it is one.
 derivationFrom :: Term -> Maybe Derivation
@@ -120,17 +163,30 @@ derivationFrom =
         TermString path -> Just (StorePath path)
         -- [allow:HsNoCatchAllOwnSum] Any other term is no file.
         _ -> Nothing
+      argument :: Term -> Maybe Text
+      argument = \case
+        TermString text -> Just text
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no argument.
+        _ -> Nothing
+      variable :: Term -> Maybe (Text, Text)
+      variable = \case
+        TermTuple [TermString name, TermString value] -> Just (name, value)
+        -- [allow:HsNoCatchAllOwnSum] Any other term is no variable.
+        _ -> Nothing
    in \case
-        TermApplication "Derive" [TermList outputs, TermList inputs, TermList sources, _, _, _, TermList _] -> do
+        TermApplication "Derive" [TermList outputs, TermList inputs, TermList sources, _, _, TermList builderArguments, TermList environment] -> do
           outputPaths <- traverse output outputs
           inputPaths <- traverse input inputs
           sourcePaths <- traverse source sources
+          arguments <- traverse argument builderArguments
+          variables <- traverse variable environment
           pure
             Derivation
               { derivationOutputs = map fst outputPaths,
                 derivationFixedness = if FixednessFixed `elem` map snd outputPaths then FixednessFixed else FixednessFloating,
                 derivationInputs = inputPaths,
-                derivationSources = sourcePaths
+                derivationSources = sourcePaths,
+                derivationUnpacking = unpackingOf arguments variables
               }
         -- [allow:HsNoCatchAllOwnSum] Any other term is no derivation.
         _ -> Nothing
@@ -155,17 +211,22 @@ generatedOutputs derivations roots =
    in go Set.empty roots
 
 -- | [tag:MadeOfModules] Whether a derivation is something NixOS made of its
--- modules, rather than a package built of a source: whether it fetches
--- nothing, itself or as a derivation it is built with directly, given the
--- derivations it is built with, where one licensure cannot read is taken to
--- fetch something.
+-- modules, rather than a package built of a source: whether it unpacks no
+-- source of its own and fetches nothing, itself or as a derivation it is
+-- built with directly, given the derivations it is built with, where one
+-- licensure cannot read is taken to fetch something.
+-- A package built of a source that is a local path or a flake input fetches
+-- nothing, so only its unpacking tells it apart.
 -- nix/nixos.nix decides the same as it evaluates, but also takes a
 -- derivation that says what license it is under to be a package.
--- A .drv file does not record that, so here a package that fetches nothing,
--- such as one built of a source inside nixpkgs, counts as made of modules.
+-- A .drv file does not record that, so here a package that fetches and
+-- unpacks nothing, such as one written out by its derivation, counts as made
+-- of modules.
 -- Keep the two in step otherwise.
 isGenerated :: Map StorePath Derivation -> Derivation -> Bool
 isGenerated derivations derivation =
   let fixedOf :: StorePath -> Fixedness
       fixedOf path = maybe FixednessFixed derivationFixedness (Map.lookup path derivations)
-   in derivationFixedness derivation == FixednessFloating && all ((== FixednessFloating) . fixedOf) (derivationInputs derivation)
+   in derivationUnpacking derivation == UnpackingNone
+        && derivationFixedness derivation == FixednessFloating
+        && all ((== FixednessFloating) . fixedOf) (derivationInputs derivation)
