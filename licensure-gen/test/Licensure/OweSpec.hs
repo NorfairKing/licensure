@@ -2743,6 +2743,47 @@ spec = do
                        ]
                    ]
 
+    it "takes what of ours an act gives, whose copyright we do not hold, to ask what its licenses ask of the whole it makes one program with, under the later version the whole needs, as code compiled in in its form, of those it is owed to" $
+      map
+        ( \(app, parts, audiences, declared) ->
+            fmap
+              (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
+              ( run
+                  emptyManifest
+                    { manifestAudiences = audiences,
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- declared]) Map.empty,
+                      manifestPackages =
+                        [ (package "app" "1" [ExpressionLeaf app])
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
+                            },
+                          (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
+                        ],
+                      manifestParts = parts
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [ (LicenseNameGPL2OrLater, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
+          (LicenseNameGPL3Only, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
+          (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
+          ( LicenseNameAGPL3Only,
+            Map.singleton "app" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Its users never interact with it.")},
+            Map.singleton
+              "visitors"
+              recipients
+                { audienceOwnSource = OwnSourceReceived,
+                  audienceDelivery = DeliveryService
+                },
+            []
+          )
+        ]
+        `shouldBe` [ Right [("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]), ("app", [LicenseNameGPL3Only], [])],
+                     Right [("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]), ("app", [], [])],
+                     Right [("apache", [], []), ("app", [], [])],
+                     Right [("apache", [], []), ("app", [], [])]
+                   ]
+
     it "accepts parts in one whole that may all be under one license, where one of them permits that license only as object code" $
       map
         ( \override ->

@@ -823,7 +823,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
          in WithUnneeded (concat [formProblems, choiceUnneeded, withUnneededProblems vendoredFound]) $ case (concat [differ, choiceProblems, vendoredProblems], chosen, vendoredResult) of
               ([], Right (licenses, _), Right vendored) ->
                 let owed = obligationsTo (owedUnder licenses)
-                    givenCombined = owingActivations (combinedOwing policy (audiencesUnder override audiences) form modified licenses)
+                    givenCombined = givenWholeOwing policy (audiencesUnder override audiences) form inputs package (underVersions versions licenses)
                  in Right
                       ( Just
                           Listed
@@ -1116,6 +1116,16 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
 {-# ANN combinedOwing ("DisableMutation: ConstConstructor" :: String) #-}
 combinedOwing :: Policy -> Map Text Audience -> Form -> Modified -> [LicenseName] -> Owing
 combinedOwing policy audiences = owingTo policy audiences SectionStatic
+
+-- | What the licenses of what of ours an act gives ask of the whole it makes
+-- one program with, as for code compiled into that whole.
+-- Only what those licenses ask of the whole is taken from this: the license
+-- it is to be offered under and its source.
+-- No license asks either by whether what it covers is modified, so a mutant
+-- that takes it to be modified or not is one no test can tell apart.
+{-# ANN givenWholeOwing ("DisableMutation: ConstConstructor" :: String) #-}
+givenWholeOwing :: Policy -> Map Text Audience -> Form -> OweInputs -> Package -> [LicenseName] -> Map Text [Activation]
+givenWholeOwing policy audiences form inputs package = owingActivations . combinedOwing policy audiences form (modifiedIn inputs package)
 
 -- | In which form what is ours is, and so the code of others in it, by
 -- whether its outputs hold object code and scripts: what holds neither, such
