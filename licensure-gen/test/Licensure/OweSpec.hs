@@ -4095,7 +4095,7 @@ spec = do
               )
           ]
 
-    it "takes no one to use the code of others in what is ours over a network where an override of what is ours says they never interact with it" $
+    it "takes no one to use the code of others in what is ours over a network where an override of what is ours says they never interact with it, saying why" $
       alone
         emptyManifest
           { manifestAudiences = Map.fromList [("customers", recipients {audienceOwnSource = OwnSourceReceived}), ("users", recipients {audienceDelivery = DeliveryService})],
@@ -4133,12 +4133,15 @@ spec = do
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])],
-                    owedPartOverridden = [Overridden "vendored" (Just "It holds a.")]
+                    owedPartOverridden =
+                      [ Overridden "vendored" (Just "It holds a."),
+                        Overridden "obligations.networkSource" (Just "Nothing that users use over a network runs it.")
+                      ]
                   }
               ]
           )
 
-    it "owes no source for the code of others in what is ours where an override of what is ours says its source is not owed" $
+    it "owes no source for the code of others in what is ours where an override of what is ours says its source is not owed, saying why" $
       alone
         emptyManifest
           { manifestAudiences = Map.singleton "customers" recipients {audienceOwnSource = OwnSourceReceived},
@@ -4176,7 +4179,10 @@ spec = do
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
-                    owedPartOverridden = [Overridden "vendored" (Just "It holds a.")]
+                    owedPartOverridden =
+                      [ Overridden "vendored" (Just "It holds a."),
+                        Overridden "obligations.source" (Just "The source is offered in writing.")
+                      ]
                   }
               ]
           )

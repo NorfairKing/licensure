@@ -896,20 +896,23 @@ oursPart policy audiences ourWork inputs (override, user) package =
             [] ->
               Right
                 ( Just
-                    OwedPart
-                      { owedPartName = packageName package,
-                        owedPartVersion = packageVersion package,
-                        owedPartUse = SectionStatic,
-                        owedPartForm = form,
-                        owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
-                        owedPartChosenFrom = Nothing,
-                        owedPartSource = packageSource package,
-                        owedPartSources = packageSources package,
-                        owedPartOwedTo = Map.empty,
-                        owedPartChanges = changedRecords inputs package,
-                        owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
-                        owedPartOverridden = overriddenBy override
-                      }
+                    ( applyObligationsOverride
+                        override
+                        OwedPart
+                          { owedPartName = packageName package,
+                            owedPartVersion = packageVersion package,
+                            owedPartUse = SectionStatic,
+                            owedPartForm = form,
+                            owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
+                            owedPartChosenFrom = Nothing,
+                            owedPartSource = packageSource package,
+                            owedPartSources = packageSources package,
+                            owedPartOwedTo = Map.empty,
+                            owedPartChanges = changedRecords inputs package,
+                            owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                            owedPartOverridden = overriddenBy override
+                          }
+                    )
                 )
             problems ->
               Left
