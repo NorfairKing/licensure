@@ -664,6 +664,31 @@ spec = do
                 loadedProblems = []
               }
 
+    it "traces the program interpreter and a library it finds through links as the files the links lead to, and says it cannot read that library" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles =
+              Map.fromList
+                [ ([absfile|/nix/store/h-env/lib/ld.so|], [absfile|/nix/store/h-ld/lib/ld.so|]),
+                  ([absfile|/nix/store/h-env/lib/libbad.so|], [absfile|/nix/store/h-bad/lib/libbad.so|]),
+                  ([absfile|/nix/store/h-ld/lib/ld.so|], [absfile|/nix/store/h-ld/lib/ld.so|]),
+                  ([absfile|/nix/store/h-bad/lib/libbad.so|], [absfile|/nix/store/h-bad/lib/libbad.so|])
+                ],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libbad.so"] "/nix/store/h-env/lib" "" Nothing (Just "/nix/store/h-env/lib/ld.so"))),
+                  ([absfile|/nix/store/h-ld/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-bad/lib/libbad.so|], Left (ElfReadErrorDynamicSection "truncated"))
+                ],
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-ld/lib/ld.so|], [absfile|/nix/store/h-bad/lib/libbad.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = [LoadProblemUnreadable [absfile|/nix/store/h-bad/lib/libbad.so|] (ElfReadErrorDynamicSection "truncated")]
+          }
+
   describe "renderLoadProblem" $
     it "says what the dynamic loader cannot load, and where it looked" $
       map
