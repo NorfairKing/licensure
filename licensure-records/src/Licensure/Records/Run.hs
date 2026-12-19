@@ -180,18 +180,21 @@ diffFiles path pristinePath patchedPath = do
       )
   case exitCode of
     ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
-    -- With -N, diff treats a missing file as empty, so it prints nothing for
-    -- an empty file the patch phase creates or removes, and diff compares
-    -- contents alone, so it prints nothing for a file whose mode alone the
-    -- patch phase changes.
-    _ | LB.null out -> do
+    _ -> do
       pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
       patched <- forgivingAbsence (Files.getSymbolicLinkStatus patchedPath)
-      pure $ case (pristine, patched) of
-        (Just before, Just after) -> modeChangeDiff (Text.pack path) (executableOf before) (executableOf after)
-        (Just _, Nothing) -> emptyFileDiff (Text.pack path) EmptyFileChangeRemoved
-        (Nothing, _) -> emptyFileDiff (Text.pack path) EmptyFileChangeCreated
-    _ -> pure (LB.toStrict out)
+      -- diff compares contents alone, so the mode of a file, which the patch
+      -- phase may change with or without its contents, is written as git
+      -- writes it ahead of what diff prints.
+      let modeChange = case (pristine, patched) of
+            (Just before, Just after) | executableOf before /= executableOf after -> modeChangeDiff (Text.pack path) (executableOf before) (executableOf after)
+            _ -> SB.empty
+      -- With -N, diff treats a missing file as empty, so it prints nothing for
+      -- an empty file the patch phase creates or removes.
+      pure $ case (LB.null out, pristine, patched) of
+        (True, Just _, Nothing) -> emptyFileDiff (Text.pack path) EmptyFileChangeRemoved
+        (True, Nothing, _) -> emptyFileDiff (Text.pack path) EmptyFileChangeCreated
+        _ -> SB.concat [modeChange, LB.toStrict out]
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src.

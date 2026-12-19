@@ -386,6 +386,8 @@ let
   };
   # The tool, made executable after it is unpacked, and nothing else.
   executableTool = tool.overrideAttrs { postPatch = "chmod +x tool.c"; };
+  # The tool, made executable and edited after it is unpacked.
+  executableEditedTool = tool.overrideAttrs { postPatch = "chmod +x tool.c && echo '/* edited */' >> tool.c"; };
   # The tool, edited after it is unpacked by a setup hook of what builds it,
   # as nixpkgs' pyprojectVersionPatchHook edits what it builds, rather than by
   # anything its own derivation says.
@@ -725,6 +727,12 @@ let
     '';
     "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '.files == [ "tool.c" ]' ${changes.changesOf executableTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/executable-edited" = pkgs.runCommand "executable-edited" { } ''
+      diff=${changes.changesOf executableEditedTool}/diffs/0
+      grep -Fqx 'new mode 100755' "$diff"
+      grep -Fqx '+/* edited */' "$diff"
       touch $out
     '';
     "modified-by-hooks/setup-hook.json" = obligationsOf {
