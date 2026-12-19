@@ -20,10 +20,10 @@ import Licensure.License
 import Licensure.Licenses
 import Licensure.Policy
 
--- | The licenses what is ours is offered under, as the licenses of what is
--- distributed and of what we hold the copyright of say, each a choice of
--- conjunctions, where each of them permits every act, or else that it is
--- offered under none.
+-- | The licenses what is ours is offered under, or that it is offered under
+-- none.
+-- Each part of ours offers a choice of conjunctions of licenses, and every
+-- one of those licenses permits every act.
 data OurWork
   = OurWorkLicensed !(NonEmpty (NonEmpty [LicenseName]))
   | OurWorkProprietary
@@ -31,14 +31,17 @@ data OurWork
 -- | Why what is ours may not be offered under a license.
 data Incompatibility
   = IncompatibilityProprietary
-  | -- | The licenses of a part of ours, of each choice it has, that may not.
+  | -- | The licenses that refuse it, from every choice of each part of ours
+    -- that has no choice whose licenses all permit it.
     IncompatibilityRefused !(NonEmpty Refusal)
   deriving (Show, Eq)
 
--- | Why what is ours may not be offered under a license, as the whole of what
--- something under that license is compiled or loaded into, if it may not:
--- some part of ours has no choice of licenses that each permit that.
--- What is ours is compiled into what is distributed in object form.
+-- | Why what is ours may not be offered under a license as the whole that
+-- code under that license is compiled or loaded into, if it may not.
+-- It may not when some part of ours has no choice of licenses that all
+-- permit it.
+-- Our code counts as object form, because it is compiled into what is
+-- distributed.
 ourWorkIncompatibility :: Policy -> OurWork -> LicenseName -> Maybe Incompatibility
 ourWorkIncompatibility policy ourWork target = case ourWork of
   OurWorkProprietary -> Just IncompatibilityProprietary
@@ -73,12 +76,13 @@ data Unmet
 -- [check:ref GoldenUnmetObligations]
 {-# ANN unmetBy ("DisableMutations" :: String) #-}
 
--- | Why we cannot meet an obligation towards an audience, if we cannot, given
--- the declarations that hold of the whole it is owed in: a licenses page
--- shows a notice and what was changed in a part, and the source of a part
--- comes along, but relinking and offering the whole of what something is
--- part of needs that audience to have the source of the program it is part
--- of, and what only a declaration can meet needs one that holds there.
+-- | Why we cannot meet an obligation towards an audience, if we cannot.
+-- A declaration in the policy meets any obligation.
+-- Otherwise a licenses page shows notices and changes, and a part's source
+-- ships with it.
+-- Relinking, and offering the whole under a license, need the audience to
+-- receive the source of what is ours.
+-- What only our own licenses or a declaration can meet needs one of those.
 unmetBy :: Policy -> Map Obligation Text -> OurWork -> Audience -> Obligation -> Maybe Unmet
 unmetBy policy declared ourWork audience obligation =
   let ownSource = case audienceOwnSource audience of
@@ -88,16 +92,19 @@ unmetBy policy declared ourWork audience obligation =
         Just _ -> Nothing
         Nothing -> case obligation of
           ObligationShown _ -> Nothing
-          -- Its source comes along with it, and that of what it is part of
-          -- is owed as the whole being offered under its license, which
-          -- needs our source.
+          -- A part's own source is shipped or offered with it.
+          -- The source of the whole it is part of is owed through a separate
+          -- obligation to offer that whole under the part's license, which
+          -- every license that asks for it also makes, and which needs our
+          -- source.
           ObligationSourced _ -> Nothing
           ObligationOfProgram ofProgram -> case ofProgram of
             OfProgramCombinedUnder license -> case ourWorkIncompatibility policy ourWork license of
               Nothing -> ownSource
               Just incompatibility -> Just (UnmetOurWorkIncompatible incompatibility)
-            -- The LGPL lets what is compiled in be relinked from its object
-            -- files as well as from its source.
+            -- Relinking can also be enabled with our object files instead of
+            -- our source, which only a declaration can say we give, so it has
+            -- its own reason.
             OfProgramRelinkable -> case audienceOwnSource audience of
               OwnSourceReceived -> Nothing
               OwnSourceWithheld -> Just UnmetWithoutRelinking
@@ -111,9 +118,9 @@ unmetBy policy declared ourWork audience obligation =
             OfProgramModificationPermitted -> case ourWork of
               OurWorkLicensed _ -> Nothing
               OurWorkProprietary -> Just UnmetUndeclared
-            -- What nixpkgs builds loads a library from a file of its own,
-            -- which LD_LIBRARY_PATH, or a rebuild with a modified version of
-            -- it, replaces.
+            -- Programs nixpkgs builds load each shared library from its own
+            -- file, which a user can replace through LD_LIBRARY_PATH or by
+            -- rebuilding with a modified version.
             OfProgramReplaceable -> Nothing
             OfProgramRuntimeNotices -> Just UnmetUndeclared
             OfProgramNoParserGenerator -> Just UnmetUndeclared

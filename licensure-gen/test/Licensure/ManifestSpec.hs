@@ -107,7 +107,7 @@ spec = do
     it "refuses there being no act, as nothing is distributed then" $
       actsProblems (Map.singleton "customers" recipients) Map.empty
         `shouldBe` [ "acts: there is none, so nothing is distributed; say in acts what is.",
-                     "audiences.customers: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."
+                     "audiences.customers: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."
                    ]
 
     it "refuses an act giving to an audience there is not, and an audience no act gives to, as a misspelling makes both" $
@@ -115,7 +115,7 @@ spec = do
         (Map.fromList [("customers", recipients), ("donors", recipients)])
         (Map.singleton "sold" (act ("customers" :| ["costumers"])))
         `shouldBe` [ "acts.sold.to: it names costumers but there is no such audience, so say who they are in audiences, or name one that is there.",
-                     "audiences.donors: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."
+                     "audiences.donors: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."
                    ]
 
   describe "Manifest" $ do

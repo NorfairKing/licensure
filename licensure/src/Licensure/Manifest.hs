@@ -2,11 +2,11 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What the first stage is handed: the packages the nix build found, their
--- licenses, what we do with them and for whom, and the policy and overrides
--- it was called with.
--- Only the builder in this repository writes it, always from the same
--- revision, so it is no public format.
+-- | What the first stage hands licensure: the packages the Nix walk found,
+-- their licenses, what we do with them and for whom, and the policy and
+-- overrides the stage was called with.
+-- Only the Nix code in this repository writes it, from the same revision as
+-- the licensure that reads it, so it is not a public format.
 module Licensure.Manifest
   ( Manifest (..),
     Act (..),
@@ -59,7 +59,7 @@ import Licensure.Policy (Audience, Delivery, LicenseTerms, Policy)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
-    -- | Those an act gives what it gives to, by a name of our choosing.
+    -- | The audiences that acts give to, by a name of our choosing.
     manifestAudiences :: !(Map Text Audience),
     -- | What we do with what is distributed, and for whom, by a name of our
     -- choosing.
@@ -71,12 +71,12 @@ data Manifest = Manifest
     -- | What licensure knows about parts that nixpkgs gets wrong or leaves
     -- out, by their name, for those the user does not override.
     -- It is about parts that many users distribute and need not be about any
-    -- part this user does, so no entry of it is ever stale.
+    -- part this user does, so licensure never reports one as stale.
     manifestKnown :: !(Map Text PartOverride),
     -- | What licensure knows that licenses it does not know of ask, by the
     -- names parts give them, for those the policy does not declare.
     -- Like what it knows of parts, it need not be about any part this user
-    -- distributes, so no term of it is ever unneeded.
+    -- distributes, so licensure never reports one as unneeded.
     manifestKnownLicenseTerms :: !(Map Text LicenseTerms),
     -- | Parts no walk finds.
     manifestExtraParts :: ![ExtraPart],
@@ -85,9 +85,9 @@ data Manifest = Manifest
     manifestOpaque :: ![Text],
     -- | What Cargo says of the crates of each Rust package found.
     manifestCargoMetadata :: ![CargoMetadata],
-    -- | Store paths of the runtime closure that are files of our own, such as
-    -- one of our sources that a package links to rather than copies, which
-    -- no package outputs.
+    -- | Store paths in the runtime closure that are our own files and that no
+    -- package outputs, such as one of our sources that a package links to
+    -- rather than copies.
     manifestOurPaths :: ![StorePath],
     -- | Which units the components of each Haskell package that is
     -- distributed or ours depend on, as Cabal says.
@@ -96,12 +96,12 @@ data Manifest = Manifest
     manifestGhcs :: ![Ghc],
     -- | The names of packages whose whole copyright we hold, each with how we
     -- know, so that their own licenses do not bind us.
-    -- Nothing is by default, because others usually contribute to free
+    -- By default no package is, because others usually contribute to free
     -- software under its license.
     manifestCopyrightHeld :: !(Map Text Text),
     -- | The libraries that are needed from outside the search path of the
-    -- dynamic loader, because the system it runs on provides them, by
-    -- soname, each with why.
+    -- dynamic loader, because the system that runs what is distributed
+    -- provides them, by soname, each with why.
     manifestSystemLibraries :: !(Map Text Text)
   }
   deriving (Show, Eq, Generic)
@@ -146,8 +146,8 @@ manifestCodec =
       <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
       <*> optionalFieldWithOmittedDefault "systemLibraries" mempty "The libraries the system it runs on provides, by soname, with why" .= manifestSystemLibraries
 
--- | One thing we do with what is distributed: handing on the runtime closure
--- of some packages to some audiences.
+-- | One thing we do with what is distributed: giving the runtime closure of
+-- some packages to some audiences, or running it as a service for them.
 data Act = Act
   { -- | The packages it hands on, or runs, by key.
     actRoots :: ![Text],
@@ -158,11 +158,12 @@ data Act = Act
     -- | Every package found from what it hands on, as though it were all that
     -- is distributed, by key.
     actFound :: ![Text],
-    -- | The store paths of the runtime closure of what it hands on, one per
-    -- line.
+    -- | A file listing the store paths of the runtime closure of what it hands
+    -- on, one per line.
     actClosure :: !StorePath,
-    -- | Where it runs NixOS, the store paths NixOS made of its modules, rather
-    -- than built of a source, one per line, which are taken to be its own.
+    -- | Where it runs NixOS, a file listing the store paths NixOS generated
+    -- from its modules rather than built from a source, one per line.
+    -- licensure takes these to be ours.
     actGenerated :: !(Maybe StorePath)
   }
   deriving (Show, Eq, Generic)
@@ -193,9 +194,10 @@ actCodec =
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
       <*> optionalField "generated" "Where it runs NixOS, the store paths NixOS made of its modules, one per line" .= actGenerated
 
--- | What is wrong with which audiences acts give to: that there is no act,
--- that an act names an audience there is not, or that no act names an
--- audience, which is then owed nothing, as a misspelling of it would be.
+-- | What is wrong with how acts and audiences refer to each other: there is
+-- no act, an act names an audience that does not exist, or an audience no act
+-- names.
+-- An unnamed audience is owed nothing, so it is most likely a misspelling.
 actsProblems :: Map Text Audience -> Map Text Act -> [String]
 actsProblems audiences acts =
   concat
@@ -205,13 +207,13 @@ actsProblems audiences acts =
         audience <- NE.toList (actTo act),
         not (Map.member audience audiences)
       ],
-      [ unwords [concat ["audiences.", Text.unpack audience, ":"], "no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it."]
+      [ unwords [concat ["audiences.", Text.unpack audience, ":"], "no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."]
       | audience <- Map.keys audiences,
         not (any ((audience `elem`) . actTo) acts)
       ]
     ]
 
--- | A store path, by which a package is known here rather than a file to open.
+-- | A path in the Nix store, kept as the text Nix wrote rather than parsed.
 newtype StorePath = StorePath {unStorePath :: Text}
   deriving (Show, Eq, Ord, Generic)
 
@@ -221,19 +223,22 @@ instance HasCodec StorePath where
   codec = dimapCodec StorePath unStorePath codec
 
 data Package = Package
-  { -- | Its derivation, by which other packages name it.
+  { -- | A key unique among packages, by which other packages name it: its
+    -- derivation, for a package nixpkgs builds.
     packageKey :: !Text,
     packageName :: !Text,
     packageVersion :: !Text,
     -- | Expressions of its licenses, all of which apply.
     packageLicenses :: ![Expression LicenseName],
-    -- | Where its license files are.
+    -- | Its source as its authors released it, where licensure looks for its
+    -- license files and foreign sources.
     packageSource :: !(Maybe StorePath),
-    -- | Everything it is built from, with the patches applied to it.
+    -- | Everything it is built from: its sources and the patches nixpkgs
+    -- applies to them.
     packageSources :: ![StorePath],
-    -- | The records of how stdenv changes its source before building it, which
-    -- some licenses ask to be made known: one for a package whose derivation
-    -- can change it, and none for any other. [ref:Changes]
+    -- | The records of how its source is changed before and during its build,
+    -- which some licenses ask to be made known; none for a package without a
+    -- source of its own. [ref:Changes]
     packageChanges :: ![StorePath],
     packageOutputs :: ![Output],
     -- | What it links against, by key.
@@ -245,27 +250,29 @@ data Package = Package
     packageCompiledInWith :: ![Text],
     -- | What builds it, if its code can be shipped, by key.
     packageBuiltWith :: ![Text],
-    -- | Whether what is shipped links against it, which licensure decides once
-    -- it knows the runtime closure, see 'Licensure.Owe.resolveGraph'.
+    -- | Whether what is shipped links against it.
+    -- The manifest leaves it out; licensure sets it once it knows the runtime
+    -- closure.
     packageLinkedIn :: !Linkage,
     -- | The programs and libraries of others in the runtime closure that it can
-    -- be compiled into, by key, which licensure decides once it knows the
-    -- runtime closure, see 'Licensure.Owe.resolveGraph'.
+    -- be compiled into, by key.
+    -- The manifest leaves it out; licensure sets it once it knows the runtime
+    -- closure.
     packageCompiledInto :: ![Text],
-    -- | Whether isOurs says it is of ours, so that what it is built with is
+    -- | Whether the user declared it ours, so that what it is built with is
     -- ours to account for.
     packageOurs :: !Ownership,
-    -- | Whether an act gives it, which, as licensure checks each act, is
-    -- whether that act does.
+    -- | Whether some act gives it.
+    -- While licensure checks one act, whether that act gives it.
     packageDistributed :: !Distribution,
     packageKind :: !PackageKind,
     -- | The GHC that builds it, by key, if it is a Haskell package that
     -- nixpkgs' Haskell builder builds.
     packageCompiler :: !(Maybe Text),
-    -- | Whether what is shipped is built with it directly, rather than it
-    -- being found only as a dependency of what is, so that licensure must
-    -- know how it is used, which licensure decides once it knows the runtime
-    -- closure.
+    -- | Whether what is shipped is built with it directly, rather than
+    -- reaching it only through a dependency.
+    -- licensure must then know how it is used.
+    -- licensure sets it once it knows the runtime closure.
     packageDirect :: !Directness
   }
   deriving (Show, Eq, Generic)
@@ -294,8 +301,8 @@ packageCodec =
       <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
       <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
       <*> optionalFieldWithOmittedDefaultWith "linkedIn" linkageCodec LinkageNone "Whether what is shipped links against it" .= packageLinkedIn
-      <*> optionalFieldWithOmittedDefault "compiledInto" [] "The programs of others it can be compiled into, by key" .= packageCompiledInto
-      <*> requiredFieldWith "ours" ownershipCodec "Whether isOurs says it is of ours" .= packageOurs
+      <*> optionalFieldWithOmittedDefault "compiledInto" [] "The programs and libraries of others it can be compiled into, by key" .= packageCompiledInto
+      <*> requiredFieldWith "ours" ownershipCodec "Whether the user declared it ours" .= packageOurs
       <*> requiredFieldWith "distributed" distributionCodec "Whether it is distributed" .= packageDistributed
       <*> requiredField "kind" "What kind of code it is" .= packageKind
       <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
@@ -434,11 +441,11 @@ cargoMetadataCodec =
       <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
 
 -- | Where Cabal says which units the components of a Haskell package depend
--- on, but for its test suites and benchmarks.
+-- on, except its test suites and benchmarks.
 data HaskellUnits = HaskellUnits
   { -- | The key of the Haskell package.
     haskellUnitsKey :: !Text,
-    -- | The ids of the units, one per line.
+    -- | A file listing the ids of the units, one per line.
     haskellUnitsFile :: !StorePath
   }
   deriving (Show, Eq, Generic)
@@ -461,9 +468,9 @@ haskellUnitsCodec =
 data Ghc = Ghc
   { -- | Its key.
     ghcKey :: !Text,
-    -- | Its package database, in package.conf.d, the source of each of its
-    -- boot libraries that holds code, in sources, by name, and where GHC's
-    -- build changes its source, the record of how it changes that of each, in
+    -- | A directory with its package database in package.conf.d, the source
+    -- of each boot library that holds code in sources, by name, and, where
+    -- GHC's build changes a boot library's source, a record of that in
     -- changes, by name. [ref:Changes]
     ghcBoot :: !StorePath,
     -- | What it hands on to what it builds, by key, which is what its boot
@@ -528,8 +535,9 @@ outputCodec =
 {-# ANN spdxPackageLicenses ("DisableMutations" :: String) #-}
 
 -- | The licenses of an SPDX expression that a package states itself, rather
--- than nixpkgs, and an expression that does not parse as one license
--- licensure does not know.
+-- than through nixpkgs.
+-- An expression that does not parse is taken whole as one license licensure
+-- does not know.
 spdxPackageLicenses :: Text -> Expression LicenseName
 spdxPackageLicenses expression =
   case parseLicenseExpression expression of
@@ -549,13 +557,14 @@ data PartOverride = PartOverride
     -- | The licenses it is used under, where nixpkgs is wrong or lists a
     -- choice as if all of it applied.
     partOverrideLicenses :: !(Maybe [LicenseName]),
-    -- | Which choice its licenses leave it is used under, where it is not the
-    -- one licensure would take.
+    -- | The license choice a part is used under, where it differs from the
+    -- one licensure would take, with why.
     partOverrideChoice :: !(Maybe ChoiceOverride),
-    -- | Whose the foreign sources are that a Haskell package compiles.
+    -- | Whose the foreign sources are that a Haskell package, boot library or
+    -- crate compiles.
     partOverrideCSources :: !(Maybe CSources),
-    -- | The code of other projects that a part that is no Haskell package
-    -- holds.
+    -- | The code of other projects held by a part whose foreign sources
+    -- licensure does not classify.
     partOverrideVendored :: !(Maybe VendoredDeclaration),
     partOverrideObligations :: !(Maybe ObligationsOverride),
     partOverrideUse :: !(Maybe UseOverride),
@@ -712,15 +721,16 @@ data Origin
   | -- | licensure, which knows it about a part many users distribute.
     OriginKnown
 
--- | Whose each foreign source of a Haskell package is, by path inside its
--- source: a path ending in a slash stands for everything under it.
+-- | Whose each foreign source of a Haskell package, boot library or crate is,
+-- by path inside its source: a path ending in a slash stands for everything
+-- under it.
 data CSources = CSources
   { -- | Those that are the library's own, under its own licenses.
     cSourcesOwn :: ![Text],
     -- | Those that are the code of other projects.
     cSourcesVendored :: ![VendoredSources],
-    -- | Those that a crate's build script never compiles, such as those of
-    -- another platform, whatever they are.
+    -- | Those its build never compiles, such as those for another platform,
+    -- whoever's code they are.
     cSourcesUnused :: ![Text]
   }
   deriving (Show, Eq, Generic)
@@ -740,7 +750,8 @@ cSourcesCodec =
       <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects" .= cSourcesVendored
       <*> optionalFieldWithOmittedDefault "unused" [] "Those its build never compiles, by path" .= cSourcesUnused
 
--- | Code of another project among the foreign sources of a Haskell package.
+-- | Code of another project among the foreign sources of a Haskell package,
+-- boot library or crate.
 data VendoredSources = VendoredSources
   { vendoredSourcesName :: !Text,
     vendoredSourcesLicenses :: ![LicenseName],
@@ -764,8 +775,8 @@ vendoredSourcesCodec =
       <*> requiredField "licenses" "Licenses" .= vendoredSourcesLicenses
       <*> requiredField "files" "Its files, by path" .= vendoredSourcesFiles
 
--- | What someone found looking through the source of a part that is no
--- Haskell package, which licensure cannot look into, so it says why.
+-- | What someone found looking through the source of a part whose foreign
+-- sources licensure does not classify, so it says why.
 data VendoredDeclaration = VendoredDeclaration
   { vendoredDeclarationCode :: ![VendoredCode],
     vendoredDeclarationReason :: !Text
@@ -790,9 +801,9 @@ vendoredDeclarationCodec =
 data VendoredCode = VendoredCode
   { vendoredCodeName :: !Text,
     vendoredCodeLicenses :: ![LicenseName],
-    -- | The files of the part it is in, by their path inside its source, if
-    -- someone found them, so that it counts as modified only where they were
-    -- changed, and not wherever the part was.
+    -- | The paths of its files inside the part's source, where someone found
+    -- them, so that it counts as modified only when those files were changed
+    -- rather than whenever any of the part was.
     vendoredCodeFiles :: !(Maybe [Text])
   }
   deriving (Show, Eq, Generic)
@@ -812,7 +823,8 @@ vendoredCodeCodec =
       <*> requiredField "licenses" "Licenses" .= vendoredCodeLicenses
       <*> optionalField "files" "The files of the part it is in" .= vendoredCodeFiles
 
--- | A legal judgement someone made, so it says why.
+-- | A legal judgement that obligations licensure derives for a part are not
+-- owed, with why.
 data ObligationsOverride = ObligationsOverride
   { obligationsOverrideNotice :: !(Maybe Waived),
     obligationsOverrideSource :: !(Maybe Waived),
@@ -849,13 +861,14 @@ instance Validity Waived
 instance HasCodec Waived where
   codec = waivedCodec
 
--- Waived has one value, which is written as false, so a mutant of how it is
--- written that still writes false is the same codec.
+-- With only one value to write, a mutant that writes a constant false behaves
+-- the same as the original.
 {-# ANN waivedCodec ("DisableMutation: ConstBool" :: String) #-}
 waivedCodec :: JSONCodec Waived
 waivedCodec = bimapCodec readWaived writtenWaived codec
 
--- | That an obligation is not owed, as an override can only say, as false.
+-- | Reads whether an obligation is owed, which an override can only deny, as
+-- false.
 -- [allow:HsNoStringError] bimapCodec takes what it cannot read as a String.
 readWaived :: Bool -> Either String Waived
 readWaived owed = if owed then Left "An override can only say that an obligation is not owed, as false; true would change nothing." else Right Waived

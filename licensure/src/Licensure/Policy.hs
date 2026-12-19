@@ -2,9 +2,9 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Those we give what is distributed, and how we meet what the licenses of
--- its parts ask beyond what a licenses page shows, which is what those
--- licenses oblige us to as a function of.
+-- | The audiences we distribute to, and how we meet what the licenses of the
+-- distributed parts ask beyond what a licenses page shows.
+-- What those licenses oblige us to depends on both.
 module Licensure.Policy
   ( Policy (..),
     Audience (..),
@@ -33,22 +33,21 @@ import GHC.Generics (Generic)
 import Licensure.License.Obligation
 
 data Policy = Policy
-  { -- | How we meet the obligations no licenses page can, each with how, by
-    -- the obligation.
+  { -- | For each obligation no licenses page can meet, how we meet it.
     policyDeclared :: !(Map Obligation Text),
-    -- | What licenses licensure does not know ask, by the names parts give
-    -- them, each with why, where someone read them.
+    -- | For each license licensure does not know, by the name parts give it,
+    -- what it asks and why, as someone who read it says.
     -- One that is not declared is taken to permit nothing.
     policyLicenseTerms :: !(Map Text LicenseTerms)
   }
   deriving (Show, Eq, Generic)
 
--- [allow:HsValidateExtendsGeneric] What it declares are obligations that a
--- declaration can meet, each a constructor whose one field, if any, is itself
--- a constructor without fields, with texts, and the terms of licenses, which
--- are such a constructor and a text, none of which anything outside the text
--- library can make invalid, so genericValidate would check nothing that a
--- test, or a mutant, could ever tell apart.
+-- [allow:HsValidateExtendsGeneric] Every declarable obligation is a
+-- constructor wrapping a constructor without fields, and license terms are
+-- such a constructor and a Text.
+-- The rest is Text, which nothing outside the text library can make invalid.
+-- So genericValidate would check nothing that a test, or a mutant, could tell
+-- apart.
 instance Validity Policy where
   validate policy =
     declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
@@ -60,13 +59,12 @@ instance HasCodec Policy where
         <$> optionalFieldWithOmittedDefaultWith "declared" declaredCodec mempty "How we meet the obligations no licenses page can, by the name of each" .= policyDeclared
         <*> optionalFieldWithOmittedDefault "licenseTerms" mempty "What licenses licensure does not know ask, by name" .= policyLicenseTerms
 
--- | Those an act gives what it gives to, with what else they receive and how
--- they use it.
+-- | Who an act distributes to, what else they receive, and how they use it.
 data Audience = Audience
   { audienceOwnSource :: !OwnSource,
-    -- | How what an act hands on reaches them, which licensure sets from the
-    -- act each view of an audience is in, as the manifest gives it of the act
-    -- and not of the audience.
+    -- | How what an act hands on reaches them.
+    -- The manifest states this per act, not per audience, so licensure fills
+    -- it in from the act.
     audienceDelivery :: !Delivery,
     audienceAdvertising :: !Advertising,
     audienceUserProduct :: !UserProduct,
@@ -90,9 +88,9 @@ instance HasCodec Audience where
 flag :: (Eq a) => a -> a -> JSONCodec a
 flag yes no = dimapCodec (\case True -> yes; False -> no) (== yes) codec
 
--- | Whether an audience receives the source of what is ours, so that what is
--- compiled in with it can be relinked, and what asks for the whole of what it
--- is in to be offered under its license can be.
+-- | Whether an audience receives the source of what is ours.
+-- That lets what is compiled in with it be relinked, and lets the whole be
+-- offered under a license that asks for that.
 data OwnSource
   = OwnSourceReceived
   | OwnSourceWithheld
@@ -183,9 +181,9 @@ asksCodec :: JSONCodec Asks
 asksCodec =
   stringConstCodec ((AsksNotice, "notice") :| [(AsksNothing, "nothing")])
 
--- | Declarations by the name of what each declares we meet, of which one
--- that names nothing a declaration can meet is refused, because it would
--- change nothing, as a misspelt one does.
+-- | Declarations, keyed by the name of the obligation each says we meet.
+-- A name that is not a declarable obligation is refused, because it would
+-- change nothing, just as a misspelt one would.
 declaredCodec :: JSONCodec (Map Obligation Text)
 declaredCodec =
   let parseDeclaration :: (Text, Text) -> Either DeclaredError (Obligation, Text)

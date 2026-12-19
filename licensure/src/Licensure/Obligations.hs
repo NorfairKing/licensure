@@ -33,10 +33,11 @@ newtype Obligations = Obligations
 instance Validity Obligations
 
 -- [check:tag ObligationsFormat] People read this file to see why something is
--- owed, so keep test_resources/obligations and the README in step with it.
+-- owed, so keep the example obligations and the README in step with it.
 instance HasCodec Obligations where
   codec = obligationsCodec
 
+-- [check:ref ObligationsFormat]
 -- [check:ref GoldenObligationsJson]
 {-# ANN obligationsCodec ("DisableMutations" :: String) #-}
 obligationsCodec :: JSONCodec Obligations
@@ -54,18 +55,19 @@ data OwedPart = OwedPart
     owedPartForm :: !Form,
     -- | The licenses it is used under, all of which apply.
     owedPartLicenses :: ![LicenseName],
-    -- | The licenses it is under, where they leave a choice, which those it is
-    -- used under are.
+    -- | The license expression it is under, when that leaves a choice.
+    -- The licenses it is used under are the choice made from it.
     owedPartChosenFrom :: !(Maybe (Expression LicenseName)),
     -- | Where its license files are.
     owedPartSource :: !(Maybe StorePath),
-    -- | Everything it is built from, with the patches applied to it.
+    -- | Everything it is built from: its sources and the patches applied to
+    -- them.
     owedPartSources :: ![StorePath],
     -- | What it obliges us to towards each audience that is owed anything, by
     -- the audience's name.
     owedPartOwedTo :: !(Map Text [Obligation]),
-    -- | The records of how stdenv changed its source before building it, of
-    -- those that list a file changed. [ref:Changes]
+    -- | The records of how its source was changed before and during its
+    -- build that list at least one changed file. [ref:Changes]
     owedPartChanges :: ![StorePath],
     -- | The code of other projects it compiles in.
     owedPartVendored :: ![OwedVendored],
@@ -78,6 +80,7 @@ instance Validity OwedPart
 instance HasCodec OwedPart where
   codec = owedPartCodec
 
+-- [check:ref ObligationsFormat]
 -- [check:ref GoldenObligationsJson]
 {-# ANN owedPartCodec ("DisableMutations" :: String) #-}
 owedPartCodec :: JSONCodec OwedPart
@@ -110,6 +113,7 @@ instance Validity OwedVendored
 instance HasCodec OwedVendored where
   codec = owedVendoredCodec
 
+-- [check:ref ObligationsFormat]
 -- [check:ref GoldenObligationsJson]
 {-# ANN owedVendoredCodec ("DisableMutations" :: String) #-}
 owedVendoredCodec :: JSONCodec OwedVendored
@@ -132,6 +136,7 @@ instance Validity Overridden
 instance HasCodec Overridden where
   codec = overriddenCodec
 
+-- [check:ref ObligationsFormat]
 -- [check:ref GoldenObligationsJson]
 {-# ANN overriddenCodec ("DisableMutations" :: String) #-}
 overriddenCodec :: JSONCodec Overridden

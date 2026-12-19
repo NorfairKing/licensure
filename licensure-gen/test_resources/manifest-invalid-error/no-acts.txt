@@ -1,3 +1,3 @@
 Error in $: 
 acts: there is none, so nothing is distributed; say in acts what is.
-audiences.recipients: no act gives to it, so it is owed nothing, as a misspelling of it would be; name it in the to of the acts that give to it.
+audiences.recipients: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it.

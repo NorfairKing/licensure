@@ -98,7 +98,8 @@ unpackSources outDir unpacking =
           else do
             unpacked <- case depth of
               DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
-              -- A tarball can name its members from ./, which is not a level of its own.
+              -- A tarball can name its members from ./, which is not a level
+              -- of its own.
               DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
             case unpacked of
               ExitSuccess -> pure ()
