@@ -99,6 +99,10 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["COPYING", "LICENSE"]) [] [("LICENSE", "one\n"), ("COPYING", "two\n")]
         `shouldBe` Right (Just "two\n\none\n")
 
+    it "takes every one of more than two chosen license files, a blank line apart" $
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["COPYING", "LICENSE", "NOTICE"]) [] [("LICENSE", "one\n"), ("COPYING", "two"), ("NOTICE", "three")]
+        `shouldBe` Right (Just "two\n\none\n\nthree")
+
     it "takes the one license file that is not excluded, and a choice of it where it must" $ do
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")]
         `shouldBe` Right (Just "one")
