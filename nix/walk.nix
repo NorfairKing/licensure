@@ -30,7 +30,7 @@
 { packages, extraRoots, closureRoots, isOurs, usedByOverride }:
 let
   derivationsIn = list: builtins.filter lib.isDerivation (lib.flatten list);
-  inherit (import ./derivations.nix) keyOf nameOf;
+  inherit (import ./derivations.nix) keyOf nameOf unpacksSource;
   linksAgainst = pkg: derivationsIn [ (pkg.buildInputs or [ ]) (pkg.propagatedBuildInputs or [ ]) ];
   propagates = pkg: derivationsIn [ (pkg.propagatedBuildInputs or [ ]) ];
   isHaskellLibrary = pkg: pkg.isHaskellLibrary or false;
@@ -148,10 +148,10 @@ let
     "pubspecLock"
     "nugetDeps"
   ];
-  # Only a package that mkDerivation builds can be overridden to run its
-  # unpack and patch phases alone.
+  # Only a package whose source stdenv unpacks can run its unpack and patch
+  # phases alone. [ref:UnpacksSource]
   changesRecordsOf = pkg:
-    lib.optional (changes.hasSource pkg && pkg ? overrideAttrs) "${changes.changesOf pkg}"
+    lib.optional (unpacksSource pkg) "${changes.changesOf pkg}"
     ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
   # Whether a package found can be a part by what the walk tells: as code, as
   # the runtime of a tool, or where an override says it is used.

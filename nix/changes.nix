@@ -127,7 +127,11 @@ in
             ${outputDirs} \
             --out-dir "''$${output}"
         '';
-      } // fetchedDepsOf pkg);
+      } // fetchedDepsOf pkg // lib.optionalAttrs (pkg ? cargoArtifacts) {
+        # crane copies what building a package's dependencies left into its
+        # source root in the patch phase, which is no change to its source.
+        cargoArtifacts = null;
+      });
     in
     record.${output};
 }
