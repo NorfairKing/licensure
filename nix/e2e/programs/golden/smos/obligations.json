@@ -6879,7 +6879,8 @@
             "source": "/nix/store/0n1fl5x28m7z33jvgb62msjx8h9w6s3j-tzdata2026f.tar.gz",
             "sources": [
                 "/nix/store/0n1fl5x28m7z33jvgb62msjx8h9w6s3j-tzdata2026f.tar.gz",
-                "/nix/store/6pprji90y634gc3mldkg6fsjqv3grjcv-tzcode2026f.tar.gz"
+                "/nix/store/6pprji90y634gc3mldkg6fsjqv3grjcv-tzcode2026f.tar.gz",
+                "/nix/store/3q9vpdf0bqlbqr3s867nisz8phx4c9kb-tzdata-setup-hook.sh"
             ],
             "use": "static",
             "vendored": [

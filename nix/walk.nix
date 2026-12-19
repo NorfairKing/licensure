@@ -134,9 +134,30 @@ let
   # nix-info refers to from its output.
   # They are part of its source, and come along where its outputs refer to
   # them.
+  # The scripts of stdenv's builder and the setup hooks among what it is built
+  # with are the build's, not its own.
   filesOf = pkg: lib.concatMap
     (value: builtins.filter builtins.isPath (lib.toList value))
-    (builtins.attrValues (removeAttrs (pkg.drvAttrs or { }) [ "src" "srcs" "patches" ]));
+    (builtins.attrValues (removeAttrs (pkg.drvAttrs or { }) ([ "src" "srcs" "patches" "args" "builder" ] ++ dependencyAttributes)));
+  # The attributes in which stdenv takes what a package is built with.
+  dependencyAttributes = [
+    "nativeBuildInputs"
+    "buildInputs"
+    "propagatedNativeBuildInputs"
+    "propagatedBuildInputs"
+    "depsBuildBuild"
+    "depsBuildBuildPropagated"
+    "depsBuildTarget"
+    "depsBuildTargetPropagated"
+    "depsHostHost"
+    "depsHostHostPropagated"
+    "depsTargetTarget"
+    "depsTargetTargetPropagated"
+    "nativeCheckInputs"
+    "checkInputs"
+    "nativeInstallCheckInputs"
+    "installCheckInputs"
+  ];
   # Rust packages, of nixpkgs and of crane, whose vendored dependencies
   # licensure reads from Cargo.
   isRust = pkg: pkg ? cargoDeps || pkg ? cargoVendorDir;
