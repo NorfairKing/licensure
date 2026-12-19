@@ -209,10 +209,10 @@ in
   # The keys of the packages found as code, whose code can be shipped, rather
   # than as tools alone.
   codeKeys = map (it: keyOf it.pkg) code;
-  # The Rust packages that are distributed or ours, whose crates are compiled
-  # into what is distributed; those of others are handed on as nixpkgs builds
-  # them.
-  rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
+  # The Rust packages that can be parts, whose crates are compiled into them,
+  # those of others as much as those that are distributed or ours, because a
+  # program of others in the runtime closure ships its crates too.
+  rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && canBePart it) (builtins.attrValues byKey));
   # The Haskell packages that are distributed or ours.
   # For each, Cabal says which boot libraries its components link, which
   # works for executables too, unlike the package database of an output,

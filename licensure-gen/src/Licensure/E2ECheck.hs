@@ -76,6 +76,11 @@ spec resultsDir modificationDate = do
     records <- readResult (resultsDir </> [relfile|walk/records.json|])
     records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map.Map Text.Text Int)
 
+  it "lists the crates compiled into a Rust program of others that a wrapper script runs" $ do
+    parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
+    [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part == "memchr"]
+      `shouldBe` [("memchr", SectionShipped)]
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]

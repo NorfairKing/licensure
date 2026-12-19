@@ -236,7 +236,7 @@ let
   # compilation process compiles.
   eligibleCompilation = "nixpkgs' GCC compiles every fixture, without any plugin.";
 
-  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
+  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "rg-wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
   # Of the packages given, those that are ours are fixtures written for these
   # checks alone, so their whole copyright is held.
@@ -311,6 +311,32 @@ let
 
   licenses = fulfilOf {
     inherit obligations;
+  };
+
+  # Only a script that runs a Rust program of others is distributed, which
+  # ships that program with the crates compiled into it.
+  rustWrapped = obligationsOf {
+    packages = [ (pkgs.writeShellScriptBin "rg-wrapper" "exec ${pkgs.ripgrep}/bin/rg \"$@\"") ];
+    extraRoots = [ pkgs.ripgrep pkgs.runtimeShellPackage ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    # What is ours is a script, which nothing is compiled into and which
+    # loads nothing.
+    policy.declared = fixtureDeclared;
+    parts = {
+      bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
+      pcre2-sys = {
+        cSources = { unused = [ "upstream/" ]; vendored = [ ]; };
+        reason = "Its build script links the pcre2 that pkg-config finds, which nixpkgs provides, and compiles the PCRE2 it vendors only for a static build.";
+      };
+      ripgrep = {
+        licenses = [ "Unlicense" ];
+        reason = "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.";
+        vendored = {
+          code = [ ];
+          reason = "Its workspace holds only crates of its own; those it depends on are crates of their own.";
+        };
+      };
+    };
   };
 
   # A program under the GPL shipped as a script, which is its own source.
@@ -624,6 +650,9 @@ let
           packages = [ appBuiltWithGenerator ];
           parts.generator.use = { is = "none"; reason = "It generates nothing into the app."; };
         }).passthru.packages))));
+    # The crates compiled into a Rust program of others that is shipped are
+    # parts like any other library compiled into it.
+    "rust-of-others/obligations.json" = rustWrapped;
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];
