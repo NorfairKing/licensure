@@ -1483,42 +1483,98 @@ spec = do
           )
 
     it "takes the choice licensure knows of a part whose user's entry says no choice" $
-      fmap
-        (map (\part -> (owedPartLicenses part, owedPartOverridden part)) . unObligations)
-        ( run
-            emptyManifest
-              { manifestPolicy = declaring gplDeclared,
-                manifestPackages = [package "dual" "1" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])]],
-                manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideVersions = Just ["1"]},
-                manifestKnown = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameGPL3Only] "It is taken under the GPL.")}
-              }
-            noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
-        )
-        `shouldBe` Right [([LicenseNameGPL3Only], [Overridden "choice" (Just "It is taken under the GPL.")])]
+      run
+        emptyManifest
+          { manifestPolicy = declaring gplDeclared,
+            manifestPackages = [package "dual" "1" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])]],
+            manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideVersions = Just ["1"]},
+            manifestKnown = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameGPL3Only] "It is taken under the GPL.")}
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "dual",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameGPL3Only],
+                    owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])),
+                    owedPartSource = Just (StorePath "/src/dual"),
+                    owedPartSources = [StorePath "/src/dual"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "choice" (Just "It is taken under the GPL.")]
+                  }
+              ]
+          )
 
     it "holds the code of others in what is ours in object form where its outputs hold object code, or nothing it can tell, and in both where they hold scripts too" $
-      fmap
-        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["both", "neither", "object"]],
-                manifestPackages =
-                  [ (package name "1" [])
-                      { packageOurs = True,
-                        packageDistributed = True
-                      }
-                  | name <- ["both", "neither", "object"]
-                  ],
-                manifestParts = Map.fromList [(name, emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseNameMIT] ["m.c"]] [])}) | name <- ["both", "neither", "object"]]
-              }
-            noInputs
-              { oweInputsClosure = map StorePath ["/nix/store/h-both-1", "/nix/store/h-neither-1", "/nix/store/h-object-1"],
-                oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-both-1", "/nix/store/h-object-1"]),
-                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-both-1"],
-                oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles ["m.c"]) | name <- ["both", "neither", "object"]]
-              }
-        )
-        `shouldBe` Right [("both", FormBoth), ("neither", FormObject), ("object", FormObject)]
+      alone
+        emptyManifest
+          { manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["both", "neither", "object"]],
+            manifestPackages =
+              [ (package name "1" [])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  }
+              | name <- ["both", "neither", "object"]
+              ],
+            manifestParts = Map.fromList [(name, emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseNameMIT] ["m.c"]] [])}) | name <- ["both", "neither", "object"]]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-both-1", "/nix/store/h-neither-1", "/nix/store/h-object-1"],
+            oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-both-1", "/nix/store/h-object-1"]),
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-both-1"],
+            oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles ["m.c"]) | name <- ["both", "neither", "object"]]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "both",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/both"),
+                    owedPartSources = [StorePath "/src/both"],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [OwedVendored "m" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  },
+                OwedPart
+                  { owedPartName = "neither",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/neither"),
+                    owedPartSources = [StorePath "/src/neither"],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [OwedVendored "m" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  },
+                OwedPart
+                  { owedPartName = "object",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/object"),
+                    owedPartSources = [StorePath "/src/object"],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [OwedVendored "m" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
 
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
       run
@@ -2295,58 +2351,108 @@ spec = do
           ]
 
     it "owes the notice of what is compiled into a program of others, which is shipped with it in object form" $
-      fmap
-        (map (\part -> (owedPartName part, owedPartUse part, owedPartForm part, owedPartOwedTo part)) . unObligations)
-        ( run
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True
-                      },
-                    package "tool" "1" [ExpressionLeaf LicenseNameMIT],
-                    (package "slib" "1" [ExpressionLeaf LicenseNameMIT]) {packageCompiledInto = ["/drv/tool-1"]}
-                  ]
-              }
-            noInputs
-              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
-                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"],
-                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
-              }
-        )
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                (package "slib" "1" [ExpressionLeaf LicenseNameMIT]) {packageCompiledInto = ["/drv/tool-1"]}
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"],
+            oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
+          }
         `shouldBe` Right
-          [ ("slib", SectionShipped, FormObject, Map.singleton "recipients" [ObligationShown ShownNotice]),
-            ("tool", SectionShipped, FormObject, Map.singleton "recipients" [ObligationShown ShownNotice])
-          ]
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "slib",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/slib"),
+                    owedPartSources = [StorePath "/src/slib"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
+                OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/tool"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
+              ]
+          )
 
     it "holds what it hands on of others to what the license of each asks of a copy of it, and not to whether its authors may combine it with the rest" $
-      fmap
-        (map (\part -> (owedPartName part, Map.toList (owedPartOwedTo part))) . unObligations)
-        ( run
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients,
-                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True
-                      },
-                    package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
-                    package "libapache" "1" [ExpressionLeaf LicenseNameApache2]
-                  ]
-              }
-            noInputs
-              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-libapache-1"],
-                oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-tool-1", "/nix/store/h-libapache-1"])
-              }
-        )
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients,
+            manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
+                package "libapache" "1" [ExpressionLeaf LicenseNameApache2]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-libapache-1"],
+            oweInputsObject = Set.fromList (map StorePath ["/nix/store/h-tool-1", "/nix/store/h-libapache-1"])
+          }
         `shouldBe` Right
-          [ ("libapache", [("recipients", [ObligationShown ShownNotice])]),
-            ("tool", [("recipients", [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])])
-          ]
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "libapache",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameApache2],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/libapache"),
+                    owedPartSources = [StorePath "/src/libapache"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  },
+                OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameGPL2Only],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/tool"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
+              ]
+          )
 
     it "takes the code of others a part holds to be modified only where the files it is in were changed, where its entry names them" $
       let manifest :: Maybe [Text] -> Manifest
@@ -2368,124 +2474,225 @@ spec = do
               { oweInputsClosure = [StorePath "/nix/store/h-util-1"],
                 oweInputsChanged = Map.singleton (StorePath "/changes/util") [changed]
               }
-       in [ fmap (map owedPartName . unObligations) (alone (manifest files) (inputs changed))
+       in [ alone (manifest files) (inputs changed)
           | (files, changed) <- [(Just ["text-utils/more.c"], "other.c"), (Just ["text-utils/more.c"], "text-utils/more.c"), (Nothing, "other.c")]
           ]
-            `shouldBe` [ Right ["util"],
+            `shouldBe` [ Right
+                           ( Obligations
+                               [ OwedPart
+                                   { owedPartName = "util",
+                                     owedPartVersion = "1",
+                                     owedPartUse = SectionShipped,
+                                     owedPartForm = FormSource,
+                                     owedPartLicenses = [LicenseNameMIT],
+                                     owedPartChosenFrom = Nothing,
+                                     owedPartSource = Just (StorePath "/src/util"),
+                                     owedPartSources = [StorePath "/src/util"],
+                                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                                     owedPartChanges = [StorePath "/changes/util"],
+                                     owedPartVendored = [OwedVendored "more" [LicenseNameBSD43Tahoe] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedMaterialsAcknowledgement])],
+                                     owedPartOverridden = [Overridden "vendored" (Just "It holds more of BSD.")]
+                                   }
+                               ]
+                           ),
                          Left [OweProblemForbidden "util" (Just "more") "recipients" LicenseNameBSD43Tahoe (ActModify :| []), OweProblemDeclarationUnneeded (ObligationAttested AttestedMaterialsAcknowledgement)],
                          Left [OweProblemForbidden "util" (Just "more") "recipients" LicenseNameBSD43Tahoe (ActModify :| []), OweProblemDeclarationUnneeded (ObligationAttested AttestedMaterialsAcknowledgement)]
                        ]
 
     it "takes what is said to be shipped, none of whose outputs are in the runtime closure, and which nothing compiles in, to be in source form" $
-      fmap
-        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True,
-                        packageKind = PackageKindNix
-                      },
-                    (package "docs" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
-                  ],
-                manifestParts =
-                  Map.fromList
-                    [ ("app", declaredNone),
-                      ("docs", declaredNone {partOverrideUse = Just (UseOverride UseShipped "Its pages are copied into ours.")})
-                    ]
-              }
-            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
-        )
-        `shouldBe` Right [("docs", FormSource)]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageKind = PackageKindNix
+                  },
+                (package "docs" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("app", declaredNone),
+                  ("docs", declaredNone {partOverrideUse = Just (UseOverride UseShipped "Its pages are copied into ours.")})
+                ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "docs",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormSource,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/docs"),
+                    owedPartSources = [StorePath "/src/docs"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through."), Overridden "use" (Just "Its pages are copied into ours.")]
+                  }
+              ]
+          )
 
     it "takes what is compiled into a program of others, but has outputs of its own in the runtime closure, to be in the form those hold" $
-      fmap
-        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True,
-                        packageKind = PackageKindNix
-                      },
-                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
-                    (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageCompiledInto = ["/drv/tool-1"],
-                        packageKind = PackageKindNix
-                      }
-                  ],
-                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
-              }
-            noInputs
-              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-slib-1"],
-                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
-                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
-              }
-        )
-        `shouldBe` Right [("slib", FormSource), ("tool", FormSource)]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageKind = PackageKindNix
+                  },
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageCompiledInto = ["/drv/tool-1"],
+                    packageKind = PackageKindNix
+                  }
+              ],
+            manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-slib-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
+            oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "slib",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormSource,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/slib"),
+                    owedPartSources = [StorePath "/src/slib"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]
+                  },
+                OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormSource,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/tool"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]
+                  }
+              ]
+          )
 
     it "takes what is shipped only compiled into a program of others to be in object form, whatever its outputs hold" $
-      fmap
-        (map (\part -> (owedPartName part, owedPartForm part)) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True,
-                        packageKind = PackageKindNix
-                      },
-                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
-                    (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageCompiledInto = ["/drv/tool-1"],
-                        packageKind = PackageKindNix
-                      }
-                  ],
-                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
-              }
-            noInputs
-              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
-                oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
-                oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
-              }
-        )
-        `shouldBe` Right [("slib", FormObject), ("tool", FormSource)]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageKind = PackageKindNix
+                  },
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                (package "slib" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageCompiledInto = ["/drv/tool-1"],
+                    packageKind = PackageKindNix
+                  }
+              ],
+            manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool", "slib"]]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-tool-1"],
+            oweInputsStatic = Set.fromList [StorePath "/nix/store/h-slib-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "slib",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/slib"),
+                    owedPartSources = [StorePath "/src/slib"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]
+                  },
+                OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormSource,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/tool"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]
+                  }
+              ]
+          )
 
     it "takes what a program of others links against to be compiled into it only where it holds a static archive" $
-      fmap
-        (map owedPartName . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True,
-                        packageKind = PackageKindNix
-                      },
-                    (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
-                    (package "headers" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageCompiledInto = ["/drv/tool-1"],
-                        packageKind = PackageKindNix
-                      }
-                  ],
-                manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool"]]
-              }
-            noInputs
-              { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
-                oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"]
-              }
-        )
-        `shouldBe` Right ["tool"]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = True,
+                    packageDistributed = True,
+                    packageKind = PackageKindNix
+                  },
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
+                (package "headers" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageCompiledInto = ["/drv/tool-1"],
+                    packageKind = PackageKindNix
+                  }
+              ],
+            manifestParts = Map.fromList [(name, declaredNone) | name <- ["app", "tool"]]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-tool-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/tool"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]
+                  }
+              ]
+          )
 
     it "reports a declaration about what is ours that only a program of others owes" $
       run
@@ -3889,62 +4096,90 @@ spec = do
           ]
 
     it "takes no one to use the code of others in what is ours over a network where an override of what is ours says they never interact with it" $
-      fmap
-        (map (map owedVendoredOwedTo . owedPartVendored) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.fromList [("customers", recipients {audienceOwnSource = OwnSourceReceived}), ("users", recipients {audienceDelivery = DeliveryService})],
-                manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
-                manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (cLibrary "ours")
-                      { packageOurs = True,
-                        packageDistributed = True
-                      }
-                  ],
-                manifestParts =
-                  Map.singleton
-                    "ours"
-                    emptyPartOverride
-                      { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
-                        partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
-                      }
-              }
-            noInputs
-              { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
-                oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
-              }
-        )
-        `shouldBe` Right [[Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]]]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.fromList [("customers", recipients {audienceOwnSource = OwnSourceReceived}), ("users", recipients {audienceDelivery = DeliveryService})],
+            manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
+            manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (cLibrary "ours")
+                  { packageOurs = True,
+                    packageDistributed = True
+                  }
+              ],
+            manifestParts =
+              Map.singleton
+                "ours"
+                emptyPartOverride
+                  { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
+                    partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
+                  }
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "ours",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/ours"),
+                    owedPartSources = [StorePath "/src/ours"],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])],
+                    owedPartOverridden = [Overridden "vendored" (Just "It holds a.")]
+                  }
+              ]
+          )
 
     it "owes no source for the code of others in what is ours where an override of what is ours says its source is not owed" $
-      fmap
-        (map (map owedVendoredOwedTo . owedPartVendored) . unObligations)
-        ( alone
-            emptyManifest
-              { manifestAudiences = Map.singleton "customers" recipients {audienceOwnSource = OwnSourceReceived},
-                manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : filter (/= ObligationAttested AttestedBuildScripts) gplDeclared),
-                manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
-                manifestPackages =
-                  [ (cLibrary "ours")
-                      { packageOurs = True,
-                        packageDistributed = True
-                      }
-                  ],
-                manifestParts =
-                  Map.singleton
-                    "ours"
-                    emptyPartOverride
-                      { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
-                        partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "The source is offered in writing.")
-                      }
-              }
-            noInputs
-              { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
-                oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
-              }
-        )
-        `shouldBe` Right [[Map.singleton "customers" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]]]
+      alone
+        emptyManifest
+          { manifestAudiences = Map.singleton "customers" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : filter (/= ObligationAttested AttestedBuildScripts) gplDeclared),
+            manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (cLibrary "ours")
+                  { packageOurs = True,
+                    packageDistributed = True
+                  }
+              ],
+            manifestParts =
+              Map.singleton
+                "ours"
+                emptyPartOverride
+                  { partOverrideVendored = Just (VendoredDeclaration [VendoredCode "a" [LicenseNameAGPL3Only] Nothing] "It holds a."),
+                    partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "The source is offered in writing.")
+                  }
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "ours",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionStatic,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/ours"),
+                    owedPartSources = [StorePath "/src/ours"],
+                    owedPartOwedTo = Map.empty,
+                    owedPartChanges = [],
+                    owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
+                    owedPartOverridden = [Overridden "vendored" (Just "It holds a.")]
+                  }
+              ]
+          )
 
     it "takes no one to use an extra part, or the code of others a part holds, over a network where an override says they never interact with it" $ do
       let neverInteract = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")
@@ -4359,8 +4594,25 @@ spec = do
                       oweInputsChanged = Map.singleton (StorePath changes) []
                     }
               }
-      fmap (map (\part -> (owedPartSources part, owedPartChanges part)) . unObligations) (obligationsOf [view "one" "/src/one" "/changes/one", view "other" "/src/other" "/changes/other"])
-        `shouldBe` Right [(map StorePath ["/src/one", "/src/other"], map StorePath ["/changes/one", "/changes/other"])]
+      obligationsOf [view "one" "/src/one" "/changes/one", view "other" "/src/other" "/changes/other"]
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "tool",
+                    owedPartVersion = "1",
+                    owedPartUse = SectionShipped,
+                    owedPartForm = FormObject,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Just (StorePath "/src/tool"),
+                    owedPartSources = [StorePath "/src/one", StorePath "/src/other"],
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                    owedPartChanges = [StorePath "/changes/one", StorePath "/changes/other"],
+                    owedPartVendored = [],
+                    owedPartOverridden = []
+                  }
+              ]
+          )
 
     it "refuses a part compiled in that acts find differently, however it is used" $ do
       let view :: Text -> LicenseName -> ActView
