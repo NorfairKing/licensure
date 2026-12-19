@@ -869,13 +869,14 @@ spec = do
             }
     let static :: Text -> Package
         static name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn}
-    -- A library that is no Haskell library, with what it holds declared.
+    -- A library that is not a Haskell library, so licensure cannot find what
+    -- code of others it holds without a declaration.
     let cLibrary :: Text -> Package
         cLibrary name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
     let declaredNone = emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}
-    -- Inputs in which every Haskell library of the manifest compiles nothing
-    -- but Haskell, and every package holds a static archive and object code,
-    -- unless the inputs say otherwise.
+    -- Inputs in which every Haskell library compiles nothing but Haskell,
+    -- unless the inputs give its foreign sources, and every package also holds
+    -- a static archive and object code.
     let withSources :: Manifest -> OweInputs -> OweInputs
         withSources manifest inputs =
           inputs
@@ -1156,7 +1157,7 @@ spec = do
               ]
           )
 
-    it "asks what code of other projects a part that is no Haskell library holds, and lists what is declared" $
+    it "asks what code of other projects a part that is not a Haskell library holds, and lists what is declared" $
       run
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
@@ -2073,7 +2074,7 @@ spec = do
             OweProblemStale "c-library"
           ]
 
-    it "reports classifications of what is no Haskell library or not used, and declarations of what is" $
+    it "reports classifications of what is not a Haskell library or not used, and declarations of what is" $
       run
         emptyManifest
           { manifestPackages =
@@ -3533,7 +3534,7 @@ spec = do
             OweProblemUseUnneeded "versioned" UseStatic
           ]
 
-    it "reports classifications of foreign sources of a Haskell library that is unused, or of ours that is no Haskell library" $
+    it "reports classifications of foreign sources of a Haskell library that is unused, or of ours that is not a Haskell library" $
       run
         emptyManifest
           { manifestPackages =
@@ -3628,7 +3629,7 @@ spec = do
         noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/held", ForeignSourceFiles ["a.c"])]}
         `shouldBe` Left [OweProblemStaleCSources "unused"]
 
-    it "asks what code of other projects a crate or a package that is no Haskell library holds, though its copyright is held, and keeps what is said of it" $
+    it "asks what code of other projects a crate or a package that is not a Haskell library holds, though its copyright is held, and keeps what is said of it" $
       run
         emptyManifest
           { manifestPackages =
@@ -3908,7 +3909,7 @@ spec = do
               ]
           ]
 
-    it "takes the choice someone made, saying why, and reports one that is no choice, is not accepted, or is the one licensure takes" $
+    it "takes the choice someone made, saying why, and reports one that is not a choice, is not accepted, or is the one licensure takes" $
       run
         emptyManifest
           { manifestPackages =

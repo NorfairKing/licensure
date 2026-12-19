@@ -1,11 +1,13 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The first stage: what is distributed, how, under which licenses, and so
--- what we owe for it, out of the packages the nix build found, the runtime
--- closure of what each act gives, which store paths of it are loaded into
+-- | The first stage: work out what each act distributes, how, under which
+-- licenses, and so what we owe for it.
+-- Its inputs are the packages the nix build found, the runtime closure of
+-- what each act gives, which store paths of that closure are loaded into
 -- what is distributed or ours, and which hold shared libraries or static
--- archives, each act as though it were all that is distributed.
+-- archives.
+-- Each act is checked as though it were all that is distributed.
 -- It fails on every part the policy does not accept and on everything it
 -- cannot account for, reporting every problem at once: where it cannot tell
 -- how a part is used, what it holds or whose it is, it asks rather than
@@ -63,14 +65,14 @@ import Licensure.Policy
 -- | What the first stage reads from the disk.
 data OweInputs = OweInputs
   { oweInputsClosure :: ![StorePath],
-    -- | The store paths of the closure that the dynamic loader loads into what
-    -- is distributed and what of ours is in the runtime closure.
+    -- | The store paths of the closure that the dynamic loader loads into the
+    -- store paths of the runtime closure that are distributed or ours.
     oweInputsLinked :: !(Set StorePath),
     -- | The store paths of the closure that hold a shared library, which a
     -- program can load with dlopen without the dynamic loader showing it.
     oweInputsShared :: !(Set StorePath),
-    -- | The outputs of what is linked against that hold a static archive,
-    -- which is all that can be compiled in.
+    -- | The outputs of the packages found that hold a static archive, without
+    -- which a library cannot be compiled in.
     oweInputsStatic :: !(Set StorePath),
     -- | The store paths of the runtime closure that hold object code: ELF
     -- files, or bytecode such as Java's or Python's.
@@ -78,11 +80,11 @@ data OweInputs = OweInputs
     -- | The store paths of the runtime closure that hold scripts: executable
     -- files that name their interpreter, which are shipped as their source.
     oweInputsScripts :: !(Set StorePath),
-    -- | The foreign files of each Haskell package and crate, by the store path
-    -- of its source, for the sources that could be read.
+    -- | The foreign files of each Haskell package, boot library and crate, by
+    -- the store path of its source, for the sources that could be read.
     oweInputsForeignSources :: !(Map StorePath ForeignSource),
-    -- | The names of the files at the root of each source that could be read,
-    -- by its store path, which can say which license each is the text of.
+    -- | The names of the files at the root of each readable source, by its
+    -- store path; a file's name can say which license it is the text of.
     oweInputsRootFiles :: !(Map StorePath [Text]),
     -- | The records of how stdenv changes the source of a package before
     -- building it that list a file it changes, with the files each lists.
@@ -91,8 +93,8 @@ data OweInputs = OweInputs
   }
   deriving (Show, Eq)
 
--- | The foreign files of the source of a Haskell package or a crate, or why
--- they are not known.
+-- | The foreign files of the source of a Haskell package, boot library or
+-- crate, or why they are not known.
 data ForeignSource
   = -- | Every file it compiles besides Haskell or Rust, or includes, by path
     -- inside its source: what a Haskell package's cabal file names, and for a
@@ -104,8 +106,8 @@ data ForeignSource
   | ForeignSourceUnparseableCabalFile
   deriving (Show, Eq)
 
--- | One act, as the first stage checks it: the manifest and what is read
--- from the disk, as they are of what it gives and those it gives to.
+-- | One act, as the first stage checks it: the manifest and the inputs read
+-- from disk, narrowed to what the act gives and the audiences it gives to.
 data ActView = ActView
   { actViewName :: !Text,
     actViewManifest :: !Manifest,
@@ -115,23 +117,26 @@ data ActView = ActView
 
 -- | The manifest and the inputs of every act, as one act sees them, so that
 -- it is checked as though it were all that is distributed:
--- of the packages, those found from what it gives or runs, and, where it
--- runs them, any in its runtime closure, with the crates and boot libraries
--- those link against, what links against what resolved in its runtime
--- closure, and only what it gives or runs taken to be distributed;
--- of its runtime closure, all but the sources of parts and the records of
--- their changes;
--- of the audiences, those it gives to, as what it hands on reaches them;
--- of what is ours, what NixOS made of its modules besides;
--- and of what the dynamic loader loads into each store path traced, what it
--- loads into those of its runtime closure that it gives or that are ours.
+--
+-- * packages: those found from what it gives or runs, and where it runs
+--   them, every package with an output in its runtime closure, plus the
+--   crates and boot libraries those link against, with what links against
+--   what resolved in its runtime closure, and only what it gives or runs
+--   taken to be distributed;
+-- * runtime closure: all of it except the sources of parts and their change
+--   records;
+-- * audiences: only those it gives to, as what it hands on reaches them;
+-- * ours: also what NixOS made of its modules;
+-- * loaded paths: those loaded into store paths of its runtime closure that
+--   it gives, or that were ours before what NixOS made was added.
 actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> Text -> Act -> [StorePath] -> [StorePath] -> ActView
 actView manifest inputs loads name act closure generated =
   let inClosure = Set.fromList closure
       given = Set.fromList (actRoots act)
       byKey = Map.fromList [(packageKey package, package) | package <- manifestPackages manifest]
-      -- Crates and boot libraries licensure makes of what Cargo and GHC say,
-      -- so that no walk finds them.
+      -- licensure makes crates and boot libraries itself from what Cargo and
+      -- GHC say, so no walk finds them; they are kept by following what kept
+      -- packages link against.
       madeHere :: Package -> Bool
       madeHere package = case packageKind package of
         PackageKindCrate -> True
@@ -188,9 +193,11 @@ actView manifest inputs loads name act closure generated =
 
 -- | What every act owes, with each part that more than one act hands on
 -- listed once, owing what it owes to the audiences of each of them.
--- A problem one act finds is reported as that act's, where there is more
--- than one, but for one that says that something the user said changes
--- nothing, which holds only where it changes nothing for any act.
+-- When there are several acts, a problem is reported under the name of the
+-- act that found it.
+-- The exception is a problem saying something the user wrote changes
+-- nothing: that is reported once, without an act, and only if it changes
+-- nothing for every act.
 obligationsOf :: [ActView] -> Either [OweProblem] Obligations
 obligationsOf views =
   let owed :: [(Text, ActOwed)]
@@ -330,16 +337,17 @@ data ActOwed = ActOwed
 
 owedInAct :: Manifest -> OweInputs -> ActOwed
 owedInAct manifest inputs =
-  let -- What licenses licensure does not know of ask, as the policy declares
-      -- it, and else as licensure knows it.
+  let -- The terms of licenses without built-in support: as the policy declares
+      -- them, or else as licensure's known terms say.
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
       overrideOf :: Package -> (PartOverride, PartOverride)
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
-      -- What is only run owes nothing but under a network clause, which what
-      -- it is built with and puts nothing of its own into is taken to be under
-      -- none of, so how such a package is used need not be said.
+      -- What an act only runs owes nothing but under a network clause.
+      -- What it is built with, and puts nothing of its own into, is taken to
+      -- be under no network clause, so nobody needs to say how such a package
+      -- is used.
       packages = map (\package -> (overrideLicenses (fst (overrideOf package)) package) {packageDirect = if onlyRun (manifestAudiences manifest) then DirectnessIndirect else packageDirect package}) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
       held :: Package -> Bool
@@ -362,15 +370,16 @@ owedInAct manifest inputs =
         | ((_, use), members) <-
             Map.toList $
               Map.fromListWith
-                -- Map.fromListWith hands the later one first, and the earlier
-                -- one comes first in what is listed.
+                -- Map.fromListWith passes the later value first, so flipping
+                -- keeps packages in the order they were found.
                 (flip (<>))
                 [((nameAndVersion package, use), package :| []) | (package, Right use) <- decided]
         ]
       results = [partOf policy audiences ourWork inputs (overrideOf package) use members | (use, members@(package :| _)) <- grouped]
-      -- What we hold the whole copyright of binds us only for the code of
-      -- other projects it holds, which, of any kind, must still be accounted
-      -- for where it is linked against, distributed or shipped.
+      -- A package whose whole copyright we hold binds us only through the code
+      -- of other projects it holds.
+      -- That code must still be accounted for wherever the package is linked
+      -- against, distributed or shipped, however it is used.
       heldUsed = [package | package <- packages, held package, inWhatIsDistributed package]
       heldGrouped :: [NonEmpty Package]
       heldGrouped =
@@ -399,7 +408,8 @@ owedInAct manifest inputs =
           [ [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
               Set.member name usedNames || any (\package -> packageName package == name && packageOurs package == OwnershipOurs) packages,
-              -- Whatever version the user or licensure says it of.
+              -- An opaque entry for the part silences this whatever versions
+              -- the entry names.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [manifestParts manifest, manifestKnown manifest]
             ],
             [problem | (_, Left problem) <- decided],
@@ -421,8 +431,9 @@ owedInAct manifest inputs =
           actOwedUsed = Set.union usedNames (Set.fromList (map packageName heldUsed))
         }
 
--- | Which packages what is distributed links against, and which it is built
--- with directly, given the runtime closure.
+-- | Which packages what is distributed links against, which it is built with
+-- directly, and which programs and libraries of others each can be compiled
+-- into, given the runtime closure.
 -- What is distributed is the distributed packages and what of ours is in
 -- the runtime closure, which nothing but this vouches for.
 -- The rest of the runtime closure is handed on as nixpkgs builds it, so what
@@ -431,9 +442,9 @@ owedInAct manifest inputs =
 --
 -- * Linked in: what any of what is distributed links against, and from there
 --   what those hand on to whatever links against them.
--- * Built with directly: that, and of what of it is not in the runtime
---   closure, and so can be compiled in, what a static build of it compiles in
---   besides it, and what builds it, or what is distributed.
+-- * Built with directly: everything linked in; for each linked-in package
+--   outside the runtime closure, what a static build of it compiles in
+--   besides it; and what builds those packages or what is distributed.
 resolveGraph :: Set StorePath -> [Package] -> [Package]
 resolveGraph inClosure packages =
   let byKey = Map.fromList [(packageKey package, package) | package <- packages]
@@ -460,9 +471,10 @@ resolveGraph inClosure packages =
             Set.fromList (concatMap packageCompiledInWith compilable),
             Set.fromList (concatMap packageBuiltWith (distributed ++ compilable))
           ]
-      -- What each program or library of others in the runtime closure links
-      -- against, and what a static build of that compiles in besides it, of
-      -- which what is not in the runtime closure can only be compiled in.
+      -- For each package outside the runtime closure, the programs and
+      -- libraries of others in it that link against it, directly or through
+      -- what a static build of theirs compiles in; outside the closure, it can
+      -- only be compiled into them.
       others = [package | package <- packages, inRuntimeClosure package, not (packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs)]
       compiledInto :: Map Text [Text]
       compiledInto =
@@ -485,10 +497,10 @@ resolveGraph inClosure packages =
 closureOutputs :: Set StorePath -> Package -> [Text]
 closureOutputs inClosure package = [outputName output | output <- packageOutputs package, Set.member (outputPath output) inClosure]
 
--- | The override of a part, where it is about that version and those
--- outputs, beside what the user wrote of it alone: each thing the user says of
--- it replaces what licensure knows of that, and the rest of what licensure
--- knows stays.
+-- | The override of a part that applies to this version and these outputs,
+-- paired with the user's entry alone.
+-- In the first, each thing the user says replaces what licensure knows of it,
+-- and the rest of what licensure knows stays.
 overrideFor :: Manifest -> Text -> Text -> [Text] -> (PartOverride, PartOverride)
 overrideFor manifest name version outputs =
   let applicable :: PartOverride -> PartOverride
@@ -516,8 +528,8 @@ overriding over under =
       partOverrideForm = partOverrideForm over <|> partOverrideForm under,
       partOverrideOpaque = partOverrideOpaque over <|> partOverrideOpaque under,
       -- An entry of a part gives one reason for its licenses and its foreign
-      -- sources together, so the reason is joined of those of whichever
-      -- entry says each.
+      -- sources together, so the merged reason combines the reasons of
+      -- whichever entries supply each.
       partOverrideReason =
         let reasonOf :: (PartOverride -> Maybe a) -> Maybe Text
             reasonOf thing
@@ -542,8 +554,9 @@ appliesTo version outputs override =
     && maybe True (\only -> all (`elem` only) outputs) (partOverrideOnlyOutputs override)
 
 -- | A part that is not accepted, with why, and with what it owes under every
--- choice its licenses leave, which a declaration of how we meet it is still
--- needed for once the part is.
+-- choice its licenses leave.
+-- A declaration of how we meet those is still needed once the part is
+-- accepted, so it must not be reported as unneeded.
 data Refused = Refused
   { refusedProblems :: ![OweProblem],
     refusedOwed :: ![Obligation]
@@ -577,19 +590,21 @@ data SharedLibraries
 --
 -- * shipped, if it is distributed, because it is handed on as it is;
 -- * loaded, if the dynamic loader loads an output of it, or of a package of
---   the same name and version, into what is distributed or ours, or if it is
---   linked against, in the runtime closure, and holds a shared library, which
---   what links against it can load with dlopen;
--- * undecided, if it is linked against and in the runtime closure otherwise,
---   and holds a static archive, so that it may be compiled in as well;
--- * shipped, if it is in the runtime closure otherwise;
--- * shipped, if it is not, but is linked against by a program or library of
---   others that is, and holds a static archive, so that it is compiled into
---   that, which is shipped;
--- * compiled in, if something distributed links against it, and it holds a
---   static archive, without which it cannot be, or is a crate, which Cargo
---   compiles in from source, or a boot library, which GHC compiles in from
---   archives of its own;
+--   the same name and version, into what is distributed or ours;
+-- * undecided, if it is otherwise in the runtime closure and linked against,
+--   and holds a static archive or is a crate or boot library, so that it may
+--   be compiled in as well;
+-- * loaded, if it is otherwise in the runtime closure and linked against,
+--   and holds a shared library, which what links against it can load with
+--   dlopen;
+-- * shipped, if it is otherwise in the runtime closure;
+-- * compiled in, if it is not in the runtime closure, something distributed
+--   links against it, and it holds a static archive, without which it cannot
+--   be, or is a crate, which Cargo compiles in from source, or a boot
+--   library, which GHC compiles in from archives of its own;
+-- * shipped, if it is not linked against, but holds a static archive and is
+--   compiled into a program or library of others in the runtime closure,
+--   which is shipped;
 -- * and otherwise not used at all.
 --
 -- By name and version, because one package may only copy the outputs of
@@ -676,8 +691,6 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
         _ :| [] -> Nothing
         _ -> allOf (packageLicenses package)
       modified = modifiedIn inputs package
-      -- The code of others a part holds is held to what its licenses ask of
-      -- each audience under how the part is used, as the part's own is.
       listed :: Section -> Form -> Either Refused (Maybe OwedPart)
       listed partSection derived =
         let form = maybe derived formOverrideForm (partOverrideForm override)
@@ -697,6 +710,9 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                   unmetProblems policy audiences ourWork name Nothing (owedUnder licenses)
                 ]
             chosen = chooseLicenses (override, user) name partSection (null . refusal) refusal (concat . Map.elems . obligationsTo . owedUnder) (namedByAny rootFiles) choices
+            -- The code of others a part holds is held to what its licenses ask
+            -- of each audience under how the part is used, as the part's own
+            -- is.
             vendoredOwed :: HeldCode -> Owing
             vendoredOwed held = waiveVendoredSource override (owingTo policy (audiencesUnder override audiences) partSection form (heldModified (changedFilesOf inputs package) modified held) (vendoredCodeLicenses (heldCodeCode held)))
             vendoredProblems = case vendoredResult of
@@ -745,12 +761,14 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
    in maybe (Right Nothing) (uncurry listed) (sectionAndForm inputs (first : rest) use)
 
 -- | In which section what packages of one part put into what is distributed
--- is listed, used the given way, if at all, and in which form it is: what
--- is compiled in is object code; what is loaded is object code, and what is
--- shipped is object code if its outputs in the runtime closure hold any; and
--- either is source as well if those hold scripts, and source alone otherwise,
--- but for what is shipped only compiled into a program of others, which is
--- object code.
+-- is listed, used the given way, if at all, and in which form it is:
+--
+-- * compiled in: object code;
+-- * loaded: object code, and source as well if its outputs hold scripts;
+-- * shipped: object code if its outputs hold any, plus source if they also
+--   hold scripts; object code if it is only compiled into programs of
+--   others; and source otherwise.
+--
 -- Only an extra part is embedded.
 sectionAndForm :: OweInputs -> [Package] -> Use -> Maybe (Section, Form)
 sectionAndForm inputs packages =
@@ -846,6 +864,8 @@ namedByAny rootFiles license = any ((license `elem`) . licensesNamedBy) rootFile
 -- with the choice someone made that still leaves the part listed.
 -- Where no choice is accepted for how it is used, the problems are those of
 -- the one choice there is, or that none is accepted.
+-- Where the chosen licenses are not among the choices, or are not accepted,
+-- the problem is that.
 chooseLicenses ::
   (PartOverride, PartOverride) ->
   Text ->
@@ -877,12 +897,12 @@ chooseLicenses (override, user) name section accepts refusal obligationsBy hasLi
                     ]
                   )
 
--- | The choice licensure takes of those accepted: the one that asks least of
--- us, by what reaches furthest first: the whole of what it is in, then what
--- is ours, then its own source, then its notice, preferring one whose
--- notices the root of its source holds a license file named for, so that
--- what it asks can be done, and of those that ask as much, the one listed
--- first.
+-- | The accepted choice that asks least of us, comparing in turn whether it
+-- asks anything of: the whole it is part of, what is ours, its own source,
+-- and its notice.
+-- For notices, one whose source root holds a license file named for each
+-- license that asks for a notice is preferred.
+-- Ties go to the choice listed first.
 bestChoice :: ([LicenseName] -> Bool) -> ([LicenseName] -> [Obligation]) -> (LicenseName -> Bool) -> NonEmpty [LicenseName] -> Maybe [LicenseName]
 bestChoice accepts obligationsBy hasLicenseFile choices =
   let rank :: [LicenseName] -> (Bool, Bool, Bool, NoticeCost)
@@ -962,8 +982,8 @@ oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
                         refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                       }
 
--- | What the licenses of the code of others that a package whose copyright we
--- hold holds ask, as that code is compiled into what is ours.
+-- | What the licenses of code of other projects ask, where that code is held
+-- by a package whose copyright we hold and is compiled into what is ours.
 -- No clause tells what is compiled in apart by whether it is embedded, so a
 -- mutant that takes it to be embedded is one no test can tell apart.
 {-# ANN heldCodeOwing ("DisableMutation: ConstConstructor" :: String) #-}
@@ -1010,9 +1030,9 @@ changedFilesOf :: OweInputs -> Package -> [Text]
 changedFilesOf inputs package = concat [files | record <- packageChanges package, Just files <- [Map.lookup record (oweInputsChanged inputs)]]
 
 -- | The code of other projects that a part holds: for a Haskell package, a
--- boot library or a crate, as
--- the classification of every foreign file of its source says, and for
--- anything else, as someone who looked through its source declared.
+-- boot library or a crate, as the classification of every foreign file of
+-- its source says, and for anything else, as someone who looked through its
+-- source declared.
 vendoredOf :: Map StorePath ForeignSource -> (PartOverride, PartOverride) -> Package -> Either [OweProblem] [HeldCode]
 vendoredOf foreignSources (override, user) package =
   let name = packageName package
@@ -1023,9 +1043,9 @@ vendoredOf foreignSources (override, user) package =
    in case packageKind package of
         PackageKindHaskell -> classified
         PackageKindBoot -> classified
-        -- A crate without a source of its own is one from a registry or a
-        -- git repository whose vendored source was not found, because
-        -- licensure leaves out the crates of the Rust package's own source.
+        -- licensure leaves out the crates of the Rust package's own source, so
+        -- a crate without a source of its own comes from a registry or git
+        -- repository whose vendored source was not found.
         PackageKindCrate -> maybe (Left [OweProblemCrateSourceUnresolved name]) (const classified) (packageSource package)
         PackageKindNix -> case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
@@ -1038,11 +1058,12 @@ vendoredOf foreignSources (override, user) package =
               | code <- vendoredDeclarationCode declaration
               ]
 
--- | Whose each foreign file of a Haskell package or a crate is, as its
--- classification says: every file must be classified, by the path that
+-- | Whose each foreign file of a Haskell package, boot library or crate is,
+-- as its classification says: every file must be classified, by the path that
 -- classifies it most specifically, so that code another project vendors
 -- inside it can be told apart; no two classes may classify a file as
--- specifically; and every path the user classifies must classify a file.
+-- specifically; and every path the user classifies must be the most specific
+-- match for some file.
 classifyForeign :: Text -> (PartOverride, PartOverride) -> ForeignSource -> Either [OweProblem] [HeldCode]
 classifyForeign name (override, user) source =
   let classification = partOverrideCSources override
@@ -1210,13 +1231,16 @@ unneededTermsProblems manifest packages =
          in isJust (licenseFor license) || Map.lookup name (manifestKnownLicenseTerms manifest) == Just terms || not (Set.member license used)
       ]
 
--- | The parts that ask that the whole of what they are compiled or loaded
--- into is offered under their license, beside a part in that whole, or code
--- of others it holds, whose license may not be: licensure takes everything
--- compiled or loaded into what is distributed as one whole.
--- None is refused where the whole may be under one version of a license that
--- every license in it permits and that one of them asks for, or lets the
--- whole be under instead of itself.
+-- | The parts that ask that the whole of what they are compiled, loaded or
+-- embedded into is offered under their license, beside a part in that whole,
+-- or code of others it holds, whose license may not be: licensure takes
+-- everything compiled, loaded or embedded into what is distributed as one
+-- whole.
+-- A whole is offered under one concrete license, so the candidates are the
+-- known licenses that offer no other versions instead.
+-- Nothing is refused if every license in the whole permits one candidate,
+-- directly or through a later version or a list of compatible licenses such
+-- as the EUPL's appendix.
 -- Whether a license permits that is a question of the form what it covers is
 -- in, which licensure takes the code of others a part holds to be in
 -- wherever the part is.
@@ -1240,10 +1264,6 @@ combinationProblems policy parts =
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
       permittedByEvery :: LicenseName -> Bool
       permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
-      -- What the whole may be under: one version of any license, as a license
-      -- of every version after one lets each part in it take another, which
-      -- every license in it permits, as the EUPL does of the licenses its
-      -- appendix lists, for one.
       underOne = any permittedByEvery (filter (null . License.licenseVersions . licenseUnder policy) knownLicenseNames)
    in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
       | not underOne,
@@ -1254,10 +1274,11 @@ combinationProblems policy parts =
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
       ]
 
--- | The declarations of how we meet what no licenses page can that nothing
--- owed asks for: no part listed, and no part refused, under any choice its
--- licenses leave, so that a declaration such a part needs once it is
--- accepted is not reported as one that can go.
+-- | The policy's declarations of how we meet an obligation no licenses page
+-- can meet, which nothing owes.
+-- Obligations of refused parts under every choice count as owed, so that a
+-- declaration such a part will need once accepted is not reported as one
+-- that can go.
 unneededDeclarationProblems :: Policy -> [OwedPart] -> [Obligation] -> [OweProblem]
 unneededDeclarationProblems policy parts refused =
   let owed = refused ++ concat [obligations | part <- parts, byAudience <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part), obligations <- Map.elems byAudience]
@@ -1339,8 +1360,9 @@ extraPartOwing :: Policy -> Map Text Audience -> PartOverride -> ExtraPart -> Ow
 extraPartOwing policy audiences override part =
   owingTo policy (audiencesUnder override audiences) (extraPartUse part) (extraPartForm override part) ModifiedUnchanged (extraPartLicenses part)
 
--- | A part someone declared owes what its licenses ask under how they say it
--- is used.
+-- | What is wrong with an extra part: that it names no license, that its form
+-- override is unneeded, that a license forbids how it is used, or that an
+-- obligation cannot be met.
 extraPartProblems :: Policy -> Map Text Audience -> OurWork -> (PartOverride, PartOverride) -> ExtraPart -> [OweProblem]
 extraPartProblems policy audiences ourWork (override, user) part =
   let name = extraPartName part
@@ -1365,9 +1387,9 @@ without :: (a -> Bool) -> Map Text [a] -> Map Text [a]
 without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 
 -- | Whether an override says a part does not owe an obligation.
--- Where it says that its source is not owed to those who use what is
--- distributed over a network, 'audiencesUnder' takes none of them to, so that
--- nothing asks for it, and nothing here needs to waive it.
+-- A waived network source needs no handling here: the audiences who use what
+-- is distributed over a network are dropped before obligations are worked
+-- out, so nothing asks for it.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
   (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationShown ShownNotice)
@@ -1394,9 +1416,8 @@ applyObligationsOverride override part =
     Just obligations ->
       part
         { owedPartOwedTo = without (waivedBy obligations) (owedPartOwedTo part),
-          -- The code of others a part holds comes along with the part's
-          -- source, so where that is not owed, it is not owed for that code
-          -- either; the rest of what an override says is about the part.
+          -- Only the source waiver reaches the code of others a part holds;
+          -- the rest of what an override says is about the part.
           owedPartVendored = [code {owedVendoredOwedTo = without (sourceWaivedBy obligations) (owedVendoredOwedTo code)} | code <- owedPartVendored part],
           owedPartOverridden =
             owedPartOverridden part
@@ -1435,7 +1456,8 @@ unneededOverrideProblems manifest derived theirs =
       ]
     ]
 
--- | The user's overrides that match nothing distributed any more.
+-- | The user's overrides, or fields of them, that are about nothing found any
+-- more.
 staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
 staleOverrideProblems manifest inClosure packages grouped heldUsed =
   let applies :: Text -> PartOverride -> Bool
@@ -1508,7 +1530,7 @@ data OweProblem
   | -- | Acts find a part of one name and version, used one way, differently
     -- in what one entry of a licenses page shows.
     OweProblemActsDiffer !Section !Text !Text !(NonEmpty Text)
-  | -- | A problem of one act, by its name, of several.
+  | -- | A problem found by one act, named, when there are several acts.
     OweProblemInAct !Text !OweProblem
   deriving (Show, Eq)
 
@@ -1546,7 +1568,7 @@ renderOweProblem = \case
   OweProblemUnlicensed name ->
     unwords [concat [Text.unpack name, ":"], "it is part of what is distributed, but states no license, so say in its licenses which it is under."]
   OweProblemUnknownPath path ->
-    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is no output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]
+    unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack name, ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->
@@ -1554,9 +1576,9 @@ renderOweProblem = \case
   OweProblemCSourcesWithoutC name ->
     unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it compiles no foreign sources, so they can go."]
   OweProblemStale name ->
-    unwords [concat [Text.unpack name, ":"], "it is overridden, but is not part of what is distributed any more, or not of the versions and outputs the override is about, so the override can go."]
+    unwords [concat [Text.unpack name, ":"], "it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go."]
   OweProblemStaleCSources name ->
-    unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it is no Haskell package or crate that is used any more, so they can go."]
+    unwords [concat [Text.unpack name, ":"], "its cSources are classified, but it is not a Haskell package, boot library or crate that is used any more, so they can go."]
   OweProblemDuplicateName use name version ->
     unwords [concat [Text.unpack name, ":"], "more than one", Text.unpack (renderSection use), "part has this name and version", concat [Text.unpack version, ","], "which a licenses page could not tell apart, so rename the extra part among them."]
   OweProblemUseUnneeded name use ->
@@ -1597,7 +1619,7 @@ renderOweProblem = \case
   OweProblemVendoredUnlicensed name code ->
     unwords [concat [Text.unpack name, ":"], "the code of", Text.unpack code, "it holds names no license, so say under which it is."]
   OweProblemStaleVendored name ->
-    unwords [concat [Text.unpack name, ":"], "its vendored code is declared, but it is no part used any more, or a Haskell package or crate, whose cSources say that, so it can go."]
+    unwords [concat [Text.unpack name, ":"], "its vendored code is declared, but it is not a part used any more, or it is a Haskell package, boot library or crate, whose cSources say that, so it can go."]
   OweProblemNoChoiceAccepted name use choices ->
     unwords
       ( [concat [Text.unpack name, ":"], "it is", renderUsedAs use, "and its licenses leave choices none of which is accepted for that:", concat [intercalateChoices (map fst choices), "."]]
@@ -1689,8 +1711,7 @@ renderDeclared obligation = concat ["policy.declared.", Text.unpack (fromMaybe (
 {-# ANN renderRefusal ("DisableMutations" :: String) #-}
 
 -- | Why code under a license may not be part of a whole, citing the clauses
--- that permit it to be part of others, as what follows "which may not be:"
--- in a sentence.
+-- that permit it to be part of others, phrased to complete a sentence.
 renderRefusal :: Refusal -> String
 renderRefusal refusal =
   let license = Text.unpack (renderLicenseName (refusalLicense refusal))
@@ -1706,19 +1727,21 @@ renderRefusal refusal =
         [] -> unwords ["no clause of", license, "permits that"]
         grants -> unwords [license, "permits that only under", List.intercalate ", or under " (map renderGrant grants)]
 
--- | Whether a store path is named for an extra part, or for an output of it,
--- by its name and version, as what nixpkgs builds is named, so that a part no
--- package of nixpkgs is found for, such as one spliced into another, can be
--- said to be one.
+-- | Whether a store path is named, the way nixpkgs names what it builds, for
+-- an extra part or one of its outputs.
+-- This lets the user account for a store path that no nixpkgs package is
+-- found for, such as one spliced into another, by declaring it as an extra
+-- part.
 namesExtraPart :: ExtraPart -> StorePath -> Bool
 namesExtraPart part path =
   let named = Text.concat [extraPartName part, "-", extraPartVersion part]
       name = Text.drop 1 (Text.dropWhile (/= '-') (Text.takeWhileEnd (/= '/') (unStorePath path)))
    in name == named || Text.isPrefixOf (Text.concat [named, "-"]) name
 
--- | What code of others a part holds, but where it is only run, as a service,
--- none where no one has looked, which only a network clause, which the code of
--- others a package holds is taken to be under none of, would ask anything of.
+-- | What code of others a part holds, except that where the act only runs it
+-- as a service and no one has looked, it holds none.
+-- Only a network clause would ask anything of a part that is only run, and
+-- the code of others a package holds is taken to be under no network clause.
 unseenWhereRun :: Map Text Audience -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
 unseenWhereRun audiences found =
   let unseen :: OweProblem -> Bool
