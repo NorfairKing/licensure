@@ -15,8 +15,6 @@ import OptEnvConf
 import Path
 import Paths_licensure (version)
 
--- Only --help shows this description, and no test runs the program.
-{-# ANN getInstructions ("DisableMutations" :: String) #-}
 getInstructions :: IO Instructions
 getInstructions = runSettingsParser version "Check the licenses of what a set of Nix packages distributes, in two stages: what we owe, and whether we pay it."
 
@@ -55,8 +53,6 @@ data ObligationsSettings = ObligationsSettings
     obligationsSettingsOutFile :: !(Path Abs File)
   }
 
--- [check:ref GoldenDocumentation]
-{-# ANN parseObligationsSettings ("DisableMutations" :: String) #-}
 parseObligationsSettings :: Parser ObligationsSettings
 parseObligationsSettings = do
   manifestFile <-
@@ -90,8 +86,6 @@ data FulfilSettings = FulfilSettings
     fulfilSettingsOutFile :: !(Path Abs File)
   }
 
--- [check:ref GoldenDocumentation]
-{-# ANN parseFulfilSettings ("DisableMutations" :: String) #-}
 parseFulfilSettings :: Parser FulfilSettings
 parseFulfilSettings = do
   obligationsFile <-
@@ -135,8 +129,6 @@ data UnpackSettings = UnpackSettings
     unpackSettingsOutDir :: !(Path Abs Dir)
   }
 
--- [check:ref GoldenDocumentation]
-{-# ANN parseUnpackSettings ("DisableMutations" :: String) #-}
 parseUnpackSettings :: Parser UnpackSettings
 parseUnpackSettings = do
   manifestFile <-
@@ -179,8 +171,6 @@ data ExtractSettings = ExtractSettings
     extractSettingsOutDir :: !(Path Abs Dir)
   }
 
--- [check:ref GoldenDocumentation]
-{-# ANN parseExtractSettings ("DisableMutations" :: String) #-}
 parseExtractSettings :: Parser ExtractSettings
 parseExtractSettings = do
   sourcesDir <- sourcesDirSetting
@@ -206,8 +196,6 @@ data GeneratedSettings = GeneratedSettings
     generatedSettingsOutFile :: !(Path Abs File)
   }
 
--- [check:ref GoldenDocumentation]
-{-# ANN parseGeneratedSettings ("DisableMutations" :: String) #-}
 parseGeneratedSettings :: Parser GeneratedSettings
 parseGeneratedSettings = do
   derivationsFile <-
