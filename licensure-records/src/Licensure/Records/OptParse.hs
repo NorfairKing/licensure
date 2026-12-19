@@ -191,6 +191,7 @@ data CargoSourcesSettings = CargoSourcesSettings
     cargoSourcesSettingsBuildFeatures :: !(Maybe Text),
     cargoSourcesSettingsNoDefaultFeatures :: !(Maybe Text),
     cargoSourcesSettingsExtraArgs :: !(Maybe Text),
+    cargoSourcesSettingsBuildFlags :: !(Maybe Text),
     cargoSourcesSettingsBuildTop :: !Text,
     cargoSourcesSettingsCargoDeps :: !(Maybe Text),
     cargoSourcesSettingsCargoVendorDir :: !(Maybe Text),
@@ -211,6 +212,7 @@ parseCargoSourcesSettings = do
   buildFeatures <- optionalText "cargo-build-features" "The cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it"
   noDefaultFeatures <- optionalText "cargo-build-no-default-features" "The cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it"
   extraArgs <- optionalText "cargo-extra-args" "The cargoExtraArgs of the package, as crane sets it"
+  buildFlags <- optionalText "cargo-build-flags" "The cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it"
   buildTop <-
     setting
       [ help "The top of the build",
@@ -249,6 +251,7 @@ parseCargoSourcesSettings = do
         cargoSourcesSettingsBuildFeatures = buildFeatures,
         cargoSourcesSettingsNoDefaultFeatures = noDefaultFeatures,
         cargoSourcesSettingsExtraArgs = extraArgs,
+        cargoSourcesSettingsBuildFlags = buildFlags,
         cargoSourcesSettingsBuildTop = buildTop,
         cargoSourcesSettingsCargoDeps = cargoDeps,
         cargoSourcesSettingsCargoVendorDir = cargoVendorDir,

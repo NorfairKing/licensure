@@ -355,6 +355,17 @@ let
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
 
+  # A Rust program whose build turns on a feature, and with it an optional
+  # dependency, in the flags it passes to cargo build alone.
+  featured = pkgs.rustPlatform.buildRustPackage {
+    pname = "featured";
+    version = "0.1.0";
+    src = ./fixtures/featured;
+    cargoLock.lockFile = ./fixtures/featured/Cargo.lock;
+    cargoBuildFlags = [ "--features=extra" ];
+    meta.license = lib.licenses.mit;
+  };
+
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
   perlTermsTool = tool.overrideAttrs (old: {
     meta = old.meta // { license = with lib.licenses; [ artistic1 gpl1Plus ]; };
@@ -587,6 +598,10 @@ let
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
     "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '.files == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
+      touch $out
+    '';
+    "cargo-features/build-flags" = pkgs.runCommand "build-flags" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}
       touch $out
     '';
     "modified-by-hooks/idle.json" = obligationsOf {

@@ -86,6 +86,9 @@
     [34mThe cargoExtraArgs of the package, as crane sets it[m
     option: [37m--cargo-extra-args[m [33mSTR[m
     
+    [34mThe cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it[m
+    option: [37m--cargo-build-flags[m [33mSTR[m
+    
     [34mThe top of the build[m
     option: [37m--build-top[m [33mPATH[m
     
@@ -195,6 +198,7 @@
       [37m--cargo-build-features[m            [34mThe cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it[m                    
       [37m--cargo-build-no-default-features[m [34mThe cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it[m           
       [37m--cargo-extra-args[m                [34mThe cargoExtraArgs of the package, as crane sets it[m                                            
+      [37m--cargo-build-flags[m               [34mThe cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it[m                       
       [37m--build-top[m                       [34mThe top of the build[m                                                                           
       [37m--cargo-deps[m                      [34mThe cargoDeps of the package, as nixpkgs' buildRustPackage sets it[m                             
       [37m--cargo-vendor-dir[m                [34mThe cargoVendorDir of the package, as crane sets it[m                                            

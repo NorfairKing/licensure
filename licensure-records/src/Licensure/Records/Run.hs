@@ -186,7 +186,8 @@ runCargoSources settings = do
           CargoFeatures
             { cargoFeaturesBuildFeatures = cargoSourcesSettingsBuildFeatures settings,
               cargoFeaturesNoDefaultFeatures = cargoSourcesSettingsNoDefaultFeatures settings,
-              cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings
+              cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings,
+              cargoFeaturesBuildFlags = cargoSourcesSettingsBuildFlags settings
             }
   output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (concat [["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)], map Text.unpack flags])))
   case JSON.eitherDecode output of
