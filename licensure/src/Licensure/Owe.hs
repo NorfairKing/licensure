@@ -343,7 +343,7 @@ owedInAct manifest inputs =
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
       overrideOf :: Package -> (PartOverride, PartOverride)
-      overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (closureOutputs inClosure package)
+      overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (partClosureOutputs inClosure (manifestPackages manifest) package)
       -- What an act only runs owes nothing but under a network clause.
       -- What it is built with, and puts nothing of its own into, is taken to
       -- be under no network clause, so nobody needs to say how such a package
@@ -496,6 +496,12 @@ resolveGraph inClosure packages =
 -- | The names of the outputs of a package that are in the runtime closure.
 closureOutputs :: Set StorePath -> Package -> [Text]
 closureOutputs inClosure package = [outputName output | output <- packageOutputs package, Set.member (outputPath output) inClosure]
+
+-- | The names of the outputs in the runtime closure of the part a package
+-- makes: those of every package of its name and version, because one of them
+-- may hold outputs the others do not.
+partClosureOutputs :: Set StorePath -> [Package] -> Package -> [Text]
+partClosureOutputs inClosure packages package = concatMap (closureOutputs inClosure) (filter ((== nameAndVersion package) . nameAndVersion) packages)
 
 -- | The override of a part that applies to this version and these outputs,
 -- paired with the user's entry alone.
@@ -1462,7 +1468,7 @@ staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmp
 staleOverrideProblems manifest inClosure packages grouped heldUsed =
   let applies :: Text -> PartOverride -> Bool
       applies name override =
-        any (\package -> packageName package == name && appliesTo (packageVersion package) (closureOutputs inClosure package) override) packages
+        any (\package -> packageName package == name && appliesTo (packageVersion package) (partClosureOutputs inClosure packages package) override) packages
           || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
       usedAs :: Text -> [Package]
       usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone] ++ [package | package <- heldUsed, packageName package == name]

@@ -1801,6 +1801,25 @@ spec = do
             OweProblemForbidden "versioned" Nothing "recipients" (LicenseNameOther "unfree-v2") (ActRun :| [ActConvey])
           ]
 
+    it "applies an override about some outputs to no package of the part where another output of the part is in the closure, whichever package holds it" $ do
+      let lib = (cLibrary "foo") {packageKey = "/drv/foo-lib", packageOutputs = [Output "lib" (StorePath "/nix/store/h-foo-1-lib")]}
+      let bin = (cLibrary "foo") {packageKey = "/drv/foo-bin", packageOutputs = [Output "bin" (StorePath "/nix/store/h-foo-1-bin")]}
+      let manifest =
+            emptyManifest
+              { manifestParts =
+                  Map.singleton
+                    "foo"
+                    declaredNone
+                      { partOverrideOnlyOutputs = Just ["lib"],
+                        partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "Its library shows no notice.")
+                      }
+              }
+      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-foo-1-lib", StorePath "/nix/store/h-foo-1-bin"]}
+      run manifest {manifestPackages = [lib, bin]} inputs
+        `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
+      run manifest {manifestPackages = [bin, lib]} inputs
+        `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
+
     it "reports an override of the user's that is about no version or output found" $
       run
         emptyManifest
