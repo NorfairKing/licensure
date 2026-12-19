@@ -137,6 +137,7 @@ spec = do
                 OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
                 OweProblemCopyrightHeldUnneeded "a",
                 OweProblemFormUnneeded "a" FormBoth,
+                OweProblemNotForExtraPart "a" ("use" :| []),
                 OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
                 OweProblemInAct "cache" (OweProblemUnlicensed "a")
               ]
@@ -653,6 +654,8 @@ spec = do
               OweProblemFormUnneeded "a" FormSource,
               OweProblemFormUnneeded "a" FormObject,
               OweProblemFormUnneeded "a" FormBoth,
+              OweProblemNotForExtraPart "a" ("use" :| []),
+              OweProblemNotForExtraPart "a" ("onlyOutputs" :| ["licenses", "choice", "use"]),
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
               OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["its form"]),
               OweProblemInAct "cache" (OweProblemUnlicensed "a")
@@ -761,6 +764,7 @@ spec = do
                     crate "crate:/drv/app:c" "c",
                     (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = DistributionGiven},
                     crate "crate:/drv/other:d" "d",
+                    (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
                     package "/drv/elsewhere" "elsewhere" [],
                     (package "/drv/sourced" "sourced" [])
                       { packageSources = [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-elsewhere"],
@@ -774,16 +778,17 @@ spec = do
               { actRoots = ["/drv/app"],
                 actDelivery = DeliveryService,
                 actTo = "developers" :| [],
-                actFound = ["/drv/app", "/drv/lib"],
+                actFound = ["/drv/app", "/drv/lib", "/drv/mine"],
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
-      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
+      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-mine", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
       let loads =
             Map.fromList
               [ (StorePath "/nix/store/h-app", Set.singleton (StorePath "/nix/store/h-lib")),
                 (StorePath "/nix/store/h-lib", Set.singleton (StorePath "/nix/store/h-into-lib")),
                 (StorePath "/nix/store/h-ours", Set.singleton (StorePath "/nix/store/h-into-ours")),
+                (StorePath "/nix/store/h-mine", Set.singleton (StorePath "/nix/store/h-into-mine")),
                 (StorePath "/nix/store/h-other", Set.singleton (StorePath "/nix/store/h-into-other"))
               ]
       actView manifest inputs loads "release" act closure [StorePath "/nix/store/h-generated", StorePath "/nix/store/h-built-only"]
@@ -815,19 +820,20 @@ spec = do
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
                         },
+                      (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
                       package "/drv/elsewhere" "elsewhere" []
                     ]
                 },
             actViewInputs =
               inputs
                 { oweInputsClosure = filter (`notElem` [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]) closure,
-                  oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours"]
+                  oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours", StorePath "/nix/store/h-into-mine"]
                 }
           }
       -- An act that gives copies holds only what its walk finds, so it
       -- takes up nothing else whose outputs are in its closure.
       map packageName (manifestPackages (actViewManifest (actView manifest inputs loads "release" act {actDelivery = DeliveryCopies} closure [])))
-        `shouldBe` ["app", "lib", "x", "y", "b", "c"]
+        `shouldBe` ["app", "lib", "x", "y", "b", "c", "mine"]
 
   describe "obligationsOf" $ do
     let noInputs =
@@ -1499,21 +1505,21 @@ spec = do
               ]
           )
 
-    it "lists packages of one name and version whose copyright is held as one part, in the form of what all their outputs hold" $
+    it "lists packages of one name and version whose copyright is held as one part, built from the source of any of them, in the form of what all their outputs hold" $
       alone
         emptyManifest
           { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
             manifestPackages =
-              [ (package "ours" "1" [])
-                  { packageOurs = OwnershipOurs,
-                    packageDistributed = DistributionGiven
-                  },
-                (package "ours" "1" [])
+              [ (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
                   { packageKey = "/drv/ours-1-copy",
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-1-copy")],
                     packageSource = Nothing,
                     packageSources = [],
                     packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven
                   }
               ],
@@ -1527,7 +1533,7 @@ spec = do
           }
         `shouldBe` Right
           ( Obligations
-              [ (owed "ours" "1" SectionStatic [] [])
+              [ (owed "ours" "1" SectionStatic [LicenseNameMIT] [])
                   { owedPartForm = FormBoth,
                     owedPartVendored = [OwedVendored "z" [LicenseNameZlib] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
@@ -1801,6 +1807,33 @@ spec = do
             OweProblemForbidden "versioned" Nothing "recipients" (LicenseNameOther "unfree-v2") (ActRun :| [ActConvey])
           ]
 
+    it "applies an override about some outputs to no package of the part where another output of the part is in the closure, whichever package holds it" $ do
+      let lib =
+            (cLibrary "foo")
+              { packageKey = "/drv/foo-lib",
+                packageOutputs = [Output "lib" (StorePath "/nix/store/h-foo-1-lib")]
+              }
+      let bin =
+            (cLibrary "foo")
+              { packageKey = "/drv/foo-bin",
+                packageOutputs = [Output "bin" (StorePath "/nix/store/h-foo-1-bin")]
+              }
+      let manifest =
+            emptyManifest
+              { manifestParts =
+                  Map.singleton
+                    "foo"
+                    declaredNone
+                      { partOverrideOnlyOutputs = Just ["lib"],
+                        partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "Its library shows no notice.")
+                      }
+              }
+      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-foo-1-lib", StorePath "/nix/store/h-foo-1-bin"]}
+      run manifest {manifestPackages = [lib, bin]} inputs
+        `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
+      run manifest {manifestPackages = [bin, lib]} inputs
+        `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
+
     it "reports an override of the user's that is about no version or output found" $
       run
         emptyManifest
@@ -1816,7 +1849,7 @@ spec = do
                   ( "e",
                     emptyPartOverride
                       { partOverrideVersions = Just ["1"],
-                        partOverrideLicenses = Just [LicenseNameMIT]
+                        partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")
                       }
                   ),
                   ("f", emptyPartOverride {partOverrideVersions = Just ["2"]})
@@ -1825,6 +1858,36 @@ spec = do
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left [OweProblemForbidden "s" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey]), OweProblemStale "f", OweProblemStale "s"]
+
+    it "reports what the user's entry of an extra part says that an extra part does not take, unless a package of its name is found" $
+      run
+        emptyManifest
+          { manifestPackages = [package "both" "1" [ExpressionLeaf LicenseNameMIT]],
+            manifestParts =
+              Map.fromList
+                [ ( "bulma",
+                    emptyPartOverride
+                      { partOverrideOnlyOutputs = Just ["out"],
+                        partOverrideLicenses = Just [LicenseNameGPL3Only],
+                        partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "MIT."),
+                        partOverrideUse = Just (UseOverride UseStatic "It is compiled in."),
+                        partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")
+                      }
+                  ),
+                  ("other", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "It is compiled in.")}),
+                  ("both", emptyPartOverride {partOverrideLicenses = Just [LicenseNameISC]})
+                ],
+            manifestExtraParts =
+              [ ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionEmbedded,
+                ExtraPart "other" "1" [LicenseNameMIT] SectionEmbedded,
+                ExtraPart "both" "2" [LicenseNameMIT] SectionEmbedded
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-both-1"]}
+        `shouldBe` Left
+          [ OweProblemNotForExtraPart "bulma" ("onlyOutputs" :| ["licenses", "choice", "use"]),
+            OweProblemNotForExtraPart "other" ("use" :| [])
+          ]
 
     it "takes what licensure knows where the user overrides nothing, and each thing the user says of a part over what licensure knows of it" $
       run
@@ -3410,7 +3473,7 @@ spec = do
           { manifestExtraParts = [ExtraPart "e" "1" [LicenseNameCC0] SectionEmbedded],
             manifestParts =
               Map.fromList
-                [ ("e", emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}),
+                [ ("e", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")}),
                   ("nothing", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }
@@ -4037,6 +4100,40 @@ spec = do
               Refusal
                 { refusalLicense = LicenseNameOpenSSL,
                   refusalGrants = []
+                }
+          ]
+
+    it "refuses each part in the whole that what of ours an act gives asks to be offered under its license, but not what else it gives, nor for a program of others it gives, nor for what is only shipped" $
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = declaring gplDeclared,
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameGPL2Only])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "viewer" "1" [ExpressionLeaf LicenseNameApache2])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "theirs" "1" [ExpressionLeaf LicenseNameGPL2Only]) {packageDistributed = DistributionGiven},
+                (package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only]) {packageOurs = OwnershipOurs},
+                package "lib" "1" [ExpressionLeaf LicenseNameApache2]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-viewer-1", "/nix/store/h-theirs-1", "/nix/store/h-tool-1", "/nix/store/h-lib-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "app"
+              LicenseNameGPL2Only
+              "lib"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
                 }
           ]
 
@@ -4761,3 +4858,84 @@ spec = do
         `shouldBe` Right (Obligations [])
       obligationsOf [view "without" [], view "also-without" []]
         `shouldBe` Left [OweProblemCSourcesWithoutC "ours"]
+
+    it "lists a part whose choice one act needs alike in an act where that choice is the one licensure takes, owing what each act owes" $ do
+      let licenses = ExpressionOr (ExpressionLeaf LicenseNameGPL3Only) (ExpressionLeaf LicenseNameMIT :| [])
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "dual" "1" [licenses]],
+                manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")}
+              }
+      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "sold",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "hosted",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}},
+              actViewInputs = inputs
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "dual" "1" SectionShipped [LicenseNameMIT] [])
+                  { owedPartChosenFrom = Just licenses,
+                    owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
+                    owedPartOverridden = [Overridden "choice" (Just "We take MIT.")]
+                  }
+              ]
+          )
+
+    it "lists a part whose form one act needs alike in an act where that form is the one licensure finds, owing what each act owes" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
+              }
+      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "with-scripts",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients},
+              actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [])
+                  { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "form" (Just "It is a program.")]
+                  }
+              ]
+          )
+
+    it "lists a part whose classification of foreign files one act needs alike in acts where some of it classifies nothing, owing what each act owes" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [static "lib"],
+                manifestParts = Map.singleton "lib" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c", "d.c"] [] [])}
+              }
+      let view :: Text -> [Text] -> ActView
+          view name files =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest {manifestAudiences = Map.singleton name recipients},
+                actViewInputs = withSources manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
+              }
+      obligationsOf [view "all" ["c.c", "d.c"], view "some" ["c.c"], view "none" []]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [])
+                  { owedPartOwedTo = Map.fromList [(name, [ObligationShown ShownNotice]) | name <- ["all", "none", "some"]],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
