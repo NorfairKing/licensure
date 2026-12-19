@@ -1918,6 +1918,49 @@ spec = do
             OweProblemForbidden "versioned" Nothing "recipients" (LicenseNameOther "unfree-v2") (ActRun :| [ActConvey])
           ]
 
+    it "applies an override about some outputs to a part where no other output of it is in the closure, though another part of that name and version, used another way, has one there" $ do
+      let shipped =
+            (cLibrary "xz")
+              { packageKey = "/drv/xz-shipped",
+                packageDistributed = DistributionGiven,
+                packageOutputs = [Output "bin" (StorePath "/nix/store/h-xz-1-bin"), Output "out" (StorePath "/nix/store/h-xz-1")]
+              }
+      let loaded =
+            (cLibrary "xz")
+              { packageKey = "/drv/xz-loaded",
+                packageOutputs = [Output "bin" (StorePath "/nix/store/h-other-xz-1-bin"), Output "out" (StorePath "/nix/store/h-other-xz-1")]
+              }
+      let manifest =
+            emptyManifest
+              { manifestPackages = [shipped, loaded],
+                manifestParts =
+                  Map.singleton
+                    "xz"
+                    emptyPartOverride
+                      { partOverrideOnlyOutputs = Just ["out"],
+                        partOverrideLicenses = Just [LicenseNameISC],
+                        partOverrideReason = Just "Its library is ISC."
+                      },
+                manifestKnown = Map.singleton "xz" declaredNone
+              }
+      run
+        manifest
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-xz-1-bin", StorePath "/nix/store/h-xz-1", StorePath "/nix/store/h-other-xz-1"],
+            oweInputsLinked = Set.singleton (StorePath "/nix/store/h-other-xz-1")
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "xz" "1" SectionDynamic [LicenseNameISC] [ObligationShown ShownNotice])
+                  { owedPartOverridden =
+                      [ Overridden "licenses" (Just "Its library is ISC."),
+                        Overridden "vendored" (Just "Looked through.")
+                      ]
+                  },
+                (owed "xz" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "vendored" (Just "Looked through.")]}
+              ]
+          )
+
     it "applies an override about some outputs to no package of the part where another output of the part is in the closure, whichever package holds it" $ do
       let lib =
             (cLibrary "foo")

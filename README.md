@@ -285,7 +285,8 @@ licenses = pkgs.licensure.licenses {
   parts = {
     some-c-library = {
       # The versions and outputs the entry is about, if not all; it applies
-      # only where no other output of the part is in the runtime closure.
+      # only where no other output of the part is in the runtime closure, of
+      # any package of its name and version found used the same way.
       versions = [ "1.2.3" ];                               # default: all
       onlyOutputs = [ "lib" ];                              # default: all
       # Where nixpkgs is wrong about its licenses, such as for code that carries

@@ -370,8 +370,15 @@ owedInAct manifest inputs =
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
+      -- How the walk and the dynamic loader find a package used, before any
+      -- entry says otherwise, which tells which packages make one part for
+      -- what an entry about some outputs applies to.
+      foundUse :: Package -> Derived
+      foundUse = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (filter (\package -> not (Map.member (packageName package) (manifestCopyrightHeld manifest))) (manifestPackages manifest))
+      partOutputs :: Package -> [Text]
+      partOutputs = partClosureOutputs inClosure foundUse (manifestPackages manifest)
       overrideOf :: Package -> (PartOverride, PartOverride)
-      overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (partClosureOutputs inClosure (manifestPackages manifest) package)
+      overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (partOutputs package)
       -- What an act only runs owes nothing but under a network clause.
       -- What it is built with, and puts nothing of its own into, is taken to
       -- be under no network clause, so nobody needs to say how such a package
@@ -472,7 +479,7 @@ owedInAct manifest inputs =
             unneededOurPaths,
             unneededCopyrightHeld,
             unneededTermsProblems manifest packages,
-            staleOverrideProblems manifest inClosure packages grouped heldUsed,
+            staleOverrideProblems manifest partOutputs packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
             combinationProblems policy listed,
@@ -551,10 +558,17 @@ closureOutputs :: Set StorePath -> Package -> [Text]
 closureOutputs inClosure package = [outputName output | output <- packageOutputs package, Set.member (outputPath output) inClosure]
 
 -- | The names of the outputs in the runtime closure of the part a package
--- makes: those of every package of its name and version, because one of them
--- may hold outputs the others do not.
-partClosureOutputs :: Set StorePath -> [Package] -> Package -> [Text]
-partClosureOutputs inClosure packages package = concatMap (closureOutputs inClosure) (filter ((== nameAndVersion package) . nameAndVersion) packages)
+-- makes: those of every package of its name and version found used the same
+-- way, given how each is found used, because one of them may hold outputs
+-- the others do not.
+-- A package of that name and version found used another way, such as the
+-- programs of another build of a library that is only loaded, is another
+-- part, whose outputs say nothing of this one.
+partClosureOutputs :: Set StorePath -> (Package -> Derived) -> [Package] -> Package -> [Text]
+partClosureOutputs inClosure foundUse packages package =
+  concatMap
+    (closureOutputs inClosure)
+    (filter (\other -> nameAndVersion other == nameAndVersion package && foundUse other == foundUse package) packages)
 
 -- | The override of a part that applies to this version and these outputs,
 -- paired with the user's entry alone.
@@ -1784,11 +1798,11 @@ unneededOverrideProblems manifest derived theirs =
 
 -- | The user's overrides, or fields of them, that are about nothing found any
 -- more, or about nothing an extra part has.
-staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
-staleOverrideProblems manifest inClosure packages grouped heldUsed =
+staleOverrideProblems :: Manifest -> (Package -> [Text]) -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
+staleOverrideProblems manifest partOutputs packages grouped heldUsed =
   let applies :: Text -> PartOverride -> Bool
       applies name override =
-        any (\package -> packageName package == name && appliesTo (packageVersion package) (partClosureOutputs inClosure packages package) override) packages
+        any (\package -> packageName package == name && appliesTo (packageVersion package) (partOutputs package) override) packages
           || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
       usedAs :: Text -> [Package]
       usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone] ++ [package | package <- heldUsed, packageName package == name]
