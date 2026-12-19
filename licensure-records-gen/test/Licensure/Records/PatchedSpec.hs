@@ -142,11 +142,11 @@ spec = do
         readable <- executableOf <$> Files.getFileStatus path
         Files.setFileMode path 0o744
         runnable <- executableOf <$> Files.getFileStatus path
-        (readable, runnable) `shouldBe` (NotExecutable, Executable)
+        (readable, runnable) `shouldBe` (ExecutableForbidden, ExecutableAllowed)
 
   describe "modeChangeDiff" $
     it "names a file the build makes executable or not without changing it, as git does" $
-      [modeChangeDiff "run.sh" NotExecutable Executable, modeChangeDiff "run.sh" Executable NotExecutable]
+      [modeChangeDiff "run.sh" ExecutableForbidden ExecutableAllowed, modeChangeDiff "run.sh" ExecutableAllowed ExecutableForbidden]
         `shouldBe` [ "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n",
                      "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n"
                    ]

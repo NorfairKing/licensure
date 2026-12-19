@@ -108,9 +108,9 @@ runPatched settings = do
   pristineRootDir <- do
     pristineRoot <- pristineRootIn workDir
     case change of
-      RootInside dir -> (pristineRoot </>) <$> parseRelDir (Text.unpack dir)
-      RootSame -> pure pristineRoot
-      RootElsewhere -> pure pristineRoot
+      RootChangeInside dir -> (pristineRoot </>) <$> parseRelDir (Text.unpack dir)
+      RootChangeSame -> pure pristineRoot
+      RootChangeElsewhere -> pure pristineRoot
   mapM_ ensureDir (patchedSettingsOutputDirs settings)
   let fingerprintsIn :: Text -> IO (Map Text Text)
       fingerprintsIn fingerprintsName = do
@@ -121,9 +121,9 @@ runPatched settings = do
           Right fingerprints -> pure fingerprints
   unpackedRoot <- fingerprintsIn "unpacked"
   let unpacked = case change of
-        RootInside dir -> insideDirectory dir unpackedRoot
-        RootSame -> unpackedRoot
-        RootElsewhere -> unpackedRoot
+        RootChangeInside dir -> insideDirectory dir unpackedRoot
+        RootChangeSame -> unpackedRoot
+        RootChangeElsewhere -> unpackedRoot
   patched <- fingerprintsOf workDir rootDir
   -- Either is missing where the patch phase of the package runs no hooks.
   before <- forgivingAbsence (fingerprintsIn "before-patches")

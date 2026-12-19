@@ -144,16 +144,16 @@ emptyFileDiff path = \case
 
 -- | Whether a file's owner may execute it.
 data Executable
-  = Executable
-  | NotExecutable
+  = ExecutableAllowed
+  | ExecutableForbidden
   deriving (Show, Eq)
 
 -- | Whether the owner of a file, as its status says, may execute it.
 executableOf :: Files.FileStatus -> Executable
 executableOf status =
   if Files.intersectFileModes (Files.fileMode status) Files.ownerExecuteMode == Files.nullFileMode
-    then NotExecutable
-    else Executable
+    then ExecutableForbidden
+    else ExecutableAllowed
 
 -- | The diff of a file whose contents the build left as they were but whose
 -- owner it allowed or forbade to execute it, as git writes that.
@@ -161,8 +161,8 @@ modeChangeDiff :: Text -> Executable -> Executable -> SB.ByteString
 modeChangeDiff path before after =
   let mode :: Executable -> String
       mode = \case
-        Executable -> "100755"
-        NotExecutable -> "100644"
+        ExecutableAllowed -> "100755"
+        ExecutableForbidden -> "100644"
    in TE.encodeUtf8
         ( Text.pack
             ( unlines

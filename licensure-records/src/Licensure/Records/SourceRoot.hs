@@ -23,12 +23,12 @@ import qualified Data.Text as Text
 -- | How the source root of a build relates to the one unpacking alone left.
 data RootChange
   = -- | It is that one.
-    RootSame
+    RootChangeSame
   | -- | It is the directory at this path inside that one.
-    RootInside !Text
+    RootChangeInside !Text
   | -- | It is one that unpacking alone did not leave, such as where a hook
     -- renamed it, so the two can only be compared as they are.
-    RootElsewhere
+    RootChangeElsewhere
   deriving (Show, Eq)
 
 -- | How the source root of a build relates to the one unpacking alone left,
@@ -36,12 +36,12 @@ data RootChange
 rootChange :: Text -> Text -> RootChange
 rootChange unpacked built =
   case (componentsOf unpacked, componentsOf built) of
-    _ | unpacked == built -> RootSame
+    _ | unpacked == built -> RootChangeSame
     (Just unpackedComponents, Just builtComponents)
-      | unpackedComponents == builtComponents -> RootSame
+      | unpackedComponents == builtComponents -> RootChangeSame
       | unpackedComponents == take (length unpackedComponents) builtComponents ->
-          RootInside (Text.intercalate "/" (drop (length unpackedComponents) builtComponents))
-    _ -> RootElsewhere
+          RootChangeInside (Text.intercalate "/" (drop (length unpackedComponents) builtComponents))
+    _ -> RootChangeElsewhere
 
 -- | The directory inside its source that a build builds, where that is not
 -- the root of the source, given the sourceRoot of unpacking alone and that of

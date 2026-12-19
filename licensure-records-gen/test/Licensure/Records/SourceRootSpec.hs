@@ -11,15 +11,15 @@ spec = do
   describe "rootChange" $ do
     it "takes the source root to be the one unpacking left where the build's is that one, however it is spelt" $
       map (uncurry rootChange) [("source", "source"), ("source", "./source/"), ("/build/abs", "/build/abs"), ("", ".")]
-        `shouldBe` [RootSame, RootSame, RootSame, RootSame]
+        `shouldBe` [RootChangeSame, RootChangeSame, RootChangeSame, RootChangeSame]
 
     it "finds the directory inside the one unpacking left that a hook after unpacking moves the source root to" $
       map (uncurry rootChange) [("source", "source/sub"), ("source", "source/sub/deeper/"), ("", "./sub")]
-        `shouldBe` [RootInside "sub", RootInside "sub/deeper", RootInside "sub"]
+        `shouldBe` [RootChangeInside "sub", RootChangeInside "sub/deeper", RootChangeInside "sub"]
 
     it "compares the source roots as they are where the build's is not inside the one unpacking left" $
       map (uncurry rootChange) [("tool", "source"), ("source/sub", "source"), ("source", "/build/source/sub"), ("/build/source", "/build/source/sub")]
-        `shouldBe` [RootElsewhere, RootElsewhere, RootElsewhere, RootElsewhere]
+        `shouldBe` [RootChangeElsewhere, RootChangeElsewhere, RootChangeElsewhere, RootChangeElsewhere]
 
   describe "sourceSubdir" $ do
     it "finds no directory inside the source where the build builds the directory unpacking created" $
