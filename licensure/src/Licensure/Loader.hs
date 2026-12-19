@@ -99,7 +99,11 @@ renderLoadProblem = \case
 -- | A file to trace, with the DT_RPATH it inherits from what loaded it and the
 -- default directories to search last: those of the program interpreter.
 data Pending = Pending
-  { pendingFile :: !(Path Abs File),
+  { -- | Where it was found, whose directory is its $ORIGIN, as glibc takes
+    -- the origin of a library from the path it opened rather than from the
+    -- file a link there leads to.
+    pendingPath :: !(Path Abs File),
+    pendingFile :: !(Path Abs File),
     pendingInherited :: !Text,
     pendingDefaults :: !Text
   }
@@ -148,7 +152,7 @@ traceRoot inputs interpreterDirs root =
             traceStateNames = Map.empty,
             traceStateLoaded = Loaded Set.empty Set.empty []
           }
-   in traceStateLoaded (drain inputs [Pending root "" interpreterDirs] start)
+   in traceStateLoaded (drain inputs [Pending root root "" interpreterDirs] start)
 
 withLoaded :: (Loaded -> Loaded) -> TraceState -> TraceState
 withLoaded change state = state {traceStateLoaded = change (traceStateLoaded state)}
@@ -180,15 +184,19 @@ drain inputs pending state = case pending of
 traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], TraceState)
 traceObject inputs current object state =
   let file = pendingFile current
-      resolve :: Text -> Maybe (Path Abs File)
-      resolve path = parseAbsFile (Text.unpack (withoutDotDots path)) >>= (`Map.lookup` loaderInputsFiles inputs)
-      loadable :: Text -> Maybe (Path Abs File)
-      loadable path = resolve path >>= \resolved -> if Map.member resolved (loaderInputsObjects inputs) then Just resolved else Nothing
+      -- What a path leads to, as the path it is and the file it is.
+      resolve :: Text -> Maybe (Path Abs File, Path Abs File)
+      resolve path = do
+        reached <- parseAbsFile (Text.unpack (withoutDotDots path))
+        resolved <- Map.lookup reached (loaderInputsFiles inputs)
+        pure (reached, resolved)
+      loadable :: Text -> Maybe (Path Abs File, Path Abs File)
+      loadable path = resolve path >>= \(reached, resolved) -> if Map.member resolved (loaderInputsObjects inputs) then Just (reached, resolved) else Nothing
       interpreter = (\path -> (path, resolve path)) <$> elfObjectInterpreter object
       defaults = case interpreter of
         Just (path, Just _) -> directoryOf path
         _ -> pendingDefaults current
-      origin = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (parent file)))
+      origin = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (parent (pendingPath current))))
       withOrigin :: Text -> Text
       withOrigin = Text.replace "$ORIGIN" origin . Text.replace "${ORIGIN}" origin
       runpath = withOrigin (elfObjectRunpath object)
@@ -197,11 +205,11 @@ traceObject inputs current object state =
         if Text.null runpath
           then (Text.intercalate ":" [rpath, pendingInherited current, defaults], Text.intercalate ":" [rpath, pendingInherited current])
           else (Text.intercalate ":" [runpath, defaults], pendingInherited current)
-      find :: Map Text (Path Abs File) -> Text -> Maybe (Path Abs File)
+      find :: Map Text (Path Abs File) -> Text -> Maybe (Path Abs File, Path Abs File)
       find names needed
         | "/" `Text.isInfixOf` needed = resolve needed
         | otherwise =
-            Map.lookup needed names
+            ((\loaded -> (loaded, loaded)) <$> Map.lookup needed names)
               <|> foldr (\dir later -> loadable (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
       missing :: Text -> LoadProblem -> TraceState -> TraceState
       missing name problem =
@@ -218,11 +226,11 @@ traceObject inputs current object state =
       withSoname traced = traced {traceStateNames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateNames traced)}
       (interpreterPending, interpreted) = case interpreter of
         Nothing -> ([], withSoname state)
-        Just (path, Just resolved) -> ([Pending resolved "" defaults], withFound path resolved (withSoname state))
+        Just (path, Just (reached, resolved)) -> ([Pending reached resolved "" defaults], withFound path resolved (withSoname state))
         Just (path, Nothing) -> ([], missing (fileNameOf path) (LoadProblemInterpreterNotFound file path) (withSoname state))
       step :: ([Pending], TraceState) -> Text -> ([Pending], TraceState)
       step (found, traced) needed = case find (traceStateNames traced) needed of
-        Just resolved -> (found ++ [Pending resolved passed defaults], withFound needed resolved traced)
+        Just (reached, resolved) -> (found ++ [Pending reached resolved passed defaults], withFound needed resolved traced)
         Nothing -> (found, missing needed (LoadProblemNotFound file needed search) traced)
    in foldl' step (interpreterPending, interpreted) (elfObjectNeeded object)
 

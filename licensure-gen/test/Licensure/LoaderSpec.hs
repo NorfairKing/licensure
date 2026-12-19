@@ -607,6 +607,31 @@ spec = do
             loadedProblems = []
           }
 
+    it "takes $ORIGIN of a library to be the directory it was found in, not that of the file a link there leads to" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles =
+              Map.fromList
+                [ ([absfile|/nix/store/h-env/lib/libfoo.so|], [absfile|/nix/store/h-foo/lib/libfoo.so|]),
+                  ([absfile|/nix/store/h-env/lib/libbar.so|], [absfile|/nix/store/h-bar/lib/libbar.so|]),
+                  ([absfile|/nix/store/h-foo/lib/libfoo.so|], [absfile|/nix/store/h-foo/lib/libfoo.so|]),
+                  ([absfile|/nix/store/h-bar/lib/libbar.so|], [absfile|/nix/store/h-bar/lib/libbar.so|])
+                ],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libfoo.so"] "/nix/store/h-env/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-foo/lib/libfoo.so|], Right (ElfObject ["libbar.so"] "$ORIGIN" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-bar/lib/libbar.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                ],
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/nix/store/h-foo/lib/libfoo.so|], [absfile|/nix/store/h-bar/lib/libbar.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = []
+          }
+
   describe "renderLoadProblem" $
     it "says what the dynamic loader cannot load, and where it looked" $
       map
