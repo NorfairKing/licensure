@@ -187,7 +187,7 @@ spec = do
     let source :: [(Text, ByteString)] -> [(Path Rel File, ByteString)] -> Source
         source rootFiles namedFiles =
           Source
-            { sourceRootFiles = rootFiles,
+            { sourceRootFiles = Map.fromList rootFiles,
               sourceNamedFiles = Map.fromList namedFiles
             }
     let assumed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
@@ -205,13 +205,13 @@ spec = do
                   Map.fromList
                     [ (StorePath "/src/named", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] []),
                       (StorePath "/src/beside", source [("COPYRIGHT", "who"), ("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] []),
-                      (StorePath "/src/unnamed", source [("LICENSE", "one"), ("COPYING", "two")] [])
+                      (StorePath "/src/unnamed", source [("COPYING", "two"), ("LICENSE", "one")] [])
                     ]
               }
             `shouldBe` Left
               [ FulfilProblemAmbiguous "named" ["LICENSE-MIT", "LICENSE-UNICODE"],
                 FulfilProblemAmbiguous "beside" ["COPYRIGHT", "LICENSE-MIT"],
-                FulfilProblemAmbiguous "unnamed" ["LICENSE", "COPYING"]
+                FulfilProblemAmbiguous "unnamed" ["COPYING", "LICENSE"]
               ]
 
     it "lists a part whose licenses left a choice with the license files named for its choice, but for those excluded, or the one license file left" $
@@ -574,7 +574,7 @@ spec = do
                   )
                 ]
           }
-        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
         `shouldBe` Right noLicenses {licensesShipped = [Part "s" "1" [LicenseNameGPL3Only] (Just "two") [] ["/nix/store/h-s-src"] Nothing]}
 
     it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
@@ -715,7 +715,7 @@ spec = do
       fulfil
         (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
-        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("LICENSE", "one"), ("COPYING", "two")] [])]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
         `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE"]
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
@@ -770,7 +770,7 @@ spec = do
           { fulfilInputsSources =
               Map.fromList
                 [ (StorePath "/src/unowed-sources", source [("LICENSE", "one")] []),
-                  (StorePath "/src/ambiguous", source [("LICENSE", "one"), ("COPYING", "two")] []),
+                  (StorePath "/src/ambiguous", source [("COPYING", "two"), ("LICENSE", "one")] []),
                   (StorePath "/src/unnoticed", source [("README", "read me")] []),
                   (StorePath "/src/excluding", source [("LICENSE", "one")] []),
                   (StorePath "/src/v", source [] [([relfile|x.c|], "/* no notice */"), ([relfile|z.c|], "\xff")])
@@ -785,7 +785,7 @@ spec = do
             FulfilProblemNoSource SectionDynamic "given-nosource-loaded",
             FulfilProblemSourcesAssumed "assumed",
             FulfilProblemSourcesUnneeded "unowed-sources",
-            FulfilProblemAmbiguous "ambiguous" ["LICENSE", "COPYING"],
+            FulfilProblemAmbiguous "ambiguous" ["COPYING", "LICENSE"],
             FulfilProblemTextMissing "missing-text" (StorePath "/nix/store/h-gone"),
             FulfilProblemNotUtf8 "garbled-text" "/nix/store/h-garbled",
             FulfilProblemNoNotice "unnoticed",

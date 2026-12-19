@@ -414,7 +414,7 @@ spec =
                 Map.fromList
                   [ ( StorePath "/nix/store/h-a-1.tar.gz",
                       Source
-                        { sourceRootFiles = [("LICENSE", "a license")],
+                        { sourceRootFiles = Map.singleton "LICENSE" "a license",
                           sourceNamedFiles =
                             Map.fromList
                               [ ([relfile|v/LICENSE|], "v license"),
@@ -425,13 +425,13 @@ spec =
                     ),
                     ( StorePath "/nix/store/h-c-src",
                       Source
-                        { sourceRootFiles = [("COPYING", "c license"), ("HISTORY", "history")],
+                        { sourceRootFiles = Map.fromList [("COPYING", "c license"), ("HISTORY", "history")],
                           sourceNamedFiles = Map.empty
                         }
                     ),
                     ( StorePath "/nix/store/h-b-src",
                       Source
-                        { sourceRootFiles = [("AUTHORS", "authors"), ("COPYING", "b license")],
+                        { sourceRootFiles = Map.fromList [("AUTHORS", "authors"), ("COPYING", "b license")],
                           sourceNamedFiles = Map.singleton [relfile|doc/COPYING.LGPL|] "b lgpl"
                         }
                     )
