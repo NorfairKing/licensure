@@ -961,6 +961,197 @@ spec =
                 ]
             )
 
+      it "lists a crate that only a build script of a Rust program of others depends on as shipped in it, where an entry says it is compiled in" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        let sys = tmp </> [reldir|store/h-mlua-sys|]
+        write (sys </> [relfile|LICENSE|]) "mlua-sys license"
+        write (sys </> [relfile|build/main.rs|]) ""
+        let luaSrc = tmp </> [reldir|store/h-lua-src|]
+        write (luaSrc </> [relfile|LICENSE|]) "lua-src license"
+        write (luaSrc </> [relfile|lua-5.4/lapi.c|]) ""
+        let cc = tmp </> [reldir|store/h-cc|]
+        write (cc </> [relfile|LICENSE|]) "cc license"
+        write (cc </> [relfile|src/detect_compiler_family.c|]) ""
+        let storePathOf :: Path Abs Dir -> StorePath
+            storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let crate :: Text -> [[Text]] -> Path Abs Dir -> MetadataPackage
+            crate crateId kinds dir =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just "MIT",
+                  metadataPackageTargetKinds = kinds,
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
+                  metadataPackageSource = Just (storePathOf dir)
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "mlua-sys" [["lib"], ["custom-build"]] sys,
+                    crate "lua-src" [["lib"]] luaSrc,
+                    crate "cc" [["lib"]] cc
+                  ],
+                metadataWorkspaceMembers = ["tool"],
+                metadataNodes =
+                  [ MetadataNode "tool" [MetadataDep "mlua-sys" [Nothing]],
+                    MetadataNode "mlua-sys" [MetadataDep "lua-src" [Just "build"], MetadataDep "cc" [Just "build"]],
+                    MetadataNode "lua-src" [MetadataDep "cc" [Nothing]]
+                  ]
+              }
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = ["app"],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = ["app", "tool"],
+                          actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                          actGenerated = Nothing
+                        },
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "app",
+                          packageName = "app",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        },
+                      Package
+                        { packageKey = "tool",
+                          packageName = "tool",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [ExpressionLeaf LicenseNameMIT],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-tool-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOthers,
+                          packageDistributed = DistributionNotGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ],
+                  manifestKnown =
+                    Map.fromList
+                      [ ("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")}),
+                        ("tool", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")}),
+                        ("cc", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "It only runs the compiler.")}),
+                        ( "lua-src",
+                          emptyPartOverride
+                            { partOverrideUse = Just (UseOverride UseStatic "Its build script compiles Lua in."),
+                              partOverrideCSources =
+                                Just
+                                  CSources
+                                    { cSourcesOwn = [],
+                                      cSourcesVendored = [VendoredSources "Lua" [LicenseNameMIT] ["lua-5.4/"]],
+                                      cSourcesUnused = []
+                                    }
+                            }
+                        )
+                      ],
+                  manifestCargoMetadata = [CargoMetadata "tool" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+                }
+        let closureFile = tmp </> [relfile|closure|]
+        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-tool-1\n"
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePaths closureFile
+        let outFile = tmp </> [relfile|obligations.json|]
+        writeObligations manifest sourcesDir outFile closure scan
+        written <- LB.readFile (fromAbsFile outFile)
+        eitherDecodeJSONViaCodec written
+          `shouldBe` Right
+            ( Obligations
+                [ OwedPart
+                    { owedPartName = "lua-src",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Just (storePathOf luaSrc),
+                      owedPartSources = [storePathOf luaSrc],
+                      owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                      owedPartChanges = [],
+                      owedPartVendored =
+                        [ OwedVendored
+                            { owedVendoredName = "Lua",
+                              owedVendoredLicenses = [LicenseNameMIT],
+                              owedVendoredOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice]
+                            }
+                        ],
+                      owedPartLaterVersions = [],
+                      owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                    },
+                  OwedPart
+                    { owedPartName = "mlua-sys",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Just (storePathOf sys),
+                      owedPartSources = [storePathOf sys],
+                      owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartLaterVersions = [],
+                      owedPartOverridden = []
+                    },
+                  OwedPart
+                    { owedPartName = "tool",
+                      owedPartVersion = "1",
+                      owedPartUse = SectionShipped,
+                      owedPartForm = FormSource,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Nothing,
+                      owedPartSources = [],
+                      owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartLaterVersions = [],
+                      owedPartOverridden = [Overridden "vendored" (Just "It holds nothing else.")]
+                    }
+                ]
+            )
+
       it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()

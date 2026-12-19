@@ -646,8 +646,8 @@ data Derived
     -- both.
     DerivedUndecided !SharedLibraries
   | -- | A crate that only build scripts depend on, whose foreign files a
-    -- build script may compile in, or not.
-    DerivedOfBuildScripts
+    -- build script may compile in, and so use it as given, or not.
+    DerivedOfBuildScripts !Use
   deriving (Eq)
 
 -- | Whether a package holds a shared library, which a program can load with
@@ -673,12 +673,13 @@ data SharedLibraries
 --   links against it, and it holds a static archive, without which it cannot
 --   be, or is a crate, which Cargo compiles in from source, or a boot
 --   library, which GHC compiles in from archives of its own;
--- * undecided, if it is otherwise like that, but a crate that only build
---   scripts depend on, whose foreign files a build script may compile in,
---   or which may only run while compiling;
 -- * shipped, if it is not linked against, but holds a static archive and is
 --   compiled into a program or library of others in the runtime closure,
 --   which is shipped;
+-- * undecided between either of those and not used at all, if it would be
+--   compiled in or shipped so, but is a crate that only build scripts
+--   depend on, whose foreign files a build script may compile in, or which
+--   may only run while compiling;
 -- * and otherwise not used at all.
 --
 -- By name and version, because one package may only copy the outputs of
@@ -691,12 +692,13 @@ derivedUse inClosure linked shared static packages package =
       sharing = holding shared
       archived = packageKind package `elem` [PackageKindCrate, PackageKindBuildCrate, PackageKindBoot] || any ((`Set.member` static) . outputPath) (packageOutputs package)
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
-      compiledIn = case packageKind package of
-        PackageKindBuildCrate -> DerivedOfBuildScripts
-        PackageKindCrate -> DerivedUse UseStatic
-        PackageKindBoot -> DerivedUse UseStatic
-        PackageKindHaskell -> DerivedUse UseStatic
-        PackageKindNix -> DerivedUse UseStatic
+      compiledIn :: Use -> Derived
+      compiledIn use = case packageKind package of
+        PackageKindBuildCrate -> DerivedOfBuildScripts use
+        PackageKindCrate -> DerivedUse use
+        PackageKindBoot -> DerivedUse use
+        PackageKindHaskell -> DerivedUse use
+        PackageKindNix -> DerivedUse use
       key = nameAndVersion package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
         -- What is distributed is shipped as it is, whatever loads what of it.
@@ -710,10 +712,10 @@ derivedUse inClosure linked shared static packages package =
           | otherwise -> DerivedUse UseShipped
         (DistributionNotGiven, True, False, LinkageNone, _) -> DerivedUse UseShipped
         (DistributionNotGiven, False, _, LinkageLinkedIn, _)
-          | archived -> compiledIn
+          | archived -> compiledIn UseStatic
           | otherwise -> DerivedUse UseNone
         (DistributionNotGiven, False, _, LinkageNone, _)
-          | archived && not (null (packageCompiledInto package)) -> DerivedUse UseShipped
+          | archived && not (null (packageCompiledInto package)) -> compiledIn UseShipped
           | otherwise -> DerivedUse UseNone
 
 -- | How a package is used: as the user's override says, or else as derived,
@@ -726,18 +728,21 @@ decideUse :: (PartOverride, PartOverride) -> Package -> Derived -> Either OwePro
 decideUse (override, user) package derived =
   let overridden = useOverrideUse <$> partOverrideUse override
    in case (originOf partOverrideUse user, overridden, derived) of
+        -- A build script compiles a crate into what it builds, which is
+        -- shipped as a whole where that is a program of others.
+        (_, Just UseStatic, DerivedOfBuildScripts compiled) -> Right compiled
         (OriginUser, Just use, _) -> Right use
         (_, Nothing, DerivedUse UseNone)
           | packageDirect package == DirectnessDirect -> Left (OweProblemUnused (packageName package))
           | otherwise -> Right UseNone
         (_, Nothing, DerivedUse use) -> Right use
         (_, Nothing, DerivedUndecided sharedLibraries) -> Left (OweProblemUndecided (packageName package) sharedLibraries)
-        (_, Nothing, DerivedOfBuildScripts) -> Left (OweProblemBuildScriptUndecided (packageName package))
+        (_, Nothing, DerivedOfBuildScripts _) -> Left (OweProblemBuildScriptUndecided (packageName package))
         (OriginKnown, Just use, DerivedUse UseNone)
           | packageDirect package == DirectnessDirect -> Right use
           | otherwise -> Right UseNone
         (OriginKnown, Just use, DerivedUndecided _) -> Right use
-        (OriginKnown, Just use, DerivedOfBuildScripts) -> Right use
+        (OriginKnown, Just use, DerivedOfBuildScripts _) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
 
 -- | How a part is told apart from others used the same way, and so how it is
