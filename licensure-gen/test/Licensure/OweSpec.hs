@@ -761,6 +761,7 @@ spec = do
                     crate "crate:/drv/app:c" "c",
                     (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = DistributionGiven},
                     crate "crate:/drv/other:d" "d",
+                    (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
                     package "/drv/elsewhere" "elsewhere" [],
                     (package "/drv/sourced" "sourced" [])
                       { packageSources = [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-elsewhere"],
@@ -774,16 +775,17 @@ spec = do
               { actRoots = ["/drv/app"],
                 actDelivery = DeliveryService,
                 actTo = "developers" :| [],
-                actFound = ["/drv/app", "/drv/lib"],
+                actFound = ["/drv/app", "/drv/lib", "/drv/mine"],
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
-      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
+      let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-mine", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
       let loads =
             Map.fromList
               [ (StorePath "/nix/store/h-app", Set.singleton (StorePath "/nix/store/h-lib")),
                 (StorePath "/nix/store/h-lib", Set.singleton (StorePath "/nix/store/h-into-lib")),
                 (StorePath "/nix/store/h-ours", Set.singleton (StorePath "/nix/store/h-into-ours")),
+                (StorePath "/nix/store/h-mine", Set.singleton (StorePath "/nix/store/h-into-mine")),
                 (StorePath "/nix/store/h-other", Set.singleton (StorePath "/nix/store/h-into-other"))
               ]
       actView manifest inputs loads "release" act closure [StorePath "/nix/store/h-generated", StorePath "/nix/store/h-built-only"]
@@ -815,19 +817,20 @@ spec = do
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
                         },
+                      (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
                       package "/drv/elsewhere" "elsewhere" []
                     ]
                 },
             actViewInputs =
               inputs
                 { oweInputsClosure = filter (`notElem` [StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]) closure,
-                  oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours"]
+                  oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib", StorePath "/nix/store/h-into-ours", StorePath "/nix/store/h-into-mine"]
                 }
           }
       -- An act that gives copies holds only what its walk finds, so it
       -- takes up nothing else whose outputs are in its closure.
       map packageName (manifestPackages (actViewManifest (actView manifest inputs loads "release" act {actDelivery = DeliveryCopies} closure [])))
-        `shouldBe` ["app", "lib", "x", "y", "b", "c"]
+        `shouldBe` ["app", "lib", "x", "y", "b", "c", "mine"]
 
   describe "obligationsOf" $ do
     let noInputs =
@@ -1499,21 +1502,21 @@ spec = do
               ]
           )
 
-    it "lists packages of one name and version whose copyright is held as one part, in the form of what all their outputs hold" $
+    it "lists packages of one name and version whose copyright is held as one part, built from the source of any of them, in the form of what all their outputs hold" $
       alone
         emptyManifest
           { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
             manifestPackages =
-              [ (package "ours" "1" [])
-                  { packageOurs = OwnershipOurs,
-                    packageDistributed = DistributionGiven
-                  },
-                (package "ours" "1" [])
+              [ (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
                   { packageKey = "/drv/ours-1-copy",
                     packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-1-copy")],
                     packageSource = Nothing,
                     packageSources = [],
                     packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven
                   }
               ],
@@ -1527,7 +1530,7 @@ spec = do
           }
         `shouldBe` Right
           ( Obligations
-              [ (owed "ours" "1" SectionStatic [] [])
+              [ (owed "ours" "1" SectionStatic [LicenseNameMIT] [])
                   { owedPartForm = FormBoth,
                     owedPartVendored = [OwedVendored "z" [LicenseNameZlib] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                     owedPartOverridden = [Overridden "cSources" Nothing]
