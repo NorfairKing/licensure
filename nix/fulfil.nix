@@ -16,8 +16,8 @@
   # How an obligation is fulfilled where licensure cannot tell, by part name,
   # or by name@version for one version of it:
   # which licence files make its notice and which are about nothing
-  # distributed, its notice outright, that its sources are all of it, and
-  # where the notices of the code it vendors are.
+  # distributed, its notice outright, its sources where they are not what
+  # nixpkgs builds it from, and where the notices of the code it vendors are.
 , fulfilments ? { }
   # How licensure knows the obligations of parts many users distribute are
   # fulfilled, for those that fulfilments does not name. [ref:Known]

@@ -254,6 +254,7 @@ spec resultsDir modificationDate = do
         ("stale-override", ["nothing-like-it: it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go."]),
         ("non-ascii-problem", ["naïve-part: it is overridden, but no package or extra part of that name is found any more"]),
         ("stale-fulfilment", ["nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."]),
+        ("stale-sources", ["tool: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]),
         ("missing-library", ["needs libGL.so.1, which is in none of:"]),
         ("stale-system-library", ["systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]),
         ( "undated-changes",

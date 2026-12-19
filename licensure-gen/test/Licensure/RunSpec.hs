@@ -1261,7 +1261,7 @@ spec =
               fulfilSettingsSourcesDir = tmp,
               fulfilSettingsOutFile = tmp </> [relfile|licenses.json|]
             }
-          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.\n")
+          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its entry.\n")
 
     describe "readJSONFile" $
       it "fails on a file it cannot parse, naming what it holds" $ \tmp -> do

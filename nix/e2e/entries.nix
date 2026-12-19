@@ -19,7 +19,7 @@ let
           reason = "It holds zlib.";
         };
         notice = { files = [ "LICENSE" ]; excludedFiles = [ "COPYING" ]; reason = "COPYING is its programs'."; };
-        sources.reason = "Its src is all of it.";
+        sources = { paths = [ ./entries.nix ]; reason = "It is built from this, which nixpkgs does not name."; };
       };
       binding.cSources = {
         own = [ "cbits/" ];
@@ -55,7 +55,7 @@ let
         licenseFiles = [ "LICENSE" ];
         excludedLicenseFiles = [ "COPYING" ];
         reason = "COPYING is its programs'.";
-        sources.reason = "Its src is all of it.";
+        sources = { paths = [ ./entries.nix ]; reason = "It is built from this, which nixpkgs does not name."; };
         vendored.zlib.noticeFiles = [ "zlib/zlib.h" ];
       };
       binding.vendored.xxHash.inPartLicenseFiles = true;

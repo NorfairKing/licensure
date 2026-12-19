@@ -101,7 +101,6 @@ in
   fulfilments = {
     inherit (shared.fulfilments) glibc;
     libgit2-sys = {
-      sources.reason = "crane builds marginalia with its crate as crates.io publishes it, which the Cargo.lock of marginalia pins by its checksum.";
       vendored = {
         libgit2.licenseFiles = [ "libgit2/COPYING" ];
         LibXDiff = {

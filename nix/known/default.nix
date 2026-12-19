@@ -1,7 +1,6 @@
 # What someone found looking through the sources of more parts that nixpkgs
 # builds, of the versions named, as a user's entries: the code of other
-# projects each holds, where its notices are, and that what nixpkgs builds it
-# from is all of its source.
+# projects each holds, and where its notices are.
 # Each file says one thing of many parts, so the entries of a part are merged
 # from every file, and two files saying the same thing of one part fail, as
 # one would replace the other unseen.
@@ -27,6 +26,4 @@ builtins.zipAttrsWith
     ./postgresql.nix
     # Where the notices of the parts themselves are.
     ./notices.nix
-    # That their sources are all of them.
-    ./sources.nix
   ])

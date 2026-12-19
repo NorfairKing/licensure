@@ -251,11 +251,6 @@ let
   };
   fixtureParts = lib.genAttrs [ "libstatic" "libdynamic" "tool" ] (_: fixturePart);
 
-  # Its fixture is all it is built from.
-  fixtureFulfilments = lib.genAttrs [ "libdynamic" "tool" ] (_: {
-    sources.reason = "It is built from its fixture alone.";
-  });
-
   # The obligations of fixtures, with the fixture entries added to what a test
   # says.
   # Unless the test names its acts, there is one act that gives the packages
@@ -291,9 +286,7 @@ let
     parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
   };
 
-  fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args // {
-    fulfilments = fixtureFulfilments // (args.fulfilments or { });
-  });
+  fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args);
 
   # What the C toolchain and its libc ship with every program, licensure
   # knows, so this says nothing about them.
@@ -533,6 +526,13 @@ let
       fulfilOf {
         inherit obligations;
         fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
+      };
+    # The tool owes its source, which is what nixpkgs builds it from, so an
+    # entry that only says why that is all of it can go.
+    stale-sources =
+      fulfilOf {
+        inherit obligations;
+        fulfilments.tool.sources.reason = "It is built from its fixture alone.";
       };
     missing-library =
       obligationsOf {

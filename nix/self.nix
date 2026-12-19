@@ -9,6 +9,6 @@ pkgs.licensure.licenses {
     gives = [ pkgs.licensure ];
     to = [ "users" ];
   };
-  inherit (self) ours audiences policy parts;
+  inherit (self) ours audiences policy;
   inherit modificationDate;
 }

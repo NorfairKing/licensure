@@ -4,9 +4,6 @@
   # Both are written by licensure's author, so they are ours, and their
   # dependencies count as what licensure's release distributes.
   ours.packages = [ "licensure" "opt-env-conf" ];
-  # opt-env-conf is under the LGPL, which asks for its source, and is built
-  # from its src alone, beside the other parts it is built with.
-  parts.opt-env-conf.sources.reason = "Its src is all it is built from, beside the other parts it is built with.";
   # licensure is distributed to whoever installs it, and its source is
   # published with every release of it.
   audiences.users = {

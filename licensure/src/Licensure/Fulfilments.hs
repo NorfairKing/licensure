@@ -129,10 +129,14 @@ fulfilmentCodec =
       <*> optionalFieldWithOmittedDefault "vendored" mempty "Where the notices of the code it vendors are" .= fulfilmentVendored
       <*> optionalField "reason" "Why" .= fulfilmentReason
 
--- | A judgement, with a reason, that the source of a part is complete.
--- licensure only knows what nixpkgs builds it from, so someone has to look.
+-- | The source of a part, where licensure has none that nixpkgs builds it
+-- from, or where that is not all of it, and why this is all of it.
+-- Without one, what nixpkgs builds a part from is taken to be all of its
+-- source, because nixpkgs bootstraps itself from source.
 data SourcesFulfilment = SourcesFulfilment
-  { -- | Its source, where nixpkgs' src and patches are not all of it.
+  { -- | Its source.
+    -- An entry without it is still read, so that it is reported as one that
+    -- can go rather than refused as unreadable.
     sourcesFulfilmentPaths :: !(Maybe [StorePath]),
     sourcesFulfilmentReason :: !Text
   }
@@ -149,7 +153,7 @@ sourcesFulfilmentCodec :: JSONCodec SourcesFulfilment
 sourcesFulfilmentCodec =
   object "SourcesFulfilment" $
     SourcesFulfilment
-      <$> optionalField "paths" "Its source, where nixpkgs' src and patches are not all of it" .= sourcesFulfilmentPaths
+      <$> optionalField "paths" "Its source, where licensure has none that nixpkgs builds it from, or that is not all of it" .= sourcesFulfilmentPaths
       <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
 -- | Where the notice of code of another project is: whole files inside the
