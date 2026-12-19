@@ -560,6 +560,17 @@ spec = do
                   { refusalLicense = LicenseNameLGPL21Only,
                     refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
                   },
+              OweProblemCombinationRefused
+                "a"
+                LicenseNameEUPL12
+                "e"
+                Refusal
+                  { refusalLicense = LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31,
+                    refusalGrants =
+                      [ WholeGrant LicenseNameGPL3OrLater "§13" (WholeLicensesOnly [LicenseNameAGPL3Only, LicenseNameAGPL3OrLater]),
+                        WholeGrant (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31) "§1" WholeLicensesAny
+                      ]
+                  },
               OweProblemUnmet
                 "a"
                 Nothing
@@ -618,16 +629,32 @@ spec = do
                 ],
               OweProblemNoChoiceAccepted
                 "a"
+                SectionDynamic
+                [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey, ActCombine])]),
+                  ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey, ActCombine])])
+                ],
+              OweProblemNoChoiceAccepted
+                "a"
+                SectionEmbedded
+                [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey, ActCombine])]),
+                  ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey, ActCombine])])
+                ],
+              OweProblemNoChoiceAccepted
+                "a"
                 SectionShipped
                 [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
                   ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
                 ],
               OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
+              OweProblemNotAChoice "a" [] [[LicenseNameMIT], [LicenseNameApache2]],
               OweProblemChoiceUnneeded "a",
               OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
               OweProblemCopyrightHeldUnneeded "a",
+              OweProblemFormUnneeded "a" FormSource,
+              OweProblemFormUnneeded "a" FormObject,
               OweProblemFormUnneeded "a" FormBoth,
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
+              OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["its form"]),
               OweProblemInAct "cache" (OweProblemUnlicensed "a")
             ]
 
