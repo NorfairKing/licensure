@@ -181,6 +181,7 @@ spec = do
                 _ : _ -> Map.singleton "recipients" obligations,
               owedPartChanges = [],
               owedPartVendored = [],
+              owedPartLaterVersions = [],
               owedPartOverridden = []
             }
     let source :: [(Text, ByteString)] -> [(Path Rel File, ByteString)] -> Source

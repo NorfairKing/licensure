@@ -55,6 +55,10 @@ data OwedPart = OwedPart
     owedPartForm :: !Form,
     -- | The licenses it is used under, all of which apply.
     owedPartLicenses :: ![LicenseName],
+    -- | The later versions of its licenses whose obligations it owes, because
+    -- the whole it is compiled, loaded or embedded into may be offered only
+    -- under them, not under the versions it is under.
+    owedPartLaterVersions :: ![LicenseName],
     -- | The license expression it is under, when that leaves a choice.
     -- The licenses it is used under are the choice made from it.
     owedPartChosenFrom :: !(Maybe (Expression LicenseName)),
@@ -92,6 +96,7 @@ owedPartCodec =
       <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
       <*> requiredField "form" "In which form it is in what is distributed: source, object or both" .= owedPartForm
       <*> requiredField "licenses" "The licenses it is used under" .= owedPartLicenses
+      <*> optionalFieldWithOmittedDefault "laterVersions" [] "The later versions of its licenses whose obligations it owes, because the whole it is part of may be offered only under them" .= owedPartLaterVersions
       <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
       <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
       <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources

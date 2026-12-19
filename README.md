@@ -485,13 +485,17 @@ builds, says why each part owes what it owes, for whoever reviews it:
 ```
 
 with `<owed>` being
-`{ "name", "version", "use", "form", "licenses", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
+`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
 
 - `use`: how it ends up in what is distributed, as the keys of
   `licenses.json` name it.
 - `form`: in which form it is in what is distributed: `source`, `object` or
   `both`.
 - `licenses`: the licenses it is used under, all of which apply.
+- `laterVersions`: the later versions of its licenses whose obligations it
+  owes, where the whole it is part of may be offered only under them, such as
+  `["GPL-3.0-only"]` for code under the GPL 2 or later combined with code
+  under Apache 2.0, which the GPL 2 does not permit.
 - `chosenFrom`: where its licenses leave a choice, the expression that
   `licenses` was chosen from, such as `{ "or": ["Unlicense", "MIT"] }`.
 - `source`: the store path its license files are in.
@@ -531,6 +535,13 @@ of a copy.
 - A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
   its own, so that is not owed.
+- A part under a license that lets it be used under later versions, such as
+  the GPL 2 or later, owes what its own version asks where the whole may be
+  offered under that version.
+  Where the other licenses in the whole permit only a later one, as Apache
+  2.0 permits the GPL 3 and not the GPL 2, it owes what that later version
+  asks, such as the GPL 3's installation information for a consumer product,
+  and `obligations.json` lists that version in its `laterVersions`.
 
 ## What a pass depends on
 

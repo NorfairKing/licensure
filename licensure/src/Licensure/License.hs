@@ -50,6 +50,7 @@ module Licensure.License
     Activation (..),
     evaluate,
     permitsEveryAct,
+    sameTerms,
     WholeGrant (..),
     wholeGrants,
 
@@ -443,6 +444,24 @@ evaluate license activity =
             | activeClause@Clause {clauseEffect = EffectObliges obligation} <- active,
               not (waived obligation)
             ]
+
+-- | Whether two licenses say the same, but for the license each asks a whole
+-- to be offered under, which each names after itself.
+-- An "or later" license and the "only" license of its own version are such
+-- a pair, as the GPL 2 or later and the GPL 2 only are; a later version says
+-- more or other than that.
+sameTerms :: License -> License -> Bool
+sameTerms license other =
+  let -- Each clause with whatever license it asks a whole to be offered under
+      -- taken to be the first license's.
+      unnamed :: Clause -> Clause
+      unnamed licenseClause = case clauseEffect licenseClause of
+        EffectObliges (ObligationOfProgram (OfProgramCombinedUnder _)) -> licenseClause {clauseEffect = EffectObliges (ObligationOfProgram (OfProgramCombinedUnder (licenseName license)))}
+        EffectObliges _ -> licenseClause
+        EffectPermits _ -> licenseClause
+        EffectWaives _ -> licenseClause
+   in map unnamed (licenseClauses license) == map unnamed (licenseClauses other)
+        && licenseWholeGrants license == licenseWholeGrants other
 
 -- | A clause of a license that permits what it covers, as we use it, to be
 -- part of a whole offered under other licenses.

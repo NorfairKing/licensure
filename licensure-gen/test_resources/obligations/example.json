@@ -38,6 +38,9 @@
         "/nix/store/h-glibc-changes"
       ],
       "form": "object",
+      "laterVersions": [
+        "LGPL-3.0-only"
+      ],
       "licenses": [
         "LGPL-2.1-or-later"
       ],

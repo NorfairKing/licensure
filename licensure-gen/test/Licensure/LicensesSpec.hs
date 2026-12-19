@@ -6,6 +6,7 @@ import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust, isNothing)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Gen ()
@@ -1046,3 +1047,28 @@ spec = do
           (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31, LicenseNameAGPL3Only)
         ]
         `shouldBe` [Nothing, Nothing, Nothing]
+
+  describe "ownVersionRefusal" $ do
+    it "permits code to be part of a whole under a license only through the versions that say what its own does, and not through later ones" $
+      map
+        (\(name, target) -> isNothing (ownVersionRefusal policy FormObject name target))
+        [ (LicenseNameGPL2OrLater, LicenseNameGPL2Only),
+          (LicenseNameGPL2OrLater, LicenseNameGPL3Only),
+          (LicenseNameGPL3Only, LicenseNameGPL3OrLater),
+          (LicenseNameApache2, LicenseNameGPL2OrLater),
+          (LicenseNameApache2, LicenseNameGPL3OrLater),
+          (LicenseNameGPL1OrLater, LicenseNameGPL2Only),
+          (LicenseNameLGPL21OrLater, LicenseNameGPL3Only),
+          (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, LicenseNameGPL2Only)
+        ]
+        `shouldBe` [True, False, True, False, True, False, True, True]
+
+    it "refuses no more than combinationRefusal does, which also takes later versions" $
+      forAllValid $ \form ->
+        [ (name, target)
+        | name <- knownLicenseNames,
+          target <- knownLicenseNames,
+          isNothing (ownVersionRefusal policy form name target),
+          isJust (combinationRefusal policy form name target)
+        ]
+          `shouldBe` []
