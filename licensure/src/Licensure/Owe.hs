@@ -305,7 +305,7 @@ mergeParts named =
       groups = Map.fromListWith (<>) [((owedPartUse part, owedPartName part, owedPartVersion part), (act, part) :| []) | (act, part) <- named]
       mergeGroup :: ((Section, Text, Text), NonEmpty (Text, OwedPart)) -> Either OweProblem OwedPart
       mergeGroup ((use, name, version), group) =
-        let differing = [aspect | (aspect, differ) <- partAspects, or [differ part other | (act, part) <- NE.toList group, (otherAct, other) <- NE.toList group, act /= otherAct]]
+        let differing = [aspect | (aspect, differ) <- partAspects, or [differ part other | (_, part) <- NE.toList group, (_, other) <- NE.toList group]]
          in case differing of
               [] -> let first :| rest = NE.map snd group in Right (foldl' mergeOwed first rest)
               aspect : more -> Left (OweProblemActsDiffer use name version (aspect :| more))
@@ -346,13 +346,7 @@ mergeOwed part other =
 
 -- | The form of what is in either of two forms.
 eitherForm :: Form -> Form -> Form
-eitherForm form other = case (form, other) of
-  (FormSource, FormSource) -> FormSource
-  (FormObject, FormObject) -> FormObject
-  (FormBoth, _) -> FormBoth
-  (_, FormBoth) -> FormBoth
-  (FormSource, FormObject) -> FormBoth
-  (FormObject, FormSource) -> FormBoth
+eitherForm form other = if form == other then form else FormBoth
 
 -- | What one act owes: its problems, its parts, and the names of the parts
 -- it uses, listed or refused, but for its extra parts, which every act uses
@@ -370,13 +364,8 @@ owedInAct manifest inputs =
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
       audiences = manifestAudiences manifest
       inClosure = Set.fromList (oweInputsClosure inputs)
-      -- How the walk and the dynamic loader find a package used, before any
-      -- entry says otherwise, which tells which packages make one part for
-      -- what an entry about some outputs applies to.
-      foundUse :: Package -> Derived
-      foundUse = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (filter (\package -> not (Map.member (packageName package) (manifestCopyrightHeld manifest))) (manifestPackages manifest))
       partOutputs :: Package -> [Text]
-      partOutputs = partClosureOutputs inClosure foundUse (manifestPackages manifest)
+      partOutputs = partClosureOutputs inClosure derived (manifestPackages manifest)
       overrideOf :: Package -> (PartOverride, PartOverride)
       overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (partOutputs package)
       -- What an act only runs owes nothing but under a network clause.
@@ -393,8 +382,13 @@ owedInAct manifest inputs =
       inWhatIsDistributed :: Package -> Bool
       inWhatIsDistributed package = packageLinkedIn package == LinkageLinkedIn || packageDistributed package == DistributionGiven || not (null (closureOutputs inClosure package))
       ourWork = ourWorkOf policy [package | package <- packages, packageDistributed package == DistributionGiven || (held package && inWhatIsDistributed package)]
+      -- How the walk and the dynamic loader find a package used, before any
+      -- entry says otherwise, which also tells which packages make one part
+      -- for what an entry about some outputs applies to.
+      -- It reads the packages as found, since what an entry says of their
+      -- licenses depends on it.
       derived :: Package -> Derived
-      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
+      derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (filter (not . held) (manifestPackages manifest))
       decided :: [(Package, Either OweProblem Use)]
       decided = [(package, decideUse (overrideOf package) package (derived package)) | package <- theirs]
       -- Packages of the same name and version, used the same way, are one
