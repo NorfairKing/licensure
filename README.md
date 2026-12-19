@@ -1,25 +1,26 @@
 # licensure
 
-Check that what a set of Nix packages distributes may be distributed, and write
-what a licenses page needs to list.
+Check that you may distribute, or run as a service, what a set of Nix packages
+builds, and write what a licenses page needs to list.
 
 Status: experimental.
 
 licensure is a tool, not legal advice: it tells what the licenses of what
 you distribute ask, from what nixpkgs and your entries say of them, and a
-pass depends on what is listed under [What a pass depends on](#what-a-pass-depends-on).
+pass depends on what is listed under
+[What a pass depends on](#what-a-pass-depends-on).
 Have what it finds reviewed by someone who can give legal advice.
 
 licensure holds you to what you do, and not to what others did:
 
-- what you make, your program with everything compiled into it or loaded
-  into it, is to be allowed by the licenses of all of it;
-- every copy you hand on, of your own or of others, is to come with what its
+- what you make or give, with everything compiled into it or loaded into it,
+  must be allowed by the licenses of all of it;
+- every copy you hand on, of your own or of others, must come with what its
   license asks of whoever hands it on, such as its notice, its source or what
   was changed in it;
-- what others made, such as a PostgreSQL that nixpkgs builds with its
-  libraries, they combined as they did, so whether they may is theirs to
-  answer, and not yours.
+- what others made and you do not give yourself, such as a PostgreSQL that
+  your program runs, they combined as they did, so whether they may is theirs
+  to answer, and not yours.
 
 ## How to use
 
@@ -41,8 +42,9 @@ It fails on anything it cannot tell, saying what to declare, on any part that
 states no license or whose licenses do not permit what you do with it, and on
 any obligation that cannot be met for an audience, naming the act where there
 is more than one.
-It reports every problem at once, including any declaration of yours that no
-longer changes anything for any act.
+Each of its two stages reports every problem it finds at once, including any
+declaration of yours that no longer changes anything for any act.
+What fulfils the obligations is checked only once the first stage passes.
 
 For example, to check what a flake gives its customers as a check, for a C
 program of yours that holds no code of others:
@@ -146,8 +148,8 @@ licenses = pkgs.licensure.licenses {
   # What we do with what is distributed, and for whom, by a name of our
   # choosing: each act either hands on the runtime closure of what it gives,
   # or runs that of what it runs, as a service, to every audience in its to,
-  # which must name audiences there are, and at least one; every audience
-  # must be in the to of some act.
+  # which must name audiences there are, and at least one.
+  # Every audience must be in the to of some act.
   # Each act is walked from what it gives or runs and its own extraRoots
   # alone, and an act or an audience with a key licensure does not read
   # fails.
@@ -156,10 +158,11 @@ licenses = pkgs.licensure.licenses {
       gives = [ pkgs.myapp ];
       to = [ "customers" ];
       # Packages whose store paths end up in its runtime closure only by
-      # being spliced into a script, which no metadata leads to. A library
-      # spliced in for a program to load with dlopen is taken to be shipped
-      # alone, as nothing it links against names it, so say in its entry
-      # that its use is dynamic, so that its license is combined with ours.
+      # being spliced into a script, which no metadata leads to.
+      # A library spliced in for a program to load with dlopen is taken to be
+      # shipped alone, as nothing it links against names it, so say in its
+      # entry that its use is dynamic, so that its license is combined with
+      # ours.
       extraRoots = [ pkgs.coreutils ];                      # default [ ]
     };
     cache = {
@@ -174,7 +177,8 @@ licenses = pkgs.licensure.licenses {
       runs = {
         # NixOS systems, as nixpkgs.lib.nixosSystem returns them, whose
         # runtime closure is walked from what their configuration says they
-        # run and what NixOS makes of its modules, which is its own.
+        # run and from what NixOS makes of its modules, which licensure takes
+        # to be NixOS's own.
         nixos = [ self.nixosConfigurations.server ];       # default [ ]
         # Packages that run besides, or that licensure cannot find in them.
         packages = [ pkgs.myapp-server ];                  # default [ ]
@@ -247,9 +251,9 @@ licenses = pkgs.licensure.licenses {
       # or what OpenSSL's code is combined with, is not named or labelled as
       # the original, by the names its license reserves.
       distinctName = "Nothing we distribute is called OpenSSL, Info-ZIP or by a Reserved Font Name.";
-      # That a font under the OFL, or what Artistic 2.0 covers, is not sold by
-      # itself, nor licensed for a fee of its own, where we charge for what is
-      # distributed.
+      # That a font under the OFL, or what the Artistic licenses cover, is not
+      # sold by itself, nor licensed for a fee of its own, where we charge for
+      # what is distributed.
       notSoldAlone = "We charge only for what is ours, and sell nothing else by itself.";
       # That advertising does not use the names that a license reserves, such
       # as BSD-3-Clause's condition 3 or X11's, to endorse or promote what
@@ -270,9 +274,10 @@ licenses = pkgs.licensure.licenses {
   };                                                        # default { }
 
   # What licensure cannot know, or knows wrong, about a part, by its name.
-  # Every key is optional, and one it does not know fails. Each key replaces
-  # what licensure knows of that, and leaves the rest of it. Each declaration
-  # says why in its reason, for whoever reads obligations.json.
+  # Every key is optional, and one it does not know fails.
+  # Each key replaces what licensure knows of that, and leaves the rest of it.
+  # Every declaration but a notice says why in its reason, for whoever reads
+  # obligations.json; a notice may.
   parts = {
     some-c-library = {
       # The versions and outputs the entry is about, if not all; it applies
@@ -286,11 +291,11 @@ licenses = pkgs.licensure.licenses {
         are = [ "LGPL-2.1-or-later" ];
         reason = "Its library is LGPL, and its programs, which we do not ship, are GPL.";
       };
-      # Which license files at the root of its source make its notice, and
-      # which are about nothing distributed, wherever there is a choice, or,
-      # by their paths inside it, which below its root do, where those at its
-      # root are not all of it; or its notice outright, where its source holds
-      # none.
+      # Which license files make its notice, by their paths inside its source.
+      # Where there is a choice at its root, files lists those that do and
+      # excludedFiles those about nothing distributed.
+      # A file below the root counts only where files names it.
+      # Or its notice outright, as text, where its source holds none.
       notice = {
         files = [ "COPYING.LIB" ];
         excludedFiles = [ "COPYING" ];
@@ -321,9 +326,11 @@ licenses = pkgs.licensure.licenses {
         reason = "Its third_party holds a copy of zlib, and nothing else of others.";
       };
     };
-    # Whose each foreign file is that a Haskell package or a crate compiles or
-    # includes, by path: one ending in a slash is everything under it, and ./
-    # every file; what it holds of others takes the notice keys of vendored.
+    # Who wrote each foreign file that a Haskell package or a crate compiles or
+    # includes, by path.
+    # A path ending in a slash covers everything under it, and ./ covers every
+    # file.
+    # Code of others it holds takes the notice keys of vendored.
     my-c-binding.cSources = {
       own = [ "cbits/" ];
       vendored = [ { name = "xxHash"; licenses = [ "BSD-2-Clause" ]; files = [ "xxHash/" ]; noticeFiles = [ "xxHash/xxhash.h" ]; } ];
@@ -338,20 +345,24 @@ licenses = pkgs.licensure.licenses {
     # nothing is owed them for it, such as its source.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
-    # static, dynamic, shipped, or none, such as for a library only an output
-    # of a program of others that is not shipped links against, which
-    # licensure takes to be compiled into what is shipped of it, or dynamic,
-    # such as for a library a program loads with dlopen.
+    # static, dynamic, shipped or none.
+    # Say none, for example, for a library that only an unshipped output of a
+    # program of others links against, which licensure otherwise takes to be
+    # compiled into what is shipped of it.
+    # Say dynamic for a library a program loads with dlopen.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # In which form it is in what is distributed, where what its outputs hold
     # does not tell: source, object or both.
     # Some clauses bind copies in one form only, such as the GPL's asking for
     # the source of object code, or zlib's asking for its notice in copies of
     # its source.
-    # licensure takes what is compiled in or loaded for object code, what is
-    # embedded for both, and what is shipped for object code where its outputs
-    # in the runtime closure hold ELF files or bytecode, and for source where
-    # they hold neither; either is both where they hold scripts as well.
+    # licensure takes what is compiled in to be object code.
+    # What is loaded is object code, or both where its outputs also hold
+    # scripts.
+    # What is shipped is object code where its outputs in the runtime closure
+    # hold ELF files or bytecode, both where they hold scripts as well, and
+    # source where they hold neither.
+    # What is embedded is both.
     # What is shipped only compiled into a program of others is object code.
     some-python-tool.form = { is = "object"; reason = "Only the bytecode compiled from its scripts is shipped."; };
     # How the dependencies it vendors where no walk can see are accounted for.
@@ -375,13 +386,18 @@ licenses = pkgs.licensure.licenses {
     notice.text = ./bulma-LICENSE;
   };                                                        # default { }
 
+  # Libraries the system provides from outside the dynamic loader's search
+  # path, by soname, each with why.
   systemLibraries."libGL.so.1" = "The graphics driver of the system it runs on provides it.";  # default { }
 
-  # The date by which every change made to a part before it was built was
-  # made, which some licenses ask for with its changes, as YYYY-MM-DD, or as a
-  # flake's lastModifiedDate, such as nixpkgs.lastModifiedDate: that of
-  # the revision of nixpkgs, which nixpkgs' flake records in its lib, and
-  # which you give where you import nixpkgs otherwise or change parts yourself.
+  # The date by which every change to a part was made before it was built,
+  # which some licenses ask for with its changes.
+  # Give it as YYYY-MM-DD or as a flake's lastModifiedDate, such as
+  # nixpkgs.lastModifiedDate.
+  # By default it is the date of the nixpkgs revision that nixpkgs' flake
+  # records in its lib.
+  # Give it where you import nixpkgs some other way, or where you change parts
+  # yourself.
   # It is never the time of the build, which would make it irreproducible.
   modificationDate = "2026-12-08";              # default: nixpkgs' revision
 
@@ -426,23 +442,25 @@ that it was modified, holding only what they ask:
 Where they ask only that a modified part is marked as such, as zlib, bzip2,
 Info-ZIP and CC-BY 4.0 do, `changes` is `{}`.
 
+Refer to `licenses.json` from what you distribute, so that the sources it
+names come along.
+A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
+library.
+
 A part counts as modified where the source it is built from differs from its
 src as unpacked: licensure unpacks the src of every package whose derivation has
 patches or a postUnpack, prePatch, patchPhase or postPatch hook, runs its unpack
 and patch phases in its own build environment as stdenv would, without building
 it, and compares the two file by file.
-The code of others a part holds counts as modified where a file changed is
-under the paths that its cSources give it, and wherever the part is where
-those are not known, as for what its vendored declares.
+The code of others a part holds counts as modified where a changed file is
+under the paths that its cSources, or the files of its vendored code, give it.
+Where neither gives paths, it counts as modified wherever the part is.
 Edits made after the patch phase, such as in preConfigure, are not seen, but
 for those to the scripts it installs: a script it installs that names a path
 in the Nix store, as the fixup phase makes every interpreter line, counts as
 modified as well, listed by where it is installed, such as `$out/bin/hello`,
 with a diff that adds it as it is installed, because what it was before is
 not kept.
-Refer to it from what you distribute, so that the sources it names come along.
-A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
-library.
 
 `obligations.json`, the `obligations` of what `pkgs.licensure.licenses`
 builds, says why each part owes what it owes, for whoever reviews it:
@@ -484,19 +502,20 @@ Some licenses ask something of the whole their code is part of: that it is
 offered under them, as the GPL does, that it can be relinked with a modified
 version of their code, or that its terms permit modifying it, as the LGPL
 does.
-licensure takes what is ours, with everything compiled into it or loaded into
-it, for the one whole that we make.
-A program of others in the runtime closure, with what is compiled into it or
-loaded into it, its authors and nixpkgs made, so licensure does not check
-whether its parts may be combined; it holds each copy of them that we hand
-on to what its license asks of a copy.
+licensure takes what an act gives, and what is ours, with everything compiled
+into it or loaded into it, for the one whole that we make.
+A program of others that an act does not give itself, but that is in the
+runtime closure, with what is compiled into it or loaded into it, its authors
+and nixpkgs made, so licensure does not check whether its parts may be
+combined; it holds each copy of them that we hand on to what its license asks
+of a copy.
 
 - What a program of others compiles in is a library it links against that is
-  not in the runtime closure and holds a static archive. It is listed as
-  shipped, in object form, because we hand on a copy of it inside that
-  program. Where only an output of a package that is not shipped links
-  against it, it is taken to be compiled in all the same, and its `use` can
-  say it is not.
+  not in the runtime closure and holds a static archive.
+  It is listed as shipped, in object form, because we hand on a copy of it
+  inside that program.
+  Where only an output of a package that is not shipped links against it, it
+  is taken to be compiled in all the same, and its `use` can say it is not.
 - A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
   its own, so that is not owed.
@@ -506,9 +525,9 @@ on to what its license asks of a copy.
 licensure tells what is owed, and builds the page that shows it, from what
 nixpkgs builds; whether it is given is up to how you distribute.
 
-- The audiences in the `to` of each act are to be all that the act gives
-  what it gives to: licensure cannot see who downloads what you push or
-  publish, so it holds each act only to the audiences you name.
+- The audiences in the `to` of each act must be everyone the act gives to:
+  licensure cannot see who downloads what you push or publish, so it holds
+  each act only to the audiences you name.
 - What you distribute is to carry the licenses page and the sources it names,
   which come along where you distribute the Nix closure that refers to it.
   A binary copied out of it, a download or an image without those store
@@ -541,16 +560,15 @@ It does not check:
 - what is compiled into a program of others by what builds it rather than
   from what it links against, such as the boot libraries of GHC in a Haskell
   program of others, or the runtime of its compiler, which it does check of
-  what is ours;
+  what is ours and of what an act gives itself;
 - whether the authors of a program of others may combine it with what it
   compiles in or loads, which is theirs to answer;
-- that those an act runs something for use all of it over a network: each
-  audience in its to is taken to, unless a part's entry says they never
-  interact with it;
-- that the code of others in a package an act only runs, and what a tool it
-  is built with puts into it unseen, is under no network
-  clause: licensure asks no one to look for it there, as it does in what an
-  act gives;
+- that those an act runs something for use all of it over a network:
+  licensure takes every audience in its to to do so, unless a part's entry
+  says they never interact with it;
+- that a package an act only runs holds no code of others under a network
+  clause, including what a build tool puts into it unseen: licensure asks no
+  one to look there, as it does for what an act gives;
 - that what NixOS makes of its modules holds no code of others: licensure
   takes what fetches nothing, itself or as what it is built directly with,
   and says no license, to be NixOS's own, as it takes files of the
