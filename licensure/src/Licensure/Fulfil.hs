@@ -309,17 +309,21 @@ changesFor inputs date part =
                     )
                 problems -> Left problems
 
--- | The diff a record holds of a file, where it is a unified diff, which
--- shows how the file changed, and can be shown faithfully.
--- Where diff cannot compare a file, such as a binary one, it says only that
--- the file differs, which shows nothing of how.
--- A change of mode alone is recorded as git writes it, which is no unified
--- diff either.
+-- | The diff a record holds of a file, where it shows how the file changed
+-- and can be shown faithfully.
 shownDiff :: SB.ByteString -> Maybe Text
 shownDiff contents =
-  case (SB.isPrefixOf "--- " contents, TE.decodeUtf8' contents) of
+  case (showsHow contents, TE.decodeUtf8' contents) of
     (True, Right diff) -> Just diff
     _ -> Nothing
+
+-- | Whether the diff a record holds of a file shows how the file changed:
+-- a unified diff shows how its contents did, and a change of mode alone is
+-- recorded as git writes it, which shows how its mode did.
+-- Where diff cannot compare a file, such as a binary one, it says only that
+-- the file differs, which shows nothing of how.
+showsHow :: SB.ByteString -> Bool
+showsHow contents = any (`SB.isPrefixOf` contents) ["--- ", "diff --git "]
 
 -- | The files a record says the build changed without a patch, or every file
 -- it lists where the record does not say which those are.
@@ -329,13 +333,13 @@ editedFiles recorded =
    in fromMaybe (changesRecordFiles record) (changesRecordEditedFiles record)
 
 -- | Whether the diff a record holds of every file a build changed without a
--- patch shows how it changed, as a unified diff does, so that the source it
+-- patch shows how it changed, so that the source it
 -- was built from follows from its src, its patches and the record, but for
 -- the hashes of store paths that the record replaces.
 editsShown :: RecordedChanges -> Bool
 editsShown recorded =
   and
-    [ "--- " `SB.isPrefixOf` diff
+    [ showsHow diff
     | (file, diff) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
       file `elem` editedFiles recorded
     ]

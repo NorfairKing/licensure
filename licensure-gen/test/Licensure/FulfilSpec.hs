@@ -938,6 +938,42 @@ spec = do
             FulfilProblemDiffUnshown "undated" ["d.c"]
           ]
 
+    it "shows a change of a file's mode alone, as git writes it, both as the diff of the file and as a change to the source a part was built from" $ do
+      let record :: Text -> (StorePath, RecordedChanges)
+          record path =
+            ( StorePath path,
+              RecordedChanges
+                { recordedChangesRecord =
+                    ChangesRecord
+                      { changesRecordPatches = Just [],
+                        changesRecordFiles = ["run.sh"],
+                        changesRecordEditedFiles = Just ["run.sh"],
+                        changesRecordSourceSubdir = Nothing
+                      },
+                  recordedChangesDiffs = ["diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n"]
+                }
+            )
+      fulfil
+        ( Obligations
+            [ (owing "diffed" SectionStatic [LicenseNameArtistic2] [ObligationShown ShownNotice, ObligationShown ShownChangesDiff])
+                { owedPartChanges = [StorePath "/r/diffed"]
+                },
+              (owing "sourced" SectionShipped [LicenseNameMPL2] [ObligationSourced SourcedSource])
+                { owedPartChanges = [StorePath "/r/sourced"]
+                }
+            ]
+        )
+        emptyFulfilments
+        noInputs
+          { fulfilInputsSources = Map.singleton (StorePath "/src/diffed") (source [("LICENSE", "artistic")] []),
+            fulfilInputsChanges = Map.fromList [record "/r/diffed", record "/r/sourced"]
+          }
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic = [Part "diffed" "1" [LicenseNameArtistic2] (Just "artistic") [] [] (Just (Changes Nothing Nothing (Just "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n") Nothing))],
+              licensesShipped = [Part "sourced" "1" [LicenseNameMPL2] Nothing [] ["/src/sourced", "/r/sourced"] Nothing]
+            }
+
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
       let record :: Text -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
           record path editedFiles diffs =
