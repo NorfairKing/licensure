@@ -271,27 +271,43 @@ changesFor inputs date part =
       owes :: Obligation -> Bool
       owes = (`elem` owed)
       name = owedPartName part
-      fileDiff :: Text -> SB.ByteString -> Text
-      fileDiff file contents = case TE.decodeUtf8' contents of
-        Right diff -> diff
-        Left _ -> Text.pack (unwords ["Files", concat ["a/", Text.unpack file], "and", concat ["b/", Text.unpack file], "differ\n"])
    in case (owesChanges part, mapM (`Map.lookup` fulfilInputsChanges inputs) (owedPartChanges part)) of
         (False, _) -> Right Nothing
         (True, Nothing) -> Left [FulfilProblemChangesUnrecorded name]
         (True, Just []) -> Left [FulfilProblemChangesUnrecorded name]
-        (True, Just recorded) -> case (owes (ObligationShown ShownChangesDated), date) of
-          (True, Nothing) -> Left [FulfilProblemNoChangesDate name]
-          (dated, _) ->
-            let records = map recordedChangesRecord recorded
-             in Right
-                  ( Just
-                      Changes
-                        { changesDate = if dated then date else Nothing,
-                          changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
-                          changesDiff = if owes (ObligationShown ShownChangesDiff) then Just (Text.concat [fileDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]) else Nothing,
-                          changesSummary = if owes (ObligationShown ShownChangesSummary) then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
-                        }
-                  )
+        (True, Just recorded) ->
+          let records = map recordedChangesRecord recorded
+              dated = owes (ObligationShown ShownChangesDated)
+              dateProblems = case (dated, date) of
+                (True, Nothing) -> [FulfilProblemNoChangesDate name]
+                _ -> []
+              (unshown, diffs) = partitionEithers [shownDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]
+              owesDiff = owes (ObligationShown ShownChangesDiff)
+              diffProblems = case (owesDiff, unshown) of
+                (True, _ : _) -> [FulfilProblemDiffUnshown name unshown]
+                _ -> []
+           in case dateProblems ++ diffProblems of
+                [] ->
+                  Right
+                    ( Just
+                        Changes
+                          { changesDate = if dated then date else Nothing,
+                            changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
+                            changesDiff = if owesDiff then Just (Text.concat diffs) else Nothing,
+                            changesSummary = if owes (ObligationShown ShownChangesSummary) then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
+                          }
+                    )
+                problems -> Left problems
+
+-- | The diff a record holds of a file, where it shows how the file changed
+-- and can be shown faithfully, or else the file.
+-- Where diff cannot compare a file, such as a binary one, it says only that
+-- the file differs, which shows nothing of how.
+shownDiff :: Text -> SB.ByteString -> Either Text Text
+shownDiff file contents =
+  case (SB.isPrefixOf "--- " contents, TE.decodeUtf8' contents) of
+    (True, Right diff) -> Right diff
+    _ -> Left file
 
 -- | The files a record says the build changed without a patch, or every file
 -- it lists where the record does not say which those are.
@@ -577,6 +593,7 @@ data FulfilProblem
   | FulfilProblemChangesUnrecorded !Text
   | FulfilProblemNoChangesDate !Text
   | FulfilProblemEditsUnshown !Text
+  | FulfilProblemDiffUnshown !Text ![Text]
   deriving (Show, Eq)
 
 -- [check:ref GoldenFulfilProblems]
@@ -627,3 +644,5 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
   FulfilProblemEditsUnshown name ->
     unwords [concat [Text.unpack name, ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
+  FulfilProblemDiffUnshown name files ->
+    unwords [concat [Text.unpack name, ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map Text.unpack files)]

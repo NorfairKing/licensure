@@ -436,6 +436,8 @@ that it was modified, holding only what they ask:
   version 2 of the GPL and the LGPL, and Apache 2.0.
 - `diff`: how they were changed, a unified diff of each, for the Artistic
   Licenses, with the hashes of store paths in it replaced by e's.
+  licensure fails where a diff cannot show how a file changed, such as for a
+  binary file.
 - `summary`: the names of the patches applied and the files edited without a
   patch, for the PSF license and Henry Spencer's later one.
 

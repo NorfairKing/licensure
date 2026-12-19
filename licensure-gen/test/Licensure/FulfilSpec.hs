@@ -822,7 +822,7 @@ spec = do
               modifiedPart "files" [ObligationShown ShownChangedFiles] ["/r/a", "/r/b"],
               modifiedPart "marked" [ObligationShown ShownChangesMarked] ["/r/a"],
               modifiedPart "marked-dated" [ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated] ["/r/a"],
-              modifiedPart "diff" [ObligationShown ShownChangesDiff] ["/r/a"],
+              modifiedPart "diff" [ObligationShown ShownChangesDiff] ["/r/b"],
               modifiedPart "summary" [ObligationShown ShownChangesSummary] ["/r/a"],
               modifiedPart "unmodified" [] [],
               (modifiedPart "only-changes" [ObligationShown ShownChangesMarked] ["/r/a"]) {owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownChangesMarked]}
@@ -841,7 +841,7 @@ spec = do
           noLicenses
             { licensesStatic =
                 [ Part "dated-files" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) (Just ["a.c", "b.c"]) Nothing Nothing)),
-                  Part "diff" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing (Just "--- a/b.c\n+++ b/b.c\nFiles a/a.c and b/a.c differ\n") Nothing)),
+                  Part "diff" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing (Just "--- a/c.c\n+++ b/c.c\n--- a/a.c\n+++ b/a.c\n") Nothing)),
                   Part "files" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing (Just ["a.c", "b.c", "c.c"]) Nothing Nothing)),
                   Part "marked" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
                   Part "marked-dated" "1" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) Nothing Nothing Nothing)),
@@ -879,6 +879,52 @@ spec = do
                 ]
           }
         `shouldBe` Right noLicenses {licensesStatic = [Part "holder" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
+
+    it "refuses a part whose licenses ask how its files were changed, where the record of its changes cannot show how some were, in every record, beside every other problem with its changes" $
+      fulfil
+        ( Obligations
+            [ (owing "a" SectionStatic [LicenseNameArtistic2] [ObligationShown ShownNotice, ObligationShown ShownChangesDiff])
+                { owedPartChanges = [StorePath "/r/a", StorePath "/r/b"]
+                },
+              (owing "undated" SectionStatic [LicenseNameArtistic1] [ObligationShown ShownNotice, ObligationShown ShownChangesDiff, ObligationShown ShownChangesDated])
+                { owedPartChanges = [StorePath "/r/b"]
+                }
+            ]
+        )
+        emptyFulfilments
+        noInputs
+          { fulfilInputsSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), source [("LICENSE", "artistic")] []) | name <- ["a", "undated"]],
+            fulfilInputsChanges =
+              Map.fromList
+                [ ( StorePath "/r/a",
+                    RecordedChanges
+                      { recordedChangesRecord =
+                          ChangesRecord
+                            { changesRecordPatches = Just ["a.patch"],
+                              changesRecordFiles = ["a.c", "b.cabal", "c.c"],
+                              changesRecordEditedFiles = Just ["b.cabal"]
+                            },
+                        recordedChangesDiffs = ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n", "\xff\xfe"]
+                      }
+                  ),
+                  ( StorePath "/r/b",
+                    RecordedChanges
+                      { recordedChangesRecord =
+                          ChangesRecord
+                            { changesRecordPatches = Just [],
+                              changesRecordFiles = ["d.c"],
+                              changesRecordEditedFiles = Just ["d.c"]
+                            },
+                        recordedChangesDiffs = ["--- a/d.c\n+++ b/d.c\n\xff"]
+                      }
+                  )
+                ]
+          }
+        `shouldBe` Left
+          [ FulfilProblemDiffUnshown "a" ["b.cabal", "c.c", "d.c"],
+            FulfilProblemNoChangesDate "undated",
+            FulfilProblemDiffUnshown "undated" ["d.c"]
+          ]
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
       let record :: Text -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
@@ -1035,5 +1081,6 @@ spec = do
               FulfilProblemSourcesUnneeded "a",
               FulfilProblemChangesUnrecorded "a",
               FulfilProblemNoChangesDate "a",
-              FulfilProblemEditsUnshown "a"
+              FulfilProblemEditsUnshown "a",
+              FulfilProblemDiffUnshown "a" ["b.cabal", "a.c"]
             ]
