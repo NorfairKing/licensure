@@ -2552,7 +2552,14 @@ spec = do
               (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part `elem` ["mit", "script"]])
               ( run
                   emptyManifest
-                    { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived, audienceDelivery = delivery},
+                    { manifestAudiences =
+                        Map.singleton
+                          "recipients"
+                          ( recipients
+                              { audienceOwnSource = OwnSourceReceived,
+                                audienceDelivery = delivery
+                              }
+                          ),
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- declared]) Map.empty,
                       manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                       manifestPackages =
@@ -2581,7 +2588,14 @@ spec = do
     it "owes what the later version of a part's license asks, where the whole it is part of may be offered only under that version" $
       run
         emptyManifest
-          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived, audienceUserProduct = UserProductIncluded},
+          { manifestAudiences =
+              Map.singleton
+                "recipients"
+                ( recipients
+                    { audienceOwnSource = OwnSourceReceived,
+                      audienceUserProduct = UserProductIncluded
+                    }
+                ),
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
@@ -2668,7 +2682,14 @@ spec = do
               (filter ((== "gpl-or-later") . owedPartName) . unObligations)
               ( run
                   emptyManifest
-                    { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived, audienceUserProduct = UserProductIncluded},
+                    { manifestAudiences =
+                        Map.singleton
+                          "recipients"
+                          ( recipients
+                              { audienceOwnSource = OwnSourceReceived,
+                                audienceUserProduct = UserProductIncluded
+                              }
+                          ),
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationAttested AttestedInstallationInformation : gplCombinedDeclared]) Map.empty,
                       manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                       manifestPackages =

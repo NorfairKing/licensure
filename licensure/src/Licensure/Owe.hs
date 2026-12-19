@@ -1411,7 +1411,7 @@ licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedP
 -- that needs the fewest licenses to be used under a later version.
 laterVersionsOf :: Policy -> [Listed] -> Map LicenseName LicenseName
 laterVersionsOf policy listed =
-  let used = List.nub [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
+  let used = nubOrdOn (\(license, form) -> (license, renderForm form)) [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
       licenses = nubOrd (map fst used)
       -- Whether code under a license, in every form it is in, may be part of
       -- a whole offered under a license, each taken in its own version.
@@ -1529,7 +1529,7 @@ withWholeSource audiences listed =
 
 -- | The later versions that the licenses of a part are used under.
 laterVersions :: Map LicenseName LicenseName -> [LicenseName] -> [LicenseName]
-laterVersions versions licenses = mapMaybe (`Map.lookup` versions) licenses
+laterVersions versions = mapMaybe (`Map.lookup` versions)
 
 -- | The policy's declarations of how we meet an obligation no licenses page
 -- can meet, which nothing owes.
