@@ -154,12 +154,14 @@ let
     lib.optional (unpacksSource pkg) "${changes.changesOf pkg}"
     ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
   # Whether a package found can be a part by what the walk tells: as code, as
-  # the runtime of a tool, or where an override says it is used.
+  # a library that a tool links against, which a tool in the runtime closure
+  # can have compiled in or hold, as the runtime of a tool, or where an
+  # override says it is used.
   # Only those get the records of their changes, so that a tool that only
   # builds code, such as cmake, is not unpacked again.
   # A tool whose store path ends up in the runtime closure some other way is
   # a part too, but without those, so it counts as unchanged.
-  canBePart = it: builtins.elem it.kind [ "code" "runtime" ] || builtins.elem (nameOf it.pkg) usedByOverride;
+  canBePart = it: builtins.elem it.kind [ "code" "library" "runtime" ] || builtins.elem (nameOf it.pkg) usedByOverride;
 
   # [check:ref ManifestFormat]
   packageOf = it:
@@ -226,11 +228,11 @@ in
       changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
-  # Every output of every package that can be linked against, by code or by a
-  # tool, or that can be a part, built, to look in for static archives.
-  # A tool that only builds code is not linked against, and the outputs of
-  # one in the runtime closure are built anyway.
+  # Every output of every package that can be a part, built, to look in for
+  # static archives.
+  # A tool that only builds code is linked against by nothing, and the
+  # outputs of one in the runtime closure are built anyway.
   packageOutputs = lib.concatMap
     (it: map (output: it.pkg.${output}) (it.pkg.outputs or [ "out" ]))
-    (builtins.filter (it: it.kind == "library" || canBePart it) (builtins.attrValues byKey));
+    (builtins.filter canBePart (builtins.attrValues byKey));
 }
