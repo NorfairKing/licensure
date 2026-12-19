@@ -203,7 +203,7 @@ data Activity = Activity
     activityUserProduct :: !UserProduct,
     activityCommercial :: !Commercial
   }
-  deriving (Show, Eq, Generic)
+  deriving (Show, Generic)
 
 instance Validity Activity
 
@@ -265,7 +265,7 @@ formCodec =
 data Conveyed
   = ConveyedCopies
   | ConveyedNothing
-  deriving (Show, Eq, Generic)
+  deriving (Show, Generic)
 
 instance Validity Conveyed
 

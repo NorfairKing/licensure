@@ -115,7 +115,7 @@ instance HasCodec Delivery where
 data Network
   = NetworkInteraction
   | NetworkNone
-  deriving (Show, Eq, Generic)
+  deriving (Show, Generic)
 
 instance Validity Network
 
