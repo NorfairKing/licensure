@@ -4059,6 +4059,39 @@ spec = do
                 }
           ]
 
+    it "refuses each part in the whole that what an act gives asks to be offered under its license, but not what else it gives, nor for what is only shipped" $
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = declaring gplDeclared,
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameGPL2Only])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "viewer" "1" [ExpressionLeaf LicenseNameApache2])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
+                package "lib" "1" [ExpressionLeaf LicenseNameApache2]
+              ]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-viewer-1", StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+            oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib-1"]
+          }
+        `shouldBe` Left
+          [ OweProblemCombinationRefused
+              "app"
+              LicenseNameGPL2Only
+              "lib"
+              Refusal
+                { refusalLicense = LicenseNameApache2,
+                  refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                }
+          ]
+
     it "permits code under an exception for object code to be part of any whole only in the form that exception is about" $
       run
         emptyManifest

@@ -402,7 +402,8 @@ owedInAct manifest inputs =
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
-      parts = catMaybes foundParts ++ extraParts
+      listed = catMaybes foundParts ++ map (`Listed` []) extraParts
+      parts = map listedPart listed
       problems =
         concat
           [ [ OweProblemOpaque name
@@ -422,7 +423,7 @@ owedInAct manifest inputs =
             staleOverrideProblems manifest inClosure packages grouped heldUsed,
             unneededOverrideProblems manifest derived theirs,
             duplicateProblems parts,
-            combinationProblems policy parts,
+            combinationProblems policy listed,
             unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
    in ActOwed
@@ -578,6 +579,17 @@ data WithUnneeded a = WithUnneeded
     withUnneededValue :: !a
   }
 
+-- | A part one act lists, with the licenses it asks the whole of what is
+-- compiled or loaded into what is distributed to be offered under, beyond
+-- what it owes for that.
+-- That is what an act gives itself asks: it is listed as shipped, as a copy
+-- handed on as it is, yet what is compiled or loaded into it makes one
+-- program with it.
+data Listed = Listed
+  { listedPart :: !OwedPart,
+    listedWholeUnder :: ![LicenseName]
+  }
+
 -- | Its licenses as an override says.
 overrideLicenses :: PartOverride -> Package -> Package
 overrideLicenses override package =
@@ -695,7 +707,7 @@ changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (p
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
-partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe OwedPart))
+partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe Listed))
 partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
   let package = foldl' mergePackages first rest
       name = packageName package
@@ -708,7 +720,7 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
         _ :| [] -> Nothing
         _ -> allOf (packageLicenses package)
       modified = modifiedIn inputs package
-      listed :: Section -> Form -> WithUnneeded (Either Refused (Maybe OwedPart))
+      listed :: Section -> Form -> WithUnneeded (Either Refused (Maybe Listed))
       listed partSection derived =
         let form = maybe derived formOverrideForm (partOverrideForm override)
             formProblems = formUnneededProblems user name derived
@@ -750,23 +762,31 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                 let owed = obligationsTo (owedUnder licenses)
                  in Right
                       ( Just
-                          ( applyObligationsOverride
-                              override
-                              OwedPart
-                                { owedPartName = name,
-                                  owedPartVersion = packageVersion package,
-                                  owedPartUse = partSection,
-                                  owedPartForm = form,
-                                  owedPartLicenses = licenses,
-                                  owedPartChosenFrom = chosenFrom,
-                                  owedPartSource = packageSource package,
-                                  owedPartSources = packageSources package,
-                                  owedPartOwedTo = owed,
-                                  owedPartChanges = changedRecords inputs package,
-                                  owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
-                                  owedPartOverridden = overriddenBy override
-                                }
-                          )
+                          Listed
+                            { listedPart =
+                                applyObligationsOverride
+                                  override
+                                  OwedPart
+                                    { owedPartName = name,
+                                      owedPartVersion = packageVersion package,
+                                      owedPartUse = partSection,
+                                      owedPartForm = form,
+                                      owedPartLicenses = licenses,
+                                      owedPartChosenFrom = chosenFrom,
+                                      owedPartSource = packageSource package,
+                                      owedPartSources = packageSources package,
+                                      owedPartOwedTo = owed,
+                                      owedPartChanges = changedRecords inputs package,
+                                      owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                                      owedPartOverridden = overriddenBy override
+                                    },
+                              listedWholeUnder =
+                                [ license
+                                | any ((== DistributionGiven) . packageDistributed) (first : rest),
+                                  activations <- Map.elems (owingActivations (combinedOwing policy (audiencesUnder override audiences) form modified licenses)),
+                                  ObligationOfProgram (OfProgramCombinedUnder license) <- map activationObligation activations
+                                ]
+                            }
                       )
               (problems, _, _) ->
                 Left
@@ -956,7 +976,7 @@ data NoticeCost
 -- licenses of that code ask.
 -- They are one part for the same reason packages of others are: one of them
 -- may only copy the other's outputs.
-oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe OwedPart))
+oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe Listed))
 oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
   let package = foldl' mergePackages first rest
       differ = [OweProblemMembersDiffer (packageName package) (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
@@ -973,28 +993,33 @@ oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
           let outputs = [outputPath output | member <- first : rest, output <- packageOutputs member]
               form = heldForm (holdsObject inputs outputs) (holdsScripts inputs outputs)
               vendoredOwed :: HeldCode -> Owing
-              vendoredOwed held = waiveVendoredSource override (heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
+              vendoredOwed held = waiveVendoredSource override (combinedOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
            in case differ ++ concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
                 [] ->
                   Right
                     ( Just
-                        ( applyObligationsOverride
-                            override
-                            OwedPart
-                              { owedPartName = packageName package,
-                                owedPartVersion = packageVersion package,
-                                owedPartUse = SectionStatic,
-                                owedPartForm = form,
-                                owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
-                                owedPartChosenFrom = Nothing,
-                                owedPartSource = packageSource package,
-                                owedPartSources = packageSources package,
-                                owedPartOwedTo = Map.empty,
-                                owedPartChanges = changedRecords inputs package,
-                                owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
-                                owedPartOverridden = overriddenBy override
-                              }
-                        )
+                        Listed
+                          { listedPart =
+                              applyObligationsOverride
+                                override
+                                OwedPart
+                                  { owedPartName = packageName package,
+                                    owedPartVersion = packageVersion package,
+                                    owedPartUse = SectionStatic,
+                                    owedPartForm = form,
+                                    owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
+                                    owedPartChosenFrom = Nothing,
+                                    owedPartSource = packageSource package,
+                                    owedPartSources = packageSources package,
+                                    owedPartOwedTo = Map.empty,
+                                    owedPartChanges = changedRecords inputs package,
+                                    owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                                    owedPartOverridden = overriddenBy override
+                                  },
+                            -- We hold its whole copyright, so its own licenses
+                            -- ask nothing of us.
+                            listedWholeUnder = []
+                          }
                     )
                 problems ->
                   Left
@@ -1003,13 +1028,15 @@ oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
                         refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                       }
 
--- | What the licenses of code of other projects ask, where that code is held
--- by a package whose copyright we hold and is compiled into what is ours.
--- No clause tells what is compiled in apart by whether it is embedded, so a
--- mutant that takes it to be embedded is one no test can tell apart.
-{-# ANN heldCodeOwing ("DisableMutation: ConstConstructor" :: String) #-}
-heldCodeOwing :: Policy -> Map Text Audience -> Form -> Modified -> [LicenseName] -> Owing
-heldCodeOwing policy audiences = owingTo policy audiences SectionStatic
+-- | What licenses ask of code that makes one program with what is compiled
+-- or loaded into it: the code of other projects that a package whose
+-- copyright we hold holds, or what an act gives itself.
+-- No clause tells what is compiled in apart by whether it is embedded or
+-- loaded, so a mutant that takes it to be either is one no test can tell
+-- apart.
+{-# ANN combinedOwing ("DisableMutation: ConstConstructor" :: String) #-}
+combinedOwing :: Policy -> Map Text Audience -> Form -> Modified -> [LicenseName] -> Owing
+combinedOwing policy audiences = owingTo policy audiences SectionStatic
 
 -- | In which form what is ours is, and so the code of others in it, by
 -- whether its outputs hold object code and scripts: what holds neither, such
@@ -1265,31 +1292,39 @@ unneededTermsProblems manifest packages =
 -- Whether a license permits that is a question of the form what it covers is
 -- in, which licensure takes the code of others a part holds to be in
 -- wherever the part is.
-combinationProblems :: Policy -> [OwedPart] -> [OweProblem]
-combinationProblems policy parts =
+-- What an act gives itself asks this of the whole as well, and its licenses
+-- must permit the candidate too.
+-- It is not among what each asking part is checked against, though, because
+-- an act may give several programs, which are no whole together; whether
+-- what an act gives may be offered under the license a part in the whole
+-- asks for is what that part's obligation towards our work asks.
+combinationProblems :: Policy -> [Listed] -> [OweProblem]
+combinationProblems policy listed =
   let inWhole :: OwedPart -> Bool
       inWhole part = case owedPartUse part of
         SectionStatic -> True
         SectionDynamic -> True
         SectionEmbedded -> True
         SectionShipped -> False
-      whole = filter inWhole parts
-      targetsOf :: OwedPart -> [LicenseName]
-      targetsOf part =
-        [ license
-        | owed <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part),
-          obligations <- Map.elems owed,
-          ObligationOfProgram (OfProgramCombinedUnder license) <- obligations
-        ]
+      whole = filter inWhole (map listedPart listed)
+      asking = [entry | entry <- listed, inWhole (listedPart entry) || not (null (listedWholeUnder entry))]
+      targetsOf :: Listed -> [LicenseName]
+      targetsOf entry =
+        listedWholeUnder entry
+          ++ [ license
+             | owed <- owedPartOwedTo (listedPart entry) : map owedVendoredOwedTo (owedPartVendored (listedPart entry)),
+               obligations <- Map.elems owed,
+               ObligationOfProgram (OfProgramCombinedUnder license) <- obligations
+             ]
       licensesOf :: OwedPart -> [LicenseName]
       licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedPartVendored part)
       permittedByEvery :: LicenseName -> Bool
-      permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- whole, license <- licensesOf other]
+      permittedByEvery target = and [isNothing (combinationRefusal policy (owedPartForm other) license target) | other <- map listedPart asking, license <- licensesOf other]
       underOne = any permittedByEvery (filter (null . License.licenseVersions . licenseUnder policy) knownLicenseNames)
-   in [ OweProblemCombinationRefused (owedPartName part) target (owedPartName other) refusal
+   in [ OweProblemCombinationRefused (owedPartName (listedPart entry)) target (owedPartName other) refusal
       | not underOne,
-        part <- whole,
-        target <- targetsOf part,
+        entry <- asking,
+        target <- targetsOf entry,
         other <- whole,
         license <- licensesOf other,
         Just refusal <- [combinationRefusal policy (owedPartForm other) license target]
