@@ -4780,3 +4780,84 @@ spec = do
         `shouldBe` Right (Obligations [])
       obligationsOf [view "without" [], view "also-without" []]
         `shouldBe` Left [OweProblemCSourcesWithoutC "ours"]
+
+    it "lists a part whose choice one act needs alike in an act where that choice is the one licensure takes, owing what each act owes" $ do
+      let licenses = ExpressionOr (ExpressionLeaf LicenseNameGPL3Only) (ExpressionLeaf LicenseNameMIT :| [])
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "dual" "1" [licenses]],
+                manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")}
+              }
+      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "sold",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "hosted",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}},
+              actViewInputs = inputs
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "dual" "1" SectionShipped [LicenseNameMIT] [])
+                  { owedPartChosenFrom = Just licenses,
+                    owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
+                    owedPartOverridden = [Overridden "choice" (Just "We take MIT.")]
+                  }
+              ]
+          )
+
+    it "lists a part whose form one act needs alike in an act where that form is the one licensure finds, owing what each act owes" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
+              }
+      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "with-scripts",
+              actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients},
+              actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [])
+                  { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "form" (Just "It is a program.")]
+                  }
+              ]
+          )
+
+    it "lists a part whose classification of foreign files one act needs alike in acts where some of it classifies nothing, owing what each act owes" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [static "lib"],
+                manifestParts = Map.singleton "lib" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c", "d.c"] [] [])}
+              }
+      let view :: Text -> [Text] -> ActView
+          view name files =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest {manifestAudiences = Map.singleton name recipients},
+                actViewInputs = withSources manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
+              }
+      obligationsOf [view "all" ["c.c", "d.c"], view "some" ["c.c"], view "none" []]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [])
+                  { owedPartOwedTo = Map.fromList [(name, [ObligationShown ShownNotice]) | name <- ["all", "none", "some"]],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )

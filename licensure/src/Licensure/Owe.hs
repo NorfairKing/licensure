@@ -388,8 +388,8 @@ owedInAct manifest inputs =
           Just members <- [NE.nonEmpty [package | package <- heldUsed, nameAndVersion package == key]]
         ]
       oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) members | members@(package :| _) <- heldGrouped]
-      (refusedParts, foundParts) = partitionEithers (results ++ oursResults)
-      partProblems = concatMap refusedProblems refusedParts
+      (refusedParts, foundParts) = partitionEithers (map withUnneededValue (results ++ oursResults))
+      partProblems = concat [either refusedProblems (const []) (withUnneededValue result) ++ withUnneededProblems result | result <- results ++ oursResults]
       extraOverride :: ExtraPart -> (PartOverride, PartOverride)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
       extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences (extraOverride part) part) | part <- manifestExtraParts manifest]
@@ -568,6 +568,16 @@ data Refused = Refused
     refusedOwed :: ![Obligation]
   }
 
+-- | What one act finds of a part, with what the user said of the part that
+-- changes nothing there.
+-- That is reported but does not refuse the part, because another act may
+-- need what was said, and there the part is listed, owing what both acts
+-- owe.
+data WithUnneeded a = WithUnneeded
+  { withUnneededProblems :: ![OweProblem],
+    withUnneededValue :: !a
+  }
+
 -- | Its licenses as an override says.
 overrideLicenses :: PartOverride -> Package -> Package
 overrideLicenses override package =
@@ -685,19 +695,20 @@ changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (p
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
-partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Use -> NonEmpty Package -> Either Refused (Maybe OwedPart)
+partOf :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe OwedPart))
 partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
   let package = foldl' mergePackages first rest
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
-      vendoredResult = unseenWhereRun audiences (vendoredOf (oweInputsForeignSources inputs) (override, user) package)
+      vendoredFound = vendoredOf (oweInputsForeignSources inputs) (override, user) package
+      vendoredResult = unseenWhereRun audiences (withUnneededValue vendoredFound)
       rootFiles = maybe [] (\source -> Map.findWithDefault [] source (oweInputsRootFiles inputs)) (packageSource package)
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
         _ :| [] -> Nothing
         _ -> allOf (packageLicenses package)
       modified = modifiedIn inputs package
-      listed :: Section -> Form -> Either Refused (Maybe OwedPart)
+      listed :: Section -> Form -> WithUnneeded (Either Refused (Maybe OwedPart))
       listed partSection derived =
         let form = maybe derived formOverrideForm (partOverrideForm override)
             formProblems = formUnneededProblems user name derived
@@ -730,8 +741,11 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                   ]
             choiceProblems = case chosen of
               Left problems -> problems
+              Right _ -> []
+            choiceUnneeded = case chosen of
+              Left _ -> []
               Right (_, problems) -> problems
-         in case (concat [differ, choiceProblems, vendoredProblems, formProblems], chosen, vendoredResult) of
+         in WithUnneeded (concat [formProblems, choiceUnneeded, withUnneededProblems vendoredFound]) $ case (concat [differ, choiceProblems, vendoredProblems], chosen, vendoredResult) of
               ([], Right (licenses, _), Right vendored) ->
                 let owed = obligationsTo (owedUnder licenses)
                  in Right
@@ -764,7 +778,7 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                             concat [obligations | Right vendored <- [vendoredResult], held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
                           ]
                     }
-   in maybe (Right Nothing) (uncurry listed) (sectionAndForm inputs (first : rest) use)
+   in maybe (WithUnneeded [] (Right Nothing)) (uncurry listed) (sectionAndForm inputs (first : rest) use)
 
 -- | In which section what packages of one part put into what is distributed
 -- is listed, used the given way, if at all, and in which form it is:
@@ -942,11 +956,12 @@ data NoticeCost
 -- licenses of that code ask.
 -- They are one part for the same reason packages of others are: one of them
 -- may only copy the other's outputs.
-oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> NonEmpty Package -> Either Refused (Maybe OwedPart)
+oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe OwedPart))
 oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
   let package = foldl' mergePackages first rest
       differ = [OweProblemMembersDiffer (packageName package) (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
-   in case vendoredOf (oweInputsForeignSources inputs) (override, user) package of
+      found = vendoredOf (oweInputsForeignSources inputs) (override, user) package
+   in WithUnneeded (withUnneededProblems found) $ case withUnneededValue found of
         Left problems ->
           Left
             Refused
@@ -1039,12 +1054,12 @@ changedFilesOf inputs package = concat [files | record <- packageChanges package
 -- boot library or a crate, as the classification of every foreign file of
 -- its source says, and for anything else, as someone who looked through its
 -- source declared.
-vendoredOf :: Map StorePath ForeignSource -> (PartOverride, PartOverride) -> Package -> Either [OweProblem] [HeldCode]
+vendoredOf :: Map StorePath ForeignSource -> (PartOverride, PartOverride) -> Package -> WithUnneeded (Either [OweProblem] [HeldCode])
 vendoredOf foreignSources (override, user) package =
   let name = packageName package
-      classified :: Either [OweProblem] [HeldCode]
+      classified :: WithUnneeded (Either [OweProblem] [HeldCode])
       classified = case packageSource package >>= (`Map.lookup` foreignSources) of
-        Nothing -> Left [OweProblemNoForeignSource name]
+        Nothing -> WithUnneeded [] (Left [OweProblemNoForeignSource name])
         Just source -> classifyForeign name (override, user) source
    in case packageKind package of
         PackageKindHaskell -> classified
@@ -1052,8 +1067,8 @@ vendoredOf foreignSources (override, user) package =
         -- licensure leaves out the crates of the Rust package's own source, so
         -- a crate without a source of its own comes from a registry or git
         -- repository whose vendored source was not found.
-        PackageKindCrate -> maybe (Left [OweProblemCrateSourceUnresolved name]) (const classified) (packageSource package)
-        PackageKindNix -> case partOverrideVendored override of
+        PackageKindCrate -> maybe (WithUnneeded [] (Left [OweProblemCrateSourceUnresolved name])) (const classified) (packageSource package)
+        PackageKindNix -> WithUnneeded [] $ case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
           Just declaration ->
             Right
@@ -1070,22 +1085,22 @@ vendoredOf foreignSources (override, user) package =
 -- inside it can be told apart; no two classes may classify a file as
 -- specifically; and every path the user classifies must be the most specific
 -- match for some file.
-classifyForeign :: Text -> (PartOverride, PartOverride) -> ForeignSource -> Either [OweProblem] [HeldCode]
+classifyForeign :: Text -> (PartOverride, PartOverride) -> ForeignSource -> WithUnneeded (Either [OweProblem] [HeldCode])
 classifyForeign name (override, user) source =
   let classification = partOverrideCSources override
       origin = originOf partOverrideCSources user
    in case (source, classification) of
-        (ForeignSourceNoCabalFile, _) -> Left [OweProblemNoCabalFile name]
-        (ForeignSourceSeveralCabalFiles files, _) -> Left [OweProblemSeveralCabalFiles name files]
+        (ForeignSourceNoCabalFile, _) -> WithUnneeded [] (Left [OweProblemNoCabalFile name])
+        (ForeignSourceSeveralCabalFiles files, _) -> WithUnneeded [] (Left [OweProblemSeveralCabalFiles name files])
         (ForeignSourceUnparseableCabalFile, Just cSources)
           -- What the user says it compiles is all there is to go on.
-          | OriginUser <- origin -> Right (map heldOf (cSourcesVendored cSources))
-        (ForeignSourceUnparseableCabalFile, _) -> Left [OweProblemUnparseableCabalFile name]
-        (ForeignSourceFiles [], Nothing) -> Right []
+          | OriginUser <- origin -> WithUnneeded [] (Right (map heldOf (cSourcesVendored cSources)))
+        (ForeignSourceUnparseableCabalFile, _) -> WithUnneeded [] (Left [OweProblemUnparseableCabalFile name])
+        (ForeignSourceFiles [], Nothing) -> WithUnneeded [] (Right [])
         (ForeignSourceFiles [], Just _) -> case origin of
-          OriginUser -> Left [OweProblemCSourcesWithoutC name]
-          OriginKnown -> Right []
-        (ForeignSourceFiles files, Nothing) -> Left [OweProblemUnclassifiedCSources name files]
+          OriginUser -> WithUnneeded [OweProblemCSourcesWithoutC name] (Right [])
+          OriginKnown -> WithUnneeded [] (Right [])
+        (ForeignSourceFiles files, Nothing) -> WithUnneeded [] (Left [OweProblemUnclassifiedCSources name files])
         (ForeignSourceFiles files, Just cSources) ->
           let classes :: [(Int, Maybe HeldCode, [Text])]
               classes =
@@ -1113,7 +1128,7 @@ classifyForeign name (override, user) source =
                   not (Set.member (index, path) winning)
                 ]
               vendored = [code | (index, Just code, _) <- classes, any ((== index) . fst) (Set.toList winning)]
-           in case concat [[OweProblemUnclassifiedCSources name unclassified | not (null unclassified)], overlapping, unmatched] of
+           in WithUnneeded unmatched $ case concat [[OweProblemUnclassifiedCSources name unclassified | not (null unclassified)], overlapping] of
                 [] -> Right vendored
                 problems -> Left problems
 
