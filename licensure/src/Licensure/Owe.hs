@@ -372,7 +372,13 @@ owedInAct manifest inputs =
       -- other projects it holds, which, of any kind, must still be accounted
       -- for where it is linked against, distributed or shipped.
       heldUsed = [package | package <- packages, held package, inWhatIsDistributed package]
-      oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) package | package <- heldUsed]
+      heldGrouped :: [NonEmpty Package]
+      heldGrouped =
+        [ members
+        | key <- nubOrd (map nameAndVersion heldUsed),
+          Just members <- [NE.nonEmpty [package | package <- heldUsed, nameAndVersion package == key]]
+        ]
+      oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) members | members@(package :| _) <- heldGrouped]
       (refusedParts, foundParts) = partitionEithers (results ++ oursResults)
       partProblems = concatMap refusedProblems refusedParts
       extraOverride :: ExtraPart -> (PartOverride, PartOverride)
@@ -904,52 +910,57 @@ data NoticeCost
   | NoticeCostUnnamed
   deriving (Eq, Ord)
 
--- | A package whose whole copyright we hold that holds the code of other
--- projects, which is listed for that code alone, as what is compiled in,
--- owing what the licenses of that code ask.
-oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> Package -> Either Refused (Maybe OwedPart)
-oursPart policy audiences ourWork inputs (override, user) package =
-  case vendoredOf (oweInputsForeignSources inputs) (override, user) package of
-    Left problems ->
-      Left
-        Refused
-          { refusedProblems = problems,
-            refusedOwed = []
-          }
-    Right [] -> Right Nothing
-    Right vendored ->
-      let outputs = map outputPath (packageOutputs package)
-          form = heldForm (holdsObject inputs outputs) (holdsScripts inputs outputs)
-          vendoredOwed :: HeldCode -> Owing
-          vendoredOwed held = waiveVendoredSource override (heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
-       in case concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
-            [] ->
-              Right
-                ( Just
-                    ( applyObligationsOverride
-                        override
-                        OwedPart
-                          { owedPartName = packageName package,
-                            owedPartVersion = packageVersion package,
-                            owedPartUse = SectionStatic,
-                            owedPartForm = form,
-                            owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
-                            owedPartChosenFrom = Nothing,
-                            owedPartSource = packageSource package,
-                            owedPartSources = packageSources package,
-                            owedPartOwedTo = Map.empty,
-                            owedPartChanges = changedRecords inputs package,
-                            owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
-                            owedPartOverridden = overriddenBy override
-                          }
+-- | The part that packages of one name and version whose whole copyright we
+-- hold make, where they hold the code of other projects.
+-- It is listed for that code alone, as what is compiled in, owing what the
+-- licenses of that code ask.
+-- They are one part for the same reason packages of others are: one of them
+-- may only copy the other's outputs.
+oursPart :: Policy -> Map Text Audience -> OurWork -> OweInputs -> (PartOverride, PartOverride) -> NonEmpty Package -> Either Refused (Maybe OwedPart)
+oursPart policy audiences ourWork inputs (override, user) (first :| rest) =
+  let package = foldl' mergePackages first rest
+      differ = [OweProblemMembersDiffer (packageName package) (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
+   in case vendoredOf (oweInputsForeignSources inputs) (override, user) package of
+        Left problems ->
+          Left
+            Refused
+              { refusedProblems = problems,
+                refusedOwed = []
+              }
+        Right [] -> Right Nothing
+        Right vendored ->
+          let outputs = [outputPath output | member <- first : rest, output <- packageOutputs member]
+              form = heldForm (holdsObject inputs outputs) (holdsScripts inputs outputs)
+              vendoredOwed :: HeldCode -> Owing
+              vendoredOwed held = waiveVendoredSource override (heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
+           in case differ ++ concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
+                [] ->
+                  Right
+                    ( Just
+                        ( applyObligationsOverride
+                            override
+                            OwedPart
+                              { owedPartName = packageName package,
+                                owedPartVersion = packageVersion package,
+                                owedPartUse = SectionStatic,
+                                owedPartForm = form,
+                                owedPartLicenses = NE.head (alternativesOfAll (packageLicenses package)),
+                                owedPartChosenFrom = Nothing,
+                                owedPartSource = packageSource package,
+                                owedPartSources = packageSources package,
+                                owedPartOwedTo = Map.empty,
+                                owedPartChanges = changedRecords inputs package,
+                                owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                                owedPartOverridden = overriddenBy override
+                              }
+                        )
                     )
-                )
-            problems ->
-              Left
-                Refused
-                  { refusedProblems = problems,
-                    refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
-                  }
+                problems ->
+                  Left
+                    Refused
+                      { refusedProblems = problems,
+                        refusedOwed = concat [obligations | held <- vendored, obligations <- Map.elems (obligationsTo (owingActivations (vendoredOwed held)))]
+                      }
 
 -- | What the licenses of the code of others that a package whose copyright we
 -- hold holds ask, as that code is compiled into what is ours.

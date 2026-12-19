@@ -1471,6 +1471,66 @@ spec = do
               ]
           )
 
+    it "lists packages of one name and version whose copyright is held as one part, in the form of what all their outputs hold" $
+      alone
+        emptyManifest
+          { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "ours" "1" [])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "ours" "1" [])
+                  { packageKey = "/drv/ours-1-copy",
+                    packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-1-copy")],
+                    packageSource = Nothing,
+                    packageSources = [],
+                    packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  }
+              ],
+            manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "z" [LicenseNameZlib] ["z.c"]] [])}
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-ours-1", "/nix/store/h-ours-1-copy"],
+            oweInputsObject = Set.fromList [StorePath "/nix/store/h-ours-1"],
+            oweInputsScripts = Set.fromList [StorePath "/nix/store/h-ours-1-copy"],
+            oweInputsForeignSources = Map.singleton (StorePath "/src/ours") (ForeignSourceFiles ["z.c"])
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "ours" "1" SectionStatic [] False False)
+                  { owedPartForm = FormBoth,
+                    owedPartVendored = [OwedVendored "z" [LicenseNameZlib] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing]
+                  }
+              ]
+          )
+
+    it "refuses packages of one name and version whose copyright is held under different licenses" $
+      alone
+        emptyManifest
+          { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
+            manifestPackages =
+              [ (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (package "ours" "1" [ExpressionLeaf LicenseNameISC])
+                  { packageKey = "/drv/ours-1-copy",
+                    packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-1-copy")],
+                    packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  }
+              ],
+            manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "m" [LicenseNameMIT] ["m.c"]] [])}
+          }
+        noInputs
+          { oweInputsClosure = map StorePath ["/nix/store/h-ours-1", "/nix/store/h-ours-1-copy"],
+            oweInputsForeignSources = Map.singleton (StorePath "/src/ours") (ForeignSourceFiles ["m.c"])
+          }
+        `shouldBe` Left [OweProblemMembersDiffer "ours" "1"]
+
     it "keeps what licensure knows of a part that the user's entry for it says nothing of" $
       run
         emptyManifest
