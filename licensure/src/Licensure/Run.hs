@@ -32,7 +32,7 @@ import Data.List (sortOn)
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe)
+import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe, maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -534,11 +534,12 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
                   | vendored <- Map.elems (fulfilmentVendored fulfilment)
                   ]
               ]
-  -- The files at the root that a fulfilment names, of any name.
+  -- The files that a fulfilment names, of any name, of which those at the
+  -- root are read here; a path below the root is the name of no file there.
   let rootNamesOf :: OwedPart -> Set Text
       rootNamesOf part =
         let fulfilment = fulfilmentOf part
-         in Set.fromList ([path | Just files <- [fulfilmentLicenseFiles fulfilment], path <- files, not (isBelowRoot path)] ++ fulfilmentExcludedLicenseFiles fulfilment)
+         in Set.fromList (concat (maybeToList (fulfilmentLicenseFiles fulfilment)) ++ fulfilmentExcludedLicenseFiles fulfilment)
   let sourcesByPath = Map.fromListWith (<>) [(source, (namedFilesOf part, rootNamesOf part)) | part <- unObligations obligations, Just source <- [owedPartSource part]]
   sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, (fulfilmentFiles, rootNames)) -> do
     mRoot <- sourceRoot sourcesDir source
@@ -602,13 +603,13 @@ sourceRoot sourcesDir source =
             Nothing -> storeDirectory
 
 -- | The files at the root of a source whose names are wanted, with their
--- contents, by name rather than in the order the file system lists them.
+-- contents, by name.
 -- A link to nothing, such as one that leads out of the source, is left out.
-readRootFiles :: (Text -> Bool) -> Path Abs Dir -> IO [(Text, SB.ByteString)]
+readRootFiles :: (Text -> Bool) -> Path Abs Dir -> IO (Map.Map Text SB.ByteString)
 readRootFiles wanted root = do
   (_, files) <- listDir root
-  fmap catMaybes $
-    forM (sortOn filename [file | file <- files, wanted (Text.pack (toFilePath (filename file)))]) $ \file ->
+  fmap (Map.fromList . catMaybes) $
+    forM [file | file <- files, wanted (Text.pack (toFilePath (filename file)))] $ \file ->
       fmap ((,) (Text.pack (toFilePath (filename file)))) <$> readFileIfExists file
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)

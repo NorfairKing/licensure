@@ -74,7 +74,7 @@ data FulfilInputs = FulfilInputs
 data Source = Source
   { -- | The license files at its root, and the files there that the
     -- part's fulfilment names or excludes, by their names.
-    sourceRootFiles :: ![(Text, SB.ByteString)],
+    sourceRootFiles :: !(Map Text SB.ByteString),
     -- | The files that the part's fulfilment, or that of code it vendors,
     -- names, by their path inside the source.
     -- A named file that does not exist is absent.
@@ -93,7 +93,7 @@ data RecordedChanges = RecordedChanges
 emptySource :: Source
 emptySource =
   Source
-    { sourceRootFiles = [],
+    { sourceRootFiles = Map.empty,
       sourceNamedFiles = Map.empty
     }
 
@@ -178,7 +178,7 @@ fulfilPart inputs date (fulfilment, user) part =
       otherChoices =
         [ file
         | Just chosenFrom <- [owedPartChosenFrom part],
-          (file, _) <- sourceRootFiles source,
+          file <- Map.keys (sourceRootFiles source),
           let namedFor = licensesNamedBy file,
           any (`elem` expressionLeaves chosenFrom) namedFor,
           not (any (`elem` owedPartLicenses part) namedFor)
@@ -188,7 +188,7 @@ fulfilPart inputs date (fulfilment, user) part =
       -- every license it is used under has such a file, those files are its
       -- notice without anyone choosing them.
       namedForChosen =
-        case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` excluded] of
+        case [file | file <- Map.keys (sourceRootFiles source), isLicenseFile file, file `notElem` excluded] of
           files@(_ : _)
             | isJust (owedPartChosenFrom part),
               all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
@@ -198,7 +198,7 @@ fulfilPart inputs date (fulfilment, user) part =
       excluded = fulfilmentExcludedLicenseFiles fulfilment ++ otherChoices
       -- The files at its root, and those below it that its fulfilment, or that
       -- of the code of others it holds, names.
-      sourceFiles = sourceRootFiles source ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
+      sourceFiles = Map.toList (sourceRootFiles source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
           Nothing -> Left [FulfilProblemTextMissing name file]
@@ -220,7 +220,7 @@ fulfilPart inputs date (fulfilment, user) part =
         [ FulfilProblemExcludedMissing name file
         | OriginUser <- [noticeOrigin user],
           file <- excluded,
-          file `notElem` map fst (sourceRootFiles source)
+          Map.notMember file (sourceRootFiles source)
         ]
       textResult = case foundText of
         Right Nothing | owesNotice (owedPartOwedTo part) -> Left [FulfilProblemNoNotice name]

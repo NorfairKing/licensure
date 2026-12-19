@@ -129,7 +129,7 @@ buildScriptCrates metadata =
   let depsOf = dependencies metadata
       compiled = reachedFrom depsOf (metadataWorkspaceMembers metadata)
       scripted = Set.fromList [metadataPackageId package | package <- metadataPackages metadata, any ("custom-build" `elem`) (metadataPackageTargetKinds package)]
-      buildDeps = [dep | crate <- Set.toList (Set.intersection compiled scripted), dep <- depsOf (Just "build") crate]
+      buildDeps = [dep | crate <- Set.toList compiled, Set.member crate scripted, dep <- depsOf (Just "build") crate]
       reached = Set.difference (reachedFrom depsOf buildDeps) compiled
    in [package | package <- metadataPackages metadata, Set.member (metadataPackageId package) reached, isVendored package]
 
