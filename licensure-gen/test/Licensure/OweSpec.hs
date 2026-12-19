@@ -711,7 +711,56 @@ spec = do
                      Left [undeclared]
                    ]
 
-  describe "actView" $
+  describe "actView" $ do
+    let noInputs =
+          OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources = Map.empty,
+              oweInputsRootFiles = Map.empty,
+              oweInputsChanged = Map.empty
+            }
+    it "takes the store path that a source is a file of out of the runtime closure, as a licenses page refers to that store path" $ do
+      let sourced =
+            Package
+              { packageKey = "/drv/sourced",
+                packageName = "sourced",
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only],
+                packageSource = Just (StorePath "/nix/store/h-sourced-sdist/sourced-1.tar.gz"),
+                packageSourceSubdir = Nothing,
+                packageSources = [StorePath "/nix/store/h-sourced-sdist/sourced-1.tar.gz"],
+                packageChanges = [],
+                packageOutputs = [Output "out" (StorePath "/nix/store/h-sourced-1")],
+                packageLinkedIn = LinkageNone,
+                packageCompiledInto = [],
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionGiven,
+                packageKind = PackageKindNix,
+                packageCompiler = Nothing,
+                packageDirect = DirectnessIndirect
+              }
+      let act =
+            Act
+              { actRoots = ["/drv/sourced"],
+                actDelivery = DeliveryService,
+                actTo = "visitors" :| [],
+                actFound = ["/drv/sourced"],
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = Nothing
+              }
+      let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist", StorePath "/nix/store/h-sourced-sdist-other"]}
+      actViewInputs (actView emptyManifest {manifestPackages = [sourced]} inputs Map.empty "hosting" act (oweInputsClosure inputs) [])
+        `shouldBe` inputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist-other"]}
+
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
       let package :: Text -> Text -> [Text] -> Package
           package key name links =
@@ -2166,6 +2215,21 @@ spec = do
                   }
               ]
           )
+
+    it "takes a path of the runtime closure that a source of a package found is a file of for part of that package" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (cLibrary "scripts")
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
+                    packageSources = [StorePath "/nix/store/h-scripts-sdist/scripts-1.tar.gz"]
+                  }
+              ],
+            manifestParts = Map.fromList [("scripts", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "We wrote all of it.")})]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-scripts-1", StorePath "/nix/store/h-scripts-sdist", StorePath "/nix/store/h-scripts-sdist-other"]}
+        `shouldBe` Left [OweProblemUnknownPath (StorePath "/nix/store/h-scripts-sdist-other")]
 
     it "takes a path of the runtime closure that is among ourPaths for ours, and reports one that is not in it" $
       run

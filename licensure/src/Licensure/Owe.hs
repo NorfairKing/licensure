@@ -165,7 +165,7 @@ actView manifest inputs loads name act closure generated =
       -- parts, rather than parts.
       referred =
         Set.difference
-          (Set.fromList (concat [packageSources package ++ packageChanges package | package <- manifestPackages manifest]))
+          (Set.fromList (filter (holdsAnyOf (Set.fromList (concat [packageSources package ++ packageChanges package | package <- manifestPackages manifest]))) closure))
           (Set.fromList [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package])
       packages =
         [ package {packageDistributed = if Set.member (packageKey package) given then DistributionGiven else DistributionNotGiven}
@@ -193,6 +193,15 @@ actView manifest inputs loads name act closure generated =
                 oweInputsLinked = Set.unions [loaded | (root, loaded) <- Map.toList loads, Set.member root inClosure, Set.member root traced]
               }
         }
+
+-- | Whether a store path is one of the given paths, or holds one of them as
+-- a file inside it, as a source given as a file of the output of another
+-- derivation is.
+holdsAnyOf :: Set StorePath -> StorePath -> Bool
+holdsAnyOf paths path =
+  let inside = Text.snoc (unStorePath path) '/'
+   in Set.member path paths
+        || maybe False (Text.isPrefixOf inside . unStorePath) (Set.lookupGE (StorePath inside) paths)
 
 -- | What every act owes, with each part that more than one act hands on
 -- listed once, owing what it owes to the audiences of each of them.
@@ -427,7 +436,7 @@ owedInAct manifest inputs =
       -- installs as it is, ships that source as part of itself.
       sourcePaths = Set.fromList (concatMap packageSources packages)
       ourPaths = Set.fromList (manifestOurPaths manifest)
-      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (Set.member path sourcePaths), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
+      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (holdsAnyOf sourcePaths path), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
