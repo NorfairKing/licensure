@@ -14,9 +14,11 @@ module Licensure.Manifest
     StorePath (..),
     Package (..),
     Linkage (..),
+    linkageCodec,
     Ownership (..),
     Distribution (..),
     Directness (..),
+    directnessCodec,
     Output (..),
     PackageKind (..),
     CargoMetadata (..),
@@ -313,6 +315,8 @@ data Linkage = LinkageLinkedIn | LinkageNone
 
 instance Validity Linkage
 
+-- [check:ref GoldenEnumCodecs]
+{-# ANN linkageCodec ("DisableMutations" :: String) #-}
 linkageCodec :: JSONCodec Linkage
 linkageCodec =
   dimapCodec
@@ -369,6 +373,8 @@ data Directness = DirectnessDirect | DirectnessIndirect
 
 instance Validity Directness
 
+-- [check:ref GoldenEnumCodecs]
+{-# ANN directnessCodec ("DisableMutations" :: String) #-}
 directnessCodec :: JSONCodec Directness
 directnessCodec =
   dimapCodec

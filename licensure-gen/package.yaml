@@ -110,6 +110,7 @@ tests:
     - -Wunused-packages
     dependencies:
     - QuickCheck
+    - aeson
     - aeson-pretty
     - autodocodec
     - bytestring

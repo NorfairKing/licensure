@@ -11,3 +11,9 @@ FormSource: "\"source\"" reads back as Right FormSource
 FormBoth: "\"both\"" reads back as Right FormBoth
 AsksNotice: "\"notice\"" reads back as Right AsksNotice
 AsksNothing: "\"nothing\"" reads back as Right AsksNothing
+LinkageLinkedIn: "true" reads back as Right LinkageLinkedIn
+LinkageNone: "false" reads back as Right LinkageNone
+DirectnessDirect: "true" reads back as Right DirectnessDirect
+DirectnessIndirect: "false" reads back as Right DirectnessIndirect
+VendoredNoticeInPartLicenseFiles: "true" reads back as Right VendoredNoticeInPartLicenseFiles
+VendoredNoticeSeparate: "false" reads back as Right VendoredNoticeSeparate

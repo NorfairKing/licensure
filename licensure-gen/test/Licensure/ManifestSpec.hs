@@ -5,12 +5,15 @@
 module Licensure.ManifestSpec (spec) where
 
 import Autodocodec
+import qualified Data.Aeson as JSON
 import qualified Data.Aeson.Encode.Pretty as JSON
+import qualified Data.Aeson.Types as JSON
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
 import Licensure
+import Licensure.Fulfilments (VendoredNotice (..), vendoredNoticeCodec)
 import Licensure.Gen ()
 import Licensure.License (Form (..), Obligation (..), Shown (..))
 import Licensure.Manifest
@@ -54,21 +57,27 @@ spec = do
     -- every value of every type it is about, and reads each back.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
-    it "spells every use, kind of package, form and terms of a license as it says, and reads each back" $
-      let line :: (Show a, HasCodec a) => a -> String
-          line value =
-            unwords
-              [ concat [show value, ":"],
-                show (encodeJSONViaCodec value),
-                "reads back as",
-                show (eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `asTypeOf` Right value)
-              ]
+    it "spells every use, kind of package, form, terms of a license and flag as it says, and reads each back" $
+      let lineVia :: (Show a) => JSONCodec a -> a -> String
+          lineVia valueCodec value =
+            let encoded = JSON.encode (toJSONVia valueCodec value)
+             in unwords
+                  [ concat [show value, ":"],
+                    show encoded,
+                    "reads back as",
+                    show ((JSON.eitherDecode encoded >>= JSON.parseEither (parseJSONVia valueCodec)) `asTypeOf` Right value)
+                  ]
+          line :: (Show a, HasCodec a) => a -> String
+          line = lineVia codec
        in pureGoldenStringFile "test_resources/enum-codecs.txt" $
             unlines
               ( map line [UseStatic, UseDynamic, UseShipped, UseNone]
                   ++ map line [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBoot]
                   ++ map line [FormObject, FormSource, FormBoth]
                   ++ map line [AsksNotice, AsksNothing]
+                  ++ map (lineVia linkageCodec) [LinkageLinkedIn, LinkageNone]
+                  ++ map (lineVia directnessCodec) [DirectnessDirect, DirectnessIndirect]
+                  ++ map (lineVia vendoredNoticeCodec) [VendoredNoticeInPartLicenseFiles, VendoredNoticeSeparate]
               )
 
     it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $

@@ -18,7 +18,7 @@ mkDerivation {
   ];
   executableHaskellDepends = [ base licensure-records ];
   testHaskellDepends = [
-    aeson-pretty autodocodec base bytestring containers
+    aeson aeson-pretty autodocodec base bytestring containers
     genvalidity-sydtest licensure licensure-records opt-env-conf-test
     path path-io QuickCheck sydtest text time
   ];

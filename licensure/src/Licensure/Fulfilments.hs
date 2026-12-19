@@ -15,6 +15,7 @@ module Licensure.Fulfilments
     VendoredFulfilment (..),
     emptyVendoredFulfilment,
     VendoredNotice (..),
+    vendoredNoticeCodec,
   )
 where
 
@@ -199,6 +200,8 @@ data VendoredNotice = VendoredNoticeInPartLicenseFiles | VendoredNoticeSeparate
 
 instance Validity VendoredNotice
 
+-- [check:ref GoldenEnumCodecs]
+{-# ANN vendoredNoticeCodec ("DisableMutations" :: String) #-}
 vendoredNoticeCodec :: JSONCodec VendoredNotice
 vendoredNoticeCodec =
   dimapCodec
