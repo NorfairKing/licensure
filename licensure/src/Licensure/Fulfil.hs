@@ -309,10 +309,12 @@ changesFor inputs date part =
                     )
                 problems -> Left problems
 
--- | The diff a record holds of a file, where it shows how the file changed
--- and can be shown faithfully.
+-- | The diff a record holds of a file, where it is a unified diff, which
+-- shows how the file changed, and can be shown faithfully.
 -- Where diff cannot compare a file, such as a binary one, it says only that
 -- the file differs, which shows nothing of how.
+-- A change of mode alone is recorded as git writes it, which is no unified
+-- diff either.
 shownDiff :: SB.ByteString -> Maybe Text
 shownDiff contents =
   case (SB.isPrefixOf "--- " contents, TE.decodeUtf8' contents) of

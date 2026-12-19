@@ -48,11 +48,10 @@ bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "cond
 -- acknowledge the University of California.
 -- licensure takes those to be the materials of everyone who receives or uses
 -- what it covers.
--- Its copyright is the Regents' too, but their rescission of 1999, which
--- BSD-4-Clause-UC no longer asks the acknowledgement in advertising for,
--- quotes condition 3 of the four-clause license and deletes "the foregoing
--- paragraph": that paragraph and its acknowledgement, which this text does
--- not hold.
+-- Its copyright is the Regents' too, but their rescission of 1999, by which
+-- BSD-4-Clause-UC asks no acknowledgement in advertising, quotes condition 3
+-- of the four-clause license and deletes only "the foregoing paragraph":
+-- that condition, which this text does not hold.
 -- So licensure keeps every condition of this text, including that it grants
 -- no modification, which the letter does not touch either.
 bsd43Tahoe :: License

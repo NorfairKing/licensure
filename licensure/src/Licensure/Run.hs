@@ -333,9 +333,10 @@ data StoreScan = StoreScan
   }
 
 -- | What the first stage reads from unpacked sources: what each Haskell or
--- boot package's source compiles besides Haskell, the foreign files of each
--- crate given, which a build script can compile in, the names of the files at the root of every
--- source, and which files each record of changes lists.
+-- boot package compiles besides Haskell, as the directory of its source that
+-- its build builds says, the foreign files of each crate whose files a build
+-- script can compile in, the names of the files at the root of every source,
+-- and which files each record of changes lists.
 gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
 gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   let sourcesOf :: PackageKind -> Set StorePath
@@ -517,8 +518,8 @@ isForeign file =
 -- | What the second stage reads from the disk for the fulfilments in effect:
 -- the license files at the root of every part's source and the files there
 -- that those fulfilments name or exclude, the files below the root that they
--- name, the standard texts and notices given outright that they
--- name, and the records of changes the parts list.
+-- name, the standard texts and notices given outright that they name, and
+-- the records of changes the parts list.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
   let fulfilmentOf :: OwedPart -> Fulfilment

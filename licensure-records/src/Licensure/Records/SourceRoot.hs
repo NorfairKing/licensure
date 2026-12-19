@@ -4,7 +4,7 @@
 -- unpacking is done.
 -- That value is a path relative to where unpacking ran, whose first
 -- component is the directory unpacking created, unless unpacking left the
--- source in that directory itself.
+-- source where it ran.
 -- A hook after unpacking can change it, such as cabal2nix's --subpath,
 -- which appends a directory inside the source.
 module Licensure.Records.SourceRoot

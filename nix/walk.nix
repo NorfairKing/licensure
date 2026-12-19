@@ -82,8 +82,8 @@ let
       else map (item "library") (linksAgainst it.pkg);
   };
   found = foundFrom (packages ++ extraRoots);
-  # Each package once, as the first of the kinds it is found as, in the order
-  # they are listed in, which sorts the one listToAttrs keeps first.
+  # Each package once, as the kind it is found as that ranks first, from code
+  # to tool, which sorts first for listToAttrs to keep.
   kindOrder = { code = 0; runtime = 1; library = 2; tool = 3; };
   byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: kindOrder.${a.kind} < kindOrder.${b.kind}) found));
   isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);

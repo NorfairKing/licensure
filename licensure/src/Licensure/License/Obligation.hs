@@ -73,8 +73,8 @@ data Sourced
     -- over a network.
     SourcedNetworkSource
   | -- | Make its source available as part of the source of the whole it is
-    -- compiled, loaded or embedded into, whose source code under this license
-    -- in that whole asks for.
+    -- compiled, loaded or embedded into, whose source the code under this
+    -- license in that whole asks for.
     SourcedInWhole !LicenseName
   deriving (Show, Eq, Ord, Generic)
 

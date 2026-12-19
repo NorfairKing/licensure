@@ -1964,7 +1964,7 @@ renderOweProblem = \case
   OweProblemNoCabalFile name ->
     unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the directory of its source that its build builds holds no cabal file, so what it compiles besides Haskell is unknown; say in its cSources what it compiles, saying how you know."]
   OweProblemSeveralCabalFiles name files ->
-    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
+    unwords [concat [Text.unpack name, ":"], "it is a Haskell package, but the directory of its source that its build builds holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
   OweProblemCSourcesOverlap name file ->
     unwords [concat [Text.unpack name, ":"], "its cSources classify", Text.unpack file, "as specifically more than once, so whose it is is unclear."]
   OweProblemCSourcesUnmatched name path ->
