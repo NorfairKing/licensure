@@ -59,13 +59,13 @@ spec = do
     -- back on there.
     it "spells every use, kind of package, form, terms of a license and flag as it says, and reads each back" $
       let lineVia :: (Show a) => JSONCodec a -> a -> String
-          lineVia valueCodec value =
-            let encoded = JSON.encode (toJSONVia valueCodec value)
+          lineVia codecOfValue value =
+            let encoded = JSON.encode (toJSONVia codecOfValue value)
              in unwords
                   [ concat [show value, ":"],
                     show encoded,
                     "reads back as",
-                    show ((JSON.eitherDecode encoded >>= JSON.parseEither (parseJSONVia valueCodec)) `asTypeOf` Right value)
+                    show ((JSON.eitherDecode encoded >>= JSON.parseEither (parseJSONVia codecOfValue)) `asTypeOf` Right value)
                   ]
           line :: (Show a, HasCodec a) => a -> String
           line = lineVia codec

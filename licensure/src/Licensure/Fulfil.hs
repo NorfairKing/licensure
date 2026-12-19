@@ -281,7 +281,9 @@ changesFor inputs date part =
               dateProblems = case (dated, date) of
                 (True, Nothing) -> [FulfilProblemNoChangesDate name]
                 _ -> []
-              (unshown, diffs) = partitionEithers [shownDiff file contents | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]
+              fileDiffs = [(file, shownDiff contents) | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]
+              unshown = [file | (file, Nothing) <- fileDiffs]
+              diffs = [diff | (_, Just diff) <- fileDiffs]
               owesDiff = owes (ObligationShown ShownChangesDiff)
               diffProblems = case (owesDiff, unshown) of
                 (True, _ : _) -> [FulfilProblemDiffUnshown name unshown]
@@ -300,14 +302,14 @@ changesFor inputs date part =
                 problems -> Left problems
 
 -- | The diff a record holds of a file, where it shows how the file changed
--- and can be shown faithfully, or else the file.
+-- and can be shown faithfully.
 -- Where diff cannot compare a file, such as a binary one, it says only that
 -- the file differs, which shows nothing of how.
-shownDiff :: Text -> SB.ByteString -> Either Text Text
-shownDiff file contents =
+shownDiff :: SB.ByteString -> Maybe Text
+shownDiff contents =
   case (SB.isPrefixOf "--- " contents, TE.decodeUtf8' contents) of
-    (True, Right diff) -> Right diff
-    _ -> Left file
+    (True, Right diff) -> Just diff
+    _ -> Nothing
 
 -- | The files a record says the build changed without a patch, or every file
 -- it lists where the record does not say which those are.
