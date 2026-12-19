@@ -311,34 +311,48 @@ mergeParts named =
               aspect : more -> Left (OweProblemActsDiffer use name version (aspect :| more))
    in partitionEithers (map mergeGroup (Map.toList groups))
 
--- | What of a part, besides what it owes, one entry of a licenses page shows,
+-- | What one entry of a licenses page shows of a part, besides what it owes,
 -- each with whether two listings of a part differ in it.
 partAspects :: [(Text, OwedPart -> OwedPart -> Bool)]
 partAspects =
   let differIn :: (Eq a) => (OwedPart -> a) -> OwedPart -> OwedPart -> Bool
       differIn of_ part other = of_ part /= of_ other
    in [ ("its licenses", \part other -> differIn owedPartLicenses part other || differIn owedPartChosenFrom part other || differIn owedPartLaterVersions part other),
-        ("its form", differIn owedPartForm),
         ("the code of others it holds", differIn (map (\vendored -> vendored {owedVendoredOwedTo = Map.empty}) . owedPartVendored)),
         ("what overrides it", differIn owedPartOverridden)
       ]
 
 -- | A part, owing what either of two listings of it owes, with the sources
 -- and the records of the changes of both, as packages of one name and
--- version in one act are.
+-- version in one act are, in every form either is in.
 -- An audience both are given to is owed what either owes it, because one act
 -- may give it copies where another serves it, and each owes it something
 -- different for that.
+-- Two acts can find a part in different forms, such as where one ships the
+-- scripts of a library that the other only loads, or where they hold builds
+-- of it from different revisions of nixpkgs; a licenses page shows no form,
+-- so one entry still lists it.
 mergeOwed :: OwedPart -> OwedPart -> OwedPart
 mergeOwed part other =
   let owedBoth :: Map Text [Obligation] -> Map Text [Obligation] -> Map Text [Obligation]
       owedBoth = Map.unionWith (\owed more -> Set.toList (Set.fromList (owed ++ more)))
    in part
-        { owedPartOwedTo = owedBoth (owedPartOwedTo part) (owedPartOwedTo other),
+        { owedPartForm = eitherForm (owedPartForm part) (owedPartForm other),
+          owedPartOwedTo = owedBoth (owedPartOwedTo part) (owedPartOwedTo other),
           owedPartSources = Set.toList (Set.fromList (owedPartSources part ++ owedPartSources other)),
           owedPartChanges = Set.toList (Set.fromList (owedPartChanges part ++ owedPartChanges other)),
           owedPartVendored = zipWith (\vendored more -> vendored {owedVendoredOwedTo = owedBoth (owedVendoredOwedTo vendored) (owedVendoredOwedTo more)}) (owedPartVendored part) (owedPartVendored other)
         }
+
+-- | The form of what is in either of two forms.
+eitherForm :: Form -> Form -> Form
+eitherForm form other = case (form, other) of
+  (FormSource, FormSource) -> FormSource
+  (FormObject, FormObject) -> FormObject
+  (FormBoth, _) -> FormBoth
+  (_, FormBoth) -> FormBoth
+  (FormSource, FormObject) -> FormBoth
+  (FormObject, FormSource) -> FormBoth
 
 -- | What one act owes: its problems, its parts, and the names of the parts
 -- it uses, listed or refused, but for its extra parts, which every act uses

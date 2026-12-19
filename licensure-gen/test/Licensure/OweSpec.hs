@@ -197,6 +197,14 @@ spec = do
                      ]
                    )
 
+    it "lists a part that acts find in different forms once, in every form any of them finds it in, as a licenses page shows no form" $ do
+      mergeParts [("sold", part), ("served", part {owedPartForm = FormBoth})]
+        `shouldBe` ([], [part {owedPartForm = FormBoth}])
+      mergeParts [("sold", part), ("served", part {owedPartForm = FormSource})]
+        `shouldBe` ([], [part {owedPartForm = FormBoth}])
+      mergeParts [("sold", part {owedPartForm = FormSource}), ("served", part {owedPartForm = FormSource})]
+        `shouldBe` ([], [part {owedPartForm = FormSource}])
+
     it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
       mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
         `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])], [])
@@ -214,7 +222,7 @@ spec = do
               }
           )
         ]
-        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["its form", "the code of others it holds", "what overrides it"])], [])
+        `shouldBe` ([OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["the code of others it holds", "what overrides it"])], [])
 
   describe "resolveGraph" $ do
     let node :: Text -> Package
@@ -667,7 +675,7 @@ spec = do
               OweProblemNotForExtraPart "a" ("use" :| []),
               OweProblemNotForExtraPart "a" ("onlyOutputs" :| ["licenses", "choice", "use"]),
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
-              OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["its form"]),
+              OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["what overrides it"]),
               OweProblemInAct "cache" (OweProblemUnlicensed "a")
             ]
 
