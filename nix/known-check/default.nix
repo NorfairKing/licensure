@@ -263,12 +263,7 @@ pkgs.licensure.stages.fulfil {
     knownLicenseTerms = { };
   };
   fulfilments =
-    # [check:ref GccSources]
-    # The sources of gcc's runtime are owed only where it is shipped without
-    # being loaded, as by the C programs among the e2e programs, and here
-    # licensure loads it, so that entry is left out.
-    lib.mapAttrs (name: fulfilment: if builtins.elem name [ "gcc" "xgcc" ] then removeAttrs fulfilment [ "sources" ] else fulfilment) known.fulfilments
-    // selfPolicy.parts
+    known.fulfilments
     # Written for this check, under licensure's own license.
     // lib.genAttrs [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ] (_: {
       text = ../../LICENSE;

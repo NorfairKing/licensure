@@ -229,21 +229,27 @@ fulfilPart inputs date (fulfilment, user) part =
         Left _ -> PartNoticeFound
         Right Nothing -> PartNoticeNone
         Right (Just _) -> PartNoticeFound
+      -- What nixpkgs builds a part from is all of its source, because
+      -- nixpkgs bootstraps itself from source.
+      builtFrom = case owedPartSources part of
+        [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+        paths ->
+          let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record (fulfilInputsChanges inputs)], not (null (editedFiles recorded))]
+           in if all (editsShown . snd) edited
+                then Right (map unStorePath (paths ++ map fst edited))
+                else Left [FulfilProblemEditsUnshown name]
       sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
         (False, Just _) -> case fulfilmentSources user of
           Just _ -> Left [FulfilProblemSourcesUnneeded name]
           Nothing -> Right []
-        (True, Nothing) -> Left [FulfilProblemSourcesUnconfirmed (owedPartUse part) name]
-        (True, Just sources) -> case (sourcesFulfilmentPaths sources, owedPartSources part) of
-          (Just paths@(_ : _), _) -> Right (map unStorePath paths)
-          (Just [], _) -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          (Nothing, []) -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          (Nothing, paths) ->
-            let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record (fulfilInputsChanges inputs)], not (null (editedFiles recorded))]
-             in if all (editsShown . snd) edited
-                  then Right (map unStorePath (paths ++ map fst edited))
-                  else Left [FulfilProblemEditsUnshown name]
+        (True, Nothing) -> builtFrom
+        (True, Just sources) -> case sourcesFulfilmentPaths sources of
+          Just paths@(_ : _) -> Right (map unStorePath paths)
+          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          Nothing -> case (fulfilmentSources user, owedPartSources part) of
+            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
+            _ -> builtFrom
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -592,7 +598,7 @@ data FulfilProblem
   | FulfilProblemChoiceNeeded !Text ![Text]
   | FulfilProblemUnchosen !Text !Text
   | FulfilProblemExcludedMissing !Text !Text
-  | FulfilProblemSourcesUnconfirmed !Section !Text
+  | FulfilProblemSourcesAssumed !Text
   | FulfilProblemSourcesUnneeded !Text
   | FulfilProblemChangesUnrecorded !Text
   | FulfilProblemNoChangesDate !Text
@@ -638,8 +644,8 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack name, ":"], "its source holds the license file", Text.unpack file, "which its entry neither chooses nor excludes, so do one or the other."]
   FulfilProblemExcludedMissing name file ->
     unwords [concat [Text.unpack name, ":"], "its entry excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
-  FulfilProblemSourcesUnconfirmed use name ->
-    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why."]
+  FulfilProblemSourcesAssumed name ->
+    unwords [concat [Text.unpack name, ":"], "its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]
   FulfilProblemSourcesUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "its entry gives its sources, but it does not owe them, so they can go."]
   FulfilProblemChangesUnrecorded name ->

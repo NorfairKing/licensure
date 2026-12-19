@@ -2,10 +2,6 @@
 # as its own flake's check would.
 let
   shared = import ./shared.nix;
-
-  # The libraries of amazonka that nixpkgs builds from a snapshot of its
-  # repository rather than from Hackage.
-  amazonkaSources.sources.reason = "nixpkgs builds it from its directory of the snapshot of amazonka's repository that it fetches, alone.";
 in
 {
   parts = {
@@ -27,12 +23,6 @@ in
         libdivsufsort.noticeFiles = [ "zstd/lib/dictBuilder/divsufsort.c" ];
       };
     };
-    amazonka.sources.reason = "nixpkgs builds it from its directory of the snapshot of amazonka's repository that it fetches, alone, but for jailbreak-cabal lifting the bounds on its dependencies in its cabal file.";
-    amazonka-core = amazonkaSources;
-    amazonka-ses = amazonkaSources;
-    amazonka-sso = amazonkaSources;
-    amazonka-sts = amazonkaSources;
-    semver.sources.reason = "nixpkgs builds it from its release on Hackage, with the first revision of its cabal file that Hackage publishes beside it, which only raises the lower bound on base.";
     iso8601-time = {
       text = ./notices/iso8601-time.txt;
       reason = "Neither its release nor its repository holds a license file, and its cabal file says it is under MIT with the copyright 2013 Niklas Hambüchen, so its notice is the MIT license of SPDX with that copyright line.";

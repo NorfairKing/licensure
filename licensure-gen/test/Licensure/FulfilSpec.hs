@@ -190,7 +190,7 @@ spec = do
             { sourceRootFiles = rootFiles,
               sourceNamedFiles = Map.fromList namedFiles
             }
-    let confirmed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
+    let assumed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
     let noLicenses = Licenses [] [] [] []
 
     it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
@@ -326,12 +326,12 @@ spec = do
         (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] (Map.singleton "recipients" [ObligationSourced SourcedSource])]}])
         emptyFulfilments
         noInputs
-        `shouldBe` Left [FulfilProblemSourcesUnconfirmed SectionStatic "a"]
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "g" [LicenseNameGPL3Only] Nothing] ["/src/a"] Nothing]}
 
-    it "ships the sources of a part that owes them as part of the source of a whole, though its own license asks only for its notice" $
+    it "ships what nixpkgs builds a part that owes its source from as its source, without an entry saying that is all of it" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]])
-        emptyFulfilments {fulfilmentsParts = Map.singleton "a" confirmed}
+        emptyFulfilments
         noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("LICENSE", "a license")] [])}
         `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] ["/src/a"] Nothing]}
 
@@ -351,15 +351,7 @@ spec = do
                 }
             ]
         )
-        emptyFulfilments
-          { fulfilmentsParts =
-              Map.fromList
-                [ ("e", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")}),
-                  ("l", confirmed),
-                  ("s", confirmed),
-                  ("source-only", confirmed)
-                ]
-          }
+        emptyFulfilments {fulfilmentsParts = Map.singleton "e" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")}}
         noInputs
           { fulfilInputsSources =
               Map.fromList
@@ -634,7 +626,7 @@ spec = do
       fulfil
         (Obligations [owing "u" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource]])
         emptyFulfilments
-          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})],
+          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/nix/store/h-u-src"]) "nixpkgs names none.")})],
             fulfilmentsKnown =
               Map.fromList
                 [ ( "u",
@@ -646,7 +638,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/src/u"] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/nix/store/h-u-src"] Nothing]}
 
     it "keeps how licensure knows a part's source comes along where the user's fulfilment of it says only where its notice is" $
       fulfil
@@ -677,9 +669,9 @@ spec = do
         noInputs
         `shouldBe` Right noLicenses
 
-    it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded" $
+    it "never reports what licensure knows as stale, nor a choice or exclusion of license files it knows as unneeded, nor sources it gives without paths" $
       fulfil
-        (Obligations [owing "one" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+        (Obligations [owing "one" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice], owing "owing" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]])
         emptyFulfilments
           { fulfilmentsKnown =
               Map.fromList
@@ -691,11 +683,16 @@ spec = do
                         fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")
                       }
                   ),
-                  ("absent", emptyFulfilment)
+                  ("absent", emptyFulfilment),
+                  ("owing", assumed)
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "one" "1" [LicenseNameMIT] (Just "the license") [] [] Nothing]}
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic = [Part "one" "1" [LicenseNameMIT] (Just "the license") [] [] Nothing],
+              licensesShipped = [Part "owing" "1" [LicenseNameGPL3Only] Nothing [] ["/src/owing"] Nothing]
+            }
 
     it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
       fulfil
@@ -728,8 +725,7 @@ spec = do
               (owing "shipped-nosource" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]) {owedPartSources = []},
               owing "given-nosource" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
               owing "given-nosource-loaded" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource],
-              owing "unconfirmed" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
-              owing "unconfirmed-loaded" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource],
+              owing "assumed" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
               owing "unowed-sources" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
               (owing "ambiguous" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
               owing "missing-text" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice],
@@ -744,11 +740,12 @@ spec = do
         emptyFulfilments
           { fulfilmentsParts =
               Map.fromList
-                [ ("nosource", confirmed),
-                  ("shipped-nosource", confirmed),
+                [ ("nosource", assumed),
+                  ("shipped-nosource", assumed),
+                  ("assumed", assumed),
                   ("given-nosource", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
                   ("given-nosource-loaded", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
-                  ("unowed-sources", confirmed),
+                  ("unowed-sources", assumed),
                   ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]}),
                   ("missing-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-gone")}),
                   ("garbled-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-garbled")}),
@@ -786,8 +783,7 @@ spec = do
             FulfilProblemNoSource SectionShipped "shipped-nosource",
             FulfilProblemNoSource SectionShipped "given-nosource",
             FulfilProblemNoSource SectionDynamic "given-nosource-loaded",
-            FulfilProblemSourcesUnconfirmed SectionShipped "unconfirmed",
-            FulfilProblemSourcesUnconfirmed SectionDynamic "unconfirmed-loaded",
+            FulfilProblemSourcesAssumed "assumed",
             FulfilProblemSourcesUnneeded "unowed-sources",
             FulfilProblemAmbiguous "ambiguous" ["LICENSE", "COPYING"],
             FulfilProblemTextMissing "missing-text" (StorePath "/nix/store/h-gone"),
@@ -973,7 +969,7 @@ spec = do
               }
       fulfil
         (Obligations [changedPart name [path] | (name, path) <- [("patched", "/r/patched"), ("edited", "/r/edited"), ("unknown", "/r/unknown"), ("binary-patched", "/r/binary-patched")]])
-        emptyFulfilments {fulfilmentsParts = Map.fromList [(name, confirmed) | name <- ["patched", "edited", "unknown", "binary-patched"]]}
+        emptyFulfilments
         inputs
         `shouldBe` Right
           noLicenses
@@ -986,7 +982,7 @@ spec = do
             }
       fulfil
         (Obligations [changedPart "binary" ["/r/binary"], changedPart "given" ["/r/binary"]])
-        emptyFulfilments {fulfilmentsParts = Map.fromList [("binary", confirmed), ("given", given)]}
+        emptyFulfilments {fulfilmentsParts = Map.singleton "given" given}
         inputs
         `shouldBe` Left [FulfilProblemEditsUnshown "binary"]
 
@@ -1095,8 +1091,7 @@ spec = do
               FulfilProblemChoiceNeeded "a" ["LICENSE"],
               FulfilProblemUnchosen "a" "COPYING",
               FulfilProblemExcludedMissing "a" "COPYING",
-              FulfilProblemSourcesUnconfirmed SectionDynamic "a",
-              FulfilProblemSourcesUnconfirmed SectionShipped "a",
+              FulfilProblemSourcesAssumed "a",
               FulfilProblemSourcesUnneeded "a",
               FulfilProblemChangesUnrecorded "a",
               FulfilProblemNoChangesDate "a",

@@ -131,14 +131,6 @@ let
   # these programs.
   eligibleCompilation = "Only nixpkgs' compilers compile it, GCC, GHC or rustc, which are GPL-compatible free software, without any plugin.";
 
-  # The source offered of a library by the author of these programs is its
-  # src, which its author publishes.
-  ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
-
-  # The source offered of a part of others: what nixpkgs builds it from, its
-  # release and the patches it applies.
-  srcAlone = names: pkgs.lib.genAttrs names (_: { sources.reason = "nixpkgs builds it from its src and patches alone."; });
-
   # What a program that runs its checks with sydtest declares.
   # sydtest is under the Sydtest License, not a free one, so the terms of what
   # is distributed are its author's.
@@ -180,140 +172,14 @@ let
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       ours.packages = name: name == "feedback";
-      # It is under the GPL 3, which asks for the source of all of it, so every
-      # part of others compiled or loaded into it owes its source.
-      parts = srcAlone [
-        "aeson"
-        "ansi-terminal"
-        "ansi-terminal-types"
-        "assoc"
-        "async"
-        "attoparsec"
-        "autodocodec"
-        "autodocodec-schema"
-        "autodocodec-yaml"
-        "auto-update"
-        "base16-bytestring"
-        "base64-bytestring"
-        "base-orphans"
-        "bifunctors"
-        "bitvec"
-        "bzip2"
-        "character-ps"
-        "colour"
-        "comonad"
-        "conduit"
-        "conduit-extra"
-        "contravariant"
-        "data-fix"
-        "distributive"
-        "dlist"
-        "easy-file"
-        "envparse"
-        "fast-logger"
-        "fsnotify"
-        "happy"
-        "hashable"
-        "haskell-lexer"
-        "haskell-src-exts"
-        "haskell-src-meta"
-        "hinotify"
-        "indexed-traversable"
-        "indexed-traversable-instances"
-        "integer-conversion"
-        "integer-logarithms"
-        "libffi"
-        "libyaml"
-        "libyaml-clib"
-        "lifted-base"
-        "monad-control"
-        "monad-logger"
-        "monad-loops"
-        "mono-traversable"
-        "ncurses"
-        "network"
-        "network-uri"
-        "OneTuple"
-        "optparse-applicative"
-        "path"
-        "path-io"
-        "prettyprinter"
-        "prettyprinter-ansi-terminal"
-        "pretty-show"
-        "primitive"
-        "QuickCheck"
-        "random"
-        "resourcet"
-        "retry"
-        "safe"
-        "safe-coloured-text"
-        "safe-coloured-text-layout"
-        "safe-coloured-text-terminfo"
-        "safe-exceptions"
-        "scientific"
-        "semialign"
-        "semigroupoids"
-        "split"
-        "splitmix"
-        "StateVar"
-        "stm-chans"
-        "streaming-commons"
-        "strict"
-        "string-interpolate"
-        "syb"
-        "tagged"
-        "tasty"
-        "temporary"
-        "text-conversions"
-        "text-iso8601"
-        "text-short"
-        "th-abstraction"
-        "th-compat"
-        "these"
-        "th-expand-syns"
-        "th-lift"
-        "th-orphans"
-        "th-reify-many"
-        "time-compat"
-        "transformers-base"
-        "transformers-compat"
-        "typed-process"
-        "unix-compat"
-        "unix-time"
-        "unliftio"
-        "unliftio-core"
-        "unordered-containers"
-        "utf8-string"
-        "uuid-types"
-        "validity"
-        "validity-aeson"
-        "validity-bytestring"
-        "validity-containers"
-        "validity-scientific"
-        "validity-text"
-        "validity-unordered-containers"
-        "validity-vector"
-        "vector"
-        "vector-algorithms"
-        "vector-stream"
-        "witherable"
-        "yaml"
-        "zlib"
-        "zstd"
-      ] // {
+      parts = {
         # Its source holds no license file of its own, but that of its
         # repository.
-        feedback = {
-          notice.text = sources.feedback + "/LICENSE";
-          sources.reason = "It is built from its src alone, which its author publishes.";
-        };
-        xz = {
-          notice = {
-            files = [ "COPYING" "COPYING.0BSD" ];
-            excludedFiles = [ "COPYING.GPLv2" "COPYING.GPLv3" "COPYING.LGPLv2.1" ];
-            reason = "COPYING says liblzma is under 0BSD, whose text COPYING.0BSD is; the GPL and the LGPL are those of its programs and scripts, in its bin output.";
-          };
-          sources.reason = "nixpkgs builds it from its src and patches alone.";
+        feedback.notice.text = sources.feedback + "/LICENSE";
+        xz.notice = {
+          files = [ "COPYING" "COPYING.0BSD" ];
+          excludedFiles = [ "COPYING.GPLv2" "COPYING.GPLv3" "COPYING.LGPLv2.1" ];
+          reason = "COPYING says liblzma is under 0BSD, whose text COPYING.0BSD is; the GPL and the LGPL are those of its programs and scripts, in its bin output.";
         };
       };
     };
@@ -324,7 +190,6 @@ let
       ours.packages = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
       # They declare no license, and only their author has committed to them.
       ours.copyrightHeld = soleAuthor [ "hopinion" "hopinion-rules" "hopinion-hie" ];
-      parts = ownSources [ "opt-env-conf" ];
     };
     smos = accepted {
       inherit (flakeOf sources.smos) checkPkgs modificationDate;
@@ -344,11 +209,10 @@ let
       };
       # Others have contributed to the packages of smos's repository, whose
       # LICENSE is their notice.
-      parts = ownSources [ "opt-env-conf" ]
-        // {
+      parts = {
         bash = none "Only the tz database is built with it, for the shebang of its tzselect; smos's packages take the tz database for their test suites alone, so neither is distributed.";
       }
-        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
+      // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
         (name: {
           notice = {
             text = sources.smos + "/LICENSE";
@@ -371,7 +235,6 @@ let
       # their notice with, and their author holds the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "intray-api" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
         // soleAuthor [ "mergeless" "mergeless-persistent" ];
-      parts = ownSources [ "opt-env-conf" ];
     };
     # It compiles skylighting, which is under GPL-2.0-only, into code its author
     # holds alone.
@@ -407,7 +270,6 @@ let
       # the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "dnscheck" "sydtest" "sydtest-mutation-runtime" ];
       declared.modificationPermitted = sydtestModificationPermitted;
-      parts = ownSources [ "opt-env-conf" ];
     };
     linkcheck = accepted {
       inherit (flakeOf sources.linkcheck) checkPkgs modificationDate;
@@ -417,7 +279,6 @@ let
       # It declares MIT, but its release holds no license file to give its
       # notice with.
       ours.copyrightHeld = soleAuthor [ "validity-network-uri" ];
-      parts = ownSources [ "opt-env-conf" ];
     };
     upcheck = accepted {
       inherit (flakeOf sources.upcheck) checkPkgs modificationDate;
@@ -428,7 +289,6 @@ let
       # the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "upcheck" "sydtest" "sydtest-mutation-runtime" ];
       declared.modificationPermitted = sydtestModificationPermitted;
-      parts = ownSources [ "opt-env-conf" ];
     };
     bevel = accepted {
       inherit (flakeOf sources.bevel) checkPkgs modificationDate;
@@ -441,7 +301,7 @@ let
       # hold no license file to give its notice with.
       ours.copyrightHeld = authorHolds [ "bevel-api" "bevel-api-server" "bevel-api-server-data" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-data" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ]
         // soleAuthor [ "appendful" "appendful-persistent" "genvalidity-appendful" "prometheus-ghc-stats" "prometheus-wai" ];
-      parts = ownSources [ "opt-env-conf" ] // {
+      parts = {
         x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
         bevel-gather.vendored = { code = [ ]; reason = "Its source is one C file of its own, which only includes the headers of libc and sqlite."; };
         bevel-harness.vendored = { code = [ ]; reason = "Its source is the bash and zsh scripts of its own."; };

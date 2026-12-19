@@ -16,8 +16,7 @@ a: LICENSE is not UTF-8, so its text cannot be shown faithfully; give its notice
 a: it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles: LICENSE
 a: its source holds the license file COPYING which its entry neither chooses nor excludes, so do one or the other.
 a: its entry excludes the license file COPYING which the root of its source does not hold any more, so that can go.
-a: it is a dynamic part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
-a: it is a shipped part whose source must come along, and licensure only knows what nixpkgs builds it from, so say in its entry's sources that that is all of it, or what is, saying why.
+a: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go.
 a: its entry gives its sources, but it does not owe them, so they can go.
 a: its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said.
 a: its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate.

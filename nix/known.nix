@@ -20,9 +20,8 @@
 # That check runs both stages over a program that depends on every part named
 # here, with all of it as the program's own overrides, which can go stale.
 #
-# What the code of other projects in the C libraries is, and what their
-# sources are built from, someone found reading their sources and their
-# nixpkgs expressions, for the versions named.
+# What the code of other projects in the C libraries is someone found reading
+# their sources and their nixpkgs expressions, for the versions named.
 # The notices of contributors to a project itself, under its own license,
 # that its license files do not repeat, are left out.
 let
@@ -55,10 +54,6 @@ let
     };
   };
   gccFulfilments = {
-    # [check:tag GccSources] The known check leaves these sources out by the
-    # names gcc and xgcc, because licensure loads gcc there, so keep those
-    # names in step.
-    sources.reason = "nixpkgs fetches nothing to build it but its src and patches; it unpacks newlibSrc beside it only for targets whose libc is newlib.";
     licenseFiles = [ "COPYING3" "COPYING.RUNTIME" ];
     excludedLicenseFiles = [ "COPYING" "COPYING.LIB" "COPYING3.LIB" ];
     reason = "COPYING and COPYING.LIB are the notices of the code of others its runtime libraries hold, and COPYING3.LIB is about none of them.";
@@ -79,7 +74,6 @@ let
       };
     };
   };
-  srcAlone.reason = "nixpkgs fetches nothing to build it but its src and patches.";
   # More parts, written as a user writes entries, split as the two stages read
   # them.
   entries = import ./entries.nix { parts = import ./known; };
@@ -973,7 +967,6 @@ in
       licenseFiles = [ "COPYING.LIB" "LICENSES" ];
       excludedLicenseFiles = [ "COPYINGv2" "COPYINGv3" "COPYING.LESSERv2" ];
       reason = "COPYINGv2 is the license of its programs, in its bin output, COPYINGv3 that of scripts of its build, and COPYING.LESSERv2 a copy of COPYING.LIB.";
-      sources.reason = "nixpkgs fetches nothing to build it but its src and patches, and builds it against the headers of the Linux kernel.";
       vendored."The resolver of BIND".noticeFiles = [ "resolv/ns_name_skip.c" ];
       vendored."The binary64 math of CORE-MATH".noticeFiles = [ "sysdeps/ieee754/dbl-64/s_erfc.c" "sysdeps/ieee754/dbl-64/s_tanh.c" ];
     };
@@ -981,20 +974,17 @@ in
       licenseFiles = [ "COPYING.LESSERv3" "COPYING" "COPYING.unicode" ];
       excludedLicenseFiles = [ "COPYINGv2" ];
       reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both, with the terms of the Unicode data it holds; the GPL 2 is the other choice.";
-      sources = srcAlone;
       vendored."Punycode by Adam M. Costello".noticeFiles = [ "lib/punycode.c" ];
       vendored.Gnulib.noticeFiles = [ "unistring/unictype/categ_none.c" ];
     };
     libunistring = {
       licenseFiles = [ "COPYING.LIB" "COPYING" ];
       reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both.";
-      sources = srcAlone;
     };
     elfutils = {
       licenseFiles = [ "COPYING-LGPLV3" "COPYING" ];
       excludedLicenseFiles = [ "COPYING-GPLV2" ];
       reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both; the GPL 2 is the other choice.";
-      sources = srcAlone;
       vendored."elf.h and dl-hash.h from the GNU C Library" = {
         noticeFiles = [ "libelf/elf.h" "libelf/dl-hash.h" ];
         spdxTexts = [ "LGPL-2.1-or-later" ];
@@ -1004,18 +994,15 @@ in
       licenseFiles = [ "COPYING.LESSERv3" "COPYINGv3" ];
       excludedLicenseFiles = [ "COPYINGv2" "COPYING" ];
       reason = "The LGPL 3 is a set of permissions on top of the GPL 3, so both; the GPL 2 is the other choice, and COPYING is the GPL 3 again.";
-      sources = srcAlone;
     };
     numactl = {
       licenseFiles = [ "LICENSE.LGPL2.1" "LICENSE.GPL2" ];
       reason = "Its library is LGPL-2.1, and its programs, in the same output, GPL-2.0.";
-      sources = srcAlone;
     };
     keyutils = {
       licenseFiles = [ "LICENCE.LGPL" ];
       excludedLicenseFiles = [ "LICENCE.GPL" ];
       reason = "LICENCE.GPL is the license of its programs, in its out output.";
-      sources = srcAlone;
     };
     zstd = {
       licenseFiles = [ "LICENSE" ];
@@ -1034,9 +1021,7 @@ in
         spdxTexts = [ "ISC" ];
       };
     };
-    bash.sources = srcAlone;
     hello = {
-      sources = srcAlone;
       vendored.gnulib = {
         licenseFiles = [ "COPYING" ];
         noticeFiles = [ "lib/getopt.c" "lib/xmalloc.c" "lib/version-etc.c" "lib/_Noreturn.h" ];
@@ -1059,7 +1044,6 @@ in
       "inet_net_ntop from BIND".noticeFiles = [ "src/port/inet_net_ntop.c" ];
       "timingsafe_bcmp from OpenBSD".noticeFiles = [ "src/port/timingsafe_bcmp.c" ];
     };
-    libpsl.sources.reason = "nixpkgs builds it from its src and patches, and the Public Suffix List of publicsuffix-list, a part of its own that is shipped beside it as the list itself, which is its own source.";
     libpsl.vendored = {
       "The DAFSA lookup of Chromium".licenseFiles = [ "src/LICENSE.chromium" ];
       # Its header names its license, and no holder of its copyright.

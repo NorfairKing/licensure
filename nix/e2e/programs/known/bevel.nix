@@ -68,7 +68,6 @@ in
       licenseFiles = [ "LICENSE.md" "LICENSE-MIT" ];
       reason = "It is taken under MIT, and LICENSE.md says it is under Apache-2.0 or MIT, and carries the notice of the code of Go its compact feature compiles in.";
     };
-    nucleo-matcher.sources.reason = "rustPlatform builds bevel-select with its crate as crates.io publishes it, which the Cargo.lock of bevel-select pins by its checksum.";
     rand_core = copyrightAndMit;
     rustix = copyrightAndLlvm;
     ratatui-termina = {

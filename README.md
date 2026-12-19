@@ -305,18 +305,21 @@ licenses = pkgs.licensure.licenses {
         excludedFiles = [ "COPYING" ];
         reason = "COPYING is the license of its programs, which are not shipped.";
       };
-      # That what nixpkgs builds it from, its src and patches, is all of its
-      # source, or what is.
+      # Its source, where that is not what nixpkgs builds it from.
+      # Without this, its source is what nixpkgs builds it from, its src and
+      # patches, because nixpkgs bootstraps itself from source.
       # Where its build edits its source without a patch, such as a hook that
       # substitutes in a file or one that takes a revision of a cabal file,
       # licensure lists with them the record of its changes, whose diffs show
       # those edits, and fails where they cannot, such as for a binary file,
-      # until paths gives what is.
+      # until paths gives its source.
+      # An extra part has no src licensure can see, so it needs paths where its
+      # source is owed.
       # The scripts that build it are owed besides, where its licenses count
       # them as part of its source, as policy.declared.buildScripts.
       sources = {
-        paths = [ ];                                        # default [ ]
-        reason = "nixpkgs builds it from its src and patches alone.";
+        paths = [ ./vendor/libfoo-1.2.tar.gz ];
+        reason = "Its build unpacks this tarball, which it names as no src or patch.";
       };
       # What code of other projects it holds, how that was found, and where
       # the notice of each is: noticeFiles, licenseFiles, spdxTexts, texts,
@@ -549,8 +552,7 @@ of a copy.
 - Where a license of a part in the whole asks for the source of the whole,
   as the GPL, the AGPL, the EUPL and Sleepycat do, every other part of others
   in it owes its source too, as `source-in-whole` and that license in its
-  `owedTo`, so that the licenses page lists its sources, and its entry's
-  `sources` must say they are all of it.
+  `owedTo`, so that the licenses page lists its sources.
   That leaves out a part that is only in source form towards those given
   copies, and what the GPL calls System Libraries, which licensure takes to
   be the runtime of GCC and the boot libraries of GHC; the C library owes its
@@ -577,6 +579,10 @@ nixpkgs builds; whether it is given is up to how you distribute.
   A binary copied out of it, a download or an image without those store
   paths does not carry them, and then a license that asks for the source to
   come along, as the GPL 2's §3(a) does, is not met.
+- What nixpkgs builds a part from, its src and patches, with the records of
+  what its build edits without a patch, is taken to be all of its source,
+  with no entry saying so: nixpkgs bootstraps itself from source, so what it
+  builds a part from is its complete source.
 - What an act `runs` is to offer everyone who uses it over a network the
   licenses page and the sources it names, such as through a link that the
   service shows them: licensure takes a notice or a source owed to them to
