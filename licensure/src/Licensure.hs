@@ -2,9 +2,9 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What is distributed, but for what we hold the whole copyright of, with the
--- licenses it is used under:
--- what the check writes, and what a licenses page reads.
+-- | Everything distributed except what we hold the whole copyright of, with
+-- the licenses each is used under.
+-- It is what the check writes and what a licenses page reads.
 module Licensure
   ( Licenses (..),
     licensesSection,
@@ -36,7 +36,7 @@ import Licensure.LicenseExpression
 import Licensure.LicenseName
 import Path
 
--- | The parts of each section, by their name and then their version.
+-- | The parts of each section, sorted by name and then version.
 -- A name can be in a section more than once, with different versions, such
 -- as two versions of one library that different programs load.
 data Licenses = Licenses
@@ -78,12 +78,13 @@ data Section
   = -- | Compiled in: found among what the distributed packages link against,
     -- but not in their runtime closure.
     SectionStatic
-  | -- | In the runtime closure, and loaded by the dynamic loader into what is
-    -- distributed or ours, or linked against by that and holding a shared
-    -- library, which it can load with dlopen.
+  | -- | In the runtime closure, and either loaded by the dynamic loader into
+    -- what is distributed or ours, or linked against by that and holding a
+    -- shared library it can load with dlopen.
     SectionDynamic
-  | -- | In the runtime closure, without being loaded into what is distributed
-    -- or ours, or compiled into a program or library of others that is.
+  | -- | Either in the runtime closure without being loaded into what is
+    -- distributed or ours, or compiled into a program or library of others
+    -- that is in the runtime closure.
     SectionShipped
   | -- | Compiled in without being a Nix package, such as a fetched web asset.
     SectionEmbedded
@@ -113,15 +114,17 @@ data Part = Part
   { partName :: !Text,
     partVersion :: !Text,
     partLicenses :: ![LicenseName],
-    -- | The license files in its own source, if it ships any.
+    -- | Its notice: the license files of its source, or a text a fulfilment
+    -- gives for it.
     partText :: !(Maybe Text),
     -- | The code of other projects it compiles in.
     partVendored :: ![VendoredPart],
-    -- | The store paths of its source and the patches it is built with, which
-    -- come with what is distributed when that refers to the licenses file.
+    -- | The store paths of its source and of the patches it is built with.
+    -- They ship with what is distributed whenever that points to the
+    -- licenses file.
     partSources :: ![Text],
-    -- | What its licenses ask of the changes made to it, where it was
-    -- modified and they ask anything, and only that.
+    -- | Only what its licenses ask about its changes; absent if it was not
+    -- modified, or if they ask nothing.
     partChanges :: !(Maybe Changes)
   }
   deriving (Show, Eq, Generic)
@@ -145,9 +148,10 @@ partCodec =
       <*> optionalFieldWithOmittedDefault "sources" [] "The store paths of its source and patches" .= partSources
       <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
 
--- | What the licenses of a part ask of the changes made to it before it was
--- built: each of these only where one of them asks for it, so that there are
--- any changes at all is the notice that it was modified.
+-- | What the licenses of a part ask about the changes made to it before it
+-- was built.
+-- Each field is present only where one of them asks for it.
+-- That this is present at all is the notice that the part was modified.
 data Changes = Changes
   { changesDate :: !(Maybe ChangesDate),
     -- | The files that were changed, by their path inside its source.
@@ -183,8 +187,8 @@ changesCodec =
 newtype ChangesDate = ChangesDate {unChangesDate :: Day}
   deriving (Show, Eq)
 
--- | A date of a year written with four digits, which is all ISO 8601 writes
--- without agreement, and what JSON holds the date as.
+-- | Its year must have four digits: ISO 8601 needs a prior agreement for any
+-- other year, and the JSON holds the date as ISO 8601.
 instance Validity ChangesDate where
   -- [allow:HsValidateExtendsGeneric] Day has no Validity instance, so there is
   -- nothing generic to validate before the year.

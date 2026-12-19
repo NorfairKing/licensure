@@ -3,6 +3,7 @@
 -- | What the files of the runtime closure are: which hold object code, scripts
 -- or shared libraries, and what the dynamic loader loads into the programs
 -- and libraries of what is distributed and of what is ours.
+-- It also finds which package outputs hold static archives.
 module Licensure.Scan
   ( ScanInputs (..),
     ClosureScan (..),
@@ -38,8 +39,9 @@ import System.Process.Typed (proc, readProcess)
 
 data ScanInputs = ScanInputs
   { scanInputsClosure :: ![StorePath],
-    -- | The store paths of what is distributed and of what is ours, what the
-    -- dynamic loader loads into which must all be found.
+    -- | The store paths of what is distributed and of what is ours, for whose
+    -- programs and libraries everything the dynamic loader loads must be
+    -- found.
     scanInputsTraced :: !(Set StorePath),
     -- | Every output of every package found, to look in for static archives.
     scanInputsPackageOutputs :: ![StorePath],
@@ -55,7 +57,8 @@ data ClosureScan = ClosureScan
     closureScanShared :: !(Set StorePath),
     -- | The outputs of the packages found that hold a static archive.
     closureScanStatic :: !(Set StorePath),
-    -- | The store paths of the runtime closure that hold object code.
+    -- | The store paths of the runtime closure that hold object code or
+    -- bytecode.
     closureScanObject :: !(Set StorePath),
     -- | The store paths of the runtime closure that hold scripts.
     closureScanScripts :: !(Set StorePath),
@@ -90,7 +93,7 @@ scanStore inputs = do
     map (\(path, file) -> Reached storePath path file) <$> filesOfStorePath storePath
   kinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM (Set.toList (Set.fromList (map reachedFile found))) $ \file ->
     (,) file <$> forgivingAbsence (readKind file)
-  -- A link to nothing is no file of the runtime closure.
+  -- A link to nothing is not a file of the runtime closure.
   let reached = [it | it <- found, Map.member (reachedFile it) kinds]
   let kindAt :: Path Abs File -> Kind
       kindAt file = Map.findWithDefault KindOther file kinds
@@ -108,8 +111,8 @@ scanStore inputs = do
   let rootsOf :: StorePath -> [Path Abs File]
       rootsOf storePath = Set.toList (Set.fromList [reachedFile it | it <- reached, reachedStorePath it == storePath, kindAt (reachedFile it) == KindLoadableElf])
   let traced = [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
-  -- The stores are those the runtime closure is in, so a store elsewhere than
-  -- /nix/store is no different.
+  -- The stores come from the runtime closure rather than being assumed, so a
+  -- store in a non-default location works too.
   let stores :: Set Text
       stores = Set.fromList (map storeOf (scanInputsClosure inputs))
   let storePathsOf :: Loaded -> Set StorePath
@@ -147,9 +150,8 @@ isSharedLibrary path =
   let name = Text.pack (toFilePath (filename path))
    in ".so" `Text.isSuffixOf` name || ".so." `Text.isInfixOf` name
 
--- | Every file a store path holds, or is, following symbolic links within the
--- store it is in, but none out of it, which nothing distributed holds, as
--- reached and as the file it is.
+-- | Every file a store path holds, or is, as reached and as the file it is.
+-- Symbolic links are followed only within the store the path is in.
 filesOfStorePath :: StorePath -> IO [(Path Abs File, Path Abs File)]
 filesOfStorePath storePath = do
   let path = Text.unpack (unStorePath storePath)

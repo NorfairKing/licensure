@@ -4,8 +4,9 @@
 
 -- | Reads its instructions from the command line and what each stage needs
 -- from the disk, and exits with what it found.
--- What each stage decides is 'obligationsOf' and 'fulfil', which are tested
--- on their own; the gathering is tested over real directories.
+-- What each instruction decides lives in pure functions such as
+-- 'obligationsOf' and 'fulfil', which are tested on their own; the gathering
+-- is tested over real directories.
 module Licensure.Run
   ( runLicensure,
     runObligations,
@@ -66,8 +67,8 @@ import System.IO.Error (ioeGetErrorType, isDoesNotExistError)
 {-# ANN runLicensure ("DisableMutations" :: String) #-}
 runLicensure :: IO ()
 runLicensure = do
-  -- A build runs without a locale, in which file names, and the arguments of
-  -- the programs it runs, would be ASCII alone.
+  -- //ROUNDTRIP keeps file names and arguments that are not UTF-8 intact
+  -- rather than failing on them.
   mkTextEncoding "UTF-8//ROUNDTRIP" >>= setFileSystemEncoding
   mkTextEncoding "UTF-8//ROUNDTRIP" >>= setForeignEncoding
   setLocaleEncoding utf8
@@ -81,15 +82,15 @@ runLicensure = do
       InstructionsExtract settings -> runExtract settings
       InstructionsGenerated settings -> runGenerated settings
 
--- | Why licensure stops, as it tells the person who ran it, which it prints
--- before it exits with failure, without a backtrace.
+-- | Why licensure stops, worded for the person who ran it.
+-- It is printed as is, without a backtrace, and licensure exits with failure.
 newtype LicensureFailure = LicensureFailure String
   deriving (Show, Eq)
 
 instance Exception LicensureFailure
 
 -- It scans the store, which only the checks of nix/e2e have, and which they
--- cover; what it writes is checked in writeObligations.
+-- cover; what it writes is tested through writeObligations.
 {-# ANN runObligations ("DisableMutations" :: String) #-}
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
@@ -189,10 +190,10 @@ runGenerated settings = do
   let readDerivation :: StorePath -> IO Derivation
       readDerivation path = do
         text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
-        maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is no derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
-  -- Each derivation given, with the derivations it is built with, so that
-  -- whether it fetches anything can be told, and so on from each that is
-  -- made of modules.
+        maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
+  -- Read each derivation given together with the derivations it is built
+  -- with, because telling whether it is made of modules needs those.
+  -- Walk on into the inputs only of those that are made of modules.
   let readAll :: Set StorePath -> Map.Map StorePath Derivation -> [StorePath] -> IO (Map.Map StorePath Derivation)
       readAll walked found = \case
         [] -> pure found
@@ -235,9 +236,9 @@ storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
 readStorePaths :: Path Abs File -> IO [StorePath]
 readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
 
--- | What licensure knows of the boot libraries of a GHC, from its package
--- database and the sources its build lays out, and from the outputs of what it
--- hands on to what it builds.
+-- | What licensure knows of the boot libraries of a GHC: from its package
+-- database, the sources and records of changes its build lays out, and the
+-- outputs of what it hands on to what it builds.
 readBoot :: [Package] -> Ghc -> IO Boot
 readBoot packages ghc = do
   boot <- storePathDir (ghcBoot ghc)
@@ -288,9 +289,9 @@ readUnits dir =
           Left (UnitErrorUnparseable errors) -> throwIO (LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]))
           Right unit -> pure unit
 
--- | The units each Haskell package depends on directly: of a package that is
--- distributed or ours, those Cabal says any of its components does, and of
--- any other, those its libraries do, as their package databases say.
+-- | The units each Haskell package depends on directly, as its libraries'
+-- package databases say, and, for a package that is distributed or ours, as
+-- well as Cabal says any of its components does.
 readDirectUnits :: Manifest -> IO (Map.Map Text (Set Text))
 readDirectUnits manifest = do
   fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
@@ -309,8 +310,7 @@ readDirectUnits manifest = do
     pure (packageKey package, Set.fromList (concatMap unitDepends units))
   pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
 
--- | What the nix build found the store paths it looked at to be, each as in
--- 'OweInputs'.
+-- | What a scan of the store found the files of the runtime closure to be.
 data StoreScan = StoreScan
   { storeScanLoads :: !(Map.Map StorePath (Set StorePath)),
     storeScanShared :: !(Set StorePath),
@@ -319,10 +319,10 @@ data StoreScan = StoreScan
     storeScanScripts :: !(Set StorePath)
   }
 
--- | What the source of every Haskell package that was unpacked says it
--- compiles besides Haskell, the foreign files of every crate with a build
--- script, given the sources of those, and the names of the files at the root
--- of every source.
+-- | What the first stage reads from unpacked sources: what each Haskell or
+-- boot package's source compiles besides Haskell, the foreign files of each
+-- crate with a build script, the names of the files at the root of every
+-- source, and which files each record of changes lists.
 gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
 gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   let sourcesOf :: PackageKind -> Set StorePath
@@ -360,7 +360,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   pure
     OweInputs
       { oweInputsClosure = closure,
-        -- actView works out what each act links against, of what it traces.
+        -- Each act's view fills this in from what it traces.
         oweInputsLinked = Set.empty,
         oweInputsShared = storeScanShared scan,
         oweInputsStatic = storeScanStatic scan,
@@ -399,10 +399,10 @@ allForeignFiles root = do
 
 -- | The foreign files of the Haskell package whose source is at the given
 -- root, from its one cabal file: what it compiles, every file of a kind C
--- includes beside those and under its include directories, and the headers
--- it names.
--- Beside them as well, because a source includes the headers next to it
--- without any include directory.
+-- includes next to those or under its include directories, the headers it
+-- names, and what those include by a quoted path.
+-- Files next to a source count because a source includes the headers beside
+-- it without any include directory.
 readForeignSource :: Components -> Path Abs Dir -> IO ForeignSource
 readForeignSource components root = do
   (_, rootFiles) <- listDir root
@@ -433,9 +433,10 @@ foreignFiles root foreignCode = do
   found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
   pure (map (Text.pack . fromRelFile) (Set.toAscList found))
 
--- | The given files of a source, with every file of it that any of them
--- includes by a quoted path beside itself, as a C compiler looks first, and
--- those include in turn, whatever kind of file it is.
+-- | The given files of a source and every file they include, transitively,
+-- by a quoted path relative to the including file, which is where a C
+-- compiler looks first.
+-- Any kind of file is followed.
 includedClosure :: Path Abs Dir -> [Path Rel File] -> IO (Set (Path Rel File))
 includedClosure root =
   let go :: Set (Path Rel File) -> [Path Rel File] -> IO (Set (Path Rel File))
@@ -454,9 +455,10 @@ includedClosure root =
 isForeign :: Path Abs File -> Bool
 isForeign file = maybe False (`elem` [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".S", ".s", ".asm", ".cmm", ".inc", ".def"]) (fileExtension file)
 
--- | The root files of the source of every part, the files the fulfilments of
--- the code it vendors name, the standard texts those ask for, and the
--- notices given outright, all for the fulfilments of the parts there are.
+-- | What the second stage reads from the disk for the fulfilments in effect:
+-- the root files of every part's source, the files below the root that those
+-- fulfilments name, the standard texts and notices given outright that they
+-- name, and the records of changes the parts list.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
   let fulfilmentOf :: OwedPart -> Fulfilment
@@ -532,9 +534,10 @@ sourceRoot sourcesDir source =
             Just _ -> pure (Just dir)
             Nothing -> storeDirectory
 
--- | By name, rather than in whatever order the file system lists them, but
--- for a link to what is not there, such as to a file below the root of a
--- source that only the top of was unpacked.
+-- | The files at the root of a source with their contents, by name rather
+-- than in the order the file system lists them.
+-- A link to a missing file, such as one into the part of a source that was not
+-- unpacked, is left out.
 readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
 readRootFiles root = do
   (_, files) <- listDir root

@@ -29,7 +29,7 @@ spec = do
               unitCode = UnitCodeHaskell
             }
 
-    it "says why it cannot read what is no unit" $
+    it "says why it cannot read what is not a unit" $
       parseUnit "version: not a version\n" `shouldBe` Left (UnitErrorUnparseable (".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n" :| []))
 
     it "reads a license of the names Cabal had before SPDX" $

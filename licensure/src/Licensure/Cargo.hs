@@ -2,8 +2,7 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | The crates that Cargo compiles into a Rust package, from what cargo
--- metadata says of it, filtered to the platform it is built for and resolved
--- with the features it is built with.
+-- metadata says when run for the platform and features it is built with.
 module Licensure.Cargo
   ( Metadata (..),
     MetadataPackage (..),
@@ -54,8 +53,9 @@ data MetadataPackage = MetadataPackage
     -- | Where Cargo takes it from, such as a registry or a git repository,
     -- which is none for a crate of the source of the Rust package.
     metadataPackageOrigin :: !(Maybe Text),
-    -- | The store path of its source, if it is vendored and that was found,
-    -- rather than part of the source of the Rust package.
+    -- | The store path of its source, for a vendored crate whose source was
+    -- found.
+    -- None for a crate that is part of the Rust package's own source.
     metadataPackageSource :: !(Maybe StorePath)
   }
   deriving (Show, Eq)
@@ -100,13 +100,14 @@ instance HasCodec MetadataDep where
         <$> requiredField "pkg" "Its id" .= metadataDepPackage
         <*> requiredFieldWith "dep_kinds" (listCodec (object "DepKind" (requiredFieldWith "kind" (maybeCodec codec) "Its kind"))) "How it is depended on" .= metadataDepKinds
 
--- | The vendored crates compiled into what the workspace builds: those it
--- depends on normally, and those they do, but for procedural macros, which
--- only run while compiling, and what only they depend on.
+-- | The vendored crates compiled into what the workspace builds: every crate
+-- reachable from its members through normal dependencies.
+-- Procedural macros, and what only they depend on, are left out, because they
+-- only run while compiling.
 -- What only a build script or a test depends on is never compiled in.
--- A crate in the source of the Rust package, such as one of its workspace,
--- is part of it rather than vendored, but one Cargo takes from a registry or a
--- git repository is vendored, whether or not its vendored source was found.
+-- A crate in the Rust package's own source is part of it, not vendored.
+-- One from a registry or a git repository is vendored, whether or not its
+-- vendored source was found.
 compiledCrates :: Metadata -> [MetadataPackage]
 compiledCrates metadata =
   let packages = Map.fromList [(metadataPackageId package, package) | package <- metadataPackages metadata]
@@ -134,8 +135,8 @@ compiledCrates metadata =
         isJust (metadataPackageSource package) || isJust (metadataPackageOrigin package)
       ]
 
--- | The packages found, with the crates compiled into each Rust package, which
--- it links against.
+-- | The packages found, plus a package for each crate compiled into a Rust
+-- package, which that Rust package then links against.
 withCrates :: [(Text, Metadata)] -> [Package] -> [Package]
 withCrates metadatas packages =
   let cratesOf :: Map Text [Package]

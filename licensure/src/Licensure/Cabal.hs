@@ -2,9 +2,8 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The one place licensure knows about a language: which files of a Haskell
--- package's source are compiled into what links against it, or into its
--- programs, besides Haskell.
+-- | Which files of a Haskell package's source, besides Haskell, are compiled
+-- into what links against it or into its programs.
 module Licensure.Cabal
   ( CabalForeign (..),
     Components (..),
@@ -56,8 +55,8 @@ data Components
 -- flags, from the contents of its cabal file.
 -- What only its tests and benchmarks compile is always left out, because they
 -- are never shipped.
--- None where a path it names is not inside its source, because what that
--- compiles cannot be looked at.
+-- None where the cabal file does not parse, or where a path it names is not
+-- inside its source, because what that compiles cannot be looked at.
 cabalForeign :: Components -> SB.ByteString -> Maybe CabalForeign
 cabalForeign components contents = do
   description <- flattenPackageDescription <$> parseGenericPackageDescriptionMaybe contents

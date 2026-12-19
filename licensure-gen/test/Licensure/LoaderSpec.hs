@@ -205,7 +205,7 @@ spec = do
             loadedProblems = [LoadProblemNotFound [absfile|/nix/store/h-app/bin/app|] "libx.so" "/nix/store/h-y/lib:"]
           }
 
-    it "says which file it is asked to load that is no ELF file it can load" $
+    it "says which file it is asked to load that is not an ELF file it can load" $
       traceLoads
         LoaderInputs
           { loaderInputsFiles = Map.empty,
@@ -398,7 +398,7 @@ spec = do
             loadedProblems = []
           }
 
-    it "says which program interpreter is no file of the runtime closure, unless the system it runs on provides it" $
+    it "says which program interpreter is not a file of the runtime closure, unless the system it runs on provides it" $
       traceLoads
         LoaderInputs
           { loaderInputsFiles = Map.empty,
@@ -416,7 +416,7 @@ spec = do
             loadedProblems = [LoadProblemInterpreterNotFound [absfile|/nix/store/h-app/bin/app|] "/lib64/ld-linux-x86-64.so.2"]
           }
 
-    it "searches on past a file of the name needed that is no ELF file it can load, such as a linker script" $
+    it "searches on past a file of the name needed that is not an ELF file it can load, such as a linker script" $
       traceLoads
         LoaderInputs
           { loaderInputsFiles =
@@ -438,7 +438,7 @@ spec = do
             loadedProblems = []
           }
 
-    it "keeps the sonames of what it has loaded as it loads more, whether or not that has one, or is no ELF file it can load" $
+    it "keeps the sonames of what it has loaded as it loads more, whether or not that has one, or is not an ELF file it can load" $
       traceLoads
         LoaderInputs
           { loaderInputsFiles =
@@ -596,7 +596,7 @@ spec = do
         ]
         `shouldBe` [ "readelf could not read /nix/store/h-app/bin/app so what it makes the dynamic loader load cannot be found: no dynamic section",
                      "readelf could not read /nix/store/h-app/bin/app so what it makes the dynamic loader load cannot be found: no program headers",
-                     "/nix/store/h-app/bin/app is loaded, but is no ELF file of the runtime closure that the dynamic loader can load.",
+                     "/nix/store/h-app/bin/app is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load.",
                      "/nix/store/h-app/bin/app needs libGL.so.1, which is in none of: /nix/store/h-a/lib:. If the system it runs on provides it, say why in systemLibraries.\"libGL.so.1\".",
-                     "/nix/store/h-app/bin/app has the program interpreter /lib64/ld-linux-x86-64.so.2, which is no file of the runtime closure. If the system it runs on provides it, say why in systemLibraries.\"ld-linux-x86-64.so.2\"."
+                     "/nix/store/h-app/bin/app has the program interpreter /lib64/ld-linux-x86-64.so.2, which is not a file of the runtime closure. If the system it runs on provides it, say why in systemLibraries.\"ld-linux-x86-64.so.2\"."
                    ]

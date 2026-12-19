@@ -8,8 +8,8 @@
 -- names for a library traced alone.
 -- Each program is traced alone, as the loader loads each into a process of
 -- its own.
--- What it would find nothing for is a library the system it runs on provides,
--- or else a problem: in what nixpkgs builds, that is a bug.
+-- A needed library found nowhere must be one the target system provides;
+-- otherwise it is a problem, and in what nixpkgs builds, a bug.
 module Licensure.Loader
   ( ElfObject (..),
     ElfReadError (..),
@@ -73,7 +73,7 @@ data Loaded = Loaded
 data LoadProblem
   = LoadProblemUnreadable !(Path Abs File) !ElfReadError
   | LoadProblemNotLoadable !(Path Abs File)
-  | -- | What has which program interpreter, which is no file of the runtime
+  | -- | What has which program interpreter, which is not a file of the runtime
     -- closure.
     LoadProblemInterpreterNotFound !(Path Abs File) !Text
   | -- | What needs what, and where the loader looked for it.
@@ -91,12 +91,12 @@ renderLoadProblem = \case
           ElfReadErrorDynamicSection message -> message
           ElfReadErrorProgramHeaders message -> message
       ]
-  LoadProblemInterpreterNotFound file interpreter -> unwords [concat [toFilePath file, " has the program interpreter ", Text.unpack interpreter, ", which is no file of the runtime closure."], concat ["If the system it runs on provides it, say why in systemLibraries.\"", Text.unpack (fileNameOf interpreter), "\"."]]
-  LoadProblemNotLoadable file -> unwords [toFilePath file, "is loaded, but is no ELF file of the runtime closure that the dynamic loader can load."]
+  LoadProblemInterpreterNotFound file interpreter -> unwords [concat [toFilePath file, " has the program interpreter ", Text.unpack interpreter, ", which is not a file of the runtime closure."], concat ["If the system it runs on provides it, say why in systemLibraries.\"", Text.unpack (fileNameOf interpreter), "\"."]]
+  LoadProblemNotLoadable file -> unwords [toFilePath file, "is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load."]
   LoadProblemNotFound file needed search -> unwords [concat [toFilePath file, " needs ", Text.unpack needed, ", which is in none of: ", Text.unpack search, "."], concat ["If the system it runs on provides it, say why in systemLibraries.\"", Text.unpack needed, "\"."]]
 
 -- | A file to trace, with the DT_RPATH it inherits from what loaded it and the
--- directory of the program interpreter.
+-- default directories to search last: those of the program interpreter.
 data Pending = Pending
   { pendingFile :: !(Path Abs File),
     pendingInherited :: !Text,
@@ -132,9 +132,10 @@ traceLoads inputs roots =
           loadedProblems = nubOrd (concatMap loadedProblems traced)
         }
 
--- | What the loader loads into a program or library alone, searching the
--- directories given last, where it has no program interpreter of its own: those
--- of the interpreters of what can load it.
+-- | What the loader loads into a program or library alone.
+-- Where it has no program interpreter in the runtime closure, it searches last
+-- the directories given: those of every program interpreter the runtime
+-- closure holds.
 traceRoot :: LoaderInputs -> Text -> Path Abs File -> Loaded
 traceRoot inputs interpreterDirs root =
   let start =

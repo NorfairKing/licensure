@@ -1,9 +1,10 @@
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The boot libraries of GHC, which it compiles into whatever links against
--- them, as parts of their own, from GHC's package database.
--- nixpkgs names none of them, so only the package databases of what it
--- builds, and Cabal, can tell which of them a program links.
+-- | GHC's boot libraries, read from its package database, each as a part of
+-- its own.
+-- GHC compiles them into whatever links against them.
+-- nixpkgs has no package for any of them, so only the package databases of
+-- what it builds, and Cabal, tell which of them a program links.
 module Licensure.Ghc
   ( Unit (..),
     UnitCode (..),
@@ -92,8 +93,8 @@ data Boot = Boot
     bootUnits :: ![Unit],
     -- | Where the source of each boot library is, by its name.
     bootSourceOf :: !(Map Text StorePath),
-    -- | The key of the package GHC hands on to what it builds that holds
-    -- each C library, by the name the linker takes.
+    -- | For each C library, by the name the linker takes, the key of the
+    -- package holding it that GHC hands on to what it builds.
     bootLibraryPackages :: !(Map Text Text)
   }
 
@@ -101,11 +102,13 @@ data Boot = Boot
 bootKey :: Text -> Text -> Text
 bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
 
--- | The packages found, with every boot library that holds code as a
--- package that links against the boot libraries it depends on, and the C
--- libraries it does, and with each Haskell package linking against the
--- boot libraries it depends on directly, by the units given for its key, of
--- the GHC that builds it, or of every GHC where which one does is not known.
+-- | The packages found, plus every boot library that holds code as a package
+-- of its own.
+-- A boot package links against the boot libraries it depends on and the C
+-- libraries GHC hands on for it.
+-- Each Haskell package also links against the boot libraries its key directly
+-- depends on, taken from the GHC that builds it, or from every GHC when that is
+-- unknown.
 -- Each hands on what it links against, as nixpkgs' Haskell builder does.
 -- A unit without code is left out, and what depends on it links against
 -- what it does instead.

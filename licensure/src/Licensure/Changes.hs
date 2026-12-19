@@ -14,8 +14,9 @@ import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 
--- | What changes.json in a record holds, beside which the record holds the
--- diff of the n-th of its files in diffs/n.
+-- | What changes.json in a record holds.
+-- Beside it, the record holds the diff of each file it lists in diffs/<i>,
+-- where i is the file's index in that list, counting from 0.
 data ChangesRecord = ChangesRecord
   { -- | The names of the patches applied to it, or none where which patches
     -- change what the record is about is not known, as for a boot library of
