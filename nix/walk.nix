@@ -129,6 +129,14 @@ let
     else if pkg ? srcs && pkg.srcs != null then lib.toList pkg.srcs
     else if pkg ? out && pkg.out != pkg then srcsOf pkg.out
     else [ ];
+  # The files it is built with besides its src and patches, which its
+  # derivation names as paths, such as the Nix expressions that nixpkgs'
+  # nix-info refers to from its output.
+  # They are part of its source, and come along where its outputs refer to
+  # them.
+  filesOf = pkg: lib.concatMap
+    (value: builtins.filter builtins.isPath (lib.toList value))
+    (builtins.attrValues (removeAttrs (pkg.drvAttrs or { }) [ "src" "srcs" "patches" ]));
   # Rust packages, of nixpkgs and of crane, whose vendored dependencies
   # licensure reads from Cargo.
   isRust = pkg: pkg ? cargoDeps || pkg ? cargoVendorDir;
@@ -179,7 +187,7 @@ let
       src = if srcs == [ ] then null else builtins.head srcs;
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
-      sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ]));
+      sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ])) ++ map (file: "${file}") (filesOf pkg);
       # How stdenv changes its source before building it, which some licenses
       # ask to be made known. [ref:Changes]
       changes = lib.optionals (canBePart it) (changesRecordsOf pkg);

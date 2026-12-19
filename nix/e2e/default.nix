@@ -407,6 +407,13 @@ let
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
 
+  # A program whose output refers to a file it is built with besides its src,
+  # as nixpkgs' nix-info refers to the Nix expressions it runs.
+  fileTool = tool.overrideAttrs {
+    data = ./fixtures/tool-data.txt;
+    postFixup = ''echo "$data" > $out/data-path'';
+  };
+
   # A Rust program whose build turns on a feature, and with it an optional
   # dependency, in the flags it passes to cargo build alone.
   featured = pkgs.rustPlatform.buildRustPackage {
@@ -728,6 +735,10 @@ let
       jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}
       touch $out
     '';
+    "source-file/obligations.json" = obligationsOf {
+      packages = [ (mkApp { spliced = fileTool; }) ];
+      extraRoots = [ fileTool ];
+    };
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];

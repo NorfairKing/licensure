@@ -306,8 +306,9 @@ licenses = pkgs.licensure.licenses {
         reason = "COPYING is the license of its programs, which are not shipped.";
       };
       # Its source, where that is not what nixpkgs builds it from.
-      # Without this, its source is what nixpkgs builds it from, its src and
-      # patches, because nixpkgs bootstraps itself from source.
+      # Without this, its source is what nixpkgs builds it from, its src, its
+      # patches and any other file its derivation names as a path, because
+      # nixpkgs bootstraps itself from source.
       # Where its build edits its source without a patch, such as a hook that
       # substitutes in a file or one that takes a revision of a cabal file,
       # licensure lists with them the record of its changes, whose diffs show
@@ -579,10 +580,11 @@ nixpkgs builds; whether it is given is up to how you distribute.
   A binary copied out of it, a download or an image without those store
   paths does not carry them, and then a license that asks for the source to
   come along, as the GPL 2's §3(a) does, is not met.
-- What nixpkgs builds a part from, its src and patches, with the records of
-  what its build edits without a patch, is taken to be all of its source,
-  with no entry saying so: nixpkgs bootstraps itself from source, so what it
-  builds a part from is its complete source.
+- What nixpkgs builds a part from, its src, its patches and any other file
+  its derivation names as a path, with the records of what its build edits
+  without a patch, is taken to be all of its source, with no entry saying
+  so: nixpkgs bootstraps itself from source, so what it builds a part from is
+  its complete source.
 - What an act `runs` is to offer everyone who uses it over a network the
   licenses page and the sources it names, such as through a link that the
   service shows them: licensure takes a notice or a source owed to them to
