@@ -20,6 +20,9 @@ module Licensure.Owe
     namesExtraPart,
     unseenWhereRun,
     OutputsHold (..),
+    ObjectCode (..),
+    Scripts (..),
+    CompiledInto (..),
     sectionAndFormOf,
     Scope (..),
     problemScope,
@@ -157,14 +160,14 @@ actView manifest inputs loads name act closure generated =
           (Set.fromList (concat [packageSources package ++ packageChanges package | package <- manifestPackages manifest]))
           (Set.fromList [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package])
       packages =
-        [ package {packageDistributed = Set.member (packageKey package) given}
+        [ package {packageDistributed = if Set.member (packageKey package) given then DistributionGiven else DistributionNotGiven}
         | package <- manifestPackages manifest,
           Set.member (packageKey package) kept
         ]
       traced =
         Set.fromList
           ( manifestOurPaths manifest
-              ++ [outputPath output | package <- packages, packageDistributed package || packageOurs package, output <- packageOutputs package]
+              ++ [outputPath output | package <- packages, packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs, output <- packageOutputs package]
           )
    in ActView
         { actViewName = name,
@@ -337,7 +340,7 @@ owedInAct manifest inputs =
       -- What is only run owes nothing but under a network clause, which what
       -- it is built with and puts nothing of its own into is taken to be under
       -- none of, so how such a package is used need not be said.
-      packages = map (\package -> (overrideLicenses (fst (overrideOf package)) package) {packageDirect = packageDirect package && not (onlyRun (manifestAudiences manifest))}) (manifestPackages manifest)
+      packages = map (\package -> (overrideLicenses (fst (overrideOf package)) package) {packageDirect = if onlyRun (manifestAudiences manifest) then DirectnessIndirect else packageDirect package}) (manifestPackages manifest)
       byOutput = Map.fromList [(outputPath output, package) | package <- packages, output <- packageOutputs package]
       held :: Package -> Bool
       held package = Map.member (packageName package) (manifestCopyrightHeld manifest)
@@ -345,8 +348,8 @@ owedInAct manifest inputs =
       -- What we hold the copyright of is ours to offer as we choose, but what
       -- of it is not part of what is distributed offers nothing to anyone.
       inWhatIsDistributed :: Package -> Bool
-      inWhatIsDistributed package = packageLinkedIn package || packageDistributed package || not (null (closureOutputs inClosure package))
-      ourWork = ourWorkOf policy [package | package <- packages, packageDistributed package || (held package && inWhatIsDistributed package)]
+      inWhatIsDistributed package = packageLinkedIn package == LinkageLinkedIn || packageDistributed package == DistributionGiven || not (null (closureOutputs inClosure package))
+      ourWork = ourWorkOf policy [package | package <- packages, packageDistributed package == DistributionGiven || (held package && inWhatIsDistributed package)]
       derived :: Package -> Derived
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) theirs
       decided :: [(Package, Either OweProblem Use)]
@@ -389,7 +392,7 @@ owedInAct manifest inputs =
         concat
           [ [ OweProblemOpaque name
             | name <- manifestOpaque manifest,
-              Set.member name usedNames || any (\package -> packageName package == name && packageOurs package) packages,
+              Set.member name usedNames || any (\package -> packageName package == name && packageOurs package == OwnershipOurs) packages,
               -- Whatever version the user or licensure says it of.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [manifestParts manifest, manifestKnown manifest]
             ],
@@ -432,7 +435,7 @@ resolveGraph inClosure packages =
       named = mapMaybe (`Map.lookup` byKey)
       inRuntimeClosure :: Package -> Bool
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) . packageOutputs
-      distributed = [package | package <- packages, packageDistributed package || (packageOurs package && inRuntimeClosure package)]
+      distributed = [package | package <- packages, packageDistributed package == DistributionGiven || (packageOurs package == OwnershipOurs && inRuntimeClosure package)]
       reach :: [Package] -> Set Text
       reach =
         let go :: Set Text -> [Package] -> Set Text
@@ -454,7 +457,7 @@ resolveGraph inClosure packages =
       -- What each program or library of others in the runtime closure links
       -- against, and what a static build of that compiles in besides it, of
       -- which what is not in the runtime closure can only be compiled in.
-      others = [package | package <- packages, inRuntimeClosure package, not (packageDistributed package || packageOurs package)]
+      others = [package | package <- packages, inRuntimeClosure package, not (packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs)]
       compiledInto :: Map Text [Text]
       compiledInto =
         Map.fromListWith
@@ -465,9 +468,9 @@ resolveGraph inClosure packages =
             key <- Set.toList (Set.fromList [packageKey package | package <- linkedByOther ++ named (concatMap packageCompiledInWith (filter (not . inRuntimeClosure) linkedByOther)), not (inRuntimeClosure package)])
           ]
    in [ package
-          { packageLinkedIn = Set.member (packageKey package) linked,
+          { packageLinkedIn = if Set.member (packageKey package) linked then LinkageLinkedIn else LinkageNone,
             packageCompiledInto = Map.findWithDefault [] (packageKey package) compiledInto,
-            packageDirect = Set.member (packageKey package) direct
+            packageDirect = if Set.member (packageKey package) direct then DirectnessDirect else DirectnessIndirect
           }
       | package <- packages
       ]
@@ -596,19 +599,19 @@ derivedUse inClosure linked shared static packages package =
       key = nameAndVersion package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
         -- What is distributed is shipped as it is, whatever loads what of it.
-        (True, _, _, _, _) -> DerivedUse UseShipped
-        (False, True, True, _, _) -> DerivedUse UseDynamic
-        (False, True, False, True, True)
+        (DistributionGiven, _, _, _, _) -> DerivedUse UseShipped
+        (DistributionNotGiven, True, True, _, _) -> DerivedUse UseDynamic
+        (DistributionNotGiven, True, False, LinkageLinkedIn, True)
           | archived -> DerivedUndecided SharedLibrariesHeld
           | otherwise -> DerivedUse UseDynamic
-        (False, True, False, True, False)
+        (DistributionNotGiven, True, False, LinkageLinkedIn, False)
           | archived -> DerivedUndecided SharedLibrariesNone
           | otherwise -> DerivedUse UseShipped
-        (False, True, False, False, _) -> DerivedUse UseShipped
-        (False, False, _, True, _)
+        (DistributionNotGiven, True, False, LinkageNone, _) -> DerivedUse UseShipped
+        (DistributionNotGiven, False, _, LinkageLinkedIn, _)
           | archived -> DerivedUse UseStatic
           | otherwise -> DerivedUse UseNone
-        (False, False, _, False, _)
+        (DistributionNotGiven, False, _, LinkageNone, _)
           | archived && not (null (packageCompiledInto package)) -> DerivedUse UseShipped
           | otherwise -> DerivedUse UseNone
 
@@ -624,12 +627,12 @@ decideUse (override, user) package derived =
    in case (originOf partOverrideUse user, overridden, derived) of
         (OriginUser, Just use, _) -> Right use
         (_, Nothing, DerivedUse UseNone)
-          | packageDirect package -> Left (OweProblemUnused (packageName package))
+          | packageDirect package == DirectnessDirect -> Left (OweProblemUnused (packageName package))
           | otherwise -> Right UseNone
         (_, Nothing, DerivedUse use) -> Right use
         (_, Nothing, DerivedUndecided sharedLibraries) -> Left (OweProblemUndecided (packageName package) sharedLibraries)
         (OriginKnown, Just use, DerivedUse UseNone)
-          | packageDirect package -> Right use
+          | packageDirect package == DirectnessDirect -> Right use
           | otherwise -> Right UseNone
         (OriginKnown, Just use, DerivedUndecided _) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
@@ -748,19 +751,40 @@ sectionAndForm inputs packages =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
    in sectionAndFormOf
         OutputsHold
-          { outputsHoldObject = any (`Set.member` oweInputsObject inputs) outputs,
-            outputsHoldScripts = any (`Set.member` oweInputsScripts inputs) outputs,
-            outputsHoldOnlyCompiledIntoOthers = not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
+          { outputsHoldObject = holdsObject inputs outputs,
+            outputsHoldScripts = holdsScripts inputs outputs,
+            outputsHoldOnlyCompiledIntoOthers =
+              if not (all (null . packageCompiledInto) packages) && all (`notElem` oweInputsClosure inputs) outputs
+                then CompiledIntoOthersOnly
+                else CompiledIntoOthersNotOnly
           }
 
 -- | What the outputs of a part in the runtime closure hold.
 data OutputsHold = OutputsHold
-  { outputsHoldObject :: !Bool,
-    outputsHoldScripts :: !Bool,
-    -- | Whether it is only compiled into programs of others, none of its
-    -- outputs being in the runtime closure.
-    outputsHoldOnlyCompiledIntoOthers :: !Bool
+  { outputsHoldObject :: !ObjectCode,
+    outputsHoldScripts :: !Scripts,
+    outputsHoldOnlyCompiledIntoOthers :: !CompiledInto
   }
+
+data ObjectCode = ObjectCodeHeld | ObjectCodeNone
+
+holdsObject :: OweInputs -> [StorePath] -> ObjectCode
+holdsObject inputs outputs =
+  if any (`Set.member` oweInputsObject inputs) outputs
+    then ObjectCodeHeld
+    else ObjectCodeNone
+
+data Scripts = ScriptsHeld | ScriptsNone
+
+holdsScripts :: OweInputs -> [StorePath] -> Scripts
+holdsScripts inputs outputs =
+  if any (`Set.member` oweInputsScripts inputs) outputs
+    then ScriptsHeld
+    else ScriptsNone
+
+-- | Whether a part is only compiled into programs of others, none of its
+-- outputs being in the runtime closure.
+data CompiledInto = CompiledIntoOthersOnly | CompiledIntoOthersNotOnly
 
 -- [check:ref GoldenSectionAndForm]
 {-# ANN sectionAndFormOf ("DisableMutations" :: String) #-}
@@ -768,15 +792,21 @@ sectionAndFormOf :: OutputsHold -> Use -> Maybe (Section, Form)
 sectionAndFormOf held = \case
   UseNone -> Nothing
   UseStatic -> Just (SectionStatic, FormObject)
-  UseDynamic -> Just (SectionDynamic, if outputsHoldScripts held then FormBoth else FormObject)
+  UseDynamic ->
+    Just
+      ( SectionDynamic,
+        case outputsHoldScripts held of
+          ScriptsHeld -> FormBoth
+          ScriptsNone -> FormObject
+      )
   UseShipped ->
     Just
       ( SectionShipped,
         case (outputsHoldObject held, outputsHoldScripts held, outputsHoldOnlyCompiledIntoOthers held) of
-          (True, True, _) -> FormBoth
-          (True, False, _) -> FormObject
-          (False, _, True) -> FormObject
-          (False, _, False) -> FormSource
+          (ObjectCodeHeld, ScriptsHeld, _) -> FormBoth
+          (ObjectCodeHeld, ScriptsNone, _) -> FormObject
+          (ObjectCodeNone, _, CompiledIntoOthersOnly) -> FormObject
+          (ObjectCodeNone, _, CompiledIntoOthersNotOnly) -> FormSource
       )
 
 -- | In which form an extra part is, which licensure cannot look at: what is
@@ -889,7 +919,7 @@ oursPart policy audiences ourWork inputs (override, user) package =
     Right [] -> Right Nothing
     Right vendored ->
       let outputs = map outputPath (packageOutputs package)
-          form = heldForm (any (`Set.member` oweInputsObject inputs) outputs) (any (`Set.member` oweInputsScripts inputs) outputs)
+          form = heldForm (holdsObject inputs outputs) (holdsScripts inputs outputs)
           vendoredOwed :: HeldCode -> Owing
           vendoredOwed held = waiveVendoredSource override (heldCodeOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (vendoredCodeLicenses (heldCodeCode held)))
        in case concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
@@ -932,12 +962,12 @@ heldCodeOwing policy audiences = owingTo policy audiences SectionStatic
 -- | In which form what is ours is, and so the code of others in it, by
 -- whether its outputs hold object code and scripts: what holds neither, such
 -- as a library compiled into a program, is in that program, as object code.
-heldForm :: Bool -> Bool -> Form
-heldForm holdsObject holdsScripts = case (holdsObject, holdsScripts) of
-  (True, True) -> FormBoth
-  (True, False) -> FormObject
-  (False, True) -> FormSource
-  (False, False) -> FormObject
+heldForm :: ObjectCode -> Scripts -> Form
+heldForm object scripts = case (object, scripts) of
+  (ObjectCodeHeld, ScriptsHeld) -> FormBoth
+  (ObjectCodeHeld, ScriptsNone) -> FormObject
+  (ObjectCodeNone, ScriptsHeld) -> FormSource
+  (ObjectCodeNone, ScriptsNone) -> FormObject
 
 owedVendored :: VendoredCode -> Map Text [Obligation] -> OwedVendored
 owedVendored code owed =
@@ -1385,7 +1415,7 @@ unneededOverrideProblems manifest derived theirs =
         let named = [package | package <- theirs, packageName package == name, maybe True (packageVersion package `elem`) (partOverrideVersions override)],
         not (null named),
         Just useOverride <- [partOverrideUse override],
-        all (\package -> derived package == DerivedUse (useOverrideUse useOverride) && not (useOverrideUse useOverride == UseNone && packageDirect package)) named
+        all (\package -> derived package == DerivedUse (useOverrideUse useOverride) && not (useOverrideUse useOverride == UseNone && packageDirect package == DirectnessDirect)) named
       ],
       [ OweProblemOpaqueUnneeded name
       | (name, override) <- Map.toList (manifestParts manifest),
@@ -1404,7 +1434,7 @@ staleOverrideProblems manifest inClosure packages grouped heldUsed =
       usedAs :: Text -> [Package]
       usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone] ++ [package | package <- heldUsed, packageName package == name]
       oursHaskell :: Text -> Bool
-      oursHaskell name = any (\package -> packageName package == name && packageKind package == PackageKindHaskell && packageOurs package) packages
+      oursHaskell name = any (\package -> packageName package == name && packageKind package == PackageKindHaskell && packageOurs package == OwnershipOurs) packages
    in concat
         [ [OweProblemStale name | (name, override) <- Map.toList (manifestParts manifest), not (applies name override)],
           [ OweProblemStaleCSources name

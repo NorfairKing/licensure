@@ -26,6 +26,10 @@ spec = do
   genValidSpec @Act
   genValidSpec @StorePath
   genValidSpec @Package
+  genValidSpec @Linkage
+  genValidSpec @Ownership
+  genValidSpec @Distribution
+  genValidSpec @Directness
   genValidSpec @Output
   genValidSpec @PartOverride
   genValidSpec @UseOverride
@@ -171,13 +175,13 @@ spec = do
                       packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
                       packageChanges = [StorePath "/nix/store/h-glibc-changes"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
-                      packageLinkedIn = False,
+                      packageLinkedIn = LinkageNone,
                       packageCompiledInto = [],
-                      packageOurs = False,
-                      packageDistributed = False,
+                      packageOurs = OwnershipOthers,
+                      packageDistributed = DistributionNotGiven,
                       packageKind = PackageKindNix,
                       packageCompiler = Nothing,
-                      packageDirect = True
+                      packageDirect = DirectnessDirect
                     },
                   Package
                     { packageKey = "/nix/store/h-hashable.drv",
@@ -192,13 +196,13 @@ spec = do
                       packageSources = [],
                       packageChanges = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
-                      packageLinkedIn = True,
+                      packageLinkedIn = LinkageLinkedIn,
                       packageCompiledInto = [],
-                      packageOurs = False,
-                      packageDistributed = False,
+                      packageOurs = OwnershipOthers,
+                      packageDistributed = DistributionNotGiven,
                       packageKind = PackageKindHaskell,
                       packageCompiler = Just "/nix/store/h-ghc.drv",
-                      packageDirect = True
+                      packageDirect = DirectnessDirect
                     },
                   Package
                     { packageKey = "crate:/nix/store/h-a-rust-program.drv:memchr",
@@ -213,13 +217,13 @@ spec = do
                       packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
                       packageChanges = [],
                       packageOutputs = [],
-                      packageLinkedIn = False,
+                      packageLinkedIn = LinkageNone,
                       packageCompiledInto = [],
-                      packageOurs = False,
-                      packageDistributed = False,
+                      packageOurs = OwnershipOthers,
+                      packageDistributed = DistributionNotGiven,
                       packageKind = PackageKindCrate,
                       packageCompiler = Nothing,
-                      packageDirect = False
+                      packageDirect = DirectnessIndirect
                     }
                 ],
               manifestParts =

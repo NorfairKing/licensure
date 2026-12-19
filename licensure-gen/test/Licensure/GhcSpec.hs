@@ -26,7 +26,7 @@ spec = do
               unitLicense = "BSD-3-Clause",
               unitDepends = ["base-4.20.2.0-f887"],
               unitExtraLibraries = ["tinfo"],
-              unitHasCode = True
+              unitCode = UnitCodeHaskell
             }
 
     it "says why it cannot read what is no unit" $
@@ -42,7 +42,7 @@ spec = do
               unitLicense = "GPL",
               unitDepends = [],
               unitExtraLibraries = [],
-              unitHasCode = False
+              unitCode = UnitCodeNone
             }
 
     it "reads a virtual unit, without code" $ do
@@ -56,7 +56,7 @@ spec = do
               unitLicense = "BSD-3-Clause",
               unitDepends = [],
               unitExtraLibraries = ["stdc++"],
-              unitHasCode = False
+              unitCode = UnitCodeNone
             }
 
   describe "bootKey" $
@@ -65,8 +65,8 @@ spec = do
 
   describe "withBootLibraries" $ do
     it "adds the boot libraries that hold code, each linking against what it depends on and the C libraries GHC hands on, through units without code, each once, links each Haskell package against those it depends on directly, and what links against GHC against its ghc library instead, each boot library with the record of how GHC's build changes its source" $ do
-      let unit :: Text -> [Text] -> [Text] -> Bool -> Unit
-          unit uid depends extra hasCode =
+      let unit :: Text -> [Text] -> [Text] -> UnitCode -> Unit
+          unit uid depends extra code =
             Unit
               { unitId = uid,
                 unitName = uid,
@@ -74,7 +74,7 @@ spec = do
                 unitLicense = "BSD-3-Clause",
                 unitDepends = depends,
                 unitExtraLibraries = extra,
-                unitHasCode = hasCode
+                unitCode = code
               }
       let package :: Text -> Package
           package key =
@@ -91,13 +91,13 @@ spec = do
                 packagePropagates = ["/drv/aeson"],
                 packageCompiledInWith = [],
                 packageBuiltWith = ["/drv/ghc"],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = PackageKindHaskell,
                 packageCompiler = Nothing,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
       let bootPackage :: Text -> [Text] -> Package
           bootPackage uid links =
@@ -114,13 +114,13 @@ spec = do
                 packagePropagates = links,
                 packageCompiledInWith = [],
                 packageBuiltWith = [],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = PackageKindBoot,
                 packageCompiler = Nothing,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
       let boot =
             Boot
@@ -128,12 +128,12 @@ spec = do
                 bootSources = [StorePath "/nix/store/h-ghc-src"],
                 bootChanges = Map.singleton "base" (StorePath "/nix/store/h-boot/changes/base"),
                 bootUnits =
-                  [ unit "ghc" ["base"] [] True,
-                    unit "rts" [] ["c", "ffi"] True,
-                    unit "base" ["rts"] [] True,
-                    unit "system-cxx-std-lib" ["base"] ["stdc++", "gmp"] False,
-                    unit "text" ["base", "system-cxx-std-lib"] [] True,
-                    unit "terminfo" ["base"] ["tinfo"] True
+                  [ unit "ghc" ["base"] [] UnitCodeHaskell,
+                    unit "rts" [] ["c", "ffi"] UnitCodeHaskell,
+                    unit "base" ["rts"] [] UnitCodeHaskell,
+                    unit "system-cxx-std-lib" ["base"] ["stdc++", "gmp"] UnitCodeNone,
+                    unit "text" ["base", "system-cxx-std-lib"] [] UnitCodeHaskell,
+                    unit "terminfo" ["base"] ["tinfo"] UnitCodeHaskell
                   ],
                 bootSourceOf = Map.fromList [(uid, StorePath (mconcat ["/nix/store/h-boot/sources/", uid])) | uid <- ["rts", "base", "text", "terminfo", "ghc"]],
                 bootLibraryPackages = Map.fromList [("ffi", "/drv/libffi"), ("gmp", "/drv/gmp"), ("tinfo", "/drv/ncurses")]
@@ -143,7 +143,7 @@ spec = do
               { bootGhc = "/drv/other-ghc",
                 bootSources = [],
                 bootChanges = Map.empty,
-                bootUnits = [unit "ghc" [] [] False],
+                bootUnits = [unit "ghc" [] [] UnitCodeNone],
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
               }
@@ -183,7 +183,7 @@ spec = do
                 unitLicense = "BSD-3-Clause",
                 unitDepends = depends,
                 unitExtraLibraries = [],
-                unitHasCode = True
+                unitCode = UnitCodeHaskell
               }
       let bootOf :: Text -> Boot
           bootOf ghc =
@@ -210,13 +210,13 @@ spec = do
                 packagePropagates = [],
                 packageCompiledInWith = [],
                 packageBuiltWith = [],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = PackageKindHaskell,
                 packageCompiler = Just ghc,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
       let linked = withBootLibraries [bootOf "/drv/ghc-a", bootOf "/drv/ghc-b"] (Map.fromList [("/drv/a", Set.singleton "base"), ("/drv/b", Set.singleton "base")]) [package "/drv/a" "/drv/ghc-a", package "/drv/b" "/drv/ghc-b"]
       [(packageKey p, packageLinksAgainst p) | p <- linked]

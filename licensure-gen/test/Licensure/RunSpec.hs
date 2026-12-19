@@ -93,13 +93,13 @@ spec =
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [],
-                  packageLinkedIn = True,
+                  packageLinkedIn = LinkageLinkedIn,
                   packageCompiledInto = [],
-                  packageOurs = False,
-                  packageDistributed = False,
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
                   packageKind = PackageKindHaskell,
                   packageCompiler = Nothing,
-                  packageDirect = False
+                  packageDirect = DirectnessIndirect
                 }
         let manifest =
               emptyManifest
@@ -110,7 +110,7 @@ spec =
                       package "u" "/nix/store/h-u-src",
                       (package "c" "/nix/store/h-c-src") {packageKind = PackageKindNix},
                       package "unpacked-nowhere" "/nix/store/h-gone",
-                      (package "distributed-program" "/nix/store/h-p-src") {packageDistributed = True},
+                      (package "distributed-program" "/nix/store/h-p-src") {packageDistributed = DistributionGiven},
                       (package "shipped-program" "/nix/store/h-q-src") {packageOutputs = [Output "out" (StorePath "/nix/store/h-x")]},
                       (package "library-only" "/nix/store/h-r-src") {packageOutputs = [Output "out" (StorePath "/nix/store/h-not-in-closure")]},
                       (package "k" (storePathOf crateWithBuildScript)) {packageKind = PackageKindCrate},
@@ -234,7 +234,7 @@ spec =
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsParts =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] VendoredNoticeSeparate)]}),
                         ("b", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "doc/COPYING.LGPL", "doc/missing"]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
@@ -242,8 +242,8 @@ spec =
                       ],
                   fulfilmentsKnown =
                     Map.fromList
-                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseNameISC] [] False)]}),
-                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] [] False)]}),
+                      [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("shadowed", VendoredFulfilment [] [[relfile|w.c|]] [LicenseNameISC] [] VendoredNoticeSeparate)]}),
+                        ("a-again", emptyFulfilment {fulfilmentVendored = Map.fromList [("w", VendoredFulfilment [] [[relfile|w.c|]] [] [] VendoredNoticeSeparate)]}),
                         ("absent", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
                       ]
                 }
@@ -311,13 +311,13 @@ spec =
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-1"]))],
-                  packageLinkedIn = False,
+                  packageLinkedIn = LinkageNone,
                   packageCompiledInto = [],
-                  packageOurs = False,
-                  packageDistributed = False,
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
                   packageKind = PackageKindNix,
                   packageCompiler = Nothing,
-                  packageDirect = False
+                  packageDirect = DirectnessIndirect
                 }
         let closureFile = tmp </> [relfile|closure|]
         writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1", "/nix/store/h-generated"])
@@ -341,8 +341,8 @@ spec =
                   manifestPackages =
                     [ (cPackage "app")
                         { packageLinksAgainst = ["loaded", "compiled", "shared"],
-                          packageOurs = True,
-                          packageDistributed = True
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven
                         },
                       cPackage "loaded",
                       cPackage "compiled",
@@ -499,13 +499,13 @@ spec =
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
-                          packageLinkedIn = False,
+                          packageLinkedIn = LinkageNone,
                           packageCompiledInto = [],
-                          packageOurs = True,
-                          packageDistributed = True,
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
                           packageKind = PackageKindNix,
                           packageCompiler = Nothing,
-                          packageDirect = False
+                          packageDirect = DirectnessIndirect
                         }
                     ],
                   manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
@@ -591,13 +591,13 @@ spec =
                   packageSources = [],
                   packageChanges = [],
                   packageOutputs = [Output "out" (storePathOf output) | output <- outputs],
-                  packageLinkedIn = False,
+                  packageLinkedIn = LinkageNone,
                   packageCompiledInto = [],
-                  packageOurs = False,
-                  packageDistributed = False,
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
                   packageKind = kind,
                   packageCompiler = Nothing,
-                  packageDirect = False
+                  packageDirect = DirectnessIndirect
                 }
         let manifest =
               emptyManifest
@@ -616,8 +616,8 @@ spec =
                   manifestPackages =
                     [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
                         { packageLinksAgainst = ["lib", "notlib"],
-                          packageOurs = True,
-                          packageDistributed = True
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven
                         },
                       (package "lib" PackageKindHaskell [lib]) {packageSource = Just (StorePath "/nix/store/h-lib-src")},
                       package "notlib" PackageKindNix [notlib],
@@ -758,13 +758,13 @@ spec =
                           packageSources = [],
                           packageChanges = [],
                           packageOutputs = [Output "out" (StorePath "/nix/store/h-program-1")],
-                          packageLinkedIn = False,
+                          packageLinkedIn = LinkageNone,
                           packageCompiledInto = [],
-                          packageOurs = False,
-                          packageDistributed = False,
+                          packageOurs = OwnershipOthers,
+                          packageDistributed = DistributionNotGiven,
                           packageKind = PackageKindHaskell,
                           packageCompiler = Nothing,
-                          packageDirect = False
+                          packageDirect = DirectnessIndirect
                         }
                     ]
                 }

@@ -23,6 +23,7 @@ spec = do
   genValidSpec @Fulfilments
   genValidSpec @Fulfilment
   genValidSpec @VendoredFulfilment
+  genValidSpec @VendoredNotice
   genValidSpec @SourcesFulfilment
 
   describe "Fulfilments" $ do
@@ -48,8 +49,8 @@ spec = do
                           fulfilmentReason = Just "nixpkgs names none."
                         }
                     ),
-                    ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseNameBSD2Clause] [] False)]}),
-                    ("cmark", emptyFulfilment {fulfilmentVendored = Map.fromList [("libcmark", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True}), ("houdini", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-houdini-COPYING"]})]})
+                    ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseNameBSD2Clause] [] VendoredNoticeSeparate)]}),
+                    ("cmark", emptyFulfilment {fulfilmentVendored = Map.fromList [("libcmark", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles}), ("houdini", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-houdini-COPYING"]})]})
                   ],
               fulfilmentsKnown = Map.fromList [("glibc", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB", "LICENSES"]})],
               fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30))

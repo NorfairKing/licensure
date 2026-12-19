@@ -98,7 +98,7 @@ runObligations settings = do
   let traced =
         Set.fromList
           ( manifestOurPaths manifest
-              ++ [outputPath output | package <- manifestPackages manifest, packageDistributed package || packageOurs package, output <- packageOutputs package]
+              ++ [outputPath output | package <- manifestPackages manifest, packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs, output <- packageOutputs package]
           )
   closureScan <-
     scanStore
@@ -329,7 +329,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   -- The programs of a package are shipped where it is distributed or in the
   -- runtime closure, and only its libraries can be compiled in otherwise.
   let shipsPrograms :: Package -> Bool
-      shipsPrograms package = packageDistributed package || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
+      shipsPrograms package = packageDistributed package == DistributionGiven || any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
   let programSources = Set.fromList [source | package <- manifestPackages manifest, shipsPrograms package, Just source <- [packageSource package]]
   let componentsOf :: StorePath -> Components
       componentsOf source =

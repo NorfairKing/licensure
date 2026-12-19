@@ -36,13 +36,13 @@ spec = do
                 packageSources = [],
                 packageChanges = [],
                 packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name]))],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = kind,
                 packageCompiler = Nothing,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
        in sourcesToUnpack
             (Set.fromList ["/drv/code", "/drv/haskell-code"])

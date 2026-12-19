@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the second stage is handed besides the obligations: how the user
@@ -12,6 +13,7 @@ module Licensure.Fulfilments
     emptyFulfilment,
     VendoredFulfilment (..),
     emptyVendoredFulfilment,
+    VendoredNotice (..),
   )
 where
 
@@ -156,7 +158,7 @@ data VendoredFulfilment = VendoredFulfilment
     vendoredFulfilmentSpdxTexts :: ![LicenseName],
     -- | Its notice given outright, as files.
     vendoredFulfilmentTexts :: ![StorePath],
-    vendoredFulfilmentInPartLicenseFiles :: !Bool
+    vendoredFulfilmentInPartLicenseFiles :: !VendoredNotice
   }
   deriving (Show, Eq, Generic)
 
@@ -169,7 +171,7 @@ emptyVendoredFulfilment =
       vendoredFulfilmentNoticeFiles = [],
       vendoredFulfilmentSpdxTexts = [],
       vendoredFulfilmentTexts = [],
-      vendoredFulfilmentInPartLicenseFiles = False
+      vendoredFulfilmentInPartLicenseFiles = VendoredNoticeSeparate
     }
 
 instance HasCodec VendoredFulfilment where
@@ -185,4 +187,24 @@ vendoredFulfilmentCodec =
       <*> optionalFieldWithOmittedDefaultWith "noticeFiles" (listCodec relFileCodec) [] "Source files with the notice" .= vendoredFulfilmentNoticeFiles
       <*> optionalFieldWithOmittedDefault "spdxTexts" [] "Standard license texts" .= vendoredFulfilmentSpdxTexts
       <*> optionalFieldWithOmittedDefault "texts" [] "Its notice given outright, as files" .= vendoredFulfilmentTexts
-      <*> optionalFieldWithOmittedDefault "inPartLicenseFiles" False "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles
+      <*> optionalFieldWithOmittedDefaultWith "inPartLicenseFiles" vendoredNoticeCodec VendoredNoticeSeparate "Whether its notice is among the license files of the part that vendors it" .= vendoredFulfilmentInPartLicenseFiles
+
+-- | Whether the notice of vendored code is among the license files of the
+-- part that vendors it.
+data VendoredNotice = VendoredNoticeInPartLicenseFiles | VendoredNoticeSeparate
+  deriving (Show, Eq, Generic)
+
+instance Validity VendoredNotice
+
+vendoredNoticeCodec :: JSONCodec VendoredNotice
+vendoredNoticeCodec =
+  dimapCodec
+    ( \case
+        True -> VendoredNoticeInPartLicenseFiles
+        False -> VendoredNoticeSeparate
+    )
+    ( \case
+        VendoredNoticeInPartLicenseFiles -> True
+        VendoredNoticeSeparate -> False
+    )
+    codec

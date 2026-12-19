@@ -6,6 +6,7 @@
 -- builds, and Cabal, can tell which of them a program links.
 module Licensure.Ghc
   ( Unit (..),
+    UnitCode (..),
     parseUnit,
     UnitError (..),
     Boot (..),
@@ -44,11 +45,13 @@ data Unit = Unit
     unitDepends :: ![Text],
     -- | The C libraries it links against, by the name the linker takes.
     unitExtraLibraries :: ![Text],
-    -- | Whether it holds Haskell code, which a virtual unit, such as
-    -- system-cxx-std-lib, does not: that only stands for what it links
-    -- against.
-    unitHasCode :: !Bool
+    unitCode :: !UnitCode
   }
+  deriving (Show, Eq)
+
+-- | Whether a unit holds Haskell code, which a virtual unit, such as
+-- system-cxx-std-lib, does not: that only stands for what it links against.
+data UnitCode = UnitCodeHaskell | UnitCodeNone
   deriving (Show, Eq)
 
 -- | Why a unit of a package database cannot be read.
@@ -73,7 +76,7 @@ parseUnit contents = case parseInstalledPackageInfo contents of
             Right legacy -> prettyShow legacy,
           unitDepends = map (Text.pack . unUnitId) (depends info),
           unitExtraLibraries = map Text.pack (extraLibraries info),
-          unitHasCode = not (null (hsLibraries info))
+          unitCode = if null (hsLibraries info) then UnitCodeNone else UnitCodeHaskell
         }
 
 -- | What licensure knows of the boot libraries of one GHC.
@@ -120,7 +123,11 @@ withBootLibraries boots directUnits packages =
       -- what depending on its own dependencies does.
       linksOf =
         LazyMap.fromList
-          [ ((bootGhc boot, unitId unit), if unitHasCode unit then [bootKey (bootGhc boot) (unitId unit)] else unitLinks boot unit)
+          [ ( (bootGhc boot, unitId unit),
+              case unitCode unit of
+                UnitCodeHaskell -> [bootKey (bootGhc boot) (unitId unit)]
+                UnitCodeNone -> unitLinks boot unit
+            )
           | boot <- boots,
             unit <- bootUnits boot
           ]
@@ -146,13 +153,13 @@ withBootLibraries boots directUnits packages =
                 packagePropagates = links,
                 packageCompiledInWith = [],
                 packageBuiltWith = [],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = PackageKindBoot,
                 packageCompiler = Nothing,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
       ghcLibraries :: Map Text Text
       ghcLibraries =
@@ -161,7 +168,7 @@ withBootLibraries boots directUnits packages =
           | boot <- boots,
             unit <- bootUnits boot,
             unitName unit == "ghc",
-            unitHasCode unit
+            unitCode unit == UnitCodeHaskell
           ]
       instead :: [Text] -> [Text]
       instead = map (\key -> Map.findWithDefault key key ghcLibraries)
@@ -175,7 +182,7 @@ withBootLibraries boots directUnits packages =
               { packageLinksAgainst = nubOrd (instead (packageLinksAgainst package) ++ links),
                 packagePropagates = nubOrd (instead (packagePropagates package) ++ links)
               }
-   in map linked packages ++ [bootPackage boot unit | boot <- boots, unit <- bootUnits boot, unitHasCode unit]
+   in map linked packages ++ [bootPackage boot unit | boot <- boots, unit <- bootUnits boot, unitCode unit == UnitCodeHaskell]
 
 -- | The name the linker takes a library by, from the name of a file of it: a
 -- static archive or a shared library.

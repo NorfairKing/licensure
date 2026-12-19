@@ -117,13 +117,13 @@ spec = do
               packagePropagates = [],
               packageCompiledInWith = [],
               packageBuiltWith = [],
-              packageLinkedIn = False,
+              packageLinkedIn = LinkageNone,
               packageCompiledInto = [],
-              packageOurs = True,
-              packageDistributed = True,
+              packageOurs = OwnershipOurs,
+              packageDistributed = DistributionGiven,
               packageKind = PackageKindNix,
               packageCompiler = Nothing,
-              packageDirect = False
+              packageDirect = DirectnessIndirect
             }
     let other =
           rust
@@ -158,13 +158,13 @@ spec = do
               packagePropagates = [],
               packageCompiledInWith = [],
               packageBuiltWith = [],
-              packageLinkedIn = False,
+              packageLinkedIn = LinkageNone,
               packageCompiledInto = [],
-              packageOurs = False,
-              packageDistributed = False,
+              packageOurs = OwnershipOthers,
+              packageDistributed = DistributionNotGiven,
               packageKind = PackageKindCrate,
               packageCompiler = Nothing,
-              packageDirect = False
+              packageDirect = DirectnessIndirect
             }
     it "adds the crates compiled into each Rust package, which it links against, under their licenses" $
       withCrates [("/drv/rust", metadata)] [rust, other]

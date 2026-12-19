@@ -228,15 +228,15 @@ spec = do
               packagePropagates = [],
               packageCompiledInWith = [],
               packageBuiltWith = [],
-              packageLinkedIn = False,
+              packageLinkedIn = LinkageNone,
               packageCompiledInto = [],
-              packageOurs = False,
-              packageDistributed = False,
+              packageOurs = OwnershipOthers,
+              packageDistributed = DistributionNotGiven,
               packageKind = PackageKindNix,
               packageCompiler = Nothing,
-              packageDirect = False
+              packageDirect = DirectnessIndirect
             }
-    let flags :: [Package] -> [(Text, Bool, Bool)]
+    let flags :: [Package] -> [(Text, Linkage, Directness)]
         flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
 
     it "takes what a program of others in the runtime closure links against, and what that hands on and compiles in with it, but is not in the runtime closure itself, to be compiled into it" $
@@ -247,7 +247,7 @@ spec = do
             [ (node "tool") {packageLinksAgainst = ["static", "shared"]},
               (node "tool2") {packageLinksAgainst = ["static"]},
               (node "ours-shipped")
-                { packageOurs = True,
+                { packageOurs = OwnershipOurs,
                   packageLinksAgainst = ["only-ours-shipped"]
                 },
               node "only-ours-shipped",
@@ -262,8 +262,8 @@ spec = do
               (node "not-shipped") {packageLinksAgainst = ["only-not-shipped"]},
               node "only-not-shipped",
               (node "ours")
-                { packageOurs = True,
-                  packageDistributed = True,
+                { packageOurs = OwnershipOurs,
+                  packageDistributed = DistributionGiven,
                   packageLinksAgainst = ["only-ours"]
                 },
               node "only-ours"
@@ -289,8 +289,8 @@ spec = do
         ( resolveGraph
             Set.empty
             [ (node "app")
-                { packageDistributed = True,
-                  packageOurs = True,
+                { packageDistributed = DistributionGiven,
+                  packageOurs = OwnershipOurs,
                   packageLinksAgainst = ["lib"],
                   packageBuiltWith = ["compiler"]
                 },
@@ -306,13 +306,13 @@ spec = do
               node "unrelated"
             ]
         )
-        `shouldBe` [ ("app", False, False),
-                     ("lib", True, True),
-                     ("handed-on", True, True),
-                     ("static-dep", False, True),
-                     ("generator", False, True),
-                     ("compiler", False, True),
-                     ("unrelated", False, False)
+        `shouldBe` [ ("app", LinkageNone, DirectnessIndirect),
+                     ("lib", LinkageLinkedIn, DirectnessDirect),
+                     ("handed-on", LinkageLinkedIn, DirectnessDirect),
+                     ("static-dep", LinkageNone, DirectnessDirect),
+                     ("generator", LinkageNone, DirectnessDirect),
+                     ("compiler", LinkageNone, DirectnessDirect),
+                     ("unrelated", LinkageNone, DirectnessIndirect)
                    ]
 
     it "follows what is handed on through cycles, from everything what is distributed links against" $
@@ -320,7 +320,7 @@ spec = do
         ( resolveGraph
             Set.empty
             [ (node "app")
-                { packageDistributed = True,
+                { packageDistributed = DistributionGiven,
                   packageLinksAgainst = ["a", "b"]
                 },
               (node "a") {packagePropagates = ["c"]},
@@ -328,10 +328,10 @@ spec = do
               (node "c") {packagePropagates = ["a"]}
             ]
         )
-        `shouldBe` [ ("app", False, False),
-                     ("a", True, True),
-                     ("b", True, True),
-                     ("c", True, True)
+        `shouldBe` [ ("app", LinkageNone, DirectnessIndirect),
+                     ("a", LinkageLinkedIn, DirectnessDirect),
+                     ("b", LinkageLinkedIn, DirectnessDirect),
+                     ("c", LinkageLinkedIn, DirectnessDirect)
                    ]
 
     it "leaves how a library that what is distributed loads from the runtime closure is built to it" $
@@ -339,7 +339,7 @@ spec = do
         ( resolveGraph
             (Set.fromList [StorePath "/nix/store/h-loaded"])
             [ (node "app")
-                { packageDistributed = True,
+                { packageDistributed = DistributionGiven,
                   packageLinksAgainst = ["loaded"]
                 },
               (node "loaded")
@@ -350,10 +350,10 @@ spec = do
               node "its-compiler"
             ]
         )
-        `shouldBe` [ ("app", False, False),
-                     ("loaded", True, True),
-                     ("its-static-dep", False, False),
-                     ("its-compiler", False, False)
+        `shouldBe` [ ("app", LinkageNone, DirectnessIndirect),
+                     ("loaded", LinkageLinkedIn, DirectnessDirect),
+                     ("its-static-dep", LinkageNone, DirectnessIndirect),
+                     ("its-compiler", LinkageNone, DirectnessIndirect)
                    ]
 
     it "leaves what a shipped package of others links against and is built with to it" $
@@ -368,9 +368,9 @@ spec = do
               node "its-compiler"
             ]
         )
-        `shouldBe` [ ("tool", False, False),
-                     ("its-lib", False, False),
-                     ("its-compiler", False, False)
+        `shouldBe` [ ("tool", LinkageNone, DirectnessIndirect),
+                     ("its-lib", LinkageNone, DirectnessIndirect),
+                     ("its-compiler", LinkageNone, DirectnessIndirect)
                    ]
 
     it "treats a shipped package of ours as what is distributed" $
@@ -378,24 +378,24 @@ spec = do
         ( resolveGraph
             (Set.fromList [StorePath "/nix/store/h-wrapped"])
             [ (node "wrapped")
-                { packageOurs = True,
+                { packageOurs = OwnershipOurs,
                   packageLinksAgainst = ["lib"],
                   packageBuiltWith = ["compiler"]
                 },
               node "lib",
               node "compiler",
               (node "not-shipped")
-                { packageOurs = True,
+                { packageOurs = OwnershipOurs,
                   packageBuiltWith = ["other-compiler"]
                 },
               node "other-compiler"
             ]
         )
-        `shouldBe` [ ("wrapped", False, False),
-                     ("lib", True, True),
-                     ("compiler", False, True),
-                     ("not-shipped", False, False),
-                     ("other-compiler", False, False)
+        `shouldBe` [ ("wrapped", LinkageNone, DirectnessIndirect),
+                     ("lib", LinkageLinkedIn, DirectnessDirect),
+                     ("compiler", LinkageNone, DirectnessDirect),
+                     ("not-shipped", LinkageNone, DirectnessIndirect),
+                     ("other-compiler", LinkageNone, DirectnessIndirect)
                    ]
 
   describe "overriding" $
@@ -453,15 +453,29 @@ spec = do
         unlines
           [ unwords
               [ concat [show use, ","],
-                if object then "object," else "no object,",
-                if scripts then "scripts," else "no scripts,",
-                if compiledInto then "only compiled into others:" else "in the closure:",
-                show (sectionAndFormOf (OutputsHold object scripts compiledInto) use)
+                case object of
+                  ObjectCodeHeld -> "object,"
+                  ObjectCodeNone -> "no object,",
+                case scripts of
+                  ScriptsHeld -> "scripts,"
+                  ScriptsNone -> "no scripts,",
+                case compiledInto of
+                  CompiledIntoOthersOnly -> "only compiled into others:"
+                  CompiledIntoOthersNotOnly -> "in the closure:",
+                show
+                  ( sectionAndFormOf
+                      OutputsHold
+                        { outputsHoldObject = object,
+                          outputsHoldScripts = scripts,
+                          outputsHoldOnlyCompiledIntoOthers = compiledInto
+                        }
+                      use
+                  )
               ]
           | use <- [UseStatic, UseDynamic, UseShipped, UseNone],
-            object <- [True, False],
-            scripts <- [True, False],
-            compiledInto <- [True, False]
+            object <- [ObjectCodeHeld, ObjectCodeNone],
+            scripts <- [ScriptsHeld, ScriptsNone],
+            compiledInto <- [CompiledIntoOthersOnly, CompiledIntoOthersNotOnly]
           ]
 
   describe "bestChoice" $ do
@@ -674,13 +688,13 @@ spec = do
                 packageSources = [],
                 packageChanges = [],
                 packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name]))],
-                packageLinkedIn = False,
+                packageLinkedIn = LinkageNone,
                 packageCompiledInto = [],
-                packageOurs = False,
-                packageDistributed = False,
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
                 packageKind = PackageKindNix,
                 packageCompiler = Nothing,
-                packageDirect = False
+                packageDirect = DirectnessIndirect
               }
       let crate :: Text -> Text -> Package
           crate key name =
@@ -710,7 +724,7 @@ spec = do
             emptyManifest
               { manifestAudiences = Map.fromList [("customers", recipients), ("developers", recipients {audienceOwnSource = OwnSourceReceived})],
                 manifestPackages =
-                  [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = True},
+                  [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
                     package "/drv/lib" "lib" ["crate:/drv/lib:b", "/drv/haskell-other", "/drv/nix-other"],
                     (package "/drv/haskell-other" "haskell-other" []) {packageKind = PackageKindHaskell},
                     package "/drv/nix-other" "nix-other" [],
@@ -718,7 +732,7 @@ spec = do
                     boot "boot:y" "y" ["boot:x"],
                     crate "crate:/drv/lib:b" "b",
                     crate "crate:/drv/app:c" "c",
-                    (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = True},
+                    (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = DistributionGiven},
                     crate "crate:/drv/other:d" "d",
                     package "/drv/elsewhere" "elsewhere" [],
                     (package "/drv/sourced" "sourced" [])
@@ -759,20 +773,20 @@ spec = do
                         },
                   manifestOurPaths = [StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated"],
                   manifestPackages =
-                    [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = True},
+                    [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
                       (package "/drv/lib" "lib" ["crate:/drv/lib:b", "/drv/haskell-other", "/drv/nix-other"])
-                        { packageLinkedIn = True,
-                          packageDirect = True
+                        { packageLinkedIn = LinkageLinkedIn,
+                          packageDirect = DirectnessDirect
                         },
                       (boot "boot:x" "x" ["boot:y"])
-                        { packageLinkedIn = True,
-                          packageDirect = True
+                        { packageLinkedIn = LinkageLinkedIn,
+                          packageDirect = DirectnessDirect
                         },
                       boot "boot:y" "y" ["boot:x"],
                       (crate "crate:/drv/lib:b" "b") {packageCompiledInto = ["/drv/lib"]},
                       (crate "crate:/drv/app:c" "c")
-                        { packageLinkedIn = True,
-                          packageDirect = True
+                        { packageLinkedIn = LinkageLinkedIn,
+                          packageDirect = DirectnessDirect
                         },
                       package "/drv/elsewhere" "elsewhere" []
                     ]
@@ -818,16 +832,16 @@ spec = do
               packageSources = [StorePath (Text.concat ["/src/", name])],
               packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-", version]))],
-              packageLinkedIn = False,
+              packageLinkedIn = LinkageNone,
               packageCompiledInto = [],
-              packageOurs = False,
-              packageDistributed = False,
+              packageOurs = OwnershipOthers,
+              packageDistributed = DistributionNotGiven,
               packageKind = PackageKindHaskell,
               packageCompiler = Nothing,
-              packageDirect = False
+              packageDirect = DirectnessIndirect
             }
     let static :: Text -> Package
-        static name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True}
+        static name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn}
     -- A library that is no Haskell library, with what it holds declared.
     let cLibrary :: Text -> Package
         cLibrary name = (package name "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
@@ -903,7 +917,7 @@ spec = do
       alone
         emptyManifest
           { manifestPackages =
-              [ (static "shared-only") {packageDirect = True},
+              [ (static "shared-only") {packageDirect = DirectnessDirect},
                 static "also-shared-only"
               ]
           }
@@ -922,7 +936,7 @@ spec = do
                 (static "free") {packageLicenses = [ExpressionLeaf LicenseNameCC0]},
                 package "l" "1" [ExpressionLeaf LicenseNameLGPL21Only],
                 package "s" "2" [ExpressionLeaf LicenseNameGPL3Only],
-                (package "ours" "1" []) {packageOurs = True}
+                (package "ours" "1" []) {packageOurs = OwnershipOurs}
               ],
             manifestExtraParts = [ExtraPart "e" "3" [LicenseNameMIT] SectionEmbedded],
             manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")]
@@ -1066,7 +1080,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "compiler" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = True},
+              [ (package "compiler" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect},
                 package "dependency-of-a-tool" "1" [ExpressionLeaf LicenseNameMIT]
               ]
           }
@@ -1077,8 +1091,8 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (cLibrary "compiler") {packageDirect = True},
-                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = True},
+              [ (cLibrary "compiler") {packageDirect = DirectnessDirect},
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect},
                 static "both",
                 static "both-loaded",
                 package "shipped" "1" [ExpressionLeaf LicenseNameMIT],
@@ -1120,8 +1134,8 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
             manifestPackages =
-              [ (cLibrary "undeclared") {packageLinkedIn = True},
-                (cLibrary "declared") {packageLinkedIn = True},
+              [ (cLibrary "undeclared") {packageLinkedIn = LinkageLinkedIn},
+                (cLibrary "declared") {packageLinkedIn = LinkageLinkedIn},
                 cLibrary "loaded"
               ],
             manifestParts =
@@ -1197,7 +1211,7 @@ spec = do
     it "lists the code of other projects that is declared, with what each owes" $
       run
         emptyManifest
-          { manifestPackages = [(cLibrary "declared") {packageLinkedIn = True}],
+          { manifestPackages = [(cLibrary "declared") {packageLinkedIn = LinkageLinkedIn}],
             manifestParts = Map.fromList [("declared", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameCC0] Nothing, VendoredCode "w" [LicenseNameMIT] Nothing] "Its third_party holds v and w.")})]
           }
         noInputs
@@ -1361,22 +1375,22 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (static "ours")
-                  { packageOurs = True,
+                  { packageOurs = OwnershipOurs,
                     packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause, ExpressionLeaf LicenseNameISC]
                   },
                 (package "distributed" "1" [])
-                  { packageDistributed = True,
-                    packageOurs = True
+                  { packageDistributed = DistributionGiven,
+                    packageOurs = OwnershipOurs
                   },
                 (package "distributed-known" "1" [])
-                  { packageDistributed = True,
-                    packageOurs = True
+                  { packageDistributed = DistributionGiven,
+                    packageOurs = OwnershipOurs
                   },
-                (static "plain") {packageOurs = True},
-                (package "unused" "1" []) {packageOurs = True},
+                (static "plain") {packageOurs = OwnershipOurs},
+                (package "unused" "1" []) {packageOurs = OwnershipOurs},
                 (cLibrary "ours-c")
-                  { packageOurs = True,
-                    packageLinkedIn = True
+                  { packageOurs = OwnershipOurs,
+                    packageLinkedIn = LinkageLinkedIn
                   }
               ],
             manifestParts =
@@ -1412,8 +1426,8 @@ spec = do
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
             manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["ours", "also-ours"]],
             manifestPackages =
-              [ (static "ours") {packageOurs = True},
-                (static "also-ours") {packageOurs = True}
+              [ (static "ours") {packageOurs = OwnershipOurs},
+                (static "also-ours") {packageOurs = OwnershipOurs}
               ],
             manifestParts =
               Map.fromList
@@ -1436,8 +1450,8 @@ spec = do
           { manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "ours" "1" [])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               ],
             manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "z" [LicenseNameZlib] ["z.js"]] [])}
@@ -1460,7 +1474,7 @@ spec = do
     it "keeps what licensure knows of a part that the user's entry for it says nothing of" $
       run
         emptyManifest
-          { manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageDirect = True}],
+          { manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageDirect = DirectnessDirect}],
             manifestParts =
               Map.singleton
                 "tool"
@@ -1516,8 +1530,8 @@ spec = do
           { manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["both", "neither", "object"]],
             manifestPackages =
               [ (package name "1" [])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               | name <- ["both", "neither", "object"]
               ],
@@ -1582,8 +1596,8 @@ spec = do
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
               [ (package "git" "1" [ExpressionLeaf LicenseNameGPL3Only])
-                  { packageDistributed = True,
-                    packageLinkedIn = True
+                  { packageDistributed = DistributionGiven,
+                    packageLinkedIn = LinkageLinkedIn
                   }
               ]
           }
@@ -1887,7 +1901,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "a" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True},
+              [ (package "a" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn},
                 static "b",
                 static "a",
                 package "l" "2" [ExpressionLeaf LicenseNameMIT],
@@ -1913,8 +1927,8 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
-              [ (package "b" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageLinkedIn = True},
-                (package "a" "2" [ExpressionLeaf LicenseNameGPL3Only]) {packageLinkedIn = True}
+              [ (package "b" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageLinkedIn = LinkageLinkedIn},
+                (package "a" "2" [ExpressionLeaf LicenseNameGPL3Only]) {packageLinkedIn = LinkageLinkedIn}
               ]
           }
         noInputs
@@ -1928,8 +1942,8 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (cLibrary "scripts")
-                  { packageOurs = True,
-                    packageDistributed = True,
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
                     packageSources = [StorePath "/nix/store/h-scripts-src"]
                   }
               ],
@@ -2019,9 +2033,9 @@ spec = do
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only]},
-                    (package "app" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Ours")])
-                      { packageOurs = True,
-                        packageDistributed = True
+                    (package "app" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-OwnershipOurs")])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
                       }
                   ]
               }
@@ -2031,7 +2045,7 @@ spec = do
           [ OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
             OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking
           ]
-      run unread {manifestPolicy = (manifestPolicy unread) {policyLicenseTerms = Map.fromList [("LicenseRef-Ours", LicenseTerms AsksNothing "It permits everything.")]}} inputs
+      run unread {manifestPolicy = (manifestPolicy unread) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
         `shouldBe` Left
           [ OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking
           ]
@@ -2176,8 +2190,8 @@ spec = do
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
                       },
                     (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
                     (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]}
@@ -2196,8 +2210,8 @@ spec = do
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
                       },
                     (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL21Only]},
                     (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]}
@@ -2216,8 +2230,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
                 (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
@@ -2239,8 +2253,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
                 (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
@@ -2270,8 +2284,8 @@ spec = do
                       manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                       manifestPackages =
                         [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                            { packageOurs = True,
-                              packageDistributed = True
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
                             },
                           (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL21Only]},
                           (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]},
@@ -2304,8 +2318,8 @@ spec = do
                       manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                       manifestPackages =
                         [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                            { packageOurs = True,
-                              packageDistributed = True
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
                             },
                           (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
                           (static "excepted") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]}
@@ -2331,8 +2345,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]},
                 (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
@@ -2357,8 +2371,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 package "tool" "1" [ExpressionLeaf LicenseNameMIT],
                 (package "slib" "1" [ExpressionLeaf LicenseNameMIT]) {packageCompiledInto = ["/drv/tool-1"]}
@@ -2410,8 +2424,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
                 package "libapache" "1" [ExpressionLeaf LicenseNameApache2]
@@ -2506,8 +2520,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True,
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
                     packageKind = PackageKindNix
                   },
                 (package "docs" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
@@ -2545,8 +2559,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True,
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
                     packageKind = PackageKindNix
                   },
                 (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
@@ -2602,8 +2616,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True,
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
                     packageKind = PackageKindNix
                   },
                 (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
@@ -2659,8 +2673,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True,
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven,
                     packageKind = PackageKindNix
                   },
                 (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix},
@@ -2702,8 +2716,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 package "tool" "1" [ExpressionLeaf LicenseNameMIT],
                 (package "lib" "1" [ExpressionLeaf LicenseNameLGPL21Only]) {packageCompiledInto = ["/drv/tool-1"]}
@@ -2724,8 +2738,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "either") {packageLicenses = [ExpressionOr (ExpressionLeaf LicenseNameGPL3Only) (ExpressionLeaf LicenseNameMPL2 :| [])]}
               ]
@@ -2746,11 +2760,11 @@ spec = do
           { manifestPackages =
               [ (static "a") {packageChanges = [StorePath "/changes/a"]},
                 (cLibrary "c")
-                  { packageLinkedIn = True,
+                  { packageLinkedIn = LinkageLinkedIn,
                     packageChanges = [StorePath "/changes/c"]
                   },
                 (static "ours")
-                  { packageOurs = True,
+                  { packageOurs = OwnershipOurs,
                     packageChanges = [StorePath "/changes/ours"]
                   }
               ],
@@ -2840,16 +2854,16 @@ spec = do
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (static "db") {packageLicenses = [ExpressionLeaf LicenseNameSleepycat]},
-                    (package "app" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Ours")])
-                      { packageOurs = True,
-                        packageDistributed = True
+                    (package "app" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-OwnershipOurs")])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
                       }
                   ]
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
       run manifest inputs
         `shouldBe` Left [OweProblemUnmet "db" Nothing "recipients" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared]
-      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.fromList [("LicenseRef-Ours", LicenseTerms AsksNothing "It permits everything.")]}} inputs
+      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
         `shouldBe` Right
           ( Obligations
               [ (owed "db" "1" SectionStatic [LicenseNameSleepycat] True True) {owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramWholeSource, ObligationOfProgram OfProgramWholeSourceRedistributable]}
@@ -2924,12 +2938,12 @@ spec = do
             manifestPackages =
               [ (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only]},
                 static "mit",
-                (static "our-mit") {packageOurs = True},
+                (static "our-mit") {packageOurs = OwnershipOurs},
                 (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
-                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = True}
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = DistributionGiven}
               ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"]}
@@ -2952,10 +2966,10 @@ spec = do
             manifestPackages =
               [ (static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only]},
                 (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
-                (package "unused-held" "1" [ExpressionLeaf (LicenseNameOther "unknown")]) {packageOurs = True}
+                (package "unused-held" "1" [ExpressionLeaf (LicenseNameOther "unknown")]) {packageOurs = OwnershipOurs}
               ]
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
@@ -2971,7 +2985,7 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ static "rusty",
-                (package "our-rusty" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = True},
+                (package "our-rusty" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = OwnershipOurs},
                 package "cargo" "1" [ExpressionLeaf LicenseNameMIT],
                 static "accounted",
                 static "plain"
@@ -3199,10 +3213,10 @@ spec = do
                 package "l" "1" [ExpressionLeaf LicenseNameMIT],
                 package "s" "1" [ExpressionLeaf LicenseNameMIT],
                 package "n" "1" [ExpressionLeaf LicenseNameMIT],
-                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = True},
+                (package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect},
                 package "both" "1" [ExpressionLeaf LicenseNameMIT],
-                (package "both" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True},
-                (package "other-version" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = True}
+                (package "both" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn},
+                (package "other-version" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn}
               ],
             manifestParts =
               Map.fromList
@@ -3295,7 +3309,7 @@ spec = do
             run
               emptyManifest
                 { manifestAudiences = Map.singleton "audience" audience,
-                  manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = True}]
+                  manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect}]
                 }
               noInputs
         )
@@ -3335,7 +3349,7 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
-              [ (cLibrary "compiled") {packageLinkedIn = True},
+              [ (cLibrary "compiled") {packageLinkedIn = LinkageLinkedIn},
                 cLibrary "shipped"
               ],
             manifestParts =
@@ -3356,11 +3370,11 @@ spec = do
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
               [ (cLibrary "x")
-                  { packageLinkedIn = True,
+                  { packageLinkedIn = LinkageLinkedIn,
                     packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]
                   },
                 (cLibrary "x")
-                  { packageLinkedIn = True,
+                  { packageLinkedIn = LinkageLinkedIn,
                     packageLicenses = [ExpressionLeaf LicenseNameMIT],
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-x-1-static")]
                   }
@@ -3413,7 +3427,7 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ static "versioned",
-                (static "direct") {packageDirect = True}
+                (static "direct") {packageDirect = DirectnessDirect}
               ],
             manifestParts =
               Map.fromList
@@ -3437,7 +3451,7 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ package "unused" "1" [ExpressionLeaf LicenseNameMIT],
-                (cLibrary "ours-c") {packageOurs = True}
+                (cLibrary "ours-c") {packageOurs = OwnershipOurs}
               ],
             manifestParts =
               Map.fromList
@@ -3473,12 +3487,12 @@ spec = do
         emptyManifest
           { manifestPackages =
               [ (package "unclassified" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageDistributed = True,
-                    packageOurs = True
+                  { packageDistributed = DistributionGiven,
+                    packageOurs = OwnershipOurs
                   },
                 (package "without-c" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageDistributed = True,
-                    packageOurs = True
+                  { packageDistributed = DistributionGiven,
+                    packageOurs = OwnershipOurs
                   }
               ],
             manifestParts = Map.fromList [("without-c", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})],
@@ -3514,7 +3528,7 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "held" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = True},
+              [ (package "held" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = DistributionGiven},
                 package "unused" "1" [ExpressionLeaf LicenseNameMIT]
               ],
             manifestParts =
@@ -3535,8 +3549,8 @@ spec = do
                   { packageKind = PackageKindCrate,
                     packageOutputs = []
                   },
-                (cLibrary "held-c") {packageLinkedIn = True},
-                (cLibrary "held-declared") {packageDistributed = True},
+                (cLibrary "held-c") {packageLinkedIn = LinkageLinkedIn},
+                (cLibrary "held-declared") {packageDistributed = DistributionGiven},
                 cLibrary "held-in-closure",
                 (static "held-classified")
                   { packageKind = PackageKindCrate,
@@ -3584,14 +3598,14 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
-              [ (static "ours") {packageOurs = True},
+              [ (static "ours") {packageOurs = OwnershipOurs},
                 (static "ours-gpl")
-                  { packageOurs = True,
+                  { packageOurs = OwnershipOurs,
                     packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]
                   },
                 (package "app" "1" [ExpressionLeaf LicenseNameGPL3Only])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               ],
             manifestParts = Map.fromList [("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameMIT] ["v.c"]] [])})]
@@ -3607,10 +3621,10 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
-              [ (static "ours") {packageOurs = True},
+              [ (static "ours") {packageOurs = OwnershipOurs},
                 (package "app" "1" [ExpressionLeaf LicenseNameGPL3Only])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               ],
             manifestParts = Map.fromList [("ours", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameCC0] ["v.c"]] [])})]
@@ -3632,7 +3646,7 @@ spec = do
     it "reports a package whose copyright is said to be held that is not found" $
       run
         emptyManifest
-          { manifestPackages = [(static "ours") {packageOurs = True}],
+          { manifestPackages = [(static "ours") {packageOurs = OwnershipOurs}],
             manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it."), ("gone", "Its author wrote all of it.")]
           }
         noInputs
@@ -3642,8 +3656,8 @@ spec = do
       run
         emptyManifest
           { manifestPackages =
-              [ (package "claimed-not" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = True},
-                (static "mine") {packageOurs = True},
+              [ (package "claimed-not" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = DistributionGiven},
+                (static "mine") {packageOurs = OwnershipOurs},
                 (static "boot-lib") {packageKind = PackageKindBoot},
                 cLibrary "c"
               ],
@@ -3743,7 +3757,7 @@ spec = do
 
     it "refuses what is shipped under no license at all" $
       run
-        emptyManifest {manifestPackages = [(package "s" "1" []) {packageDistributed = True}]}
+        emptyManifest {manifestPackages = [(package "s" "1" []) {packageDistributed = DistributionGiven}]}
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left [OweProblemUnlicensed "s"]
 
@@ -3778,8 +3792,8 @@ spec = do
             manifestPackages =
               [ (static "compiled") {packageLicenses = [eitherOf LicenseNameGPL3Only (LicenseNameGPL2Only :| [])]},
                 package "loaded" "1" [eitherOf LicenseNameGPL3Only (LicenseNameGPL2Only :| [])],
-                (package "shipped" "1" [ExpressionOr (ExpressionLeaf (LicenseNameOther "unfree")) (ExpressionLeaf (LicenseNameOther "other-unfree") :| [])]) {packageDistributed = True},
-                (package "free" "1" [ExpressionOr (ExpressionLeaf (LicenseNameOther "unfree")) (ExpressionLeaf LicenseNameGPL3Only :| [])]) {packageDistributed = True}
+                (package "shipped" "1" [ExpressionOr (ExpressionLeaf (LicenseNameOther "unfree")) (ExpressionLeaf (LicenseNameOther "other-unfree") :| [])]) {packageDistributed = DistributionGiven},
+                (package "free" "1" [ExpressionOr (ExpressionLeaf (LicenseNameOther "unfree")) (ExpressionLeaf LicenseNameGPL3Only :| [])]) {packageDistributed = DistributionGiven}
               ]
           }
         noInputs
@@ -3896,8 +3910,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
                 (static "holder") {packageKind = PackageKindNix},
@@ -3946,8 +3960,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
                 (static "object") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]}
@@ -3982,8 +3996,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "holder") {packageKind = PackageKindNix},
                 (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
@@ -4070,8 +4084,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameGPL2Only])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "agpl") {packageLicenses = [ExpressionLeaf LicenseNameAGPL3Only]}
               ]
@@ -4103,8 +4117,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
             manifestPackages =
               [ (cLibrary "ours")
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               ],
             manifestParts =
@@ -4149,8 +4163,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it.")],
             manifestPackages =
               [ (cLibrary "ours")
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   }
               ],
             manifestParts =
@@ -4369,8 +4383,8 @@ spec = do
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
             manifestPackages =
               [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
-                  { packageOurs = True,
-                    packageDistributed = True
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
                   },
                 (static "holder") {packageKind = PackageKindNix}
               ],
@@ -4418,8 +4432,8 @@ spec = do
                 manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                 manifestPackages =
                   [ (cLibrary "app")
-                      { packageOurs = True,
-                        packageDistributed = True,
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven,
                         packageChanges = [StorePath "/changes/app"]
                       }
                   ],
@@ -4638,8 +4652,8 @@ spec = do
               { manifestCopyrightHeld = Map.singleton "ours" "Its author wrote all of it.",
                 manifestPackages =
                   [ (package "ours" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageOurs = True,
-                        packageDistributed = True
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
                       }
                   ],
                 manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])}

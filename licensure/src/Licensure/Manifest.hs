@@ -13,6 +13,10 @@ module Licensure.Manifest
     actsProblems,
     StorePath (..),
     Package (..),
+    Linkage (..),
+    Ownership (..),
+    Distribution (..),
+    Directness (..),
     Output (..),
     PackageKind (..),
     CargoMetadata (..),
@@ -243,17 +247,17 @@ data Package = Package
     packageBuiltWith :: ![Text],
     -- | Whether what is shipped links against it, which licensure decides once
     -- it knows the runtime closure, see 'Licensure.Owe.resolveGraph'.
-    packageLinkedIn :: !Bool,
+    packageLinkedIn :: !Linkage,
     -- | The programs and libraries of others in the runtime closure that it can
     -- be compiled into, by key, which licensure decides once it knows the
     -- runtime closure, see 'Licensure.Owe.resolveGraph'.
     packageCompiledInto :: ![Text],
     -- | Whether isOurs says it is of ours, so that what it is built with is
     -- ours to account for.
-    packageOurs :: !Bool,
+    packageOurs :: !Ownership,
     -- | Whether an act gives it, which, as licensure checks each act, is
     -- whether that act does.
-    packageDistributed :: !Bool,
+    packageDistributed :: !Distribution,
     packageKind :: !PackageKind,
     -- | The GHC that builds it, by key, if it is a Haskell package that
     -- nixpkgs' Haskell builder builds.
@@ -262,7 +266,7 @@ data Package = Package
     -- being found only as a dependency of what is, so that licensure must
     -- know how it is used, which licensure decides once it knows the runtime
     -- closure.
-    packageDirect :: !Bool
+    packageDirect :: !Directness
   }
   deriving (Show, Eq, Generic)
 
@@ -289,13 +293,87 @@ packageCodec =
       <*> optionalFieldWithOmittedDefault "propagates" [] "What of that it hands on" .= packagePropagates
       <*> optionalFieldWithOmittedDefault "compiledInWith" [] "What a static build compiles in besides it" .= packageCompiledInWith
       <*> optionalFieldWithOmittedDefault "builtWith" [] "What builds it" .= packageBuiltWith
-      <*> optionalFieldWithOmittedDefault "linkedIn" False "Whether what is shipped links against it" .= packageLinkedIn
+      <*> optionalFieldWithOmittedDefaultWith "linkedIn" linkageCodec LinkageNone "Whether what is shipped links against it" .= packageLinkedIn
       <*> optionalFieldWithOmittedDefault "compiledInto" [] "The programs of others it can be compiled into, by key" .= packageCompiledInto
-      <*> requiredField "ours" "Whether isOurs says it is of ours" .= packageOurs
-      <*> requiredField "distributed" "Whether it is distributed" .= packageDistributed
+      <*> requiredFieldWith "ours" ownershipCodec "Whether isOurs says it is of ours" .= packageOurs
+      <*> requiredFieldWith "distributed" distributionCodec "Whether it is distributed" .= packageDistributed
       <*> requiredField "kind" "What kind of code it is" .= packageKind
       <*> optionalFieldOrNull "compiler" "The GHC that builds it" .= packageCompiler
-      <*> optionalFieldWithOmittedDefault "direct" False "Whether what is shipped is built with it directly" .= packageDirect
+      <*> optionalFieldWithOmittedDefaultWith "direct" directnessCodec DirectnessIndirect "Whether what is shipped is built with it directly" .= packageDirect
+
+data Linkage = LinkageLinkedIn | LinkageNone
+  deriving (Show, Eq, Generic)
+
+instance Validity Linkage
+
+linkageCodec :: JSONCodec Linkage
+linkageCodec =
+  dimapCodec
+    ( \case
+        True -> LinkageLinkedIn
+        False -> LinkageNone
+    )
+    ( \case
+        LinkageLinkedIn -> True
+        LinkageNone -> False
+    )
+    codec
+
+data Ownership = OwnershipOurs | OwnershipOthers
+  deriving (Show, Eq, Generic)
+
+instance Validity Ownership
+
+ownershipCodec :: JSONCodec Ownership
+ownershipCodec =
+  dimapCodec
+    ( \case
+        True -> OwnershipOurs
+        False -> OwnershipOthers
+    )
+    ( \case
+        OwnershipOurs -> True
+        OwnershipOthers -> False
+    )
+    codec
+
+data Distribution = DistributionGiven | DistributionNotGiven
+  deriving (Show, Eq, Generic)
+
+instance Validity Distribution
+
+distributionCodec :: JSONCodec Distribution
+distributionCodec =
+  dimapCodec
+    ( \case
+        True -> DistributionGiven
+        False -> DistributionNotGiven
+    )
+    ( \case
+        DistributionGiven -> True
+        DistributionNotGiven -> False
+    )
+    codec
+
+-- | Whether what is shipped is built with a package directly, or it is found
+-- only as a dependency of what is.
+data Directness = DirectnessDirect | DirectnessIndirect
+  deriving (Show, Eq, Generic)
+
+instance Validity Directness
+
+directnessCodec :: JSONCodec Directness
+directnessCodec =
+  dimapCodec
+    ( \case
+        True -> DirectnessDirect
+        False -> DirectnessIndirect
+    )
+    ( \case
+        DirectnessDirect -> True
+        DirectnessIndirect -> False
+    )
+    codec
 
 -- | What kind of code a package is, which says how licensure finds the code
 -- of other projects it compiles in.

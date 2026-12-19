@@ -346,7 +346,7 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
             Just contents -> decodeFile name (unStorePath file) contents
         | file <- vendoredFulfilmentTexts vendoredFulfilment
         ]
-      inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment
+      inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment == VendoredNoticeInPartLicenseFiles
    in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts, givenTexts]) of
         ([], texts)
           | inPart && not partHasText -> Left [FulfilProblemNoPartTextForVendored name part]

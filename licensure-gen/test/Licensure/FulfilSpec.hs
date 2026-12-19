@@ -383,8 +383,8 @@ spec = do
                     emptyFulfilment
                       { fulfilmentVendored =
                           Map.fromList
-                            [ ("v", VendoredFulfilment [[relfile|v/LICENSE|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameISC] [] False),
-                              ("w", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})
+                            [ ("v", VendoredFulfilment [[relfile|v/LICENSE|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameISC] [] VendoredNoticeSeparate),
+                              ("w", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})
                             ]
                       }
                   )
@@ -717,7 +717,7 @@ spec = do
                   ("given-nosource", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
                   ("given-nosource-loaded", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
                   ("unowed-sources", confirmed),
-                  ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]}),
+                  ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]}),
                   ("missing-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-gone")}),
                   ("garbled-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-garbled")}),
                   ("excluding", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["COPYING"]}),
@@ -725,14 +725,14 @@ spec = do
                     emptyFulfilment
                       { fulfilmentVendored =
                           Map.fromList
-                            [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseNameOther "NOT-SPDX"] [] False),
-                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseNameISC, LicenseNameBSD2Clause] [] False),
+                            [ ("x", VendoredFulfilment [[relfile|missing|]] [[relfile|x.c|]] [LicenseNameOther "NOT-SPDX"] [] VendoredNoticeSeparate),
+                              ("z", VendoredFulfilment [[relfile|z.c|]] [] [LicenseNameISC, LicenseNameBSD2Clause] [] VendoredNoticeSeparate),
                               ("w", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-w-garbled"]}),
                               ("gone", emptyVendoredFulfilment)
                             ]
                       }
                   ),
-                  ("vendoring", emptyFulfilment {fulfilmentVendored = Map.fromList [("z", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]}),
+                  ("vendoring", emptyFulfilment {fulfilmentVendored = Map.fromList [("z", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]}),
                   ("free", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]}),
                   ("nowhere", emptyFulfilment)
                 ]
@@ -840,7 +840,7 @@ spec = do
                 }
             ]
         )
-        emptyFulfilments {fulfilmentsParts = Map.fromList [("holder", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]})]}
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("holder", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]})]}
         noInputs
           { fulfilInputsSources = Map.fromList [(StorePath "/src/holder", source [("LICENSE", "mit")] [])],
             fulfilInputsChanges =
@@ -951,7 +951,7 @@ spec = do
               (owing "z" SectionDynamic [LicenseNameMIT] True False) {owedPartVersion = "2"}
             ]
         )
-        emptyFulfilments {fulfilmentsParts = Map.fromList [("z", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = True})]})]}
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("z", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/z", source [("LICENSE", "mit")] [])]}
         `shouldBe` Right
           noLicenses

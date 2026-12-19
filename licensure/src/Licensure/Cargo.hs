@@ -162,11 +162,11 @@ crateOf rustKey crate =
       packagePropagates = [],
       packageCompiledInWith = [],
       packageBuiltWith = [],
-      packageLinkedIn = False,
+      packageLinkedIn = LinkageNone,
       packageCompiledInto = [],
-      packageOurs = False,
-      packageDistributed = False,
+      packageOurs = OwnershipOthers,
+      packageDistributed = DistributionNotGiven,
       packageKind = PackageKindCrate,
       packageCompiler = Nothing,
-      packageDirect = False
+      packageDirect = DirectnessIndirect
     }
