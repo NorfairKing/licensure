@@ -66,7 +66,35 @@ spec = do
       map isSharedLibrary [[absfile|/s/lib/libx.so|], [absfile|/s/lib/libx.so.1.2|], [absfile|/s/lib/libx.a|], [absfile|/s/lib/libso.txt|]]
         `shouldBe` [True, True, False, False]
 
-  describe "elfObjectFrom" $
+  describe "elfObjectFrom" $ do
+    it "takes the class and machine readelf says first, where it says them of each file of an archive" $
+      elfObjectFrom
+        ""
+        ( Text.unlines
+            [ "File: libx.a(a.o)",
+              "ELF Header:",
+              "  Class:                             ELF64",
+              "  Machine:                           Advanced Micro Devices X86-64",
+              "",
+              "File: libx.a(b.o)",
+              "ELF Header:",
+              "  Class:                             ELF32",
+              "  Machine:                           Intel 80386"
+            ]
+        )
+        `shouldBe` ElfObject
+          { elfObjectTarget =
+              ElfTarget
+                { elfTargetClass = "ELF64",
+                  elfTargetMachine = "Advanced Micro Devices X86-64"
+                },
+            elfObjectNeeded = [],
+            elfObjectRunpath = "",
+            elfObjectRpath = "",
+            elfObjectSoname = Nothing,
+            elfObjectInterpreter = Nothing
+          }
+
     it "reads what readelf says of the dynamic section and the program headers" $
       elfObjectFrom
         ( Text.unlines
