@@ -615,6 +615,15 @@ let
     # though that program were distributed, because it is shipped, and is
     # ours.
     "wrapper/obligations.json" = wrapped;
+    # How many records of changes there are of the app, a library compiled
+    # into it and a tool that only builds it, which can be no part.
+    "walk/records.json" = pkgs.writeText "records.json" (builtins.toJSON (builtins.listToAttrs (map
+      (package: lib.nameValuePair package.name (builtins.length package.changes))
+      (builtins.filter (package: builtins.elem package.name [ "app" "libstatic" "generator" ])
+        (obligationsOf {
+          packages = [ appBuiltWithGenerator ];
+          parts.generator.use = { is = "none"; reason = "It generates nothing into the app."; };
+        }).passthru.packages))));
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];

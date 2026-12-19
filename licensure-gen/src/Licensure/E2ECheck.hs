@@ -72,6 +72,10 @@ spec resultsDir modificationDate = do
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["libdynamic", "libstatic"]]
       `shouldBe` [("libstatic", SectionStatic), ("libdynamic", SectionDynamic)]
 
+  it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
+    records <- readResult (resultsDir </> [relfile|walk/records.json|])
+    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map.Map Text.Text Int)
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]

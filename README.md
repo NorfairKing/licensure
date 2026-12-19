@@ -451,10 +451,14 @@ A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.
 
 A part counts as modified where the source it is built from differs from its
-src as unpacked: licensure unpacks the src of every package that has one, runs
-its unpack and patch phases in its own build environment as stdenv would, with
-the setup hooks of what builds it, without building it, and compares the two
-file by file, by their contents and by whether they can be executed.
+src as unpacked: licensure unpacks the src of every package that can be a part,
+runs its unpack and patch phases in its own build environment as stdenv would,
+with the setup hooks of what builds it, without building it, and compares the
+two file by file, by their contents and by whether they can be executed.
+A package can be a part where it is found as code, as what a compiler links
+into what it builds, such as libc, or where an override says it is used; a
+build tool whose store path ends up in the runtime closure some other way is
+taken to be unchanged.
 The code of others a part holds counts as modified where a changed file is
 under the paths that its cSources, or the files of its vendored code, give it.
 Where neither gives paths, it counts as modified wherever the part is.

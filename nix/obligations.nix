@@ -114,7 +114,7 @@ let
 
   walk = import ./walk.nix { inherit lib changes; } {
     packages = given;
-    inherit isOurs;
+    inherit isOurs usedByOverride;
     extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs));
     # nixpkgs' glibc loads libidn2 by its store path, which no metadata leads
     # to, so everything that links against glibc has it, and what it links
