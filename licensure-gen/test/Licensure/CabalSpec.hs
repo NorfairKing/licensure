@@ -77,7 +77,26 @@ spec = do
         )
         `shouldBe` Just (CabalForeign [[relfile|cbits/lib.c|], [relfile|cbits/exe.c|]] [[reldir|exe|]] [[relfile|exe.h|]])
 
-    it "leaves out what only its executables compile where only its libraries are used" $
+    it "finds what its foreign libraries compile, where its programs are shipped, beside what its libraries do" $
+      cabalForeign
+        ComponentsLibrariesAndExecutables
+        ( TE.encodeUtf8 . Text.unlines $
+            [ "cabal-version: 2.4",
+              "name: a",
+              "version: 1",
+              "library",
+              "  c-sources: cbits/lib.c",
+              "foreign-library a",
+              "  type: native-shared",
+              "  other-modules: A",
+              "  c-sources: cbits/vendored.c",
+              "  include-dirs: flib",
+              "  includes: flib.h"
+            ]
+        )
+        `shouldBe` Just (CabalForeign [[relfile|cbits/lib.c|], [relfile|cbits/vendored.c|]] [[reldir|flib|]] [[relfile|flib.h|]])
+
+    it "leaves out what only its executables and foreign libraries compile where only its libraries are used" $
       cabalForeign
         ComponentsLibraries
         ( TE.encodeUtf8 . Text.unlines $
@@ -89,7 +108,12 @@ spec = do
               "executable a",
               "  main-is: Main.hs",
               "  c-sources: exe.c",
-              "  include-dirs: exe"
+              "  include-dirs: exe",
+              "foreign-library f",
+              "  type: native-shared",
+              "  other-modules: F",
+              "  c-sources: flib.c",
+              "  include-dirs: flib"
             ]
         )
         `shouldBe` Just (CabalForeign [] [] [])

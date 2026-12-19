@@ -134,11 +134,9 @@ storePathOf :: Set Text -> Path Abs File -> Maybe StorePath
 storePathOf stores file =
   let path = Text.pack (toFilePath file)
    in listToMaybe
-        [ StorePath (Text.concat [store, name])
+        [ StorePath (Text.concat [store, Text.takeWhile (/= '/') rest])
         | store <- Set.toList stores,
-          Just rest <- [Text.stripPrefix store path],
-          let name = Text.takeWhile (/= '/') rest,
-          not (Text.null name)
+          Just rest <- [Text.stripPrefix store path]
         ]
 
 -- | The directory of the store a store path is in, ending in a slash.
@@ -257,7 +255,7 @@ anyArchiveUnder store ancestors dir = do
 readElfObject :: Path Abs File -> IO (Either ElfReadError ElfObject)
 readElfObject file = do
   (dynamicExit, dynamicOut, dynamicErr) <- readProcess (proc "readelf" ["--wide", "--dynamic", toFilePath file])
-  (headersExit, headersOut, headersErr) <- readProcess (proc "readelf" ["--wide", "--program-headers", toFilePath file])
+  (headersExit, headersOut, headersErr) <- readProcess (proc "readelf" ["--wide", "--file-header", "--program-headers", toFilePath file])
   let decoded :: LB.ByteString -> Text
       decoded = TE.decodeUtf8Lenient . LB.toStrict
   pure $ case (dynamicExit, headersExit) of
@@ -266,13 +264,20 @@ readElfObject file = do
     _ -> Left (ElfReadErrorDynamicSection (decoded dynamicErr))
 
 -- | What the dynamic loader reads of an ELF file, from what readelf --wide
--- says of its dynamic section and of its program headers.
+-- says of its dynamic section, and of its file header and program headers.
 elfObjectFrom :: Text -> Text -> ElfObject
 elfObjectFrom dynamic headers =
   let bracketed :: Text -> [Text]
       bracketed tag = [Text.takeWhile (/= ']') (Text.drop 1 rest) | line <- Text.lines dynamic, tag `Text.isInfixOf` line, let rest = Text.dropWhile (/= '[') line, not (Text.null rest)]
+      headerField :: Text -> Text
+      headerField name = Text.concat (take 1 [Text.strip rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix (Text.concat [name, ":"]) (Text.stripStart line)]])
    in ElfObject
-        { elfObjectNeeded = bracketed "(NEEDED)",
+        { elfObjectTarget =
+            ElfTarget
+              { elfTargetClass = headerField "Class",
+                elfTargetMachine = headerField "Machine"
+              },
+          elfObjectNeeded = bracketed "(NEEDED)",
           elfObjectRunpath = Text.concat (bracketed "(RUNPATH)"),
           elfObjectRpath = Text.concat (bracketed "(RPATH)"),
           elfObjectSoname = case bracketed "(SONAME)" of

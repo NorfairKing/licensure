@@ -2,7 +2,8 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the dynamic loader loads into a program, found as it searches: an
--- object already loaded by its soname, then the DT_RPATH of an object without
+-- object already loaded by its soname or by the name it was loaded by, as
+-- glibc's _dl_name_match_p matches, then the DT_RPATH of an object without
 -- a DT_RUNPATH and of those that loaded it, then its DT_RUNPATH, then the
 -- directory of the program interpreter, or of every one the runtime closure
 -- names for a library traced alone.
@@ -12,6 +13,7 @@
 -- otherwise it is a problem, and in what nixpkgs builds, a bug.
 module Licensure.Loader
   ( ElfObject (..),
+    ElfTarget (..),
     ElfReadError (..),
     LoaderInputs (..),
     Loaded (..),
@@ -34,7 +36,8 @@ import Path
 -- | What the dynamic loader reads of an ELF file, with its search paths as
 -- they are written, which can name $ORIGIN and directories that do not exist.
 data ElfObject = ElfObject
-  { elfObjectNeeded :: ![Text],
+  { elfObjectTarget :: !ElfTarget,
+    elfObjectNeeded :: ![Text],
     elfObjectRunpath :: !Text,
     elfObjectRpath :: !Text,
     elfObjectSoname :: !(Maybe Text),
@@ -42,11 +45,22 @@ data ElfObject = ElfObject
   }
   deriving (Show, Eq)
 
+-- | What an ELF file is built for, as readelf names it.
+-- The loader passes over a library built for other than what it loads into,
+-- such as a 32-bit one in a directory searched before a 64-bit one, and
+-- searches on.
+data ElfTarget = ElfTarget
+  { -- | Whether it is 32-bit or 64-bit.
+    elfTargetClass :: !Text,
+    elfTargetMachine :: !Text
+  }
+  deriving (Show, Eq)
+
 -- | Why what the dynamic loader reads of an ELF file could not be read.
 data ElfReadError
   = -- | What readelf said, failing on its dynamic section.
     ElfReadErrorDynamicSection !Text
-  | -- | What readelf said, failing on its program headers.
+  | -- | What readelf said, failing on its file header or program headers.
     ElfReadErrorProgramHeaders !Text
   deriving (Show, Eq, Ord)
 
@@ -98,14 +112,21 @@ renderLoadProblem = \case
 -- | A file to trace, with the DT_RPATH it inherits from what loaded it and the
 -- default directories to search last: those of the program interpreter.
 data Pending = Pending
-  { pendingFile :: !(Path Abs File),
+  { -- | Where it was found, whose directory is its $ORIGIN, as glibc takes
+    -- the origin of a library from the path it opened rather than from the
+    -- file a link there leads to.
+    pendingPath :: !(Path Abs File),
+    pendingFile :: !(Path Abs File),
     pendingInherited :: !Text,
     pendingDefaults :: !Text
   }
 
 data TraceState = TraceState
   { traceStateSeen :: !(Set (Path Abs File)),
-    traceStateSonames :: !(Map Text (Path Abs File)),
+    -- | What is loaded, by each name it can be found by: its soname, and
+    -- the name it was loaded by, which a library without a soname, such as
+    -- a Rust cdylib, is found by alone.
+    traceStateNames :: !(Map Text (Path Abs File)),
     traceStateLoaded :: !Loaded
   }
 
@@ -141,10 +162,10 @@ traceRoot inputs interpreterDirs root =
   let start =
         TraceState
           { traceStateSeen = Set.empty,
-            traceStateSonames = Map.empty,
+            traceStateNames = Map.empty,
             traceStateLoaded = Loaded Set.empty Set.empty []
           }
-   in traceStateLoaded (drain inputs [Pending root "" interpreterDirs] start)
+   in traceStateLoaded (drain inputs [Pending root root "" interpreterDirs] start)
 
 withLoaded :: (Loaded -> Loaded) -> TraceState -> TraceState
 withLoaded change state = state {traceStateLoaded = change (traceStateLoaded state)}
@@ -170,21 +191,33 @@ drain inputs pending state = case pending of
 
 -- | What an object makes the loader load, searched for one needed library
 -- after the other, so that a library loaded for an earlier one is found by
--- its soname for a later one, but not the other way around.
+-- its names for a later one, but not the other way around.
 -- The loader reads the soname of a library as it maps it, before it loads
 -- what that needs in turn.
 traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], TraceState)
 traceObject inputs current object state =
   let file = pendingFile current
-      resolve :: Text -> Maybe (Path Abs File)
-      resolve path = parseAbsFile (Text.unpack (withoutDotDots path)) >>= (`Map.lookup` loaderInputsFiles inputs)
-      loadable :: Text -> Maybe (Path Abs File)
-      loadable path = resolve path >>= \resolved -> if Map.member resolved (loaderInputsObjects inputs) then Just resolved else Nothing
+      -- What a path leads to, as the path it is and the file it is.
+      resolve :: Text -> Maybe (Path Abs File, Path Abs File)
+      resolve path = do
+        reached <- parseAbsFile (Text.unpack (withoutDotDots path))
+        resolved <- Map.lookup reached (loaderInputsFiles inputs)
+        pure (reached, resolved)
+      loadable :: Text -> Maybe (Path Abs File, Path Abs File)
+      -- What a search finds at a path: an ELF file built for what the object
+      -- loads into, or one licensure cannot read, which it then reports.
+      loadable path =
+        resolve path >>= \(reached, resolved) -> case Map.lookup resolved (loaderInputsObjects inputs) of
+          Nothing -> Nothing
+          Just (Left _) -> Just (reached, resolved)
+          Just (Right found)
+            | elfObjectTarget found == elfObjectTarget object -> Just (reached, resolved)
+            | otherwise -> Nothing
       interpreter = (\path -> (path, resolve path)) <$> elfObjectInterpreter object
       defaults = case interpreter of
         Just (path, Just _) -> directoryOf path
         _ -> pendingDefaults current
-      origin = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (parent file)))
+      origin = Text.dropWhileEnd (== '/') (Text.pack (toFilePath (parent (pendingPath current))))
       withOrigin :: Text -> Text
       withOrigin = Text.replace "$ORIGIN" origin . Text.replace "${ORIGIN}" origin
       runpath = withOrigin (elfObjectRunpath object)
@@ -193,32 +226,32 @@ traceObject inputs current object state =
         if Text.null runpath
           then (Text.intercalate ":" [rpath, pendingInherited current, defaults], Text.intercalate ":" [rpath, pendingInherited current])
           else (Text.intercalate ":" [runpath, defaults], pendingInherited current)
-      find :: Map Text (Path Abs File) -> Text -> Maybe (Path Abs File)
-      find sonames needed
+      find :: Map Text (Path Abs File) -> Text -> Maybe (Path Abs File, Path Abs File)
+      find names needed
         | "/" `Text.isInfixOf` needed = resolve needed
         | otherwise =
-            Map.lookup needed sonames
+            ((\loaded -> (loaded, loaded)) <$> Map.lookup needed names)
               <|> foldr (\dir later -> loadable (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
       missing :: Text -> LoadProblem -> TraceState -> TraceState
       missing name problem =
         if Set.member name (loaderInputsSystemLibraries inputs)
           then withLoaded (\loaded -> loaded {loadedSystemLibraries = Set.insert name (loadedSystemLibraries loaded)})
           else withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [problem]})
-      withFound :: Path Abs File -> TraceState -> TraceState
-      withFound resolved traced =
-        let sonames = case Map.lookup resolved (loaderInputsObjects inputs) of
-              Just (Right found) -> maybe id (`Map.insert` resolved) (elfObjectSoname found) (traceStateSonames traced)
-              _ -> traceStateSonames traced
-         in withLoaded (\loaded -> loaded {loadedFiles = Set.insert resolved (loadedFiles loaded)}) traced {traceStateSonames = sonames}
+      withFound :: Text -> Path Abs File -> TraceState -> TraceState
+      withFound name resolved traced =
+        let names = Map.insert name resolved $ case Map.lookup resolved (loaderInputsObjects inputs) of
+              Just (Right found) -> maybe id (`Map.insert` resolved) (elfObjectSoname found) (traceStateNames traced)
+              _ -> traceStateNames traced
+         in withLoaded (\loaded -> loaded {loadedFiles = Set.insert resolved (loadedFiles loaded)}) traced {traceStateNames = names}
       withSoname :: TraceState -> TraceState
-      withSoname traced = traced {traceStateSonames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateSonames traced)}
+      withSoname traced = traced {traceStateNames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateNames traced)}
       (interpreterPending, interpreted) = case interpreter of
         Nothing -> ([], withSoname state)
-        Just (_, Just resolved) -> ([Pending resolved "" defaults], withFound resolved (withSoname state))
+        Just (path, Just (reached, resolved)) -> ([Pending reached resolved "" defaults], withFound path resolved (withSoname state))
         Just (path, Nothing) -> ([], missing (fileNameOf path) (LoadProblemInterpreterNotFound file path) (withSoname state))
       step :: ([Pending], TraceState) -> Text -> ([Pending], TraceState)
-      step (found, traced) needed = case find (traceStateSonames traced) needed of
-        Just resolved -> (found ++ [Pending resolved passed defaults], withFound resolved traced)
+      step (found, traced) needed = case find (traceStateNames traced) needed of
+        Just (reached, resolved) -> (found ++ [Pending reached resolved passed defaults], withFound needed resolved traced)
         Nothing -> (found, missing needed (LoadProblemNotFound file needed search) traced)
    in foldl' step (interpreterPending, interpreted) (elfObjectNeeded object)
 

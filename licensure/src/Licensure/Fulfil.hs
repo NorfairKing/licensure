@@ -72,7 +72,9 @@ data FulfilInputs = FulfilInputs
   deriving (Show, Eq)
 
 data Source = Source
-  { sourceRootFiles :: ![(Text, SB.ByteString)],
+  { -- | The license files at its root, and the files there that the
+    -- part's fulfilment names or excludes, by their names.
+    sourceRootFiles :: ![(Text, SB.ByteString)],
     -- | The files that the part's fulfilment, or that of code it vendors,
     -- names, by their path inside the source.
     -- A named file that does not exist is absent.

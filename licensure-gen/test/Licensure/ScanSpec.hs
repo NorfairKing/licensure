@@ -81,12 +81,24 @@ spec = do
             ]
         )
         ( Text.unlines
-            [ "  INTERP         0x000318 0x0000000000000318 0x0000000000000318 0x00001c 0x00001c R   0x1",
+            [ "ELF Header:",
+              "  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 ",
+              "  Class:                             ELF64",
+              "  Type:                              DYN (Position-Independent Executable file)",
+              "  Machine:                           Advanced Micro Devices X86-64",
+              "",
+              "Program Headers:",
+              "  INTERP         0x000318 0x0000000000000318 0x0000000000000318 0x00001c 0x00001c R   0x1",
               "      [Requesting program interpreter: /nix/store/h-glibc/lib/ld-linux-x86-64.so.2]"
             ]
         )
         `shouldBe` ElfObject
-          { elfObjectNeeded = ["libz.so.1", "libc.so.6"],
+          { elfObjectTarget =
+              ElfTarget
+                { elfTargetClass = "ELF64",
+                  elfTargetMachine = "Advanced Micro Devices X86-64"
+                },
+            elfObjectNeeded = ["libz.so.1", "libc.so.6"],
             elfObjectRunpath = "/nix/store/h-z/lib:$ORIGIN/../lib",
             elfObjectRpath = "/old",
             elfObjectSoname = Just "libapp.so.1",

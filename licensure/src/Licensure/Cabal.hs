@@ -22,8 +22,9 @@ import qualified Data.Text.Encoding as TE
 import Distribution.PackageDescription
   ( BuildInfo (asmSources, cSources, cmmSources, cxxSources, includeDirs, includes, installIncludes),
     Executable (buildInfo),
+    ForeignLib (foreignLibBuildInfo),
     Library (libBuildInfo),
-    PackageDescription (executables, library, subLibraries),
+    PackageDescription (executables, foreignLibs, library, subLibraries),
   )
 import Distribution.PackageDescription.Configuration (flattenPackageDescription)
 import Distribution.PackageDescription.Parsec (parseGenericPackageDescriptionMaybe)
@@ -47,8 +48,10 @@ data CabalForeign = CabalForeign
 data Components
   = -- | Its libraries, which are compiled into what links against them.
     ComponentsLibraries
-  | -- | Its libraries and its executables, for a package whose programs are
-    -- shipped.
+  | -- | Its libraries, its executables and its foreign libraries, for a
+    -- package whose programs are shipped.
+    -- A foreign library is shipped as a shared library of its own, as a
+    -- program is, rather than compiled into what links against the package.
     ComponentsLibrariesAndExecutables
 
 -- | The foreign code of the given components of a package, whatever its
@@ -63,7 +66,7 @@ cabalForeign components contents = do
   let libraries = map libBuildInfo (maybe [] pure (library description) ++ subLibraries description)
   let buildInfos = case components of
         ComponentsLibraries -> libraries
-        ComponentsLibrariesAndExecutables -> libraries ++ map buildInfo (executables description)
+        ComponentsLibrariesAndExecutables -> libraries ++ map buildInfo (executables description) ++ map foreignLibBuildInfo (foreignLibs description)
   let collect :: (BuildInfo -> [String]) -> [String]
       collect field = nubOrd (concatMap field buildInfos)
   sources <- traverse parseRelFile (collect (\info -> map getSymbolicPath (concat [cSources info, cxxSources info, asmSources info, cmmSources info])))

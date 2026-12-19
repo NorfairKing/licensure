@@ -124,4 +124,5 @@ tests:
     - path-io
     - sydtest
     - text
+    - typed-process
     - time
