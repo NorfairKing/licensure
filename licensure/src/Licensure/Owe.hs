@@ -582,9 +582,11 @@ data WithUnneeded a = WithUnneeded
 -- | A part one act lists, with the licenses it asks the whole of what is
 -- compiled or loaded into what is distributed to be offered under, beyond
 -- what it owes for that.
--- That is what an act gives itself asks: it is listed as shipped, as a copy
--- handed on as it is, yet what is compiled or loaded into it makes one
--- program with it.
+-- That is what a package of ours that an act gives itself asks: it is listed
+-- as shipped, as a copy handed on as it is, yet we made it one program with
+-- what is compiled or loaded into it.
+-- A program of others that an act gives was made so by its authors and
+-- nixpkgs, whose combining it is.
 data Listed = Listed
   { listedPart :: !OwedPart,
     listedWholeUnder :: ![LicenseName]
@@ -782,7 +784,7 @@ partOf policy audiences ourWork inputs (override, user) use (first :| rest) =
                                     },
                               listedWholeUnder =
                                 [ license
-                                | any ((== DistributionGiven) . packageDistributed) (first : rest),
+                                | any (\member -> packageDistributed member == DistributionGiven && packageOurs member == OwnershipOurs) (first : rest),
                                   activations <- Map.elems (owingActivations (combinedOwing policy (audiencesUnder override audiences) form modified licenses)),
                                   ObligationOfProgram (OfProgramCombinedUnder license) <- map activationObligation activations
                                 ]
@@ -1292,8 +1294,8 @@ unneededTermsProblems manifest packages =
 -- Whether a license permits that is a question of the form what it covers is
 -- in, which licensure takes the code of others a part holds to be in
 -- wherever the part is.
--- What an act gives itself asks this of the whole as well, and its licenses
--- must permit the candidate too.
+-- What of ours an act gives itself asks this of the whole as well, and its
+-- licenses must permit the candidate too.
 -- It is not among what each asking part is checked against, though, because
 -- an act may give several programs, which are no whole together; whether
 -- what an act gives may be offered under the license a part in the whole

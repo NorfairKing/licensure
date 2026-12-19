@@ -4059,7 +4059,7 @@ spec = do
                 }
           ]
 
-    it "refuses each part in the whole that what an act gives asks to be offered under its license, but not what else it gives, nor for what is only shipped" $
+    it "refuses each part in the whole that what of ours an act gives asks to be offered under its license, but not what else it gives, nor for a program of others it gives, nor for what is only shipped" $
       run
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
@@ -4073,12 +4073,13 @@ spec = do
                   { packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven
                   },
-                package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only],
+                (package "theirs" "1" [ExpressionLeaf LicenseNameGPL2Only]) {packageDistributed = DistributionGiven},
+                (package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only]) {packageOurs = OwnershipOurs},
                 package "lib" "1" [ExpressionLeaf LicenseNameApache2]
               ]
           }
         noInputs
-          { oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-viewer-1", StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"],
+          { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-viewer-1", "/nix/store/h-theirs-1", "/nix/store/h-tool-1", "/nix/store/h-lib-1"],
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-lib-1"]
           }
         `shouldBe` Left
