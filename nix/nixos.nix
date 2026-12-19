@@ -43,8 +43,10 @@ let
     else none;
 
   # A package, rather than something NixOS makes of its modules: what fetches
-  # something, itself or as what it is built with, or says what license it is
-  # under. [ref:MadeOfModules]
+  # something, itself or as what it is built with directly, or says what
+  # license it is under.
+  # licensure decides the same from .drv files as it builds, but without
+  # the license, which they do not record. [ref:MadeOfModules]
   isPackage = drv:
     drv ? outputHash
     || (drv.meta or { }) ? license

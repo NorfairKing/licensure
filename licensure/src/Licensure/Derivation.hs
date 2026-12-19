@@ -156,11 +156,14 @@ generatedOutputs derivations roots =
 
 -- | [tag:MadeOfModules] Whether a derivation is something NixOS made of its
 -- modules, rather than a package built of a source: whether it fetches
--- nothing, itself or as any derivation it is built with, given the
+-- nothing, itself or as a derivation it is built with directly, given the
 -- derivations it is built with, where one licensure cannot read is taken to
 -- fetch something.
--- nix/nixos.nix tells the two apart by the same rule as it evaluates, so keep
--- them in step.
+-- nix/nixos.nix decides the same as it evaluates, but also takes a
+-- derivation that says what license it is under to be a package.
+-- A .drv file does not record that, so here a package that fetches nothing,
+-- such as one built of a source inside nixpkgs, counts as made of modules.
+-- Keep the two in step otherwise.
 isGenerated :: Map StorePath Derivation -> Derivation -> Bool
 isGenerated derivations derivation =
   let fixedOf :: StorePath -> Fixedness
