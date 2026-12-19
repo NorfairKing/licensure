@@ -13,6 +13,7 @@
 -- otherwise it is a problem, and in what nixpkgs builds, a bug.
 module Licensure.Loader
   ( ElfObject (..),
+    ElfTarget (..),
     ElfReadError (..),
     LoaderInputs (..),
     Loaded (..),
@@ -35,7 +36,8 @@ import Path
 -- | What the dynamic loader reads of an ELF file, with its search paths as
 -- they are written, which can name $ORIGIN and directories that do not exist.
 data ElfObject = ElfObject
-  { elfObjectNeeded :: ![Text],
+  { elfObjectTarget :: !ElfTarget,
+    elfObjectNeeded :: ![Text],
     elfObjectRunpath :: !Text,
     elfObjectRpath :: !Text,
     elfObjectSoname :: !(Maybe Text),
@@ -43,11 +45,22 @@ data ElfObject = ElfObject
   }
   deriving (Show, Eq)
 
+-- | What an ELF file is built for, as readelf names it.
+-- The loader passes over a library built for other than what it loads into,
+-- such as a 32-bit one in a directory searched before a 64-bit one, and
+-- searches on.
+data ElfTarget = ElfTarget
+  { -- | Whether it is 32-bit or 64-bit.
+    elfTargetClass :: !Text,
+    elfTargetMachine :: !Text
+  }
+  deriving (Show, Eq)
+
 -- | Why what the dynamic loader reads of an ELF file could not be read.
 data ElfReadError
   = -- | What readelf said, failing on its dynamic section.
     ElfReadErrorDynamicSection !Text
-  | -- | What readelf said, failing on its program headers.
+  | -- | What readelf said, failing on its file header or program headers.
     ElfReadErrorProgramHeaders !Text
   deriving (Show, Eq, Ord)
 
@@ -178,7 +191,7 @@ drain inputs pending state = case pending of
 
 -- | What an object makes the loader load, searched for one needed library
 -- after the other, so that a library loaded for an earlier one is found by
--- its soname for a later one, but not the other way around.
+-- its names for a later one, but not the other way around.
 -- The loader reads the soname of a library as it maps it, before it loads
 -- what that needs in turn.
 traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], TraceState)
@@ -191,7 +204,15 @@ traceObject inputs current object state =
         resolved <- Map.lookup reached (loaderInputsFiles inputs)
         pure (reached, resolved)
       loadable :: Text -> Maybe (Path Abs File, Path Abs File)
-      loadable path = resolve path >>= \(reached, resolved) -> if Map.member resolved (loaderInputsObjects inputs) then Just (reached, resolved) else Nothing
+      -- What a search finds at a path: an ELF file built for what the object
+      -- loads into, or one licensure cannot read, which it then reports.
+      loadable path =
+        resolve path >>= \(reached, resolved) -> case Map.lookup resolved (loaderInputsObjects inputs) of
+          Nothing -> Nothing
+          Just (Left _) -> Just (reached, resolved)
+          Just (Right found)
+            | elfObjectTarget found == elfObjectTarget object -> Just (reached, resolved)
+            | otherwise -> Nothing
       interpreter = (\path -> (path, resolve path)) <$> elfObjectInterpreter object
       defaults = case interpreter of
         Just (path, Just _) -> directoryOf path

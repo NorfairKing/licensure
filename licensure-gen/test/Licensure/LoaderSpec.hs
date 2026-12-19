@@ -11,6 +11,11 @@ import Test.Syd
 
 spec :: Spec
 spec = do
+  let x64 =
+        ElfTarget
+          { elfTargetClass = "ELF64",
+            elfTargetMachine = "Advanced Micro Devices X86-64"
+          }
   describe "traceLoads" $ do
     it "loads the interpreter, and what is needed from the DT_RUNPATH, and then the directory of the interpreter" $
       traceLoads
@@ -23,10 +28,10 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libz.so.1", "libc.so.6"] "/nix/store/h-z/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld-linux.so.2"))),
-                  ([absfile|/nix/store/h-glibc/lib/ld-linux.so.2|], Right (ElfObject [] "" "" (Just "ld-linux.so.2") Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject [] "" "" (Just "libc.so.6") Nothing)),
-                  ([absfile|/nix/store/h-z/lib/libz.so.1.3|], Right (ElfObject ["libc.so.6"] "" "" (Just "libz.so.1") Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libz.so.1", "libc.so.6"] "/nix/store/h-z/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld-linux.so.2"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld-linux.so.2|], Right (ElfObject x64 [] "" "" (Just "ld-linux.so.2") Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject x64 [] "" "" (Just "libc.so.6") Nothing)),
+                  ([absfile|/nix/store/h-z/lib/libz.so.1.3|], Right (ElfObject x64 ["libc.so.6"] "" "" (Just "libz.so.1") Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -47,9 +52,9 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libplugin.so"] "" "$ORIGIN/../lib" Nothing Nothing)),
-                  ([absfile|/nix/store/h-app/lib/libplugin.so|], Right (ElfObject ["libhelper.so"] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-app/lib/libhelper.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libplugin.so"] "" "$ORIGIN/../lib" Nothing Nothing)),
+                  ([absfile|/nix/store/h-app/lib/libplugin.so|], Right (ElfObject x64 ["libhelper.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-app/lib/libhelper.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -66,9 +71,9 @@ spec = do
           { loaderInputsFiles = Map.empty,
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/lib/libplugin.so|], Right (ElfObject ["libchained.so", "libGL.so.1", "libmissing.so"] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-one/lib/libchained.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-two/lib/libchained.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/lib/libplugin.so|], Right (ElfObject x64 ["libchained.so", "libGL.so.1", "libmissing.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-one/lib/libchained.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-two/lib/libchained.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.fromList ["libGL.so.1"]
           }
@@ -88,8 +93,8 @@ spec = do
           { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-a/lib/liba.so|], [absfile|/nix/store/h-a/lib/liba.so|])],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject [] "" "" (Just "libb.so") Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 [] "" "" (Just "libb.so") Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -126,11 +131,11 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so"] "" "/nix/store/h-a/lib" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject ["libb.so"] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libb.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-other/bin/other|], Right (ElfObject ["libc2.so"] "/nix/store/h-c/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-c/lib/libc2.so|], Right (ElfObject ["libd.so"] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so"] "" "/nix/store/h-a/lib" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 ["libb.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libb.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-other/bin/other|], Right (ElfObject x64 ["libc2.so"] "/nix/store/h-c/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-c/lib/libc2.so|], Right (ElfObject x64 ["libd.so"] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -153,11 +158,11 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libc.so.6", "libown.so", "/nix/store/h-x/./lib/libx.so"] "${ORIGIN}/../lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
-                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-app/lib/libown.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-x/lib/libx.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libc.so.6", "libown.so", "/nix/store/h-x/./lib/libx.so"] "${ORIGIN}/../lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-app/lib/libown.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-x/lib/libx.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -174,8 +179,8 @@ spec = do
           { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-glibc/lib/ld.so|], [absfile|/nix/store/h-glibc/lib/ld.so|])],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libmissing.so"] "" "/nix/store/h-a/lib" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
-                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libmissing.so"] "" "/nix/store/h-a/lib" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -192,9 +197,9 @@ spec = do
           { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-y/lib/liby.so|], [absfile|/nix/store/h-y/lib/liby.so|])],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libx.so", "liby.so"] "/nix/store/h-y/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-y/lib/liby.so|], Right (ElfObject [] "" "" (Just "libx.so") Nothing)),
-                  ([absfile|/nix/store/h-other/lib/libx.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libx.so", "liby.so"] "/nix/store/h-y/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-y/lib/liby.so|], Right (ElfObject x64 [] "" "" (Just "libx.so") Nothing)),
+                  ([absfile|/nix/store/h-other/lib/libx.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -230,11 +235,11 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libshared.so", "libfb1.so", "libfb2.so", "libGL.so.1", "libmissing.so"] "/nix/store/h-a/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
-                  ([absfile|/nix/store/h-app/bin/other|], Right (ElfObject ["libshared.so"] "/nix/store/h-a/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
-                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject ["libinterp.so"] "/nowhere" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/libinterp.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libshared.so|], Right (ElfObject ["libgone.so"] "/nowhere" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libshared.so", "libfb1.so", "libfb2.so", "libGL.so.1", "libmissing.so"] "/nix/store/h-a/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-app/bin/other|], Right (ElfObject x64 ["libshared.so"] "/nix/store/h-a/lib" "" Nothing (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject x64 ["libinterp.so"] "/nowhere" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libinterp.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libshared.so|], Right (ElfObject x64 ["libgone.so"] "/nowhere" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.fromList ["libGL.so.1"]
           }
@@ -265,8 +270,8 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so"] "" "$ORIGIN/../../h-a/lib" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject ["libb.so"] "/nowhere" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so"] "" "$ORIGIN/../../h-a/lib" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 ["libb.so"] "/nowhere" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -287,9 +292,9 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so", "libb.so"] "/nix/store/h-a/lib:/nix/store/h-b/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject [] "" "" (Just "libz.so") Nothing)),
-                  ([absfile|/nix/store/h-b/lib/libb.so|], Right (ElfObject ["libz.so"] "/nowhere" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so", "libb.so"] "/nix/store/h-a/lib:/nix/store/h-b/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 [] "" "" (Just "libz.so") Nothing)),
+                  ([absfile|/nix/store/h-b/lib/libb.so|], Right (ElfObject x64 ["libz.so"] "/nowhere" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -306,8 +311,8 @@ spec = do
           { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-x/lib/libx.so|], [absfile|/nix/store/h-x/lib/libx.so|])],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["/nix/store/h-x//lib/libx.so"] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-x/lib/libx.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["/nix/store/h-x//lib/libx.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-x/lib/libx.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -324,10 +329,10 @@ spec = do
           { loaderInputsFiles = Map.fromList [([absfile|/nix/store/h-y/lib/liby.so|], [absfile|/nix/store/h-y/lib/liby.so|])],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liby.so", "libx.so"] "/nix/store/h-y/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-y/lib/liby.so|], Right (ElfObject [] "" "" (Just "libx.so") Nothing)),
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liby.so", "libx.so"] "/nix/store/h-y/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-y/lib/liby.so|], Right (ElfObject x64 [] "" "" (Just "libx.so") Nothing)),
                   ([absfile|/nix/store/h-app/bin/broken|], Left (ElfReadErrorProgramHeaders "truncated")),
-                  ([absfile|/nix/store/h-other/bin/other|], Right (ElfObject ["libmissing.so"] "" "$ORIGIN/../lib" Nothing Nothing))
+                  ([absfile|/nix/store/h-other/bin/other|], Right (ElfObject x64 ["libmissing.so"] "" "$ORIGIN/../lib" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -358,10 +363,10 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject [] "" "" (Just "libz.so") Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libb.so|], Right (ElfObject ["libz.so"] "/nix/store/h-z/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-z/lib/libz.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 [] "" "" (Just "libz.so") Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libb.so|], Right (ElfObject x64 ["libz.so"] "/nix/store/h-z/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-z/lib/libz.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -383,11 +388,11 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-s/bin/p|], Right (ElfObject ["libx.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-s/bin/q|], Right (ElfObject ["libmid.so"] "/nix/store/h-s/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-s/lib/libmid.so|], Right (ElfObject ["libx.so"] "/nix/store/h-b/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libx.so|], Right (ElfObject [] "" "" (Just "libx.so") Nothing)),
-                  ([absfile|/nix/store/h-b/lib/libx.so|], Right (ElfObject [] "" "" (Just "libx.so") Nothing))
+                [ ([absfile|/nix/store/h-s/bin/p|], Right (ElfObject x64 ["libx.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-s/bin/q|], Right (ElfObject x64 ["libmid.so"] "/nix/store/h-s/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-s/lib/libmid.so|], Right (ElfObject x64 ["libx.so"] "/nix/store/h-b/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libx.so|], Right (ElfObject x64 [] "" "" (Just "libx.so") Nothing)),
+                  ([absfile|/nix/store/h-b/lib/libx.so|], Right (ElfObject x64 [] "" "" (Just "libx.so") Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -404,8 +409,8 @@ spec = do
           { loaderInputsFiles = Map.empty,
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject [] "" "" Nothing (Just "/lib64/ld-linux-x86-64.so.2"))),
-                  ([absfile|/nix/store/h-app/bin/other|], Right (ElfObject [] "" "" Nothing (Just "/lib/ld-linux.so.2")))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 [] "" "" Nothing (Just "/lib64/ld-linux-x86-64.so.2"))),
+                  ([absfile|/nix/store/h-app/bin/other|], Right (ElfObject x64 [] "" "" Nothing (Just "/lib/ld-linux.so.2")))
                 ],
             loaderInputsSystemLibraries = Set.fromList ["ld-linux.so.2"]
           }
@@ -426,8 +431,8 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libc.so"] "/nix/store/h-dev/lib:/nix/store/h-glibc/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/libc.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libc.so"] "/nix/store/h-dev/lib:/nix/store/h-glibc/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -450,10 +455,10 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so", "libnos.so", "/nix/store/h-x/data", "libc.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject [] "" "" (Just "libb.so") Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libnos.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libc.so|], Right (ElfObject [] "" "" (Just "libc.so") Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so", "libnos.so", "/nix/store/h-x/data", "libc.so", "libb.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 [] "" "" (Just "libb.so") Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libnos.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libc.so|], Right (ElfObject x64 [] "" "" (Just "libc.so") Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -476,13 +481,13 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-r/lib/libr1.so|], Right (ElfObject ["libdep1.so"] "/nix/store/h-r/lib" "" (Just "libr1.so") Nothing)),
-                  ([absfile|/nix/store/h-r/lib/libr2.so|], Right (ElfObject ["libdep2.so"] "/nix/store/h-r/lib" "" (Just "libr2.so") (Just "/nix/store/h-glibc/lib/ld.so"))),
-                  ([absfile|/nix/store/h-r/lib/libr3.so|], Right (ElfObject ["libdep3.so"] "/nix/store/h-r/lib" "" (Just "libr3.so") (Just "/lib64/ld-linux-x86-64.so.2"))),
-                  ([absfile|/nix/store/h-r/lib/libdep1.so|], Right (ElfObject ["libr1.so"] "/nowhere" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-r/lib/libdep2.so|], Right (ElfObject ["libr2.so"] "/nowhere" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-r/lib/libdep3.so|], Right (ElfObject ["libr3.so"] "/nowhere" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-r/lib/libr1.so|], Right (ElfObject x64 ["libdep1.so"] "/nix/store/h-r/lib" "" (Just "libr1.so") Nothing)),
+                  ([absfile|/nix/store/h-r/lib/libr2.so|], Right (ElfObject x64 ["libdep2.so"] "/nix/store/h-r/lib" "" (Just "libr2.so") (Just "/nix/store/h-glibc/lib/ld.so"))),
+                  ([absfile|/nix/store/h-r/lib/libr3.so|], Right (ElfObject x64 ["libdep3.so"] "/nix/store/h-r/lib" "" (Just "libr3.so") (Just "/lib64/ld-linux-x86-64.so.2"))),
+                  ([absfile|/nix/store/h-r/lib/libdep1.so|], Right (ElfObject x64 ["libr1.so"] "/nowhere" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-r/lib/libdep2.so|], Right (ElfObject x64 ["libr2.so"] "/nowhere" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-r/lib/libdep3.so|], Right (ElfObject x64 ["libr3.so"] "/nowhere" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.fromList ["ld-linux-x86-64.so.2"]
           }
@@ -507,11 +512,11 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["liba.so", "liba-again.so", "/nix/store/h-x/data", "/nix/store/h-x/broken", "libc.so", "libmissing.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject [] "" "" Nothing Nothing)),
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["liba.so", "liba-again.so", "/nix/store/h-x/data", "/nix/store/h-x/broken", "libc.so", "libmissing.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/liba.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
                   ([absfile|/nix/store/h-x/broken|], Left (ElfReadErrorDynamicSection "truncated")),
-                  ([absfile|/nix/store/h-a/lib/libc.so|], Right (ElfObject ["libd.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-a/lib/libd.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                  ([absfile|/nix/store/h-a/lib/libc.so|], Right (ElfObject x64 ["libd.so"] "/nix/store/h-a/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-a/lib/libd.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -543,10 +548,10 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject [] "" "" Nothing (Just "/nix/store/h-glibc/lib/ld-linux.so.2"))),
-                  ([absfile|/nix/store/h-glibc/lib/libm.so.6|], Right (ElfObject ["libc.so.6", "ld-linux.so.2"] "" "" (Just "libm.so.6") Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/ld-linux.so.2|], Right (ElfObject [] "" "" (Just "ld-linux.so.2") Nothing)),
-                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject ["ld-linux.so.2"] "" "" (Just "libc.so.6") Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 [] "" "" Nothing (Just "/nix/store/h-glibc/lib/ld-linux.so.2"))),
+                  ([absfile|/nix/store/h-glibc/lib/libm.so.6|], Right (ElfObject x64 ["libc.so.6", "ld-linux.so.2"] "" "" (Just "libm.so.6") Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/ld-linux.so.2|], Right (ElfObject x64 [] "" "" (Just "ld-linux.so.2") Nothing)),
+                  ([absfile|/nix/store/h-glibc/lib/libc.so.6|], Right (ElfObject x64 ["ld-linux.so.2"] "" "" (Just "libc.so.6") Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -568,12 +573,12 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/a|], Right (ElfObject ["libonly-b.so"] "" "" Nothing (Just "/nix/store/h-glibc-a/lib/ld.so"))),
-                  ([absfile|/nix/store/h-app/bin/b|], Right (ElfObject [] "" "" Nothing (Just "/nix/store/h-glibc-b/lib/../lib/ld.so"))),
-                  ([absfile|/nix/store/h-lib/lib/liblone.so|], Right (ElfObject ["libonly-b.so"] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc-a/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc-b/lib/ld.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-glibc-b/lib/libonly-b.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/a|], Right (ElfObject x64 ["libonly-b.so"] "" "" Nothing (Just "/nix/store/h-glibc-a/lib/ld.so"))),
+                  ([absfile|/nix/store/h-app/bin/b|], Right (ElfObject x64 [] "" "" Nothing (Just "/nix/store/h-glibc-b/lib/../lib/ld.so"))),
+                  ([absfile|/nix/store/h-lib/lib/liblone.so|], Right (ElfObject x64 ["libonly-b.so"] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc-a/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc-b/lib/ld.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-glibc-b/lib/libonly-b.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -594,9 +599,9 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libnos.so", "libb.so"] "/a" "" Nothing Nothing)),
-                  ([absfile|/a/libnos.so|], Right (ElfObject [] "" "" Nothing Nothing)),
-                  ([absfile|/a/libb.so|], Right (ElfObject ["libnos.so"] "/b" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libnos.so", "libb.so"] "/a" "" Nothing Nothing)),
+                  ([absfile|/a/libnos.so|], Right (ElfObject x64 [] "" "" Nothing Nothing)),
+                  ([absfile|/a/libb.so|], Right (ElfObject x64 ["libnos.so"] "/b" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -619,9 +624,9 @@ spec = do
                 ],
             loaderInputsObjects =
               Map.fromList
-                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libfoo.so"] "/nix/store/h-env/lib" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-foo/lib/libfoo.so|], Right (ElfObject ["libbar.so"] "$ORIGIN" "" Nothing Nothing)),
-                  ([absfile|/nix/store/h-bar/lib/libbar.so|], Right (ElfObject [] "" "" Nothing Nothing))
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libfoo.so"] "/nix/store/h-env/lib" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-foo/lib/libfoo.so|], Right (ElfObject x64 ["libbar.so"] "$ORIGIN" "" Nothing Nothing)),
+                  ([absfile|/nix/store/h-bar/lib/libbar.so|], Right (ElfObject x64 [] "" "" Nothing Nothing))
                 ],
             loaderInputsSystemLibraries = Set.empty
           }
@@ -631,6 +636,33 @@ spec = do
             loadedSystemLibraries = Set.empty,
             loadedProblems = []
           }
+
+    it "passes over a library of the name needed that is built for another class or machine than what it loads into, and searches on" $
+      let x86 = x64 {elfTargetClass = "ELF32"}
+          arm = x64 {elfTargetMachine = "AArch64"}
+       in traceLoads
+            LoaderInputs
+              { loaderInputsFiles =
+                  Map.fromList
+                    [ ([absfile|/nix/store/h-z32/lib/libz.so.1|], [absfile|/nix/store/h-z32/lib/libz.so.1|]),
+                      ([absfile|/nix/store/h-zarm/lib/libz.so.1|], [absfile|/nix/store/h-zarm/lib/libz.so.1|]),
+                      ([absfile|/nix/store/h-z/lib/libz.so.1|], [absfile|/nix/store/h-z/lib/libz.so.1|])
+                    ],
+                loaderInputsObjects =
+                  Map.fromList
+                    [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject x64 ["libz.so.1"] "/nix/store/h-z32/lib:/nix/store/h-zarm/lib:/nix/store/h-z/lib" "" Nothing Nothing)),
+                      ([absfile|/nix/store/h-z32/lib/libz.so.1|], Right (ElfObject x86 [] "" "" (Just "libz.so.1") Nothing)),
+                      ([absfile|/nix/store/h-zarm/lib/libz.so.1|], Right (ElfObject arm [] "" "" (Just "libz.so.1") Nothing)),
+                      ([absfile|/nix/store/h-z/lib/libz.so.1|], Right (ElfObject x64 [] "" "" (Just "libz.so.1") Nothing))
+                    ],
+                loaderInputsSystemLibraries = Set.empty
+              }
+            [[absfile|/nix/store/h-app/bin/app|]]
+            `shouldBe` Loaded
+              { loadedFiles = Set.singleton [absfile|/nix/store/h-z/lib/libz.so.1|],
+                loadedSystemLibraries = Set.empty,
+                loadedProblems = []
+              }
 
   describe "renderLoadProblem" $
     it "says what the dynamic loader cannot load, and where it looked" $
