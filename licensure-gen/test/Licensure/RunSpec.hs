@@ -582,6 +582,106 @@ spec =
           scan
           `shouldThrow` (== LicensureFailure "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n")
 
+      it "compiles in the crates whose foreign files a build script can compile into a crate compiled in, and those it cannot look in, and asks whose those files are" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let write :: Path Abs File -> String -> IO ()
+            write file contents = do
+              ensureDir (parent file)
+              writeFile (fromAbsFile file) contents
+        let sys = tmp </> [reldir|store/h-sys|]
+        write (sys </> [relfile|LICENSE|]) "sys license"
+        write (sys </> [relfile|build.rs|]) ""
+        let luaSrc = tmp </> [reldir|store/h-lua-src|]
+        write (luaSrc </> [relfile|LICENSE|]) "lua-src license"
+        write (luaSrc </> [relfile|lua/lapi.c|]) ""
+        let cc = tmp </> [reldir|store/h-cc|]
+        write (cc </> [relfile|LICENSE|]) "cc license"
+        write (cc </> [relfile|src/lib.rs|]) ""
+        let storePathOf :: Path Abs Dir -> StorePath
+            storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let crate :: Text -> [[Text]] -> Path Abs Dir -> MetadataPackage
+            crate crateId kinds dir =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just "MIT",
+                  metadataPackageTargetKinds = kinds,
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
+                  metadataPackageSource = Just (storePathOf dir)
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "sys" [["lib"], ["custom-build"]] sys,
+                    crate "lua-src" [["lib"]] luaSrc,
+                    crate "cc" [["lib"]] cc,
+                    (crate "unresolved-src" [["lib"]] cc) {metadataPackageSource = Nothing},
+                    crate "missing-src" [["lib"]] (tmp </> [reldir|store/h-missing-src|])
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes =
+                  [ MetadataNode "app" [MetadataDep "sys" [Nothing]],
+                    MetadataNode "sys" [MetadataDep "lua-src" [Just "build"], MetadataDep "cc" [Just "build"], MetadataDep "unresolved-src" [Just "build"], MetadataDep "missing-src" [Just "build"]]
+                  ]
+              }
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = ["app"],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = ["app"],
+                          actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                          actGenerated = Nothing
+                        },
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "app",
+                          packageName = "app",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ],
+                  manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
+                  manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+                }
+        let closureFile = tmp </> [relfile|closure|]
+        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        let emptyFile = tmp </> [relfile|empty|]
+        writeFile (fromAbsFile emptyFile) ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePaths closureFile
+        writeObligations
+          manifest
+          sourcesDir
+          (tmp </> [relfile|obligations.json|])
+          closure
+          scan
+          `shouldThrow` (== LicensureFailure "lua-src: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: lua/lapi.c\nmissing-src: its source could not be read, so what it compiles besides Haskell or Rust is unknown.\nunresolved-src: it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown.\n")
+
       it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
