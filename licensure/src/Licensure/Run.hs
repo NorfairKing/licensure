@@ -17,6 +17,7 @@ module Licensure.Run
     gatherFulfilInputs,
     readFileIfExists,
     readStorePaths,
+    readJSONFile,
   )
 where
 
@@ -116,7 +117,9 @@ runObligations settings = do
     [] -> pure ()
     problems -> throwIO (LicensureFailure (unlines problems))
   writeObligations
-    settings
+    manifest
+    (obligationsSettingsSourcesDir settings)
+    (obligationsSettingsOutFile settings)
     closure
     StoreScan
       { storeScanLoads = closureScanLoads closureScan,
@@ -126,10 +129,10 @@ runObligations settings = do
         storeScanScripts = closureScanScripts closureScan
       }
 
--- | Writes what is owed, given the runtime closure and what its files are.
-writeObligations :: ObligationsSettings -> [StorePath] -> StoreScan -> IO ()
-writeObligations settings closure scan = do
-  readManifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
+-- | Writes what is owed, given the manifest, the runtime closure and what its
+-- files are.
+writeObligations :: Manifest -> Path Abs Dir -> Path Abs File -> [StorePath] -> StoreScan -> IO ()
+writeObligations readManifest sourcesDir outFile closure scan = do
   metadatas <- forM (manifestCargoMetadata readManifest) $ \cargo -> do
     file <- storePathFile (cargoMetadataFile cargo)
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
@@ -144,14 +147,14 @@ writeObligations settings closure scan = do
             any ("custom-build" `elem`) (metadataPackageTargetKinds crate),
             Just source <- [metadataPackageSource crate]
           ]
-  inputs <- gatherOweInputs manifest buildScripts (obligationsSettingsSourcesDir settings) closure scan
+  inputs <- gatherOweInputs manifest buildScripts sourcesDir closure scan
   views <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
     closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
     generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
     pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated)
   case obligationsOf views of
     Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
-    Right obligations -> LB.writeFile (fromAbsFile (obligationsSettingsOutFile settings)) (encodeJSONViaCodec obligations)
+    Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
 {-# ANN runUnpack ("DisableMutations" :: String) #-}

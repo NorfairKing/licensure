@@ -11,6 +11,7 @@ module Licensure.Scan
     kindOf,
     isSharedLibrary,
     storePathOf,
+    storeOf,
     elfObjectFrom,
     filesOfStorePath,
   )
@@ -21,7 +22,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (mapMaybe)
+import Data.Maybe (listToMaybe, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -107,8 +108,12 @@ scanStore inputs = do
   let rootsOf :: StorePath -> [Path Abs File]
       rootsOf storePath = Set.toList (Set.fromList [reachedFile it | it <- reached, reachedStorePath it == storePath, kindAt (reachedFile it) == KindLoadableElf])
   let traced = [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
+  -- The stores are those the runtime closure is in, so a store elsewhere than
+  -- /nix/store is no different.
+  let stores :: Set Text
+      stores = Set.fromList (map storeOf (scanInputsClosure inputs))
   let storePathsOf :: Loaded -> Set StorePath
-      storePathsOf = Set.fromList . mapMaybe storePathOf . Set.toList . loadedFiles
+      storePathsOf = Set.fromList . mapMaybe (storePathOf stores) . Set.toList . loadedFiles
   pure
     ClosureScan
       { closureScanLoads = Map.fromList [(storePath, storePathsOf loaded) | (storePath, loaded) <- traced],
@@ -120,13 +125,22 @@ scanStore inputs = do
         closureScanProblems = concatMap (loadedProblems . snd) traced
       }
 
--- | The store path a file in the store is in.
--- licensure assumes the store is /nix/store, the one every binary cache of
--- nixpkgs is built for, so a file anywhere else is in no store path.
-storePathOf :: Path Abs File -> Maybe StorePath
-storePathOf file = case Text.splitOn "/" (Text.pack (toFilePath file)) of
-  "" : "nix" : "store" : name : _ -> Just (StorePath (Text.concat ["/nix/store/", name]))
-  _ -> Nothing
+-- | The store path a file is in, given the directories of the stores, each
+-- ending in a slash.
+storePathOf :: Set Text -> Path Abs File -> Maybe StorePath
+storePathOf stores file =
+  let path = Text.pack (toFilePath file)
+   in listToMaybe
+        [ StorePath (Text.concat [store, name])
+        | store <- Set.toList stores,
+          Just rest <- [Text.stripPrefix store path],
+          let name = Text.takeWhile (/= '/') rest,
+          not (Text.null name)
+        ]
+
+-- | The directory of the store a store path is in, ending in a slash.
+storeOf :: StorePath -> Text
+storeOf = Text.dropWhileEnd (/= '/') . unStorePath
 
 isSharedLibrary :: Path Abs File -> Bool
 isSharedLibrary path =

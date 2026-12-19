@@ -3,6 +3,7 @@
 
 module Licensure.ScanSpec (spec) where
 
+import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
@@ -46,10 +47,19 @@ spec = do
               ]
           ]
 
-  describe "storePathOf" $
+  describe "storePathOf" $ do
     it "takes the store path a file in the store is in" $
-      map storePathOf [[absfile|/nix/store/h-x/lib/libx.so|], [absfile|/nix/store/h-x|], [absfile|/usr/lib/libx.so|]]
+      map (storePathOf (Set.singleton "/nix/store/")) [[absfile|/nix/store/h-x/lib/libx.so|], [absfile|/nix/store/h-x|], [absfile|/usr/lib/libx.so|]]
         `shouldBe` [Just (StorePath "/nix/store/h-x"), Just (StorePath "/nix/store/h-x"), Nothing]
+
+    it "takes the store path a file is in, in a store elsewhere than /nix/store" $
+      map (storePathOf (Set.singleton "/home/u/store/")) [[absfile|/home/u/store/h-x/lib/libx.so|], [absfile|/nix/store/h-x/lib/libx.so|]]
+        `shouldBe` [Just (StorePath "/home/u/store/h-x"), Nothing]
+
+  describe "storeOf" $
+    it "takes the directory of the store a store path is in" $
+      map storeOf [StorePath "/nix/store/h-x", StorePath "/home/u/store/h-x"]
+        `shouldBe` ["/nix/store/", "/home/u/store/"]
 
   describe "isSharedLibrary" $
     it "takes a file named as a shared library, versioned or not, for one" $
