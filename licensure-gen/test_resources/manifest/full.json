@@ -16,6 +16,20 @@
         "anyone"
       ]
     },
+    "hosted": {
+      "closure": "/nix/store/h-hosted-closure/store-paths",
+      "delivery": "service",
+      "found": [
+        "/nix/store/h-app-server.drv"
+      ],
+      "generated": "/nix/store/h-hosted-generated/store-paths",
+      "roots": [
+        "/nix/store/h-app-server.drv"
+      ],
+      "to": [
+        "anyone"
+      ]
+    },
     "release": {
       "closure": "/nix/store/h-release-closure/store-paths",
       "delivery": "copies",
@@ -33,7 +47,9 @@
   },
   "audiences": {
     "anyone": {
-      "commercial": false
+      "advertising": true,
+      "commercial": false,
+      "userProduct": true
     },
     "self-hosters": {
       "ourSource": true
@@ -145,6 +161,9 @@
       "version": "2.42"
     },
     {
+      "compiledInto": [
+        "/nix/store/h-other-haskell-program.drv"
+      ],
       "compiler": "/nix/store/h-ghc.drv",
       "direct": true,
       "distributed": false,
@@ -185,6 +204,30 @@
       ],
       "src": "/nix/store/h-memchr-2.8.1",
       "version": "2.8.1"
+    },
+    {
+      "compiler": "/nix/store/h-ghc.drv",
+      "distributed": true,
+      "key": "/nix/store/h-app.drv",
+      "kind": "haskell",
+      "licenses": [],
+      "linksAgainst": [
+        "/nix/store/h-glibc.drv",
+        "/nix/store/h-hashable.drv"
+      ],
+      "name": "app",
+      "ours": true,
+      "outputs": [
+        {
+          "name": "out",
+          "path": "/nix/store/h-app-1.0"
+        }
+      ],
+      "sources": [
+        "/nix/store/h-app-src"
+      ],
+      "src": "/nix/store/h-app-src",
+      "version": "1.0"
     }
   ],
   "parts": {
@@ -201,6 +244,9 @@
       "vendored": {
         "code": [
           {
+            "files": [
+              "resolv/"
+            ],
             "licenses": [
               "ISC"
             ],

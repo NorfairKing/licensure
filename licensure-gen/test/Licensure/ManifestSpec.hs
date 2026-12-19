@@ -136,7 +136,13 @@ spec = do
             { manifestAudiences =
                 Map.fromList
                   [ ("self-hosters", recipients {audienceOwnSource = OwnSourceReceived}),
-                    ("anyone", recipients {audienceCommercial = CommercialNone})
+                    ( "anyone",
+                      recipients
+                        { audienceCommercial = CommercialNone,
+                          audienceAdvertising = AdvertisingDone,
+                          audienceUserProduct = UserProductIncluded
+                        }
+                    )
                   ],
               manifestActs =
                 Map.fromList
@@ -148,6 +154,16 @@ spec = do
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
                           actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
                           actGenerated = Nothing
+                        }
+                    ),
+                    ( "hosted",
+                      Act
+                        { actRoots = ["/nix/store/h-app-server.drv"],
+                          actDelivery = DeliveryService,
+                          actTo = "anyone" :| [],
+                          actFound = ["/nix/store/h-app-server.drv"],
+                          actClosure = StorePath "/nix/store/h-hosted-closure/store-paths",
+                          actGenerated = Just (StorePath "/nix/store/h-hosted-generated/store-paths")
                         }
                     ),
                     ( "release",
@@ -197,7 +213,7 @@ spec = do
                       packageChanges = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-hashable-1.5")],
                       packageLinkedIn = LinkageLinkedIn,
-                      packageCompiledInto = [],
+                      packageCompiledInto = ["/nix/store/h-other-haskell-program.drv"],
                       packageOurs = OwnershipOthers,
                       packageDistributed = DistributionNotGiven,
                       packageKind = PackageKindHaskell,
@@ -224,6 +240,27 @@ spec = do
                       packageKind = PackageKindCrate,
                       packageCompiler = Nothing,
                       packageDirect = DirectnessIndirect
+                    },
+                  Package
+                    { packageKey = "/nix/store/h-app.drv",
+                      packageName = "app",
+                      packageLinksAgainst = ["/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
+                      packagePropagates = [],
+                      packageCompiledInWith = [],
+                      packageBuiltWith = [],
+                      packageVersion = "1.0",
+                      packageLicenses = [],
+                      packageSource = Just (StorePath "/nix/store/h-app-src"),
+                      packageSources = [StorePath "/nix/store/h-app-src"],
+                      packageChanges = [],
+                      packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1.0")],
+                      packageLinkedIn = LinkageNone,
+                      packageCompiledInto = [],
+                      packageOurs = OwnershipOurs,
+                      packageDistributed = DistributionGiven,
+                      packageKind = PackageKindHaskell,
+                      packageCompiler = Just "/nix/store/h-ghc.drv",
+                      packageDirect = DirectnessIndirect
                     }
                 ],
               manifestParts =
@@ -236,7 +273,7 @@ spec = do
                     ),
                     ("hashable", emptyPartOverride {partOverrideCSources = Just (CSources ["cbits/"] [VendoredSources "xxHash" [LicenseNameBSD2Clause] ["xxHash-0.8.3/"]] ["cbits/win32/"])}),
                     ("memchr", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "Its other users take it under MIT.")}),
-                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC] Nothing] "Its LICENSES file carries every notice of others it holds but this one.")}),
+                    ("glibc", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "The resolver of BIND" [LicenseNameISC] (Just ["resolv/"])] "Its LICENSES file carries every notice of others it holds but this one.")}),
                     ("lgpl", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing (Just Waived) Nothing "We ship it as object files.")}),
                     ("some-web-library", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing (Just Waived) "Its notice is in the documentation we ship, and the users of our service never interact with it.")}),
                     ("QuickCheck", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the tests of aeson take it.")}),
