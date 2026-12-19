@@ -52,7 +52,9 @@
       "userProduct": true
     },
     "self-hosters": {
-      "ourSource": true
+      "advertising": false,
+      "ourSource": true,
+      "userProduct": false
     }
   },
   "cargoMetadata": [

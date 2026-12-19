@@ -9,7 +9,11 @@
   parts.opt-env-conf.sources.reason = "Its src is all it is built from, beside the other parts it is built with.";
   # licensure is distributed to whoever installs it, and its source is
   # published with every release of it.
-  audiences.users.ourSource = true;
+  audiences.users = {
+    ourSource = true;
+    advertising = false;
+    userProduct = false;
+  };
   # How licensure's release meets what its parts' licenses ask that no
   # licenses page can show.
   policy.declared = {

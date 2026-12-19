@@ -15,6 +15,7 @@ module Licensure.License.Obligation
     parseObligation,
     metBySource,
     partOfSource,
+    asksWholeSource,
     Reach (..),
     obligationReach,
     renderOwedObligation,
@@ -24,6 +25,7 @@ module Licensure.License.Obligation
 where
 
 import Autodocodec
+import Control.Applicative ((<|>))
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
@@ -70,6 +72,10 @@ data Sourced
   | -- | Offer its source, and that of what it is part of, to those who use it
     -- over a network.
     SourcedNetworkSource
+  | -- | Make its source available as part of the source of the whole it is
+    -- compiled, loaded or embedded into, whose source code under this license
+    -- in that whole asks for.
+    SourcedInWhole !LicenseName
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity Sourced
@@ -164,6 +170,7 @@ renderObligation = \case
   ObligationSourced sourced -> case sourced of
     SourcedSource -> "source"
     SourcedNetworkSource -> "network-source"
+    SourcedInWhole license -> Text.concat ["source-in-whole ", renderLicenseName license]
   ObligationOfProgram ofProgram -> case ofProgram of
     OfProgramCombinedUnder license -> Text.concat ["combined-under ", renderLicenseName license]
     OfProgramRelinkable -> "relinkable"
@@ -216,7 +223,9 @@ parseObligation = \case
   "distinct-name" -> Just (ObligationAttested AttestedDistinctName)
   "not-sold-alone" -> Just (ObligationAttested AttestedNotSoldAlone)
   "no-endorsement" -> Just (ObligationAttested AttestedNoEndorsement)
-  name -> ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name
+  name ->
+    (ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name)
+      <|> (ObligationSourced . SourcedInWhole . parseLicenseName <$> Text.stripPrefix "source-in-whole " name)
 
 -- [check:ref GoldenObligationTable]
 {-# ANN metBySource ("DisableMutations" :: String) #-}
@@ -257,6 +266,28 @@ partOfSource = \case
     AttestedNotSoldAlone -> False
     AttestedNoEndorsement -> False
 
+-- [check:ref GoldenObligationTable]
+{-# ANN asksWholeSource ("DisableMutations" :: String) #-}
+
+-- | Whether an obligation asks for the source of the whole a part is in, with
+-- the source of every other part in it: that the whole is offered under a
+-- license, as the GPL's is with its source, or that the source of what it is
+-- in is available, as Sleepycat's asks.
+asksWholeSource :: Obligation -> Bool
+asksWholeSource = \case
+  ObligationShown _ -> False
+  ObligationSourced _ -> False
+  ObligationOfProgram ofProgram -> case ofProgram of
+    OfProgramCombinedUnder _ -> True
+    OfProgramWholeSource -> True
+    OfProgramRelinkable -> False
+    OfProgramWholeSourceRedistributable -> False
+    OfProgramModificationPermitted -> False
+    OfProgramReplaceable -> False
+    OfProgramRuntimeNotices -> False
+    OfProgramNoParserGenerator -> False
+  ObligationAttested _ -> False
+
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.
 data Reach
@@ -276,6 +307,7 @@ obligationReach = \case
   ObligationSourced sourced -> case sourced of
     SourcedSource -> ReachPart
     SourcedNetworkSource -> ReachOurs
+    SourcedInWhole _ -> ReachPart
   ObligationOfProgram ofProgram -> case ofProgram of
     OfProgramCombinedUnder _ -> ReachWhole
     OfProgramRelinkable -> ReachOurs
@@ -315,6 +347,7 @@ renderOwedObligation = \case
   ObligationSourced sourced -> case sourced of
     SourcedSource -> "its source"
     SourcedNetworkSource -> "its source, as they use it over a network"
+    SourcedInWhole license -> unwords ["its source, as part of the whole that code under", Text.unpack (renderLicenseName license), "is compiled or loaded into, whose source that license asks for"]
   ObligationOfProgram ofProgram -> case ofProgram of
     OfProgramCombinedUnder license -> unwords ["that the whole of what it is compiled or loaded into is offered under", Text.unpack (renderLicenseName license)]
     OfProgramRelinkable -> "that what it is compiled into can be relinked with a modified version of it"

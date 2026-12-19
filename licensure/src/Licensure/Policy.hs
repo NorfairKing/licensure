@@ -80,8 +80,8 @@ instance HasCodec Audience where
       Audience
         <$> optionalFieldWithOmittedDefaultWith "ourSource" (flag OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
         <*> optionalFieldWithOmittedDefault "delivery" DeliveryCopies "How what an act hands on reaches them, which licensure sets from the act; the manifest leaves it out" .= audienceDelivery
-        <*> optionalFieldWithOmittedDefaultWith "advertising" (flag AdvertisingDone AdvertisingNone) AdvertisingNone "Whether we advertise what is distributed to them" .= audienceAdvertising
-        <*> optionalFieldWithOmittedDefaultWith "userProduct" (flag UserProductIncluded UserProductNone) UserProductNone "Whether they receive it in a consumer product, as the GPL 3 calls a User Product" .= audienceUserProduct
+        <*> requiredFieldWith "advertising" (flag AdvertisingDone AdvertisingNone) "Whether we advertise what is distributed to them; required, because a license with an advertising clause asks more where we do, and nothing can tell" .= audienceAdvertising
+        <*> requiredFieldWith "userProduct" (flag UserProductIncluded UserProductNone) "Whether they receive it in a consumer product, as the GPL 3 calls a User Product; required, because the GPL 3 then asks for installation information, and nothing can tell" .= audienceUserProduct
         <*> optionalFieldWithOmittedDefaultWith "commercial" (flag CommercialUse CommercialNone) CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
 
 -- | A codec of a two-constructor type as a boolean.

@@ -212,7 +212,7 @@ let
 
   # Those the fixtures are distributed to receive the programs, and not
   # their source.
-  audiences.recipients = { };
+  audiences.recipients = { advertising = false; userProduct = false; };
 
   # The fixtures are under no license, so the terms they are offered under are
   # declared here, such as what the LGPL of the libraries they load asks.
@@ -285,7 +285,7 @@ let
     acts.release = { gives = [ pluginApp ]; to = [ "recipients" ]; extraRoots = [ libchained ]; };
     inherit isOurs;
     # Its recipients receive its source too, as the GPL asks.
-    audiences.recipients.ourSource = true;
+    audiences.recipients = { ourSource = true; advertising = false; userProduct = false; };
     policy.declared = { inherit eligibleCompilation; } // fixtureDeclared;
     copyrightHeld = copyrightHeldOf [ pluginApp ];
     parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
@@ -435,8 +435,8 @@ let
       binaries = { gives = [ lgplApp ]; to = [ "customers" ]; extraRoots = [ tool ]; };
     };
     audiences = {
-      developers.ourSource = true;
-      customers = { };
+      developers = { ourSource = true; advertising = false; userProduct = false; };
+      customers = { advertising = false; userProduct = false; };
     };
     policy.declared = policy.declared // declared;
   };
@@ -455,7 +455,7 @@ let
       };
     in
     pkgs.licensure.licenses {
-      audiences.customers = { };
+      audiences.customers = { advertising = false; userProduct = false; };
       acts.release = {
         gives = [ myapp ];
         to = [ "customers" ];
@@ -626,11 +626,14 @@ let
       fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
     };
     # Whether each of these evaluates, which none should: licensure reads no
-    # key it does not know of an audience or an act, as a misspelling makes.
+    # key it does not know of an audience or an act, as a misspelling makes,
+    # and an audience must say whether it is advertised to and receives a
+    # consumer product.
     "rejected/evaluated.json" = pkgs.writeText "evaluated.json" (builtins.toJSON (builtins.mapAttrs (_: drv: (builtins.tryEval drv.drvPath).success) {
       # Each of the others without what it gets wrong, which does evaluate.
       accepted = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
-      audience-key = obligationsOf { packages = [ app ]; audiences.recipients.binaries = true; };
+      audience-key = obligationsOf { packages = [ app ]; audiences.recipients = { advertising = false; userProduct = false; binaries = true; }; };
+      audience-unsaid = obligationsOf { packages = [ app ]; audiences.recipients.userProduct = false; };
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
@@ -647,7 +650,7 @@ let
         };
         to = [ "visitors" ];
       };
-      audiences.visitors = { };
+      audiences.visitors = { advertising = false; userProduct = false; };
       # What the licenses of what the system runs ask where it is used over a
       # network, which no licenses page can show.
       policy = {
@@ -677,7 +680,10 @@ let
         release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };
         library = { gives = [ libdynamic ]; to = [ "readers" ]; };
       };
-      audiences = { recipients = { }; readers = { }; };
+      audiences = {
+        recipients = { advertising = false; userProduct = false; };
+        readers = { advertising = false; userProduct = false; };
+      };
       parts.tool = fixturePart // {
         licenses = [ "MIT" ];
         reason = "Taken under MIT for this check alone.";

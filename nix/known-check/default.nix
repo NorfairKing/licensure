@@ -201,7 +201,7 @@ pkgs.licensure.stages.fulfil {
         to = [ "visitors" ];
       };
     };
-    audiences = selfPolicy.audiences // { visitors = { }; };
+    audiences = selfPolicy.audiences // { visitors = { advertising = false; userProduct = false; }; };
     knownNixos = known.nixos;
     # NixOS builds its CA bundle from nixpkgs' cacert with its own settings, so
     # it is not a package of nixpkgs.

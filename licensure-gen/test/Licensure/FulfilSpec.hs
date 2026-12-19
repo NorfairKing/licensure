@@ -181,6 +181,7 @@ spec = do
                 _ : _ -> Map.singleton "recipients" obligations,
               owedPartChanges = [],
               owedPartVendored = [],
+              owedPartLaterVersions = [],
               owedPartOverridden = []
             }
     let source :: [(Text, ByteString)] -> [(Path Rel File, ByteString)] -> Source
@@ -326,6 +327,13 @@ spec = do
         emptyFulfilments
         noInputs
         `shouldBe` Left [FulfilProblemSourcesUnconfirmed SectionStatic "a"]
+
+    it "ships the sources of a part that owes them as part of the source of a whole, though its own license asks only for its notice" $
+      fulfil
+        (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]])
+        emptyFulfilments {fulfilmentsParts = Map.singleton "a" confirmed}
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("LICENSE", "a license")] [])}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] ["/src/a"] Nothing]}
 
     it "lists every part that owes something, in the section of its use, by name and version, and leaves out the rest" $
       fulfil

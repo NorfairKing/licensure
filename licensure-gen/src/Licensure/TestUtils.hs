@@ -112,6 +112,7 @@ everyObligation =
     ObligationShown ShownChangesSummary,
     ObligationSourced SourcedSource,
     ObligationSourced SourcedNetworkSource,
+    ObligationSourced (SourcedInWhole LicenseNameGPL3Only),
     ObligationOfProgram OfProgramRelinkable,
     ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only),
     ObligationOfProgram OfProgramWholeSource,

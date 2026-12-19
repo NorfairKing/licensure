@@ -275,6 +275,7 @@ spec =
                   owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                   owedPartChanges = [],
                   owedPartVendored = [],
+                  owedPartLaterVersions = [],
                   owedPartOverridden = []
                 }
         let obligations =
@@ -448,6 +449,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   OwedPart
@@ -462,6 +464,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   OwedPart
@@ -476,6 +479,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   OwedPart
@@ -490,6 +494,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     }
                 ]
@@ -978,7 +983,7 @@ spec =
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart :: Text -> Path Rel Dir -> OwedPart
             bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
@@ -997,6 +1002,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = []
                     },
                   OwedPart
@@ -1011,6 +1017,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   OwedPart
@@ -1025,6 +1032,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   OwedPart
@@ -1039,6 +1047,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = overridden
                     },
                   bootPart "rts" [reldir|rts|],
@@ -1201,6 +1210,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = []
                     }
                 ]
@@ -1235,6 +1245,7 @@ spec =
                       owedPartOwedTo = Map.singleton "recipients" [ObligationSourced SourcedSource],
                       owedPartChanges = [],
                       owedPartVendored = [],
+                      owedPartLaterVersions = [],
                       owedPartOverridden = []
                     }
                 ]

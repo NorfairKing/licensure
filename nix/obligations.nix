@@ -79,7 +79,18 @@ let
   only = import ./only.nix;
 
   # [check:ref ManifestFormat] The keys licensure reads of an audience.
-  checkedAudiences = builtins.mapAttrs (name: only "audiences.${name}" [ "ourSource" "advertising" "userProduct" "commercial" ]) audiences;
+  # Whether we advertise to an audience, and whether it receives a consumer
+  # product, change what licenses ask, and nothing can tell either, so an
+  # audience must say both.
+  checkedAudiences = builtins.mapAttrs
+    (name: audience:
+      let
+        checked = only "audiences.${name}" [ "ourSource" "advertising" "userProduct" "commercial" ] audience;
+      in
+      if !(checked ? advertising) then throw "licensure: audiences.${name}: say in its advertising whether we advertise what is distributed to them, true or false"
+      else if !(checked ? userProduct) then throw "licensure: audiences.${name}: say in its userProduct whether they receive it in a consumer product, as the GPL 3 calls a User Product, true or false"
+      else checked)
+    audiences;
   checkedActs = builtins.mapAttrs
     (name: act:
       let

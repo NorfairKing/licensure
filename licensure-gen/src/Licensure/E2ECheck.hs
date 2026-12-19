@@ -217,9 +217,9 @@ spec resultsDir modificationDate = do
       [Map.keys (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
         `shouldBe` [["recipients"]]
 
-    it "refuses a key it does not read of an audience or an act" $ do
+    it "refuses a key it does not read of an audience or an act, and an audience that leaves out a key it must say" $ do
       evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
-      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("ours-name", False), ("policy-key", False)] :: Map.Map Text.Text Bool)
+      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("ours-name", False), ("policy-key", False)] :: Map.Map Text.Text Bool)
 
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]

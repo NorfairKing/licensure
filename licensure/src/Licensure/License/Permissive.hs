@@ -11,6 +11,7 @@ module Licensure.License.Permissive
     bsd2Clause,
     bsd2ClauseViews,
     bsd3Clause,
+    bsd4ClauseUC,
     bzip2106,
     costelloPunycode,
     curl,
@@ -133,6 +134,24 @@ bsd2ClauseViews = noticeLicense LicenseNameBSD2ClauseViews
 
 bsd3Clause :: License
 bsd3Clause = withClauses [noEndorsement "condition 3"] (noticeLicense LicenseNameBSD3Clause)
+
+-- | The original BSD license as the Regents of the University of California
+-- gave it, whose condition 3 asked that advertising acknowledge the
+-- University.
+-- On July 22, 1999 the Regents rescinded that condition, in the letter of
+-- William Hoskins of the University's Office of Technology Licensing
+-- (ftp://ftp.cs.berkeley.edu/pub/4bsd/README.Impt.License.Change):
+-- "Effective immediately, licensees and distributors are no longer required
+-- to include the acknowledgement within advertising materials.
+-- Accordingly, the foregoing paragraph of those BSD Unix files containing it
+-- is hereby deleted in its entirety."
+-- So what is left asks what BSD-3-Clause does, and permits what it covers to
+-- be part of any whole, as that does.
+-- licensure takes what is under this license to be the Regents', as its
+-- text names them; code of another holder under the same text is under
+-- BSD-4-Clause, which an entry's licenses can say.
+bsd4ClauseUC :: License
+bsd4ClauseUC = withClauses [clause "conditions 1 and 2" conveyed (obliges (ObligationShown ShownNotice)), noEndorsement "condition 4"] (unconditional LicenseNameBSD4ClauseUC)
 
 -- | The license of bzip2, which also asks that altered versions of its
 -- source are plainly marked as such.

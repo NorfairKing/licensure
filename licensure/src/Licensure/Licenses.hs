@@ -9,6 +9,7 @@ module Licensure.Licenses
     declaredLicense,
     Refusal (..),
     combinationRefusal,
+    ownVersionRefusal,
   )
 where
 
@@ -177,10 +178,31 @@ data Refusal = Refusal
 -- under, in that form, permits one of the versions the whole may be offered
 -- under.
 combinationRefusal :: Policy -> Form -> LicenseName -> LicenseName -> Maybe Refusal
-combinationRefusal policy form name target =
-  let versionsOf :: LicenseName -> [LicenseName]
-      versionsOf license = license : licenseVersions (licenseUnder policy license)
-      wholeVersions = versionsOf target
+combinationRefusal policy = refusalAmong (\license -> license : licenseVersions (licenseUnder policy license)) policy
+
+-- | Why code under one license, in a form, may not be part of a whole offered
+-- under another, as 'combinationRefusal' says, but taking each license only
+-- in its own version, without the later versions it may be used under
+-- instead.
+ownVersionRefusal :: Policy -> Form -> LicenseName -> LicenseName -> Maybe Refusal
+ownVersionRefusal policy = refusalAmong (ownVersions policy) policy
+
+-- | The names of a license that say what it says: itself, and the versions it
+-- may be used under instead that differ only in their names, such as the
+-- "only" license of an "or later" license's own version.
+ownVersions :: Policy -> LicenseName -> [LicenseName]
+ownVersions policy name =
+  let license = licenseUnder policy name
+   in name : filter (sameTerms license . licenseUnder policy) (licenseVersions license)
+
+-- [check:ref GoldenLicenseRefusals]
+{-# ANN refusalAmong ("DisableMutations" :: String) #-}
+
+-- | Why code under one license, in a form, may not be part of a whole offered
+-- under another, taking each license to be usable under the versions given.
+refusalAmong :: (LicenseName -> [LicenseName]) -> Policy -> Form -> LicenseName -> LicenseName -> Maybe Refusal
+refusalAmong versionsOf policy form name target =
+  let wholeVersions = versionsOf target
       -- An exception only adds permissions to the license it is an exception
       -- to, so what it covers may be used under that license without it.
       usedUnder =

@@ -75,8 +75,9 @@ program of yours that holds no code of others:
     in
     {
       checks.x86_64-linux.licenses = pkgs.licensure.licenses {
-        # Those who receive what you distribute.
-        audiences.customers = { };
+        # Those who receive what you distribute, whom you do not advertise
+        # it to, and who do not receive it in a consumer device.
+        audiences.customers = { advertising = false; userProduct = false; };
         # What you hand on, and to whom.
         acts.release = {
           gives = [ myapp ];
@@ -127,13 +128,14 @@ Every argument, with its default:
 ```nix
 licenses = pkgs.licensure.licenses {
   # Those we give what is distributed, by a name of our choosing, with what
-  # else each receives and how it uses what it is given; all but commercial
-  # default to false.
+  # else each receives and how it uses what it is given.
+  # Each must say advertising and userProduct, which change what licenses
+  # ask and which nothing can tell; ourSource defaults to false.
   audiences = {
     customers = {
       ourSource = true;    # receives the source of what is ours
-      advertising = false; # we advertise what is distributed to them
-      userProduct = false; # receives it in a consumer device (GPL 3)
+      advertising = false; # we advertise what is distributed to them (required)
+      userProduct = false; # receives it in a consumer device, as the GPL 3 says (required)
       # We charge them for what is distributed, or use it in commerce
       # towards them, which some licenses permit only under conditions,
       # such as the Artistic licenses' on charging for what they cover.
@@ -141,8 +143,8 @@ licenses = pkgs.licensure.licenses {
       # it is not, rather than passing where it should not.
       commercial = true;
     };
-    mirrors.commercial = false;
-    visitors = { };
+    mirrors = { advertising = false; userProduct = false; commercial = false; };
+    visitors = { advertising = false; userProduct = false; };
   };
 
   # What we do with what is distributed, and for whom, by a name of our
@@ -487,13 +489,17 @@ builds, says why each part owes what it owes, for whoever reviews it:
 ```
 
 with `<owed>` being
-`{ "name", "version", "use", "form", "licenses", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
+`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
 
 - `use`: how it ends up in what is distributed, as the keys of
   `licenses.json` name it.
 - `form`: in which form it is in what is distributed: `source`, `object` or
   `both`.
 - `licenses`: the licenses it is used under, all of which apply.
+- `laterVersions`: the later versions of its licenses whose obligations it
+  owes, where the whole it is part of may be offered only under them, such as
+  `["GPL-3.0-only"]` for code under the GPL 2 or later combined with code
+  under Apache 2.0, which the GPL 2 does not permit.
 - `chosenFrom`: where its licenses leave a choice, the expression that
   `licenses` was chosen from, such as `{ "or": ["Unlicense", "MIT"] }`.
 - `source`: the store path its license files are in.
@@ -533,6 +539,23 @@ of a copy.
 - A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
   its own, so that is not owed.
+- Where a license of a part in the whole asks for the source of the whole,
+  as the GPL, the AGPL, the EUPL and Sleepycat do, every other part of others
+  in it owes its source too, as `source-in-whole` and that license in its
+  `owedTo`, so that the licenses page lists its sources, and its entry's
+  `sources` must say they are all of it.
+  That leaves out a part that is only in source form towards those given
+  copies, and what the GPL calls System Libraries, which licensure takes to
+  be the runtime of GCC and the boot libraries of GHC; the C library owes its
+  source under its own license.
+  The LGPL asks for no more of the whole than what relinking needs.
+- A part under a license that lets it be used under later versions, such as
+  the GPL 2 or later, owes what its own version asks where the whole may be
+  offered under that version.
+  Where the other licenses in the whole permit only a later one, as Apache
+  2.0 permits the GPL 3 and not the GPL 2, it owes what that later version
+  asks, such as the GPL 3's installation information for a consumer product,
+  and `obligations.json` lists that version in its `laterVersions`.
 
 ## What a pass depends on
 
@@ -581,7 +604,9 @@ It does not check:
   program of others, or the runtime of its compiler, which it does check of
   what is ours and of what an act gives itself;
 - whether the authors of a program of others may combine it with what it
-  compiles in or loads, which is theirs to answer;
+  compiles in or loads, which is theirs to answer, nor, where its license
+  asks for the source of all of it, as the GPL does, the source of what it
+  compiles in under a license that does not ask for its own;
 - that those an act runs something for use all of it over a network:
   licensure takes every audience in its to to do so, unless a part's entry
   says they never interact with it;

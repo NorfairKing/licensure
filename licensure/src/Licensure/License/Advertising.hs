@@ -8,7 +8,6 @@
 -- the GPL permits.
 module Licensure.License.Advertising
   ( bsd4Clause,
-    bsd4ClauseUC,
     bsd43Tahoe,
     openSSL,
     rsaMD,
@@ -43,15 +42,19 @@ advertisingLicense name noticeCitation advertisingCitation endorsementCitation =
 bsd4Clause :: License
 bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "condition 3" "condition 4"
 
-bsd4ClauseUC :: License
-bsd4ClauseUC = advertisingLicense LicenseNameBSD4ClauseUC "conditions 1 and 2" "condition 3" "condition 4"
-
 -- | The license of 4.3BSD Tahoe, which grants redistribution and use, but
 -- not modification.
 -- It asks that documentation and other materials related to that
 -- acknowledge the University of California.
 -- licensure takes those to be the materials of everyone who receives or uses
 -- what it covers.
+-- Its copyright is the Regents' too, but their rescission of 1999, which
+-- BSD-4-Clause-UC no longer asks the acknowledgement in advertising for,
+-- quotes condition 3 of the four-clause license and deletes "the foregoing
+-- paragraph": that paragraph and its acknowledgement, which this text does
+-- not hold.
+-- So licensure keeps every condition of this text, including that it grants
+-- no modification, which the letter does not touch either.
 bsd43Tahoe :: License
 bsd43Tahoe =
   License

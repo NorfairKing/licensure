@@ -41,6 +41,7 @@ spec = do
                   owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                   owedPartChanges = [],
                   owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                  owedPartLaterVersions = [],
                   owedPartOverridden = [Overridden "cSources" Nothing]
                 },
               OwedPart
@@ -55,6 +56,7 @@ spec = do
                   owedPartOwedTo = Map.fromList [("self-hosters", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [],
+                  owedPartLaterVersions = [LicenseNameLGPL3Only],
                   owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
                 },
               OwedPart
@@ -69,6 +71,7 @@ spec = do
                   owedPartOwedTo = Map.empty,
                   owedPartChanges = [],
                   owedPartVendored = [],
+                  owedPartLaterVersions = [],
                   owedPartOverridden = []
                 }
             ]
