@@ -1,17 +1,19 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | The second stage: for every obligation the first stage found, what
--- fulfils it, and so what a licenses page lists.
--- It fails on every obligation nothing fulfils, reporting every problem at
--- once.
+-- | The second stage: what fulfils each obligation the first stage found, and
+-- so what a licenses page lists.
+-- It fails where an obligation is unmet or a fulfilment is stale, and reports
+-- every problem at once.
 --
--- Only the files at the root of a source count as its license files: one
--- further down is one the source vendors along with something else, whose
--- notice a fulfilment of the vendored code points at.
+-- Only the files at the root of a source are candidate license files.
+-- A file further down usually belongs to vendored code, so it counts only
+-- where a fulfilment names it.
 -- A fulfilment must choose which of them make the notice wherever one file
 -- cannot be assumed to: where there are several different ones, and where
 -- the part is under several licenses, or under licenses someone overrode.
+-- Where its licenses were a choice and every license file is named for one it
+-- is used under, those files are its notice without a choice.
 module Licensure.Fulfil
   ( FulfilInputs (..),
     Source (..),
@@ -57,7 +59,8 @@ import Path
 data FulfilInputs = FulfilInputs
   { -- | By the store path of each source.
     fulfilInputsSources :: !(Map StorePath Source),
-    -- | The standard license texts that vendored code asks for and exist.
+    -- | The standard license texts that fulfilments of vendored code name, of
+    -- those that exist.
     fulfilInputsSpdxTexts :: !(Map LicenseName SB.ByteString),
     -- | The notices given outright, by their store path.
     fulfilInputsTexts :: !(Map StorePath SB.ByteString),
@@ -69,8 +72,9 @@ data FulfilInputs = FulfilInputs
 
 data Source = Source
   { sourceRootFiles :: ![(Text, SB.ByteString)],
-    -- | The files that its fulfilment and those of the code of others it
-    -- holds name and that exist, by their path inside the source.
+    -- | The files that the part's fulfilment, or that of code it vendors,
+    -- names, by their path inside the source.
+    -- A named file that does not exist is absent.
     sourceNamedFiles :: !(Map (Path Rel File) SB.ByteString)
   }
   deriving (Show, Eq)
@@ -108,13 +112,14 @@ fulfil obligations fulfilments inputs =
               }
         _ -> Left problems
 
--- | The user's fulfilment of a part, or else how licensure knows it is
--- fulfilled, each by the part's name and version, as name@version, or else
--- by its name, because parts of one name can need different fulfilments,
--- such as a C library and a Haskell library of the same name.
--- Each of its notice, its sources and the notices of the code it vendors
--- that the user's says replaces what licensure knows of that, and the rest
--- of what licensure knows stays; beside it is what the user wrote alone.
+-- | The fulfilment in effect for a part, and beside it the user's own.
+-- Each is looked up by the part's name and version, as name@version, or else
+-- by its name alone where that fulfilment covers this version, because parts
+-- of one name can need different fulfilments, such as a C library and a
+-- Haskell library of the same name.
+-- Where the user says anything of the notice, their notice replaces
+-- licensure's whole; their sources, and their vendored notices as a whole,
+-- replace licensure's where they give any.
 fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Fulfilment)
 fulfilmentFor fulfilments name version =
   let lookupIn :: Map Text Fulfilment -> Fulfilment
@@ -175,8 +180,9 @@ fulfilPart inputs date (fulfilment, user) part =
           any (`elem` expressionLeaves chosenFrom) namedFor,
           not (any (`elem` owedPartLicenses part) namedFor)
         ]
-      -- Those left, but for those excluded, that are all named for licenses it
-      -- is used under are its notice, without anyone choosing them.
+      -- Where its licenses left a choice and every license file at its root
+      -- that is not excluded is named for a license it is used under, those
+      -- files are its notice without anyone choosing them.
       namedForChosen =
         case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` excluded] of
           files@(_ : _)
@@ -253,9 +259,9 @@ fulfilPart inputs date (fulfilment, user) part =
               }
         (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
 
--- | What the licenses of a part, and of the code of others it holds, ask of
--- the changes made to it, and only that, from the records of them, where they
--- ask anything.
+-- | What of the changes made to a part its licenses, or those of the code it
+-- vendors, ask to be shown, taken from the records of those changes.
+-- Nothing where they ask nothing.
 changesFor :: FulfilInputs -> Maybe ChangesDate -> OwedPart -> Either [FulfilProblem] (Maybe Changes)
 changesFor inputs date part =
   let owed = concat (concatMap Map.elems (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part)))
@@ -284,8 +290,8 @@ changesFor inputs date part =
                         }
                   )
 
--- | The files that a record says the hooks of a build changed without a
--- patch, or every file it lists where which those are is not known.
+-- | The files a record says the build changed without a patch, or every file
+-- it lists where the record does not say which those are.
 editedFiles :: RecordedChanges -> [Text]
 editedFiles recorded =
   let record = recordedChangesRecord recorded
@@ -303,9 +309,9 @@ editsShown recorded =
       file `elem` editedFiles recorded
     ]
 
--- | A brief summary of the changes a record lists: the names of the patches
--- applied, and the files edited without a patch, or where which those are is
--- not known, every file changed.
+-- | A brief summary of the changes a record lists: the patches applied, and
+-- the files edited without a patch, or every file changed where the record
+-- does not say which were edited.
 summariseChanges :: ChangesRecord -> Text
 summariseChanges record =
   let listed :: [Text] -> String
@@ -327,8 +333,10 @@ data PartNotice
   | PartNoticeNone
   deriving (Eq)
 
--- | The notice of code a part vendors, which the part's must hold where no
--- file of its own is given.
+-- | The notice of code a part vendors, from the files and texts its
+-- fulfilment names.
+-- Where that says the notice is among the part's own license files, the part
+-- must have a notice.
 vendoredPart :: FulfilInputs -> Text -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
 vendoredPart inputs name source partNotice vendoredFulfilment code =
   let part = owedVendoredName code
@@ -399,8 +407,8 @@ noticeComment contents =
         [] -> Nothing
         comments -> Just (Text.intercalate "\n" comments)
 
--- | Whether which license files make a part's notice must be chosen even
--- where its source holds only one.
+-- | Whether a fulfilment must choose a part's license files even where its
+-- source holds only one.
 data LicenseFilesChoice
   = -- | Its licenses are several, or were overridden, so one file cannot be
     -- assumed to be the notice of all of them.
@@ -408,9 +416,9 @@ data LicenseFilesChoice
   | LicenseFilesChoiceIfSeveral
   deriving (Eq)
 
--- | The notice in the license files of a source, given which of them a
--- fulfilment chose, if it chose, and which it excluded, out of the files at its
--- root and those below it that it chose, by their paths inside it.
+-- | The notice in a source's license files, given the files at its root and
+-- those below it that a fulfilment chose, by their paths inside it, and which
+-- files it chose, if any, and excluded.
 -- Several files are shown one after the other, a blank line apart.
 -- Files that differ only in their whitespace and digits, such as one license
 -- twice with different copyright years, count as one.
@@ -472,10 +480,11 @@ isLicenseFile file =
    in any (`isInfixOf` upper) ["LICEN", "COPYING", "COPYRIGHT", "NOTICE"]
         && not (any (`isSuffixOf` upper) [".C", ".H", ".PL", ".PM", ".SH", ".IN", ".AM", ".NIX", ".PY", ".JS", ".TS", ".RS", ".GO", ".HS", ".RB", ".JAVA", ".CABAL"])
 
+-- [check:tag BelowRoot] The nix extraction of license files a fulfilment
+-- names below the root of a source uses this same rule, so keep the two in
+-- step.
+
 -- | Whether a file of a source, by its path inside it, is below its root.
--- [check:tag BelowRoot] nix/fulfil.nix extracts a license file that a
--- fulfilment names below the root of a source by the same rule, so keep the
--- two in step.
 isBelowRoot :: Text -> Bool
 isBelowRoot = Text.isInfixOf "/"
 
@@ -483,7 +492,8 @@ owesAnything :: OwedPart -> Bool
 owesAnything part = owesNotice (owedPartOwedTo part) || owesSource part || any (owesNotice . owedVendoredOwedTo) (owedPartVendored part) || owesChanges part
 
 -- | Whether any audience is owed anything of the changes made to a part, for
--- itself or for the code of others it holds, which they are made to as well.
+-- itself or for code it vendors, since changes to the part are changes to
+-- that code too.
 owesChanges :: OwedPart -> Bool
 owesChanges part = any (any (any aboutChanges)) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
@@ -510,20 +520,21 @@ owesNotice = any (ObligationShown ShownNotice `elem`)
 owesSource :: OwedPart -> Bool
 owesSource part = any (any (any metBySource)) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
--- | The fulfilments that match nothing owed any more.
+-- | The user's fulfilments that match no part owing anything any more, and
+-- the vendored entries of the rest that match no code those parts vendor.
 staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]
 staleFulfilmentProblems obligations fulfilments =
   let user = fulfilmentsParts fulfilments
       -- The user's fulfilment a part takes: that of its name and version,
-      -- or else that of its name.
+      -- or else that of its name, where that covers its version.
       keyOf :: OwedPart -> Maybe Text
       keyOf part =
         let versioned = versionedKey (owedPartName part) (owedPartVersion part)
          in if Map.member versioned user
               then Just versioned
               else owedPartName part <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (owedPartName part) user)
-      -- What every part that takes a fulfilment vendors, because one
-      -- fulfilment is about all of them.
+      -- Several parts can take one fulfilment, so a vendored entry is stale
+      -- only where none of them vendors that code.
       vendoredByKey :: Map Text (Set.Set Text)
       vendoredByKey =
         Map.fromListWith
@@ -584,13 +595,13 @@ renderFulfilProblem = \case
   FulfilProblemChoiceUnneeded name ->
     unwords [concat [Text.unpack name, ":"], "license files are chosen, but its source holds at most one, so the choice can go."]
   FulfilProblemChoiceMissing name file candidates ->
-    unwords [concat [Text.unpack name, ":"], "the chosen license file", Text.unpack file, "is not at the root of its source, which holds:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack name, ":"], "the chosen license file", Text.unpack file, "is not in its source; the license files at its root are:", unwords (map Text.unpack candidates)]
   FulfilProblemStale name ->
     unwords [concat [Text.unpack name, ":"], "its entry says how what it owes is met, but it owes nothing any more, so that can go."]
   FulfilProblemStaleVendored name part ->
     unwords [concat [Text.unpack name, ":"], "its entry says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
   FulfilProblemNoNotice name ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but the root of its source holds no license file, so give its notice as a text in its entry, or override its obligations if none is owed."]
+    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but no license file at the root of its source makes its notice, so give its notice as a text in its entry, or override its obligations if none is owed."]
   FulfilProblemNoVendoredNotice name part ->
     unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
   FulfilProblemNoPartTextForVendored name part ->

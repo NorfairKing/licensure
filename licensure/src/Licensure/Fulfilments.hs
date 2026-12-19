@@ -2,10 +2,11 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | What the second stage is handed besides the obligations: how the user
--- says an obligation is fulfilled where licensure cannot tell.
+-- | What the second stage is handed besides the obligations: how the user,
+-- or licensure's own knowledge, says an obligation is fulfilled where
+-- licensure cannot tell from the sources.
 -- Only the builder in this repository writes it, always from the same
--- revision, so it is no public format.
+-- revision, so it is not a public format.
 module Licensure.Fulfilments
   ( Fulfilments (..),
     Fulfilment (..),
@@ -38,8 +39,8 @@ data Fulfilments = Fulfilments
     -- | How licensure knows the obligations of parts that many users
     -- distribute are fulfilled, by their name, for those the user gives no
     -- fulfilment of their own.
-    -- It need not be about any part this user distributes, so no entry of it
-    -- is ever stale.
+    -- It need not be about any part this user distributes, so licensure never
+    -- reports an entry of it as stale.
     fulfilmentsKnown :: !(Map Text Fulfilment),
     -- | The date by which every change made to a part before it was built was
     -- made, which some licenses ask for, where it is known.
@@ -74,11 +75,13 @@ relFileCodec = bimapCodec (\s -> maybe (Left (unwords ["Not a relative file:", s
 data Fulfilment = Fulfilment
   { -- | The versions of the part it is about, if not all.
     fulfilmentVersions :: !(Maybe [Text]),
-    -- | Which of the license files of its source make its notice, by their
-    -- paths inside it: of those at its root, where it holds several
-    -- different ones, or where its licenses are several or were overridden,
-    -- so that no one file can be assumed to be the notice of all of them;
-    -- and those below its root, where those at its root are not all of it.
+    -- | Which license files of its source make its notice, by their paths
+    -- inside it.
+    -- Needed for files at its root when it holds several different ones, or
+    -- when its licenses are several or were overridden, because then no one
+    -- file can be assumed to be the notice of all of them.
+    -- Needed for files below its root when those at the root are not the
+    -- whole notice.
     fulfilmentLicenseFiles :: !(Maybe [Text]),
     -- | Which of the license files at the root of its source are not about
     -- what is distributed, such as those of its programs where only its
@@ -125,8 +128,8 @@ fulfilmentCodec =
       <*> optionalFieldWithOmittedDefault "vendored" mempty "Where the notices of the code it vendors are" .= fulfilmentVendored
       <*> optionalField "reason" "Why" .= fulfilmentReason
 
--- | That the source of a part is complete, as someone who looked judged, so
--- it says why: licensure only knows what nixpkgs builds it from.
+-- | A judgement, with a reason, that the source of a part is complete.
+-- licensure only knows what nixpkgs builds it from, so someone has to look.
 data SourcesFulfilment = SourcesFulfilment
   { -- | Its source, where nixpkgs' src and patches are not all of it.
     sourcesFulfilmentPaths :: !(Maybe [StorePath]),
@@ -148,10 +151,10 @@ sourcesFulfilmentCodec =
       <$> optionalField "paths" "Its source, where nixpkgs' src and patches are not all of it" .= sourcesFulfilmentPaths
       <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
--- | Where the notice of code of another project is, inside the source of the
--- library that vendors it: whole files, every comment about its copyright
--- of source files, and the standard texts of licenses a notice only names.
--- Or else among the license files of the part that vendors it.
+-- | Where the notice of code of another project is: whole files inside the
+-- source of the part that vendors it, the copyright comments of source files
+-- there, standard license texts a notice only names, files given outright,
+-- or the license files of the part that vendors it.
 data VendoredFulfilment = VendoredFulfilment
   { vendoredFulfilmentLicenseFiles :: ![Path Rel File],
     vendoredFulfilmentNoticeFiles :: ![Path Rel File],
