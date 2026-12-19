@@ -139,7 +139,11 @@ let
     "pubspecLock"
     "nugetDeps"
   ];
-  changesRecordsOf = pkg: lib.optionals (changes.hasSource pkg) [ "${changes.changesOf pkg}" "${changes.lateChangesOf pkg}" ];
+  # Only a package that mkDerivation builds can be overridden to run its
+  # unpack and patch phases alone.
+  changesRecordsOf = pkg:
+    lib.optional (changes.hasSource pkg && pkg ? overrideAttrs) "${changes.changesOf pkg}"
+    ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
 
   # [check:ref ManifestFormat]
   packageOf = it:
