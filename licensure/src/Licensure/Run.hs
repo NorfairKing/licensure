@@ -483,8 +483,9 @@ isForeign file =
     (fileExtension file)
 
 -- | What the second stage reads from the disk for the fulfilments in effect:
--- the root files of every part's source, the files below the root that those
--- fulfilments name, the standard texts and notices given outright that they
+-- the license files at the root of every part's source and the files there
+-- that those fulfilments name or exclude, the files below the root that they
+-- name, the standard texts and notices given outright that they
 -- name, and the records of changes the parts list.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
@@ -501,11 +502,18 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
                   | vendored <- Map.elems (fulfilmentVendored fulfilment)
                   ]
               ]
-  let sourcesByPath = Map.fromListWith (++) [(source, namedFilesOf part) | part <- unObligations obligations, Just source <- [owedPartSource part]]
-  sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, fulfilmentFiles) -> do
+  -- The files at the root that a fulfilment names, of any name.
+  let rootNamesOf :: OwedPart -> Set Text
+      rootNamesOf part =
+        let fulfilment = fulfilmentOf part
+         in Set.fromList ([path | Just files <- [fulfilmentLicenseFiles fulfilment], path <- files, not (isBelowRoot path)] ++ fulfilmentExcludedLicenseFiles fulfilment)
+  let sourcesByPath = Map.fromListWith (<>) [(source, (namedFilesOf part, rootNamesOf part)) | part <- unObligations obligations, Just source <- [owedPartSource part]]
+  sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, (fulfilmentFiles, rootNames)) -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> do
-      rootFiles <- readRootFiles root
+      -- Only these are read, because a root file can be large, such as a
+      -- package that tar cannot unpack, which is kept whole.
+      rootFiles <- readRootFiles (\name -> isLicenseFile name || Set.member name rootNames) root
       namedContents <- forM fulfilmentFiles $ \file -> fmap ((,) file) <$> readFileIfExists (root </> file)
       pure
         ( source,
@@ -561,14 +569,14 @@ sourceRoot sourcesDir source =
             Just _ -> pure (Just dir)
             Nothing -> storeDirectory
 
--- | The files at the root of a source with their contents, by name rather
--- than in the order the file system lists them.
+-- | The files at the root of a source whose names are wanted, with their
+-- contents, by name rather than in the order the file system lists them.
 -- A link to nothing, such as one that leads out of the source, is left out.
-readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
-readRootFiles root = do
+readRootFiles :: (Text -> Bool) -> Path Abs Dir -> IO [(Text, SB.ByteString)]
+readRootFiles wanted root = do
   (_, files) <- listDir root
   fmap catMaybes $
-    forM (sortOn filename files) $ \file ->
+    forM (sortOn filename [file | file <- files, wanted (Text.pack (toFilePath (filename file)))]) $ \file ->
       fmap ((,) (Text.pack (toFilePath (filename file)))) <$> readFileIfExists file
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)

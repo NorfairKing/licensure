@@ -219,7 +219,7 @@ spec =
             }
 
     describe "gatherFulfilInputs" $
-      it "reads the root files that are there and named files of every unpacked source, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
+      it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         let record = tmp </> [reldir|store/h-a-changes|]
         ensureDir (record </> [reldir|diffs|])
         writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
@@ -236,10 +236,13 @@ spec =
         let notOneDirectory = sourcesDir </> [reldir|h-c-src|]
         ensureDir (notOneDirectory </> [reldir|sub|])
         writeFile (fromAbsFile (notOneDirectory </> [relfile|COPYING|])) "c license"
+        writeFile (fromAbsFile (notOneDirectory </> [relfile|HISTORY|])) "history"
+        writeFile (fromAbsFile (notOneDirectory </> [relfile|c-1.deb|])) "a package too large to read whole"
         let unpackedDir = sourcesDir </> [reldir|h-b-src|]
         ensureDir unpackedDir
         writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
         writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
+        writeFile (fromAbsFile (unpackedDir </> [relfile|AUTHORS|])) "authors"
         -- A license file at the root that links to a file the source does not
         -- hold.
         createFileLink [relfile|doc/LICENSE|] (unpackedDir </> [relfile|LICENSE|])
@@ -291,7 +294,8 @@ spec =
                   fulfilmentsParts =
                     Map.fromList
                       [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] VendoredNoticeSeparate)]}),
-                        ("b", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "doc/COPYING.LGPL", "doc/missing"]}),
+                        ("b", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "AUTHORS", "doc/COPYING.LGPL", "doc/missing"]}),
+                        ("c", emptyFulfilment {fulfilmentExcludedLicenseFiles = ["HISTORY"]}),
                         ("bulma", emptyFulfilment {fulfilmentText = Just (storePath givenFile)}),
                         ("elsewhere", emptyFulfilment {fulfilmentText = Just (StorePath "/nowhere")}),
                         ("owes-nothing", emptyFulfilment {fulfilmentText = Just (storePath givenOtherFile)})
@@ -310,7 +314,7 @@ spec =
                 Map.fromList
                   [ ( StorePath "/nix/store/h-a-1.tar.gz",
                       Source
-                        { sourceRootFiles = [("LICENSE", "a license"), ("w.c", "/* Copyright w */")],
+                        { sourceRootFiles = [("LICENSE", "a license")],
                           sourceNamedFiles =
                             Map.fromList
                               [ ([relfile|v/LICENSE|], "v license"),
@@ -321,13 +325,13 @@ spec =
                     ),
                     ( StorePath "/nix/store/h-c-src",
                       Source
-                        { sourceRootFiles = [("COPYING", "c license")],
+                        { sourceRootFiles = [("COPYING", "c license"), ("HISTORY", "history")],
                           sourceNamedFiles = Map.empty
                         }
                     ),
                     ( StorePath "/nix/store/h-b-src",
                       Source
-                        { sourceRootFiles = [("COPYING", "b license"), ("README", "read me")],
+                        { sourceRootFiles = [("AUTHORS", "authors"), ("COPYING", "b license")],
                           sourceNamedFiles = Map.singleton [relfile|doc/COPYING.LGPL|] "b lgpl"
                         }
                     )
