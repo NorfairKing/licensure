@@ -103,7 +103,7 @@ spec = do
             `shouldBe` [unresolved, fromGit]
 
   describe "buildScriptCrates" $
-    it "takes the vendored crates that the build scripts of the workspace and of the crates compiled in depend on, through normal dependencies, but not procedural macros, tests, what only a build script of those depends on, nor what is compiled in anyway" $
+    it "takes the vendored crates that the build scripts of the workspace and of the crates compiled in depend on, through normal dependencies, but not procedural macros, tests, what only a build script of those depends on, even one with a build script of its own, crates of the Rust package's own source, nor what is compiled in anyway" $
       buildScriptCrates
         Metadata
           { metadataPackages =
@@ -117,17 +117,21 @@ spec = do
                 vendored "plain-build",
                 vendored "dev-of-build",
                 crate "macro" "macro" (Just "MIT") [["proc-macro"]] (Just (StorePath "/nix/store/h-macro")),
-                vendored "beyond-script"
+                vendored "beyond-script",
+                (vendored "scripted-src") {metadataPackageTargetKinds = [["lib"], ["custom-build"]]},
+                vendored "beyond-scripted-src",
+                crate "local-build" "local-build" Nothing [["lib"]] Nothing
               ],
             metadataWorkspaceMembers = ["app"],
             metadataNodes =
               [ node "app" [("sys", [Nothing]), ("plain", [Nothing]), ("both", [Nothing]), ("app-src", [Just "build"])],
-                node "sys" [("lua-src", [Just "build"]), ("both", [Just "build"]), ("macro", [Just "build"])],
+                node "sys" [("lua-src", [Just "build"]), ("both", [Just "build"]), ("macro", [Just "build"]), ("scripted-src", [Just "build"]), ("local-build", [Just "build"])],
+                node "scripted-src" [("beyond-scripted-src", [Just "build"])],
                 node "plain" [("plain-build", [Just "build"])],
                 node "lua-src" [("behind-src", [Nothing]), ("dev-of-build", [Just "dev"]), ("beyond-script", [Just "build"])]
               ]
           }
-        `shouldBe` [vendored "lua-src", vendored "behind-src", vendored "app-src"]
+        `shouldBe` [vendored "lua-src", vendored "behind-src", vendored "app-src", (vendored "scripted-src") {metadataPackageTargetKinds = [["lib"], ["custom-build"]]}]
 
   describe "withCrates" $ do
     let rust =
