@@ -39,6 +39,7 @@ a: it is said to be opaque, but it vendors no dependencies that licensure knows 
 a: what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why.
 a: what is distributed links against it, and it is in the runtime closure without being loaded, and holds no shared library, so it may be compiled in, or only shipped; say in its use which, saying why.
 a: what is distributed links against it, and it is in the runtime closure without being loaded, so it may be compiled in, or loaded with dlopen, or both; say in its use which, saying why.
+a: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.
 a: it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown.
 a: more than one package of version 1 is found, under different licenses, so say in its licenses which apply.
 a: its source could not be read, so what it compiles besides Haskell or Rust is unknown.

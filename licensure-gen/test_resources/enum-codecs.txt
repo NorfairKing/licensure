@@ -5,6 +5,7 @@ UseNone: "\"none\"" reads back as Right UseNone
 PackageKindNix: "\"nix\"" reads back as Right PackageKindNix
 PackageKindHaskell: "\"haskell\"" reads back as Right PackageKindHaskell
 PackageKindCrate: "\"crate\"" reads back as Right PackageKindCrate
+PackageKindBuildCrate: "\"build-crate\"" reads back as Right PackageKindBuildCrate
 PackageKindBoot: "\"boot\"" reads back as Right PackageKindBoot
 FormObject: "\"object\"" reads back as Right FormObject
 FormSource: "\"source\"" reads back as Right FormSource

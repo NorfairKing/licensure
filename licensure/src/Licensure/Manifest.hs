@@ -399,6 +399,10 @@ data PackageKind
   | -- | A Rust crate that a Rust package vendors, whose build script may
     -- compile any foreign file of its source.
     PackageKindCrate
+  | -- | A Rust crate that a Rust package vendors but only build scripts
+    -- depend on, which runs only while compiling, but whose foreign files the
+    -- build script of a crate compiled in may compile.
+    PackageKindBuildCrate
   | -- | A boot library of GHC, which GHC compiles into whatever links against
     -- it from archives of its own, and whose cabal file says which foreign
     -- sources it compiles.
@@ -418,6 +422,7 @@ packageKindCodec =
     ( (PackageKindNix, "nix")
         :| [ (PackageKindHaskell, "haskell"),
              (PackageKindCrate, "crate"),
+             (PackageKindBuildCrate, "build-crate"),
              (PackageKindBoot, "boot")
            ]
     )

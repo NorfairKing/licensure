@@ -486,6 +486,20 @@ in
     markdown-unlit.use = { is = "none"; reason = "It only turns documentation into test suites."; };
     clippy.use = { is = "none"; reason = "It only lints the crates of what it builds."; };
 
+    # Crates that only build scripts depend on, whose sources hold foreign
+    # files, of which licensure cannot tell whether a build script compiles
+    # them in.
+    # What each is for decides that, whatever its version.
+    cc.use = { is = "none"; reason = "Build scripts only run the C compiler with it; its one C file only tells it which compiler that is."; };
+    ar_archive_writer.use = { is = "none"; reason = "Build scripts only write static archives with it; its one foreign file is a module definition its tests read."; };
+    # bindgen, which generates Rust bindings to C headers while compiling,
+    # depends on these.
+    cexpr.use = { is = "none"; reason = "Build scripts only parse the expressions of C headers with it; its foreign files are headers its tests read."; };
+    clang-sys.use = { is = "none"; reason = "Build scripts only load libclang with it to read C headers; its one foreign file is a header its tests read."; };
+    lua-src.use = { is = "static"; reason = "It is the Lua that the build script of mlua-sys, with its vendored feature, compiles into a static library linked into what it builds."; };
+    luajit-src.use = { is = "static"; reason = "It is the LuaJIT that the build script of mlua-sys, with its vendored feature, compiles into a static library linked into what it builds."; };
+    openssl-src.use = { is = "static"; reason = "It is the OpenSSL that the build script of openssl-sys, with its vendored feature, compiles into static libraries linked into what it builds."; };
+
     # Generators of code, whose output holds code of their own.
     bison = {
       versions = [ "3.8.2" ];

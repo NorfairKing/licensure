@@ -72,7 +72,7 @@ spec = do
        in pureGoldenStringFile "test_resources/enum-codecs.txt" $
             unlines
               ( map line [UseStatic, UseDynamic, UseShipped, UseNone]
-                  ++ map line [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBoot]
+                  ++ map line [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBuildCrate, PackageKindBoot]
                   ++ map line [FormObject, FormSource, FormBoth]
                   ++ map line [AsksNotice, AsksNothing]
                   ++ map (lineVia linkageCodec) [LinkageLinkedIn, LinkageNone]

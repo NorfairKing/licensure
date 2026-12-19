@@ -234,6 +234,28 @@ pkgs.licensure.stages.fulfil {
       licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };
       licensure-known-tools.vendored = { code = [ ]; reason = "It holds nothing."; };
       licensure-known-system.vendored = { code = [ ]; reason = "It is the one script written for this check."; };
+      # Whose the C is that the crates of build scripts that nix/known.nix
+      # says are compiled in hold, for the versions this check builds with,
+      # which nix/known.nix leaves to their users, as it says what each is
+      # for whatever its version.
+      lua-src = known.parts.lua-src // {
+        versions = [ "551.1.1" ];
+        cSources.vendored = [{ name = "Lua"; licenses = [ "MIT" ]; files = [ "lua-5.1.5/" "lua-5.2.4/" "lua-5.3.6/" "lua-5.4.9/" "lua-5.5.1/" ]; }];
+        reason = "Each of its directories of C is a release of Lua, under the MIT license of Lua.org and PUC-Rio.";
+      };
+      luajit-src = known.parts.luajit-src // {
+        versions = [ "210.7.5+63c8f1a" ];
+        cSources.vendored = [{ name = "LuaJIT, with code of Lua and dlmalloc"; licenses = [ "MIT" "publicDomain" ]; files = [ "luajit2/" ]; }];
+        reason = "luajit2 is LuaJIT, under the MIT license of Mike Pall, with code of Lua under that of Lua.org and PUC-Rio and dlmalloc in the public domain, as its COPYRIGHT says.";
+      };
+      openssl-src = known.parts.openssl-src // {
+        versions = [ "300.6.1+3.6.3" ];
+        cSources.vendored = [
+          { name = "OpenSSL"; licenses = [ "Apache-2.0" ]; files = [ "openssl/" ]; }
+          { name = "SEED of KISA"; licenses = [ "BSD-2-Clause" ]; files = [ "openssl/crypto/seed/seed.c" "openssl/crypto/seed/seed_local.h" ]; }
+        ];
+        reason = "openssl is OpenSSL 3.6.3, under Apache-2.0 but for KISA's SEED, as the headers of its files say.";
+      };
       # Its EUPL code is in a library of systemd, which no visitor uses.
       util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it within systemd, which visitors of its site never interact with."; };
     };
@@ -252,6 +274,12 @@ pkgs.licensure.stages.fulfil {
       text = ../../LICENSE;
     })
     // {
+      lua-src.vendored.Lua.noticeFiles = [ "lua-5.1.5/lua.h" "lua-5.2.4/lua.h" "lua-5.3.6/lua.h" "lua-5.4.9/lua.h" "lua-5.5.1/lua.h" ];
+      luajit-src.vendored."LuaJIT, with code of Lua and dlmalloc".licenseFiles = [ "luajit2/COPYRIGHT" ];
+      openssl-src.vendored = {
+        OpenSSL.licenseFiles = [ "openssl/LICENSE.txt" ];
+        "SEED of KISA".noticeFiles = [ "openssl/crypto/seed/seed.c" ];
+      };
       nss-cacert = {
         text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
         reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";

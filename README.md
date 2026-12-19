@@ -352,6 +352,10 @@ licenses = pkgs.licensure.licenses {
     # program of others links against, which licensure otherwise takes to be
     # compiled into what is shipped of it.
     # Say dynamic for a library a program loads with dlopen.
+    # Say static or none for a crate that only build scripts depend on and
+    # whose source holds C or other foreign files, which licensure asks about,
+    # because only the build script knows whether it compiles them in, as
+    # openssl-sys does with openssl-src, or only runs it, as with cc.
     QuickCheck.use = { is = "none"; reason = "Only the tests of aeson take it."; };
     # In which form it is in what is distributed, where what its outputs hold
     # does not tell: source, object or both.

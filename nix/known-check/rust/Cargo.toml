@@ -5,3 +5,12 @@ edition = "2021"
 license = "MIT"
 
 [dependencies]
+
+# The crates nix/known.nix names that only build scripts depend on, so that
+# the known check reaches them; the build script uses none of them.
+[build-dependencies]
+ar_archive_writer = "0.5"
+cc = "1"
+lua-src = "551"
+luajit-src = "210"
+openssl-src = "300"

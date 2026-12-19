@@ -38,6 +38,7 @@ OweProblemOpaqueUnneeded: ScopeEveryAct
 OweProblemUnused: ScopeAct
 OweProblemUndecided: ScopeAct
 OweProblemUndecided: ScopeAct
+OweProblemBuildScriptUndecided: ScopeAct
 OweProblemCrateSourceUnresolved: ScopeAct
 OweProblemMembersDiffer: ScopeAct
 OweProblemNoForeignSource: ScopeAct

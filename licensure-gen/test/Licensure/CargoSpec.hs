@@ -102,6 +102,33 @@ spec = do
               }
             `shouldBe` [unresolved, fromGit]
 
+  describe "buildScriptCrates" $
+    it "takes the vendored crates that the build scripts of the workspace and of the crates compiled in depend on, through normal dependencies, but not procedural macros, tests, what only a build script of those depends on, nor what is compiled in anyway" $
+      buildScriptCrates
+        Metadata
+          { metadataPackages =
+              [ crate "app" "app" Nothing [["bin"], ["custom-build"]] Nothing,
+                (vendored "sys") {metadataPackageTargetKinds = [["lib"], ["custom-build"]]},
+                vendored "plain",
+                vendored "lua-src",
+                vendored "behind-src",
+                vendored "app-src",
+                vendored "both",
+                vendored "plain-build",
+                vendored "dev-of-build",
+                crate "macro" "macro" (Just "MIT") [["proc-macro"]] (Just (StorePath "/nix/store/h-macro")),
+                vendored "beyond-script"
+              ],
+            metadataWorkspaceMembers = ["app"],
+            metadataNodes =
+              [ node "app" [("sys", [Nothing]), ("plain", [Nothing]), ("both", [Nothing]), ("app-src", [Just "build"])],
+                node "sys" [("lua-src", [Just "build"]), ("both", [Just "build"]), ("macro", [Just "build"])],
+                node "plain" [("plain-build", [Just "build"])],
+                node "lua-src" [("behind-src", [Nothing]), ("dev-of-build", [Just "dev"]), ("beyond-script", [Just "build"])]
+              ]
+          }
+        `shouldBe` [vendored "lua-src", vendored "behind-src", vendored "app-src"]
+
   describe "withCrates" $ do
     let rust =
           Package
@@ -167,7 +194,15 @@ spec = do
               packageDirect = DirectnessIndirect
             }
     it "adds the crates compiled into each Rust package, which it links against, under their licenses" $
-      withCrates [("/drv/rust", metadata)] [rust, other]
+      withCrates
+        [ ( "/drv/rust",
+            Crates
+              { cratesCompiled = compiledCrates metadata,
+                cratesOfBuildScripts = []
+              }
+          )
+        ]
+        [rust, other]
         `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:odd", "crate:/drv/rust:unknown"]},
                      other,
                      crateOf "dual" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])],
@@ -181,5 +216,28 @@ spec = do
               { metadataNodes = [node "app" [("bare", [Nothing])]],
                 metadataPackages = [crate "bare" "bare" Nothing [["lib"]] (Just (StorePath "/nix/store/h-bare"))]
               }
-       in withCrates [("/drv/rust", bare)] [rust]
+       in withCrates
+            [ ( "/drv/rust",
+                Crates
+                  { cratesCompiled = compiledCrates bare,
+                    cratesOfBuildScripts = []
+                  }
+              )
+            ]
+            [rust]
             `shouldBe` [rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:bare"]}, crateOf "bare" []]
+
+    it "adds the crates that a build script of each Rust package depends on as crates of build scripts, which it links against too" $
+      withCrates
+        [ ( "/drv/rust",
+            Crates
+              { cratesCompiled = [crate "dual" "dual" (Just "MIT OR Apache-2.0") [["lib"]] (Just (StorePath "/nix/store/h-dual"))],
+                cratesOfBuildScripts = [crate "lua-src" "lua-src" (Just "MIT") [["lib"]] (Just (StorePath "/nix/store/h-lua-src"))]
+              }
+          )
+        ]
+        [rust]
+        `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:lua-src"]},
+                     crateOf "dual" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])],
+                     (crateOf "lua-src" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindBuildCrate}
+                   ]

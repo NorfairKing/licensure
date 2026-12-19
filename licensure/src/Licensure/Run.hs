@@ -139,13 +139,24 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
   boots <- mapM (readBoot (manifestPackages readManifest)) (manifestGhcs readManifest)
   directUnits <- readDirectUnits readManifest
-  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates metadatas (manifestPackages readManifest))}
+  crates <- forM metadatas $ \(key, metadata) -> do
+    -- A crate that only build scripts depend on can only be compiled in
+    -- through the foreign files a build script compiles, so only one that
+    -- holds some, or whose source cannot be looked in, can be.
+    ofBuildScripts <- filterM (mayHoldForeignFiles sourcesDir) (buildScriptCrates metadata)
+    pure
+      ( key,
+        Crates
+          { cratesCompiled = compiledCrates metadata,
+            cratesOfBuildScripts = ofBuildScripts
+          }
+      )
+  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates crates (manifestPackages readManifest))}
   let buildScripts =
         Set.fromList
           [ source
-          | (_, metadata) <- metadatas,
-            crate <- compiledCrates metadata,
-            any ("custom-build" `elem`) (metadataPackageTargetKinds crate),
+          | (_, ofKey) <- crates,
+            crate <- filter (any ("custom-build" `elem`) . metadataPackageTargetKinds) (cratesCompiled ofKey) ++ cratesOfBuildScripts ofKey,
             Just source <- [metadataPackageSource crate]
           ]
   inputs <- gatherOweInputs manifest buildScripts sourcesDir closure scan
@@ -321,7 +332,7 @@ data StoreScan = StoreScan
 
 -- | What the first stage reads from unpacked sources: what each Haskell or
 -- boot package's source compiles besides Haskell, the foreign files of each
--- crate with a build script, the names of the files at the root of every
+-- crate given, which a build script can compile in, the names of the files at the root of every
 -- source, and which files each record of changes lists.
 gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
 gatherOweInputs manifest buildScripts sourcesDir closure scan = do
@@ -341,7 +352,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
   haskellSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindHaskell) (sourcesOf PackageKindBoot))) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root -> (,) source <$> readForeignSource (componentsOf source) root
-  crateSources <- fmap catMaybes $ forM (Set.toList (sourcesOf PackageKindCrate)) $ \source -> do
+  crateSources <- fmap catMaybes $ forM (Set.toList (Set.union (sourcesOf PackageKindCrate) (sourcesOf PackageKindBuildCrate))) $ \source -> do
     mRoot <- sourceRoot sourcesDir source
     forM mRoot $ \root ->
       (,) source
@@ -390,6 +401,14 @@ readRecordedChanges record = do
       { recordedChangesRecord = changes,
         recordedChangesDiffs = diffs
       }
+
+-- | Whether a crate's source holds a file of a kind that is compiled or
+-- included, taking one whose source cannot be looked in to hold some, so that
+-- what licensure cannot see is asked about rather than left out.
+mayHoldForeignFiles :: Path Abs Dir -> MetadataPackage -> IO Bool
+mayHoldForeignFiles sourcesDir crate = case metadataPackageSource crate of
+  Nothing -> pure True
+  Just source -> sourceRoot sourcesDir source >>= maybe (pure True) (fmap (not . null) . allForeignFiles)
 
 -- | Every file under a root of a kind that is compiled or included.
 allForeignFiles :: Path Abs Dir -> IO [Text]

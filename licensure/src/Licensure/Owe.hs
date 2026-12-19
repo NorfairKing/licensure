@@ -140,6 +140,7 @@ actView manifest inputs loads name act closure generated =
       madeHere :: Package -> Bool
       madeHere package = case packageKind package of
         PackageKindCrate -> True
+        PackageKindBuildCrate -> True
         PackageKindBoot -> True
         PackageKindHaskell -> False
         PackageKindNix -> False
@@ -260,6 +261,7 @@ problemScope = \case
   OweProblemOpaqueUnneeded _ -> ScopeEveryAct
   OweProblemUnused _ -> ScopeAct
   OweProblemUndecided _ _ -> ScopeAct
+  OweProblemBuildScriptUndecided _ -> ScopeAct
   OweProblemMembersDiffer _ _ -> ScopeAct
   OweProblemNoForeignSource _ -> ScopeAct
   OweProblemNoCabalFile _ -> ScopeAct
@@ -615,6 +617,9 @@ data Derived
     -- referred to, or, if it holds a shared library, loaded with dlopen, or
     -- both.
     DerivedUndecided !SharedLibraries
+  | -- | A crate that only build scripts depend on, whose foreign files a
+    -- build script may compile in, or not.
+    DerivedOfBuildScripts
   deriving (Eq)
 
 -- | Whether a package holds a shared library, which a program can load with
@@ -640,6 +645,9 @@ data SharedLibraries
 --   links against it, and it holds a static archive, without which it cannot
 --   be, or is a crate, which Cargo compiles in from source, or a boot
 --   library, which GHC compiles in from archives of its own;
+-- * undecided, if it is otherwise like that, but a crate that only build
+--   scripts depend on, whose foreign files a build script may compile in,
+--   or which may only run while compiling;
 -- * shipped, if it is not linked against, but holds a static archive and is
 --   compiled into a program or library of others in the runtime closure,
 --   which is shipped;
@@ -653,8 +661,14 @@ derivedUse inClosure linked shared static packages package =
       holding paths = Set.fromList [nameAndVersion other | other <- packages, any ((`Set.member` paths) . outputPath) (packageOutputs other)]
       loaded = holding linked
       sharing = holding shared
-      archived = packageKind package `elem` [PackageKindCrate, PackageKindBoot] || any ((`Set.member` static) . outputPath) (packageOutputs package)
+      archived = packageKind package `elem` [PackageKindCrate, PackageKindBuildCrate, PackageKindBoot] || any ((`Set.member` static) . outputPath) (packageOutputs package)
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) (packageOutputs package)
+      compiledIn = case packageKind package of
+        PackageKindBuildCrate -> DerivedOfBuildScripts
+        PackageKindCrate -> DerivedUse UseStatic
+        PackageKindBoot -> DerivedUse UseStatic
+        PackageKindHaskell -> DerivedUse UseStatic
+        PackageKindNix -> DerivedUse UseStatic
       key = nameAndVersion package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
         -- What is distributed is shipped as it is, whatever loads what of it.
@@ -668,7 +682,7 @@ derivedUse inClosure linked shared static packages package =
           | otherwise -> DerivedUse UseShipped
         (DistributionNotGiven, True, False, LinkageNone, _) -> DerivedUse UseShipped
         (DistributionNotGiven, False, _, LinkageLinkedIn, _)
-          | archived -> DerivedUse UseStatic
+          | archived -> compiledIn
           | otherwise -> DerivedUse UseNone
         (DistributionNotGiven, False, _, LinkageNone, _)
           | archived && not (null (packageCompiledInto package)) -> DerivedUse UseShipped
@@ -690,10 +704,12 @@ decideUse (override, user) package derived =
           | otherwise -> Right UseNone
         (_, Nothing, DerivedUse use) -> Right use
         (_, Nothing, DerivedUndecided sharedLibraries) -> Left (OweProblemUndecided (packageName package) sharedLibraries)
+        (_, Nothing, DerivedOfBuildScripts) -> Left (OweProblemBuildScriptUndecided (packageName package))
         (OriginKnown, Just use, DerivedUse UseNone)
           | packageDirect package == DirectnessDirect -> Right use
           | otherwise -> Right UseNone
         (OriginKnown, Just use, DerivedUndecided _) -> Right use
+        (OriginKnown, Just use, DerivedOfBuildScripts) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
 
 -- | How a part is told apart from others used the same way, and so how it is
@@ -1098,13 +1114,16 @@ vendoredOf foreignSources (override, user) package =
       classified = case packageSource package >>= (`Map.lookup` foreignSources) of
         Nothing -> WithUnneeded [] (Left [OweProblemNoForeignSource name])
         Just source -> classifyForeign name (override, user) source
+      -- licensure leaves out the crates of the Rust package's own source, so a
+      -- crate without a source of its own comes from a registry or git
+      -- repository whose vendored source was not found.
+      vendoredCrate :: WithUnneeded (Either [OweProblem] [HeldCode])
+      vendoredCrate = maybe (WithUnneeded [] (Left [OweProblemCrateSourceUnresolved name])) (const classified) (packageSource package)
    in case packageKind package of
         PackageKindHaskell -> classified
         PackageKindBoot -> classified
-        -- licensure leaves out the crates of the Rust package's own source, so
-        -- a crate without a source of its own comes from a registry or git
-        -- repository whose vendored source was not found.
-        PackageKindCrate -> maybe (WithUnneeded [] (Left [OweProblemCrateSourceUnresolved name])) (const classified) (packageSource package)
+        PackageKindCrate -> vendoredCrate
+        PackageKindBuildCrate -> vendoredCrate
         PackageKindNix -> WithUnneeded [] $ case partOverrideVendored override of
           Nothing -> Left [OweProblemVendoredUndeclared name]
           Just declaration ->
@@ -1207,6 +1226,7 @@ compilesForeign :: Package -> Bool
 compilesForeign package = case packageKind package of
   PackageKindHaskell -> True
   PackageKindCrate -> True
+  PackageKindBuildCrate -> True
   PackageKindBoot -> True
   PackageKindNix -> False
 
@@ -1588,6 +1608,7 @@ data OweProblem
   | OweProblemOpaqueUnneeded !Text
   | OweProblemUnused !Text
   | OweProblemUndecided !Text !SharedLibraries
+  | OweProblemBuildScriptUndecided !Text
   | OweProblemMembersDiffer !Text !Text
   | OweProblemNoForeignSource !Text
   | OweProblemNoCabalFile !Text
@@ -1682,6 +1703,8 @@ renderOweProblem = \case
           SharedLibrariesNone -> "and holds no shared library, so it may be compiled in, or only shipped;",
         "say in its use which, saying why."
       ]
+  OweProblemBuildScriptUndecided name ->
+    unwords [concat [Text.unpack name, ":"], "it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why."]
   OweProblemMembersDiffer name version ->
     unwords [concat [Text.unpack name, ":"], "more than one package of version", Text.unpack version, "is found, under different licenses, so say in its licenses which apply."]
   OweProblemNoForeignSource name ->
