@@ -246,6 +246,26 @@ spec = do
                        ]
                    ]
 
+  describe "sameTerms" $
+    it "takes two licenses to say the same where they differ only in the license each asks a whole to be offered under, whichever that is, but not where they let what they cover be part of different wholes" $
+      let combinedUnder :: LicenseName -> LicenseName -> License
+          combinedUnder name whole =
+            License
+              { licenseName = name,
+                licenseClauses = [clause "§1" always (obliges (ObligationOfProgram (OfProgramCombinedUnder whole)))],
+                licenseWholeGrants = [],
+                licenseVersions = []
+              }
+       in map
+            (uncurry sameTerms)
+            [ (combinedUnder LicenseNameGPL2OrLater LicenseNameGPL2OrLater, combinedUnder LicenseNameGPL2Only LicenseNameGPL2Only),
+              (combinedUnder LicenseNameGPL2OrLater LicenseNameGPL3Only, combinedUnder LicenseNameGPL2OrLater LicenseNameGPL3Only),
+              ( combinedUnder LicenseNameGPL2OrLater LicenseNameGPL2OrLater,
+                (combinedUnder LicenseNameGPL2Only LicenseNameGPL2Only) {licenseWholeGrants = [WholeClause "§2" WholeFormsAny WholeLicensesAny]}
+              )
+            ]
+            `shouldBe` [True, True, False]
+
   describe "permitsEveryAct" $
     it "takes a license to permit every act only where it permits each without condition" $
       map
