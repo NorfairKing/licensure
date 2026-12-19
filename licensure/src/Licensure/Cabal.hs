@@ -104,9 +104,12 @@ resolveInclude dir included =
           _ : rest -> Just rest
         component -> Just (component : reversed)
       components = splitOn '/' (toFilePath dir) ++ splitOn '/' included
-   in foldM step [] components >>= \case
-        [] -> Nothing
-        reversed -> parseRelFile (List.intercalate "/" (reverse reversed))
+   in case included of
+        '/' : _ -> Nothing
+        _ ->
+          foldM step [] components >>= \case
+            [] -> Nothing
+            reversed -> parseRelFile (List.intercalate "/" (reverse reversed))
 
 #if !MIN_VERSION_Cabal_syntax(3,14,0)
 -- | Before Cabal-syntax 3.14, the paths of a cabal file were plain strings.

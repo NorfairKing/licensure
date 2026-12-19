@@ -176,3 +176,5 @@ spec = do
       resolveInclude [reldir|cbits|] "../../a.h" `shouldBe` Nothing
     it "resolves nothing that is no file" $
       resolveInclude [reldir|cbits|] ".." `shouldBe` Nothing
+    it "resolves nothing at an absolute path" $
+      resolveInclude [reldir|cbits|] "/usr/a.h" `shouldBe` Nothing
