@@ -30,6 +30,7 @@ module Licensure.Owe
     problemScope,
     overriding,
     bestChoice,
+    owesOwnSource,
     resolveGraph,
     OweProblem (..),
     SharedLibraries (..),
@@ -38,7 +39,6 @@ module Licensure.Owe
 where
 
 import Control.Applicative ((<|>))
-import Data.Bifunctor (second)
 import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.Either (partitionEithers)
 import Data.List (sortOn)
@@ -405,11 +405,10 @@ owedInAct manifest inputs =
             }
         | part <- manifestExtraParts manifest
         ]
-      listedUnder :: Map LicenseName LicenseName -> [Listed]
-      listedUnder versions = [found | Right (Just found) <- map withUnneededValue (resultsUnder versions)] ++ extraPartsUnder versions
       -- Which parts are in the whole, and under which licenses, is taken from
       -- what is listed with every license used under its own version.
-      wholeVersions = laterVersionsOf policy (listedUnder Map.empty)
+      listedOwnVersions = [found | Right (Just found) <- map withUnneededValue (resultsUnder Map.empty)] ++ extraPartsUnder Map.empty
+      wholeVersions = laterVersionsOf policy listedOwnVersions
       results = resultsUnder wholeVersions
       extraParts = extraPartsUnder wholeVersions
       (refusedParts, foundParts) = partitionEithers (map withUnneededValue results)
@@ -1451,8 +1450,8 @@ licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedP
 -- that needs the fewest licenses to be used under a later version.
 laterVersionsOf :: Policy -> [Listed] -> Map LicenseName LicenseName
 laterVersionsOf policy listed =
-  let used = nubOrdOn (second renderForm) [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
-      licenses = nubOrd (map fst used)
+  let used = [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
+      licenses = map fst used
       -- Whether code under a license, in every form it is in, may be part of
       -- a whole offered under a license, each taken in its own version.
       permitsOwn :: LicenseName -> LicenseName -> Bool
@@ -1534,12 +1533,6 @@ systemLibrary package licenses =
 withWholeSource :: Map Text Audience -> [Listed] -> [Listed]
 withWholeSource audiences listed =
   let asked = Map.unionsWith (++) (map listedAsksSource (askingOf listed))
-      owesOwnSource :: [Obligation] -> Bool
-      owesOwnSource = any $ \case
-        ObligationSourced _ -> True
-        ObligationShown _ -> False
-        ObligationOfProgram _ -> False
-        ObligationAttested _ -> False
       inForm :: OwedPart -> Audience -> Bool
       inForm part audience = case (owedPartForm part, audienceDelivery audience) of
         (FormSource, DeliveryCopies) -> False
@@ -1553,19 +1546,25 @@ withWholeSource audiences listed =
               let part = listedPart entry
                   added =
                     maybe id (without . waivedBy) (partOverrideObligations override) $
-                      Map.filter
-                        (not . null)
-                        ( Map.fromList
-                            [ (name, map (ObligationSourced . SourcedInWhole) (nubOrd licenses))
-                            | (name, licenses) <- Map.toList asked,
-                              Just audience <- [Map.lookup name (audiencesUnder override audiences)],
-                              inForm part audience,
-                              not (owesOwnSource (Map.findWithDefault [] name (owedPartOwedTo part)))
-                            ]
-                        )
+                      Map.fromList
+                        [ (name, map (ObligationSourced . SourcedInWhole) (nubOrd licenses))
+                        | (name, licenses) <- Map.toList asked,
+                          Just audience <- [Map.lookup name (audiencesUnder override audiences)],
+                          inForm part audience,
+                          not (owesOwnSource (Map.findWithDefault [] name (owedPartOwedTo part)))
+                        ]
                in entry {listedPart = part {owedPartOwedTo = Map.unionWith (\owed more -> nubOrd (List.sort (owed ++ more))) (owedPartOwedTo part) added}}
         _ -> entry
    in map owing listed
+
+-- | Whether a part owes its own source already, among its obligations to an
+-- audience, so that the source of the whole it is in asks nothing more of it.
+owesOwnSource :: [Obligation] -> Bool
+owesOwnSource = any $ \case
+  ObligationSourced _ -> True
+  ObligationShown _ -> False
+  ObligationOfProgram _ -> False
+  ObligationAttested _ -> False
 
 -- | The later versions that the licenses of a part are used under.
 laterVersions :: Map LicenseName LicenseName -> [LicenseName] -> [LicenseName]
@@ -1789,7 +1788,9 @@ staleOverrideProblems manifest inClosure packages grouped heldUsed =
           ],
           [ OweProblemNotForExtraPart name keys
           | (name, override) <- Map.toList (manifestParts manifest),
-            any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest),
+            -- Where no package of its name is found, it applies only to an
+            -- extra part.
+            applies name override,
             not (any ((== name) . packageName) packages),
             Just keys <-
               [ NE.nonEmpty

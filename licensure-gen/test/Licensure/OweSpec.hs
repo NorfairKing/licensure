@@ -483,6 +483,11 @@ spec = do
             compiledInto <- [CompiledIntoOthersOnly, CompiledIntoOthersNotOnly]
           ]
 
+  describe "owesOwnSource" $
+    it "takes a part to owe its own source only where it owes something of its source" $
+      map owesOwnSource [[ObligationShown ShownNotice, ObligationSourced SourcedSource], [ObligationShown ShownNotice], [ObligationOfProgram OfProgramRelinkable], [ObligationAttested AttestedBuildScripts], []]
+        `shouldBe` [True, False, False, False, False]
+
   describe "bestChoice" $ do
     -- What each choice owes: the GPL its source and notice, MIT and Apache
     -- their notice, and CC0 nothing.
@@ -1336,6 +1341,7 @@ spec = do
               [ static "a",
                 (static "no-source") {packageSource = Nothing},
                 static "no-cabal",
+                static "no-cabal-known",
                 static "several",
                 static "unparseable",
                 static "unparseable-known"
@@ -1355,13 +1361,18 @@ spec = do
                   ),
                   ("unparseable", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})
                 ],
-            manifestKnown = Map.fromList [("unparseable-known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})]
+            manifestKnown =
+              Map.fromList
+                [ ("no-cabal-known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])}),
+                  ("unparseable-known", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})
+                ]
           }
         noInputs
           { oweInputsForeignSources =
               Map.fromList
                 [ (StorePath "/src/a", ForeignSourceFiles ["cbits/own.c", "cbits/v.c", "cbits/x/x.c", "other.c", "twice.c"]),
                   (StorePath "/src/no-cabal", ForeignSourceNoCabalFile),
+                  (StorePath "/src/no-cabal-known", ForeignSourceNoCabalFile),
                   (StorePath "/src/several", ForeignSourceSeveralCabalFiles ["a.cabal", "b.cabal"]),
                   (StorePath "/src/unparseable", ForeignSourceUnparseableCabalFile),
                   (StorePath "/src/unparseable-known", ForeignSourceUnparseableCabalFile)
@@ -1373,6 +1384,7 @@ spec = do
             OweProblemCSourcesUnmatched "a" "cbits/x/",
             OweProblemCSourcesUnmatched "a" "gone.c",
             OweProblemNoCabalFile "no-cabal",
+            OweProblemNoCabalFile "no-cabal-known",
             OweProblemNoForeignSource "no-source",
             OweProblemSeveralCabalFiles "several" ["a.cabal", "b.cabal"],
             OweProblemUnparseableCabalFile "unparseable-known"
@@ -2743,6 +2755,223 @@ spec = do
                        ]
                    ]
 
+    it "takes a program of others that is only shipped to bear neither on the license the whole may be offered under nor on whose source the whole asks for" $
+      fmap
+        (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+                    (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+                    package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only]
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"]}
+        )
+        `shouldBe` Right
+          [ ("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]),
+            ("gpl-or-later", [LicenseNameGPL3Only], []),
+            ("tool", [], [])
+          ]
+
+    it "owes the source of a part in a whole only to the audiences a license of a part in it asks that for" $
+      fmap
+        (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "free"])
+        ( run
+            emptyManifest
+              { manifestAudiences =
+                  Map.fromList
+                    [ ("recipients", recipients {audienceOwnSource = OwnSourceReceived}),
+                      ( "visitors",
+                        recipients
+                          { audienceOwnSource = OwnSourceReceived,
+                            audienceDelivery = DeliveryService
+                          }
+                      )
+                    ],
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
+                    (static "free") {packageLicenses = [ExpressionLeaf LicenseNameCC0]}
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right [("free", Map.singleton "recipients" [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)])]
+
+    it "owes the source of a part in a whole as its entry says, but for what it waives, and not to those using it over a network where it says those are owed nothing" $
+      map
+        ( \obligationsOverride ->
+            fmap
+              (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "mit"])
+              ( run
+                  emptyManifest
+                    { manifestAudiences =
+                        Map.fromList
+                          [ ("recipients", recipients {audienceOwnSource = OwnSourceReceived}),
+                            ( "visitors",
+                              recipients
+                                { audienceOwnSource = OwnSourceReceived,
+                                  audienceDelivery = DeliveryService
+                                }
+                            )
+                          ],
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
+                            },
+                          (static "agpl") {packageLicenses = [ExpressionLeaf LicenseNameAGPL3Only]},
+                          static "mit"
+                        ],
+                      manifestParts = Map.singleton "mit" emptyPartOverride {partOverrideObligations = Just obligationsOverride}
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [ ObligationsOverride (Just Waived) Nothing Nothing "Its notice is shown elsewhere.",
+          ObligationsOverride Nothing Nothing (Just Waived) "Its users never interact with it."
+        ]
+        `shouldBe` [ Right
+                       [ ( "mit",
+                           Map.fromList
+                             [ ("recipients", [ObligationSourced (SourcedInWhole LicenseNameAGPL3Only)]),
+                               ("visitors", [ObligationSourced (SourcedInWhole LicenseNameAGPL3Only)])
+                             ]
+                         )
+                       ],
+                     Right [("mit", Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced (SourcedInWhole LicenseNameAGPL3Only)])]
+                   ]
+
+    it "owes the source of a part in a whole once for each license that asks for it, however many parts, or codes of others they hold, are under that license" $
+      map
+        ( \(others, parts, held) ->
+            fmap
+              (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "free"])
+              ( run
+                  emptyManifest
+                    { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                      manifestCopyrightHeld = Map.fromList ([("app", "Its author wrote all of it.")] ++ [("holder", "Its author wrote all of it but its codes of others.") | held]),
+                      manifestPackages =
+                        [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
+                            },
+                          (static "free") {packageLicenses = [ExpressionLeaf LicenseNameCC0]}
+                        ]
+                          ++ others,
+                      manifestParts = parts
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [ ( [(static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]}, (static "also-gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]}],
+            Map.empty,
+            False
+          ),
+          ( [(cLibrary "holder") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only], packageLinkedIn = LinkageLinkedIn}],
+            Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "gplcode" [LicenseNameGPL3Only] Nothing] "Looked through.")},
+            False
+          ),
+          ( [(cLibrary "holder") {packageLinkedIn = LinkageLinkedIn}],
+            Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "gplcode" [LicenseNameGPL3Only] Nothing, VendoredCode "more-gplcode" [LicenseNameGPL3Only] Nothing] "Looked through.")},
+            True
+          )
+        ]
+        `shouldBe` replicate 3 (Right [("free", Map.singleton "recipients" [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)])])
+
+    it "uses each license of a whole under the later version the whole needs, in the forms code under it is in" $
+      map
+        ( \(others, parts) ->
+            fmap
+              (\obligations -> [(owedPartName part, owedPartLaterVersions part) | part <- unObligations obligations, owedPartName part /= "app"])
+              ( run
+                  emptyManifest
+                    { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                          { packageOurs = OwnershipOurs,
+                            packageDistributed = DistributionGiven
+                          }
+                          : others,
+                      manifestParts = parts
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [ ([(static "gpl-1-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL1OrLater]}, (static "gpl-2") {packageLicenses = [ExpressionLeaf LicenseNameGPL2Only]}], Map.empty),
+          ([(static "gpl-1-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL1OrLater]}, (static "gpl-3") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]}], Map.empty),
+          ([(static "gpl-1-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL1OrLater]}, (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}], Map.empty),
+          ( [ (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+              (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+              (static "excepted") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]},
+              static "script"
+            ],
+            Map.singleton "script" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "It is a script.")}
+          )
+        ]
+        `shouldBe` [ Right [("gpl-1-or-later", [LicenseNameGPL2Only]), ("gpl-2", [])],
+                     Right [("gpl-1-or-later", [LicenseNameGPL3Only]), ("gpl-3", [])],
+                     Right [("apache", []), ("gpl-1-or-later", [LicenseNameGPL3Only])],
+                     Right [("apache", []), ("excepted", []), ("gpl-or-later", [LicenseNameGPL3Only]), ("script", [])]
+                   ]
+
+    it "uses an extra part in a whole under the later version of its license the whole needs, owing what that asks, and asking for the source of the whole under it" $
+      map
+        ( \userProduct ->
+            fmap
+              (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part /= "app"])
+              ( run
+                  emptyManifest
+                    { manifestAudiences =
+                        Map.singleton
+                          "recipients"
+                          ( recipients
+                              { audienceOwnSource = OwnSourceReceived,
+                                audienceUserProduct = userProduct
+                              }
+                          ),
+                      manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven
+                            },
+                          (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+                          static "mit"
+                        ],
+                      manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameGPL2OrLater] SectionEmbedded]
+                    }
+                  noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+              )
+        )
+        [UserProductNone, UserProductIncluded]
+        `shouldBe` [ Right
+                       [ ("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]),
+                         ("mit", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]),
+                         ("asset", [LicenseNameGPL3Only], [])
+                       ],
+                     Left [OweProblemUnmet "asset" Nothing "recipients" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared]
+                   ]
+
     it "takes what of ours an act gives, whose copyright we do not hold, to ask what its licenses ask of the whole it makes one program with, under the later version the whole needs, as code compiled in in its form, of those it is owed to" $
       map
         ( \(app, parts, audiences, declared) ->
@@ -2783,6 +3012,110 @@ spec = do
                      Right [("apache", [], []), ("app", [], [])],
                      Right [("apache", [], []), ("app", [], [])]
                    ]
+
+    it "takes packages of one name and version to be what of ours an act gives, or ours, where any of them is" $
+      fmap
+        (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameGPL3Only])
+                      { packageKey = "/drv/app-lib-1",
+                        packageOurs = OwnershipOurs,
+                        packageOutputs = [Output "lib" (StorePath "/nix/store/h-app-lib-1")]
+                      },
+                    (package "app" "1" [ExpressionLeaf LicenseNameGPL3Only])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (static "lib") {packageKey = "/drv/lib-of-others-1"},
+                    (static "lib") {packageOurs = OwnershipOurs},
+                    static "mit"
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-app-lib-1"]}
+        )
+        `shouldBe` Right [("lib", []), ("mit", [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]), ("app", [])]
+
+    it "uses the code of others a part in a whole holds under the later version of its license the whole needs" $
+      fmap
+        (\obligations -> [(owedPartName part, [(owedVendoredName code, owedVendoredOwedTo code) | code <- owedPartVendored part], [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part `elem` ["holder", "mit"]])
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+                    (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+                    (cLibrary "holder") {packageLinkedIn = LinkageLinkedIn},
+                    static "mit"
+                  ],
+                manifestParts = Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "gplcode" [LicenseNameGPL2OrLater] Nothing] "Looked through.")}
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        )
+        `shouldBe` Right
+          [ ( "holder",
+              [ ( "gplcode",
+                  Map.singleton
+                    "recipients"
+                    [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]
+                )
+              ],
+              [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]
+            ),
+            ("mit", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)])
+          ]
+
+    it "reports an entry that is about no package found nor any extra part of its name and versions as one that can go" $
+      run
+        emptyManifest
+          { manifestParts =
+              Map.fromList
+                [ ("gone", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "It is compiled in.")}),
+                  ( "versioned",
+                    emptyPartOverride
+                      { partOverrideVersions = Just ["2"],
+                        partOverrideUse = Just (UseOverride UseStatic "It is compiled in.")
+                      }
+                  )
+                ],
+            manifestExtraParts =
+              [ ExtraPart "other" "1" [LicenseNameMIT] SectionEmbedded,
+                ExtraPart "versioned" "1" [LicenseNameMIT] SectionEmbedded
+              ]
+          }
+        noInputs
+        `shouldBe` Left [OweProblemStale "gone", OweProblemStale "versioned"]
+
+    it "keeps the classification of the foreign files of a crate that only build scripts depend on, where it is compiled in" $
+      run
+        emptyManifest
+          { manifestPackages = [(static "lua-src") {packageKind = PackageKindBuildCrate}],
+            manifestParts =
+              Map.singleton
+                "lua-src"
+                emptyPartOverride
+                  { partOverrideUse = Just (UseOverride UseStatic "Its build script compiles Lua in."),
+                    partOverrideCSources = Just (CSources [] [VendoredSources "Lua" [LicenseNameMIT] ["lua/"]] [])
+                  }
+          }
+        noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lua-src") (ForeignSourceFiles ["lua/lapi.c"])}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lua-src" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartVendored = [OwedVendored "Lua" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                  }
+              ]
+          )
 
     it "accepts parts in one whole that may all be under one license, where one of them permits that license only as object code" $
       map
