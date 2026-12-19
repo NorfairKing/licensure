@@ -390,7 +390,14 @@ owedInAct manifest inputs =
         ]
       oursResults = [oursPart policy audiences ourWork inputs (overrideOf package) members | members@(package :| _) <- heldGrouped]
       (refusedParts, foundParts) = partitionEithers (map withUnneededValue (results ++ oursResults))
-      partProblems = concat [either refusedProblems (const []) (withUnneededValue result) ++ withUnneededProblems result | result <- results ++ oursResults]
+      partProblems =
+        concat
+          [ refusing ++ withUnneededProblems result
+          | result <- results ++ oursResults,
+            let refusing = case withUnneededValue result of
+                  Left refused -> refusedProblems refused
+                  Right _ -> []
+          ]
       extraOverride :: ExtraPart -> (PartOverride, PartOverride)
       extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
       extraParts = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences (extraOverride part) part) | part <- manifestExtraParts manifest]

@@ -1808,8 +1808,16 @@ spec = do
           ]
 
     it "applies an override about some outputs to no package of the part where another output of the part is in the closure, whichever package holds it" $ do
-      let lib = (cLibrary "foo") {packageKey = "/drv/foo-lib", packageOutputs = [Output "lib" (StorePath "/nix/store/h-foo-1-lib")]}
-      let bin = (cLibrary "foo") {packageKey = "/drv/foo-bin", packageOutputs = [Output "bin" (StorePath "/nix/store/h-foo-1-bin")]}
+      let lib =
+            (cLibrary "foo")
+              { packageKey = "/drv/foo-lib",
+                packageOutputs = [Output "lib" (StorePath "/nix/store/h-foo-1-lib")]
+              }
+      let bin =
+            (cLibrary "foo")
+              { packageKey = "/drv/foo-bin",
+                packageOutputs = [Output "bin" (StorePath "/nix/store/h-foo-1-bin")]
+              }
       let manifest =
             emptyManifest
               { manifestParts =
