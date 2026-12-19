@@ -278,7 +278,14 @@ spec resultsDir modificationDate = do
   -- store paths and long advice.
   describe "failures"
     $ forM_
-      [ ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
+      [ ( "runs-unlisted",
+          [ "-agpl-changed-3.0 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it",
+            -- Only the program, which is no part here, asks these of the policy.
+            "policy.declared.noConflictingObligations: nothing owed asks for it any more",
+            "policy.declared.buildScripts: nothing owed asks for it any more"
+          ]
+        ),
+        ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("dlopen-under-gpl", ["libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
         ("relinkable", ["libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"]),
         ("unknown-path", ["is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]),

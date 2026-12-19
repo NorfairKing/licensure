@@ -34,6 +34,7 @@ library:
   - -Wunused-packages
   dependencies:
   - Cabal-syntax
+  - aeson
   - autodocodec
   - bytestring
   - containers

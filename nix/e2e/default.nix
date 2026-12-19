@@ -551,9 +551,46 @@ let
       inherit modificationDate;
     };
 
+  # An act that runs a system serving a changed program under the AGPL, which
+  # only the system's unit names, with the given programs beside the system.
+  runsOf = programs: obligationsOf {
+    acts.hosting = {
+      runs = {
+        nixos = [ (servingSystem (agplService true)) ];
+        packages = programs;
+      };
+      to = [ "visitors" ];
+    };
+    audiences.visitors = { };
+    # What the licenses of what the system runs ask where it is used over a
+    # network, which no licenses page can show.
+    policy = {
+      declared = {
+        inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
+        materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
+      };
+      # Terms of licenses licensure does not know, among what the system runs.
+      # They are taken to ask for at most their notice, which running the
+      # system owes no one.
+      licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
+    };
+    # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
+    # No package found is that bundle, so it is named here.
+    extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
+    parts = lib.genAttrs (map (program: program.pname) programs) (_: fixturePart) // {
+      # Its EUPL code is in a library of systemd that visitors never reach.
+      util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
+    };
+    without = [ "libstatic" "libdynamic" "tool" ];
+  };
+
   # Inputs licensure must refuse.
   # The failure log of each is kept, to assert what licensure says.
   failures = {
+    # The program a system runs, which only its unit names, not listed in the
+    # runs.packages of the act, though no package of nixpkgs is it.
+    # It is built of a source of its own, so it is no part of NixOS.
+    runs-unlisted = runsOf [ ];
     # A plugin whose library the dynamic loader cannot find.
     plugin-library-not-found = pluginObligations;
     # A library under the GPL compiled into what is ours, which is under no
@@ -747,40 +784,9 @@ let
       cargo-metadata-cargo-deps = { original = pkgs.ripgrep.cargoDeps; renamed = (cargoMetadataOf pkgs.ripgrep).cargoDeps; };
       changes-go-modules = { original = pkgs.fzf.goModules; renamed = (changes.changesOf pkgs.fzf).goModules; };
     }));
-    # An act that runs a system serving a changed program under the AGPL, and
-    # an unchanged copy of it beside the system.
-    "runs/obligations.json" = obligationsOf {
-      acts.hosting = {
-        runs = {
-          nixos = [ (servingSystem (agplService true)) ];
-          # The program the system runs, which only its unit names, and
-          # another beside it.
-          packages = [ (agplService true) (agplService false) ];
-        };
-        to = [ "visitors" ];
-      };
-      audiences.visitors = { };
-      # What the licenses of what the system runs ask where it is used over a
-      # network, which no licenses page can show.
-      policy = {
-        declared = {
-          inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
-          materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
-        };
-        # Terms of licenses licensure does not know, among what the system runs.
-        # They are taken to ask for at most their notice, which running the
-        # system owes no one.
-        licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
-      };
-      # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
-      # No package found is that bundle, so it is named here.
-      extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
-      parts = lib.genAttrs [ "agpl-changed" "agpl-unchanged" ] (_: fixturePart) // {
-        # Its EUPL code is in a library of systemd that visitors never reach.
-        util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
-      };
-      without = [ "libstatic" "libdynamic" "tool" ];
-    };
+    # The program the system runs, which only its unit names, and another
+    # beside it.
+    "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
     # The tool is spliced into the app, which the release act gives, and is
     # in no part of what the library act gives, though its entry says it is
     # compiled in.

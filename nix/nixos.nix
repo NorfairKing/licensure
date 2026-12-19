@@ -6,8 +6,8 @@
 # built with, by name, where it is that very derivation.
 # What NixOS makes of its modules has no source, and is NixOS's own.
 # So is each derivation that only strings name, that no package of nixpkgs
-# matches and that has no source; only its .drv file tells that, so
-# licensure reads those at build time.
+# matches, and that neither unpacks a source of its own nor fetches anything;
+# only its .drv file tells that, so licensure reads those at build time.
 # What is neither fails, as anything in the runtime closure licensure cannot
 # account for does.
 { lib, runCommand, licensure }:
@@ -42,16 +42,18 @@ let
     else if builtins.isAttrs value then merged (map valuesOf (builtins.attrValues value))
     else none;
 
-  # A package, rather than something NixOS makes of its modules: what fetches
-  # something, itself or as what it is built with directly, or says what
-  # license it is under.
+  # A package, rather than something NixOS makes of its modules: what stdenv
+  # unpacks a source of its own of, or what fetches something, itself or as
+  # what it is built with directly, or says what license it is under.
   # licensure decides the same from .drv files as it builds, but without
   # the license, which they do not record. [ref:MadeOfModules]
+  # [ref:UnpacksSource]
   isPackage = drv:
-    drv ? outputHash
+    unpacksSource drv
+    || drv ? outputHash
     || (drv.meta or { }) ? license
     || builtins.any (input: input ? outputHash) (valuesOf (drv.drvAttrs or { })).derivations;
-  inherit (import ./derivations.nix) keyOf;
+  inherit (import ./derivations.nix) keyOf unpacksSource;
   outputsOf = drv: map (output: builtins.unsafeDiscardStringContext drv.${output}.outPath) (drv.outputs or [ "out" ]);
 
   # Of the configuration, what says what runs, and no more, as other options
