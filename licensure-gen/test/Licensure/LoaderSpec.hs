@@ -584,6 +584,29 @@ spec = do
             loadedProblems = [LoadProblemNotFound [absfile|/nix/store/h-app/bin/a|] "libonly-b.so" "::/nix/store/h-glibc-a/lib"]
           }
 
+    it "takes a library already loaded to be what is needed by the name it was loaded by, though it has no soname" $
+      traceLoads
+        LoaderInputs
+          { loaderInputsFiles =
+              Map.fromList
+                [ ([absfile|/a/libnos.so|], [absfile|/a/libnos.so|]),
+                  ([absfile|/a/libb.so|], [absfile|/a/libb.so|])
+                ],
+            loaderInputsObjects =
+              Map.fromList
+                [ ([absfile|/nix/store/h-app/bin/app|], Right (ElfObject ["libnos.so", "libb.so"] "/a" "" Nothing Nothing)),
+                  ([absfile|/a/libnos.so|], Right (ElfObject [] "" "" Nothing Nothing)),
+                  ([absfile|/a/libb.so|], Right (ElfObject ["libnos.so"] "/b" "" Nothing Nothing))
+                ],
+            loaderInputsSystemLibraries = Set.empty
+          }
+        [[absfile|/nix/store/h-app/bin/app|]]
+        `shouldBe` Loaded
+          { loadedFiles = Set.fromList [[absfile|/a/libnos.so|], [absfile|/a/libb.so|]],
+            loadedSystemLibraries = Set.empty,
+            loadedProblems = []
+          }
+
   describe "renderLoadProblem" $
     it "says what the dynamic loader cannot load, and where it looked" $
       map
