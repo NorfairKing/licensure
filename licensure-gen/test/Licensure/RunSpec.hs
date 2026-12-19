@@ -168,7 +168,7 @@ spec =
         let crateDir = tmp </> [reldir|store/h-k|]
         let names = ["k.C", "k.F", "k.F90", "k.c++", "k.cu", "k.cuh", "k.f", "k.f03", "k.f08", "k.f90", "k.f95", "k.for", "k.h++", "k.inl", "k.ipp", "k.m", "k.mm", "k.sx", "k.tcc", "k.tpp"]
         ensureDir (crateDir </> [reldir|csrc|])
-        mapM_ (\name -> writeFile (fromAbsDir crateDir ++ "csrc/" ++ name) "") ("notes.txt" : names)
+        mapM_ (\name -> writeFile (concat [fromAbsDir crateDir, "csrc/", name]) "") ("notes.txt" : names)
         let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir crateDir)))
         let manifest =
               emptyManifest

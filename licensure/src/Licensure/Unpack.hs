@@ -23,7 +23,7 @@ where
 
 import Autodocodec
 import Control.Applicative ((<|>))
-import Control.Monad (filterM, forM, forM_, unless, void, when)
+import Control.Monad (filterM, forM, forM_, void, when)
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
@@ -106,7 +106,7 @@ unpackSources outDir unpacking =
               DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
             case (unpacked, depth) of
               (ExitSuccess, DepthWhole) -> pure ()
-              (ExitSuccess, DepthTop) -> extractLinkTargets path dest
+              (ExitSuccess, DepthTop) -> extractLinkTargets source dest
               (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
 
 -- | Extracts from a tarball, into where part of it was unpacked, what the
@@ -117,8 +117,8 @@ unpackSources outDir unpacking =
 -- It reads store paths, which only the nix/e2e checks have, and those checks
 -- cover it.
 {-# ANN extractLinkTargets ("DisableMutations" :: String) #-}
-extractLinkTargets :: FilePath -> Path Abs Dir -> IO ()
-extractLinkTargets tarball dest =
+extractLinkTargets :: StorePath -> Path Abs Dir -> IO ()
+extractLinkTargets source dest =
   let missingTargets :: IO (Set (Path Rel File))
       missingTargets = do
         (_, files) <- listDirRecur dest
@@ -136,14 +136,16 @@ extractLinkTargets tarball dest =
       go :: Set (Path Rel File) -> IO ()
       go tried = do
         missing <- missingTargets
-        let untried = Set.difference missing tried
-        unless (Set.null untried) $ do
-          -- Ignore the exit code: tar fails on a member that is not there,
-          -- and a link to it then stays as it is.
-          -- A member is named either way a tarball can name it, with ./ or
-          -- without, and without what is under it, should it be a directory.
-          void (runProcess (proc "tar" (["-xf", tarball, "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, "./" ++ toFilePath member] | member <- Set.toList untried])))
-          go (Set.union tried untried)
+        case Set.toList (Set.difference missing tried) of
+          [] -> pure ()
+          untried -> do
+            -- Ignore the exit code: tar fails on a member that is not there,
+            -- and a link to it then stays as it is.
+            -- A member is named either way a tarball can name it, with ./ or
+            -- without, and without what is under it, should it be a
+            -- directory.
+            void (runProcess (proc "tar" (["-xf", Text.unpack (unStorePath source), "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, concat ["./", toFilePath member]] | member <- untried])))
+            go (Set.union tried (Set.fromList untried))
    in go Set.empty
 
 -- | Recreates the sources the first stage unpacked as symbolic links inside
