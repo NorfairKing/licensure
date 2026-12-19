@@ -7,7 +7,7 @@
 # which lateChangesOf records from its outputs.
 { lib, runCommand, licensure-records }:
 let
-  inherit (import ./derivations.nix) nameOf isSet;
+  inherit (import ./derivations.nix) nameOf isSet fetchedDepsOf;
   isBlank = text: builtins.match "[[:space:]]*" text != null;
   hasHook = pkg: attr: !(isBlank (toString (pkg.${attr} or "")));
   # The output the record is written to.
@@ -120,7 +120,7 @@ in
             ${outputDirs} \
             --out-dir "''$${output}"
         '';
-      });
+      } // fetchedDepsOf pkg);
     in
     record.${output};
 }

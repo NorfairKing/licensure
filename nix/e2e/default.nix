@@ -348,7 +348,9 @@ let
       sourceRoot=source
     '';
   };
-  changes = pkgs.callPackage ../changes.nix { licensure-records = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records; };
+  licensureRecords = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records;
+  changes = pkgs.callPackage ../changes.nix { licensure-records = licensureRecords; };
+  cargoMetadataOf = import ../cargo-metadata.nix { inherit lib; licensure-records = licensureRecords; };
 
   # The tool, with a hook of its patch phase that changes no file.
   idleHookTool = tool.overrideAttrs { postPatch = "echo 'It changes nothing.'"; };
@@ -634,6 +636,14 @@ let
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
+    }));
+    # Whether the derivations licensure makes of a package, which are named
+    # after it, depend on the very dependencies its builder fetches under the
+    # package's own name, so that none is fetched again.
+    "renamed/fetched.json" = pkgs.writeText "fetched.json" (builtins.toJSON (builtins.mapAttrs (_: same: same.original.drvPath == same.renamed.drvPath) {
+      changes-cargo-deps = { original = pkgs.ripgrep.cargoDeps; renamed = (changes.changesOf pkgs.ripgrep).cargoDeps; };
+      cargo-metadata-cargo-deps = { original = pkgs.ripgrep.cargoDeps; renamed = (cargoMetadataOf pkgs.ripgrep).cargoDeps; };
+      changes-go-modules = { original = pkgs.fzf.goModules; renamed = (changes.changesOf pkgs.fzf).goModules; };
     }));
     # An act that runs a system serving a changed program under the AGPL, and
     # an unchanged copy of it beside the system.

@@ -10,4 +10,11 @@
   # Whether an attribute of a derivation is set as its builder sees it: null,
   # false, the empty string and the empty list all reach it as empty.
   isSet = value: value != null && value != false && value != "" && value != [ ];
+
+  # The dependencies a package's builder fetches in a derivation it names
+  # after the package, as buildRustPackage and buildGoModule do.
+  # An override that renames the package must keep these as they are, or
+  # else each is fetched again under the new name, which needs the network
+  # and no cache has.
+  fetchedDepsOf = pkg: builtins.intersectAttrs { cargoDeps = null; goModules = null; } pkg;
 }

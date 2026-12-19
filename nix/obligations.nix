@@ -103,7 +103,7 @@ let
 
   nixosOf = import ./nixos.nix { inherit lib runCommand licensure; };
 
-  inherit (import ./derivations.nix) keyOf nameOf isSet;
+  inherit (import ./derivations.nix) keyOf nameOf;
 
   # Each once, by key.
   uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
@@ -122,60 +122,11 @@ let
     closureRoots = [ libidn2 libunistring ];
   };
 
-
   # licensure does not ask Cargo about a Rust package whose entry says the
   # user accounts for its crates some other way.
   accountedFor = pkg: (parts.${nameOf pkg} or { }) ? opaque;
   rustPackages = builtins.filter (pkg: !(accountedFor pkg)) walk.rust;
-
-  # How a Rust package's build builds its crates, and where it keeps those it
-  # vendors, by what its derivation says, as nixpkgs' buildRustPackage and
-  # crane set it.
-  # The attributes are taken from the overridden derivation, because renaming
-  # a package also renames the vendored crates that buildRustPackage derives
-  # from its name.
-  # The package is one that mkDerivation builds, which keeps its stdenv,
-  # because only such a package can be overridden to ask cargo in its own
-  # environment.
-  cargoMetadataArgs = pkg: attrs:
-    let
-      setTo = value: if isSet value then toString value else null;
-    in
-    lib.cli.toGNUCommandLineShell { } {
-      target = pkg.stdenv.hostPlatform.rust.rustcTarget;
-      subdir = setTo (attrs.buildAndTestSubdir or null);
-      cargo-build-features = setTo (attrs.cargoBuildFeatures or null);
-      cargo-build-no-default-features = setTo (attrs.cargoBuildNoDefaultFeatures or null);
-      cargo-extra-args = setTo (attrs.cargoExtraArgs or null);
-      cargo-deps = if attrs ? cargoDeps && attrs.cargoDeps != null then "${attrs.cargoDeps}" else null;
-      cargo-vendor-dir = if attrs ? cargoVendorDir && attrs.cargoVendorDir != null then "${attrs.cargoVendorDir}" else null;
-    };
-
-  # What cargo metadata says of the crates of a Rust package, asked in the
-  # environment its own build sets up, so with the crates it vendors, for the
-  # platform it is built for and with the features it is built with, and with
-  # the store path of each vendored crate's source.
-  # [ref:CargoMetadata]
-  # [tag:OverrideOut] Overriding a package given by one of its outputs, such
-  # as its bin, gives that output of the result, which an override that keeps
-  # only out lacks, so override its out output instead.
-  cargoMetadataOf = pkg:
-    pkg.out.overrideAttrs (finalAttrs: old: {
-      name = "${nameOf pkg}-cargo-metadata.json";
-      outputs = [ "out" ];
-      separateDebugInfo = false;
-      nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
-      buildPhase = ''
-        licensure-records cargo-metadata ${cargoMetadataArgs pkg finalAttrs} --build-top "$NIX_BUILD_TOP" --out-file "$out"
-      '';
-      doCheck = false;
-      doInstallCheck = false;
-      dontInstall = true;
-      dontFixup = true;
-      # crane would otherwise install its cargo artifacts into the output,
-      # which holds only the metadata.
-      doInstallCargoArtifacts = false;
-    });
+  cargoMetadataOf = import ./cargo-metadata.nix { inherit lib licensure-records; };
 
   # The units of GHC's boot libraries, among others, that the components of a
   # Haskell package that can be shipped depend on, as Cabal resolved them

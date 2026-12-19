@@ -180,6 +180,10 @@ spec resultsDir modificationDate = do
     parts <- obligationsAt [relfile|use/obligations.json|]
     [owedPartName part | part <- parts, owedPartName part == "tool"] `shouldBe` []
 
+  it "fetches no dependency of a package again for the derivations it makes of that package" $ do
+    fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
+    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
+
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]
