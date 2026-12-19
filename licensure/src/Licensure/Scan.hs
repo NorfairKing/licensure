@@ -134,11 +134,9 @@ storePathOf :: Set Text -> Path Abs File -> Maybe StorePath
 storePathOf stores file =
   let path = Text.pack (toFilePath file)
    in listToMaybe
-        [ StorePath (Text.concat [store, name])
+        [ StorePath (Text.concat [store, Text.takeWhile (/= '/') rest])
         | store <- Set.toList stores,
-          Just rest <- [Text.stripPrefix store path],
-          let name = Text.takeWhile (/= '/') rest,
-          not (Text.null name)
+          Just rest <- [Text.stripPrefix store path]
         ]
 
 -- | The directory of the store a store path is in, ending in a slash.
