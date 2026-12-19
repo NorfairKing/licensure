@@ -80,6 +80,10 @@ data Unmet
 -- A declaration in the policy meets any obligation.
 -- Otherwise a licenses page shows notices and changes, and a part's source
 -- ships with it.
+-- That holds only where the audience gets that page: with a copy of what is
+-- distributed, or, for those who use a service over a network, from the
+-- service itself, which licensure cannot see, so it is left to whoever runs
+-- the service.
 -- Relinking, and offering the whole under a license, need the audience to
 -- receive the source of what is ours.
 -- What only our own licenses or a declaration can meet needs one of those.

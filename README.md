@@ -173,6 +173,8 @@ licenses = pkgs.licensure.licenses {
     # What runs as a service its audiences use over a network, without being
     # given it, which owes them only what licenses ask of such use, as the
     # AGPL's §13 and the EUPL do.
+    # The service is to offer them its licenses page and the sources it names
+    # over the network, which licensure takes to meet what is owed them.
     hosting = {
       runs = {
         # NixOS systems, as nixpkgs.lib.nixosSystem returns them, whose
@@ -540,6 +542,11 @@ nixpkgs builds; whether it is given is up to how you distribute.
   A binary copied out of it, a download or an image without those store
   paths does not carry them, and then a license that asks for the source to
   come along, as the GPL 2's §3(a) does, is not met.
+- What an act `runs` is to offer everyone who uses it over a network the
+  licenses page and the sources it names, such as through a link that the
+  service shows them: licensure takes a notice or a source owed to them to
+  be given by that page, but cannot see whether the service offers it, and
+  without it the AGPL's §13 is not met.
 - A library a program loads is taken to be replaceable, as the LGPL asks,
   because nixpkgs installs it as a file of its own, which LD_LIBRARY_PATH
   replaces where the program finds it through its DT_RUNPATH, and a rebuild
