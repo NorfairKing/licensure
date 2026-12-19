@@ -9,7 +9,6 @@ module Licensure.Cargo
     MetadataNode (..),
     MetadataDep (..),
     compiledCrates,
-    buildScriptCrates,
     withCrates,
   )
 where
@@ -105,65 +104,43 @@ instance HasCodec MetadataDep where
 -- reachable from its members through normal dependencies.
 -- Procedural macros, and what only they depend on, are left out, because they
 -- only run while compiling.
--- What only a build script or a test depends on is not compiled in as Rust,
--- but see 'buildScriptCrates'.
+-- What only a build script or a test depends on is never compiled in.
 -- A crate in the Rust package's own source is part of it, not vendored.
 -- One from a registry or a git repository is vendored, whether or not its
 -- vendored source was found.
 compiledCrates :: Metadata -> [MetadataPackage]
 compiledCrates metadata =
-  let reached = reachedFrom (dependencies metadata) (metadataWorkspaceMembers metadata)
-   in [package | package <- metadataPackages metadata, Set.member (metadataPackageId package) reached, isVendored package]
-
--- | The vendored crates that the build script of a crate of the workspace or
--- of a crate compiled in depends on, through normal dependencies, other than
--- those compiled in anyway.
--- Their Rust only runs while compiling, but a build script can compile files
--- they hold into the crate it builds, as one that depends on openssl-src or
--- lua-src does with the C those hold.
-buildScriptCrates :: Metadata -> [MetadataPackage]
-buildScriptCrates metadata =
-  let depsOf = dependencies metadata
-      compiled = reachedFrom depsOf (metadataWorkspaceMembers metadata)
-      scripted = Set.fromList [metadataPackageId package | package <- metadataPackages metadata, any ("custom-build" `elem`) (metadataPackageTargetKinds package)]
-      buildDeps = [dep | crate <- Set.toList (Set.intersection compiled scripted), dep <- depsOf (Just "build") crate]
-      reached = Set.difference (reachedFrom depsOf buildDeps) compiled
-   in [package | package <- metadataPackages metadata, Set.member (metadataPackageId package) reached, isVendored package]
-
-isVendored :: MetadataPackage -> Bool
-isVendored package = isJust (metadataPackageSource package) || isJust (metadataPackageOrigin package)
-
--- | What each crate depends on in a way of a kind, as cargo metadata names
--- it, but for procedural macros, which only run while compiling.
-dependencies :: Metadata -> Maybe Text -> Text -> [Text]
-dependencies metadata =
-  let procMacros = Set.fromList [metadataPackageId package | package <- metadataPackages metadata, any ("proc-macro" `elem`) (metadataPackageTargetKinds package)]
+  let packages = Map.fromList [(metadataPackageId package, package) | package <- metadataPackages metadata]
       nodes :: Map Text [MetadataDep]
       nodes = Map.fromList [(metadataNodeId node, metadataNodeDeps node) | node <- metadataNodes metadata]
-   in \kind crate ->
+      isProcMacro :: Text -> Bool
+      isProcMacro crate = maybe False (any ("proc-macro" `elem`) . metadataPackageTargetKinds) (Map.lookup crate packages)
+      normalDeps :: Text -> [Text]
+      normalDeps crate =
         [ metadataDepPackage dep
         | dep <- Map.findWithDefault [] crate nodes,
-          kind `elem` metadataDepKinds dep,
-          not (Set.member (metadataDepPackage dep) procMacros)
+          Nothing `elem` metadataDepKinds dep,
+          not (isProcMacro (metadataDepPackage dep))
         ]
-
--- | The crates given and every crate they reach through normal dependencies.
-reachedFrom :: (Maybe Text -> Text -> [Text]) -> [Text] -> Set Text
-reachedFrom depsOf =
-  let go :: Set Text -> [Text] -> Set Text
+      go :: Set Text -> [Text] -> Set Text
       go seen = \case
         [] -> seen
         crate : rest
           | Set.member crate seen -> go seen rest
-          | otherwise -> go (Set.insert crate seen) (depsOf Nothing crate ++ rest)
-   in go Set.empty
+          | otherwise -> go (Set.insert crate seen) (normalDeps crate ++ rest)
+      reached = go Set.empty (metadataWorkspaceMembers metadata)
+   in [ package
+      | package <- metadataPackages metadata,
+        Set.member (metadataPackageId package) reached,
+        isJust (metadataPackageSource package) || isJust (metadataPackageOrigin package)
+      ]
 
 -- | The packages found, plus a package for each crate compiled into a Rust
--- package, by the key of that package, which it then links against.
-withCrates :: [(Text, [MetadataPackage])] -> [Package] -> [Package]
-withCrates compiled packages =
+-- package, which that Rust package then links against.
+withCrates :: [(Text, Metadata)] -> [Package] -> [Package]
+withCrates metadatas packages =
   let cratesOf :: Map Text [Package]
-      cratesOf = Map.fromList [(key, map (crateOf key) crates) | (key, crates) <- compiled]
+      cratesOf = Map.fromList [(key, map (crateOf key) (compiledCrates metadata)) | (key, metadata) <- metadatas]
       linked :: Package -> Package
       linked package = case Map.lookup (packageKey package) cratesOf of
         Nothing -> package
