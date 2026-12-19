@@ -137,6 +137,7 @@ spec = do
                 OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
                 OweProblemCopyrightHeldUnneeded "a",
                 OweProblemFormUnneeded "a" FormBoth,
+                OweProblemNotForExtraPart "a" ("use" :| []),
                 OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
                 OweProblemInAct "cache" (OweProblemUnlicensed "a")
               ]
@@ -653,6 +654,8 @@ spec = do
               OweProblemFormUnneeded "a" FormSource,
               OweProblemFormUnneeded "a" FormObject,
               OweProblemFormUnneeded "a" FormBoth,
+              OweProblemNotForExtraPart "a" ("use" :| []),
+              OweProblemNotForExtraPart "a" ("onlyOutputs" :| ["licenses", "choice", "use"]),
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
               OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["its form"]),
               OweProblemInAct "cache" (OweProblemUnlicensed "a")
@@ -1838,7 +1841,7 @@ spec = do
                   ( "e",
                     emptyPartOverride
                       { partOverrideVersions = Just ["1"],
-                        partOverrideLicenses = Just [LicenseNameMIT]
+                        partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")
                       }
                   ),
                   ("f", emptyPartOverride {partOverrideVersions = Just ["2"]})
@@ -1847,6 +1850,36 @@ spec = do
           }
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left [OweProblemForbidden "s" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey]), OweProblemStale "f", OweProblemStale "s"]
+
+    it "reports what the user's entry of an extra part says that an extra part does not take, unless a package of its name is found" $
+      run
+        emptyManifest
+          { manifestPackages = [package "both" "1" [ExpressionLeaf LicenseNameMIT]],
+            manifestParts =
+              Map.fromList
+                [ ( "bulma",
+                    emptyPartOverride
+                      { partOverrideOnlyOutputs = Just ["out"],
+                        partOverrideLicenses = Just [LicenseNameGPL3Only],
+                        partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "MIT."),
+                        partOverrideUse = Just (UseOverride UseStatic "It is compiled in."),
+                        partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")
+                      }
+                  ),
+                  ("other", emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "It is compiled in.")}),
+                  ("both", emptyPartOverride {partOverrideLicenses = Just [LicenseNameISC]})
+                ],
+            manifestExtraParts =
+              [ ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionEmbedded,
+                ExtraPart "other" "1" [LicenseNameMIT] SectionEmbedded,
+                ExtraPart "both" "2" [LicenseNameMIT] SectionEmbedded
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-both-1"]}
+        `shouldBe` Left
+          [ OweProblemNotForExtraPart "bulma" ("onlyOutputs" :| ["licenses", "choice", "use"]),
+            OweProblemNotForExtraPart "other" ("use" :| [])
+          ]
 
     it "takes what licensure knows where the user overrides nothing, and each thing the user says of a part over what licensure knows of it" $
       run
@@ -3432,7 +3465,7 @@ spec = do
           { manifestExtraParts = [ExtraPart "e" "1" [LicenseNameCC0] SectionEmbedded],
             manifestParts =
               Map.fromList
-                [ ("e", emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}),
+                [ ("e", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "Only its compiled form is embedded.")}),
                   ("nothing", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])})
                 ]
           }

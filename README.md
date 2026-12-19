@@ -373,7 +373,8 @@ licenses = pkgs.licensure.licenses {
   };                                                        # default { }
 
   # Parts no walk finds, such as a web asset fetched with fetchurl, by name,
-  # with its notice, sources, form and obligations as for parts; one that is
+  # with its notice, sources, form and obligations as for parts, which is all
+  # its entry in parts may say of it besides its versions; one that is
   # shipped or embedded is taken to be in both forms.
   # Every act gives every extra part, to every audience in its to.
   # A store path named for one, by its name and version, or for an output of

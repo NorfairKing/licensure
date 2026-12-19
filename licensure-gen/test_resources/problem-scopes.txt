@@ -54,5 +54,6 @@ OweProblemChoiceUnneeded: ScopePart "a"
 OweProblemOurPathUnneeded: ScopeEveryAct
 OweProblemCopyrightHeldUnneeded: ScopeEveryAct
 OweProblemFormUnneeded: ScopePart "a"
+OweProblemNotForExtraPart: ScopeOverride "a"
 OweProblemActsDiffer: ScopeAct
 OweProblemInAct: ScopeAct

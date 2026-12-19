@@ -279,6 +279,7 @@ problemScope = \case
   OweProblemCopyrightHeldUnneeded _ -> ScopeEveryAct
   OweProblemCrateSourceUnresolved _ -> ScopeAct
   OweProblemFormUnneeded name _ -> ScopePart name
+  OweProblemNotForExtraPart name _ -> ScopeOverride name
   OweProblemActsDiffer {} -> ScopeAct
   OweProblemInAct _ _ -> ScopeAct
 
@@ -1515,7 +1516,7 @@ unneededOverrideProblems manifest derived theirs =
     ]
 
 -- | The user's overrides, or fields of them, that are about nothing found any
--- more.
+-- more, or about nothing an extra part has.
 staleOverrideProblems :: Manifest -> Set StorePath -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
 staleOverrideProblems manifest inClosure packages grouped heldUsed =
   let applies :: Text -> PartOverride -> Bool
@@ -1540,6 +1541,23 @@ staleOverrideProblems manifest inClosure packages grouped heldUsed =
             applies name override,
             isJust (partOverrideVendored override),
             all compilesForeign (usedAs name)
+          ],
+          [ OweProblemNotForExtraPart name keys
+          | (name, override) <- Map.toList (manifestParts manifest),
+            any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest),
+            not (any ((== name) . packageName) packages),
+            Just keys <-
+              [ NE.nonEmpty
+                  [ key
+                  | (key, said) <-
+                      [ ("onlyOutputs", isJust (partOverrideOnlyOutputs override)),
+                        ("licenses", isJust (partOverrideLicenses override)),
+                        ("choice", isJust (partOverrideChoice override)),
+                        ("use", isJust (partOverrideUse override))
+                      ],
+                    said
+                  ]
+              ]
           ]
         ]
 
@@ -1585,6 +1603,9 @@ data OweProblem
   | OweProblemCopyrightHeldUnneeded !Text
   | OweProblemCrateSourceUnresolved !Text
   | OweProblemFormUnneeded !Text !Form
+  | -- | The user's entry of an extra part says these keys, which an extra
+    -- part does not take.
+    OweProblemNotForExtraPart !Text !(NonEmpty Text)
   | -- | Acts find a part of one name and version, used one way, differently
     -- in what one entry of a licenses page shows.
     OweProblemActsDiffer !Section !Text !Text !(NonEmpty Text)
@@ -1695,6 +1716,16 @@ renderOweProblem = \case
     unwords [concat [Text.unpack name, ":"], "its copyright is said to be held, but no package of that name is found any more, so that can go."]
   OweProblemFormUnneeded name form ->
     unwords [concat [Text.unpack name, ":"], "its form is overridden as", concat [renderForm form, ","], "which is the form licensure finds it in, so the override can go."]
+  OweProblemNotForExtraPart name keys ->
+    unwords
+      [ concat [Text.unpack name, ":"],
+        "its entry in parts gives",
+        concat [inSentence (NE.map Text.unpack keys), ","],
+        "which an extra part does not take: its entry in extraParts says which licenses it is under and how it is used, and licensure sees no outputs of it, so say there what is meant, and remove",
+        case keys of
+          _ :| [] -> "it."
+          _ -> "them."
+      ]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack name, ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
   OweProblemActsDiffer use name version differing ->
@@ -1702,16 +1733,18 @@ renderOweProblem = \case
   OweProblemInAct act problem ->
     unwords [concat [Text.unpack act, ":"], renderOweProblem problem]
 
--- [check:ref GoldenOweProblems]
-{-# ANN renderActs ("DisableMutations" :: String) #-}
-
 -- | Acts as a list in a sentence.
 renderActs :: NonEmpty License.Act -> String
-renderActs acts =
-  let rendered = NE.map (Text.unpack . renderAct) acts
-   in case NE.init rendered of
-        [] -> NE.last rendered
-        before -> unwords [List.intercalate ", " before, "and", NE.last rendered]
+renderActs = inSentence . NE.map (Text.unpack . renderAct)
+
+-- [check:ref GoldenOweProblems]
+{-# ANN inSentence ("DisableMutations" :: String) #-}
+
+-- | Items as a list in a sentence.
+inSentence :: NonEmpty String -> String
+inSentence items = case NE.init items of
+  [] -> NE.last items
+  before -> unwords [List.intercalate ", " before, "and", NE.last items]
 
 -- [check:ref GoldenOweProblems]
 {-# ANN renderUnmet ("DisableMutations" :: String) #-}
