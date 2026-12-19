@@ -108,6 +108,24 @@ spec resultsDir modificationDate = do
                      ]
                    ]
 
+    it "takes a part whose source a setup hook of what builds it edits to be modified" $ do
+      parts <- obligationsAt [relfile|modified-by-hooks/setup-hook.json|]
+      [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
+        `shouldBe` [ [ ( "recipients",
+                         [ ObligationShown ShownNotice,
+                           ObligationShown ShownChangesMarked,
+                           ObligationShown ShownChangesDated,
+                           ObligationSourced SourcedSource,
+                           ObligationOfProgram OfProgramRuntimeNotices,
+                           ObligationAttested AttestedNoFurtherRestrictions,
+                           ObligationAttested AttestedNoConflictingObligations,
+                           ObligationAttested AttestedChangesLicensed,
+                           ObligationAttested AttestedBuildScripts
+                         ]
+                       )
+                     ]
+                   ]
+
     it "takes a part whose patch phase hooks change no file to be unmodified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/idle.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]

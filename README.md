@@ -328,6 +328,9 @@ licenses = pkgs.licensure.licenses {
     };
     # Who wrote each foreign file that a Haskell package or a crate compiles or
     # includes, by path.
+    # licensure finds those files from the cabal file of the directory that a
+    # Haskell package's build builds; where that holds no cabal file, or one
+    # it cannot parse, these are taken to be all it compiles.
     # A path ending in a slash covers everything under it, and ./ covers every
     # file.
     # Code of others it holds takes the notice keys of vendored.
@@ -448,10 +451,10 @@ A Haskell program reads it with `Licensure.readLicenses` from the `licensure`
 library.
 
 A part counts as modified where the source it is built from differs from its
-src as unpacked: licensure unpacks the src of every package whose derivation has
-patches or a postUnpack, prePatch, patchPhase or postPatch hook, runs its unpack
-and patch phases in its own build environment as stdenv would, without building
-it, and compares the two file by file.
+src as unpacked: licensure unpacks the src of every package that has one, runs
+its unpack and patch phases in its own build environment as stdenv would, with
+the setup hooks of what builds it, without building it, and compares the two
+file by file, by their contents and by whether they can be executed.
 The code of others a part holds counts as modified where a changed file is
 under the paths that its cSources, or the files of its vendored code, give it.
 Where neither gives paths, it counts as modified wherever the part is.

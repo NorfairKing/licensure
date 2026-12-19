@@ -139,7 +139,7 @@ let
     "pubspecLock"
     "nugetDeps"
   ];
-  changesRecordsOf = pkg: lib.optional (changes.editsSource pkg) "${changes.changesOf pkg}" ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
+  changesRecordsOf = pkg: lib.optionals (changes.hasSource pkg) [ "${changes.changesOf pkg}" "${changes.lateChangesOf pkg}" ];
 
   # [check:ref ManifestFormat]
   packageOf = it:

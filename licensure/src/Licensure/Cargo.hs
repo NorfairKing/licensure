@@ -155,6 +155,7 @@ crateOf rustKey crate =
       packageVersion = metadataPackageVersion crate,
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),
       packageSource = metadataPackageSource crate,
+      packageSourceSubdir = Nothing,
       packageSources = maybe [] pure (metadataPackageSource crate),
       -- What Cargo compiles is the crate as it was published.
       packageChanges = [],

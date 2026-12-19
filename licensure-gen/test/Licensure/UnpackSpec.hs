@@ -33,6 +33,7 @@ spec = do
                 packageVersion = "1",
                 packageLicenses = [],
                 packageSource = Just (StorePath (Text.concat ["/nix/store/h-", name, "-src"])),
+                packageSourceSubdir = Nothing,
                 packageSources = [],
                 packageChanges = [],
                 packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name]))],

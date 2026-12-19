@@ -8,8 +8,6 @@
 { lib, runCommand, licensure-records }:
 let
   inherit (import ./derivations.nix) nameOf isSet fetchedDepsOf;
-  isBlank = text: builtins.match "[[:space:]]*" text != null;
-  hasHook = pkg: attr: !(isBlank (toString (pkg.${attr} or "")));
   # The output the record is written to.
   recordOutput = pkg: if builtins.elem "out" (pkg.outputs or [ "out" ]) then "out" else builtins.head pkg.outputs;
 
@@ -38,26 +36,24 @@ in
       licensure-records late --outputs-file "$outputsListPath" --store-dir "$NIX_STORE" --out-dir "$out"
     '';
 
-  # Whether stdenv can change a package's source before building it, by what
-  # its derivation says: a patch, or a hook of its own after unpacking it or in
-  # its patch phase, whose edits only running it tells.
-  editsSource = pkg:
-    hasSource pkg
-    && (hasHook pkg "postUnpack"
-    || (!(isSet (pkg.dontPatch or null))
-    && (lib.toList (pkg.patches or [ ]) != [ ] || builtins.any (hasHook pkg) [ "prePatch" "patchPhase" "postPatch" ])));
-
   # The record of how a package's source changes before it is built, made by
   # unpacking its src and running its unpack and patch phases in its own build
   # environment, as stdenv would, without building it.
+  # Any package with a source of its own can have changes, because a setup
+  # hook of what builds it can edit its source in the patch phase as much as
+  # anything its derivation says.
   # It compares its source root as unpacking alone leaves it with that after
   # the patch phase, file by file, and writes in changes.json:
   # - patches: the names of the patches it applies;
-  # - files: the files that differ, by their path inside the source root, but
-  #   for the backups that GNU patch makes of what it patches with fuzz;
+  # - files: the files that differ, in their contents or in whether they can
+  #   be executed, by their path inside the source root, but for the backups
+  #   that GNU patch makes of what it patches with fuzz;
   # - editedFiles: the files that its hooks rather than its patches changed,
   #   or null where it has a patch phase of its own, which may not run the
   #   hooks that tell them apart;
+  # - sourceSubdir: the directory inside its source that it builds, where
+  #   its sourceRoot, or a hook after unpacking, makes that other than the
+  #   root of the source;
   # and in diffs/<n> the unified diff of the n-th file, with the hashes of
   # the store paths in it replaced by e's, as nixpkgs' nuke-refs does, so that
   # the record keeps no reference to the store paths the build used.
@@ -83,6 +79,9 @@ in
         # Unpacks its src in a build directory of its own with the post-unpack
         # hooks disabled, so the snapshot shows the source as unpacking alone
         # leaves it, including what pre-unpack hooks put there.
+        # That directory holds nothing else, not even the environment that
+        # stdenv writes into the top of a build as each phase starts, so that
+        # a source left in the top of the build compares file by file.
         # Its outputs are directories of its own too, because a hook before
         # unpacking may unpack it into one, as nixpkgs does the Linux kernel,
         # which would leave the source there for unpacking it again.
@@ -90,7 +89,9 @@ in
           licensureWork="$NIX_BUILD_TOP/.licensure"
           mkdir -p "$licensureWork/pristine"
           (
+            licensureBuildTop="$NIX_BUILD_TOP"
             NIX_BUILD_TOP="$licensureWork/pristine"
+            noDumpEnvVars=1
             cd "$NIX_BUILD_TOP"
             for licensureOutput in $(getAllOutputNames); do
               declare "$licensureOutput=$licensureWork/outputs/$licensureOutput"
@@ -99,7 +100,11 @@ in
             postUnpack=
             postUnpackHooks=()
             runPhase unpackPhase
-            licensure-records pristine --work-dir "$licensureWork" --source-root "$PWD"
+            licensure-records pristine \
+              --work-dir "$licensureWork" \
+              --source-root "$PWD" \
+              --source-root-name "''${sourceRoot:-}" \
+              --build-top "$licensureBuildTop"
           )
           # Right before the patches are applied, after every hook before that.
           licensureBeforePatches() {
@@ -108,13 +113,15 @@ in
           prePatchHooks+=(licensureBeforePatches)
         '';
         # Where unpacking left its source root, which a hook of the patch phase
-        # may cd out of.
+        # may cd out of, and the name stdenv gives it.
         licensureSourceRootPhase = ''
           licensureSourceRoot="$PWD"
+          licensureSourceRootName="''${sourceRoot:-}"
         '';
         licensureChangesPhase = ''
           licensure-records patched ${work} \
             --source-root "$licensureSourceRoot" \
+            --source-root-name "$licensureSourceRootName" \
             ${lib.concatMapStringsSep " " (patch: "--patch ${lib.escapeShellArg patch}") patchNames} \
             --store-dir "$NIX_STORE" \
             ${outputDirs} \

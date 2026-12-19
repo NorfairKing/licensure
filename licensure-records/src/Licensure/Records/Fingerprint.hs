@@ -2,13 +2,18 @@
 {-# LANGUAGE QuasiQuotes #-}
 
 -- | Fingerprints of a source root, to tell what a build changes in it: every
--- file under it by its path, with the hash of its contents, or of its target
--- for a symbolic link, which is not followed.
+-- file under it by its path, with the hash of its contents and whether its
+-- owner may execute it, or the hash of its target for a symbolic link, which
+-- is not followed.
 -- Paths are read as bytes, as the file system has them, and a name that is
 -- not valid UTF-8 fails.
 module Licensure.Records.Fingerprint
   ( notePristineRoot,
     pristineRootIn,
+    notePristineRootName,
+    pristineRootNameIn,
+    noteBuildTop,
+    sourceTopsIn,
     fingerprintTree,
     entriesOf,
   )
@@ -20,6 +25,7 @@ import qualified Crypto.Hash.SHA256 as SHA256
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as LB
+import Data.List (dropWhileEnd)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
@@ -43,6 +49,39 @@ notePristineRoot workDir sourceRoot =
 pristineRootIn :: Path Abs Dir -> IO (Path Abs Dir)
 pristineRootIn workDir =
   SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root|])) >>= absDirOfRaw
+
+-- | Notes in a work directory the sourceRoot that unpacking alone leaves, as
+-- stdenv names it.
+notePristineRootName :: Path Abs Dir -> Text -> IO ()
+notePristineRootName workDir rootName =
+  SB.writeFile (fromAbsFile (workDir </> [relfile|pristine-root-name|])) (TE.encodeUtf8 rootName)
+
+-- | The sourceRoot that unpacking alone leaves, as noted in a work directory.
+pristineRootNameIn :: Path Abs Dir -> IO Text
+pristineRootNameIn workDir =
+  TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (workDir </> [relfile|pristine-root-name|]))
+
+-- | Notes in a work directory the top of the build, and what is in it before
+-- the build unpacks anything there, which is none of the source.
+noteBuildTop :: Path Abs Dir -> Path Abs Dir -> IO ()
+noteBuildTop workDir buildTop = do
+  top <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir buildTop))
+  entries <- entriesOf top
+  SB.writeFile (fromAbsFile (workDir </> [relfile|build-top|])) top
+  SB.writeFile (fromAbsFile (workDir </> [relfile|build-top-entries|])) (SB.intercalate "\0" entries)
+
+-- | The tops of a source root to fingerprint, as a work directory notes the
+-- top of the build: all of it, unless the source root is the top of the
+-- build itself, which holds files of the build besides the source, such as
+-- its environment, so then only what was not there before unpacking.
+sourceTopsIn :: Path Abs Dir -> RawFilePath -> IO (Maybe [RawFilePath])
+sourceTopsIn workDir sourceRoot = do
+  top <- SB.readFile (fromAbsFile (workDir </> [relfile|build-top|]))
+  if top /= sourceRoot
+    then pure Nothing
+    else do
+      before <- filter (not . SB.null) . SB.split 0 <$> SB.readFile (fromAbsFile (workDir </> [relfile|build-top-entries|]))
+      Just . filter (`notElem` before) <$> entriesOf sourceRoot
 
 -- | The fingerprints of every file under the given tops of a directory, by
 -- their paths from it, or under all of it where no tops are given.
@@ -74,7 +113,8 @@ fingerprintsUnder root relative = do
               hClose
               (LB.hGetContents >=> evaluate . SHA256.hashlazy)
           name <- nameOf relative
-          pure [(name, hex hash)]
+          let executable = Files.intersectFileModes (Files.fileMode found) Files.ownerExecuteMode /= Files.nullFileMode
+          pure [(name, if executable then Text.concat ["executable-", hex hash] else hex hash)]
       | otherwise -> pure []
 
 -- | The names in a directory, except `.` and `..`.

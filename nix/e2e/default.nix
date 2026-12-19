@@ -348,6 +348,39 @@ let
       sourceRoot=source
     '';
   };
+  # The tool, unpacked into the build directory itself rather than a
+  # directory of its own, with a file created and one edited after that.
+  flatTool = tool.overrideAttrs {
+    src = ./fixtures/tool/tool.c;
+    unpackPhase = "cp $src tool.c && chmod u+w tool.c";
+    postPatch = "echo 'all: ; cc tool.c' > Makefile && echo '/* edited */' >> tool.c";
+  };
+  # The tool, in a directory below the root of its source, which its build
+  # changes into after unpacking it, as cabal2nix's --subpath does.
+  nestedTool = editedTool.overrideAttrs {
+    src = pkgs.runCommand "nested-tool" { } ''
+      mkdir -p $out/sub
+      cp ${./fixtures/tool}/* $out/sub/
+      echo 'Not built.' > $out/README
+    '';
+    postUnpack = "sourceRoot+=/sub";
+  };
+  # The tool, made executable after it is unpacked, and nothing else.
+  executableTool = tool.overrideAttrs { postPatch = "chmod +x tool.c"; };
+  # The tool, edited after it is unpacked by a setup hook of what builds it,
+  # as nixpkgs' pyprojectVersionPatchHook edits what it builds, rather than by
+  # anything its own derivation says.
+  hookedTool = tool.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [
+      (pkgs.makeSetupHook { name = "edit-tool-hook"; } (pkgs.writeText "edit-tool-hook.sh" ''
+        editTool() {
+          echo '/* edited */' >> tool.c
+        }
+        postPatchHooks+=(editTool)
+      ''))
+    ];
+  });
+
   licensureRecords = pkgs.haskell.lib.justStaticExecutables pkgs.haskellPackages.licensure-records;
   changes = pkgs.callPackage ../changes.nix { licensure-records = licensureRecords; };
   cargoMetadataOf = import ../cargo-metadata.nix { inherit lib; licensure-records = licensureRecords; };
@@ -600,6 +633,22 @@ let
       jq -e '.files == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
       touch $out
     '';
+    "modified-by-hooks/flat" = pkgs.runCommand "flat" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "Makefile", "tool.c" ]' ${changes.changesOf flatTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '.files == [ "tool.c" ]' ${changes.changesOf executableTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/setup-hook.json" = obligationsOf {
+      packages = [ (mkApp { spliced = hookedTool; }) ];
+      extraRoots = [ hookedTool ];
+    };
     "cargo-features/build-flags" = pkgs.runCommand "build-flags" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}
       touch $out

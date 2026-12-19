@@ -29,14 +29,16 @@ spec = do
         [ ( Record
               { recordPatches = Just ["fix.patch"],
                 recordFiles = ["libraries/base/A.hs", "libraries/based/B.hs", "rts/C.c"],
-                recordEditedFiles = Just []
+                recordEditedFiles = Just [],
+                recordSourceSubdir = Nothing
               },
             ["a", "b", "c"]
           ),
           ( Record
               { recordPatches = Just [],
                 recordFiles = ["$out/bin/ghc", "libraries/base/D.hs"],
-                recordEditedFiles = Just ["$out/bin/ghc"]
+                recordEditedFiles = Just ["$out/bin/ghc"],
+                recordSourceSubdir = Nothing
               },
             ["out", "d"]
           )
@@ -44,7 +46,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Nothing,
                          recordFiles = ["A.hs", "D.hs"],
-                         recordEditedFiles = Nothing
+                         recordEditedFiles = Nothing,
+                         recordSourceSubdir = Nothing
                        },
                      ["a", "d"]
                    )
@@ -55,14 +58,16 @@ spec = do
         [ ( Record
               { recordPatches = Just [],
                 recordFiles = ["rts/C.c"],
-                recordEditedFiles = Nothing
+                recordEditedFiles = Nothing,
+                recordSourceSubdir = Nothing
               },
             ["c"]
           ),
           ( Record
               { recordPatches = Just [],
                 recordFiles = ["$out/bin/ghc"],
-                recordEditedFiles = Just ["$out/bin/ghc"]
+                recordEditedFiles = Just ["$out/bin/ghc"],
+                recordSourceSubdir = Nothing
               },
             ["out"]
           )
@@ -70,7 +75,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Nothing,
                          recordFiles = ["rts/C.c"],
-                         recordEditedFiles = Nothing
+                         recordEditedFiles = Nothing,
+                         recordSourceSubdir = Nothing
                        },
                      ["c"]
                    )

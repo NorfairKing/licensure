@@ -149,6 +149,7 @@ withBootLibraries boots directUnits packages =
                 packageVersion = unitVersion unit,
                 packageLicenses = [spdxPackageLicenses (unitLicense unit)],
                 packageSource = Map.lookup (unitName unit) (bootSourceOf boot),
+                packageSourceSubdir = Nothing,
                 packageSources = bootSources boot,
                 packageChanges = maybeToList (Map.lookup (unitName unit) (bootChanges boot)),
                 packageOutputs = [],

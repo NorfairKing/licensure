@@ -38,7 +38,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = [],
-                         recordEditedFiles = Just []
+                         recordEditedFiles = Just [],
+                         recordSourceSubdir = Nothing
                        },
                      []
                    )
@@ -58,7 +59,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/greet"],
-                         recordEditedFiles = Just ["$out/bin/greet"]
+                         recordEditedFiles = Just ["$out/bin/greet"],
+                         recordSourceSubdir = Nothing
                        },
                      [ "--- /dev/null\n+++ b/$out/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"
                      ]
@@ -75,7 +77,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/run"],
-                         recordEditedFiles = Just ["$out/bin/run"]
+                         recordEditedFiles = Just ["$out/bin/run"],
+                         recordSourceSubdir = Nothing
                        },
                      [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/bin/sh\n+exec /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-hello/bin/hello /nix/store/not-a-store-path\n"
                      ]
@@ -104,7 +107,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/b", "$lib/bin/a"],
-                         recordEditedFiles = Just ["$out/bin/b", "$lib/bin/a"]
+                         recordEditedFiles = Just ["$out/bin/b", "$lib/bin/a"],
+                         recordSourceSubdir = Nothing
                        },
                      [ "--- /dev/null\n+++ b/$out/bin/b\n@@ -0,0 +1,2 @@\n+#!/bin/sh\n+exec /gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-b/bin/b\n",
                        "--- /dev/null\n+++ b/$lib/bin/a\n@@ -0,0 +1 @@\n+#!/gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash/bin/sh\n"
@@ -122,7 +126,8 @@ spec = do
         `shouldBe` ( Record
                        { recordPatches = Just [],
                          recordFiles = ["$out/bin/run"],
-                         recordEditedFiles = Just ["$out/bin/run"]
+                         recordEditedFiles = Just ["$out/bin/run"],
+                         recordSourceSubdir = Nothing
                        },
                      [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo run\n\\ No newline at end of file\n"
                      ]
@@ -138,7 +143,8 @@ spec = do
           `shouldReturn` ( Record
                              { recordPatches = Just [],
                                recordFiles = ["$out"],
-                               recordEditedFiles = Just ["$out"]
+                               recordEditedFiles = Just ["$out"],
+                               recordSourceSubdir = Nothing
                              },
                            ["--- /dev/null\n+++ b/$out\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo out\n"]
                          )
@@ -159,7 +165,8 @@ spec = do
           `shouldReturn` ( Record
                              { recordPatches = Just [],
                                recordFiles = ["$bin/bin/greet"],
-                               recordEditedFiles = Just ["$bin/bin/greet"]
+                               recordEditedFiles = Just ["$bin/bin/greet"],
+                               recordSourceSubdir = Nothing
                              },
                            ["--- /dev/null\n+++ b/$bin/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"]
                          )

@@ -14,6 +14,9 @@ module Licensure.Records.Patched
     describePath,
     EmptyFileChange (..),
     emptyFileDiff,
+    Executable (..),
+    executableOf,
+    modeChangeDiff,
   )
 where
 
@@ -23,6 +26,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
 import Licensure.Records.FileName
@@ -85,6 +89,7 @@ patchedRecord patches fingerprinted =
    in Record
         { recordPatches = Just patches,
           recordFiles = changed unpacked patched,
+          recordSourceSubdir = Nothing,
           recordEditedFiles =
             (\around -> Set.toAscList (Set.fromList (concat [changed unpacked (aroundPatchesBefore around), changed (aroundPatchesAfter around) patched])))
               <$> fingerprintedAroundPatches fingerprinted
@@ -136,3 +141,34 @@ emptyFileDiff :: Text -> EmptyFileChange -> SB.ByteString
 emptyFileDiff path = \case
   EmptyFileChangeCreated -> diffHeader "/dev/null" (Text.concat ["b/", path])
   EmptyFileChangeRemoved -> diffHeader (Text.concat ["a/", path]) "/dev/null"
+
+-- | Whether a file's owner may execute it.
+data Executable
+  = Executable
+  | NotExecutable
+  deriving (Show, Eq)
+
+-- | Whether the owner of a file, as its status says, may execute it.
+executableOf :: Files.FileStatus -> Executable
+executableOf status =
+  if Files.intersectFileModes (Files.fileMode status) Files.ownerExecuteMode == Files.nullFileMode
+    then NotExecutable
+    else Executable
+
+-- | The diff of a file whose contents the build left as they were but whose
+-- owner it allowed or forbade to execute it, as git writes that.
+modeChangeDiff :: Text -> Executable -> Executable -> SB.ByteString
+modeChangeDiff path before after =
+  let mode :: Executable -> String
+      mode = \case
+        Executable -> "100755"
+        NotExecutable -> "100644"
+   in TE.encodeUtf8
+        ( Text.pack
+            ( unlines
+                [ unwords ["diff --git", concat ["a/", Text.unpack path], concat ["b/", Text.unpack path]],
+                  unwords ["old mode", mode before],
+                  unwords ["new mode", mode after]
+                ]
+            )
+        )

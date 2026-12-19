@@ -47,7 +47,8 @@ lateChanges storeDir files =
    in ( Record
           { recordPatches = Just [],
             recordFiles = paths,
-            recordEditedFiles = Just paths
+            recordEditedFiles = Just paths,
+            recordSourceSubdir = Nothing
           },
         map (addedDiff storeDir) edited
       )

@@ -42,7 +42,7 @@ a: what is distributed links against it, and it is in the runtime closure withou
 a: it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown.
 a: more than one package of version 1 is found, under different licenses, so say in its licenses which apply.
 a: its source could not be read, so what it compiles besides Haskell or Rust is unknown.
-a: it is a Haskell package, but the root of its source holds no cabal file, so what it compiles besides Haskell is unknown.
+a: it is a Haskell package, but the directory of its source that its build builds holds no cabal file, so what it compiles besides Haskell is unknown; say in its cSources what it compiles, saying how you know.
 a: it is a Haskell package, but the root of its source holds several cabal files, so what it compiles besides Haskell is unknown: a.cabal b.cabal
 a: its cSources classify cbits/a.c as specifically more than once, so whose it is is unclear.
 a: its cSources classify cbits/ but no file it compiles or includes falls to that path rather than a more specific one, so that can go.

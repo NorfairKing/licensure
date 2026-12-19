@@ -54,6 +54,7 @@ test-suite licensure-records-test
       Licensure.Records.LateChangesSpec
       Licensure.Records.OptParseSpec
       Licensure.Records.PatchedSpec
+      Licensure.Records.SourceRootSpec
       Licensure.Records.StoreSpec
       Licensure.RecordsSpec
       Paths_licensure_records_gen

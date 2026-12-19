@@ -788,7 +788,8 @@ spec = do
                     ChangesRecord
                       { changesRecordPatches = patches,
                         changesRecordFiles = files,
-                        changesRecordEditedFiles = editedFiles
+                        changesRecordEditedFiles = editedFiles,
+                        changesRecordSourceSubdir = Nothing
                       },
                   recordedChangesDiffs = diffs
                 }
@@ -854,7 +855,8 @@ spec = do
                           ChangesRecord
                             { changesRecordPatches = Just ["v.patch"],
                               changesRecordFiles = ["v/v.c"],
-                              changesRecordEditedFiles = Just []
+                              changesRecordEditedFiles = Just [],
+                              changesRecordSourceSubdir = Nothing
                             },
                         recordedChangesDiffs = ["--- a/v/v.c\n+++ b/v/v.c\n"]
                       }
@@ -872,7 +874,8 @@ spec = do
                     ChangesRecord
                       { changesRecordPatches = Just ["a.patch"],
                         changesRecordFiles = ["a.c", "b.cabal"],
-                        changesRecordEditedFiles = editedFiles
+                        changesRecordEditedFiles = editedFiles,
+                        changesRecordSourceSubdir = Nothing
                       },
                   recordedChangesDiffs = diffs
                 }
@@ -936,7 +939,8 @@ spec = do
                       ChangesRecord
                         { changesRecordPatches = Just [],
                           changesRecordFiles = ["a.c"],
-                          changesRecordEditedFiles = Just ["a.c"]
+                          changesRecordEditedFiles = Just ["a.c"],
+                          changesRecordSourceSubdir = Nothing
                         },
                     recordedChangesDiffs = ["diff"]
                   }
@@ -968,7 +972,8 @@ spec = do
           ChangesRecord
             { changesRecordPatches = patches,
               changesRecordFiles = files,
-              changesRecordEditedFiles = editedFiles
+              changesRecordEditedFiles = editedFiles,
+              changesRecordSourceSubdir = Nothing
             }
     it "names the patches and the files edited without one" $
       summariseChanges (record (Just ["a.patch", "b.patch"]) ["a.c", "b.c", "c.c"] (Just ["b.c", "c.c"]))

@@ -16,5 +16,6 @@ spec =
           Record
             { recordPatches = Just ["fix.patch"],
               recordFiles = ["src/a.c", "src/b.c"],
-              recordEditedFiles = Just ["src/b.c"]
+              recordEditedFiles = Just ["src/b.c"],
+              recordSourceSubdir = Just "sub"
             }
