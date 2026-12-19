@@ -2,8 +2,10 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Everything distributed except what we hold the whole copyright of, with
--- the licenses each is used under.
+-- | The parts of what is distributed that owe a licenses page something to
+-- show, with the licenses each is used under.
+-- A part that owes nothing a page shows, such as one under CC0, is not
+-- among them, nor is what we hold the whole copyright of.
 -- It is what the check writes and what a licenses page reads.
 module Licensure
   ( Licenses (..),

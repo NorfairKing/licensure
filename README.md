@@ -35,8 +35,8 @@ systems and packages in its `runs` as a service, to the audiences it names in
 its `to`.
 licensure checks each act as though it were all you distribute, holding it
 to what the licenses of its parts ask of handing them on to those audiences,
-or of running them for them, and its licenses page lists every part of every
-act once.
+or of running them for them, and its licenses page lists once every part of
+every act that owes something a page can show.
 
 It fails on anything it cannot tell, saying what to declare, on any part that
 states no license or whose licenses do not permit what you do with it, and on
@@ -423,6 +423,11 @@ with `<part>` being
 `{ "name", "version", "licenses", "text", "vendored": [{ "name", "licenses", "text" }], "sources", "changes" }`.
 A `text` is left out where licensure has no notice to show, and `sources`
 where there are none.
+It lists only the parts that owe some audience their notice, their source,
+the notice of code of others they hold, or something of how they were
+changed.
+A part that owes none of these, such as one under CC0, or one whose notice
+an override waives and whose source is not owed, is not listed.
 
 A part has `changes` only where it was modified and its licenses, or those of
 the code of others it holds, ask anything of that, which is then the notice
