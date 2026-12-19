@@ -38,6 +38,7 @@ module Licensure.Owe
 where
 
 import Control.Applicative ((<|>))
+import Data.Bifunctor (second)
 import Data.Containers.ListUtils (nubOrd, nubOrdOn)
 import Data.Either (partitionEithers)
 import Data.List (sortOn)
@@ -1411,7 +1412,7 @@ licensesOf part = owedPartLicenses part ++ concatMap owedVendoredLicenses (owedP
 -- that needs the fewest licenses to be used under a later version.
 laterVersionsOf :: Policy -> [Listed] -> Map LicenseName LicenseName
 laterVersionsOf policy listed =
-  let used = nubOrdOn (\(license, form) -> (license, renderForm form)) [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
+  let used = nubOrdOn (second renderForm) [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
       licenses = nubOrd (map fst used)
       -- Whether code under a license, in every form it is in, may be part of
       -- a whole offered under a license, each taken in its own version.

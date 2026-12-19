@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE TypeApplications #-}
 
@@ -83,7 +84,14 @@ spec = do
       eitherDecodeJSONViaCodec "{\"advertising\":false,\"userProduct\":false}" `shouldBe` Right recipients
 
     it "refuses an audience that does not say whether we advertise to it, nor whether it receives a consumer product, as licenses ask more of either" $
-      map (either id (show :: Audience -> String) . eitherDecodeJSONViaCodec) ["{\"userProduct\":false}", "{\"advertising\":false}"]
+      map
+        ( ( \case
+              Left err -> err
+              Right audience -> show (audience :: Audience)
+          )
+            . eitherDecodeJSONViaCodec
+        )
+        ["{\"userProduct\":false}", "{\"advertising\":false}"]
         `shouldBe` ["Error in $: key \"advertising\" not found", "Error in $: key \"userProduct\" not found"]
 
     it "reads what an audience says it does not receive or do as such" $
