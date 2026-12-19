@@ -172,6 +172,10 @@ spec resultsDir modificationDate = do
                          }
                    ]
 
+  it "takes licensure's entry of a part for what a user's entry for it does not say" $ do
+    licenses <- licensesAt [relfile|known-use/licenses.json|]
+    [fmap (Text.isPrefixOf "Copyright (c) 2026 Static Author") (partText part) | part <- licensesStatic licenses, partName part == "generator"] `shouldBe` [Just True]
+
   it "lists nothing that an override says is not used" $ do
     parts <- obligationsAt [relfile|use/obligations.json|]
     [owedPartName part | part <- parts, owedPartName part == "tool"] `shouldBe` []

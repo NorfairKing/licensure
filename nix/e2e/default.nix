@@ -197,6 +197,18 @@ let
     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ libdynamic ];
   });
 
+  # A build tool that puts code of its own into what it builds, as a parser
+  # generator does, from a tarball, which is unpacked only where it is used,
+  # and the app built with it.
+  generatorSrc = pkgs.runCommand "generator-1.0.tar.gz" { } ''
+    cp -r ${./fixtures/libstatic} generator-1.0
+    tar -czf $out generator-1.0
+  '';
+  generator = libstatic.overrideAttrs { pname = "generator"; src = generatorSrc; };
+  appBuiltWithGenerator = app.overrideAttrs (old: {
+    nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ generator ];
+  });
+
   # Those the fixtures are distributed to receive the programs, and not
   # their source.
   audiences.recipients = { };
@@ -664,6 +676,17 @@ let
         licenses = [ "MIT" ];
         reason = "Taken under MIT for this check alone.";
         use = { is = "static"; reason = "Taken to be compiled into the app for this check alone."; };
+      };
+    };
+    # The generator is compiled in by licensure's entry for it alone, which a
+    # user's entry for it that says other things leaves standing.
+    "known-use/licenses.json" = fulfilOf {
+      obligations = obligationsOf {
+        packages = [ appBuiltWithGenerator ];
+        knownParts = (import ../known.nix).parts // {
+          generator.use = { is = "static"; reason = "The code it generates holds code of its own."; };
+        };
+        parts.generator = fixturePart;
       };
     };
     # One part of two acts, which owes what each owes those it gives it to.

@@ -257,9 +257,14 @@ let
 
   # The parts that an override says are used, which a tool can be, such as a
   # compiler whose runtime is compiled in.
-  usedByOverride = builtins.attrNames (lib.filterAttrs
-    (_: part: (part.use.is or "none") != "none")
-    (knownParts // parts));
+  # One counts where the user's entry for it or licensure's says so.
+  # licensure takes its use from licensure's entry wherever the user's entry
+  # does not give one for its version, so neither entry alone decides.
+  usedByOverride =
+    let
+      usedIn = entries: builtins.attrNames (lib.filterAttrs (_: part: (part.use.is or "none") != "none") entries);
+    in
+    lib.unique (usedIn knownParts ++ usedIn parts);
 
   # The source of every package that can be a part, unpacked once for both
   # stages: that of a Haskell package in whole, because what it compiles is
