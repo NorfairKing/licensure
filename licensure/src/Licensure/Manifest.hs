@@ -509,7 +509,11 @@ packageLicenseCodec :: JSONCodec (Expression LicenseName)
 packageLicenseCodec =
   let leafCodec :: JSONCodec (Either LicenseName Text)
       leafCodec = eitherCodec codec (object "Spdx" (requiredField' "spdx"))
-   in dimapCodec (joinExpression . mapLeaves (either ExpressionLeaf spdxPackageLicenses)) (mapLeaves Left) (expressionCodec leafCodec)
+      fromLeaf :: Either LicenseName Text -> Expression LicenseName
+      fromLeaf = \case
+        Left name -> ExpressionLeaf name
+        Right expression -> spdxPackageLicenses expression
+   in dimapCodec (joinExpression . mapLeaves fromLeaf) (mapLeaves Left) (expressionCodec leafCodec)
 
 data Output = Output
   { outputName :: !Text,
