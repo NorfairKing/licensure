@@ -2925,12 +2925,28 @@ spec = do
               static "script"
             ],
             Map.singleton "script" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "It is a script.")}
+          ),
+          ( [ (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+              (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
+              (static "excepted") {packageLicenses = [ExpressionLeaf (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20)]}
+            ],
+            Map.singleton "excepted" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "It is compiled in from source.")}
           )
         ]
         `shouldBe` [ Right [("gpl-1-or-later", [LicenseNameGPL2Only]), ("gpl-2", [])],
                      Right [("gpl-1-or-later", [LicenseNameGPL3Only]), ("gpl-3", [])],
                      Right [("apache", []), ("gpl-1-or-later", [LicenseNameGPL3Only])],
-                     Right [("apache", []), ("excepted", []), ("gpl-or-later", [LicenseNameGPL3Only]), ("script", [])]
+                     Right [("apache", []), ("excepted", []), ("gpl-or-later", [LicenseNameGPL3Only]), ("script", [])],
+                     Left
+                       [ OweProblemCombinationRefused
+                           "excepted"
+                           LicenseNameGPL2Only
+                           "apache"
+                           Refusal
+                             { refusalLicense = LicenseNameApache2,
+                               refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                             }
+                       ]
                    ]
 
     it "uses an extra part in a whole under the later version of its license the whole needs, owing what that asks, and asking for the source of the whole under it" $
@@ -2996,6 +3012,7 @@ spec = do
         [ (LicenseNameGPL2OrLater, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
           (LicenseNameGPL3Only, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
           (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, Map.empty, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, gplDeclared),
+          (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, Map.singleton "app" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "It is a script.")}, Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived}, [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]),
           ( LicenseNameAGPL3Only,
             Map.singleton "app" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Its users never interact with it.")},
             Map.singleton
@@ -3010,6 +3027,16 @@ spec = do
         `shouldBe` [ Right [("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]), ("app", [LicenseNameGPL3Only], [])],
                      Right [("apache", [], [ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]), ("app", [], [])],
                      Right [("apache", [], []), ("app", [], [])],
+                     Left
+                       [ OweProblemCombinationRefused
+                           "app"
+                           LicenseNameGPL2Only
+                           "apache"
+                           Refusal
+                             { refusalLicense = LicenseNameApache2,
+                               refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+                             }
+                       ],
                      Right [("apache", [], []), ("app", [], [])]
                    ]
 
@@ -3135,6 +3162,75 @@ spec = do
             noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
         )
         `shouldBe` Right [("mit", [ObligationSourced (SourcedInWhole LicenseNameSleepycat)]), ("app", [])]
+
+    it "refuses what of ours an act gives under a license that a part in the whole it makes refuses to be part of" $
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+            manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
+            manifestPackages =
+              [ (package "app" "1" [ExpressionLeaf LicenseNameGPL3Only])
+                  { packageOurs = OwnershipOurs,
+                    packageDistributed = DistributionGiven
+                  },
+                (static "bsd") {packageLicenses = [ExpressionLeaf LicenseNameBSD4Clause]}
+              ]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+        `shouldBe` Left [OweProblemCombinationRefused "app" LicenseNameGPL3Only "bsd" (Refusal LicenseNameBSD4Clause [])]
+
+    it "takes neither a program of others that is only shipped, nor its license, to bear on whether the whole may be offered under one license" $
+      void
+        ( run
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (static "eupl") {packageLicenses = [ExpressionLeaf LicenseNameEUPL12]},
+                    (static "gpl") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]},
+                    package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only]
+                  ]
+              }
+            noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1", StorePath "/nix/store/h-tool-1"]}
+        )
+        `shouldBe` Right ()
+
+    it "takes a boot library compiled into a program of others to be shipped with it" $
+      fmap
+        (\obligations -> [(owedPartName part, owedPartUse part) | part <- unObligations obligations])
+        ( run
+            emptyManifest
+              { manifestPackages =
+                  [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                    (package "boot" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageKind = PackageKindBoot,
+                        packageCompiledInto = ["/drv/tool-1"]
+                      }
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+                oweInputsForeignSources = Map.singleton (StorePath "/src/boot") (ForeignSourceFiles [])
+              }
+        )
+        `shouldBe` Right [("boot", SectionShipped), ("tool", SectionShipped)]
+
+    it "takes a crate that only build scripts depend on to be used as licensure's entry of it says" $
+      fmap
+        (\obligations -> [(owedPartName part, owedPartUse part) | part <- unObligations obligations])
+        ( run
+            emptyManifest
+              { manifestPackages = [(static "crate") {packageKind = PackageKindBuildCrate}],
+                manifestKnown = Map.singleton "crate" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
+              }
+            noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/crate") (ForeignSourceFiles [])}
+        )
+        `shouldBe` Right [("crate", SectionShipped)]
 
     it "accepts parts in one whole that may all be under one license, where one of them permits that license only as object code" $
       map

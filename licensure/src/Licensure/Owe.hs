@@ -1453,21 +1453,18 @@ laterVersionsOf policy listed =
   let used = [(license, owedPartForm part) | part <- map listedPart (askingOf listed), license <- licensesOf part]
       licenses = map fst used
       -- Whether code under a license, in every form it is in, may be part of
-      -- a whole offered under a license, each taken in its own version.
-      permitsOwn :: LicenseName -> LicenseName -> Bool
-      permitsOwn target license = and [isNothing (ownVersionRefusal policy form license target) | (other, form) <- used, other == license]
-      -- The later version a license must be used under for the whole to be
-      -- offered under a license, if one may.
-      laterFor :: LicenseName -> LicenseName -> Maybe LicenseName
-      laterFor target license = List.find (\version -> and [isNothing (ownVersionRefusal policy form version target) | (other, form) <- used, other == license]) (License.licenseVersions (licenseUnder policy license))
+      -- a whole offered under a license, used under a version of its license,
+      -- each taken in its own version.
+      permitsAs :: LicenseName -> LicenseName -> LicenseName -> Bool
+      permitsAs target license version = and [isNothing (ownVersionRefusal policy form version target) | (other, form) <- used, other == license]
       laterUnder :: LicenseName -> Maybe (Map LicenseName LicenseName)
       laterUnder target =
         Map.fromList . catMaybes
           <$> traverse
             ( \license ->
-                if permitsOwn target license
+                if permitsAs target license license
                   then Just Nothing
-                  else (\version -> Just (license, version)) <$> laterFor target license
+                  else (\version -> Just (license, version)) <$> List.find (permitsAs target license) (License.licenseVersions (licenseUnder policy license))
             )
             licenses
    in case sortOn Map.size (mapMaybe laterUnder knownLicenseNames) of
