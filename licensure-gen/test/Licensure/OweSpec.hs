@@ -2884,7 +2884,11 @@ spec = do
             Map.empty,
             False
           ),
-          ( [(cLibrary "holder") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only], packageLinkedIn = LinkageLinkedIn}],
+          ( [ (cLibrary "holder")
+                { packageLicenses = [ExpressionLeaf LicenseNameGPL3Only],
+                  packageLinkedIn = LinkageLinkedIn
+                }
+            ],
             Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "gplcode" [LicenseNameGPL3Only] Nothing] "Looked through.")},
             False
           ),
