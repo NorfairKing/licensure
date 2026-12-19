@@ -535,6 +535,16 @@ of a copy.
 - A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
   its own, so that is not owed.
+- Where a license of a part in the whole asks for the source of the whole,
+  as the GPL, the AGPL, the EUPL and Sleepycat do, every other part of others
+  in it owes its source too, as `source-in-whole` and that license in its
+  `owedTo`, so that the licenses page lists its sources, and its entry's
+  `sources` must say they are all of it.
+  That leaves out a part that is only in source form towards those given
+  copies, and what the GPL calls System Libraries, which licensure takes to
+  be the runtime of GCC and the boot libraries of GHC; the C library owes its
+  source under its own license.
+  The LGPL asks for no more of the whole than what relinking needs.
 - A part under a license that lets it be used under later versions, such as
   the GPL 2 or later, owes what its own version asks where the whole may be
   offered under that version.
@@ -590,7 +600,9 @@ It does not check:
   program of others, or the runtime of its compiler, which it does check of
   what is ours and of what an act gives itself;
 - whether the authors of a program of others may combine it with what it
-  compiles in or loads, which is theirs to answer;
+  compiles in or loads, which is theirs to answer, nor, where its license
+  asks for the source of all of it, as the GPL does, the source of what it
+  compiles in under a license that does not ask for its own;
 - that those an act runs something for use all of it over a network:
   licensure takes every audience in its to to do so, unless a part's entry
   says they never interact with it;

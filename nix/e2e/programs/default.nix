@@ -135,6 +135,10 @@ let
   # src, which its author publishes.
   ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
 
+  # The source offered of a part of others: what nixpkgs builds it from, its
+  # release and the patches it applies.
+  srcAlone = names: pkgs.lib.genAttrs names (_: { sources.reason = "nixpkgs builds it from its src and patches alone."; });
+
   # What a program that runs its checks with sydtest declares.
   # sydtest is under the Sydtest License, not a free one, so the terms of what
   # is distributed are its author's.
@@ -176,11 +180,141 @@ let
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       ours.packages = name: name == "feedback";
-      # Its source holds no license file of its own, but that of its
-      # repository.
-      parts.feedback = {
-        notice.text = sources.feedback + "/LICENSE";
-        sources.reason = "It is built from its src alone, which its author publishes.";
+      # It is under the GPL 3, which asks for the source of all of it, so every
+      # part of others compiled or loaded into it owes its source.
+      parts = srcAlone [
+        "aeson"
+        "ansi-terminal"
+        "ansi-terminal-types"
+        "assoc"
+        "async"
+        "attoparsec"
+        "autodocodec"
+        "autodocodec-schema"
+        "autodocodec-yaml"
+        "auto-update"
+        "base16-bytestring"
+        "base64-bytestring"
+        "base-orphans"
+        "bifunctors"
+        "bitvec"
+        "bzip2"
+        "character-ps"
+        "colour"
+        "comonad"
+        "conduit"
+        "conduit-extra"
+        "contravariant"
+        "data-fix"
+        "distributive"
+        "dlist"
+        "easy-file"
+        "envparse"
+        "fast-logger"
+        "fsnotify"
+        "happy"
+        "hashable"
+        "haskell-lexer"
+        "haskell-src-exts"
+        "haskell-src-meta"
+        "hinotify"
+        "indexed-traversable"
+        "indexed-traversable-instances"
+        "integer-conversion"
+        "integer-logarithms"
+        "libffi"
+        "libyaml"
+        "libyaml-clib"
+        "lifted-base"
+        "monad-control"
+        "monad-logger"
+        "monad-loops"
+        "mono-traversable"
+        "ncurses"
+        "network"
+        "network-uri"
+        "OneTuple"
+        "optparse-applicative"
+        "path"
+        "path-io"
+        "prettyprinter"
+        "prettyprinter-ansi-terminal"
+        "pretty-show"
+        "primitive"
+        "QuickCheck"
+        "random"
+        "resourcet"
+        "retry"
+        "safe"
+        "safe-coloured-text"
+        "safe-coloured-text-layout"
+        "safe-coloured-text-terminfo"
+        "safe-exceptions"
+        "scientific"
+        "semialign"
+        "semigroupoids"
+        "split"
+        "splitmix"
+        "StateVar"
+        "stm-chans"
+        "streaming-commons"
+        "strict"
+        "string-interpolate"
+        "syb"
+        "tagged"
+        "tasty"
+        "temporary"
+        "text-conversions"
+        "text-iso8601"
+        "text-short"
+        "th-abstraction"
+        "th-compat"
+        "these"
+        "th-expand-syns"
+        "th-lift"
+        "th-orphans"
+        "th-reify-many"
+        "time-compat"
+        "transformers-base"
+        "transformers-compat"
+        "typed-process"
+        "unix-compat"
+        "unix-time"
+        "unliftio"
+        "unliftio-core"
+        "unordered-containers"
+        "utf8-string"
+        "uuid-types"
+        "validity"
+        "validity-aeson"
+        "validity-bytestring"
+        "validity-containers"
+        "validity-scientific"
+        "validity-text"
+        "validity-unordered-containers"
+        "validity-vector"
+        "vector"
+        "vector-algorithms"
+        "vector-stream"
+        "witherable"
+        "yaml"
+        "zlib"
+        "zstd"
+      ] // {
+        # Its source holds no license file of its own, but that of its
+        # repository.
+        feedback = {
+          notice.text = sources.feedback + "/LICENSE";
+          sources.reason = "It is built from its src alone, which its author publishes.";
+        };
+        xz = {
+          notice = {
+            files = [ "COPYING" "COPYING.0BSD" ];
+            excludedFiles = [ "COPYING.GPLv2" "COPYING.GPLv3" "COPYING.LGPLv2.1" ];
+            reason = "COPYING says liblzma is under 0BSD, whose text COPYING.0BSD is; the GPL and the LGPL are those of its programs and scripts, in its bin output.";
+          };
+          sources.reason = "nixpkgs builds it from its src and patches alone.";
+        };
       };
     };
     hopinion = accepted {

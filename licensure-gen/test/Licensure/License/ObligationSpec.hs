@@ -34,9 +34,10 @@ spec = do
         Left err -> err `shouldBe` "Error in $: Unknown obligation: something-else"
         Right obligation -> expectationFailure (unwords ["Expected a failure, but read:", show (obligation :: Obligation)])
 
-    it "is, but for the license a whole is asked to be under, among those the tables here are of" $
+    it "is, but for the license that asks a whole to be under it or for its source, among those the tables here are of" $
       forAllValid $ \obligation -> case obligation of
         ObligationOfProgram (OfProgramCombinedUnder _) -> pure ()
+        ObligationSourced (SourcedInWhole _) -> pure ()
         -- [allow:HsNoCatchAllOwnSum] Every other obligation is to be in the
         -- tables here, so that one added later fails this until it is.
         _ -> obligations `shouldContain` [obligation]
@@ -61,12 +62,13 @@ spec = do
                   concat ["whose name reads back as ", show (declarationName obligation >>= parseDeclarationName), ","],
                   if metBySource obligation then "met by its source," else "not met by its source,",
                   if partOfSource obligation then "part of its source," else "not part of its source,",
+                  if asksWholeSource obligation then "asks for the source of the whole," else "asks nothing of the source of the whole,",
                   concat ["owed as ", show (renderOwedObligation obligation)]
                 ]
-            | obligation <- obligations ++ [ObligationOfProgram (OfProgramCombinedUnder (LicenseNameOther "LicenseRef-Some-Notice"))]
+            | obligation <- obligations ++ [ObligationOfProgram (OfProgramCombinedUnder (LicenseNameOther "LicenseRef-Some-Notice")), ObligationSourced (SourcedInWhole (LicenseNameOther "LicenseRef-Some-Notice"))]
             ]
               ++ [ concat [Text.unpack name, ": reads as ", show (parseObligation name), ", declares ", show (parseDeclarationName name)]
-                 | name <- ["something-else", "combined-under", "combined-under LicenseRef-Some-Notice", "notice", "relinkable", "advertisingAcknowledgement"]
+                 | name <- ["something-else", "combined-under", "combined-under LicenseRef-Some-Notice", "source-in-whole", "source-in-whole GPL-3.0-only", "notice", "relinkable", "advertisingAcknowledgement"]
                  ]
           )
 
@@ -79,12 +81,12 @@ spec = do
       parseObligation "something-else" `shouldBe` Nothing
 
   describe "metBySource" $
-    it "takes only a source, and the source offered over a network, to be met by the source of a part coming along" $
-      filter metBySource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource]
+    it "takes only a source, the source offered over a network, and the source owed as part of a whole, to be met by the source of a part coming along" $
+      filter metBySource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]
 
   describe "partOfSource" $
-    it "takes a source, the source offered over a network, and the scripts that build it to be owed as part of its source" $
-      filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationAttested AttestedBuildScripts]
+    it "takes a source, the source offered over a network or as part of a whole, and the scripts that build it to be owed as part of its source" $
+      filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only), ObligationAttested AttestedBuildScripts]
 
   describe "obligationReach" $
     it "reaches the whole of what a part is in only for a whole under its license and for not being a parser generator, and what is ours for what asks of our source or terms" $
@@ -96,6 +98,7 @@ spec = do
                        ObligationShown ShownChangesDiff,
                        ObligationShown ShownChangesSummary,
                        ObligationSourced SourcedSource,
+                       ObligationSourced (SourcedInWhole LicenseNameGPL3Only),
                        ObligationAttested AttestedAdvertisingAcknowledgement,
                        ObligationAttested AttestedMaterialsAcknowledgement,
                        ObligationAttested AttestedInstallationInformation,

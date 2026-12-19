@@ -8,7 +8,8 @@
             "name": "OneTuple",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/7j1rqsnzfr0z6d9ylfys6yxcm1gllwhr-OneTuple-0.4.3.tar.gz",
@@ -26,7 +27,8 @@
             "name": "QuickCheck",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/jq6svs8z59xkf2j9nrhg4y5xscl0sgkj-QuickCheck-2.16.0.0.tar.gz",
@@ -44,7 +46,8 @@
             "name": "StateVar",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/kj904k7rbnqqmsddmjhkaz4qna2hjqvx-StateVar-1.2.2.tar.gz",
@@ -62,7 +65,8 @@
             "name": "aeson",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/bm36p67lhrhzah67dnnw8ddsqadpkg51-aeson-2.2.5.1.tar.gz",
@@ -88,7 +92,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w0wivpkhsp6vywmhajzanxrippxkvg46-ansi-terminal-1.1.5.tar.gz",
@@ -109,7 +114,8 @@
             "name": "ansi-terminal-types",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/li9zwpcmwvki0hdkzh3r41cvp1dak9hv-ansi-terminal-types-1.1.3.tar.gz",
@@ -148,7 +154,8 @@
             "name": "assoc",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/jbx722qcl51c6lj8vn9kvwcr41dzsdy7-assoc-1.1.1.tar.gz",
@@ -166,7 +173,8 @@
             "name": "async",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/x0scyh667h7dfxzj5p7z8z5mshfndjak-async-2.2.6.tar.gz",
@@ -187,7 +195,8 @@
             "name": "attoparsec",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/7xizd63623bzgyny21lfm7krwk9kr0qf-attoparsec-0.14.4.tar.gz",
@@ -205,7 +214,8 @@
             "name": "auto-update",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w02b2vc3p8f10wpsyl9ijqpni73h110s-auto-update-0.2.7.tar.gz",
@@ -223,7 +233,8 @@
             "name": "autodocodec",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
@@ -241,7 +252,8 @@
             "name": "autodocodec-schema",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
@@ -259,7 +271,8 @@
             "name": "autodocodec-yaml",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
@@ -298,7 +311,8 @@
             "name": "base-orphans",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/7z8p85wrd4pyajqf0k7ka6v14amsakpw-base-orphans-0.9.4.tar.gz",
@@ -319,7 +333,8 @@
             "name": "base16-bytestring",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8b8f6aiqazxwgrdznnzii2zjvjmzldnz-base16-bytestring-1.0.2.0.tar.gz",
@@ -340,7 +355,8 @@
             "name": "base64-bytestring",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/p25sjqfj80pzghradzg5ix4mq4d5rr52-base64-bytestring-1.2.1.0.tar.gz",
@@ -361,7 +377,8 @@
             "name": "bifunctors",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/97zm03vk7vyc0g9h60nkzm6psx5f7gg4-bifunctors-5.6.3.tar.gz",
@@ -402,7 +419,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/nn7hkgfgy8vp78wngrj7250cwa4nf4sz-bitvec-1.1.6.0.tar.gz",
@@ -443,7 +461,8 @@
             "name": "character-ps",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/4wpvyn5zxj66x95gdwvgxkq9avkby118-character-ps-0.1.tar.gz",
@@ -461,7 +480,8 @@
             "name": "colour",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/2jh02cd1i9b6bkjd75ldg39bg0dwp2jx-colour-2.3.7.tar.gz",
@@ -479,7 +499,8 @@
             "name": "comonad",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/nq24137y7zn2flj4512nqhs3lscrqpdp-comonad-5.0.10.tar.gz",
@@ -502,7 +523,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8sp5k4g5r92npk40bv2qg6bwndx645hy-conduit-1.3.6.1.tar.gz",
@@ -523,7 +545,8 @@
             "name": "conduit-extra",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/02b3jg0dbb72fl6hjw0im62s1wqqh4s6-conduit-extra-1.3.8.tar.gz",
@@ -564,7 +587,8 @@
             "name": "contravariant",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/2xgzp74lg1kw61ni0n3mbkhp73lsgkcd-contravariant-1.5.6.tar.gz",
@@ -585,7 +609,8 @@
             "name": "data-fix",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8d6jv94g6pjxgcr1il58v4zdq79dm1qd-data-fix-0.3.4.tar.gz",
@@ -647,7 +672,8 @@
             "name": "distributive",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/n3n7r64kn7jk923pb109asz5l4hj80fk-distributive-0.6.3.tar.gz",
@@ -668,7 +694,8 @@
             "name": "dlist",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/lrsybzgxpwfpfwjy5yq0rk7g3xcdb4js-dlist-1.0.tar.gz",
@@ -686,7 +713,8 @@
             "name": "easy-file",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/vap305lyw6fn5b6pfn7w8bl8b4v4a1gp-easy-file-0.2.5.tar.gz",
@@ -704,7 +732,8 @@
             "name": "envparse",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/6ga34vacwm4mcnv91ln2fjvsbhplqlwm-envparse-0.6.0.tar.gz",
@@ -740,7 +769,8 @@
             "name": "fast-logger",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/nhp3xbsh54j4yjk016hsjmbwga70dwpi-fast-logger-3.2.7.tar.gz",
@@ -794,7 +824,8 @@
             "name": "fsnotify",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/gk2rw0m1w8hkci57bvdx8mbjs9lyf7sw-fsnotify-0.4.4.0.tar.gz",
@@ -919,7 +950,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/by53qlxwmmgad3s3n62dmbd17d6vj83g-happy-2.1.7.tar.gz",
@@ -942,7 +974,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/j3gj9ha3ilkf7ldiq3xp0gaj59d4cyys-hashable-1.5.1.0.tar.gz",
@@ -973,7 +1006,8 @@
             "name": "haskell-lexer",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/zsf8i4da7nva1r17s7dfkm0m1ji430r4-haskell-lexer-1.2.1.tar.gz",
@@ -991,7 +1025,8 @@
             "name": "haskell-src-exts",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w8gpkl8y5md16dh24vp2n6zx614dlzcy-haskell-src-exts-1.23.1.tar.gz",
@@ -1009,7 +1044,8 @@
             "name": "haskell-src-meta",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/srsnaskdqkasr75x6i4k5qbgb0cclqzm-haskell-src-meta-0.8.16.tar.gz",
@@ -1027,7 +1063,8 @@
             "name": "hinotify",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/zabgzsgwavszq8cl1lgfj190r6ns1i67-hinotify-0.4.2.tar.gz",
@@ -1045,7 +1082,8 @@
             "name": "indexed-traversable",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/iphz0x5lzi9ccp8c3xk08xvkjzpkxh5y-indexed-traversable-0.1.5.tar.gz",
@@ -1063,7 +1101,8 @@
             "name": "indexed-traversable-instances",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/yh5hk3i3h694cdpp91w6g8lhfha7c62d-indexed-traversable-instances-0.1.2.1.tar.gz",
@@ -1084,7 +1123,8 @@
             "name": "integer-conversion",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/wq5j4z9jkm5p3y00wgv9i2w35bmmilva-integer-conversion-0.1.1.tar.gz",
@@ -1102,7 +1142,8 @@
             "name": "integer-logarithms",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/zmvhl3linbbvmdypxh82jkkwzcarj464-integer-logarithms-1.0.5.tar.gz",
@@ -1125,7 +1166,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/z9q7w51ysg8cdvgpx6d6zlcz4ghkhp0h-libyaml-0.1.4.tar.gz",
@@ -1150,6 +1192,11 @@
                     "what": "obligations.notice"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "source-in-whole GPL-3.0-only"
+                ]
+            },
             "source": "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz",
             "sources": [
                 "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz"
@@ -1186,7 +1233,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w69j2sj76rm1fkacbv4ikkk7k9f0q603-lifted-base-0.2.3.12.tar.gz",
@@ -1205,7 +1253,8 @@
             "name": "monad-control",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/396b43ags6h9xxjjcz1ykx39qy5hxywi-monad-control-1.0.3.1.tar.gz",
@@ -1223,7 +1272,8 @@
             "name": "monad-logger",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/azdc4afrgm2ni41sgs8cij9mbcdfnmj9-monad-logger-0.3.42.tar.gz",
@@ -1239,6 +1289,11 @@
                 "publicDomain"
             ],
             "name": "monad-loops",
+            "owedTo": {
+                "users": [
+                    "source-in-whole GPL-3.0-only"
+                ]
+            },
             "source": "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz",
             "sources": [
                 "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz"
@@ -1254,7 +1309,8 @@
             "name": "mono-traversable",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/gjm15zbw4yz7g9yq23wcbchav9pn45id-mono-traversable-1.0.21.0.tar.gz",
@@ -1295,7 +1351,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/g3pwixdwr7ssn7qqi49zdgglwj3sk3vh-network-3.2.9.0.tar.gz",
@@ -1316,7 +1373,8 @@
             "name": "network-uri",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/jzwm4kwkhsdkpk8w44mr6kpcq5ja62x6-network-uri-2.6.4.2.tar.gz",
@@ -1337,7 +1395,8 @@
             "name": "optparse-applicative",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/z158405kp43vphfcns8mdlh17z7r3qzx-optparse-applicative-0.19.0.0.tar.gz",
@@ -1394,7 +1453,8 @@
             "name": "path",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1j79dfcfaqdz7gdj2yklgzims74q4dq3-path-0.9.6.tar.gz",
@@ -1415,7 +1475,8 @@
             "name": "path-io",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/hxbsb4h9g0l9c74h5nmsizp0kry6lc6p-path-io-1.8.2.tar.gz",
@@ -1451,7 +1512,8 @@
             "name": "pretty-show",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/5pkdp33s30xn8j8mwwhg57fzra6zsj4i-pretty-show-1.10.tar.gz",
@@ -1474,7 +1536,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/qxgv59k4nxvhzjq2g9gxf3np28gx377j-prettyprinter-1.7.2.tar.gz",
@@ -1497,7 +1560,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8jk2jcgyz37b2x0sq4czvr8hdpq3jibx-prettyprinter-ansi-terminal-1.1.4.tar.gz",
@@ -1523,7 +1587,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/00anj7sw0x6yqyk3d4s27nbb49fh52lr-primitive-0.9.1.0.tar.gz",
@@ -1567,7 +1632,8 @@
             "name": "random",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/qimwadq3hh6ichmh2gzij0rj6bn77lay-random-1.3.1.tar.gz",
@@ -1585,7 +1651,8 @@
             "name": "resourcet",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/nlvh5lwsmyaxl60v5f30gh850hgr0mij-resourcet-1.3.0.tar.gz",
@@ -1603,7 +1670,8 @@
             "name": "retry",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/dj5cmy9x263zlkjg63d3japgypsm0bn1-retry-0.9.3.1.tar.gz",
@@ -1674,7 +1742,8 @@
             "name": "safe",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/qmkjppximrh6dbrydj761b9f9kv2hkbs-safe-0.3.21.tar.gz",
@@ -1692,7 +1761,8 @@
             "name": "safe-coloured-text",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
@@ -1710,7 +1780,8 @@
             "name": "safe-coloured-text-layout",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
@@ -1728,7 +1799,8 @@
             "name": "safe-coloured-text-terminfo",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
@@ -1749,7 +1821,8 @@
             "name": "safe-exceptions",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/5zaq4mnyvy4jl3gk25lj9wh4436n7sr9-safe-exceptions-0.1.7.4.tar.gz",
@@ -1767,7 +1840,8 @@
             "name": "scientific",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/wvdj403yga0jgrgl1wzcnixi8pdnjdzk-scientific-0.3.8.1.tar.gz",
@@ -1785,7 +1859,8 @@
             "name": "semialign",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/ijkz5kbf5pbjwki2r04d0fd3k58vg4i2-semialign-1.3.1.1.tar.gz",
@@ -1806,7 +1881,8 @@
             "name": "semigroupoids",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/fdw2fd0jhdfawvzlbyfjf6dsm3zmw03a-semigroupoids-6.0.2.tar.gz",
@@ -1824,7 +1900,8 @@
             "name": "split",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/jg48klsrs178mjga7d0c76hs61jic7dn-split-0.2.5.1.tar.gz",
@@ -1847,7 +1924,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1ij5xcr25khr40jrb35rms45p3r7pn04-splitmix-0.1.3.2.tar.gz",
@@ -1886,7 +1964,8 @@
             "name": "stm-chans",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/wdssydbj8nvvl7rqfyghaifhirg0gdqn-stm-chans-3.0.0.11.tar.gz",
@@ -1909,7 +1988,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/xr9q0ia34p5cvcz23fwzr7lzcfsnjbya-streaming-commons-0.2.3.1.tar.gz",
@@ -1944,7 +2024,8 @@
             "name": "strict",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/fsrb31ha52zg847j45yqvbbss2qhks1b-strict-0.5.1.tar.gz",
@@ -1965,7 +2046,8 @@
             "name": "string-interpolate",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/q1qpj1b7k2fn8rbpnp8fb0p3i52gafc5-string-interpolate-0.3.4.0.tar.gz",
@@ -1983,7 +2065,8 @@
             "name": "syb",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1pmv64ca6l9q8cqailx8rb8823l9w433-syb-0.7.4.tar.gz",
@@ -2004,7 +2087,8 @@
             "name": "tagged",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/lznri30pm2irqg9flsglq8rr10y24r6h-tagged-0.8.10.tar.gz",
@@ -2022,7 +2106,8 @@
             "name": "tasty",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/cfc0zjcsdk8iq8nanwwvv7l2pzwary5a-tasty-1.5.4.tar.gz",
@@ -2058,7 +2143,8 @@
             "name": "temporary",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/mbdqxrlm1fbj5d7m9fqm3v0zl74ar2jg-temporary-1.3.tar.gz",
@@ -2137,7 +2223,8 @@
             "name": "text-conversions",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/v7mk3nfy6syjqrnsq1gd918h66yl978j-text-conversions-0.3.1.1.tar.gz",
@@ -2155,7 +2242,8 @@
             "name": "text-iso8601",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w3f209fiq1vdqjw9jy5zydpzcss499cp-text-iso8601-0.1.1.2.tar.gz",
@@ -2178,7 +2266,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/r6k2x7aj4y1wgwqhkd82bw7kpcqnjiix-text-short-0.1.6.1.tar.gz",
@@ -2196,7 +2285,8 @@
             "name": "th-abstraction",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/19h4q0jnh7zhbf11k8j800h0nrpba0vh-th-abstraction-0.7.2.0.tar.gz",
@@ -2214,7 +2304,8 @@
             "name": "th-compat",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/nm2s3kl8i9bzc09q3g4q8wa69nvxab0h-th-compat-0.1.7.tar.gz",
@@ -2235,7 +2326,8 @@
             "name": "th-expand-syns",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1znxs0mcpbghw141wcs3j2xgwfwrxmbl-th-expand-syns-0.4.12.0.tar.gz",
@@ -2253,7 +2345,8 @@
             "name": "th-lift",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/giqbwrmi2msxiq9wq5hd3a21hzhp2qp5-th-lift-0.8.7.tar.gz",
@@ -2271,7 +2364,8 @@
             "name": "th-orphans",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/il4bs9flqi06gxljlba9mx6b6kf1frx6-th-orphans-0.13.17.tar.gz",
@@ -2289,7 +2383,8 @@
             "name": "th-reify-many",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/0nm9527rmsd90pr1r38bhm4wqc51j43z-th-reify-many-0.1.10.tar.gz",
@@ -2310,7 +2405,8 @@
             "name": "these",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/68jyhraz9gap8cmxlsfy9nwk6cm77blq-these-1.2.1.tar.gz",
@@ -2357,7 +2453,8 @@
             "name": "time-compat",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/davdxl0rxk97bam5nrgq2b61za870amw-time-compat-1.9.9.tar.gz",
@@ -2393,7 +2490,8 @@
             "name": "transformers-base",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/g1x0yihdzbmf29i0xkc3ld75hvkbqz82-transformers-base-0.4.6.1.tar.gz",
@@ -2411,7 +2509,8 @@
             "name": "transformers-compat",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/fl2whdlsnac2h279bxn9w6xrcladjnvp-transformers-compat-0.7.2.tar.gz",
@@ -2429,7 +2528,8 @@
             "name": "typed-process",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/9ab4y9vgw7nqd2k99pcsb2wmqd2sfg0a-typed-process-0.2.13.0.tar.gz",
@@ -2479,7 +2579,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/dbrhg1gdmi9nwl3wkm838wclkx0gflmn-unix-compat-0.7.4.1.tar.gz",
@@ -2515,7 +2616,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/2mv49z3rhc07sqb29kfj7x25sfdbiy3j-unix-time-0.5.0.tar.gz",
@@ -2573,7 +2675,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/ra56w6cr98ycqhi8wggwgnq9apwzd4i7-unliftio-0.2.25.1.tar.gz",
@@ -2594,7 +2697,8 @@
             "name": "unliftio-core",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/brv9hnkk5pij8zcwafaw2n4n69b3b7xl-unliftio-core-0.2.1.0.tar.gz",
@@ -2615,7 +2719,8 @@
             "name": "unordered-containers",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/rnc2hvks6l75kilpm7zyk4b7j0lkla5c-unordered-containers-0.2.21.tar.gz",
@@ -2633,7 +2738,8 @@
             "name": "utf8-string",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/9qsvfm3yy4a7s2h02kgy7c8qsan3ylvc-utf8-string-1.0.2.tar.gz",
@@ -2651,7 +2757,8 @@
             "name": "uuid-types",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/mahfyqdvznin5z4aglpgya432mz8vzjc-uuid-types-1.0.6.1.tar.gz",
@@ -2669,7 +2776,8 @@
             "name": "validity",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
@@ -2687,7 +2795,8 @@
             "name": "validity-aeson",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
@@ -2705,7 +2814,8 @@
             "name": "validity-bytestring",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
@@ -2723,7 +2833,8 @@
             "name": "validity-containers",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
@@ -2741,7 +2852,8 @@
             "name": "validity-scientific",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
@@ -2759,7 +2871,8 @@
             "name": "validity-text",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
@@ -2777,7 +2890,8 @@
             "name": "validity-unordered-containers",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
@@ -2795,7 +2909,8 @@
             "name": "validity-vector",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
@@ -2821,7 +2936,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/ysi2m95adzhn3nmggwppnxvmps3a93x3-vector-0.13.2.0.tar.gz",
@@ -2847,7 +2963,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w9xzrbhbc5fiimrhfcm7v50mi11vg2wi-vector-algorithms-0.9.1.0.tar.gz",
@@ -2868,7 +2985,8 @@
             "name": "vector-stream",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/8mayi8g2lj582m7alrhwmw1n11n40shd-vector-stream-0.1.0.1.tar.gz",
@@ -2889,7 +3007,8 @@
             "name": "witherable",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/ai652bi646pyr3gc4wn98pbxjdmrrhas-witherable-0.5.tar.gz",
@@ -2910,7 +3029,8 @@
             "name": "yaml",
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1i4qpms3prjxhdqwxcidf0isp8prw52b-yaml-0.11.11.2.tar.gz",
@@ -2937,7 +3057,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/vwmzkb4ahs8lgw9b4016kdpaxz2y1pxl-zlib-0.7.1.1.tar.gz",
@@ -2964,7 +3085,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/slpdqm3wlhwbkzyijjz3xpifa219ac0x-bzip2-1.0.8.tar.gz",
@@ -3172,7 +3294,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/dqf00wji22has9zizagfqxmcknvv64wr-libffi-3.8.0.tar.gz",
@@ -3209,7 +3332,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz",
@@ -3280,6 +3404,11 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "source-in-whole GPL-3.0-only"
+                ]
+            },
             "source": "/nix/store/g24yxxv6fqp51f2g1fy1li7dpvz4g2r2-xz-5.8.4.tar.xz",
             "sources": [
                 "/nix/store/g24yxxv6fqp51f2g1fy1li7dpvz4g2r2-xz-5.8.4.tar.xz"
@@ -3305,6 +3434,11 @@
                     "what": "vendored"
                 }
             ],
+            "owedTo": {
+                "users": [
+                    "source-in-whole GPL-3.0-only"
+                ]
+            },
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
                 "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
@@ -3335,7 +3469,8 @@
             ],
             "owedTo": {
                 "users": [
-                    "notice"
+                    "notice",
+                    "source-in-whole GPL-3.0-only"
                 ]
             },
             "source": "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",

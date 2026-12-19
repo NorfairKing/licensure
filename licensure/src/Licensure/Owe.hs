@@ -53,9 +53,9 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
-import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
+import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import qualified Licensure.License as License
-import Licensure.License.Obligation (Reach (..), declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
+import Licensure.License.Obligation (Reach (..), asksWholeSource, declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -391,10 +391,18 @@ owedInAct manifest inputs =
         | key <- nubOrd (map nameAndVersion heldUsed),
           Just members <- [NE.nonEmpty [package | package <- heldUsed, nameAndVersion package == key]]
         ]
-      extraPartsUnder :: Map LicenseName LicenseName -> [OwedPart]
-      extraPartsUnder versions = [applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences versions (extraOverride part) part) | part <- manifestExtraParts manifest]
+      extraPartsUnder :: Map LicenseName LicenseName -> [Listed]
+      extraPartsUnder versions =
+        [ Listed
+            { listedPart = applyObligationsOverride (fst (extraOverride part)) (extraPart policy audiences versions (extraOverride part) part),
+              listedWholeUnder = [],
+              listedAsksSource = wholeSourceAskedBy (owingActivations (extraPartOwing policy audiences versions (fst (extraOverride part)) part)),
+              listedSourceInWhole = Just (fst (extraOverride part))
+            }
+        | part <- manifestExtraParts manifest
+        ]
       listedUnder :: Map LicenseName LicenseName -> [Listed]
-      listedUnder versions = [found | Right (Just found) <- map withUnneededValue (resultsUnder versions)] ++ map (`Listed` []) (extraPartsUnder versions)
+      listedUnder versions = [found | Right (Just found) <- map withUnneededValue (resultsUnder versions)] ++ extraPartsUnder versions
       -- Which parts are in the whole, and under which licenses, is taken from
       -- what is listed with every license used under its own version.
       wholeVersions = laterVersionsOf policy (listedUnder Map.empty)
@@ -420,7 +428,7 @@ owedInAct manifest inputs =
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
-      listed = catMaybes foundParts ++ map (`Listed` []) extraParts
+      listed = withWholeSource audiences (catMaybes foundParts ++ extraParts)
       parts = map listedPart listed
       problems =
         concat
@@ -607,7 +615,15 @@ data WithUnneeded a = WithUnneeded
 -- nixpkgs, whose combining it is.
 data Listed = Listed
   { listedPart :: !OwedPart,
-    listedWholeUnder :: ![LicenseName]
+    listedWholeUnder :: ![LicenseName],
+    -- | Towards each audience, the licenses of it, or of the code of others
+    -- it holds, that ask for the source of the whole it is in.
+    listedAsksSource :: !(Map Text [LicenseName]),
+    -- | Whether its own source is owed as part of the source of the whole it
+    -- is in, where a license asks for that: not for what is ours, whose
+    -- source is ours to give, nor for a System Library; and otherwise the
+    -- override of it, which may waive its source.
+    listedSourceInWhole :: !(Maybe PartOverride)
   }
 
 -- | Its licenses as an override says.
@@ -784,6 +800,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
          in WithUnneeded (concat [formProblems, choiceUnneeded, withUnneededProblems vendoredFound]) $ case (concat [differ, choiceProblems, vendoredProblems], chosen, vendoredResult) of
               ([], Right (licenses, _), Right vendored) ->
                 let owed = obligationsTo (owedUnder licenses)
+                    givenCombined = owingActivations (combinedOwing policy (audiencesUnder override audiences) form modified licenses)
                  in Right
                       ( Just
                           Listed
@@ -808,9 +825,20 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
                               listedWholeUnder =
                                 [ license
                                 | givenOurs,
-                                  activations <- Map.elems (owingActivations (combinedOwing policy (audiencesUnder override audiences) form modified licenses)),
+                                  activations <- Map.elems givenCombined,
                                   ObligationOfProgram (OfProgramCombinedUnder license) <- map activationObligation activations
-                                ]
+                                ],
+                              listedAsksSource =
+                                Map.unionsWith
+                                  (++)
+                                  ( wholeSourceAskedBy (owedUnder licenses)
+                                      : wholeSourceAskedBy (if givenOurs then givenCombined else Map.empty)
+                                      : [wholeSourceAskedBy (owingActivations (vendoredOwed held)) | held <- vendored]
+                                  ),
+                              listedSourceInWhole =
+                                if any ((== OwnershipOurs) . packageOurs) (first : rest) || systemLibrary package licenses
+                                  then Nothing
+                                  else Just override
                             }
                       )
               (problems, _, _) ->
@@ -1044,7 +1072,9 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
                                   },
                             -- We hold its whole copyright, so its own licenses
                             -- ask nothing of us.
-                            listedWholeUnder = []
+                            listedWholeUnder = [],
+                            listedAsksSource = Map.unionsWith (++) [wholeSourceAskedBy (owingActivations (vendoredOwed held)) | held <- vendored],
+                            listedSourceInWhole = Nothing
                           }
                     )
                 problems ->
@@ -1409,6 +1439,93 @@ laterVersionsOf policy listed =
 -- asks for.
 underVersions :: Map LicenseName LicenseName -> [LicenseName] -> [LicenseName]
 underVersions versions = map (\license -> Map.findWithDefault license license versions)
+
+-- | Towards each audience, the licenses whose obligations ask for the source
+-- of the whole the code under them is in.
+wholeSourceAskedBy :: Map Text [Activation] -> Map Text [LicenseName]
+wholeSourceAskedBy = Map.filter (not . null) . Map.map (\activations -> [activationLicense activation | activation <- activations, asksWholeSource (activationObligation activation)])
+
+-- | Whether a part is a System Library, whose source the source of a whole
+-- under the GPL leaves out.
+-- The GPL 3's §1 says the Corresponding Source "does not include the work's
+-- System Libraries", which are what "is included in the normal form of
+-- packaging a Major Component", such as "a compiler used to produce the
+-- work", "but which is not part of that Major Component", and "serves only to
+-- enable use of the work with that Major Component".
+-- The GPL 2's §3 leaves out "anything that is normally distributed (in either
+-- source or binary form) with the major components (compiler, kernel, and so
+-- on) of the operating system on which the executable runs, unless that
+-- component itself accompanies the executable".
+-- licensure takes the runtime of GCC, under its runtime exception, and the
+-- boot libraries of GHC, which come with those compilers, which never
+-- accompany what they compile, to be such libraries.
+-- The C library is one too, but it accompanies what nixpkgs builds, and its
+-- own license, the LGPL, asks for its source wherever it is distributed.
+systemLibrary :: Package -> [LicenseName] -> Bool
+systemLibrary package licenses =
+  let underRuntimeException :: LicenseName -> Bool
+      underRuntimeException = \case
+        LicenseNameWith _ ExceptionNameGCC31 -> True
+        -- [allow:HsNoCatchAllOwnSum] Only GCC's runtime exception says what
+        -- it covers is a compiler's runtime, whatever licenses are added.
+        _ -> False
+   in packageKind package == PackageKindBoot || any underRuntimeException licenses
+
+-- | The parts in the whole, each owing its source, as part of the source of
+-- that whole, to every audience a license of a part in it asks that of.
+-- The GPL 2's §3 asks for "the complete corresponding machine-readable source
+-- code", which "means all the source code for all modules it contains"; the
+-- GPL 3's §6 asks for the Corresponding Source, which §1 says is "all the
+-- source code needed to generate, install, and (for an executable work) run
+-- the object code and to modify the work"; the AGPL's §13 offers that to
+-- those who use it over a network; Sleepycat's condition 3 asks for the
+-- "complete source code for the DB software and any accompanying software
+-- that uses the DB software"; and the EUPL asks for the Source Code of the
+-- Work, which a whole under it is.
+-- So a part in that whole owes its source although its own license, such as
+-- MIT, does not ask for it.
+-- The LGPL asks no more of the whole than that a modified version of what it
+-- covers can be put in place: its 2.1's §6(a) asks for "the complete
+-- machine-readable 'work that uses the Library', as object code and/or source
+-- code", which its relinking obligation asks for, and nothing of the source
+-- of the rest.
+-- A part that owes its source already, or that is only in source form
+-- towards those given copies of it, which are its source, owes nothing more.
+withWholeSource :: Map Text Audience -> [Listed] -> [Listed]
+withWholeSource audiences listed =
+  let asked = Map.unionsWith (++) (map listedAsksSource (askingOf listed))
+      owesOwnSource :: [Obligation] -> Bool
+      owesOwnSource = any $ \case
+        ObligationSourced _ -> True
+        ObligationShown _ -> False
+        ObligationOfProgram _ -> False
+        ObligationAttested _ -> False
+      inForm :: OwedPart -> Audience -> Bool
+      inForm part audience = case (owedPartForm part, audienceDelivery audience) of
+        (FormSource, DeliveryCopies) -> False
+        (FormSource, DeliveryService) -> True
+        (FormObject, _) -> True
+        (FormBoth, _) -> True
+      owing :: Listed -> Listed
+      owing entry = case listedSourceInWhole entry of
+        Just override
+          | sectionInWhole (owedPartUse (listedPart entry)) ->
+              let part = listedPart entry
+                  added =
+                    maybe id (without . waivedBy) (partOverrideObligations override) $
+                      Map.filter
+                        (not . null)
+                        ( Map.fromList
+                            [ (name, map (ObligationSourced . SourcedInWhole) (nubOrd licenses))
+                            | (name, licenses) <- Map.toList asked,
+                              Just audience <- [Map.lookup name (audiencesUnder override audiences)],
+                              inForm part audience,
+                              not (owesOwnSource (Map.findWithDefault [] name (owedPartOwedTo part)))
+                            ]
+                        )
+               in entry {listedPart = part {owedPartOwedTo = Map.unionWith (\owed more -> nubOrd (List.sort (owed ++ more))) (owedPartOwedTo part) added}}
+        _ -> entry
+   in map owing listed
 
 -- | The later versions that the licenses of a part are used under.
 laterVersions :: Map LicenseName LicenseName -> [LicenseName] -> [LicenseName]
