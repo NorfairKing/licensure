@@ -1,4 +1,5 @@
-# Includes every rule from https://github.com/NorfairKing/haskell-dangerous-functions/
+# Includes every rule from
+# https://github.com/NorfairKing/haskell-dangerous-functions/
 - group: { name: future, enabled: true }
 - group: { name: use-th-quotes, enabled: true }
 
@@ -38,16 +39,16 @@
     name: "Use tuple-section"
 - ignore:
     name: "Functor law"
-- ignore:
-    name: "Replace case with maybe"
 # An explicit case on a sum type is the house style: it says which constructors
 # exist, and adding one forces every site to be reconsidered.
+- ignore:
+    name: "Replace case with maybe"
+- ignore:
+    name: "Replace case with fromMaybe"
 - ignore:
     name: "Use for_"
 - ignore:
     name: "Use traverse_"
-- ignore:
-    name: "Replace case with fromMaybe"
 - ignore:
     name: "Avoid lambda"
 - ignore:

@@ -1,14 +1,15 @@
-# The first stage: what is distributed, how, under which licences, and so what
+# The first stage: what is distributed, how, under which licenses, and so what
 # we owe for it, as obligations.json.
 # Each act is checked as though it were all that is distributed, and the
 # parts of every act are listed once.
-# The build fails on any part whose licences oblige us to what the policy
+# The build fails on any part whose licenses oblige us to what the policy
 # says we cannot do for an audience, on anything in the runtime closure or
 # loaded into an executable it cannot account for, on any package it cannot
 # tell the use of, and on any code of other projects that a part may hold
 # unseen, reporting every problem of each kind at once.
-# Each failure says what would resolve it, and an override, wrapper or system
-# library that no longer changes anything is a failure too.
+# Each failure says what would resolve it, and an override, path of ours, held
+# copyright or system library that no longer changes anything is a failure
+# too.
 { lib
 , runCommand
 , closureInfo
@@ -23,12 +24,13 @@
 }:
 {
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing: each act hands on the runtime closure of what it gives, which
-  # is listed as shipped, to the audiences it names in its to, or runs that
-  # of the NixOS systems and packages in its runs, as a service those
-  # audiences use over a network, with the packages whose store paths end up
-  # in that closure without any walked package taking them as an input, such
-  # as one spliced into a script, in its extraRoots. [ref:Walk]
+  # choosing.
+  # An act either hands on the runtime closure of what it gives, which is
+  # listed as shipped, or runs the closure of its NixOS systems and packages
+  # as a service its audiences use over a network.
+  # Its extraRoots name the packages whose store paths end up in that closure
+  # without any walked package taking them as an input, such as one spliced
+  # into a script. [ref:Walk]
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -36,8 +38,9 @@
   # Packages of ours, by package name, which we build, so that what they are
   # built with and compile in is ours to account for.
 , isOurs ? _: false
-  # The names isOurs was given as, where it was a list, each of which must name
-  # a package some act finds, so that a misspelt one fails.
+  # The package names the user listed as ours, where they gave a list rather
+  # than a predicate.
+  # Each must name a package some act finds, so that a misspelt one fails.
 , ourPackageNames ? [ ]
   # Packages whose whole copyright we hold, by package name, each with how we
   # know, so that their own licenses do not bind us.
@@ -46,8 +49,8 @@
   # package outputs, such as one of our sources that a package links to
   # rather than copies.
 , ourPaths ? [ ]
-  # How we meet what no licenses page can, and what licenses licensure does
-  # not know ask.
+  # How we meet what no licenses page can, and what the licenses licensure
+  # does not know ask.
 , policy ? { }
   # What licensure cannot know, or knows wrong, about a part, by its name:
   # its licenses, whose the foreign sources are that a Haskell package
@@ -56,19 +59,20 @@
   # and what it obliges us to.
 , parts ? { }
   # Libraries that are needed from outside the search path of the dynamic
-  # loader, because the system it runs on provides them, such as a graphics
-  # driver, by soname, each with why.
+  # loader, because the system that runs what is distributed provides them,
+  # such as a graphics driver, by soname, each with why.
 , systemLibraries ? { }
   # Parts no walk finds, such as a web asset fetched with fetchurl.
 , extraParts ? [ ]
-  # What licensure knows about parts many users distribute, for those that
-  # parts does not name. [ref:Known]
+  # What licensure knows about parts many users distribute.
+  # Each key a user's entry for the same part gives replaces that key.
+  # [ref:Known]
 , knownParts ? (import ./known.nix).parts
   # What licensure knows that licenses it does not know of ask, for those
   # the policy does not declare. [ref:Known]
 , knownLicenseTerms ? (import ./known.nix).licenseTerms
-  # The packages that what NixOS makes of its modules runs, which nothing
-  # outside its own .drv files leads to. [ref:Known]
+  # Packages that a NixOS system runs but that only its own .drv files lead
+  # to. [ref:Known]
 , knownNixos ? (import ./known.nix).nixos
 }:
 let
@@ -112,22 +116,24 @@ let
     packages = given;
     inherit isOurs;
     extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs));
-    # nixpkgs' glibc refers to these by store path from libc.so, which no
-    # metadata leads to, so everything that links against glibc has them in
-    # its runtime closure.
+    # nixpkgs' glibc loads libidn2 by its store path, which no metadata leads
+    # to, so everything that links against glibc has it, and what it links
+    # against, in its runtime closure.
     closureRoots = [ libidn2 libunistring ];
   };
 
 
-  # A Rust package whose crates the user accounts for some other way, with
-  # its opaque, is one licensure does not ask Cargo about.
+  # licensure does not ask Cargo about a Rust package whose entry says the
+  # user accounts for its crates some other way.
   accountedFor = pkg: (parts.${nameOf pkg} or { }) ? opaque;
   rustPackages = builtins.filter (pkg: !(accountedFor pkg)) walk.rust;
 
   # How a Rust package's build builds its crates, and where it keeps those it
   # vendors, by what its derivation says, as nixpkgs' buildRustPackage and
-  # crane set it: the derivation as it is built, because renaming it renames
-  # the crates it vendors as well.
+  # crane set it.
+  # The attributes are taken from the overridden derivation, because renaming
+  # a package also renames the vendored crates that buildRustPackage derives
+  # from its name.
   # The package is one that mkDerivation builds, which keeps its stdenv,
   # because only such a package can be overridden to ask cargo in its own
   # environment.
@@ -166,7 +172,8 @@ let
       doInstallCheck = false;
       dontInstall = true;
       dontFixup = true;
-      # crane
+      # crane would otherwise install its cargo artifacts into the output,
+      # which holds only the metadata.
       doInstallCargoArtifacts = false;
     });
 
@@ -189,19 +196,9 @@ let
     dontFixup = true;
   });
 
-  # GHC's package database, and the source of each of its boot libraries by
-  # name, where its cabal file is, so that licensure reads it as that of any
-  # other Haskell library.
-  # GHC's build generates some of those cabal files from templates with
-  # versions, a name suffix and a source root left to it, which it fills in
-  # for the libraries it ships as here; licensure takes the versions from the
-  # package database.
-  # GHC's own license covers the boot libraries without one of their own,
-  # such as its runtime system.
-  # Where GHC's build can change its source, the record of how it changes
-  # that of each boot library is its record of those of its files under the
-  # directory of the library's cabal file, without the names of the patches,
-  # because which of them change which library is not known.
+  # GHC's package database and the source of each of its boot libraries,
+  # laid out so that licensure reads each like any other Haskell library, as
+  # licensure-records boot describes.
   # [ref:Changes]
   # [check:ref ChangesRecordFormat]
   bootOf = compiler:
@@ -266,10 +263,10 @@ let
     in
     lib.unique (usedIn knownParts ++ usedIn parts);
 
-  # The source of every package that can be a part, unpacked once for both
-  # stages: that of a Haskell package in whole, because what it compiles is
-  # found throughout, and only the top-level files of the rest, because that
-  # is where licence files are and some sources are large.
+  # The sources both stages read, unpacked once: that of every Haskell package
+  # in whole, because what it compiles is found throughout, and only the
+  # top-level files of the rest that can be parts, because that is where
+  # license files are and some sources are large.
   # What can be a part is what can be linked against, what is in the runtime
   # closure, and what an override says is used.
   sources = runCommand "licensure-sources"
@@ -298,9 +295,6 @@ runCommand "obligations.json"
   passAsFile = [ "manifest" "packageOutputs" ];
   inherit manifest;
   passthru = { inherit sources; inherit (walk) packages; };
-  # Every output of every package found, built, which licensure looks in for
-  # static archives, because one found only as a dependency of a tool can
-  # still be linked against.
   inherit (walk) packageOutputs;
 } ''
   licensure obligations \

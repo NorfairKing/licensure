@@ -10,9 +10,9 @@ let
 
   # Haskell libraries that nix/known.nix names, boot libraries of GHC among
   # them.
-  # Those it names besides are what these or the other parts here depend on
-  # or are built with, as an entry about a part that nothing here holds fails
-  # as stale.
+  # The other parts nix/known.nix names must be dependencies or build tools of
+  # these or of the other programs here, because an entry for a part this
+  # check does not reach fails as stale.
   libraries = [
     "bytestring"
     "containers"
@@ -112,9 +112,9 @@ let
     cargoLock.lockFile = ./rust/Cargo.lock;
     meta.license = lib.licenses.mit;
   };
-  # A script that runs what holds the parts nix/known/ is about, as a server
-  # that migrates its database with sqitch and manages its users does, which
-  # reach it as store paths spliced in rather than as inputs.
+  # A script like that of a server that migrates its database with sqitch and
+  # manages users, so the programs it runs reach the closure only as store
+  # paths spliced into it, not as inputs.
   systemScript = (pkgs.writeShellScriptBin "licensure-known-system" ''
     ${pkgs.coreutils}/bin/true
     ${pkgs.util-linux}/bin/lsblk
@@ -203,8 +203,8 @@ pkgs.licensure.stages.fulfil {
     };
     audiences = selfPolicy.audiences // { visitors = { }; };
     knownNixos = known.nixos;
-    # The certificates NixOS builds of nixpkgs' with its own settings, which no
-    # package of nixpkgs is.
+    # NixOS builds its CA bundle from nixpkgs' cacert with its own settings, so
+    # it is not a package of nixpkgs.
     extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
     policy = selfPolicy.policy // {
       declared = {
@@ -219,7 +219,8 @@ pkgs.licensure.stages.fulfil {
         notSoldAlone = "This check distributes nothing, and sells nothing.";
         distinctName = "This check distributes nothing, and names nothing it runs licensure over as anything else.";
       };
-      # As its own, so that one that no part is under any more is reported.
+      # Given as the user's own terms, so that a term no part is under any more
+      # is reported as stale.
       licenseTerms = known.licenseTerms // lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: {
         asks = "notice";
         reason = "Of what the system runs, a sound theme, sudo and a font are under these, which, as licenses nixpkgs calls free, each permit running what they cover, which is all this check does with them.";
@@ -251,8 +252,6 @@ pkgs.licensure.stages.fulfil {
       text = ../../LICENSE;
     })
     // {
-      # The certificates NixOS builds of nixpkgs' with its own settings, of
-      # Mozilla's NSS, whose notice is the MPL's, which licensure has the text of.
       nss-cacert = {
         text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
         reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";

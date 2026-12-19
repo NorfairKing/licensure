@@ -13,17 +13,19 @@
 # nativeBuildInputs, what those hand on to whatever they build (their
 # depsTargetTarget and depsTargetTargetPropagated), and its compiler's runtime
 # libraries and libc.
-# GHC is the exception for a Haskell package: what it puts into one is its
-# boot libraries, which licensure finds from GHC's package database with what
-# they link against of what GHC hands on, because only those a program links
-# bring that in.
+# GHC is the exception: it is not recorded as building a Haskell package.
+# What it puts into one is its boot libraries, which licensure finds from
+# GHC's package database.
+# What GHC hands on is recorded as linked against, because the boot libraries
+# a program links bring it in.
 #
 # Packages that can be in the runtime closure are found from the given ones,
 # extraRoots and closureRoots, through what they link against and what builds
 # them; a tool is not followed into what builds it in turn.
 # A store path that ends up in the runtime closure some other way, such as one
-# spliced into a script, is not found here, so the check fails on it until it
-# is added to the extraRoots of the act that gives it.
+# spliced into a script, is not found here, so the check fails on it until
+# the user accounts for it, such as by adding its package to the extraRoots
+# of the act that gives it.
 { lib, changes }:
 { packages, extraRoots, closureRoots, isOurs }:
 let
@@ -36,7 +38,8 @@ let
   # it: its buildInputs, but for the Haskell libraries among those of a
   # Haskell library.
   # nixpkgs' Haskell builder propagates every Haskell library that the
-  # library itself depends on, so those are only of its tests and benchmarks.
+  # package's library and executables depend on, so the Haskell libraries left
+  # in its buildInputs are only those of its tests and benchmarks.
   compiledInWith = pkg: builtins.filter
     (dep: !(isHaskellLibrary pkg && isHaskellLibrary dep))
     (derivationsIn [ (pkg.buildInputs or [ ]) ]);
@@ -60,7 +63,6 @@ let
     ++ derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
   bootLinksAgainst = pkg: if isHaskell pkg then handedOn (compilerOf pkg) else [ ];
 
-  # Code, whose code can be shipped, and tools, which only build it.
   item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
   # Every package that the given ones, or what they ship, can be built from,
   # as code, whose code can be shipped, or as a tool, which only builds it.
@@ -118,12 +120,12 @@ let
     else if pkg ? srcs && pkg.srcs != null then lib.toList pkg.srcs
     else if pkg ? out && pkg.out != pkg then srcsOf pkg.out
     else [ ];
-  # Dependencies vendored in one fixed-output derivation, without their
-  # licences, which no walk of nixpkgs can see into: those of Go, Node, Java,
-  # PHP, Dart and .NET packages.
-  # Those of Rust packages, of nixpkgs and of crane, licensure reads from
-  # Cargo instead.
+  # Rust packages, of nixpkgs and of crane, whose vendored dependencies
+  # licensure reads from Cargo.
   isRust = pkg: pkg ? cargoDeps || pkg ? cargoVendorDir;
+  # Dependencies vendored in one fixed-output derivation, without their
+  # licenses, which no walk of nixpkgs can see into: those of Go, Node, Java,
+  # PHP, Dart and .NET packages.
   isOpaque = pkg: builtins.any (attr: pkg ? ${attr}) [
     "goModules"
     "npmDeps"
@@ -189,9 +191,10 @@ in
   # into what is distributed; those of others are handed on as nixpkgs builds
   # them.
   rust = map (it: it.pkg) (builtins.filter (it: isRust it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
-  # The Haskell packages that are distributed or ours, whose boot libraries
-  # Cabal says which of their components link, rather than the package
-  # databases of their outputs, which only libraries have.
+  # The Haskell packages that are distributed or ours.
+  # For each, Cabal says which boot libraries its components link, which
+  # works for executables too, unlike the package database of an output,
+  # which only a library has.
   haskell = map (it: it.pkg) (builtins.filter (it: isHaskell it.pkg && (isDistributed ? ${keyOf it.pkg} || isOurs (nameOf it.pkg))) code);
   # The GHCs that build Haskell code that can be shipped, with what each
   # hands on to what it builds, by key, and what each is built from.

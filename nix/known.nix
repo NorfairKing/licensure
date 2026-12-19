@@ -14,10 +14,11 @@
 # What it says about how a part is used only applies where licensure cannot
 # tell otherwise.
 #
-# Nothing here is about any one user, so no entry of it is ever stale for
-# them, which leaves keeping it in step with nixpkgs to checks.known: it runs
-# both stages over a program that depends on every part named here, with all
-# of it as overrides of its own, which may go stale.
+# Nothing here is about any one user, so licensure never reports an entry here
+# as stale.
+# Keeping it in step with nixpkgs is left to the known check.
+# That check runs both stages over a program that depends on every part named
+# here, with all of it as the program's own overrides, which can go stale.
 #
 # What the code of other projects in the C libraries is, and what their
 # sources are built from, someone found reading their sources and their
@@ -94,8 +95,8 @@ let
     inherit versions;
     vendored = { code = [ ]; inherit reason; };
   };
-  # crypton is a fork of cryptonite, whose foreign files are the same but for
-  # the prefix that the names of many of them start with, its own name.
+  # crypton is a fork of cryptonite with the same foreign files, except that
+  # many of them are prefixed with the library's own name.
   cryptonCSources = prefix:
     let
       prefixed = file: "cbits/${prefix}_${file}";

@@ -1,5 +1,5 @@
-# What licensure needs to know about the parts of autorecorder beyond nix/known.nix,
-# as its own flake's check would.
+# What licensure needs to know about the parts of autorecorder beyond
+# nix/known.nix, as its own flake's check would.
 let
   shared = import ./shared.nix;
 in

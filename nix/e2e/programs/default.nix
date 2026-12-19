@@ -1,19 +1,19 @@
-# licensure over real programs, as a distributor of each would run it: those
-# of nixpkgs, distributed as they are, so not ours, with licensure's nixpkgs,
-# and others as a check of their own flake would: with the flake's nixpkgs
-# and the overlays of the libraries it pins that licensure is built with, so
-# that licensure is built with the versions of them that the flake's programs
-# are.
+# licensure over real programs, as a distributor of each would run it.
+# Programs of nixpkgs are distributed as they are, so none of them is ours,
+# and are checked with licensure's nixpkgs.
+# Other programs are checked as their own flake's check would check them: with
+# the flake's nixpkgs and the overlays of the libraries it pins.
+# That way licensure is built with the same versions of those libraries as the
+# flake's programs.
 # What each owes and what its licenses page lists, or for one that licensure
-# rejects, what it says is wrong, are golden files that licensure-e2e-golden
-# compares them with.
+# rejects, what it says is wrong, are compared with golden files.
 { pkgs
   # licensure's overlay.
 , overlay
   # The date of the revision of a flake, as YYYY-MM-DD.
 , dateOf
-  # That of licensure's nixpkgs, by which it made the changes it makes to the
-  # programs of nixpkgs here.
+  # The date of licensure's nixpkgs revision, which dates the changes nixpkgs
+  # makes to its programs here.
 , modificationDate
 }:
 let
@@ -51,8 +51,9 @@ let
   noKnown = { parts = { }; fulfilments = { }; };
 
   # A program's run of licensure, as a user of it would run it, with what
-  # licensure knows and what its known file adds to that, and the check that
-  # every entry of its known file still applies, with them as its own.
+  # licensure knows and what its known file replaces of that, entry by entry,
+  # and the check that every entry of its known file still applies, with them
+  # as its own.
   # [ref:Known]
   run = { checkPkgs ? pkgs, modificationDate ? nixpkgsDate, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
     # One act, which gives the program to whom a distributor of it would.
@@ -74,9 +75,10 @@ let
     };
     inherit (licenses) obligations;
     split = checkPkgs.licensure.stages.entries { inherit ours parts; };
-    # With its known file as its own, what that says of how a part is used
-    # holds even where licensure could tell, so where it names GCC, GCC's
-    # runtime is compiled in wherever it is in what is distributed.
+    # Taken as the user's own overrides, the known file's use of a part applies
+    # even where licensure could tell otherwise.
+    # So where it names GCC, GCC's runtime counts as compiled in, and eligible
+    # compilation must be declared.
     knownPolicy = policy // { declared = pkgs.lib.optionalAttrs (known.parts ? gcc) { inherit eligibleCompilation; } // policy.declared; };
     knownObligations = checkPkgs.licensure.stages.obligations {
       inherit acts;
@@ -108,8 +110,7 @@ let
       knownResult = { name = "licenses.json"; path = ran.knownLicenses; };
     };
 
-  # A program licensure rejects, with what it says is wrong, none of which is
-  # that an entry of its known file no longer applies.
+  # A program licensure rejects, with what it says is wrong.
   rejected = args:
     let
       ran = run args;
@@ -118,8 +119,8 @@ let
       files."problems.txt" = pkgs.runCommand "problems.txt"
         { failed = pkgs.testers.testBuildFailure ran.obligations; }
         "cp $failed/testBuildFailure.log $out";
-      # With its known file as its own, what licensure says is wrong, none of
-      # which licensure-e2e-known checks is that an entry can go.
+      # With its known file as its own, what licensure says is wrong, so that it
+      # can be asserted that no entry of the known file has gone stale.
       knownResult = { name = "refused.log"; path = "${pkgs.testers.testBuildFailure ran.knownObligations}/testBuildFailure.log"; };
     };
 
@@ -130,18 +131,21 @@ let
   # these programs.
   eligibleCompilation = "Only nixpkgs' compilers compile it, GCC, GHC or rustc, which are GPL-compatible free software, without any plugin.";
 
-  # The source of a part of the author of these, which comes along with what
-  # is distributed, as the policy says, is what nixpkgs builds it from.
+  # The source offered of a library by the author of these programs is its
+  # src, which its author publishes.
   ownSources = names: pkgs.lib.genAttrs names (_: { sources.reason = "It is built from its src alone, which its author publishes."; });
 
-  # Only its author has committed to it.
+  # What a program that runs its checks with sydtest declares.
+  # sydtest is under the Sydtest License, not a free one, so the terms of what
+  # is distributed are its author's.
+  sydtestModificationPermitted = "Its author, who holds the whole copyright of it and of sydtest, permits modifying them for one's own use, and reverse engineering them to debug that.";
+
   soleAuthor = names: pkgs.lib.genAttrs names (_: "Only its author has committed to it.");
 
-  # Its author holds the whole copyright of it, as they say.
   authorHolds = names: pkgs.lib.genAttrs names (_: "Its author holds the whole copyright of it.");
 
-  # The packages of a program of the author of these, and the libraries of
-  # theirs it is built with, which their own builds build.
+  # The packages of a program by the author of these, and of the author's
+  # libraries that the program is built with.
   ofAuthor = program: name: builtins.any (prefix: pkgs.lib.hasPrefix prefix name) [ program "dirforest" "opt-env-conf" "sydtest" "ical" "really-safe-money" "mergeless" "validity" ];
 
   programs = {
@@ -192,7 +196,7 @@ let
       inherit (flakeOf sources.smos) checkPkgs modificationDate;
       known = import ./known/smos.nix;
       # What it releases, but for the test libraries its packages also build,
-      # which hold sydtest.
+      # which hold sydtest, and its end-to-end tests.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg)) && pkgs.lib.getName pkg != "smos-e2e") (released sources.smos);
       ours = {
         packages = ofAuthor "smos";
@@ -235,8 +239,9 @@ let
         // soleAuthor [ "mergeless" "mergeless-persistent" ];
       parts = ownSources [ "opt-env-conf" ];
     };
-    # It compiles in skylighting, under the GPL 2.0 only, into what is its
-    # author's alone, which the GPL asks to be offered under it.
+    # It compiles skylighting, which is under GPL-2.0-only, into code its author
+    # holds alone.
+    # The GPL asks that the whole be offered under it, and that code is not.
     centjes = rejected {
       inherit (flakeOf sources.centjes) checkPkgs modificationDate;
       known = import ./known/centjes.nix;
@@ -267,9 +272,7 @@ let
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "dnscheck" "sydtest" "sydtest-mutation-runtime" ];
-      # It runs its checks with sydtest, which is under the Sydtest License,
-      # not a free one, so the terms of what is distributed are its author's.
-      declared.modificationPermitted = "Its author, who holds the whole copyright of it and of sydtest, permits modifying them for one's own use, and reverse engineering them to debug that.";
+      declared.modificationPermitted = sydtestModificationPermitted;
       parts = ownSources [ "opt-env-conf" ];
     };
     linkcheck = accepted {
@@ -290,9 +293,7 @@ let
       # They declare no license, or one of their own, and their author holds
       # the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "upcheck" "sydtest" "sydtest-mutation-runtime" ];
-      # It runs its checks with sydtest, which is under the Sydtest License,
-      # not a free one, so the terms of what is distributed are its author's.
-      declared.modificationPermitted = "Its author, who holds the whole copyright of it and of sydtest, permits modifying them for one's own use, and reverse engineering them to debug that.";
+      declared.modificationPermitted = sydtestModificationPermitted;
       parts = ownSources [ "opt-env-conf" ];
     };
     bevel = accepted {
@@ -407,14 +408,13 @@ in
 {
   inherit programs;
 
-  # Every program's results, by its name, for licensure-e2e-golden.
+  # Every program's results, by its name.
   results = pkgs.linkFarm "licensure-e2e-programs" (pkgs.lib.concatLists (pkgs.lib.mapAttrsToList
     (name: program: pkgs.lib.mapAttrsToList (file: path: { name = "${name}/${file}"; inherit path; }) program.files)
     programs));
 
-  # That every entry of each program's known file still applies.
-  # What licensure makes of every program with its known file as its own, for
-  # licensure-e2e-known.
+  # What licensure makes of every program with its known file as its own
+  # overrides, to assert that every entry of each known file still applies.
   knownResults = pkgs.linkFarm "licensure-e2e-programs-known" (pkgs.lib.mapAttrsToList
     (name: program: { name = "${name}/${program.knownResult.name}"; inherit (program.knownResult) path; })
     programs);

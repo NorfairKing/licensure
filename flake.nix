@@ -51,8 +51,9 @@
           (import (hopinion + "/nix/overlay.nix"))
         ];
       };
-      # Only .nix files, and never those cabal2nix generates at the top of each
-      # package, which the nix linters have no say over.
+      # Only .nix files, without the default.nix that cabal2nix generates for
+      # each package, because cabal2nix, not the nix linters, decides their
+      # form.
       nixSources = pkgs.lib.cleanSourceWith {
         src = ./.;
         filter = path: type:
@@ -73,9 +74,10 @@
           date = flake.lastModifiedDate;
         in
         "${builtins.substring 0 4 date}-${builtins.substring 4 2 date}-${builtins.substring 6 2 date}";
-      # The date by which nixpkgs made every change it makes to what it
-      # builds, which licensure's own checks give it, because nixpkgs
-      # imported as here records it nowhere.
+      # The revision date of nixpkgs, as the date by which every change
+      # nixpkgs makes to a part was made.
+      # licensure's checks pass it explicitly, because nixpkgs imported with
+      # `import` does not record it in lib.trivial.versionSuffix.
       modificationDate = dateOf nixpkgs;
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
@@ -87,8 +89,8 @@
       overlays.default = import ./nix/overlay.nix;
       packages.${system} = {
         default = pkgs.licensure;
-        # What licensure makes of each program of nix/e2e/programs, which
-        # licensure-e2e-golden compares with its golden files.
+        # What licensure makes of each e2e program, as a package of its own so
+        # that the golden files can be written from it with --golden-reset.
         e2e-programs = e2ePrograms.results;
         # Uploads exactly those packages whose version is not on Hackage yet,
         # so a push that bumps no version releases nothing.
@@ -168,8 +170,6 @@
           hooks = {
             hpack.enable = true;
             ormolu.enable = true;
-            # cabal2nix generates the default.nix at the top of each package,
-            # which the nix formatter and linters have no say over.
             nixpkgs-fmt.enable = true;
             nixpkgs-fmt.excludes = [
               "^[^/]+/default.nix$"

@@ -22,12 +22,12 @@
   # How licensure knows the obligations of parts many users distribute are
   # fulfilled, for those that fulfilments does not name. [ref:Known]
 , knownFulfilments ? (import ./known.nix).fulfilments
-  # The date by which every change made to a part before it was built was
-  # made, as YYYY-MM-DD or as a flake's lastModifiedDate, such as that of
-  # nixpkgs, which some licenses ask for with the changes: by
-  # default that of the revision of nixpkgs, where its flake records it in
-  # the version of its lib, and else none, so that a part whose licenses ask
-  # for it fails until it is given.
+  # The date by which every change to a part before it was built was made,
+  # which some licenses ask for with the changes.
+  # It is a YYYY-MM-DD date or a flake's lastModifiedDate.
+  # By default it is read from lib.trivial.versionSuffix, where nixpkgs' flake
+  # records it; without it, a part whose licenses ask for the date fails until
+  # it is given.
 , modificationDate ? lib.pipe lib.trivial.versionSuffix [
     (builtins.match "\\.([0-9]{4})([0-9]{2})([0-9]{2})\\..*")
     (date: if date == null then null else lib.concatStringsSep "-" date)
@@ -61,9 +61,10 @@ let
       else throw "licensure: modificationDate is ${modificationDate}, but it must be a date as YYYY-MM-DD, or a flake's lastModifiedDate";
   };
 
-  # The first stage unpacks only the top of the source of a part that is not
-  # compiled in, so the files a fulfilment names deeper in it are extracted
-  # here, from the source of every package of that name.
+  # The first stage unpacks only the top level of every source but a Haskell
+  # package's, so the license files a fulfilment names below the root, and
+  # every file it names for vendored code, are extracted here, from the source
+  # of every package of that name.
   # [check:ref BelowRoot]
   namedFilesOf = fulfilment: builtins.filter (lib.hasInfix "/") (fulfilment.licenseFiles or [ ]) ++ lib.concatMap
     (vendored: (vendored.licenseFiles or [ ]) ++ (vendored.noticeFiles or [ ]))

@@ -12,7 +12,8 @@ let
 
   # A crate of the Bytecode Alliance whose COPYRIGHT says it is under Apache-2.0
   # with LLVM's exception, Apache-2.0 or MIT, at the recipient's choice, taken
-  # here under the first, which licensure takes of choices that ask as much.
+  # under Apache-2.0 with LLVM's exception, which licensure picks because, of
+  # choices that ask as much, it takes the one listed first.
   copyrightAndLlvm = {
     licenseFiles = [ "COPYRIGHT" "LICENSE-Apache-2.0_WITH_LLVM-exception" ];
     reason = "It is taken under Apache-2.0 with LLVM's exception, whose text LICENSE-Apache-2.0_WITH_LLVM-exception is, and COPYRIGHT says it is under that, Apache-2.0 or MIT, at the recipient's choice.";

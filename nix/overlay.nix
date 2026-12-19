@@ -14,8 +14,8 @@ in
   haskellPackages = prev.haskellPackages.override addOverrides;
 
   # The tool, with its builder, so that a consuming flake needs the overlay
-  # and nothing else, and the builders of the two stages it is made of, for
-  # licensure's own checks of each.
+  # and nothing else, and, for licensure's own checks, the builders of its two
+  # stages and the function that splits entries between them.
   licensure = licensureExe.overrideAttrs (old: {
     passthru = (old.passthru or { }) // rec {
       stages = {

@@ -1,15 +1,11 @@
 # The one builder to call: what we do with what is distributed and for whom,
 # what is ours, and what licensure cannot know about each part, in one place.
-# It builds licenses.json, with obligations.json, what its first stage
-# writes, as its obligations.
+# It builds licenses.json, fulfilling the obligations.json that its first
+# stage writes.
 { obligations, fulfil, entries }:
 {
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing: each act hands on the runtime closure of the packages it gives,
-  # or runs that of the NixOS systems and packages in its runs as a service,
-  # to the audiences it names in its to, with the packages that end up in that
-  # closure only by being spliced into a script, which no metadata leads to,
-  # in its extraRoots.
+  # choosing, as the acts of the first stage.
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -52,6 +48,4 @@ fulfil
     obligations = firstStage;
     inherit (split) fulfilments;
     knownFulfilments = known.fulfilments;
-  } // (if modificationDate == null then { } else { inherit modificationDate; })) // {
-  obligations = firstStage;
-}
+  } // (if modificationDate == null then { } else { inherit modificationDate; }))

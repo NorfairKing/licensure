@@ -14,7 +14,8 @@ in
   };
   fulfilments = {
     inherit (shared.fulfilments) glibc ngtcp2;
-    # The tz database; the Haskell library of the same name holds one LICENSE.
+    # Pinned to the tz database's version, because the Haskell library of the
+    # same name has a single LICENSE and needs no fulfilment of its own.
     "tzdata@2026f" = shared.fulfilments.tzdata;
     # The Haskell library, whose copy of zstd is under zstd/, beside the C
     # library of the same name that nix/known.nix knows.

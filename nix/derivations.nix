@@ -7,7 +7,7 @@
   # A package's name without its version, by which entries name parts.
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
 
-  # Whether an attribute of a derivation is set, as its builder sees it, to
-  # which null, false, the empty string and the empty list are all empty.
+  # Whether an attribute of a derivation is set as its builder sees it: null,
+  # false, the empty string and the empty list all reach it as empty.
   isSet = value: value != null && value != false && value != "" && value != [ ];
 }

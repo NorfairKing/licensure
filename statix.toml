@@ -1,5 +1,5 @@
-# cabal2nix generates the default.nix at the top of each package, which the
-# nix linters have no say over.
+# cabal2nix, not the nix linters, decides the form of the default.nix it
+# generates for each package.
 ignore = [
 '*/default.nix',
 ]

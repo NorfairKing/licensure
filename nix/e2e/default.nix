@@ -1,7 +1,8 @@
-# licensure as a consuming flake calls it, over small fixtures: mostly C
-# packages, a library compiled in, a library loaded at run time and a program
-# shipped alongside, all used by one app, and besides them a Haskell program
-# and a NixOS system that runs a service.
+# licensure's two stages over small fixtures, and once its builder as a
+# consuming flake calls it: mostly C packages, a library compiled in, a
+# library loaded at run time and a program shipped alongside, all used by one
+# app, and besides them a Haskell program and a NixOS system that runs a
+# service.
 { pkgs, modificationDate }:
 let
   inherit (pkgs) lib stdenv;
@@ -46,8 +47,8 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
-  # A program under the AGPL, changed as nixpkgs builds it or not, which a
-  # NixOS system runs as a service, as a server is.
+  # A program under the AGPL, changed by its build or not, for a NixOS system
+  # to run as a network service.
   agplService = changed: tool.overrideAttrs (old: {
     pname = if changed then "agpl-changed" else "agpl-unchanged";
     postPatch = lib.optionalString changed "echo '// Changed.' >> tool.c";
@@ -213,15 +214,16 @@ let
   # their source.
   audiences.recipients = { };
 
-  # The fixtures are under no license, so their terms are declared to permit
-  # what the LGPL of the libraries they load asks.
+  # The fixtures are under no license, so the terms they are offered under are
+  # declared here, such as what the LGPL of the libraries they load asks.
   policy.declared = {
     modificationPermitted = "The fixtures may be modified for one's own use, and reverse engineered to debug that.";
     inherit eligibleCompilation;
   } // fixtureDeclared;
 
-  # How what the licenses of what the fixtures are built with ask, which no
-  # licenses page can show, would be met, for checks that distribute nothing.
+  # How these checks would meet what the licenses of the fixtures'
+  # dependencies ask beyond what a licenses page shows, though they distribute
+  # nothing.
   fixtureDeclared = {
     noFurtherRestrictions = "These checks distribute nothing, and their fixtures are offered under no terms.";
     noConflictingObligations = "These checks distribute nothing, and nothing binds them about what their fixtures are built with.";
@@ -230,14 +232,14 @@ let
     buildScripts = "These checks distribute nothing, and are built from licensure's flake, which pins the nixpkgs that builds every part.";
   };
 
-  # nixpkgs' GCC compiles every fixture, which GCC's runtime is compiled
-  # into.
+  # GCC's runtime library exception holds only for code an eligible
+  # compilation process compiles.
   eligibleCompilation = "nixpkgs' GCC compiles every fixture, without any plugin.";
 
   ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
-  # The fixtures of these checks are written for them alone, by no one else,
-  # each of those distributed.
+  # Of the packages given, those that are ours are fixtures written for these
+  # checks alone, so their whole copyright is held.
   copyrightHeldOf = packages: lib.genAttrs
     (builtins.filter (name: builtins.elem name ours) (map (pkg: (builtins.parseDrvName pkg.name).name) packages))
     (_: "It is a fixture of licensure's own checks.");
@@ -254,10 +256,13 @@ let
     sources.reason = "It is built from its fixture alone.";
   });
 
-  # The obligations of the e2e programs, with what is said about the fixtures
-  # beside what a test says: of one act that gives the packages to the
-  # recipients, with the tool or else the extra roots it gives, unless the
-  # test says what its acts are.
+  # The obligations of fixtures, with the fixture entries added to what a test
+  # says.
+  # Unless the test names its acts, there is one act that gives the packages
+  # to the recipients, with the tool as its extra root unless the test names
+  # others.
+  # A test can drop the fixture entries that would be stale because it gives
+  # no such fixture.
   # The tool is spliced into the app, which runs it, so no input leads to it.
   obligationsOf = args:
     let
@@ -273,7 +278,6 @@ let
     in
     pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
       inherit acts copyrightHeld;
-      # But for the fixtures it does not hold, whose entries would be stale.
       parts = removeAttrs (fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { })) (args.without or [ ]);
     });
 
@@ -302,7 +306,6 @@ let
     packages = [ wrapperScript ];
     extraRoots = [ tool app pkgs.runtimeShellPackage ];
     copyrightHeld = copyrightHeldOf [ app ];
-    # Not looked through: this is only about what a wrapper runs.
     parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of wrappers alone."; };
   };
 
@@ -326,7 +329,7 @@ let
     extraRoots = [ editedTool ];
   };
 
-  # The tool, with a file whose name is no ASCII added after it is unpacked,
+  # The tool, with a file whose name is not ASCII added after it is unpacked,
   # where the build runs without a locale.
   nonAsciiTool = tool.overrideAttrs { postPatch = "echo '/* edited */' > naïve.c"; };
   # The tool, with an empty file created after it is unpacked, which diff
@@ -377,7 +380,6 @@ let
     packages = [ app script ];
     extraRoots = [ tool pkgs.runtimeShellPackage ];
     parts.greet = fixturePart;
-    # Not looked through: this is only about what the fixup phase edits.
     parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of edits after the build alone."; };
   };
 
@@ -394,10 +396,11 @@ let
     meta.license = lib.licenses.asl20;
   };
 
-  # A program of others under version 2 of the GPL alone, which loads a
-  # library under Apache 2.0, which that version does not let be part of a
-  # whole under it: its authors made that combination, not whoever hands it
-  # on, who owes what the license of each copy asks.
+  # A program of others under GPL-2.0-only that loads a library under
+  # Apache-2.0.
+  # GPL 2 does not allow that combination, but the program's authors made it,
+  # not whoever hands it on.
+  # So a distributor owes only what the license of each copy asks.
   gpl2Tool = stdenv.mkDerivation {
     pname = "tool";
     version = "8.0";
@@ -476,8 +479,8 @@ let
       inherit modificationDate;
     };
 
-  # What licensure refuses, each of which licensure-e2e-check reads the
-  # failure of, for what licensure says.
+  # Inputs licensure must refuse.
+  # The failure log of each is kept, to assert what licensure says.
   failures = {
     # A plugin whose library the dynamic loader cannot find.
     plugin-library-not-found = pluginObligations;
@@ -557,8 +560,8 @@ let
       };
   };
 
-  # What licensure makes of the fixtures, each in a file named for what
-  # licensure-e2e-check asserts of it.
+  # What licensure makes of the fixtures, each in a file named for the
+  # property asserted of it.
   results = pkgs.linkFarm "licensure-e2e-results" ({
     "sections/obligations.json" = obligations;
     "sections/licenses.json" = licenses;
@@ -632,8 +635,8 @@ let
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
     }));
-    # A system that runs a changed program under the AGPL as a service, beside
-    # an unchanged one that runs besides.
+    # An act that runs a system serving a changed program under the AGPL, and
+    # an unchanged copy of it beside the system.
     "runs/obligations.json" = obligationsOf {
       acts.hosting = {
         runs = {
@@ -645,17 +648,20 @@ let
         to = [ "visitors" ];
       };
       audiences.visitors = { };
-      # What the AGPL asks of what is used over a network, changed.
+      # What the licenses of what the system runs ask where it is used over a
+      # network, which no licenses page can show.
       policy = {
         declared = {
           inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
           materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
         };
-        # What licensure does not know of licenses of what the system runs,
-        # which nothing asks of it as it is only run.
+        # Terms of licenses licensure does not know, among what the system runs.
+        # They are taken to ask for at most their notice, which running the
+        # system owes no one.
         licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
       };
-      # The certificates NixOS overrides nixpkgs' of, which no package of it is.
+      # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
+      # No package found is that bundle, so it is named here.
       extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
       parts = lib.genAttrs [ "agpl-changed" "agpl-unchanged" ] (_: fixturePart) // {
         # Its EUPL code is in a library of systemd that visitors never reach.
@@ -696,7 +702,6 @@ let
       # Its shebang names bash, which no input leads to.
       extraRoots = [ tool pkgs.runtimeShellPackage ];
       parts.script-tool = fixturePart;
-      # Not looked through: this is only about the form of a script.
       parts.bash.vendored = { code = [ ]; reason = "Not looked through, for a test of forms alone."; };
     };
     # The license files at the root of a source are found whatever its

@@ -3,8 +3,8 @@
 # so that a misspelt one fails rather than being silently ignored.
 { ours ? { }, parts ? { }, extraParts ? { } }:
 let
-  # What it takes of nixpkgs' lib, written out, so that nix/known.nix, which has
-  # no nixpkgs to import, can split entries too.
+  # What it takes of nixpkgs' lib, written out, so that this file can be
+  # imported where no nixpkgs is available.
   filterAttrs = keep: set: builtins.removeAttrs set (builtins.filter (name: !(keep name set.${name})) (builtins.attrNames set));
   optionalAttrs = condition: set: if condition then set else { };
   optional = condition: element: if condition then [ element ] else [ ];

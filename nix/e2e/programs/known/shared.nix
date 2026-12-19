@@ -1,8 +1,10 @@
-# What nix/known.nix says about licensure's nixpkgs, said about the versions
-# that the nixpkgs of the programs here have, each for the versions someone
-# compared with those it was found for, what it said about versions whose
-# sources differ in what it says, and what someone found looking through the
-# source of parts it says nothing about.
+# Entries for the parts of the e2e programs, whose nixpkgs differs from
+# licensure's.
+# Some are nix/known.nix's entries, re-scoped to versions someone compared and
+# found the same.
+# Some replace its entries where the sources differ.
+# The rest are new, from looking through the sources of parts it does not
+# cover.
 # Each program takes the entries of the parts it has from here.
 let
   known = import ../../../known.nix;
@@ -140,7 +142,8 @@ in
       "getaddrinfo of the WIDE Project, through Android's Bionic".noticeFiles = [ "src/lib/ares_sortaddrinfo.c" ];
       "getopt from BSD".noticeFiles = [ "src/tools/ares_getopt.c" ];
     };
-    # nixpkgs lists two licenses for the C package, and both hold one LICENSE.
+    # nixpkgs lists two licenses for the C package, and its one LICENSE file
+    # holds both.
     tzdata.licenseFiles = [ "LICENSE" ];
     libxml2.vendored."Timsort by Christopher Swenson".noticeFiles = [ "timsort.h" ];
     musl.vendored = {

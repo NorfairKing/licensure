@@ -4,18 +4,18 @@
 # path inside strings, which keep the derivation they name, but not the
 # package, so each of those is found again in the nixpkgs the system is
 # built with, by name, where it is that very derivation.
-# What has no source is what NixOS makes of its modules, its own, as are the
-# derivations named in strings alone that have none, which only their .drv
-# files tell, so licensure reads those as it builds.
+# What NixOS makes of its modules has no source, and is NixOS's own.
+# So is each derivation that only strings name, that no package of nixpkgs
+# matches and that has no source; only its .drv file tells that, so
+# licensure reads those at build time.
 # What is neither fails, as anything in the runtime closure licensure cannot
 # account for does.
 { lib, runCommand, licensure }:
 {
   # A system as nixpkgs.lib.nixosSystem returns it.
   system
-  # Packages that what NixOS makes of its modules runs, by the path of the
-  # attribute of nixpkgs that builds each, which nothing it says outside its
-  # own .drv files leads to.
+  # Attribute paths in nixpkgs of packages that NixOS's generated derivations
+  # run, which only those derivations' .drv files name.
 , nixosUses ? [ ]
 }:
 let
@@ -103,15 +103,17 @@ let
   packages = reachedPackages ++ lib.concatMap (found: found.packages) fromStrings ++ used;
   # Files of the source of NixOS, or of the configuration, named in strings.
   files = builtins.filter (path: !(lib.hasSuffix ".drv" path)) inStrings;
-  # Those named in strings alone that are no package of nixpkgs, as their
-  # .drv files, which a build may read.
+  # The .drv files of what NixOS made of its modules, and of the derivations
+  # named only in strings that are not packages of nixpkgs, with context so a
+  # build can read them.
   unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map keyOf made ++ map (found: found.drvPath) (builtins.filter (found: found.packages == [ ]) fromStrings));
 in
 {
   inherit toplevel;
   # Each package once, by its derivation.
   packages = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (keyOf drv) drv) packages));
-  # The store paths NixOS makes of its modules, one per line.
+  # The store paths NixOS makes of its modules, and the files of its source or
+  # its configuration that strings name, one per line.
   generated = runCommand "licensure-nixos-generated"
     {
       nativeBuildInputs = [ licensure ];

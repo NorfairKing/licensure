@@ -1,7 +1,8 @@
-# What licensure's own release, and checks.known, do and declare.
+# What licensure's own release does and declares, which licensure's checks
+# reuse as a distributor's policy.
 {
-  # Built from this repository and a library of its author's own, so what
-  # they are built with is licensure's release to account for.
+  # Both are written by licensure's author, so they are ours, and their
+  # dependencies count as what licensure's release distributes.
   ours.packages = [ "licensure" "opt-env-conf" ];
   # opt-env-conf is under the LGPL, which asks for its source, and is built
   # from its src alone, beside the other parts it is built with.
@@ -9,9 +10,8 @@
   # licensure is distributed to whoever installs it, and its source is
   # published with every release of it.
   audiences.users.ourSource = true;
-  # How licensure's release meets what the licenses of what it is built with
-  # ask that no licenses page can show, which the e2e programs, as a
-  # distributor of each would build them with a flake, meet the same way.
+  # How licensure's release meets what its parts' licenses ask that no
+  # licenses page can show.
   policy.declared = {
     noFurtherRestrictions = "What is distributed is offered under no terms that restrict what the licenses of its parts let anyone do with them, and no technical measure stops anyone running a modified version of any of it.";
     noConflictingObligations = "No patent license, judgment or agreement binds whoever distributes it about any of what is distributed.";

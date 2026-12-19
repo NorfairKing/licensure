@@ -1,10 +1,10 @@
 {-# LANGUAGE CPP #-}
 
 -- | The units that the components of a configured Cabal package depend on,
--- one per line and each once, in order, but for its test suites and
+-- one per line and each once, sorted, but for its test suites and
 -- benchmarks, which are never shipped.
--- It is compiled against the Cabal that the package's Setup.hs is, which
--- wrote what it reads.
+-- It is compiled against the Cabal that the package's Setup.hs was built
+-- with, because that Cabal wrote the build configuration it reads.
 module Main (main) where
 
 import Data.List (nub, sort)

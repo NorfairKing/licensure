@@ -2,9 +2,9 @@
 # unpacked: what nixpkgs' stdenv does to it before configuring it, in the
 # hooks after unpacking it and in its patch phase, which is where nixpkgs
 # changes what it builds.
-# Edits a derivation makes later, such as in preConfigure, are not seen, but
-# for those to the scripts it installs that name paths in the Nix store, which
-# lateChangesOf records from what it installs.
+# Edits a derivation makes later, such as in preConfigure, are not seen here.
+# The exception is edits that write store paths into the scripts it installs,
+# which lateChangesOf records from its outputs.
 { lib, runCommand, licensure-records }:
 let
   inherit (import ./derivations.nix) nameOf isSet;
@@ -23,10 +23,10 @@ in
 {
   inherit hasSource;
 
-  # The record of what nixpkgs edits in what a package installs after building
-  # it, such as the interpreters its fixup phase writes into its scripts,
-  # which licensure-records writes in the format of changesOf, from its
-  # outputs alone.
+  # The record of what nixpkgs edits in a package's outputs after building it,
+  # such as the interpreters its fixup phase writes into scripts.
+  # licensure-records writes it from the outputs alone, in the same format as
+  # the record of source changes.
   # [check:ref ChangesRecordFormat]
   lateChangesOf = pkg:
     runCommand "${nameOf pkg}-late-changes"
@@ -60,7 +60,7 @@ in
   #   hooks that tell them apart;
   # and in diffs/<n> the unified diff of the n-th file, with the hashes of
   # the store paths in it replaced by e's, as nixpkgs' nuke-refs does, so that
-  # what refers to it does not refer to what the build used.
+  # the record keeps no reference to the store paths the build used.
   # [check:ref ChangesRecordFormat]
   changesOf = pkg:
     let
@@ -80,9 +80,9 @@ in
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
         phases = [ "licensurePristinePhase" "unpackPhase" "licensureSourceRootPhase" "patchPhase" "licensureChangesPhase" ];
         postPatch = "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --name after-patches\n" + toString (old.postPatch or "");
-        # Its src as unpacking alone leaves it, in a build directory of its own,
-        # without the hooks that run after unpacking, for what the hooks before
-        # it make there.
+        # Unpacks its src in a build directory of its own with the post-unpack
+        # hooks disabled, so the snapshot shows the source as unpacking alone
+        # leaves it, including what pre-unpack hooks put there.
         # Its outputs are directories of its own too, because a hook before
         # unpacking may unpack it into one, as nixpkgs does the Linux kernel,
         # which would leave the source there for unpacking it again.

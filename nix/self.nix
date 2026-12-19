@@ -1,5 +1,5 @@
-# licensure over its own release, as its own licenses page would be built,
-# which no part of nix/known.nix may have to be repeated for.
+# licensure run over its own release, as a user would build a licenses page,
+# so that it must pass without repeating any entry of nix/known.nix.
 { pkgs, modificationDate }:
 let
   self = import ./self-policy.nix;
