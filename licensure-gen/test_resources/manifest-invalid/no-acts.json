@@ -1,1 +1,1 @@
-{"policy": {}, "audiences": {"recipients": {}}, "acts": {}, "packages": []}
+{"policy": {}, "audiences": {"recipients": {"advertising": false, "userProduct": false}}, "acts": {}, "packages": []}

@@ -79,8 +79,12 @@ spec = do
       forAllValid $ \audience ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec audience) `shouldBe` Right (audience :: Audience)
 
-    it "reads what an audience leaves out as what it does not receive or do, but for being charged, so that what permits only what is not commercial refuses" $
-      eitherDecodeJSONViaCodec "{}" `shouldBe` Right recipients
+    it "reads what an audience leaves out as what it does not receive, but for being charged, so that what permits only what is not commercial refuses" $
+      eitherDecodeJSONViaCodec "{\"advertising\":false,\"userProduct\":false}" `shouldBe` Right recipients
+
+    it "refuses an audience that does not say whether we advertise to it, nor whether it receives a consumer product, as licenses ask more of either" $
+      map eitherDecodeJSONViaCodec ["{\"userProduct\":false}", "{\"advertising\":false}"]
+        `shouldBe` ([Left "Error in $: key \"advertising\" not found", Left "Error in $: key \"userProduct\" not found"] :: [Either String Audience])
 
     it "reads what an audience says it does not receive or do as such" $
       eitherDecodeJSONViaCodec "{\"ourSource\":false,\"advertising\":false,\"userProduct\":false,\"commercial\":false}"

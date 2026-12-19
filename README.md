@@ -75,8 +75,9 @@ program of yours that holds no code of others:
     in
     {
       checks.x86_64-linux.licenses = pkgs.licensure.licenses {
-        # Those who receive what you distribute.
-        audiences.customers = { };
+        # Those who receive what you distribute, whom you do not advertise
+        # it to, and who do not receive it in a consumer device.
+        audiences.customers = { advertising = false; userProduct = false; };
         # What you hand on, and to whom.
         acts.release = {
           gives = [ myapp ];
@@ -127,13 +128,14 @@ Every argument, with its default:
 ```nix
 licenses = pkgs.licensure.licenses {
   # Those we give what is distributed, by a name of our choosing, with what
-  # else each receives and how it uses what it is given; all but commercial
-  # default to false.
+  # else each receives and how it uses what it is given.
+  # Each must say advertising and userProduct, which change what licenses
+  # ask and which nothing can tell; ourSource defaults to false.
   audiences = {
     customers = {
       ourSource = true;    # receives the source of what is ours
-      advertising = false; # we advertise what is distributed to them
-      userProduct = false; # receives it in a consumer device (GPL 3)
+      advertising = false; # we advertise what is distributed to them (required)
+      userProduct = false; # receives it in a consumer device, as the GPL 3 says (required)
       # We charge them for what is distributed, or use it in commerce
       # towards them, which some licenses permit only under conditions,
       # such as the Artistic licenses' on charging for what they cover.
@@ -141,8 +143,8 @@ licenses = pkgs.licensure.licenses {
       # it is not, rather than passing where it should not.
       commercial = true;
     };
-    mirrors.commercial = false;
-    visitors = { };
+    mirrors = { advertising = false; userProduct = false; commercial = false; };
+    visitors = { advertising = false; userProduct = false; };
   };
 
   # What we do with what is distributed, and for whom, by a name of our
