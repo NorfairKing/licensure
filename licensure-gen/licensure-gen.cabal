@@ -200,4 +200,5 @@ test-suite licensure-test
     , sydtest
     , text
     , time
+    , typed-process
   default-language: Haskell2010

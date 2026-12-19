@@ -563,8 +563,7 @@ sourceRoot sourcesDir source =
 
 -- | The files at the root of a source with their contents, by name rather
 -- than in the order the file system lists them.
--- A link to a missing file, such as one into the part of a source that was not
--- unpacked, is left out.
+-- A link to nothing, such as one that leads out of the source, is left out.
 readRootFiles :: Path Abs Dir -> IO [(Text, SB.ByteString)]
 readRootFiles root = do
   (_, files) <- listDir root

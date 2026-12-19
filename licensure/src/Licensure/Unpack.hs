@@ -5,8 +5,9 @@
 -- stages to read.
 -- A Haskell package is unpacked whole, because what it compiles is found
 -- throughout its source.
--- Other parts are unpacked only at the top, where license files are, because
--- some sources are large; a zip file is unpacked whole regardless.
+-- Other parts are unpacked only at the top, where license files are, with
+-- what links there lead to, because some sources are large; a zip file is
+-- unpacked whole regardless.
 -- The second stage also unpacks the files that fulfilments name inside a
 -- source.
 module Licensure.Unpack
@@ -21,8 +22,9 @@ module Licensure.Unpack
 where
 
 import Autodocodec
-import Control.Monad (filterM, forM_, void, when)
-import Data.Maybe (mapMaybe)
+import Control.Applicative ((<|>))
+import Control.Monad (filterM, forM, forM_, unless, void, when)
+import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -30,9 +32,10 @@ import qualified Data.Text as Text
 import Data.Validity (Validity)
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure.Cabal (resolveInclude)
 import Licensure.Manifest
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, listDir)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
 import System.Process.Typed (proc, runProcess, runProcess_)
 
@@ -101,9 +104,47 @@ unpackSources outDir unpacking =
               -- A tarball can name its members from ./, which is not a level
               -- of its own.
               DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
-            case unpacked of
-              ExitSuccess -> pure ()
-              ExitFailure _ -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+            case (unpacked, depth) of
+              (ExitSuccess, DepthWhole) -> pure ()
+              (ExitSuccess, DepthTop) -> extractLinkTargets path dest
+              (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+
+-- | Extracts from a tarball, into where part of it was unpacked, what the
+-- links unpacked lead to inside it, and what links among those lead to in
+-- turn, so that a file at the top that links below it, such as a COPYRIGHT
+-- that links into doc/, can be read.
+-- A link that leads out of the tarball, or to nothing in it, stays as it is.
+-- It reads store paths, which only the nix/e2e checks have, and those checks
+-- cover it.
+{-# ANN extractLinkTargets ("DisableMutations" :: String) #-}
+extractLinkTargets :: FilePath -> Path Abs Dir -> IO ()
+extractLinkTargets tarball dest =
+  let missingTargets :: IO (Set (Path Rel File))
+      missingTargets = do
+        (_, files) <- listDirRecur dest
+        targets <- forM files $ \file -> do
+          isLink <- isSymlink file
+          -- [allow:HsFileExistenceToctou] Nothing else writes to this
+          -- directory while it is filled.
+          leadsSomewhere <- doesFileExist file
+          if isLink && not leadsSomewhere
+            then do
+              target <- getSymlinkTarget file
+              pure (stripProperPrefix dest (parent file) <|> (if parent file == dest then parseRelDir "." else Nothing) >>= \dir -> resolveInclude dir target)
+            else pure Nothing
+        pure (Set.fromList (catMaybes targets))
+      go :: Set (Path Rel File) -> IO ()
+      go tried = do
+        missing <- missingTargets
+        let untried = Set.difference missing tried
+        unless (Set.null untried) $ do
+          -- Ignore the exit code: tar fails on a member that is not there,
+          -- and a link to it then stays as it is.
+          -- A member is named either way a tarball can name it, with ./ or
+          -- without, and without what is under it, should it be a directory.
+          void (runProcess (proc "tar" (["-xf", tarball, "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, "./" ++ toFilePath member] | member <- Set.toList untried])))
+          go (Set.union tried untried)
+   in go Set.empty
 
 -- | Recreates the sources the first stage unpacked as symbolic links inside
 -- writable directories, so that more files can be unpacked beside them.

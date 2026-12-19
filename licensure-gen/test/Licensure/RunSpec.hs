@@ -240,8 +240,8 @@ spec =
         ensureDir unpackedDir
         writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
         writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
-        -- A license file at the root that links to a file below it, which is
-        -- missing because only the top of the source was unpacked.
+        -- A license file at the root that links to a file the source does not
+        -- hold.
         createFileLink [relfile|doc/LICENSE|] (unpackedDir </> [relfile|LICENSE|])
         ensureDir (unpackedDir </> [reldir|doc|])
         writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
