@@ -451,9 +451,24 @@ includedClosure root =
    in go Set.empty
 
 -- | Whether a file is of a kind that foreign code is compiled from or
--- includes.
+-- includes: C and C++ with their headers and the templates those include,
+-- Objective-C, CUDA, Fortran, assembly, Cmm, and what C includes besides.
 isForeign :: Path Abs File -> Bool
-isForeign file = maybe False (`elem` [".c", ".h", ".cc", ".cpp", ".cxx", ".hh", ".hpp", ".hxx", ".S", ".s", ".asm", ".cmm", ".inc", ".def"]) (fileExtension file)
+isForeign file =
+  maybe
+    False
+    ( `elem`
+        concat
+          [ [".c", ".h", ".cc", ".cpp", ".cxx", ".C", ".c++", ".hh", ".hpp", ".hxx", ".h++"],
+            [".inl", ".ipp", ".tcc", ".tpp"],
+            [".m", ".mm"],
+            [".cu", ".cuh"],
+            [".f", ".F", ".for", ".f90", ".F90", ".f95", ".f03", ".f08"],
+            [".S", ".s", ".sx", ".asm"],
+            [".cmm", ".inc", ".def"]
+          ]
+    )
+    (fileExtension file)
 
 -- | What the second stage reads from the disk for the fulfilments in effect:
 -- the root files of every part's source, the files below the root that those

@@ -32,7 +32,7 @@ import Test.Syd.Path
 spec :: Spec
 spec =
   tempDirSpec "licensure" $ do
-    describe "gatherOweInputs" $
+    describe "gatherOweInputs" $ do
       it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source, and which of the records of how their sources change list a changed file" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         let write :: Path Abs File -> String -> IO ()
@@ -160,6 +160,62 @@ spec =
                     (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
                   ],
               oweInputsChanged = Map.singleton (StorePath (storePathOf changedRecord)) ["cbits/a.c"]
+            }
+
+      it "reads as foreign the headers, templates, Objective-C, CUDA, Fortran and preprocessed assembly that a build script can compile" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let crateDir = tmp </> [reldir|store/h-k|]
+        let names = ["k.C", "k.F", "k.F90", "k.c++", "k.cu", "k.cuh", "k.f", "k.f03", "k.f08", "k.f90", "k.f95", "k.for", "k.h++", "k.inl", "k.ipp", "k.m", "k.mm", "k.sx", "k.tcc", "k.tpp"]
+        ensureDir (crateDir </> [reldir|csrc|])
+        mapM_ (\name -> writeFile (fromAbsDir crateDir ++ "csrc/" ++ name) "") ("notes.txt" : names)
+        let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir crateDir)))
+        let manifest =
+              emptyManifest
+                { manifestPackages =
+                    [ Package
+                        { packageKey = "k",
+                          packageName = "k",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Just source,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [],
+                          packageLinkedIn = LinkageLinkedIn,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOthers,
+                          packageDistributed = DistributionNotGiven,
+                          packageKind = PackageKindCrate,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ]
+                }
+        let scan =
+              StoreScan
+                { storeScanLoads = Map.empty,
+                  storeScanShared = Set.empty,
+                  storeScanStatic = Set.empty,
+                  storeScanObject = Set.empty,
+                  storeScanScripts = Set.empty
+                }
+        inputs <- gatherOweInputs manifest (Set.singleton source) sourcesDir [] scan
+        inputs
+          `shouldBe` OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (Text.append "csrc/" . Text.pack) names)),
+              oweInputsRootFiles = Map.singleton source [],
+              oweInputsChanged = Map.empty
             }
 
     describe "gatherFulfilInputs" $
