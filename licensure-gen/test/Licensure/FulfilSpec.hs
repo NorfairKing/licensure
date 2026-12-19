@@ -289,6 +289,23 @@ spec = do
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] [])]}
         `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\n\nunicode") [] [] Nothing]}
 
+    it "asks which license files make the notice of a part whose licenses left a choice, where a license it is used under has no license file named for it" $
+      fulfil
+        ( Obligations
+            [ (owing "a" SectionStatic [LicenseNameMIT, LicenseNameUnicodeDFS2016] [ObligationShown ShownNotice])
+                { owedPartChosenFrom =
+                    Just
+                      ( ExpressionAnd
+                          (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| []))
+                          (ExpressionLeaf LicenseNameUnicodeDFS2016 :| [])
+                      )
+                }
+            ]
+        )
+        emptyFulfilments
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit")] [])]}
+        `shouldBe` Left [FulfilProblemChoiceNeeded "a" ["LICENSE-MIT"]]
+
     it "asks which license files make the notice of a part under several licenses that left no choice, though each is named for one" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice]])

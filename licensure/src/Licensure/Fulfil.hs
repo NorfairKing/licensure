@@ -12,8 +12,9 @@
 -- A fulfilment must choose which of them make the notice wherever one file
 -- cannot be assumed to: where there are several different ones, and where
 -- the part is under several licenses, or under licenses someone overrode.
--- Where its licenses were a choice and every license file is named for one it
--- is used under, those files are its notice without a choice.
+-- Where its licenses were a choice, every license file is named for one it
+-- is used under, and every one it is used under has such a file, those files
+-- are its notice without a choice.
 module Licensure.Fulfil
   ( FulfilInputs (..),
     Source (..),
@@ -180,14 +181,16 @@ fulfilPart inputs date (fulfilment, user) part =
           any (`elem` expressionLeaves chosenFrom) namedFor,
           not (any (`elem` owedPartLicenses part) namedFor)
         ]
-      -- Where its licenses left a choice and every license file at its root
-      -- that is not excluded is named for a license it is used under, those
-      -- files are its notice without anyone choosing them.
+      -- Where its licenses left a choice, every license file at its root
+      -- that is not excluded is named for a license it is used under, and
+      -- every license it is used under has such a file, those files are its
+      -- notice without anyone choosing them.
       namedForChosen =
         case [file | (file, _) <- sourceRootFiles source, isLicenseFile file, file `notElem` excluded] of
           files@(_ : _)
             | isJust (owedPartChosenFrom part),
-              all (any (`elem` owedPartLicenses part) . licensesNamedBy) files ->
+              all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
+              all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
                 Just files
           _ -> Nothing
       excluded = fulfilmentExcludedLicenseFiles fulfilment ++ otherChoices
