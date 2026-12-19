@@ -17,6 +17,7 @@ import OptEnvConf
 import Path
 import Paths_licensure_records (version)
 
+-- [check:ref GoldenRecordsDocumentation]
 {-# ANN module ("DisableMutations" :: String) #-}
 
 getInstructions :: IO Instructions

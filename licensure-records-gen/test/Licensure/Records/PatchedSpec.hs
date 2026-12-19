@@ -89,14 +89,27 @@ spec = do
                      "--- a/gone\n+++ b/gone\n@@ -1 +0,0 @@\n-symbolic link to x\n"
                    ]
 
-  describe "linkTarget" $
+  describe "linkTarget" $ do
     it "reads where a symbolic link is to as the bytes it is, though they are no UTF-8" $
       withSystemTempDir "patched" $ \dir -> do
         let link = dir </> [relfile|link|]
         Files.createSymbolicLink "a\255" (TE.encodeUtf8 (Text.pack (fromAbsFile link)))
         linkTarget (fromAbsFile link) `shouldReturn` Just "a\255"
 
+    it "is Nothing for a file that is not a symbolic link, and for a missing path" $
+      withSystemTempDir "patched" $ \dir -> do
+        let file = fromAbsFile (dir </> [relfile|file|])
+        SB.writeFile file "contents"
+        (,) <$> linkTarget file <*> linkTarget (fromAbsFile (dir </> [relfile|missing|]))
+          `shouldReturn` (Nothing, Nothing)
+
   describe "describePath" $ do
+    it "describes a symbolic link by where it is to, as one line that ends in a newline" $
+      withSystemTempDir "patched" $ \dir -> do
+        let missing = fromAbsFile (dir </> [relfile|missing|])
+        replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
+          `shouldReturn` "--- a/f\n+++ b/f\n@@ -1 +0,0 @@\n-symbolic link to target\n"
+
     it "describes a file of one empty line otherwise than one that is not there" $
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])

@@ -144,8 +144,11 @@ runPatched settings = do
     pure (withoutStoreHashes storeDir diff)
   writeRecord (patchedSettingsOutDir settings) record diffs
 
--- | What diff makes of a file before and after the patch phase.
+-- Mutation is off because this runs diff, which the test suite does not, and
+-- the checks of nix/e2e do.
 {-# ANN diffFiles ("DisableMutations" :: String) #-}
+
+-- | What diff makes of a file before and after the patch phase.
 diffFiles :: String -> String -> String -> IO SB.ByteString
 diffFiles path pristinePath patchedPath = do
   (exitCode, out, err) <-

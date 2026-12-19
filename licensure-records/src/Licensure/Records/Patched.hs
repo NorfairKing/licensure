@@ -102,7 +102,6 @@ replacedDiff path before after =
       }
 
 -- | Where a path is a symbolic link to, if it is one.
-{-# ANN linkTarget ("DisableMutations" :: String) #-}
 linkTarget :: String -> IO (Maybe SB.ByteString)
 linkTarget path = do
   raw <- rawFilePath path
@@ -113,7 +112,6 @@ linkTarget path = do
 
 -- | The lines of a path, as a diff of it shows them: a symbolic link by where
 -- it is to, a file by its lines, and nothing by none.
-{-# ANN describePath ("DisableMutations" :: String) #-}
 describePath :: String -> Maybe SB.ByteString -> IO DiffLines
 describePath path = \case
   Just target ->
