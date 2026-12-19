@@ -214,11 +214,10 @@ fulfilPart inputs date (fulfilment, user) part =
       textResult = case foundText of
         Right Nothing | owesNotice (owedPartOwedTo part) -> Left [FulfilProblemNoNotice name]
         _ -> foundText
-      -- Where finding it already failed, that is the problem to report, and
-      -- not that the vendored code's notice is not in it.
-      hasText = case textResult of
-        Left _ -> True
-        Right text -> isJust text
+      partNotice = case textResult of
+        Left _ -> PartNoticeFound
+        Right Nothing -> PartNoticeNone
+        Right (Just _) -> PartNoticeFound
       sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
         (False, Just _) -> case fulfilmentSources user of
@@ -236,7 +235,7 @@ fulfilPart inputs date (fulfilment, user) part =
                   else Left [FulfilProblemEditsUnshown name]
       (vendoredProblems, vendored) =
         partitionEithers
-          [ vendoredPart inputs name source hasText (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
+          [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
           | code <- owedPartVendored part
           ]
       changesResult = changesFor inputs date part
@@ -321,10 +320,17 @@ summariseChanges record =
         Nothing -> [concat ["Changed: ", listed (changesRecordFiles record), "."]]
    in Text.pack (unwords (patched ++ edited))
 
+-- | Whether a part has a notice of its own to hold that of code it vendors.
+data PartNotice
+  = -- | It has one, or finding it failed, which is then the problem to report.
+    PartNoticeFound
+  | PartNoticeNone
+  deriving (Eq)
+
 -- | The notice of code a part vendors, which the part's must hold where no
 -- file of its own is given.
-vendoredPart :: FulfilInputs -> Text -> Source -> Bool -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
-vendoredPart inputs name source partHasText vendoredFulfilment code =
+vendoredPart :: FulfilInputs -> Text -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
+vendoredPart inputs name source partNotice vendoredFulfilment code =
   let part = owedVendoredName code
       fileContents :: Path Rel File -> Either FulfilProblem Text
       fileContents file = case Map.lookup file (sourceNamedFiles source) of
@@ -350,7 +356,7 @@ vendoredPart inputs name source partHasText vendoredFulfilment code =
       inPart = vendoredFulfilmentInPartLicenseFiles vendoredFulfilment == VendoredNoticeInPartLicenseFiles
    in case partitionEithers (concat [licenseTexts, noticeTexts, spdxTexts, givenTexts]) of
         ([], texts)
-          | inPart && not partHasText -> Left [FulfilProblemNoPartTextForVendored name part]
+          | inPart && partNotice == PartNoticeNone -> Left [FulfilProblemNoPartTextForVendored name part]
           | null texts && not inPart && owesNotice (owedVendoredOwedTo code) -> Left [FulfilProblemNoVendoredNotice name part]
           | otherwise ->
               Right
