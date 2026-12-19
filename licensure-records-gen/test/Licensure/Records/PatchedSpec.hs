@@ -139,10 +139,10 @@ spec = do
         let path = TE.encodeUtf8 (Text.pack (fromAbsFile (dir </> [relfile|file|])))
         SB.writeFile (fromAbsFile (dir </> [relfile|file|])) ""
         Files.setFileMode path 0o644
-        before <- executableOf <$> Files.getFileStatus path
+        readable <- executableOf <$> Files.getFileStatus path
         Files.setFileMode path 0o744
-        after <- executableOf <$> Files.getFileStatus path
-        (before, after) `shouldBe` (NotExecutable, Executable)
+        runnable <- executableOf <$> Files.getFileStatus path
+        (readable, runnable) `shouldBe` (NotExecutable, Executable)
 
   describe "modeChangeDiff" $
     it "names a file the build makes executable or not without changing it, as git does" $
