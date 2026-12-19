@@ -241,6 +241,15 @@ spec = do
               Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)
             ]
 
+    it "owes no acknowledgement in advertising of what BSD-4-Clause-UC covers, as the University of California rescinded that clause, but still forbids endorsing with its names" $
+      evaluate
+        (licenseUnder policy LicenseNameBSD4ClauseUC)
+        (activityOf SectionStatic FormObject ModifiedUnchanged recipients {audienceAdvertising = AdvertisingDone})
+        `shouldBe` TermsPermitted
+          [ Activation LicenseNameBSD4ClauseUC "conditions 1 and 2" (ObligationShown ShownNotice),
+            Activation LicenseNameBSD4ClauseUC "condition 4" (ObligationAttested AttestedNoEndorsement)
+          ]
+
     it "forbids modifying what BSD-4.3TAHOE covers, as its text grants only redistribution and use" $
       map
         (\partModified -> evaluate (licenseUnder policy LicenseNameBSD43Tahoe) (activityOf SectionShipped FormObject partModified recipients))
@@ -907,6 +916,10 @@ spec = do
 
     it "permits code under an or-later license to be part of whatever a later version of it permits" $
       map (combinationRefusal policy FormObject LicenseNameLGPL21OrLater) [LicenseNameAGPL3Only, LicenseNameLGPL3Only]
+        `shouldBe` [Nothing, Nothing]
+
+    it "permits code under BSD-4-Clause-UC to be part of a whole under the GPL, as the University of California rescinded its advertising clause" $
+      map (combinationRefusal policy FormObject LicenseNameBSD4ClauseUC) [LicenseNameGPL2Only, LicenseNameGPL3Only]
         `shouldBe` [Nothing, Nothing]
 
     it "permits code under the GPL 2 or later to be part of a whole under the GPL 1 or later, which may be offered under the GPL 2" $

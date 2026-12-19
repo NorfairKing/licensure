@@ -559,61 +559,61 @@ BSD-4-Clause, embedded, both, modified, receiving in an advertised consumer prod
 BSD-4-Clause, embedded, both, modified, over a network: nothing
 BSD-4-Clause, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
 BSD-4-Clause-UC, static, object, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, static, object, unmodified, over a network: nothing
-BSD-4-Clause-UC, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, static, object, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, static, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, static, object, modified, over a network: nothing
-BSD-4-Clause-UC, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, static, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, object, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, object, unmodified, over a network: nothing
-BSD-4-Clause-UC, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, object, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, object, modified, over a network: nothing
-BSD-4-Clause-UC, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, with scripts, unmodified, over a network: nothing
-BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, with scripts, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, dynamic, with scripts, modified, over a network: nothing
-BSD-4-Clause-UC, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, object, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, object, unmodified, over a network: nothing
-BSD-4-Clause-UC, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, object, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, object, modified, over a network: nothing
-BSD-4-Clause-UC, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, source, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, source, unmodified, over a network: nothing
-BSD-4-Clause-UC, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, source, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, source, modified, over a network: nothing
-BSD-4-Clause-UC, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, with scripts, unmodified, over a network: nothing
-BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, with scripts, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, shipped, with scripts, modified, over a network: nothing
-BSD-4-Clause-UC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, unmodified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, unmodified, over a network: nothing
-BSD-4-Clause-UC, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, modified, receiving: notice (conditions 1 and 2)
-BSD-4-Clause-UC, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSD-4-Clause-UC, embedded, both, modified, over a network: nothing
-BSD-4-Clause-UC, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) advertising-acknowledgement (condition 3) no-endorsement (condition 4)
+BSD-4-Clause-UC, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 1 and 2) no-endorsement (condition 4)
 BSL-1.0, static, object, unmodified, receiving: nothing
 BSL-1.0, static, object, unmodified, receiving in an advertised consumer product: nothing
 BSL-1.0, static, object, unmodified, over a network: nothing
