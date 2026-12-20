@@ -1,25 +1,32 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.ScanSpec (spec) where
 
+import Autodocodec
 import Control.Monad (forM_)
+import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.ByteString as SB
+import Data.List (sortOn)
+import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Licensure.Gen ()
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
-import Path (absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
+import Path (Abs, Dir, File, Path, Rel, absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
 import Path.IO (copyDirRecur, createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
   describe "scanStore" $
-    tempDirSpec "licensure-scan" $
+    tempDirSpec "licensure-scan" $ do
       it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
         copyDirRecur [reldir|test_resources/scan/static-archives|] tmp
         let archive = tmp </> [reldir|store/h-archive|]
@@ -30,10 +37,185 @@ spec = do
             ScanInputs
               { scanInputsClosure = storePaths,
                 scanInputsTraced = Set.empty,
+                scanInputsScans = Map.empty,
                 scanInputsPackageOutputs = [],
                 scanInputsSystemLibraries = Set.empty
               }
         closureScanObject scan `shouldBe` Set.fromList storePaths
+
+      it "takes what a scan made beforehand says of a store path rather than reading it, and reads no file again whose kind a scan says" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/scans-given|] tmp
+        let unscanned = tmp </> [reldir|store/h-w|]
+        let unscannedPath = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir unscanned)))
+        let scannedPath = StorePath (Text.pack (fromAbsDir (tmp </> [reldir|store/h-gone|])))
+        let given =
+              StorePathScan
+                { storePathScanStorePath = scannedPath,
+                  storePathScanFiles =
+                    [ ScannedFile
+                        { scannedFilePath = tmp </> [relfile|store/h-gone/bin/run|],
+                          scannedFileFile = unscanned </> [relfile|share/doc|],
+                          scannedFileKind = KindScript
+                        }
+                    ],
+                  storePathScanObjects = Map.empty,
+                  storePathScanStaticArchive = StaticArchiveHeld
+                }
+        scan <-
+          scanStore
+            ScanInputs
+              { scanInputsClosure = [scannedPath, unscannedPath],
+                scanInputsTraced = Set.empty,
+                scanInputsScans = Map.singleton scannedPath given,
+                scanInputsPackageOutputs = [scannedPath, unscannedPath],
+                scanInputsSystemLibraries = Set.empty
+              }
+        (closureScanScripts scan, closureScanStatic scan)
+          `shouldBe` (Set.fromList [scannedPath, unscannedPath], Set.singleton scannedPath)
+
+  describe "unscannedStorePaths" $
+    it "takes the store paths of the runtime closure that no scan covers, in the order of the closure" $
+      unscannedStorePaths (Map.fromList [(StorePath "/nix/store/h-b", ()), (StorePath "/nix/store/h-other", ())]) (map StorePath ["/nix/store/h-c", "/nix/store/h-b", "/nix/store/h-a"])
+        `shouldBe` map StorePath ["/nix/store/h-c", "/nix/store/h-a"]
+
+  describe "StorePathScan" $ do
+    genValidSpec @StorePathScan
+    genValidSpec @ScannedFile
+    genValidSpec @Kind
+    genValidSpec @StaticArchive
+
+    it "reads back what it writes" $
+      forAllValid $ \scan ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec scan) `shouldBe` Right (scan :: StorePathScan)
+
+    -- [check:tag GoldenStorePathScan]
+    -- Mutation is off for the code that refers to this, because this
+    -- writes every kind of file, ELF object and failure to read one, and
+    -- every value reads back as written.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "writes scans as the obligations command reads them" $
+      pureGoldenLazyByteStringFile "test_resources/scan/scans.json" $
+        JSON.encodePretty'
+          JSON.defConfig
+            { JSON.confIndent = JSON.Spaces 2,
+              JSON.confCompare = compare,
+              JSON.confTrailingNewline = True
+            }
+          ( toJSONViaCodec
+              [ StorePathScan
+                  { storePathScanStorePath = StorePath "/nix/store/h-app",
+                    storePathScanFiles =
+                      [ ScannedFile [absfile|/nix/store/h-app/bin/app|] [absfile|/nix/store/h-app/bin/app|] KindLoadableElf,
+                        ScannedFile [absfile|/nix/store/h-app/lib/libapp.so|] [absfile|/nix/store/h-lib/lib/libapp.so.1|] KindLoadableElf,
+                        ScannedFile [absfile|/nix/store/h-app/lib/broken.so|] [absfile|/nix/store/h-app/lib/broken.so|] KindLoadableElf,
+                        ScannedFile [absfile|/nix/store/h-app/lib/odd.so|] [absfile|/nix/store/h-app/lib/odd.so|] KindLoadableElf,
+                        ScannedFile [absfile|/nix/store/h-app/lib/app.o|] [absfile|/nix/store/h-app/lib/app.o|] KindOtherElf,
+                        ScannedFile [absfile|/nix/store/h-app/lib/libapp.a|] [absfile|/nix/store/h-app/lib/libapp.a|] KindStaticArchive,
+                        ScannedFile [absfile|/nix/store/h-app/share/app.jar|] [absfile|/nix/store/h-app/share/app.jar|] KindBytecode,
+                        ScannedFile [absfile|/nix/store/h-app/bin/run|] [absfile|/nix/store/h-app/bin/run|] KindScript,
+                        ScannedFile [absfile|/nix/store/h-app/share/doc|] [absfile|/nix/store/h-app/share/doc|] KindOther
+                      ],
+                    storePathScanObjects =
+                      Map.fromList
+                        [ ( [absfile|/nix/store/h-app/bin/app|],
+                            Right
+                              ElfObject
+                                { elfObjectTarget = ElfTarget ElfClass64 (ElfMachine "Advanced Micro Devices X86-64"),
+                                  elfObjectNeeded = ["libapp.so.1", "libc.so.6"],
+                                  elfObjectRunpath = "$ORIGIN/../lib:/nix/store/h-glibc/lib",
+                                  elfObjectRpath = "",
+                                  elfObjectSoname = Nothing,
+                                  elfObjectInterpreter = Just "/nix/store/h-glibc/lib/ld-linux-x86-64.so.2"
+                                }
+                          ),
+                          ( [absfile|/nix/store/h-lib/lib/libapp.so.1|],
+                            Right
+                              ElfObject
+                                { elfObjectTarget = ElfTarget ElfClass32 (ElfMachine "Intel 80386"),
+                                  elfObjectNeeded = [],
+                                  elfObjectRunpath = "",
+                                  elfObjectRpath = "/old",
+                                  elfObjectSoname = Just "libapp.so.1",
+                                  elfObjectInterpreter = Nothing
+                                }
+                          ),
+                          ( [absfile|/nix/store/h-app/lib/odd.so|],
+                            Right
+                              ElfObject
+                                { elfObjectTarget = ElfTarget (ElfClassOther "none") (ElfMachine "None"),
+                                  elfObjectNeeded = [],
+                                  elfObjectRunpath = "",
+                                  elfObjectRpath = "",
+                                  elfObjectSoname = Nothing,
+                                  elfObjectInterpreter = Nothing
+                                }
+                          ),
+                          ([absfile|/nix/store/h-app/lib/broken.so|], Left (ElfReadErrorDynamicSection "readelf: Error: no dynamic section")),
+                          ([absfile|/nix/store/h-app/lib/truncated.so|], Left (ElfReadErrorProgramHeaders "readelf: Error: truncated"))
+                        ],
+                    storePathScanStaticArchive = StaticArchiveHeld
+                  },
+                StorePathScan
+                  { storePathScanStorePath = StorePath "/nix/store/h-empty",
+                    storePathScanFiles = [],
+                    storePathScanObjects = Map.empty,
+                    storePathScanStaticArchive = StaticArchiveNone
+                  }
+              ]
+          )
+
+  describe "scanStorePath" $
+    tempDirSpec "licensure-scan" $
+      it "takes every file of a store path with its kind, sorted, and whether it holds a static archive" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/scan-store-path|] tmp
+        let archived = tmp </> [reldir|store/h-z|]
+        let plain = tmp </> [reldir|store/h-plain|]
+        let pathOf :: Path Abs Dir -> StorePath
+            pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        scanned <- mapM (scanStorePath . pathOf) [archived, plain]
+        let file :: Path Abs Dir -> Path Rel File -> Kind -> ScannedFile
+            file storePath rel = ScannedFile (storePath </> rel) (storePath </> rel)
+        scanned
+          `shouldBe` [ StorePathScan
+                         { storePathScanStorePath = pathOf archived,
+                           storePathScanFiles = [file archived [relfile|lib/libz.a|] KindStaticArchive, file archived [relfile|share/a|] KindOther, file archived [relfile|share/b|] KindOther],
+                           storePathScanObjects = Map.empty,
+                           storePathScanStaticArchive = StaticArchiveHeld
+                         },
+                       StorePathScan
+                         { storePathScanStorePath = pathOf plain,
+                           storePathScanFiles = [file plain [relfile|share/a|] KindOther],
+                           storePathScanObjects = Map.empty,
+                           storePathScanStaticArchive = StaticArchiveNone
+                         }
+                     ]
+
+  describe "scanFiles" $
+    tempDirSpec "licensure-scan" $
+      it "takes the files of each store path with their kinds, as known or as read, but for links to nothing, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/scan-files|] tmp
+        let x = tmp </> [reldir|store/h-x|]
+        let y = tmp </> [reldir|store/h-y|]
+        let script = x </> [relfile|bin/script|]
+        getPermissions script >>= setPermissions script . setOwnerExecutable True
+        ensureDir (y </> [reldir|lib|])
+        createFileLink (x </> [relfile|share/doc|]) (y </> [relfile|lib/doc|])
+        createFileLink (y </> [relfile|nothing|]) (y </> [relfile|lib/gone|])
+        let pathOf :: Path Abs Dir -> StorePath
+            pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        (files, objects) <- scanFiles (Map.singleton (x </> [relfile|share/doc|]) KindBytecode) [pathOf x, pathOf y]
+        ([(storePath, sortOn scannedFilePath scanned) | (storePath, scanned) <- files], Map.keys objects)
+          `shouldBe` ( [ ( pathOf x,
+                           [ ScannedFile (x </> [relfile|bin/program|]) (x </> [relfile|bin/program|]) KindLoadableElf,
+                             ScannedFile script script KindScript,
+                             ScannedFile (x </> [relfile|share/doc|]) (x </> [relfile|share/doc|]) KindBytecode
+                           ]
+                         ),
+                         (pathOf y, [ScannedFile (y </> [relfile|lib/doc|]) (x </> [relfile|share/doc|]) KindBytecode])
+                       ],
+                       [x </> [relfile|bin/program|]]
+                     )
 
   describe "kindOf" $ do
     it "tells a program or shared library, which the dynamic loader can load, from other ELF files, by the type in its header, whatever it is named" $

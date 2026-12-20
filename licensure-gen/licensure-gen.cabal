@@ -309,6 +309,15 @@ extra-source-files:
     test_resources/scan/readelf/archive-headers.txt
     test_resources/scan/readelf/dynamic-section.txt
     test_resources/scan/readelf/headers.txt
+    test_resources/scan/scan-files/store/h-x/bin/program
+    test_resources/scan/scan-files/store/h-x/bin/script
+    test_resources/scan/scan-files/store/h-x/share/doc
+    test_resources/scan/scan-store-path/store/h-plain/share/a
+    test_resources/scan/scan-store-path/store/h-z/lib/libz.a
+    test_resources/scan/scan-store-path/store/h-z/share/a
+    test_resources/scan/scan-store-path/store/h-z/share/b
+    test_resources/scan/scans-given/store/h-w/share/doc
+    test_resources/scan/scans.json
     test_resources/scan/static-archives/store/h-archive/lib/libx.a
     test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib
     test_resources/scan/store-path-file/store/h-libx.a

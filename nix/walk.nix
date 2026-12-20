@@ -289,8 +289,8 @@ in
       changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
-  # Every output of every package that can be a part, built, to look in for
-  # static archives.
+  # Every output of every package that can be a part, built, each to be
+  # scanned for what it holds, such as static archives.
   # A tool that only builds code is linked against by nothing, and the
   # outputs of one in the runtime closure are built anyway.
   packageOutputs = lib.concatMap

@@ -8,6 +8,7 @@ module Licensure.OptParse
     UnpackSettings (..),
     ExtractSettings (..),
     GeneratedSettings (..),
+    ScanSettings (..),
   )
 where
 
@@ -28,6 +29,7 @@ data Instructions
   | InstructionsUnpack !UnpackSettings
   | InstructionsExtract !ExtractSettings
   | InstructionsGenerated !GeneratedSettings
+  | InstructionsScan !ScanSettings
 
 instance HasParser Instructions where
   settingsParser = parseInstructions
@@ -47,12 +49,15 @@ parseInstructions =
         command "extract" "Unpack the files of a source that fulfilments name, beside what the unpack command unpacked of it." $
           InstructionsExtract <$> parseExtractSettings,
         command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
-          InstructionsGenerated <$> parseGeneratedSettings
+          InstructionsGenerated <$> parseGeneratedSettings,
+        command "scan" "Scan what a store path holds that the obligations command needs, which depends on that store path alone." $
+          InstructionsScan <$> parseScanSettings
       ]
 
 data ObligationsSettings = ObligationsSettings
   { obligationsSettingsManifestFile :: !(Path Abs File),
     obligationsSettingsClosureFile :: !(Path Abs File),
+    obligationsSettingsScansFile :: !(Path Abs File),
     obligationsSettingsSourcesDir :: !(Path Abs Dir),
     obligationsSettingsOutFile :: !(Path Abs File)
   }
@@ -69,6 +74,11 @@ parseObligationsSettings = do
       [ help "The store paths of the runtime closure of what is distributed, one per line",
         name "closure-file"
       ]
+  scansFile <-
+    filePathSetting
+      [ help "The scans of store paths that the scan command wrote, one file per line",
+        name "scans-file"
+      ]
   sourcesDir <- sourcesDirSetting
   outFile <-
     filePathSetting
@@ -79,6 +89,7 @@ parseObligationsSettings = do
     ObligationsSettings
       { obligationsSettingsManifestFile = manifestFile,
         obligationsSettingsClosureFile = closureFile,
+        obligationsSettingsScansFile = scansFile,
         obligationsSettingsSourcesDir = sourcesDir,
         obligationsSettingsOutFile = outFile
       }
@@ -226,4 +237,32 @@ parseGeneratedSettings = do
     GeneratedSettings
       { generatedSettingsDerivationsFile = derivationsFile,
         generatedSettingsOutFile = outFile
+      }
+
+-- [check:tag ScanCommand] nix/obligations.nix runs the scan command with
+-- these options, so the two must stay in step.
+data ScanSettings = ScanSettings
+  { scanSettingsStorePath :: !StorePath,
+    scanSettingsOutFile :: !(Path Abs File)
+  }
+
+parseScanSettings :: Parser ScanSettings
+parseScanSettings = do
+  storePath <-
+    StorePath . Text.pack
+      <$> setting
+        [ help "The store path to scan",
+          reader str,
+          metavar "STORE_PATH",
+          name "store-path"
+        ]
+  outFile <-
+    filePathSetting
+      [ help "Where to write what it holds",
+        name "out-file"
+      ]
+  pure
+    ScanSettings
+      { scanSettingsStorePath = storePath,
+        scanSettingsOutFile = outFile
       }

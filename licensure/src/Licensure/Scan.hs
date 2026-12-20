@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -5,10 +6,19 @@
 -- or shared libraries, and what the dynamic loader loads into the programs
 -- and libraries of what is distributed and of what is ours.
 -- It also finds which package outputs hold static archives.
+-- What a store path holds depends on that store path alone, so each package
+-- output is scanned by a derivation of its own, which every run shares, and
+-- the first stage scans only the rest of the runtime closure itself.
 module Licensure.Scan
   ( ScanInputs (..),
     ClosureScan (..),
     scanStore,
+    unscannedStorePaths,
+    StorePathScan (..),
+    ScannedFile (..),
+    StaticArchive (..),
+    scanStorePath,
+    scanFiles,
     Kind (..),
     kindOf,
     FileMode (..),
@@ -23,10 +33,12 @@ module Licensure.Scan
   )
 where
 
+import Autodocodec
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
-import Data.List (stripPrefix)
+import Data.List (sortOn, stripPrefix)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (listToMaybe, mapMaybe)
@@ -35,6 +47,10 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Data.Validity
+import Data.Validity.Containers ()
+import Data.Validity.Path ()
+import GHC.Generics (Generic)
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Path
@@ -49,6 +65,9 @@ data ScanInputs = ScanInputs
     -- programs and libraries everything the dynamic loader loads must be
     -- found.
     scanInputsTraced :: !(Set StorePath),
+    -- | The scans made beforehand, of every output of every package found
+    -- that can be a part, by store path.
+    scanInputsScans :: !(Map StorePath StorePathScan),
     -- | Every output of every package found, to look in for static archives.
     scanInputsPackageOutputs :: ![StorePath],
     -- | The libraries the system it runs on provides, by soname.
@@ -73,13 +92,122 @@ data ClosureScan = ClosureScan
     closureScanProblems :: ![LoadProblem]
   }
 
--- | A file of the runtime closure, as reached from its store path, and the
--- file it is.
-data Reached = Reached
-  { reachedStorePath :: !StorePath,
-    reachedPath :: !(Path Abs File),
-    reachedFile :: !(Path Abs File)
+-- | What the first stage needs of what a store path holds.
+data StorePathScan = StorePathScan
+  { storePathScanStorePath :: !StorePath,
+    -- | Every file it holds, or is, but for links to nothing.
+    storePathScanFiles :: ![ScannedFile],
+    -- | What the dynamic loader reads of each of its files that it can load,
+    -- by the file it is, or why that could not be read.
+    storePathScanObjects :: !(Map (Path Abs File) (Either ElfReadError ElfObject)),
+    storePathScanStaticArchive :: !StaticArchive
   }
+  deriving (Show, Eq, Generic)
+
+instance Validity StorePathScan
+
+instance HasCodec StorePathScan where
+  codec = storePathScanCodec
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN storePathScanCodec ("DisableMutations" :: String) #-}
+storePathScanCodec :: JSONCodec StorePathScan
+storePathScanCodec =
+  object "StorePathScan" $
+    StorePathScan
+      <$> requiredField "storePath" "The store path scanned" .= storePathScanStorePath
+      <*> requiredFieldWith "files" (listCodec scannedFileCodec) "Every file it holds, or is, but for links to nothing" .= storePathScanFiles
+      <*> requiredFieldWith "objects" (dimapCodec Map.fromList Map.toList (listCodec scannedObjectCodec)) "What the dynamic loader reads of each of its files that it can load" .= storePathScanObjects
+      <*> requiredFieldWith "staticArchive" (dimapCodec (\case True -> StaticArchiveHeld; False -> StaticArchiveNone) holdsAnArchive codec) "Whether it holds a static archive" .= storePathScanStaticArchive
+
+-- | A file of a store path, as reached from it, which can be through
+-- symbolic links into other store paths.
+data ScannedFile = ScannedFile
+  { scannedFilePath :: !(Path Abs File),
+    -- | The file it is.
+    scannedFileFile :: !(Path Abs File),
+    scannedFileKind :: !Kind
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity ScannedFile
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN scannedFileCodec ("DisableMutations" :: String) #-}
+scannedFileCodec :: JSONCodec ScannedFile
+scannedFileCodec =
+  object "ScannedFile" $
+    ScannedFile
+      <$> requiredFieldWith "path" absFileCodec "Its path, as reached from the store path" .= scannedFilePath
+      <*> requiredFieldWith "file" absFileCodec "The file it is" .= scannedFileFile
+      <*> requiredFieldWith "kind" kindCodec "What kind of file it is" .= scannedFileKind
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN scannedObjectCodec ("DisableMutations" :: String) #-}
+scannedObjectCodec :: JSONCodec (Path Abs File, Either ElfReadError ElfObject)
+scannedObjectCodec =
+  object "ScannedObject" $
+    (,)
+      <$> requiredFieldWith "file" absFileCodec "The file it is" .= fst
+      <*> requiredFieldWith "elf" (disjointEitherCodec elfReadErrorCodec elfObjectCodec) "What the dynamic loader reads of it, or why that could not be read" .= snd
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN elfObjectCodec ("DisableMutations" :: String) #-}
+elfObjectCodec :: JSONCodec ElfObject
+elfObjectCodec =
+  object "ElfObject" $
+    ElfObject
+      <$> requiredFieldWith "target" elfTargetCodec "What it is built for" .= elfObjectTarget
+      <*> requiredField "needed" "The libraries it needs, as its DT_NEEDED name them" .= elfObjectNeeded
+      <*> requiredField "runpath" "Its DT_RUNPATH, as written" .= elfObjectRunpath
+      <*> requiredField "rpath" "Its DT_RPATH, as written" .= elfObjectRpath
+      <*> optionalFieldOrNull "soname" "Its DT_SONAME" .= elfObjectSoname
+      <*> optionalFieldOrNull "interpreter" "Its program interpreter" .= elfObjectInterpreter
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN elfTargetCodec ("DisableMutations" :: String) #-}
+elfTargetCodec :: JSONCodec ElfTarget
+elfTargetCodec =
+  object "ElfTarget" $
+    ElfTarget
+      <$> requiredFieldWith "class" (dimapCodec parseElfClass renderElfClass codec) "Its class, as readelf writes it" .= elfTargetClass
+      <*> requiredFieldWith "machine" (dimapCodec ElfMachine unElfMachine codec) "Its machine, as readelf names it" .= elfTargetMachine
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN elfReadErrorCodec ("DisableMutations" :: String) #-}
+elfReadErrorCodec :: JSONCodec ElfReadError
+elfReadErrorCodec =
+  dimapCodec
+    ( \case
+        Left message -> ElfReadErrorDynamicSection message
+        Right message -> ElfReadErrorProgramHeaders message
+    )
+    ( \case
+        ElfReadErrorDynamicSection message -> Left message
+        ElfReadErrorProgramHeaders message -> Right message
+    )
+    ( disjointEitherCodec
+        (object "DynamicSectionError" (requiredField "dynamicSection" "What readelf said, failing on its dynamic section"))
+        (object "ProgramHeadersError" (requiredField "programHeaders" "What readelf said, failing on its file header or program headers"))
+    )
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN absFileCodec ("DisableMutations" :: String) #-}
+absFileCodec :: JSONCodec (Path Abs File)
+absFileCodec = bimapCodec (\path -> maybe (Left (unwords ["Not an absolute path to a file:", path])) Right (parseAbsFile path)) fromAbsFile codec
+
+-- | Whether a store path holds a static archive.
+data StaticArchive
+  = StaticArchiveHeld
+  | StaticArchiveNone
+  deriving (Show, Eq, Generic)
+
+instance Validity StaticArchive
+
+holdsAnArchive :: StaticArchive -> Bool
+holdsAnArchive = \case
+  StaticArchiveHeld -> True
+  StaticArchiveNone -> False
 
 data Kind
   = -- | A program or shared library, which the dynamic loader can load.
@@ -90,55 +218,109 @@ data Kind
   | KindBytecode
   | KindScript
   | KindOther
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity Kind
+
+-- [check:ref GoldenStorePathScan]
+{-# ANN kindCodec ("DisableMutations" :: String) #-}
+kindCodec :: JSONCodec Kind
+kindCodec =
+  stringConstCodec
+    ( (KindLoadableElf, "loadable-elf")
+        :| [ (KindOtherElf, "other-elf"),
+             (KindStaticArchive, "static-archive"),
+             (KindBytecode, "bytecode"),
+             (KindScript, "script"),
+             (KindOther, "other")
+           ]
+    )
 
 -- | Whether a file's mode lets it be run, which a script needs to be one.
 data FileMode = FileModeExecutable | FileModeNotExecutable
 
 -- It reads what readelf says of every program and shared library, which only
 -- the checks of nix/e2e have, and which they cover; what it hands on is
--- checked in Licensure.Loader, and which files are which kind in readKind.
+-- checked in Licensure.Loader, which store paths it scans itself in
+-- unscannedStorePaths, and which files are which kind in scanFiles.
 {-# ANN scanStore ("DisableMutations" :: String) #-}
 scanStore :: ScanInputs -> IO ClosureScan
 scanStore inputs = do
-  found <- fmap concat $ forM (scanInputsClosure inputs) $ \storePath ->
-    map (\(path, file) -> Reached storePath path file) <$> filesOfStorePath storePath
-  kinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM (Set.toList (Set.fromList (map reachedFile found))) $ \file ->
-    (,) file <$> forgivingAbsence (readKind file)
-  -- A link to nothing is not a file of the runtime closure.
-  let reached = [it | it <- found, Map.member (reachedFile it) kinds]
-  let kindAt :: Path Abs File -> Kind
-      kindAt file = Map.findWithDefault KindOther file kinds
-  objects <- fmap Map.fromList $ forM [file | (file, KindLoadableElf) <- Map.toList kinds] $ \file ->
-    (,) file <$> readElfObject file
-  staticPaths <- filterM holdsStaticArchive (scanInputsPackageOutputs inputs)
-  let holding :: (Reached -> Bool) -> Set StorePath
-      holding predicate = Set.fromList [reachedStorePath it | it <- reached, predicate it]
+  let scans = scanInputsScans inputs
+  let closure = scanInputsClosure inputs
+  let scanned = Map.restrictKeys scans (Set.fromList closure)
+  let scannedKinds = Map.fromList [(scannedFileFile file, scannedFileKind file) | scan <- Map.elems scanned, file <- storePathScanFiles scan]
+  (ownFiles, ownObjects) <- scanFiles scannedKinds (unscannedStorePaths scans closure)
+  let filesOf :: Map StorePath [ScannedFile]
+      filesOf = Map.union (Map.map storePathScanFiles scanned) (Map.fromList ownFiles)
+  let reached :: [(StorePath, ScannedFile)]
+      reached = [(storePath, file) | storePath <- closure, file <- Map.findWithDefault [] storePath filesOf]
+  let objects = Map.unions (ownObjects : map storePathScanObjects (Map.elems scanned))
+  let holdsStatic :: StorePath -> IO Bool
+      holdsStatic output = maybe (holdsStaticArchive output) (pure . holdsAnArchive . storePathScanStaticArchive) (Map.lookup output scans)
+  staticPaths <- filterM holdsStatic (scanInputsPackageOutputs inputs)
+  let holding :: (ScannedFile -> Bool) -> Set StorePath
+      holding predicate = Set.fromList [storePath | (storePath, file) <- reached, predicate file]
   let loaderInputs =
         LoaderInputs
-          { loaderInputsFiles = Map.fromList [(reachedPath it, reachedFile it) | it <- reached],
+          { loaderInputsFiles = Map.fromList [(scannedFilePath file, scannedFileFile file) | (_, file) <- reached],
             loaderInputsObjects = objects,
             loaderInputsSystemLibraries = scanInputsSystemLibraries inputs
           }
   let rootsOf :: StorePath -> [Path Abs File]
-      rootsOf storePath = Set.toList (Set.fromList [reachedFile it | it <- reached, reachedStorePath it == storePath, kindAt (reachedFile it) == KindLoadableElf])
-  let traced = [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- scanInputsClosure inputs, Set.member storePath (scanInputsTraced inputs)]
+      rootsOf storePath = Set.toList (Set.fromList [scannedFileFile file | (from, file) <- reached, from == storePath, scannedFileKind file == KindLoadableElf])
+  let traced = [(storePath, traceLoads loaderInputs (rootsOf storePath)) | storePath <- closure, Set.member storePath (scanInputsTraced inputs)]
   -- The stores come from the runtime closure rather than being assumed, so a
   -- store in a non-default location works too.
   let stores :: Set Text
-      stores = Set.fromList (map storeOf (scanInputsClosure inputs))
+      stores = Set.fromList (map storeOf closure)
   let storePathsOf :: Loaded -> Set StorePath
       storePathsOf = Set.fromList . mapMaybe (storePathOf stores) . Set.toList . loadedFiles
   pure
     ClosureScan
       { closureScanLoads = Map.fromList [(storePath, storePathsOf loaded) | (storePath, loaded) <- traced],
-        closureScanShared = holding (isSharedLibrary . reachedPath),
+        closureScanShared = holding (isSharedLibrary . scannedFilePath),
         closureScanStatic = Set.fromList staticPaths,
-        closureScanObject = holding (isObjectCode . kindAt . reachedFile),
-        closureScanScripts = holding (\it -> kindAt (reachedFile it) == KindScript),
+        closureScanObject = holding (isObjectCode . scannedFileKind),
+        closureScanScripts = holding ((== KindScript) . scannedFileKind),
         closureScanUsedSystemLibraries = Set.unions (map (loadedSystemLibraries . snd) traced),
         closureScanProblems = concatMap (loadedProblems . snd) traced
       }
+
+-- | The store paths of a runtime closure that no scan made beforehand covers,
+-- which the first stage scans itself.
+unscannedStorePaths :: Map StorePath a -> [StorePath] -> [StorePath]
+unscannedStorePaths scans = filter (`Map.notMember` scans)
+
+-- | What the first stage needs of what a store path holds, its files sorted
+-- so that a scan of the same store path is the same.
+scanStorePath :: StorePath -> IO StorePathScan
+scanStorePath storePath = do
+  (files, objects) <- scanFiles Map.empty [storePath]
+  static <- holdsStaticArchive storePath
+  pure
+    StorePathScan
+      { storePathScanStorePath = storePath,
+        storePathScanFiles = sortOn scannedFilePath (concatMap snd files),
+        storePathScanObjects = objects,
+        storePathScanStaticArchive = if static then StaticArchiveHeld else StaticArchiveNone
+      }
+
+-- | The files of each store path given with their kinds, and what the dynamic
+-- loader reads of those it can load, given the kinds of files known already,
+-- which are not read again, and what is read only of those.
+-- Each file is read once, however many store paths reach it.
+scanFiles :: Map (Path Abs File) Kind -> [StorePath] -> IO ([(StorePath, [ScannedFile])], Map (Path Abs File) (Either ElfReadError ElfObject))
+scanFiles known storePaths = do
+  found <- forM storePaths $ \storePath -> (,) storePath <$> filesOfStorePath storePath
+  let unknown = Set.toList (Set.fromList [file | (_, files) <- found, (_, file) <- files, not (Map.member file known)])
+  readKinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM unknown $ \file ->
+    (,) file <$> forgivingAbsence (readKind file)
+  let kinds = Map.union known readKinds
+  objects <- fmap Map.fromList $ forM [file | (file, KindLoadableElf) <- Map.toList readKinds] $ \file ->
+    (,) file <$> readElfObject file
+  -- A link to nothing is not a file of the store path.
+  pure ([(storePath, [ScannedFile path file kind | (path, file) <- files, Just kind <- [Map.lookup file kinds]]) | (storePath, files) <- found], objects)
 
 -- | The store path a file is in, given the directories of the stores, each
 -- ending in a slash.

@@ -92,6 +92,7 @@ runLicensure = do
       InstructionsUnpack settings -> runUnpack settings
       InstructionsExtract settings -> runExtract settings
       InstructionsGenerated settings -> runGenerated settings
+      InstructionsScan settings -> runScan settings
 
 -- | Why licensure stops: the problems a stage found, or what it could not
 -- read.
@@ -183,11 +184,14 @@ runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
+  scanned <- readStorePaths (obligationsSettingsScansFile settings)
+  scans <- forM scanned $ storePathFile >=> readJSONFile "scan of a store path"
   closureScan <-
     scanStore
       ScanInputs
         { scanInputsClosure = closure,
           scanInputsTraced = tracedStorePaths manifest,
+          scanInputsScans = Map.fromList [(storePathScanStorePath scan, scan) | scan <- scans],
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
@@ -279,6 +283,15 @@ runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
   forM_ (extractSettingsUnpackedDir settings) $ \unpackedDir -> linkSources unpackedDir (extractSettingsOutDir settings)
   extractNamedFiles (extractSettingsOutDir settings) (extractSettingsSource settings) (extractSettingsFiles settings)
+
+-- | Writes what the first stage needs of what a store path holds.
+-- It reads the command line, so only the checks of nix/e2e run it; what it
+-- writes is scanStorePath.
+{-# ANN runScan ("DisableMutations" :: String) #-}
+runScan :: ScanSettings -> IO ()
+runScan settings = do
+  scan <- scanStorePath (scanSettingsStorePath settings)
+  LB.writeFile (fromAbsFile (scanSettingsOutFile settings)) (encodeJSONViaCodec scan)
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.
