@@ -13,6 +13,7 @@ module Licensure.Run
     tracedStorePaths,
     unneededSystemLibraries,
     writeObligations,
+    runGenerated,
     runFulfil,
     LicensureFailure (..),
     StoreScan (..),
@@ -187,8 +188,9 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
--- It reads the store, which only the checks of nix/e2e have, and which they
--- cover.
+-- It hands what it reads on to unpackSources, which runs unzip, which the
+-- test suite does not have, so the checks of nix/e2e cover it; which sources
+-- it unpacks is sourcesToUnpack.
 {-# ANN runUnpack ("DisableMutations" :: String) #-}
 runUnpack :: UnpackSettings -> IO ()
 runUnpack settings = do
@@ -199,8 +201,8 @@ runUnpack settings = do
   unpackSources (unpackSettingsOutDir settings) (sourcesToUnpack (Set.fromList codeKeys) closure (Set.fromList used) (manifestPackages manifest))
 
 -- | Unpacks the files that fulfilments name.
--- It reads the store, which only the checks of nix/e2e have, and which they
--- cover.
+-- It hands what it reads on to extractNamedFiles, which runs unzip, which the
+-- test suite does not have, so the checks of nix/e2e cover it.
 {-# ANN runExtract ("DisableMutations" :: String) #-}
 runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
@@ -210,9 +212,6 @@ runExtract settings = do
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.
--- It reads the .drv files of the store, which only the checks of nix/e2e run,
--- and which they cover.
-{-# ANN runGenerated ("DisableMutations" :: String) #-}
 runGenerated :: GeneratedSettings -> IO ()
 runGenerated settings = do
   roots <- readStorePaths (generatedSettingsDerivationsFile settings)

@@ -1511,6 +1511,58 @@ spec =
           scan
           `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.\n")
 
+    describe "runGenerated" $ do
+      it "writes the outputs and the files of what NixOS made of its modules, walking into what those are made of, and no further into what a package is built with than telling it is a package" $ \tmp -> do
+        let drv :: Path Rel File -> Path Abs File
+            drv name = tmp </> name
+        let pathOf :: Path Rel File -> String
+            pathOf = fromAbsFile . drv
+        writeFile (pathOf [relfile|etc.drv|]) $
+          concat
+            [ "Derive([(\"out\",\"/nix/store/h-etc\",\"\",\"\")],[(\"",
+              pathOf [relfile|module.drv|],
+              "\",[\"out\"]),(\"",
+              pathOf [relfile|package.drv|],
+              "\",[\"out\"])],[\"/nix/store/h-configuration.nix\"],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"etc\")])"
+            ]
+        writeFile (pathOf [relfile|module.drv|]) "Derive([(\"out\",\"/nix/store/h-module\",\"\",\"\")],[],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"module\")])"
+        writeFile (pathOf [relfile|package.drv|]) $
+          concat
+            [ "Derive([(\"out\",\"/nix/store/h-package\",\"\",\"\")],[(\"",
+              pathOf [relfile|built-with.drv|],
+              "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\",\"/nix/store/h-default-builder.sh\"],[(\"src\",\"/nix/store/h-package-src\")])"
+            ]
+        -- What the package is built with is built with what is not there, so
+        -- walking into it fails.
+        writeFile (pathOf [relfile|built-with.drv|]) $
+          concat
+            [ "Derive([(\"out\",\"/nix/store/h-built-with\",\"\",\"\")],[(\"",
+              pathOf [relfile|missing.drv|],
+              "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"built-with\")])"
+            ]
+        let derivationsFile = tmp </> [relfile|derivations|]
+        writeFile (fromAbsFile derivationsFile) (unlines [pathOf [relfile|etc.drv|]])
+        let outFile = tmp </> [relfile|generated|]
+        runGenerated
+          GeneratedSettings
+            { generatedSettingsDerivationsFile = derivationsFile,
+              generatedSettingsOutFile = outFile
+            }
+        readStorePaths outFile
+          `shouldReturn` map StorePath ["/nix/store/h-etc", "/nix/store/h-configuration.nix", "/nix/store/h-module"]
+
+      it "fails on a derivation it cannot read" $ \tmp -> do
+        let derivationsFile = tmp </> [relfile|derivations|]
+        let unreadable = tmp </> [relfile|unreadable.drv|]
+        writeFile (fromAbsFile unreadable) "Other()"
+        writeFile (fromAbsFile derivationsFile) (unlines [fromAbsFile unreadable])
+        runGenerated
+          GeneratedSettings
+            { generatedSettingsDerivationsFile = derivationsFile,
+              generatedSettingsOutFile = tmp </> [relfile|generated|]
+            }
+          `shouldThrow` (== LicensureFailure (unwords [fromAbsFile unreadable, "is not a derivation licensure can read."]))
+
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]

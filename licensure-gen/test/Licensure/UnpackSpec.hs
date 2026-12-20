@@ -12,7 +12,7 @@ import Licensure.Gen ()
 import Licensure.Manifest
 import Licensure.Unpack
 import Path
-import Path.IO (createFileLink, ensureDir)
+import Path.IO (createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, setOwnerWritable, setPermissions)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 import Test.Syd.Path
@@ -65,8 +65,36 @@ spec = do
                 unpackingTop = Set.fromList [StorePath "/nix/store/h-code-src", StorePath "/nix/store/h-shipped-src", StorePath "/nix/store/h-used-src"]
               }
 
+  describe "archiveOf" $
+    it "unpacks a source named as a zip file with unzip, and any other with tar" $
+      map archiveOf [StorePath "/nix/store/h-x-1.zip", StorePath "/nix/store/h-x-1.tar.gz", StorePath "/nix/store/h-zip-1.tar", StorePath "/nix/store/h-x-1.zip.tar"]
+        `shouldBe` [ArchiveZip, ArchiveTar, ArchiveTar, ArchiveTar]
+
   describe "unpackSources" $
-    tempDirSpec "licensure-unpack" $
+    tempDirSpec "licensure-unpack" $ do
+      it "unpacks from a tarball that names its members from ./ what a link at its top leads to below it, and leaves a link to what it does not hold as it is" $ \tmp -> do
+        let tree = tmp </> [reldir|tree|]
+        ensureDir (tree </> [reldir|doc/real|])
+        writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
+        createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
+        createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
+        createFileLink [relfile|doc/NOTICE|] (tree </> [relfile|NOTICE|])
+        let tarball = tmp </> [relfile|store/h-b-1.tar|]
+        ensureDir (parent tarball)
+        runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir tree, "."])
+        let out = tmp </> [reldir|sources|]
+        unpackSources
+          out
+          Unpacking
+            { unpackingWhole = Set.empty,
+              unpackingTop = Set.singleton (StorePath (Text.pack (fromAbsFile tarball)))
+            }
+        let unpacked = out </> [reldir|h-b-1.tar|]
+        copying <- readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
+        noticeLinked <- isSymlink (unpacked </> [relfile|NOTICE|])
+        noticeThere <- doesFileExist (unpacked </> [relfile|NOTICE|])
+        (copying, noticeLinked, noticeThere) `shouldBe` ("copying", True, False)
+
       it "unpacks from a tarball what a link at the top of it leads to below it, through links in turn, so that the link can be read" $ \tmp -> do
         let tree = tmp </> [reldir|tree/a-1|]
         ensureDir (tree </> [reldir|doc/real|])
@@ -89,6 +117,26 @@ spec = do
         copyright <- readFile (fromAbsFile (unpacked </> [relfile|COPYRIGHT|]))
         copying <- readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
         (copyright, copying) `shouldBe` ("copyright", "copying")
+
+  describe "linkSources" $
+    tempDirSpec "licensure-unpack" $
+      it "recreates what was unpacked as links, in directories more can be unpacked into" $ \tmp -> do
+        let sources = tmp </> [reldir|sources|]
+        let doc = sources </> [reldir|h-a-1/doc|]
+        ensureDir doc
+        writeFile (fromAbsFile (doc </> [relfile|COPYING|])) "copying"
+        -- What the first stage unpacked is in the store, where nothing can be
+        -- written.
+        getPermissions doc >>= setPermissions doc . setOwnerWritable False
+        let out = tmp </> [reldir|out|]
+        linkSources sources out
+        getPermissions doc >>= setPermissions doc . setOwnerWritable True
+        let linked = out </> [relfile|h-a-1/doc/COPYING|]
+        isLink <- isSymlink linked
+        copying <- readFile (fromAbsFile linked)
+        writeFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|])) "notice"
+        notice <- readFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|]))
+        (isLink, copying, notice) `shouldBe` (True, "copying", "notice")
 
   describe "namedFiles" $
     it "takes what a fulfilment names that is a file below the root of a source, and leaves out the rest" $
