@@ -1,0 +1,5 @@
+--- a/sub/a.c
++++ b/sub/a.c
+@@ -1 +1 @@
+-one
++two

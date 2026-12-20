@@ -1,0 +1,5 @@
+--- a/edited-alias.rs
++++ b/edited-alias.rs
+@@ -1 +1,2 @@
+ target
++edited

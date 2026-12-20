@@ -1,0 +1,6 @@
+diff --git a/c.c b/c.c
+new file mode 100644
+--- /dev/null
++++ b/c.c
+@@ -0,0 +1 @@
++new

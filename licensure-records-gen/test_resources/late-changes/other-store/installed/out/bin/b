@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /gnu/store/0123456789abcdefghijklmnopqrstuv-b/bin/b

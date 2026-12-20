@@ -1,0 +1,6 @@
+--- /dev/null
++++ b/$out/bin/run
+@@ -0,0 +1,2 @@
++#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh
++echo run
+\ No newline at end of file

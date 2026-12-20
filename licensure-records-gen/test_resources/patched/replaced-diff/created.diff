@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/ext/lib
+@@ -0,0 +1 @@
++symbolic link to ../lib

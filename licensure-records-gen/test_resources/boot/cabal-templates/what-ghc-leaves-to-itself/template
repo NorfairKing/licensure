@@ -1,0 +1,5 @@
+name: ghc-boot@Suffix@
+version: @ProjectVersionMunged@
+build-depends: base == @ProjectVersionForLib@
+hs-source-dirs: @SourceRoot@
+mail: me@ProjectVersion.org

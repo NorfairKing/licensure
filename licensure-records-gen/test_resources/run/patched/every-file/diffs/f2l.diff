@@ -1,0 +1,5 @@
+--- a/f2l
++++ b/f2l
+@@ -1 +1 @@
+-file
++symbolic link to a.c

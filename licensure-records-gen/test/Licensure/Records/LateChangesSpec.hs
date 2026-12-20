@@ -19,20 +19,23 @@ import Test.Syd
 spec :: Spec
 spec = do
   describe "lateChanges" $ do
-    it "records nothing where no script names a path in the store" $
+    it "records nothing where no script names a path in the store" $ do
+      plain <- SB.readFile "test_resources/late-changes/no-store-path/installed/out/bin/plain"
+      binary <- SB.readFile "test_resources/late-changes/no-store-path/installed/out/bin/binary"
+      listing <- SB.readFile "test_resources/late-changes/no-store-path/installed/out/bin/listing"
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/plain"),
-              installedFileContents = "#!/bin/sh\necho plain\n"
+              installedFileContents = plain
             },
           InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/binary"),
-              installedFileContents = "\DELELF /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-glibc/lib\n"
+              installedFileContents = binary
             },
           InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/listing"),
-              installedFileContents = "#!/bin/sh\nls /nix/store\n"
+              installedFileContents = listing
             }
         ]
         `shouldBe` ( Record
@@ -44,16 +47,19 @@ spec = do
                      []
                    )
 
-    it "records a script that names a path in the store, adding it as it is installed with the hashes of store paths replaced" $
+    it "records a script that names a path in the store, adding it as it is installed with the hashes of store paths replaced" $ do
+      greet <- SB.readFile "test_resources/late-changes/store-path/installed/out/bin/greet"
+      plain <- SB.readFile "test_resources/late-changes/store-path/installed/bin/bin/plain"
+      greetDiff <- SB.readFile "test_resources/late-changes/store-path/diffs/out/bin/greet.diff"
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/greet"),
-              installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
+              installedFileContents = greet
             },
           InstalledFile
             { installedFilePath = InstalledPath "bin" (Just "bin/plain"),
-              installedFileContents = "#!/bin/sh\necho plain\n"
+              installedFileContents = plain
             }
         ]
         `shouldBe` ( Record
@@ -68,16 +74,17 @@ spec = do
                          recordEditedFiles = Just ["$out/bin/greet"],
                          recordSourceSubdir = Nothing
                        },
-                     [ "--- /dev/null\n+++ b/$out/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"
-                     ]
+                     [greetDiff]
                    )
 
-    it "records a script that names a path in the store only past its interpreter line" $
+    it "records a script that names a path in the store only past its interpreter line" $ do
+      run <- SB.readFile "test_resources/late-changes/store-path-past-interpreter/installed/out/bin/run"
+      runDiff <- SB.readFile "test_resources/late-changes/store-path-past-interpreter/diffs/out/bin/run.diff"
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/run"),
-              installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path\n"
+              installedFileContents = run
             }
         ]
         `shouldBe` ( Record
@@ -92,28 +99,33 @@ spec = do
                          recordEditedFiles = Just ["$out/bin/run"],
                          recordSourceSubdir = Nothing
                        },
-                     [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/bin/sh\n+exec /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-hello/bin/hello /nix/store/not-a-store-path\n"
-                     ]
+                     [runDiff]
                    )
 
-    it "records the scripts that name a path in the store of the build, in the order given, and no others" $
+    it "records the scripts that name a path in the store of the build, in the order given, and no others" $ do
+      b <- SB.readFile "test_resources/late-changes/other-store/installed/out/bin/b"
+      nix <- SB.readFile "test_resources/late-changes/other-store/installed/out/bin/nix"
+      library <- SB.readFile "test_resources/late-changes/other-store/installed/out/lib/a.so"
+      a <- SB.readFile "test_resources/late-changes/other-store/installed/lib/bin/a"
+      bDiff <- SB.readFile "test_resources/late-changes/other-store/diffs/out/bin/b.diff"
+      aDiff <- SB.readFile "test_resources/late-changes/other-store/diffs/lib/bin/a.diff"
       lateChanges
         (StoreDir "/gnu/store")
         [ InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/b"),
-              installedFileContents = "#!/bin/sh\nexec /gnu/store/0123456789abcdefghijklmnopqrstuv-b/bin/b\n"
+              installedFileContents = b
             },
           InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/nix"),
-              installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-nix/bin/nix\n"
+              installedFileContents = nix
             },
           InstalledFile
             { installedFilePath = InstalledPath "out" (Just "lib/a.so"),
-              installedFileContents = "\DELELF /gnu/store/0123456789abcdefghijklmnopqrstuv-glibc/lib\n"
+              installedFileContents = library
             },
           InstalledFile
             { installedFilePath = InstalledPath "lib" (Just "bin/a"),
-              installedFileContents = "#!/gnu/store/0123456789abcdefghijklmnopqrstuv-bash/bin/sh\n"
+              installedFileContents = a
             }
         ]
         `shouldBe` ( Record
@@ -133,17 +145,17 @@ spec = do
                          recordEditedFiles = Just ["$out/bin/b", "$lib/bin/a"],
                          recordSourceSubdir = Nothing
                        },
-                     [ "--- /dev/null\n+++ b/$out/bin/b\n@@ -0,0 +1,2 @@\n+#!/bin/sh\n+exec /gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-b/bin/b\n",
-                       "--- /dev/null\n+++ b/$lib/bin/a\n@@ -0,0 +1 @@\n+#!/gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash/bin/sh\n"
-                     ]
+                     [bDiff, aDiff]
                    )
 
-    it "says where a script does not end in a newline" $
+    it "says where a script does not end in a newline" $ do
+      run <- SB.readFile "test_resources/late-changes/unterminated/installed/out/bin/run"
+      runDiff <- SB.readFile "test_resources/late-changes/unterminated/diffs/out/bin/run.diff"
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
             { installedFilePath = InstalledPath "out" (Just "bin/run"),
-              installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"
+              installedFileContents = run
             }
         ]
         `shouldBe` ( Record
@@ -158,16 +170,16 @@ spec = do
                          recordEditedFiles = Just ["$out/bin/run"],
                          recordSourceSubdir = Nothing
                        },
-                     [ "--- /dev/null\n+++ b/$out/bin/run\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo run\n\\ No newline at end of file\n"
-                     ]
+                     [runDiff]
                    )
 
   describe "readInstalledFiles" $ do
     it "reads an output that is a single script as the output itself" $
       withSystemTempDir "late" $ \dir -> do
         let script = dir </> [relfile|out|]
-        SB.writeFile (fromAbsFile script) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho out\n"
+        SB.readFile "test_resources/late-changes/single-script/installed/out" >>= SB.writeFile (fromAbsFile script)
         setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
+        outDiff <- SB.readFile "test_resources/late-changes/single-script/diffs/out.diff"
         lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "out" script
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -181,7 +193,7 @@ spec = do
                                recordEditedFiles = Just ["$out"],
                                recordSourceSubdir = Nothing
                              },
-                           ["--- /dev/null\n+++ b/$out\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo out\n"]
+                           [outDiff]
                          )
 
     it "reads the executable files of an output that is a directory, but not a link or what is not executable" $
@@ -192,10 +204,11 @@ spec = do
         let link = dir </> [relfile|bin/bin/link|]
         ensureDir (parent executableScript)
         ensureDir (parent plainScript)
-        forM_ [executableScript, plainScript] $ \file ->
-          SB.writeFile (fromAbsFile file) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
+        SB.readFile "test_resources/late-changes/directory/installed/bin/bin/greet" >>= SB.writeFile (fromAbsFile executableScript)
+        SB.readFile "test_resources/late-changes/directory/installed/bin/share/greet.sh" >>= SB.writeFile (fromAbsFile plainScript)
         setPermissions executableScript (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
         createFileLink executableScript link
+        greetDiff <- SB.readFile "test_resources/late-changes/directory/diffs/bin/bin/greet.diff"
         lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "bin" output
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -209,17 +222,18 @@ spec = do
                                recordEditedFiles = Just ["$bin/bin/greet"],
                                recordSourceSubdir = Nothing
                              },
-                           ["--- /dev/null\n+++ b/$bin/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"]
+                           [greetDiff]
                          )
 
     it "reads the scripts of an output in the order of their paths, whatever order its directory lists them in, so that the record of its changes is reproducible" $
       withSystemTempDir "late" $ \dir -> do
         let names = map (: []) ['a' .. 'z']
+        interpreterLine <- SB.readFile "test_resources/late-changes/interpreter-line"
         ensureDir (dir </> [reldir|bin|])
         forM_ (reverse names) $ \name -> do
           file <- parseRelFile name
           let script = dir </> [reldir|bin|] </> file
-          SB.writeFile (fromAbsFile script) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+          SB.writeFile (fromAbsFile script) interpreterLine
           setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
         map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "out" (dir </> [relfile|bin|])
           `shouldReturn` [Text.pack (concat ["$out/", name]) | name <- names]
@@ -229,7 +243,7 @@ spec = do
         ensureDir (dir </> [reldir|bin|])
         let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/na\195\175ve"]
         handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o755} >>= PosixIO.fdToHandle
-        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        SB.readFile "test_resources/late-changes/interpreter-line" >>= SB.hPut handle
         hClose handle
         map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` ["$bin/na\239ve"]
@@ -239,7 +253,7 @@ spec = do
         ensureDir (dir </> [reldir|bin|])
         let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]
         handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644} >>= PosixIO.fdToHandle
-        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        SB.readFile "test_resources/late-changes/interpreter-line" >>= SB.hPut handle
         hClose handle
         map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` []
@@ -249,6 +263,6 @@ spec = do
         ensureDir (dir </> [reldir|bin|])
         let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir dir)), "bin/a\255"]
         handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o755} >>= PosixIO.fdToHandle
-        SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+        SB.readFile "test_resources/late-changes/interpreter-line" >>= SB.hPut handle
         hClose handle
         readInstalledFiles "bin" (dir </> [relfile|bin|]) `shouldThrow` anyIOException

@@ -1,0 +1,6 @@
+diff --git a/sub/h.c b/sub/h.c
+new file mode 100644
+--- /dev/null
++++ b/sub/h.c
+@@ -0,0 +1 @@
++hook
