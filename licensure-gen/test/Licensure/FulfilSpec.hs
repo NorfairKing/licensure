@@ -4,10 +4,12 @@
 module Licensure.FulfilSpec (spec) where
 
 import Data.ByteString (ByteString)
+import qualified Data.ByteString as SB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Changes
@@ -20,7 +22,7 @@ import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
 import Licensure.SourcePath (ChangedPath)
 import Licensure.TestUtils
-import Path (File, Path, Rel, relfile)
+import Path (File, Path, Rel, fromRelDir, fromRelFile, reldir, relfile, (</>))
 import Test.Syd
 import Test.Syd.Validity (forAllValid)
 
@@ -54,41 +56,20 @@ spec = do
             owedPartOverridden = []
           }
   describe "noticeComment" $ do
-    it "finds a block comment about the copyright" $
-      noticeComment "/* Copyright (c) 1987 Someone */\nint x;"
-        `shouldBe` Just "/* Copyright (c) 1987 Someone */"
+    let foundDir = [reldir|test_resources/fulfil/notice-comment/found|]
+    scenarioDirOfDirs foundDir $ \scenario ->
+      it (unwords ["finds the notice in", fromRelDir scenario]) $
+        goldenTextFile (fromRelFile (foundDir </> scenario </> [relfile|notice.txt|])) $ do
+          source <- TE.decodeUtf8Lenient <$> SB.readFile (fromRelFile (foundDir </> scenario </> [relfile|source.c|]))
+          case noticeComment source of
+            Just notice -> pure notice
+            Nothing -> expectationFailure "Expected a notice, but found none."
 
-    it "skips comments that are not about the copyright" $
-      noticeComment "/* config */\n#include <a.h>\n/*\n * Copyright 2008 Google\n */\nint x;"
-        `shouldBe` Just "/*\n * Copyright 2008 Google\n */"
-
-    it "finds a dedication to the public domain" $
-      noticeComment "/* Public domain by Andrew M. */"
-        `shouldBe` Just "/* Public domain by Andrew M. */"
-
-    it "finds a run of line comments about the copyright" $
-      noticeComment "#include <a.h>\n// Copyright 2017 The CRC32C Authors.\n// All rights reserved.\nint x;\n// other\n"
-        `shouldBe` Just "// Copyright 2017 The CRC32C Authors.\n// All rights reserved.\n"
-
-    it "skips line comments that are not about the copyright" $
-      noticeComment "// one\nint x;\n// Copyright 2017 Someone\n"
-        `shouldBe` Just "// Copyright 2017 Someone\n"
-
-    it "finds every comment about the copyright, a line apart" $
-      noticeComment "/* Copyright 2001 FSF */\nint x;\n/* other */\n/* Copyright 1994 HP */\n// Copyright 1996 SGI\n"
-        `shouldBe` Just "/* Copyright 2001 FSF */\n/* Copyright 1994 HP */\n// Copyright 1996 SGI\n"
-
-    it "finds nothing without a comment about the copyright" $
-      noticeComment "/* config */\n// nothing\nint x;" `shouldBe` Nothing
-
-    it "finds nothing in a block comment that never ends" $
-      noticeComment "/* Copyright 2008 Google" `shouldBe` Nothing
-
-    it "looks for the next block comment after the end of one" $
-      noticeComment "/* a */* Copyright */" `shouldBe` Nothing
-
-    it "finds indented line comments" $
-      noticeComment "int x;\n  // Copyright 2017 Someone\n" `shouldBe` Just "// Copyright 2017 Someone\n"
+    let noneDir = [reldir|test_resources/fulfil/notice-comment/none|]
+    scenarioDir noneDir $ \rf ->
+      it (unwords ["finds no notice in", fromRelFile rf]) $ do
+        source <- TE.decodeUtf8Lenient <$> SB.readFile (fromRelFile (noneDir </> rf))
+        noticeComment source `shouldBe` Nothing
 
   describe "isLicenseFile" $ do
     it "knows every name of a license file, whatever its case" $
@@ -1315,18 +1296,24 @@ spec = do
               changesRecordSourceSubdir = Nothing
             }
     it "names the patches and the files edited without one" $
-      summariseChanges (record (Just ["a.patch", "b.patch"]) ["a.c", "b.c", "c.c"] (Just ["b.c", "c.c"]))
-        `shouldBe` "Patched with a.patch, b.patch. Edited without a patch: b.c, c.c."
+      pureGoldenTextFile "test_resources/fulfil/summarise-changes/patches-and-edits.txt" $
+        summariseChanges (record (Just ["a.patch", "b.patch"]) ["a.c", "b.c", "c.c"] (Just ["b.c", "c.c"]))
 
     it "names only the patches where nothing else edited a file" $
-      summariseChanges (record (Just ["a.patch"]) ["a.c"] (Just [])) `shouldBe` "Patched with a.patch."
+      pureGoldenTextFile "test_resources/fulfil/summarise-changes/only-patches.txt" $
+        summariseChanges (record (Just ["a.patch"]) ["a.c"] (Just []))
 
     it "names only the files edited where there are no patches" $
-      summariseChanges (record (Just []) ["a.c"] (Just ["a.c"])) `shouldBe` "Edited without a patch: a.c."
+      pureGoldenTextFile "test_resources/fulfil/summarise-changes/only-edits.txt" $
+        summariseChanges (record (Just []) ["a.c"] (Just ["a.c"]))
 
-    it "names every file changed where which a patch changed is not known" $ do
-      summariseChanges (record (Just ["a.patch"]) ["a.c", "b.c"] Nothing) `shouldBe` "Patched with a.patch. Changed: a.c, b.c."
-      summariseChanges (record Nothing ["a.c"] Nothing) `shouldBe` "Changed: a.c."
+    it "names every file changed where which a patch changed is not known, after the patches" $
+      pureGoldenTextFile "test_resources/fulfil/summarise-changes/patches-and-unknown-edits.txt" $
+        summariseChanges (record (Just ["a.patch"]) ["a.c", "b.c"] Nothing)
+
+    it "names every file changed where which a patch changed is not known, with no patches recorded" $
+      pureGoldenTextFile "test_resources/fulfil/summarise-changes/unknown-patches.txt" $
+        summariseChanges (record Nothing ["a.c"] Nothing)
 
   describe "renderFulfilProblem" $
     -- [check:tag GoldenFulfilProblems]

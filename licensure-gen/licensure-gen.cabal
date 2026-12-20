@@ -27,6 +27,28 @@ extra-source-files:
     test_resources/documentation.txt
     test_resources/enum-codecs.txt
     test_resources/fulfil-problems.txt
+    test_resources/fulfil/notice-comment/found/block-comment/notice.txt
+    test_resources/fulfil/notice-comment/found/block-comment/source.c
+    test_resources/fulfil/notice-comment/found/every-comment-a-line-apart/notice.txt
+    test_resources/fulfil/notice-comment/found/every-comment-a-line-apart/source.c
+    test_resources/fulfil/notice-comment/found/indented-line-comments/notice.txt
+    test_resources/fulfil/notice-comment/found/indented-line-comments/source.c
+    test_resources/fulfil/notice-comment/found/public-domain-dedication/notice.txt
+    test_resources/fulfil/notice-comment/found/public-domain-dedication/source.c
+    test_resources/fulfil/notice-comment/found/run-of-line-comments/notice.txt
+    test_resources/fulfil/notice-comment/found/run-of-line-comments/source.c
+    test_resources/fulfil/notice-comment/found/skips-comments-not-about-the-copyright/notice.txt
+    test_resources/fulfil/notice-comment/found/skips-comments-not-about-the-copyright/source.c
+    test_resources/fulfil/notice-comment/found/skips-line-comments-not-about-the-copyright/notice.txt
+    test_resources/fulfil/notice-comment/found/skips-line-comments-not-about-the-copyright/source.c
+    test_resources/fulfil/notice-comment/none/block-comment-that-never-ends.c
+    test_resources/fulfil/notice-comment/none/next-block-comment-after-the-end-of-one.c
+    test_resources/fulfil/notice-comment/none/no-comment-about-the-copyright.c
+    test_resources/fulfil/summarise-changes/only-edits.txt
+    test_resources/fulfil/summarise-changes/only-patches.txt
+    test_resources/fulfil/summarise-changes/patches-and-edits.txt
+    test_resources/fulfil/summarise-changes/patches-and-unknown-edits.txt
+    test_resources/fulfil/summarise-changes/unknown-patches.txt
     test_resources/fulfilments-invalid-error/notice-file-absolute.txt
     test_resources/fulfilments-invalid-error/spdx-dir-relative.txt
     test_resources/fulfilments-invalid/notice-file-absolute.json
