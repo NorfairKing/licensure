@@ -1,0 +1,2 @@
+#!/bin/sh
+exec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path

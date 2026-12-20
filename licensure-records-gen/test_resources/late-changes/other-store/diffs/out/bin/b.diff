@@ -1,0 +1,5 @@
+--- /dev/null
++++ b/$out/bin/b
+@@ -0,0 +1,2 @@
++#!/bin/sh
++exec /gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-b/bin/b

@@ -32,6 +32,28 @@ extra-source-files:
     test_resources/diff/whole-diff.diff
     test_resources/documentation.txt
     test_resources/fingerprint/fingerprints.json
+    test_resources/late-changes/directory/diffs/bin/bin/greet.diff
+    test_resources/late-changes/directory/installed/bin/bin/greet
+    test_resources/late-changes/directory/installed/bin/share/greet.sh
+    test_resources/late-changes/interpreter-line
+    test_resources/late-changes/no-store-path/installed/out/bin/binary
+    test_resources/late-changes/no-store-path/installed/out/bin/listing
+    test_resources/late-changes/no-store-path/installed/out/bin/plain
+    test_resources/late-changes/other-store/diffs/lib/bin/a.diff
+    test_resources/late-changes/other-store/diffs/out/bin/b.diff
+    test_resources/late-changes/other-store/installed/lib/bin/a
+    test_resources/late-changes/other-store/installed/out/bin/b
+    test_resources/late-changes/other-store/installed/out/bin/nix
+    test_resources/late-changes/other-store/installed/out/lib/a.so
+    test_resources/late-changes/single-script/diffs/out.diff
+    test_resources/late-changes/single-script/installed/out
+    test_resources/late-changes/store-path-past-interpreter/diffs/out/bin/run.diff
+    test_resources/late-changes/store-path-past-interpreter/installed/out/bin/run
+    test_resources/late-changes/store-path/diffs/out/bin/greet.diff
+    test_resources/late-changes/store-path/installed/bin/bin/plain
+    test_resources/late-changes/store-path/installed/out/bin/greet
+    test_resources/late-changes/unterminated/diffs/out/bin/run.diff
+    test_resources/late-changes/unterminated/installed/out/bin/run
     test_resources/patched/compared-file/binary/printed
     test_resources/patched/compared-file/removed/printed
     test_resources/patched/compared-file/removed/recorded.diff
