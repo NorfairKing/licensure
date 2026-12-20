@@ -188,6 +188,33 @@ spec = do
         notice <- SB.readFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|]))
         (isLink, copying, notice) `shouldBe` (True, "copying", "notice")
 
+  describe "extractNamedFiles" $
+    tempDirSpec "licensure-unpack" $
+      it "unpacks a file a fulfilment names from a tarball whose members are under one directory, and from one whose members are not" $ \tmp -> do
+        let tree = tmp </> [reldir|tree|]
+        ensureDir (tree </> [reldir|a-1/doc|])
+        ensureDir (tree </> [reldir|doc|])
+        SB.writeFile (fromAbsFile (tree </> [relfile|a-1/doc/COPYING|])) "under a directory"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYING|])) "at the top"
+        let underDir = tmp </> [relfile|store/h-a-1.tar|]
+        let atTop = tmp </> [relfile|store/h-b-1.tar|]
+        ensureDir (parent underDir)
+        runProcess_ (proc "tar" ["-cf", fromAbsFile underDir, "-C", fromAbsDir tree, "a-1"])
+        runProcess_ (proc "tar" ["-cf", fromAbsFile atTop, "-C", fromAbsDir tree, "doc"])
+        let out = tmp </> [reldir|sources|]
+        extractNamedFiles
+          out
+          [ Extraction (StorePath (Text.pack (fromAbsFile underDir))) ["doc/COPYING"],
+            Extraction (StorePath (Text.pack (fromAbsFile atTop))) ["doc/COPYING"]
+          ]
+        extracted <- mapM (SB.readFile . fromAbsFile . (out </>)) [[relfile|h-a-1.tar/a-1/doc/COPYING|], [relfile|h-b-1.tar/doc/COPYING|]]
+        extracted `shouldBe` ["under a directory", "at the top"]
+
+  describe "memberPatterns" $
+    it "matches a file named inside a source at the top of an archive and under the directory it holds everything in" $
+      memberPatterns [relfile|doc/COPYING|]
+        `shouldBe` ["doc/COPYING", "*/doc/COPYING"]
+
   describe "namedFiles" $
     it "takes what a fulfilment names that is a file below the root of a source, and leaves out the rest" $
       namedFiles ["docs/LICENSE", "./COPYING", "docs/"]

@@ -21,6 +21,7 @@ module Licensure.Unpack
     unpackSources,
     linkSources,
     extractNamedFiles,
+    memberPatterns,
     namedFiles,
   )
 where
@@ -258,8 +259,16 @@ extractNamedFiles outDir extractions =
         -- missing, and licensure reports that file later.
         archive <- readArchive source
         void $ case archive of
-          ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
-          ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
+          ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ concatMap memberPatterns files ++ ["-d", toFilePath dest]))
+          ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ concatMap memberPatterns files))
+
+-- | The patterns, for tar and unzip, of the members of an archive that a file
+-- inside a source can be: at the top of it, or under the one directory the
+-- archive holds everything in.
+-- A pattern matches under deeper directories too, which unpacks more than
+-- is named, beside what is.
+memberPatterns :: Path Rel File -> [String]
+memberPatterns file = [toFilePath file, concat ["*/", toFilePath file]]
 
 -- | What a fulfilment names that is a file inside a source, not a directory.
 namedFiles :: [SourcePath] -> [Path Rel File]
