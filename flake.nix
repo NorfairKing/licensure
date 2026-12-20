@@ -86,6 +86,7 @@
       # fails these checks and not the builds of whoever uses licensure.
       strictHaskellPackages = pkgs.haskellPackages.extend (_: super:
         builtins.mapAttrs (name: _: pkgs.haskell.lib.buildStrictly super.${name}) super.licensurePackages);
+      e2e = import ./nix/e2e { inherit pkgs modificationDate; };
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
         inherit dateOf modificationDate;
@@ -99,6 +100,10 @@
         # What licensure makes of each e2e program, as a package of its own so
         # that the golden files can be written from it with --golden-reset.
         e2e-programs = e2ePrograms.results;
+        # What licensure makes of the small packages of nix/e2e, as a package of
+        # its own so that the golden files of its failures can be written from
+        # it with --golden-reset.
+        e2e-results = e2e.results;
         # Uploads exactly those packages whose version is not on Hackage yet,
         # so a push that bumps no version releases nothing.
         release-to-hackage = release-to-hackage.lib.${system}.makeHackageRelease {
@@ -133,7 +138,7 @@
           in
           pkgs.runCommand "overlay-not-strict" { }
             (if strict == [ ] then "touch $out" else "echo 'The overlay builds these with warnings as errors: ${toString strict}'; exit 1");
-        e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs modificationDate; });
+        e2e = pkgs.linkFarm "e2e" e2e;
         self = import ./nix/self.nix { inherit pkgs modificationDate; };
         known = import ./nix/known-check { inherit pkgs modificationDate; };
         e2e-programs-known = pkgs.runCommand "e2e-programs-known"
