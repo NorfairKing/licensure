@@ -5,6 +5,8 @@
 -- command line.
 -- Run it with --golden-start or --golden-reset to write the golden files from
 -- what nix built.
+-- Neither removes a golden file, so remove by hand those of a result that is
+-- no longer made.
 module Licensure.E2EGolden (runE2EGolden) where
 
 import Control.Monad (forM_)
@@ -23,7 +25,12 @@ runE2EGolden = do
   resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
   goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
   (_, files) <- listDirRecurRel resultsDir
-  sydTest $
+  (_, goldenFiles) <- listDirRecurRel goldenDir
+  sydTest $ do
+    -- Each result is compared with its golden file, so a golden file without
+    -- a result, such as one of a program no longer run, would go unnoticed.
+    it "has a golden file for every result and a result for every golden file" $
+      sort goldenFiles `shouldBe` sort files
     forM_ (sort files) $ \file ->
       it (fromRelFile file) $
         goldenByteStringFile (fromAbsFile (goldenDir </> file)) (readResult (resultsDir </> file))
