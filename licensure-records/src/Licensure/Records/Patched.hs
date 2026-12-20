@@ -25,6 +25,7 @@ module Licensure.Records.Patched
 where
 
 import Control.Exception (throwIO)
+import Control.Monad ((>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Map.Strict (Map)
@@ -115,15 +116,20 @@ differingPaths from to =
 
 -- | How a file that differs before and after changed, and its diff with the
 -- hashes of the store paths in it replaced, given its path and the paths of
--- it before and after.
-changedFileOf :: StoreDir -> Text -> String -> String -> IO (ChangedFile, SB.ByteString)
+-- it before and after, on each side where its fingerprints say it is there.
+-- A side where it is not there has nothing, though its path can lead to a
+-- file through a symbolic link to a directory that took the place of a
+-- directory it was or is in.
+changedFileOf :: StoreDir -> Text -> Maybe String -> Maybe String -> IO (ChangedFile, SB.ByteString)
 changedFileOf storeDir file pristinePath patchedPath = do
-  pristineLink <- linkTarget pristinePath
-  patchedLink <- linkTarget patchedPath
+  pristineLink <- maybe (pure Nothing) linkTarget pristinePath
+  patchedLink <- maybe (pure Nothing) linkTarget patchedPath
+  let describeSide :: Maybe String -> Maybe SB.ByteString -> IO (Maybe DiffLines)
+      describeSide side link = maybe (pure Nothing) (`describePath` link) side
   (changed, diff) <-
     if isJust pristineLink || isJust patchedLink
       then do
-        replaced <- replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
+        replaced <- replacedDiff file <$> describeSide pristinePath pristineLink <*> describeSide patchedPath patchedLink
         pure
           ( ChangedFile
               { changedFilePath = file,
@@ -210,12 +216,13 @@ modeHeader path change =
         ModeChangeRemoved before -> header [unwords ["deleted file mode", mode before]]
 
 -- | How a file that differs as it was and as the build left it changed, and
--- its diff, given its path and the paths of it before and after, neither of
--- which is a symbolic link.
-diffFiles :: Text -> String -> String -> IO (ChangedFile, SB.ByteString)
+-- its diff, given its path and the paths of it before and after, on each side
+-- where it is there, neither of which is a symbolic link.
+-- diff reads a side where it is not there as /dev/null, which is empty.
+diffFiles :: Text -> Maybe String -> Maybe String -> IO (ChangedFile, SB.ByteString)
 diffFiles path pristinePath patchedPath = do
-  pristine <- forgivingAbsence (rawFilePath pristinePath >>= Files.getSymbolicLinkStatus)
-  patched <- forgivingAbsence (rawFilePath patchedPath >>= Files.getSymbolicLinkStatus)
+  pristine <- traverse (rawFilePath >=> Files.getSymbolicLinkStatus) pristinePath
+  patched <- traverse (rawFilePath >=> Files.getSymbolicLinkStatus) patchedPath
   (exitCode, out, err) <-
     readProcess
       ( proc
@@ -226,8 +233,8 @@ diffFiles path pristinePath patchedPath = do
             Text.unpack (sideLabel "a/" path pristine),
             "--label",
             Text.unpack (sideLabel "b/" path patched),
-            pristinePath,
-            patchedPath
+            fromMaybe "/dev/null" pristinePath,
+            fromMaybe "/dev/null" patchedPath
           ]
       )
   case exitCode of

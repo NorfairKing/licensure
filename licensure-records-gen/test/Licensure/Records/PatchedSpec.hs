@@ -318,7 +318,7 @@ spec = do
                   Files.setFileMode (TE.encodeUtf8 (Text.pack path)) mode
           write pristine pristineFile
           write patched patchedFile
-          diffFiles "f" pristine patched
+          diffFiles "f" (pristine <$ pristineFile) (patched <$ patchedFile)
 
     it "records an edit of a text file as the unified diff of it" $
       withSystemTempDir "patched" $ \dir ->

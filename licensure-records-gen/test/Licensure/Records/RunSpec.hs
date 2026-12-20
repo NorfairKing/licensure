@@ -382,6 +382,73 @@ spec = do
                            ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two\n"]
                          )
 
+    it "records a directory the build replaces with a symbolic link to one elsewhere as that link and the removal of what it held, and the reverse, without looking through either link" $
+      withSystemTempDir "run" $ \tmp -> do
+        let workDir = tmp </> [reldir|work|]
+        let buildTop = tmp </> [reldir|build|]
+        let pristine = tmp </> [reldir|pristine/source|]
+        let source = buildTop </> [reldir|source|]
+        let elsewhere = tmp </> [reldir|elsewhere|]
+        mapM_ ensureDir [workDir, buildTop, pristine </> [reldir|dir2link|], elsewhere]
+        SB.writeFile (fromAbsFile (elsewhere </> [relfile|f|])) "elsewhere\n"
+        SB.writeFile (fromAbsFile (pristine </> [relfile|dir2link/f|])) "pristine\n"
+        Files.createSymbolicLink "../../elsewhere" (fromAbsFile (pristine </> [relfile|link2dir|]))
+        runPristine
+          PristineSettings
+            { pristineSettingsWorkDir = workDir,
+              pristineSettingsSourceRoot = pristine,
+              pristineSettingsSourceRootName = "source",
+              pristineSettingsBuildTop = buildTop
+            }
+        ensureDir (source </> [reldir|link2dir|])
+        SB.writeFile (fromAbsFile (source </> [relfile|link2dir/f|])) "patched\n"
+        Files.createSymbolicLink "../../elsewhere" (fromAbsFile (source </> [relfile|dir2link|]))
+        let outDir = tmp </> [reldir|record|]
+        runPatched
+          PatchedSettings
+            { patchedSettingsWorkDir = workDir,
+              patchedSettingsSourceRoot = source,
+              patchedSettingsSourceRootName = "source",
+              patchedSettingsPatches = [],
+              patchedSettingsStoreDir = tmp </> [reldir|store|],
+              patchedSettingsOutputDirs = [],
+              patchedSettingsOutDir = outDir
+            }
+        readRecord outDir
+          `shouldReturn` ( Record
+                             { recordPatches = Just [],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "dir2link",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     },
+                                   ChangedFile
+                                     { changedFilePath = "dir2link/f",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeRemoved ExecutableForbidden
+                                     },
+                                   ChangedFile
+                                     { changedFilePath = "link2dir",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     },
+                                   ChangedFile
+                                     { changedFilePath = "link2dir/f",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeCreated ExecutableForbidden
+                                     }
+                                 ],
+                               recordEditedFiles = Nothing,
+                               recordSourceSubdir = Nothing
+                             },
+                           [ "--- /dev/null\n+++ b/dir2link\n@@ -0,0 +1 @@\n+symbolic link to ../../elsewhere\n",
+                             "diff --git a/dir2link/f b/dir2link/f\ndeleted file mode 100644\n--- a/dir2link/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-pristine\n",
+                             "--- a/link2dir\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to ../../elsewhere\n",
+                             "diff --git a/link2dir/f b/link2dir/f\nnew file mode 100644\n--- /dev/null\n+++ b/link2dir/f\n@@ -0,0 +1 @@\n+patched\n"
+                           ]
+                         )
+
     it "fails on fingerprints it cannot read, naming where they are" $
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]

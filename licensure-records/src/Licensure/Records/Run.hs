@@ -22,6 +22,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (dropWhileEnd, isPrefixOf)
 import Data.Map.Strict (Map)
+import qualified Data.Map.Strict as Map
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
@@ -155,7 +156,11 @@ runPatched settings = do
   let storeDir = storeDirOf (patchedSettingsStoreDir settings)
   changes <- forM (patchedFilesChanged found) $ \file -> do
     let path = Text.unpack file
-    changedFileOf storeDir file (concat [fromAbsDir pristineTop, path]) (concat [fromAbsDir top, path])
+    changedFileOf
+      storeDir
+      file
+      (concat [fromAbsDir pristineTop, path] <$ Map.lookup file unpacked)
+      (concat [fromAbsDir top, path] <$ Map.lookup file patched)
   let record =
         Record
           { recordPatches = Just (patchedSettingsPatches settings),
