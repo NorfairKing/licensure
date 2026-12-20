@@ -1,0 +1,8 @@
+diff --git a/sub/zoneinfo b/sub/zoneinfo
+deleted file mode 120000
+index eeeeeee..0000000
+--- a/sub/zoneinfo
++++ /dev/null
+@@ -1 +0,0 @@
+-/
+\ No newline at end of file

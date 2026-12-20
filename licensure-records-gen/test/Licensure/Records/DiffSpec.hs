@@ -27,6 +27,18 @@ spec = do
       diff <- gitDiff "sub/f2l" (Just writeRegular) (Just writeLink)
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/type-change.diff" diff)
 
+    it "removes a symbolic link to a directory as a link, rather than looking through it" $ do
+      let writeLink :: FilePath -> IO ()
+          writeLink destination = Files.createSymbolicLink "/" (TE.encodeUtf8 (Text.pack destination))
+      diff <- gitDiff "sub/zoneinfo" (Just writeLink) Nothing
+      pure (pureGoldenByteStringFile "test_resources/diff/git-diff/link-to-directory-removed.diff" diff)
+
+    it "compares two symbolic links to directories as links, rather than looking through them" $ do
+      let writeLink :: SB.ByteString -> FilePath -> IO ()
+          writeLink target destination = Files.createSymbolicLink target (TE.encodeUtf8 (Text.pack destination))
+      diff <- gitDiff "zoneinfo" (Just (writeLink "/")) (Just (writeLink "."))
+      pure (pureGoldenByteStringFile "test_resources/diff/git-diff/links-to-directories.diff" diff)
+
   describe "shownIn" $ do
     it "finds lines where the diff has a hunk, though a line of it starts like what git writes of a binary file" $ do
       diff <- SB.readFile "test_resources/diff/shown-in/lines"
@@ -39,6 +51,11 @@ spec = do
     it "finds nothing where git writes only a header" $ do
       diff <- SB.readFile "test_resources/diff/shown-in/nothing"
       shownIn diff `shouldBe` ShownNothing
+
+  describe "namedOnBothSides" $
+    it "names a file on one side alone a/ and its path and b/ and its path, quoted or not, and leaves the names of a file on both sides as they are" $ do
+      diff <- SB.readFile "test_resources/diff/named-on-both-sides/printed"
+      pure (pureGoldenByteStringFile "test_resources/diff/named-on-both-sides/named.diff" (namedOnBothSides diff))
 
   describe "withoutBlobNames" $
     it "replaces the names of blobs on index lines with e's, but for those of a side that is not there, keeping the modes and the lines of hunks" $ do

@@ -49,7 +49,11 @@ extra-source-files:
     test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/target.rs
     test_resources/cargo-sources/changed-copy/tree/store/55555555555555555555555555555555-untouched-1.0/src/lib.rs
     test_resources/diff/git-diff/dash.diff
+    test_resources/diff/git-diff/link-to-directory-removed.diff
+    test_resources/diff/git-diff/links-to-directories.diff
     test_resources/diff/git-diff/type-change.diff
+    test_resources/diff/named-on-both-sides/named.diff
+    test_resources/diff/named-on-both-sides/printed
     test_resources/diff/shown-in/binary
     test_resources/diff/shown-in/lines
     test_resources/diff/shown-in/nothing

@@ -6,6 +6,7 @@ module Licensure.Records.Diff
   ( gitDiff,
     Shown (..),
     shownIn,
+    namedOnBothSides,
     withoutBlobNames,
     linkTarget,
     copyPath,
@@ -13,8 +14,10 @@ module Licensure.Records.Diff
 where
 
 import Control.Exception (IOException, throwIO, try)
+import Data.Bits (shiftR)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.Foldable (asum)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Records.Failure
@@ -32,40 +35,26 @@ import System.Process.Typed (proc, readProcess, setEnv, setWorkingDir)
 -- /dev/null, given what lays out what it was and what it is at a path, on
 -- each side where it is there, with the names of the blobs hidden.
 -- git cannot name a file other than by the path it is given, so each side is
--- laid out at that path in a directory of its own.
--- What is a symbolic link on one side alone is removed and created, rather
--- than compared, as git does for a change of type in a repository.
+-- laid out at that path in a directory of its own, a or b, and git compares
+-- those directories.
+-- Given a symbolic link to a directory rather than a directory holding it,
+-- git would compare what the link is to.
 gitDiff :: Text -> Maybe (FilePath -> IO ()) -> Maybe (FilePath -> IO ()) -> IO SB.ByteString
 gitDiff path before after =
   withSystemTempDir "licensure-records-diff" $ \scratchDir -> do
     let scratch = fromAbsDir scratchDir
-    let relative = Text.unpack path
-    let layOut :: FilePath -> (FilePath -> IO ()) -> IO FilePath
-        layOut side write = do
-          let sideDir = scratch </> side
-          let destination = sideDir </> relative
-          createDirectoryIfMissing True (takeDirectory destination)
-          try (write destination) >>= \case
-            Left err -> throwIO (RecordsFailure (unwords ["licensure-records: could not lay out", Text.unpack path, "to compare it:", show (err :: IOException)]))
-            Right () -> pure sideDir
-    beforeDir <- traverse (layOut "a") before
-    afterDir <- traverse (layOut "b") after
-    let isLinkIn :: FilePath -> IO Bool
-        isLinkIn sideDir = maybe False Files.isSymbolicLink <$> (rawFilePath (sideDir </> relative) >>= forgivingAbsence . Files.getSymbolicLinkStatus)
-    let removed :: FilePath -> IO SB.ByteString
-        removed sideDir = runGitDiff path sideDir ["--src-prefix=a/", "--dst-prefix=b/", "--", relative, "/dev/null"]
-    let created :: FilePath -> IO SB.ByteString
-        created sideDir = runGitDiff path sideDir ["--src-prefix=a/", "--dst-prefix=b/", "--", "/dev/null", relative]
-    withoutBlobNames <$> case (beforeDir, afterDir) of
-      (Just beforeSide, Just afterSide) -> do
-        beforeLink <- isLinkIn beforeSide
-        afterLink <- isLinkIn afterSide
-        if beforeLink == afterLink
-          then runGitDiff path scratch ["--no-prefix", "--", "a" </> relative, "b" </> relative]
-          else SB.append <$> removed beforeSide <*> created afterSide
-      (Just beforeSide, Nothing) -> removed beforeSide
-      (Nothing, Just afterSide) -> created afterSide
-      (Nothing, Nothing) -> pure SB.empty
+    let layOut :: FilePath -> Maybe (FilePath -> IO ()) -> IO ()
+        layOut side = \case
+          Nothing -> createDirectoryIfMissing True (scratch </> side)
+          Just write -> do
+            let destination = scratch </> side </> Text.unpack path
+            createDirectoryIfMissing True (takeDirectory destination)
+            try (write destination) >>= \case
+              Left err -> throwIO (RecordsFailure (unwords ["licensure-records: could not lay out", Text.unpack path, "to compare it:", show (err :: IOException)]))
+              Right () -> pure ()
+    layOut "a" before
+    layOut "b" after
+    withoutBlobNames . namedOnBothSides <$> runGitDiff path scratch ["--no-prefix", "--", "a", "b"]
 
 -- | What git diff --no-index prints, run in a directory with the given
 -- arguments after its options.
@@ -128,6 +117,32 @@ shownIn diff =
         (True, _) -> ShownBinary
         (False, True) -> ShownLines
         (False, False) -> ShownNothing
+
+-- | A diff that git wrote of two directories, a and b, with each file
+-- named a/ and its path on the diff --git line of its own, and b/ and its
+-- path on the other, as git names them in a repository.
+-- Of a file on one side alone, git names both sides by the path on that
+-- side, such as a/ and its path twice for a removed file.
+-- Quoting a name, git writes a quote before the a or b.
+namedOnBothSides :: SB.ByteString -> SB.ByteString
+namedOnBothSides diff =
+  let otherSide :: SB.ByteString -> Maybe (SB.ByteString, SB.ByteString)
+      otherSide name =
+        let swapped :: SB.ByteString -> SB.ByteString -> SB.ByteString -> Maybe SB.ByteString
+            swapped from to quote = SB.append (SB.append quote to) <$> SB.stripPrefix (SB.append quote from) name
+         in case (asum [swapped "a/" "b/" "", swapped "a/" "b/" "\""], asum [swapped "b/" "a/" "", swapped "b/" "a/" "\""]) of
+              (Just bName, _) -> Just (name, bName)
+              (Nothing, Just aName) -> Just (aName, name)
+              (Nothing, Nothing) -> Nothing
+      nameLine :: SB.ByteString -> SB.ByteString
+      nameLine line = case SB.stripPrefix "diff --git " line of
+        Nothing -> line
+        Just names ->
+          let (name, rest) = SB.splitAt (shiftR (SB.length names - 1) 1) names
+           in case (rest == SB.cons 32 name, otherSide name) of
+                (True, Just (aName, bName)) -> SB.concat ["diff --git ", aName, " ", bName]
+                _ -> line
+   in SB.intercalate "\n" (map nameLine (SB.split 10 diff))
 
 -- | Where a diff is in the lines git writes of a file.
 data Section
