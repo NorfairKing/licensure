@@ -73,7 +73,7 @@ runLate settings = do
     case break (== '\t') outputLine of
       (outputName, '\t' : outputPath) -> parseAbsFile outputPath >>= readInstalledFiles (Text.pack outputName)
       _ -> throwIO (RecordsFailure (unwords ["Not an output name, a tab and a store path:", outputLine]))
-  let (record, diffs) = lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
+  (record, diffs) <- lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
   writeRecord (lateSettingsOutDir settings) record diffs
 
 -- | Notes the top of the build, as it is before the build unpacks anything,

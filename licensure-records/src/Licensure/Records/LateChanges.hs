@@ -28,6 +28,7 @@ import Licensure.Records.Store
 import Path
 import Path.IO (doesDirExist, executable, getPermissions, isSymlink, listDirRecur)
 import System.IO (IOMode (ReadMode), withBinaryFile)
+import qualified System.Posix.Files.ByteString as Files
 
 -- | An executable file that a package installs.
 data InstalledFile = InstalledFile
@@ -56,38 +57,45 @@ renderInstalledPath installed = case installedPathFile installed of
 -- it was edited is not kept.
 -- The hashes of the store paths in those diffs are replaced by e's, as the
 -- records of the changes before the build replace them.
-lateChanges :: StoreDir -> [InstalledFile] -> (Record, [SB.ByteString])
-lateChanges storeDir files =
+lateChanges :: StoreDir -> [InstalledFile] -> IO (Record, [SB.ByteString])
+lateChanges storeDir files = do
   let edited = [file | file <- files, "#!" `SB.isPrefixOf` installedFileContents file, storeDirPrefix storeDir `SB.isInfixOf` installedFileContents file]
-      paths = map (renderInstalledPath . installedFilePath) edited
-   in ( Record
-          { recordPatches = Just [],
-            recordFiles =
-              [ ChangedFile
-                  { changedFilePath = path,
-                    changedFileContents = ContentsChangeDiffed,
-                    changedFileMode = ModeChangeNone
-                  }
-              | path <- paths
-              ],
-            recordEditedFiles = Just paths,
-            recordSourceSubdir = Nothing
+  changes <- forM edited $ \file -> do
+    let path = renderInstalledPath (installedFilePath file)
+    diff <- addedDiff path (installedFileContents file)
+    pure
+      ( ChangedFile
+          { changedFilePath = path,
+            changedFileContents = case shownIn diff of
+              ShownBinary -> ContentsChangeIncomparable
+              ShownLines -> ContentsChangeDiffed
+              ShownNothing -> ContentsChangeDiffed,
+            changedFileMode = ModeChangeNone
           },
-        map (addedDiff storeDir) edited
+        withoutStoreHashes storeDir diff
       )
+  let paths = map (changedFilePath . fst) changes
+  pure
+    ( Record
+        { recordPatches = Just [],
+          recordFiles = map fst changes,
+          recordEditedFiles = Just paths,
+          recordSourceSubdir = Nothing
+        },
+      map snd changes
+    )
 
--- | A unified diff that adds a file as it is.
-addedDiff :: StoreDir -> InstalledFile -> SB.ByteString
-addedDiff storeDir file =
-  wholeDiff
-    DiffSide
-      { diffSideLabel = "/dev/null",
-        diffSideLines = noLines
-      }
-    DiffSide
-      { diffSideLabel = Text.concat ["b/", renderInstalledPath (installedFilePath file)],
-        diffSideLines = diffLines (withoutStoreHashes storeDir (installedFileContents file))
-      }
+-- | The diff that adds an installed script with the given contents, as git
+-- writes it, at the path a record of changes names it by.
+addedDiff :: Text -> SB.ByteString -> IO SB.ByteString
+addedDiff path contents =
+  gitDiff
+    path
+    Nothing
+    ( Just $ \destination -> do
+        SB.writeFile (fromAbsFile destination) contents
+        rawFilePath (fromAbsFile destination) >>= (`Files.setFileMode` 0o755)
+    )
 
 -- | The scripts an output installs, in it or as it where it is a single file:
 -- each executable file that is not a link and starts with #!, in the order

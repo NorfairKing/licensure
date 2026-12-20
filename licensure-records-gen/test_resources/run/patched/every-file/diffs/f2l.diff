@@ -1,5 +1,15 @@
+diff --git a/f2l b/f2l
+deleted file mode 100644
+index eeeeeee..0000000
 --- a/f2l
-+++ b/f2l
-@@ -1 +1 @@
++++ /dev/null
+@@ -1 +0,0 @@
 -file
-+symbolic link to a.c
+diff --git a/f2l b/f2l
+new file mode 120000
+index 0000000..eeeeeee
+--- /dev/null
++++ b/f2l
+@@ -0,0 +1 @@
++a.c
+\ No newline at end of file

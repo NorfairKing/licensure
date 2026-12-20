@@ -51,7 +51,7 @@ spec = do
                                recordEditedFiles = Just ["$out/bin/tool"],
                                recordSourceSubdir = Nothing
                              },
-                           [TE.encodeUtf8 (Text.concat ["--- /dev/null\n+++ b/$out/bin/tool\n@@ -0,0 +1 @@\n+#!", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash/bin/sh\n"])]
+                           [TE.encodeUtf8 (Text.concat ["diff --git a/$out/bin/tool b/$out/bin/tool\nnew file mode 100755\nindex 0000000..eeeeeee\n--- /dev/null\n+++ b/$out/bin/tool\n@@ -0,0 +1 @@\n+#!", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash/bin/sh\n"])]
                          )
 
     it "fails on a line of the outputs that is not an output name, a tab and a store path" $
@@ -201,7 +201,7 @@ spec = do
                            recordEditedFiles = Nothing,
                            recordSourceSubdir = Nothing
                          },
-                       [TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"])],
+                       [TE.encodeUtf8 (Text.concat ["diff --git a/a.c b/a.c\nindex eeeeeee..eeeeeee 100644\n--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"])],
                        length goldens,
                        True
                      )

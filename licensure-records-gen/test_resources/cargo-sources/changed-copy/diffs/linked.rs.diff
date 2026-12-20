@@ -1,5 +1,15 @@
+diff --git a/linked.rs b/linked.rs
+deleted file mode 100644
+index eeeeeee..0000000
 --- a/linked.rs
-+++ b/linked.rs
-@@ -1 +1 @@
++++ /dev/null
+@@ -1 +0,0 @@
 -same
-+symbolic link to same.rs
+diff --git a/linked.rs b/linked.rs
+new file mode 120000
+index 0000000..eeeeeee
+--- /dev/null
++++ b/linked.rs
+@@ -0,0 +1 @@
++same.rs
+\ No newline at end of file

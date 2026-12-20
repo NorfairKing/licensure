@@ -1,4 +1,7 @@
+diff --git a/run.sh b/run.sh
+deleted file mode 100755
+index eeeeeee..0000000
 --- a/run.sh
-+++ b/run.sh
++++ /dev/null
 @@ -1 +0,0 @@
 -x

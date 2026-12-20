@@ -5,7 +5,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/wcy80m229xg3k7hhkl618r9xdbk46ikb-gcc-changes"
+                "/nix/store/xa50dkz83xklx5glj76v16miv0i0pc7r-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -112,8 +112,8 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/r7n7hqgjicin6x4x1hcfbqyy0gnrqsib-glibc-changes",
-                "/nix/store/hwk905yisxg8yfj453p3h64bk8a4s0pv-glibc-late-changes"
+                "/nix/store/sl4f6rfz46c0kn58qj4y9j236g0p77fn-glibc-changes",
+                "/nix/store/hb1c3pkxay8x9wi52vcvz3m9n50fndyi-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -188,7 +188,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/x1qs2f1mgqmlj2da0i6gn4r950d2hysd-zlib-changes"
+                "/nix/store/cq5mbi7b4qmd2y94y051bvhfc2rl5ija-zlib-changes"
             ],
             "form": "object",
             "licenses": [
@@ -311,8 +311,8 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/z5rlmcpj18j7m8kxm0pgin3p4cy7g4r2-sqlite-changes",
-                "/nix/store/ycv6vcbpmjclxqmag9f7ylr7mpv7dhic-sqlite-late-changes"
+                "/nix/store/hp39xnpjb4452y5r3gsgpmbaln9gsc99-sqlite-changes",
+                "/nix/store/7c7834vahx6diljdg4izvixi745d17dw-sqlite-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -346,7 +346,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/8m2vqj29dhpkqm0pzylsv4w2mq4pamx8-xgcc-changes"
+                "/nix/store/rk9yasf6qcm5p9y7qnwcf4pm371grwh5-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -472,7 +472,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/536sy9q8cxkx6s83pjw17wrdyrajscqr-zlib-changes"
+                "/nix/store/isp61nnm0gwq0gbyf7jl2js1vknc68cz-zlib-changes"
             ],
             "form": "object",
             "licenses": [

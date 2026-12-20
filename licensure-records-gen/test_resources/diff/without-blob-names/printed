@@ -1,0 +1,21 @@
+diff --git a/f2l b/f2l
+deleted file mode 100644
+index f73f309..0000000
+--- a/f2l
++++ /dev/null
+@@ -1,2 +0,0 @@
+-index 1234567..89abcde
+-file
+diff --git a/f2l b/f2l
+new file mode 120000
+index 0000000..32f64f4
+--- /dev/null
++++ b/f2l
+@@ -0,0 +1 @@
++a.c
+\ No newline at end of file
+diff --git a/bin b/bin
+old mode 100644
+new mode 100755
+index e246c9b..51456bb
+Binary files a/bin and b/bin differ

@@ -1,8 +1,0 @@
---- a/f
-+++ b/f
-@@ -1 +1,2 @@
--old
-\ No newline at end of file
-+new
-+more
-\ No newline at end of file

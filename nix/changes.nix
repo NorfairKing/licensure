@@ -59,11 +59,12 @@ in
   # - sourceSubdir: the directory inside its source, from that top, that it
   #   builds, where its sourceRoot, or a hook after unpacking, makes that
   #   other than the top;
-  # and in diffs/<n> the unified diff of the n-th file, or what diff says of
-  # one it cannot compare, after the lines git writes of how its mode changed,
+  # and in diffs/<n> the diff of the n-th file as git diff --no-index writes
+  # it, which says how its mode changed and only that a binary file differs,
   # with the hashes of the store paths in it replaced by e's, as nixpkgs'
   # nuke-refs does, so that the record keeps no reference to the store paths
-  # the build used.
+  # the build used, and so are the names of the blobs git writes, which are
+  # hashes of the contents before that replacement.
   # [check:ref ChangesRecordFormat]
   changesOf = pkg:
     let

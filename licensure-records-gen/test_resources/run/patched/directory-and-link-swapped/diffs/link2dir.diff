@@ -1,4 +1,8 @@
+diff --git a/link2dir b/link2dir
+deleted file mode 120000
+index eeeeeee..0000000
 --- a/link2dir
 +++ /dev/null
 @@ -1 +0,0 @@
--symbolic link to ../../elsewhere
+-../../elsewhere
+\ No newline at end of file
