@@ -245,11 +245,11 @@ spec = do
                                recordEditedFiles = Just ["added.rs", "build.sh", "edited-alias.rs", "linked.rs", "removed.rs", "src/lib.rs"],
                                recordSourceSubdir = Nothing
                              },
-                           [ "diff --git a/added.rs b/added.rs\nnew file mode 100644\n--- a/added.rs\n+++ b/added.rs\n@@ -0,0 +1 @@\n+added\n",
+                           [ "diff --git a/added.rs b/added.rs\nnew file mode 100644\n--- /dev/null\n+++ b/added.rs\n@@ -0,0 +1 @@\n+added\n",
                              "diff --git a/build.sh b/build.sh\nold mode 100644\nnew mode 100755\n",
                              "--- a/edited-alias.rs\n+++ b/edited-alias.rs\n@@ -1 +1,2 @@\n target\n+edited\n",
                              "--- a/linked.rs\n+++ b/linked.rs\n@@ -1 +1 @@\n-same\n+symbolic link to same.rs\n",
-                             "diff --git a/removed.rs b/removed.rs\ndeleted file mode 100644\n--- a/removed.rs\n+++ b/removed.rs\n@@ -1 +0,0 @@\n-removed\n",
+                             "diff --git a/removed.rs b/removed.rs\ndeleted file mode 100644\n--- a/removed.rs\n+++ /dev/null\n@@ -1 +0,0 @@\n-removed\n",
                              SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]
                            ]
                          )

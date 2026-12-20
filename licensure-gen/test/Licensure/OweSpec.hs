@@ -3964,8 +3964,8 @@ spec = do
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
                   { owedPartChanges = [StorePath "/changes/a"],
                     owedPartVendored =
-                      [ OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles]),
-                        OwedVendored "w" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice])
+                      [ OwedVendored "v" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles]),
+                        OwedVendored "w" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice])
                       ],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
@@ -3995,7 +3995,7 @@ spec = do
           ( Obligations
               [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
                   { owedPartChanges = [StorePath "/changes/a"],
-                    owedPartVendored = [OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                   }

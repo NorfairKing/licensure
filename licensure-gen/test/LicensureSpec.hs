@@ -244,7 +244,7 @@ spec = do
 
       it "refuses licenses that are not valid, saying why, such as a date of changes whose year has five digits" $ \tmp -> do
         let file = tmp </> [relfile|licenses.json|]
-        SB.writeFile (fromAbsFile file) "{\"static\": [{\"name\": \"a\", \"version\": \"1\", \"licenses\": [\"MIT\"], \"text\": null, \"vendored\": [], \"changes\": {\"date\": \"10000-01-01\"}}], \"dynamic\": [], \"shipped\": [], \"embedded\": []}"
+        SB.writeFile (fromAbsFile file) "{\"static\": [{\"name\": \"a\", \"version\": \"1\", \"licenses\": [\"MIT\"], \"text\": null, \"vendored\": [], \"changes\": {\"date\": \"10000-01-01\"}}], \"dynamic\": [], \"shipped\": [], \"embedded\": [], \"served\": []}"
         readLicenses file `shouldReturn` Left (ReadLicensesErrorInvalid file "Licenses\n \\ licensesStatic\n  \\ The element at index 0 in the list\n   \\ Part\n    \\ partChanges\n     \\ The 'Just'\n      \\ Changes\n       \\ changesDate\n        \\ The 'Just'\n         \\ Violated: Its year has four digits")
 
     let invalidDir = [reldir|test_resources/licenses-invalid|]
