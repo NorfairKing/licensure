@@ -274,8 +274,8 @@ elfObjectFrom dynamic headers =
    in ElfObject
         { elfObjectTarget =
             ElfTarget
-              { elfTargetClass = headerField "Class",
-                elfTargetMachine = headerField "Machine"
+              { elfTargetClass = parseElfClass (headerField "Class"),
+                elfTargetMachine = ElfMachine (headerField "Machine")
               },
           elfObjectNeeded = bracketed "(NEEDED)",
           elfObjectRunpath = Text.concat (bracketed "(RUNPATH)"),

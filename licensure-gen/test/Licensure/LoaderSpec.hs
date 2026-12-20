@@ -13,9 +13,14 @@ spec :: Spec
 spec = do
   let x64 =
         ElfTarget
-          { elfTargetClass = "ELF64",
-            elfTargetMachine = "Advanced Micro Devices X86-64"
+          { elfTargetClass = ElfClass64,
+            elfTargetMachine = ElfMachine "Advanced Micro Devices X86-64"
           }
+  describe "parseElfClass" $
+    it "takes 32-bit and 64-bit files as readelf names them, and keeps any other as written" $
+      map parseElfClass ["ELF32", "ELF64", "none", ""]
+        `shouldBe` [ElfClass32, ElfClass64, ElfClassOther "none", ElfClassOther ""]
+
   describe "traceLoads" $ do
     it "loads the interpreter, and what is needed from the DT_RUNPATH, and then the directory of the interpreter" $
       traceLoads
@@ -638,8 +643,8 @@ spec = do
           }
 
     it "passes over a library of the name needed that is built for another class or machine than what it loads into, and searches on" $
-      let x86 = x64 {elfTargetClass = "ELF32"}
-          arm = x64 {elfTargetMachine = "AArch64"}
+      let x86 = x64 {elfTargetClass = ElfClass32}
+          arm = x64 {elfTargetMachine = ElfMachine "AArch64"}
        in traceLoads
             LoaderInputs
               { loaderInputsFiles =

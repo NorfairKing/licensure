@@ -204,7 +204,7 @@ runCargoSources settings = do
         cargoFeatureFlags
           CargoFeatures
             { cargoFeaturesBuildFeatures = cargoSourcesSettingsBuildFeatures settings,
-              cargoFeaturesNoDefaultFeatures = cargoSourcesSettingsNoDefaultFeatures settings,
+              cargoFeaturesDefaultFeatures = cargoSourcesSettingsDefaultFeatures settings,
               cargoFeaturesExtraArgs = cargoSourcesSettingsExtraArgs settings,
               cargoFeaturesBuildFlags = cargoSourcesSettingsBuildFlags settings
             }

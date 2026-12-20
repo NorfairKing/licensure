@@ -85,8 +85,8 @@ spec = do
         `shouldBe` ElfObject
           { elfObjectTarget =
               ElfTarget
-                { elfTargetClass = "ELF64",
-                  elfTargetMachine = "Advanced Micro Devices X86-64"
+                { elfTargetClass = ElfClass64,
+                  elfTargetMachine = ElfMachine "Advanced Micro Devices X86-64"
                 },
             elfObjectNeeded = [],
             elfObjectRunpath = "",
@@ -123,8 +123,8 @@ spec = do
         `shouldBe` ElfObject
           { elfObjectTarget =
               ElfTarget
-                { elfTargetClass = "ELF64",
-                  elfTargetMachine = "Advanced Micro Devices X86-64"
+                { elfTargetClass = ElfClass64,
+                  elfTargetMachine = ElfMachine "Advanced Micro Devices X86-64"
                 },
             elfObjectNeeded = ["libz.so.1", "libc.so.6"],
             elfObjectRunpath = "/nix/store/h-z/lib:$ORIGIN/../lib",

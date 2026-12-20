@@ -12,7 +12,9 @@ module Licensure.Records.OptParse
   )
 where
 
+import Data.Maybe (fromMaybe)
 import Data.Text (Text)
+import Licensure.Records.CargoSources (DefaultFeatures, defaultFeaturesOf, nixWords)
 import OptEnvConf
 import Path
 import Paths_licensure_records (version)
@@ -211,10 +213,10 @@ parsePatchedSettings = do
 data CargoSourcesSettings = CargoSourcesSettings
   { cargoSourcesSettingsTarget :: !Text,
     cargoSourcesSettingsSubdir :: !(Maybe Text),
-    cargoSourcesSettingsBuildFeatures :: !(Maybe Text),
-    cargoSourcesSettingsNoDefaultFeatures :: !(Maybe Text),
-    cargoSourcesSettingsExtraArgs :: !(Maybe Text),
-    cargoSourcesSettingsBuildFlags :: !(Maybe Text),
+    cargoSourcesSettingsBuildFeatures :: !(Maybe [Text]),
+    cargoSourcesSettingsDefaultFeatures :: !DefaultFeatures,
+    cargoSourcesSettingsExtraArgs :: ![Text],
+    cargoSourcesSettingsBuildFlags :: ![Text],
     cargoSourcesSettingsBuildTop :: !Text,
     cargoSourcesSettingsCargoDeps :: !(Maybe Text),
     cargoSourcesSettingsCargoVendorDir :: !(Maybe Text),
@@ -232,10 +234,10 @@ parseCargoSourcesSettings = do
         metavar "TRIPLE"
       ]
   subdir <- optionalText "subdir" "The directory of the build that cargo is run in, as buildAndTestSubdir says"
-  buildFeatures <- optionalText "cargo-build-features" "The cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it"
-  noDefaultFeatures <- optionalText "cargo-build-no-default-features" "The cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it"
-  extraArgs <- optionalText "cargo-extra-args" "The cargoExtraArgs of the package, as crane sets it"
-  buildFlags <- optionalText "cargo-build-flags" "The cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it"
+  buildFeatures <- nixWords <$> optionalText "cargo-build-features" "The cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it"
+  defaultFeatures <- defaultFeaturesOf <$> optionalText "cargo-build-no-default-features" "The cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it"
+  extraArgs <- fromMaybe [] . nixWords <$> optionalText "cargo-extra-args" "The cargoExtraArgs of the package, as crane sets it"
+  buildFlags <- fromMaybe [] . nixWords <$> optionalText "cargo-build-flags" "The cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it"
   buildTop <-
     setting
       [ help "The top of the build",
@@ -272,7 +274,7 @@ parseCargoSourcesSettings = do
       { cargoSourcesSettingsTarget = target,
         cargoSourcesSettingsSubdir = subdir,
         cargoSourcesSettingsBuildFeatures = buildFeatures,
-        cargoSourcesSettingsNoDefaultFeatures = noDefaultFeatures,
+        cargoSourcesSettingsDefaultFeatures = defaultFeatures,
         cargoSourcesSettingsExtraArgs = extraArgs,
         cargoSourcesSettingsBuildFlags = buildFlags,
         cargoSourcesSettingsBuildTop = buildTop,
