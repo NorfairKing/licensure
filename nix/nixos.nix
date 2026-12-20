@@ -14,8 +14,10 @@
 {
   # A system as nixpkgs.lib.nixosSystem returns it.
   system
-  # Attribute paths in nixpkgs of packages that NixOS's generated derivations
-  # run, which only those derivations' .drv files name.
+  # Packages that a system can hold although no package walked takes them as
+  # an input, such as those that NixOS's generated derivations run, which only
+  # those derivations' .drv files name: each by its attribute path in nixpkgs,
+  # or as a function from nixpkgs to a list of them.
 , nixosUses ? [ ]
 }:
 let
@@ -101,7 +103,13 @@ let
   inStrings = lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings);
   named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) inStrings;
   fromStrings = map (drvPath: { inherit drvPath; packages = fromNixpkgs drvPath; }) named;
-  usable = lib.concatMap (attrPath: let found = builtins.tryEval (lib.attrByPath (lib.splitString "." attrPath) null pkgs); in if found.success && found.value != null then [ found.value ] else [ ]) nixosUses;
+  usable = lib.concatMap
+    (use:
+      let
+        found = builtins.tryEval (if builtins.isFunction use then use pkgs else lib.attrByPath (lib.splitString "." use) null pkgs);
+      in
+      if found.success && found.value != null then lib.toList found.value else [ ])
+    nixosUses;
   packages = reachedPackages ++ lib.concatMap (found: found.packages) fromStrings;
   # Files of the source of NixOS, or of the configuration, named in strings.
   files = builtins.filter (path: !(lib.hasSuffix ".drv" path)) inStrings;
@@ -114,9 +122,9 @@ in
   inherit toplevel;
   # Each package once, by its derivation.
   packages = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (keyOf drv) drv) packages));
-  # The packages of nixosUses, which what NixOS makes of its modules can run,
-  # but which no system runs unless its runtime closure holds their outputs,
-  # so they are to be walked, so that those it holds are found, but not run.
+  # The packages of nixosUses, which a system can hold, but which no system
+  # runs unless its runtime closure holds their outputs, so they are to be
+  # walked, so that those it holds are found, but not run.
   usable = builtins.attrValues (builtins.listToAttrs (map (drv: lib.nameValuePair (keyOf drv) drv) usable));
   # The store paths NixOS makes of its modules, and the files of its source or
   # its configuration that strings name, one per line.

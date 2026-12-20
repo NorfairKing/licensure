@@ -631,10 +631,6 @@ let
         packages = programs;
       };
       to = [ "visitors" ];
-      # GNU patch, which the system holds, is built with an ed of stdenv's
-      # bootstrap and splices its store path into itself, so the system holds
-      # that ed, though the walk finds it only as a tool.
-      extraRoots = builtins.filter (input: (input.pname or null) == "ed") pkgs.gnupatch.nativeBuildInputs;
     };
     audiences.visitors = { advertising = false; userProduct = false; };
     # What the licenses of what the system runs ask where it is used over a
@@ -976,26 +972,23 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
-    # The packages licensure knows NixOS's generated derivations can run that
-    # the system of runs/obligations.json does not hold, by name.
+    # The packages licensure knows a NixOS system can hold that the system of
+    # runs/obligations.json does not hold, by name.
     "runs/unrun.json" =
       let
         system = servingSystem (agplService true);
         inherit (import ../derivations.nix) nameOf;
-        known = lib.concatMap
-          (attrPath:
-            let
-              found = builtins.tryEval (lib.attrByPath (lib.splitString "." attrPath) null system.pkgs);
-            in
-            lib.optional (found.success && found.value != null) found.value)
-          (import ../known.nix).nixos;
+        inherit (import ../nixos.nix { inherit lib; inherit (pkgs) runCommand licensure; } {
+          inherit system;
+          nixosUses = (import ../known.nix).nixos;
+        }) usable;
       in
       pkgs.runCommand "unrun.json"
         {
           nativeBuildInputs = [ pkgs.jq ];
           closure = "${pkgs.closureInfo { rootPaths = [ system.config.system.build.toplevel ]; }}/store-paths";
           # By their store paths alone, so that none of them is built.
-          known = lib.concatMapStrings (pkg: "${nameOf pkg} ${lib.concatMapStringsSep " " (output: builtins.unsafeDiscardStringContext pkg.${output}.outPath) (pkg.outputs or [ "out" ])}\n") known;
+          known = lib.concatMapStrings (pkg: "${nameOf pkg} ${lib.concatMapStringsSep " " (output: builtins.unsafeDiscardStringContext pkg.${output}.outPath) (pkg.outputs or [ "out" ])}\n") usable;
           passAsFile = [ "known" ];
         } ''
         while read -r name paths; do

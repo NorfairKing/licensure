@@ -71,8 +71,8 @@
   # What licensure knows that licenses it does not know of ask, for those
   # the policy does not declare. [ref:Known]
 , knownLicenseTerms ? (import ./known.nix).licenseTerms
-  # Packages that a NixOS system runs but that only its own .drv files lead
-  # to. [ref:Known]
+  # Packages that a NixOS system can hold but that no package walked takes as
+  # an input, as nix/nixos.nix takes them. [ref:Known]
 , knownNixos ? (import ./known.nix).nixos
 }:
 let

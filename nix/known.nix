@@ -931,10 +931,17 @@ in
   });
 
   licenseTerms = import ./known/license-terms.nix;
-  # Packages that what NixOS makes of its modules runs, by the path of the
-  # attribute of nixpkgs that builds each, which nothing outside the .drv files
-  # of what it makes leads to, such as those nixos-generate-config runs.
+  # Packages that a NixOS system can hold but that no package walked takes as
+  # an input, by the path of the attribute of nixpkgs that builds each, or as
+  # a function from nixpkgs to a list of them.
+  # Most are what NixOS makes of its modules runs, which nothing outside the
+  # .drv files of what it makes leads to, such as those nixos-generate-config
+  # runs.
   nixos = [
+    # GNU patch, one of NixOS's core packages, is built with an ed of stdenv's
+    # bootstrap and splices its store path into itself, so a system holds
+    # that ed, though the walk finds it only as a tool.
+    (pkgs: builtins.filter (input: (input.pname or null) == "ed") pkgs.gnupatch.nativeBuildInputs)
     "bcachefs-tools"
     "btrfs-progs"
     "dejavu_fonts.minimal"
