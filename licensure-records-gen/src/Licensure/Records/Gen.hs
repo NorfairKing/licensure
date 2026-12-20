@@ -3,20 +3,18 @@
 -- | Generators of what licensure-records writes.
 module Licensure.Records.Gen () where
 
-import Data.GenValidity (GenValid (..), genValidStructurally, genValidStructurallyWithoutExtraChecking, shrinkValidStructurally, shrinkValidStructurallyWithoutExtraFiltering)
+import Data.GenValidity (GenValid (..), genValidStructurallyWithoutExtraChecking, shrinkValidStructurallyWithoutExtraFiltering)
 import Data.GenValidity.Text ()
 import Licensure.Records
 import Licensure.Records.Fingerprint
 
 instance GenValid Record where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 -- | Filters by validity, because only a file whose mode changed can keep its
 -- contents.
-instance GenValid ChangedFile where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid ChangedFile
 
 instance GenValid ContentsChange where
   genValid = genValidStructurallyWithoutExtraChecking
@@ -24,9 +22,7 @@ instance GenValid ContentsChange where
 
 -- | Filters by validity, because a mode that switched differs from what it
 -- was.
-instance GenValid ModeChange where
-  genValid = genValidStructurally
-  shrinkValid = shrinkValidStructurally
+instance GenValid ModeChange
 
 instance GenValid Executable where
   genValid = genValidStructurallyWithoutExtraChecking
