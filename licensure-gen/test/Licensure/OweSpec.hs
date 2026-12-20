@@ -2,6 +2,7 @@
 
 module Licensure.OweSpec (spec) where
 
+import Autodocodec (eitherDecodeJSONViaCodec)
 import Control.Applicative ((<|>))
 import Control.Monad (void)
 import Data.List.NonEmpty (NonEmpty (..))
@@ -1067,6 +1068,21 @@ spec = do
                   }
               ]
           )
+
+    it "owes those a service is to the notice of an extra part it serves them, such as a web asset their browsers receive, because a part it serves is given to them" $
+      case eitherDecodeJSONViaCodec "{\"name\":\"bulma\",\"version\":\"1.0.4\",\"licenses\":[\"MIT\"],\"use\":\"served\"}" of
+        Left err -> expectationFailure err
+        Right served ->
+          fmap
+            (map owedPartOwedTo . unObligations)
+            ( run
+                emptyManifest
+                  { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService},
+                    manifestExtraParts = [served]
+                  }
+                noInputs
+            )
+            `shouldBe` Right [Map.singleton "visitors" [ObligationShown ShownNotice]]
 
     it "ships a part in the closure that holds a shared library but that nothing distributed links against or loads" $
       alone
