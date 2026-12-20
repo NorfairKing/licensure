@@ -696,17 +696,13 @@ spec = do
 
   describe "renderLoadProblem" $
     it "says what the dynamic loader cannot load, and where it looked" $
-      map
-        renderLoadProblem
-        [ LoadProblemUnreadable [absfile|/nix/store/h-app/bin/app|] (ElfReadErrorDynamicSection "no dynamic section"),
-          LoadProblemUnreadable [absfile|/nix/store/h-app/bin/app|] (ElfReadErrorProgramHeaders "no program headers"),
-          LoadProblemNotLoadable [absfile|/nix/store/h-app/bin/app|],
-          LoadProblemNotFound [absfile|/nix/store/h-app/bin/app|] "libGL.so.1" "/nix/store/h-a/lib:",
-          LoadProblemInterpreterNotFound [absfile|/nix/store/h-app/bin/app|] "/lib64/ld-linux-x86-64.so.2"
-        ]
-        `shouldBe` [ "readelf could not read /nix/store/h-app/bin/app so what it makes the dynamic loader load cannot be found: no dynamic section",
-                     "readelf could not read /nix/store/h-app/bin/app so what it makes the dynamic loader load cannot be found: no program headers",
-                     "/nix/store/h-app/bin/app is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load.",
-                     "/nix/store/h-app/bin/app needs libGL.so.1, which is in none of: /nix/store/h-a/lib:. If the system it runs on provides it, say why in systemLibraries.\"libGL.so.1\".",
-                     "/nix/store/h-app/bin/app has the program interpreter /lib64/ld-linux-x86-64.so.2, which is not a file of the runtime closure. If the system it runs on provides it, say why in systemLibraries.\"ld-linux-x86-64.so.2\"."
-                   ]
+      pureGoldenStringFile "test_resources/loader/load-problems.txt" $
+        unlines $
+          map
+            renderLoadProblem
+            [ LoadProblemUnreadable [absfile|/nix/store/h-app/bin/app|] (ElfReadErrorDynamicSection "no dynamic section"),
+              LoadProblemUnreadable [absfile|/nix/store/h-app/bin/app|] (ElfReadErrorProgramHeaders "no program headers"),
+              LoadProblemNotLoadable [absfile|/nix/store/h-app/bin/app|],
+              LoadProblemNotFound [absfile|/nix/store/h-app/bin/app|] "libGL.so.1" "/nix/store/h-a/lib:",
+              LoadProblemInterpreterNotFound [absfile|/nix/store/h-app/bin/app|] "/lib64/ld-linux-x86-64.so.2"
+            ]

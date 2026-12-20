@@ -1,0 +1,13 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  exposed-modules: A
+test-suite t
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  c-sources: test.c
+benchmark b
+  type: exitcode-stdio-1.0
+  main-is: Bench.hs
+  c-sources: bench.c

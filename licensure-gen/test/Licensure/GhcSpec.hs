@@ -30,10 +30,16 @@ spec = do
             }
 
     it "says why it cannot read what is not a unit" $
-      parseUnit "version: not a version\n" `shouldBe` Left (UnitErrorUnparseable (".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n" :| []))
+      goldenStringFile "test_resources/ghc/unparseable-error.txt" $ do
+        contents <- SB.readFile "test_resources/ghc/unparseable.conf"
+        case parseUnit contents of
+          Left (UnitErrorUnparseable (err :| [])) -> pure err
+          Left (UnitErrorUnparseable errors) -> expectationFailure (unwords ["Expected one reason, but got:", show errors])
+          Right unit -> expectationFailure (unwords ["Expected no unit, but got:", show unit])
 
-    it "reads a license of the names Cabal had before SPDX" $
-      parseUnit "name: a\nversion: 1\nid: a-1\nlicense: GPL\n"
+    it "reads a license of the names Cabal had before SPDX" $ do
+      contents <- SB.readFile "test_resources/ghc/gpl.conf"
+      parseUnit contents
         `shouldBe` Right
           Unit
             { unitId = "a-1",

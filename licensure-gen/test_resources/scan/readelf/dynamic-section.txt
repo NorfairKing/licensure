@@ -1,0 +1,8 @@
+Dynamic section at offset 0x2d88 contains 28 entries:
+  Tag        Type                         Name/Value
+ 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]
+ 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]
+ 0x0000000000000001 (NEEDED)             Shared library: unbracketed
+ 0x000000000000000e (SONAME)             Library soname: [libapp.so.1]
+ 0x000000000000000f (RPATH)              Library rpath: [/old]
+ 0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/h-z/lib:$ORIGIN/../lib]

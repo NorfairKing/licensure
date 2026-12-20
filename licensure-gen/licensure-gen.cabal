@@ -22,8 +22,20 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/cabal/every-flag.cabal
+    test_resources/cabal/executables.cabal
+    test_resources/cabal/foreign-libraries.cabal
+    test_resources/cabal/includes.c
+    test_resources/cabal/no-foreign.cabal
+    test_resources/cabal/not-utf8.cabal
+    test_resources/cabal/outside.cabal
+    test_resources/cabal/programs-only.cabal
+    test_resources/cabal/shared.cabal
+    test_resources/cabal/tests-and-benchmarks.cabal
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
+    test_resources/derivation/fetchurl.drv
+    test_resources/derivation/greeting.drv
     test_resources/documentation.txt
     test_resources/enum-codecs.txt
     test_resources/fulfil-problems.txt
@@ -32,8 +44,11 @@ extra-source-files:
     test_resources/fulfilments-invalid/notice-file-absolute.json
     test_resources/fulfilments-invalid/spdx-dir-relative.json
     test_resources/fulfilments/full.json
+    test_resources/ghc/gpl.conf
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
+    test_resources/ghc/unparseable-error.txt
+    test_resources/ghc/unparseable.conf
     test_resources/license-building-blocks.txt
     test_resources/license-combinations.txt
     test_resources/license-expressions.txt
@@ -51,6 +66,7 @@ extra-source-files:
     test_resources/licenses-invalid/text-not-a-string.json
     test_resources/licenses/empty.json
     test_resources/licenses/example.json
+    test_resources/loader/load-problems.txt
     test_resources/manifest-invalid-error/act-to-nobody.txt
     test_resources/manifest-invalid-error/act-to-unknown-audience.txt
     test_resources/manifest-invalid-error/no-acts.txt
@@ -74,6 +90,38 @@ extra-source-files:
     test_resources/owe-problems.txt
     test_resources/policy/example.json
     test_resources/problem-scopes.txt
+    test_resources/scan/archive-links/etc/libz.a
+    test_resources/scan/archive-links/store/h-y/liby.a
+    test_resources/scan/file-links/etc/z
+    test_resources/scan/file-links/store/h-x/bin/x
+    test_resources/scan/file-links/store/h-y/y
+    test_resources/scan/file-store-path/store/h-x
+    test_resources/scan/holds-static-archive/store/h-archives/lib/a/libx.so
+    test_resources/scan/holds-static-archive/store/h-archives/lib/b/deeper/libx.a
+    test_resources/scan/holds-static-archive/store/h-rlibs/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-0123.rlib
+    test_resources/scan/holds-static-archive/store/h-shared/lib/a.txt
+    test_resources/scan/holds-static-archive/store/h-shared/lib/libx.so
+    test_resources/scan/read-kind/not-executable
+    test_resources/scan/read-kind/program
+    test_resources/scan/read-kind/script
+    test_resources/scan/readelf/32-bit-headers.txt
+    test_resources/scan/readelf/archive-headers.txt
+    test_resources/scan/readelf/dynamic-section.txt
+    test_resources/scan/readelf/headers.txt
+    test_resources/scan/static-archives/store/h-archive/lib/libx.a
+    test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib
+    test_resources/scan/store-path-file/store/h-libx.a
+    test_resources/unpack/extractions.json
+    test_resources/unpack/hard-link/tree/a-1/doc/COPYING
+    test_resources/unpack/link-sources/sources/h-a-1/doc/COPYING
+    test_resources/unpack/links-in-turn/tree/a-1/doc/COPYRIGHT
+    test_resources/unpack/links-in-turn/tree/a-1/doc/real/COPYING
+    test_resources/unpack/named-files/tree/a-1/doc/COPYING
+    test_resources/unpack/named-files/tree/doc/COPYING
+    test_resources/unpack/read-archive/store/h-a-1.whl
+    test_resources/unpack/top-links/tree/doc/deep/manual/index.html
+    test_resources/unpack/top-links/tree/doc/real/COPYING
+    test_resources/unpack/top-links/tree/doc/real/LICENSE
     test_resources/whole-grants.txt
 
 source-repository head

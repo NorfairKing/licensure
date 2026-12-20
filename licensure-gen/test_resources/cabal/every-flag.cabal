@@ -1,0 +1,19 @@
+cabal-version: 3.0
+name: a
+version: 1
+flag fast
+  default: False
+library
+  exposed-modules: A
+  c-sources: cbits/a.c
+  cxx-sources: cbits/b.cc
+  asm-sources: cbits/c.S
+  cmm-sources: cbits/d.cmm
+  include-dirs: include
+  includes: a.h
+  install-includes: b.h
+  if flag(fast)
+    c-sources: cbits/fast.c
+library internal
+  c-sources: cbits/internal.c
+  include-dirs: internal
