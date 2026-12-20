@@ -54,9 +54,11 @@ executables:
   licensure:
     main: Main.hs
     source-dirs: app/
+    # No -with-rtsopts=-N: Nix runs many of these at once, one per derivation,
+    # and a capability per core each would only add garbage collector threads,
+    # as it does nothing concurrently.
     ghc-options:
     - -threaded
     - -rtsopts
-    - -with-rtsopts=-N
     dependencies:
     - licensure
