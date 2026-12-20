@@ -28,6 +28,7 @@ module Licensure.Fulfil
     noticeComment,
     LicenseFilesChoice (..),
     licenseText,
+    choiceUnneeded,
     isLicenseFile,
     isBelowRoot,
   )
@@ -207,17 +208,16 @@ fulfilPart inputs date (fulfilment, user) part =
           Just contents -> case decodeFile name (unStorePath file) contents of
             Left problem -> Left [problem]
             Right text -> Right (Just text)
-        Nothing ->
-          let chosen = case (map unSourcePath <$> fulfilmentLicenseFiles fulfilment, namedForChosen) of
-                (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
-                (files, _) -> licenseText name choice files excluded sourceFiles
-           in case noticeOrigin user of
-                OriginUser -> chosen
-                -- What licensure knows may be about another version of the
-                -- part, which needed a choice where this one needs none.
-                OriginKnown -> case chosen of
-                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name LicenseFilesChoiceIfSeveral Nothing [] sourceFiles
-                  _ -> chosen
+        Nothing -> case (map unSourcePath <$> fulfilmentLicenseFiles fulfilment, namedForChosen) of
+          (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
+          (Just files, _)
+            -- What licensure knows may be about another version of the
+            -- part, which needed a choice, of files this one may not hold,
+            -- where this one needs none.
+            | OriginKnown <- noticeOrigin user,
+              choiceUnneeded choice (filter (`elem` map fst sourceFiles) files) excluded sourceFiles ->
+                licenseText name LicenseFilesChoiceIfSeveral Nothing [] sourceFiles
+          (files, _) -> licenseText name choice files excluded sourceFiles
       excludedProblems =
         [ FulfilProblemExcludedMissing name file
         | OriginUser <- [noticeOrigin user],
@@ -484,36 +484,52 @@ data LicenseFilesChoice
 -- only where it is chosen, and makes the choice needed.
 licenseText :: PartName -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
 licenseText name choice chosenFiles excluded sourceFiles =
-  let rootFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file)]
-      candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
+  let candidateFiles = candidateLicenseFiles excluded sourceFiles
       candidates = map fst candidateFiles
-      contentsOf :: Text -> Maybe SB.ByteString
-      contentsOf file = lookup file sourceFiles
-      distinct = map fst (nubOrdOn (essence . snd) candidateFiles)
-      textOf :: [Text] -> Either [FulfilProblem] (Maybe Text)
+      textOf :: [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
       textOf files =
-        case partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (decodeFile name file) (contentsOf file) | file <- files] of
+        case partitionEithers [decodeFile name file contents | (file, contents) <- files] of
           ([], []) -> Right Nothing
           ([], text : texts) -> Right (Just (blankLineApart (text :| texts)))
           (problems, _) -> Left problems
    in case chosenFiles of
-        Nothing -> case (choice, distinct) of
+        Nothing -> case (choice, nubOrdOn (essence . snd) candidateFiles) of
           (_, []) -> Right Nothing
           (LicenseFilesChoiceAlways, _ : _) -> Left [FulfilProblemChoiceNeeded name candidates]
           (LicenseFilesChoiceIfSeveral, [file]) -> textOf [file]
           (LicenseFilesChoiceIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && all (`elem` candidates) (filter (`elem` map fst rootFiles) chosen) && not (any (`elem` map fst rootFiles) excluded) && not (any isBelowRoot chosen) -> Left [FulfilProblemChoiceUnneeded name]
+          | choiceUnneeded choice chosen excluded sourceFiles -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
-              let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
+              let (missing, found) = partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (Right . (,) file) (lookup file sourceFiles) | file <- chosen]
+                  chosenEssences = Set.fromList (map (essence . snd) found)
                   unchosen =
                     [ FulfilProblemUnchosen name file
                     | (file, contents) <- candidateFiles,
                       essence contents `Set.notMember` chosenEssences
                     ]
-               in case unchosen of
-                    [] -> textOf chosen
-                    _ -> Left unchosen
+               in case unchosen ++ missing of
+                    [] -> textOf found
+                    problems -> Left problems
+
+-- | Whether a choice of license files changes nothing: one file can be
+-- assumed to be the notice, the root of the source holds at most one license
+-- file up to its whitespace and digits, the choice is of such files alone,
+-- and nothing at the root is excluded.
+-- A chosen file that is not there makes the choice needed, so that a
+-- misspelt one is reported as missing rather than as a choice that can go.
+choiceUnneeded :: LicenseFilesChoice -> [Text] -> [Text] -> [(Text, SB.ByteString)] -> Bool
+choiceUnneeded choice chosen excluded sourceFiles =
+  let candidateFiles = candidateLicenseFiles excluded sourceFiles
+   in choice == LicenseFilesChoiceIfSeveral
+        && length (nubOrdOn (essence . snd) candidateFiles) <= 1
+        && all (`elem` map fst candidateFiles) chosen
+        && not (any (`elem` [file | (file, _) <- sourceFiles, not (isBelowRoot file)]) excluded)
+
+-- | The license files at the root of a source that are not excluded, with
+-- their contents.
+candidateLicenseFiles :: [Text] -> [(Text, SB.ByteString)] -> [(Text, SB.ByteString)]
+candidateLicenseFiles excluded sourceFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file), isLicenseFile file, file `notElem` excluded]
 
 -- | Texts one after the other, with a blank line between each and the next,
 -- so that a reader can tell where one license file ends and the next begins.

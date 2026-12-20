@@ -138,9 +138,13 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
         `shouldBe` Left [FulfilProblemChoiceUnneeded "a"]
 
-    it "says a license file is neither chosen nor excluded before it says a chosen one is missing" $
+    it "says a license file is neither chosen nor excluded, and then that a chosen one is missing" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["NOTICE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two"), ("README", "three")]
-        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE"]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE", FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE"]]
+
+    it "says a misspelt chosen file is missing, rather than that the choice can go, where the one license file is not chosen" $
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENCE"]) [] [("LICENSE", "one")]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE", FulfilProblemChoiceMissing "a" "LICENCE" ["LICENSE"]]
 
     it "says when a chosen file is not there, though every license file is chosen" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
@@ -153,6 +157,18 @@ spec = do
     it "refuses a license file that is not UTF-8" $
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
         `shouldBe` Left [FulfilProblemNotUtf8 "a" "LICENSE"]
+
+  describe "choiceUnneeded" $
+    it "takes a choice to be unneeded only where one file can be assumed, the root holds one license file, the choice is of it and nothing at the root is excluded" $
+      [ choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] [] [("LICENSE", "one"), ("COPYING", "one"), ("doc/COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceAlways ["LICENSE"] [] [("LICENSE", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] [] [("LICENSE", "one"), ("COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENCE"] [] [("LICENSE", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["doc/COPYING"] [] [("LICENSE", "one"), ("doc/COPYING", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["doc/COPYING"] [("LICENSE", "one"), ("doc/COPYING", "two")]
+      ]
+        `shouldBe` [True, False, False, False, False, False, True]
 
   describe "fulfil" $ do
     let noInputs =
@@ -735,7 +751,7 @@ spec = do
         (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
-        `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE"]
+        `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE", FulfilProblemChoiceMissing "k" "COPYING.LIB" ["COPYING", "LICENSE"]]
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
