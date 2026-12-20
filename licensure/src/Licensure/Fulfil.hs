@@ -21,6 +21,10 @@ module Licensure.Fulfil
     RecordedChanges (..),
     fulfil,
     fulfilmentFor,
+    otherChoiceFiles,
+    filesNamedForChosen,
+    sourcesComingAlong,
+    builtFromSources,
     overridesLicenses,
     FulfilProblem (..),
     renderFulfilProblem,
@@ -176,29 +180,9 @@ fulfilPart inputs date (fulfilment, user) part =
         if length (owedPartLicenses part) > 1 || any (overridesLicenses . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
           else LicenseFilesChoiceIfSeveral
-      -- Where its licenses left a choice, a license file named only for
-      -- licenses it is not used under is the text of another choice.
-      otherChoices =
-        [ file
-        | Just chosenFrom <- [owedPartChosenFrom part],
-          file <- Map.keys (sourceRootFiles source),
-          let namedFor = licensesNamedBy file,
-          any (`elem` expressionLeaves chosenFrom) namedFor,
-          not (any (`elem` owedPartLicenses part) namedFor)
-        ]
-      -- Where its licenses left a choice, every license file at its root
-      -- that is not excluded is named for a license it is used under, and
-      -- every license it is used under has such a file, those files are its
-      -- notice without anyone choosing them.
-      namedForChosen =
-        case [file | file <- Map.keys (sourceRootFiles source), isLicenseFile file, file `notElem` excluded] of
-          files@(_ : _)
-            | isJust (owedPartChosenFrom part),
-              all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
-              all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
-                Just files
-          _ -> Nothing
-      excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoices
+      rootFiles = Map.keys (sourceRootFiles source)
+      excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoiceFiles part rootFiles
+      namedForChosen = filesNamedForChosen part excluded rootFiles
       -- The files at its root, and those below it that its fulfilment, or that
       -- of the code of others it holds, names.
       sourceFiles = Map.toList (sourceRootFiles source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
@@ -231,27 +215,7 @@ fulfilPart inputs date (fulfilment, user) part =
         Left _ -> PartNoticeFound
         Right Nothing -> PartNoticeNone
         Right (Just _) -> PartNoticeFound
-      -- What nixpkgs builds a part from is all of its source, because
-      -- nixpkgs bootstraps itself from source.
-      builtFrom = case owedPartSources part of
-        [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-        paths ->
-          let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record (fulfilInputsChanges inputs)], not (null (editedFiles recorded))]
-           in if all (editsShown . snd) edited
-                then Right (map unStorePath (paths ++ map fst edited))
-                else Left [FulfilProblemEditsUnshown name]
-      sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
-        (False, Nothing) -> Right []
-        (False, Just _) -> case fulfilmentSources user of
-          Just _ -> Left [FulfilProblemSourcesUnneeded name]
-          Nothing -> Right []
-        (True, Nothing) -> builtFrom
-        (True, Just sources) -> case sourcesFulfilmentPaths sources of
-          Just paths@(_ : _) -> Right (map unStorePath paths)
-          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          Nothing -> case (fulfilmentSources user, owedPartSources part) of
-            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
-            _ -> builtFrom
+      sourcesResult = sourcesComingAlong (fulfilInputsChanges inputs) (fulfilment, user) part
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -271,6 +235,72 @@ fulfilPart inputs date (fulfilment, user) part =
                 partChanges = changes
               }
         (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
+
+-- | Where a part's licenses left a choice, the files at the root of its
+-- source named only for licenses it is not used under, which are the texts
+-- of another choice.
+otherChoiceFiles :: OwedPart -> [Text] -> [Text]
+otherChoiceFiles part rootFiles =
+  [ file
+  | Just chosenFrom <- [owedPartChosenFrom part],
+    file <- rootFiles,
+    let namedFor = licensesNamedBy file,
+    any (`elem` expressionLeaves chosenFrom) namedFor,
+    not (any (`elem` owedPartLicenses part) namedFor)
+  ]
+
+-- | Where a part's licenses left a choice, every license file at the root of
+-- its source that is not excluded is named for a license it is used under,
+-- and every license it is used under has such a file, those files, which are
+-- its notice without anyone choosing them.
+filesNamedForChosen :: OwedPart -> [Text] -> [Text] -> Maybe [Text]
+filesNamedForChosen part excluded rootFiles =
+  case [file | file <- rootFiles, isLicenseFile file, file `notElem` excluded] of
+    [] -> Nothing
+    files
+      | isJust (owedPartChosenFrom part),
+        all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
+        all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
+          Just files
+      | otherwise -> Nothing
+
+-- | The sources that come along with a part, given the records of changes by
+-- their store paths, the fulfilment in effect for it and the user's own:
+-- none where it owes none, the paths a fulfilment gives, or else what
+-- nixpkgs builds it from.
+-- An entry of the user's that gives sources a part does not owe, or that
+-- only says why what nixpkgs builds it from is all of it, is stale.
+sourcesComingAlong :: Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Text]
+sourcesComingAlong changes (fulfilment, user) part =
+  let name = owedPartName part
+   in case (owesSource part, fulfilmentSources fulfilment) of
+        (False, Nothing) -> Right []
+        (False, Just _) -> case fulfilmentSources user of
+          Just _ -> Left [FulfilProblemSourcesUnneeded name]
+          Nothing -> Right []
+        (True, Nothing) -> builtFromSources changes part
+        (True, Just sources) -> case sourcesFulfilmentPaths sources of
+          Just paths@(_ : _) -> Right (map unStorePath paths)
+          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          Nothing -> case (fulfilmentSources user, owedPartSources part) of
+            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
+            (Just _, []) -> builtFromSources changes part
+            (Nothing, _) -> builtFromSources changes part
+
+-- | What nixpkgs builds a part from, which is all of its source, because
+-- nixpkgs bootstraps itself from source, with each record of the changes its
+-- build made without a patch, given the records by their store paths.
+-- Where a record cannot show how such a change was made, those are not all
+-- of its source.
+builtFromSources :: Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Text]
+builtFromSources changes part =
+  case owedPartSources part of
+    [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
+    paths ->
+      let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
+       in if all (editsShown . snd) edited
+            then Right (map unStorePath (paths ++ map fst edited))
+            else Left [FulfilProblemEditsUnshown (owedPartName part)]
 
 -- | Whether what an override decided replaced the licenses of a part, so that
 -- no one license file of its source can be assumed to be their notice.
