@@ -639,3 +639,15 @@ It does not check:
 It takes the licenses nixpkgs or an entry gives a part to be all of them, so
 code that carries a notice its license names nowhere, such as MPL 2.0's
 Exhibit B, is held to its license only once an entry says so.
+
+## Development
+
+Each promise this README makes, of what licensure refuses, owes, lists or
+shows, is to have tests that say it in their descriptions and are written from
+this README and the texts of the licenses, rather than from how licensure
+works out the answer.
+They cover the side a false pass would hide: what licensure must refuse, and
+what it must owe or show.
+Most are in the test suite of `licensure-gen`, and those only a build can
+show are failures or results in `nix/e2e`.
+A change that makes a new promise here adds tests of it.

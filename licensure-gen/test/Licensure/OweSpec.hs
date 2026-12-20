@@ -5,6 +5,7 @@ module Licensure.OweSpec (spec) where
 import Autodocodec (eitherDecodeJSONViaCodec)
 import Control.Applicative ((<|>))
 import Control.Monad (void)
+import Data.Either (isLeft)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
@@ -5916,3 +5917,141 @@ spec = do
                   }
               ]
           )
+
+    -- What the README promises, each written from the README and the texts
+    -- of the licenses rather than from how licensure derives it, with the
+    -- side a false pass would hide.
+    describe "as the README promises" $ do
+      -- A part under MIT, used each way a package found can be.
+      let usedEach :: [(Section, Manifest, OweInputs)]
+          usedEach =
+            [ (SectionStatic, emptyManifest {manifestPackages = [static "mit"]}, noInputs),
+              ( SectionDynamic,
+                emptyManifest {manifestPackages = [package "mit" "1" [ExpressionLeaf LicenseNameMIT]]},
+                noInputs
+                  { oweInputsClosure = [StorePath "/nix/store/h-mit-1"],
+                    oweInputsLinked = Set.singleton (StorePath "/nix/store/h-mit-1")
+                  }
+              ),
+              ( SectionShipped,
+                emptyManifest {manifestPackages = [package "mit" "1" [ExpressionLeaf LicenseNameMIT]]},
+                noInputs {oweInputsClosure = [StorePath "/nix/store/h-mit-1"]}
+              )
+            ]
+      let withAudience :: Audience -> Manifest -> Manifest
+          withAudience audience manifest = manifest {manifestAudiences = Map.singleton "recipients" audience}
+
+      it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it" $
+        forAllValid $ \audience ->
+          map (\(_, manifest, inputs) -> run (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
+            `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
+
+      it "takes an extra part that is shipped or embedded to be in both forms" $
+        forAllValid $ \audience ->
+          [ fmap (map owedPartForm . unObligations) (run (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
+          | use <- [SectionShipped, SectionEmbedded]
+          ]
+            `shouldBe` [Right [FormBoth], Right [FormBoth]]
+
+      it "refuses a part that states no license in what an act runs, though an override says those it is run for never interact with it" $
+        run
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
+              manifestPackages = [package "unlicensed" "1" []],
+              manifestParts = Map.singleton "unlicensed" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "No one uses it over a network.")}
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-unlicensed-1"]}
+          `shouldBe` Left [OweProblemUnlicensed "unlicensed"]
+
+      it "takes a license with an exception that the exception's text is not about, such as MIT WITH GCC-exception-3.1, to be one licensure does not know, which permits nothing until it is declared" $ do
+        let mitWithGcc = LicenseNameWith LicenseNameMIT ExceptionNameGCC31
+        let manifest = emptyManifest {manifestPackages = [(static "excepted") {packageLicenses = [ExpressionLeaf mitWithGcc]}]}
+        run manifest noInputs
+          `shouldBe` Left [OweProblemForbidden "excepted" Nothing "recipients" mitWithGcc (ActRun :| [ActConvey, ActCombine])]
+        run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "MIT WITH GCC-exception-3.1" (LicenseTerms AsksNotice "It asks that its notice be kept.")}} noInputs
+          `shouldBe` Right (Obligations [owed "excepted" "1" SectionStatic [mitWithGcc] [ObligationShown ShownNotice]])
+
+      it "checks what licenses ask of advertising, so that a part under the original BSD license in what an act runs for those it advertises to is refused until how its advertising acknowledges it is declared" $
+        run
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService, audienceAdvertising = AdvertisingDone},
+              manifestPackages = [package "bsd4" "1" [ExpressionLeaf LicenseNameBSD4Clause]]
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-bsd4-1"]}
+          `shouldBe` Left
+            [ OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
+              OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)) UnmetUndeclared
+            ]
+
+      it "gives every extra part to every audience in the to of every act, so that one embedded, such as a web asset a service sends, owes its notice to those a service is run for as much as to those given copies" $
+        forAllValid $ \audience ->
+          run (withAudience audience emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]}) noInputs
+            `shouldBe` Right
+              ( Obligations
+                  [ OwedPart
+                      { owedPartName = "asset",
+                        owedPartVersion = "1",
+                        owedPartUse = SectionEmbedded,
+                        owedPartForm = FormBoth,
+                        owedPartLicenses = [LicenseNameMIT],
+                        owedPartChosenFrom = Nothing,
+                        owedPartSource = Nothing,
+                        owedPartSources = [],
+                        owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                        owedPartChanges = [],
+                        owedPartVendored = [],
+                        owedPartLaterVersions = [],
+                        owedPartOverridden = []
+                      }
+                  ]
+              )
+
+      it "refuses a part under a license not declared, which permits nothing, however it is used and whoever it is for, whatever an override of its obligations waives, as an override waives only what it says" $
+        forAllValid $ \audience ->
+          forAllValid $ \obligationsOverride ->
+            let unfree = ExpressionLeaf (LicenseNameOther "LicenseRef-Unfree")
+                used =
+                  [ (withAudience audience emptyManifest {manifestPackages = [(static "unfree") {packageLicenses = [unfree]}]}, noInputs),
+                    (withAudience audience emptyManifest {manifestPackages = [package "unfree" "1" [unfree]]}, noInputs {oweInputsClosure = [StorePath "/nix/store/h-unfree-1"]})
+                  ]
+                overridden manifest = manifest {manifestParts = Map.singleton "unfree" emptyPartOverride {partOverrideObligations = Just obligationsOverride}}
+             in [(isLeft (run manifest inputs), run (overridden manifest) inputs) | (manifest, inputs) <- used]
+                  `shouldBe` [(True, run manifest inputs) | (manifest, inputs) <- used]
+
+      it "refuses a part under a license not declared in what an act runs, though an override says those it is run for never interact with it, as running it needs a permission that license does not give" $
+        run
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
+              manifestPackages = [package "unfree" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Unfree")]],
+              manifestParts = Map.singleton "unfree" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "No one uses it over a network.")}
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-unfree-1"]}
+          `shouldBe` Left [OweProblemForbidden "unfree" Nothing "recipients" (LicenseNameOther "LicenseRef-Unfree") (ActRun :| [])]
+
+      it "lists in laterVersions the later version of a part's license whose obligations it owes, where the whole may be offered only under it, whatever an override of its other obligations waives" $
+        let manifestWaiving :: Maybe ObligationsOverride -> Manifest
+            manifestWaiving waiver =
+              emptyManifest
+                { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                  manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                        { packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven
+                        },
+                      (static "gpl-or-later") {packageLicenses = [ExpressionLeaf LicenseNameGPL2OrLater]},
+                      (static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}
+                    ],
+                  manifestParts = maybe Map.empty (\obligationsOverride -> Map.singleton "gpl-or-later" emptyPartOverride {partOverrideObligations = Just obligationsOverride}) waiver
+                }
+         in [ fmap
+                (\obligations -> [(owedPartName part, owedPartLaterVersions part) | part <- unObligations obligations])
+                (run (manifestWaiving waiver) noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]})
+            | waiver <-
+                [ Nothing,
+                  Just (ObligationsOverride (Just Waived) Nothing Nothing "Its notice is shown elsewhere."),
+                  Just (ObligationsOverride Nothing Nothing (Just Waived) "No one uses it over a network.")
+                ]
+            ]
+              `shouldBe` replicate 3 (Right [("apache", []), ("gpl-or-later", [LicenseNameGPL3Only])])

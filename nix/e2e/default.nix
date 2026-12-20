@@ -306,11 +306,11 @@ let
     inherit obligations;
   };
 
-  # Only a script that runs a Rust program of others is distributed, which
-  # ships that program with the crates compiled into it.
-  rustWrapped = obligationsOf {
-    packages = [ (pkgs.writeShellScriptBin "rg-wrapper" "exec ${pkgs.ripgrep}/bin/rg \"$@\"") ];
-    extraRoots = [ pkgs.ripgrep pkgs.runtimeShellPackage ];
+  # Only a script that runs the given ripgrep, a Rust program of others, is
+  # distributed, which ships that program with the crates compiled into it.
+  rustWrappedOf = ripgrep: obligationsOf {
+    packages = [ (pkgs.writeShellScriptBin "rg-wrapper" "exec ${ripgrep}/bin/rg \"$@\"") ];
+    extraRoots = [ ripgrep pkgs.runtimeShellPackage ];
     without = [ "libstatic" "libdynamic" "tool" ];
     # What is ours is a script, which nothing is compiled into and which
     # loads nothing.
@@ -586,8 +586,23 @@ let
     without = [ "libstatic" "libdynamic" "tool" ];
   };
 
+  # What a stage logs and the code it exits with, as files of what it builds,
+  # whether it fails or not.
+  # A stage that passes where it must refuse then fails only the check of it,
+  # rather than the build of every other check besides.
+  outcomeOf = stage: stage.overrideAttrs (old: {
+    name = "${old.name}-outcome";
+    buildCommand = ''
+      mkdir "$out"
+      status=0
+      out="$out/result" ${pkgs.runtimeShell} -e ${pkgs.writeText "stage.sh" old.buildCommand} > "$out/log" 2>&1 || status=$?
+      echo "$status" > "$out/exit"
+    '';
+  });
+
   # Inputs licensure must refuse.
-  # The failure log of each is kept, to assert what licensure says.
+  # The outcome of each is kept, to assert that licensure refuses it and what
+  # it says.
   failures = {
     # The program a system runs, which only its unit names, not listed in the
     # runs.packages of the act, though no package of nixpkgs is it.
@@ -676,6 +691,20 @@ let
         packages = [ app ];
         parts.tool = fixturePart // { use = { is = "shipped"; reason = "It is shipped."; }; };
       };
+    # A library the dynamic loader cannot find, and an override about
+    # nothing, which the first stage reports at once.
+    every-problem-at-once =
+      obligationsOf {
+        packages = [ appWithSystemLibrary ];
+        parts.nothing-like-it.licenses = [ "MIT" ];
+      };
+    # An extra root that no store path in the runtime closure is an output
+    # of, which changes nothing for the act.
+    stale-extra-root =
+      obligationsOf {
+        packages = [ app ];
+        extraRoots = [ tool libapache ];
+      };
   };
 
   # What licensure makes of the fixtures, each in a file named for the
@@ -698,7 +727,29 @@ let
         }).passthru.packages))));
     # The crates compiled into a Rust program of others that is shipped are
     # parts like any other library compiled into it.
-    "rust-of-others/obligations.json" = rustWrapped;
+    "rust-of-others/obligations.json" = rustWrappedOf pkgs.ripgrep;
+    # ripgrep, with a crate it vendors edited in its patch phase, through the
+    # copy of its vendored crates that nixpkgs' cargoSetupHook makes beside
+    # its source, as nixpkgs edits the crates of some Rust programs.
+    "cargo-deps-edited/obligations.json" = rustWrappedOf (pkgs.ripgrep.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        edited=$(find "$cargoDepsCopy" -path '*/memchr-*/src/lib.rs')
+        test -n "$edited"
+        for file in $edited; do
+          echo '// edited' >> "$file"
+        done
+      '';
+    }));
+    # The edited tool, spliced into the app and among what builds it, so that
+    # the walk finds it as a tool alone, though it is in the runtime closure.
+    "spliced-tool/obligations.json" = obligationsOf {
+      packages = [
+        ((mkApp { spliced = editedTool; }).overrideAttrs (old: {
+          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ editedTool ];
+        }))
+      ];
+      extraRoots = [ ];
+    };
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];
@@ -797,6 +848,7 @@ let
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
+      gives-and-runs = obligationsOf { acts.release = { gives = [ app ]; runs.packages = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
     }));
     # Whether the derivations licensure makes of a package, which are named
     # after it, depend on the very dependencies its builder fetches under the
@@ -809,6 +861,36 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
+    # The packages licensure knows NixOS's generated derivations can run that
+    # the system of runs/obligations.json does not hold, by name.
+    "runs/unrun.json" =
+      let
+        system = servingSystem (agplService true);
+        inherit (import ../derivations.nix) nameOf;
+        known = lib.concatMap
+          (attrPath:
+            let
+              found = builtins.tryEval (lib.attrByPath (lib.splitString "." attrPath) null system.pkgs);
+            in
+            lib.optional (found.success && found.value != null) found.value)
+          (import ../known.nix).nixos;
+      in
+      pkgs.runCommand "unrun.json"
+        {
+          nativeBuildInputs = [ pkgs.jq ];
+          closure = "${pkgs.closureInfo { rootPaths = [ system.config.system.build.toplevel ]; }}/store-paths";
+          # By their store paths alone, so that none of them is built.
+          known = lib.concatMapStrings (pkg: "${nameOf pkg} ${lib.concatMapStringsSep " " (output: builtins.unsafeDiscardStringContext pkg.${output}.outPath) (pkg.outputs or [ "out" ])}\n") known;
+          passAsFile = [ "known" ];
+        } ''
+        while read -r name paths; do
+          held=
+          for path in $paths; do
+            if grep -qxF "$path" "$closure"; then held=1; fi
+          done
+          if [ -z "$held" ]; then echo "$name"; fi
+        done < "$knownPath" | jq -R -s 'split("\n") | map(select(. != ""))' > "$out"
+      '';
     # The tool is spliced into the app, which the release act gives, and is
     # in no part of what the library act gives, though its entry says it is
     # compiled in.
@@ -850,7 +932,7 @@ let
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
     "dotted-source" = "${(pkgs.licensure.stages.obligations { acts.release = { gives = [ dotted ]; to = [ "recipients" ]; }; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
-  } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}.log" "${pkgs.testers.testBuildFailure drv}/testBuildFailure.log") failures);
+  } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}" (outcomeOf drv)) failures);
 
 in
 {

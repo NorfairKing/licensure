@@ -212,6 +212,18 @@ spec = do
                            ["--- /dev/null\n+++ b/$bin/bin/greet\n@@ -0,0 +1,2 @@\n+#!/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3/bin/sh\n+echo greet\n"]
                          )
 
+    it "reads the scripts of an output in the order of their paths, whatever order its directory lists them in, so that the record of its changes is reproducible" $
+      withSystemTempDir "late" $ \dir -> do
+        let names = map (: []) ['a' .. 'z']
+        ensureDir (dir </> [reldir|bin|])
+        forM_ (reverse names) $ \name -> do
+          file <- parseRelFile name
+          let script = dir </> [reldir|bin|] </> file
+          SB.writeFile (fromAbsFile script) "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
+          setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
+        map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "out" (dir </> [relfile|bin|])
+          `shouldReturn` [Text.pack (concat ["$out/", name]) | name <- names]
+
     it "takes the name of a script as the UTF-8 it is" $
       withSystemTempDir "late" $ \dir -> do
         ensureDir (dir </> [reldir|bin|])
