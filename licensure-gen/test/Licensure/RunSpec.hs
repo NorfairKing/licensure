@@ -11,6 +11,7 @@ import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Cargo
 import Licensure.Changes
@@ -35,10 +36,10 @@ spec =
     describe "gatherOweInputs" $ do
       it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source, and which of the records of how their sources change list a changed file" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let aRoot = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
         write (aRoot </> [relfile|a.cabal|]) "cabal-version: 2.4\nname: a\nversion: 1\nlibrary\n  exposed-modules: A\n  c-sources: cbits/a.c cbits/odd.x\n  include-dirs: include missing\n  install-includes: top.h absent.h\n"
         write (aRoot </> [relfile|cbits/odd.x|]) ""
@@ -60,8 +61,8 @@ spec =
         write (sourcesDir </> [relfile|h-n-src/README|]) "read me"
         write (sourcesDir </> [relfile|h-u-src/u.cabal|]) "\255"
         write (sourcesDir </> [relfile|h-c-src/c.cabal|]) "not read"
-        let programCabal :: String -> String
-            programCabal name = concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nexecutable ", name, "\n  main-is: Main.hs\n  c-sources: ", name, ".c\n"]
+        let programCabal :: String -> SB.ByteString
+            programCabal name = TE.encodeUtf8 (Text.pack (concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nexecutable ", name, "\n  main-is: Main.hs\n  c-sources: ", name, ".c\n"]))
         mapM_ (\(dir, name) -> write (sourcesDir </> dir </> [relfile|p.cabal|]) (programCabal name) >> write (sourcesDir </> dir </> [relfile|p.c|]) "") [([reldir|h-p-src|], "p"), ([reldir|h-q-src|], "p"), ([reldir|h-r-src|], "p")]
         let crateWithBuildScript = tmp </> [reldir|store/h-k|]
         write (crateWithBuildScript </> [relfile|Cargo.toml|]) ""
@@ -169,7 +170,7 @@ spec =
         let crateDir = tmp </> [reldir|store/h-k|]
         let names = ["k.C", "k.F", "k.F90", "k.c++", "k.cu", "k.cuh", "k.f", "k.f03", "k.f08", "k.f90", "k.f95", "k.for", "k.h++", "k.inl", "k.ipp", "k.m", "k.mm", "k.sx", "k.tcc", "k.tpp"]
         ensureDir (crateDir </> [reldir|csrc|])
-        mapM_ (\name -> writeFile (concat [fromAbsDir crateDir, "csrc/", name]) "") ("notes.txt" : names)
+        mapM_ (\name -> SB.writeFile (concat [fromAbsDir crateDir, "csrc/", name]) "") ("notes.txt" : names)
         let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir crateDir)))
         let manifest =
               emptyManifest
@@ -224,9 +225,9 @@ spec =
         let sourcesDir = tmp </> [reldir|sources|]
         let root = sourcesDir </> [reldir|h-mono-src|]
         ensureDir (root </> [reldir|sub/cbits|])
-        writeFile (fromAbsFile (root </> [relfile|root.cabal|])) "cabal-version: 2.4\nname: root\nversion: 1\nlibrary\n  exposed-modules: Root\n"
-        writeFile (fromAbsFile (root </> [relfile|sub/sub.cabal|])) "cabal-version: 2.4\nname: sub\nversion: 1\nlibrary\n  exposed-modules: Sub\n  c-sources: cbits/zlib.c\n"
-        writeFile (fromAbsFile (root </> [relfile|sub/cbits/zlib.c|])) ""
+        SB.writeFile (fromAbsFile (root </> [relfile|root.cabal|])) "cabal-version: 2.4\nname: root\nversion: 1\nlibrary\n  exposed-modules: Root\n"
+        SB.writeFile (fromAbsFile (root </> [relfile|sub/sub.cabal|])) "cabal-version: 2.4\nname: sub\nversion: 1\nlibrary\n  exposed-modules: Sub\n  c-sources: cbits/zlib.c\n"
+        SB.writeFile (fromAbsFile (root </> [relfile|sub/cbits/zlib.c|])) ""
         let package :: Text -> Maybe Text -> Package
             package name subdir =
               Package
@@ -281,10 +282,10 @@ spec =
       it "takes the directory inside its source that a package's build builds from the records of how its source is changed" $ \tmp -> do
         let record = tmp </> [reldir|store/h-sub-changes|]
         ensureDir record
-        writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": [], \"sourceSubdir\": \"sub\"}"
+        SB.writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": [], \"sourceSubdir\": \"sub\"}"
         let lateRecord = tmp </> [reldir|store/h-sub-late-changes|]
         ensureDir lateRecord
-        writeFile (fromAbsFile (lateRecord </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": []}"
+        SB.writeFile (fromAbsFile (lateRecord </> [relfile|changes.json|])) "{\"patches\": [], \"files\": [], \"editedFiles\": []}"
         let storePathOf :: Path Abs Dir -> StorePath
             storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         let package :: Text -> [StorePath] -> Package
@@ -321,43 +322,43 @@ spec =
       it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         let record = tmp </> [reldir|store/h-a-changes|]
         ensureDir (record </> [reldir|diffs|])
-        writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
-        writeFile (fromAbsFile (record </> [relfile|diffs/0|])) "a diff"
-        writeFile (fromAbsFile (record </> [relfile|diffs/1|])) "b diff"
+        SB.writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
+        SB.writeFile (fromAbsFile (record </> [relfile|diffs/0|])) "a diff"
+        SB.writeFile (fromAbsFile (record </> [relfile|diffs/1|])) "b diff"
         let recordPath = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir record)))
         let sourcesDir = tmp </> [reldir|sources|]
         let unpackedTarball = sourcesDir </> [reldir|h-a-1.tar.gz/a-1|]
         ensureDir (unpackedTarball </> [reldir|v|])
-        writeFile (fromAbsFile (unpackedTarball </> [relfile|LICENSE|])) "a license"
-        writeFile (fromAbsFile (unpackedTarball </> [relfile|v/v.c|])) "/* Copyright v */"
-        writeFile (fromAbsFile (unpackedTarball </> [relfile|v/LICENSE|])) "v license"
-        writeFile (fromAbsFile (unpackedTarball </> [relfile|w.c|])) "/* Copyright w */"
+        SB.writeFile (fromAbsFile (unpackedTarball </> [relfile|LICENSE|])) "a license"
+        SB.writeFile (fromAbsFile (unpackedTarball </> [relfile|v/v.c|])) "/* Copyright v */"
+        SB.writeFile (fromAbsFile (unpackedTarball </> [relfile|v/LICENSE|])) "v license"
+        SB.writeFile (fromAbsFile (unpackedTarball </> [relfile|w.c|])) "/* Copyright w */"
         let notOneDirectory = sourcesDir </> [reldir|h-c-src|]
         ensureDir (notOneDirectory </> [reldir|sub|])
-        writeFile (fromAbsFile (notOneDirectory </> [relfile|COPYING|])) "c license"
-        writeFile (fromAbsFile (notOneDirectory </> [relfile|HISTORY|])) "history"
-        writeFile (fromAbsFile (notOneDirectory </> [relfile|c-1.deb|])) "a package too large to read whole"
+        SB.writeFile (fromAbsFile (notOneDirectory </> [relfile|COPYING|])) "c license"
+        SB.writeFile (fromAbsFile (notOneDirectory </> [relfile|HISTORY|])) "history"
+        SB.writeFile (fromAbsFile (notOneDirectory </> [relfile|c-1.deb|])) "a package too large to read whole"
         let unpackedDir = sourcesDir </> [reldir|h-b-src|]
         ensureDir unpackedDir
-        writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
-        writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
-        writeFile (fromAbsFile (unpackedDir </> [relfile|AUTHORS|])) "authors"
+        SB.writeFile (fromAbsFile (unpackedDir </> [relfile|COPYING|])) "b license"
+        SB.writeFile (fromAbsFile (unpackedDir </> [relfile|README|])) "read me"
+        SB.writeFile (fromAbsFile (unpackedDir </> [relfile|AUTHORS|])) "authors"
         -- A license file at the root that links to a file the source does not
         -- hold.
         createFileLink [relfile|doc/LICENSE|] (unpackedDir </> [relfile|LICENSE|])
         ensureDir (unpackedDir </> [reldir|doc|])
-        writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
+        SB.writeFile (fromAbsFile (unpackedDir </> [relfile|doc/COPYING.LGPL|])) "b lgpl"
         let spdxDir = tmp </> [reldir|spdx|]
         ensureDir spdxDir
-        writeFile (fromAbsFile (spdxDir </> [relfile|MIT.txt|])) "MIT text"
-        writeFile (fromAbsFile (spdxDir </> [relfile|Apache-2.0.txt|])) "Apache text"
+        SB.writeFile (fromAbsFile (spdxDir </> [relfile|MIT.txt|])) "MIT text"
+        SB.writeFile (fromAbsFile (spdxDir </> [relfile|Apache-2.0.txt|])) "Apache text"
         let givenFile = tmp </> [relfile|bulma-LICENSE|]
-        writeFile (fromAbsFile givenFile) "bulma license"
+        SB.writeFile (fromAbsFile givenFile) "bulma license"
         let givenOtherFile = tmp </> [relfile|other-LICENSE|]
-        writeFile (fromAbsFile givenOtherFile) "other license"
+        SB.writeFile (fromAbsFile givenOtherFile) "other license"
         let givenVendoredFile = tmp </> [relfile|v-NOTICE|]
-        writeFile (fromAbsFile givenVendoredFile) "v notice"
-        writeFile (fromAbsFile (spdxDir </> [relfile|ISC.txt|])) "ISC text"
+        SB.writeFile (fromAbsFile givenVendoredFile) "v notice"
+        SB.writeFile (fromAbsFile (spdxDir </> [relfile|ISC.txt|])) "ISC text"
         let storePath :: Path Abs File -> StorePath
             storePath path = StorePath (Text.pack (fromAbsFile path))
         let part :: Text -> Text -> OwedPart
@@ -482,11 +483,11 @@ spec =
                   packageDirect = DirectnessIndirect
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) (unlines ["/nix/store/h-app-1", "/nix/store/h-loaded-1", "/nix/store/h-shared-1", "/nix/store/h-tool-1", "/nix/store/h-generated"])
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-loaded-1\n/nix/store/h-shared-1\n/nix/store/h-tool-1\n/nix/store/h-generated\n"
         -- The closure holds what NixOS generates from its modules, which
         -- belongs to no package.
         let generatedFile = tmp </> [relfile|generated|]
-        writeFile (fromAbsFile generatedFile) (unlines ["/nix/store/h-generated"])
+        SB.writeFile (fromAbsFile generatedFile) "/nix/store/h-generated\n"
         let manifest =
               emptyManifest
                 { manifestActs =
@@ -604,10 +605,10 @@ spec =
       it "compiles in the crates cargo metadata says a distributed Rust package compiles in, and asks whose the foreign files of those with a build script are" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let scripted = tmp </> [reldir|store/h-scripted|]
         write (scripted </> [relfile|LICENSE|]) "scripted license"
         write (scripted </> [relfile|c/x.c|]) ""
@@ -680,9 +681,9 @@ spec =
                   manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         writeObligations
@@ -696,10 +697,10 @@ spec =
       it "asks how the crates that only a build script depends on are used, where their sources hold foreign files, and those whose sources it cannot look in" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let sys = tmp </> [reldir|store/h-mlua-sys|]
         write (sys </> [relfile|LICENSE|]) "mlua-sys license"
         write (sys </> [relfile|build/main.rs|]) ""
@@ -786,9 +787,9 @@ spec =
                   manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         writeObligations
@@ -811,10 +812,10 @@ spec =
       it "lists a crate that only a build script depends on as an entry says it is used" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let sys = tmp </> [reldir|store/h-mlua-sys|]
         write (sys </> [relfile|LICENSE|]) "mlua-sys license"
         write (sys </> [relfile|build/main.rs|]) ""
@@ -911,9 +912,9 @@ spec =
                   manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         let outFile = tmp </> [relfile|obligations.json|]
@@ -964,10 +965,10 @@ spec =
       it "lists a crate that only a build script of a Rust program of others depends on as shipped in it, where an entry says it is compiled in" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let sys = tmp </> [reldir|store/h-mlua-sys|]
         write (sys </> [relfile|LICENSE|]) "mlua-sys license"
         write (sys </> [relfile|build/main.rs|]) ""
@@ -1087,9 +1088,9 @@ spec =
                   manifestCargoMetadata = [CargoMetadata "tool" (StorePath (Text.pack (fromAbsFile metadataFile)))]
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-tool-1\n"
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n/nix/store/h-tool-1\n"
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         let outFile = tmp </> [relfile|obligations.json|]
@@ -1154,24 +1155,25 @@ spec =
 
       it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         let storePathOf :: Path Abs Dir -> StorePath
             storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        let conf :: String -> String -> [String] -> [String] -> String
+        let conf :: String -> String -> [String] -> [String] -> SB.ByteString
             conf name license depends extra =
-              unlines
-                [ concat ["name: ", name],
-                  "version: 1",
-                  concat ["id: ", name, "-1"],
-                  concat ["key: ", name, "-1"],
-                  concat ["license: ", license],
-                  concat ["hs-libraries: HS", name, "-1"],
-                  concat ["depends: ", unwords depends],
-                  concat ["extra-libraries: ", unwords extra]
-                ]
+              TE.encodeUtf8 . Text.pack $
+                unlines
+                  [ concat ["name: ", name],
+                    "version: 1",
+                    concat ["id: ", name, "-1"],
+                    concat ["key: ", name, "-1"],
+                    concat ["license: ", license],
+                    concat ["hs-libraries: HS", name, "-1"],
+                    concat ["depends: ", unwords depends],
+                    concat ["extra-libraries: ", unwords extra]
+                  ]
         let boot = tmp </> [reldir|store/h-ghc-boot|]
         write (boot </> [relfile|package.conf.d/rts.conf|]) (conf "rts" "BSD-3-Clause" [] ["c", "ffi"])
         write (boot </> [relfile|package.conf.d/base.conf|]) (conf "base" "BSD-3-Clause" ["rts-1"] [])
@@ -1186,7 +1188,7 @@ spec =
               dir <- parseRelDir name
               write (boot </> [reldir|sources|] </> dir </> [relfile|LICENSE|]) "BSD-3-Clause"
               cabalFile <- parseRelFile (concat [name, ".cabal"])
-              write (boot </> [reldir|sources|] </> dir </> cabalFile) (concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nlibrary\n"])
+              write (boot </> [reldir|sources|] </> dir </> cabalFile) (TE.encodeUtf8 (Text.pack (concat ["cabal-version: 2.4\nname: ", name, "\nversion: 1\nlibrary\n"])))
           )
           ["rts", "base", "terminfo", "unused", "exeonly"]
         let libffi = tmp </> [reldir|store/h-libffi-1|]
@@ -1264,11 +1266,11 @@ spec =
                   manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"]]
                 }
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) (Text.unpack (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
+        SB.writeFile (fromAbsFile closureFile) (TE.encodeUtf8 (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
         let staticFile = tmp </> [relfile|static|]
-        writeFile (fromAbsFile staticFile) (unlines (map (Text.unpack . unStorePath . storePathOf) [lib, libffi, ncurses, notlib]))
+        SB.writeFile (fromAbsFile staticFile) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath . storePathOf) [lib, libffi, ncurses, notlib]))))
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         let outFile = tmp </> [relfile|obligations.json|]
         scan <- readStoreScan emptyFile staticFile staticFile staticFile
         closure <- readStorePaths closureFile
@@ -1355,10 +1357,10 @@ spec =
 
       it "reads what the programs of a Haskell package in the runtime closure compile besides Haskell, as they are shipped" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
-        let write :: Path Abs File -> String -> IO ()
+        let write :: Path Abs File -> SB.ByteString -> IO ()
             write file contents = do
               ensureDir (parent file)
-              writeFile (fromAbsFile file) contents
+              SB.writeFile (fromAbsFile file) contents
         write (sourcesDir </> [relfile|h-program-src/program.cabal|]) "cabal-version: 2.4\nname: program\nversion: 1\nexecutable program\n  main-is: Main.hs\n  c-sources: program.c\n"
         write (sourcesDir </> [relfile|h-program-src/program.c|]) ""
         let closureFile = tmp </> [relfile|closure|]
@@ -1417,7 +1419,7 @@ spec =
         let manifest =
               emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath "relative") [] []]}
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
@@ -1432,11 +1434,11 @@ spec =
         let boot = tmp </> [reldir|store/h-ghc-boot|]
         let confFile = boot </> [relfile|package.conf.d/broken.conf|]
         ensureDir (parent confFile)
-        writeFile (fromAbsFile confFile) "version: not a version\n"
+        SB.writeFile (fromAbsFile confFile) "version: not a version\n"
         let manifest =
               emptyManifest {manifestGhcs = [Ghc "ghc" (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir boot)))) [] []]}
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
@@ -1451,7 +1453,7 @@ spec =
         let manifest =
               emptyManifest {manifestCargoMetadata = [CargoMetadata "app" (StorePath "relative")]}
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
@@ -1464,9 +1466,9 @@ spec =
 
       it "fails on a problem of an act, in the runtime closure of that act alone" $ \tmp -> do
         let closureFile = tmp </> [relfile|closure|]
-        writeFile (fromAbsFile closureFile) "/nix/store/h-unknown-1\n"
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-unknown-1\n"
         let emptyFile = tmp </> [relfile|empty|]
-        writeFile (fromAbsFile emptyFile) ""
+        SB.writeFile (fromAbsFile emptyFile) ""
         let act :: Path Abs File -> Act
             act closure =
               Act
@@ -1492,7 +1494,7 @@ spec =
       it "writes what a licenses page lists" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir (sourcesDir </> [reldir|h-s-src|])
-        writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
+        SB.writeFile (fromAbsFile (sourcesDir </> [relfile|h-s-src/LICENSE|])) "s license"
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $
           encodeJSONViaCodec
@@ -1563,9 +1565,20 @@ spec =
     describe "readJSONFile" $
       it "fails on a file it cannot parse, naming what it holds" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
-        writeFile (fromAbsFile manifestFile) "{}"
+        SB.writeFile (fromAbsFile manifestFile) "{}"
         (readJSONFile "manifest" manifestFile :: IO Manifest)
           `shouldThrow` (== LicensureFailure (unwords ["Could not parse the manifest in", concat [fromAbsFile manifestFile, ":"], "Error in $: key \"policy\" not found"]))
+
+    describe "readStorePaths" $ do
+      it "reads one store path per line as UTF-8, whatever the locale" $ \tmp -> do
+        let file = tmp </> [relfile|paths|]
+        SB.writeFile (fromAbsFile file) (TE.encodeUtf8 "/nix/store/a-caf\233\n/nix/store/b\n")
+        readStorePaths file `shouldReturn` [StorePath "/nix/store/a-caf\233", StorePath "/nix/store/b"]
+
+      it "fails on a file that is not UTF-8, naming it" $ \tmp -> do
+        let file = tmp </> [relfile|paths|]
+        SB.writeFile (fromAbsFile file) "/nix/store/a-\255\n"
+        readStorePaths file `shouldThrow` (== LicensureFailure (unwords [fromAbsFile file, "is not UTF-8."]))
 
     describe "readFileIfExists" $ do
       it "reads a file, and takes what is not there or is a directory for no file" $ \tmp -> do

@@ -218,7 +218,7 @@ runGenerated settings = do
               let withInputs = Map.insert path derivation (Map.union found (Map.fromList inputs))
               readAll (Set.insert path walked) withInputs (if isGenerated withInputs derivation then derivationInputs derivation ++ rest else rest)
   derivations <- readAll Set.empty Map.empty roots
-  writeFile (fromAbsFile (generatedSettingsOutFile settings)) (unlines (map (Text.unpack . unStorePath) (generatedOutputs derivations roots)))
+  SB.writeFile (fromAbsFile (generatedSettingsOutFile settings)) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath) (generatedOutputs derivations roots)))))
 
 runFulfil :: FulfilSettings -> IO ()
 runFulfil settings = do
@@ -247,7 +247,16 @@ storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
   Just file -> pure file
 
 readStorePaths :: Path Abs File -> IO [StorePath]
-readStorePaths file = map (StorePath . Text.pack) . lines <$> readFile (fromAbsFile file)
+readStorePaths file = map StorePath . Text.lines <$> readUtf8File file
+
+-- | The text of a file that licensure's Nix code wrote, which is UTF-8
+-- whatever the locale.
+readUtf8File :: Path Abs File -> IO Text
+readUtf8File file = do
+  contents <- SB.readFile (fromAbsFile file)
+  case TE.decodeUtf8' contents of
+    Left _ -> throwIO (LicensureFailure (unwords [fromAbsFile file, "is not UTF-8."]))
+    Right text -> pure text
 
 -- | What licensure knows of the boot libraries of a GHC: from its package
 -- database, the sources and records of changes its build lays out, and the
@@ -309,7 +318,7 @@ readDirectUnits :: Manifest -> IO (Map.Map Text (Set Text))
 readDirectUnits manifest = do
   fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
-    ids <- Text.lines . Text.pack <$> readFile (fromAbsFile file)
+    ids <- Text.lines <$> readUtf8File file
     pure (haskellUnitsKey units, Set.fromList ids)
   fromDatabases <- forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
     units <- fmap concat $ forM (packageOutputs package) $ \output -> do

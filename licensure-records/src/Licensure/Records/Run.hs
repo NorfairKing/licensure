@@ -51,7 +51,7 @@ runLicensureRecords = do
 runLate :: LateSettings -> IO ()
 runLate settings = do
   -- [check:ref ChangesRecordFormat]
-  outputLines <- lines <$> readFile (fromAbsFile (lateSettingsOutputsFile settings))
+  outputLines <- map Text.unpack . Text.lines <$> readUtf8File (lateSettingsOutputsFile settings)
   files <- fmap concat $ forM outputLines $ \outputLine ->
     case break (== '\t') outputLine of
       (outputName, '\t' : outputPath) -> parseAbsFile outputPath >>= readInstalledFiles (Text.pack outputName)
@@ -251,7 +251,7 @@ runBoot settings = do
   confs <- fmap concat $ forM [dir | dir <- libDirs, "ghc-" `isPrefixOf` toFilePath (dirname dir)] $ \dir -> do
     (_, files) <- listDir (dir </> [reldir|lib/package.conf.d|])
     pure (sortOn filename [file | file <- files, fileExtension file == Just ".conf"])
-  recordDirs <- mapM parseAbsDir . filter (not . null) . lines =<< readFile (fromAbsFile (bootSettingsRecordsFile settings))
+  recordDirs <- mapM (parseAbsDir . Text.unpack) . filter (not . Text.null) . Text.lines =<< readUtf8File (bootSettingsRecordsFile settings)
   records <- mapM readRecord recordDirs
   cabalFiles <- cabalFilesUnder root
   forM_ confs $ \conf -> do
@@ -305,3 +305,12 @@ cabalFilesUnder root =
           if isLink then pure [] else go sub
         pure (concat (filter (\file -> any (`Text.isSuffixOf` Text.pack (toFilePath (filename file))) [".cabal", ".cabal.in"]) files : walked))
    in go root
+
+-- | The text of a file that licensure's Nix code wrote, which is UTF-8
+-- whatever the locale.
+readUtf8File :: Path Abs File -> IO Text
+readUtf8File file = do
+  contents <- SB.readFile (fromAbsFile file)
+  case TE.decodeUtf8' contents of
+    Left _ -> die (unwords [fromAbsFile file, "is not UTF-8."])
+    Right text -> pure text

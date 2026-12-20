@@ -5,6 +5,7 @@
 module Licensure.UnpackSpec (spec) where
 
 import Autodocodec
+import qualified Data.ByteString as SB
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -70,8 +71,8 @@ spec = do
       it "unpacks from a tarball what a link at the top of it leads to below it, through links in turn, so that the link can be read" $ \tmp -> do
         let tree = tmp </> [reldir|tree/a-1|]
         ensureDir (tree </> [reldir|doc/real|])
-        writeFile (fromAbsFile (tree </> [relfile|doc/COPYRIGHT|])) "copyright"
-        writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYRIGHT|])) "copyright"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
         createFileLink [relfile|doc/COPYRIGHT|] (tree </> [relfile|COPYRIGHT|])
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
@@ -86,8 +87,8 @@ spec = do
               unpackingTop = Set.singleton (StorePath (Text.pack (fromAbsFile tarball)))
             }
         let unpacked = out </> [reldir|h-a-1.tar/a-1|]
-        copyright <- readFile (fromAbsFile (unpacked </> [relfile|COPYRIGHT|]))
-        copying <- readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
+        copyright <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYRIGHT|]))
+        copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
         (copyright, copying) `shouldBe` ("copyright", "copying")
 
   describe "namedFiles" $

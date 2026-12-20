@@ -3,6 +3,7 @@
 
 module Licensure.ScanSpec (spec) where
 
+import qualified Data.ByteString as SB
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure.Loader
@@ -138,7 +139,7 @@ spec = do
       it "takes a store path that is a file, as reached and as the file it is" $ \tmp -> do
         let target = tmp </> [relfile|store/h-x|]
         ensureDir (tmp </> [reldir|store|])
-        writeFile (fromAbsFile target) "x"
+        SB.writeFile (fromAbsFile target) "x"
         let link = tmp </> [relfile|store/h-link|]
         createFileLink target link
         files <- filesOfStorePath (StorePath (Text.pack (fromAbsFile link)))
@@ -147,13 +148,13 @@ spec = do
       it "follows links within the store, but none out of it" $ \tmp -> do
         let storePath = tmp </> [reldir|store/h-x|]
         ensureDir (storePath </> [reldir|bin|])
-        writeFile (fromAbsFile (storePath </> [relfile|bin/x|])) "x"
+        SB.writeFile (fromAbsFile (storePath </> [relfile|bin/x|])) "x"
         let other = tmp </> [reldir|store/h-y|]
         ensureDir other
-        writeFile (fromAbsFile (other </> [relfile|y|])) "y"
+        SB.writeFile (fromAbsFile (other </> [relfile|y|])) "y"
         let outside = tmp </> [reldir|etc|]
         ensureDir outside
-        writeFile (fromAbsFile (outside </> [relfile|z|])) "z"
+        SB.writeFile (fromAbsFile (outside </> [relfile|z|])) "z"
         createDirLink other (storePath </> [reldir|y|])
         createDirLink outside (storePath </> [reldir|etc|])
         createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])
