@@ -51,8 +51,8 @@ in
   #   diff shows how its contents changed, which it cannot for a binary file,
   #   and how its mode changed;
   # - editedFiles: the files that its hooks rather than its patches changed,
-  #   or null where it has a patch phase of its own, which may not run the
-  #   hooks that tell them apart;
+  #   or null where it has a patch phase of its own, which can edit it
+  #   between the hooks that tell them apart, or no patch phase at all;
   # - sourceSubdir: the directory inside its source that it builds, where
   #   its sourceRoot, or a hook after unpacking, makes that other than the
   #   root of the source;
@@ -73,13 +73,17 @@ in
         in
         if unhashed == null then base else builtins.head unhashed;
       patchNames = lib.optionals (!(isSet (pkg.dontPatch or null))) (map patchName (lib.toList (pkg.patches or [ ])));
+      # A patch phase of its own can edit the source between the hooks around
+      # the patches as much as apply patches there, so the fingerprints those
+      # hooks would take tell nothing of which did what, and are not taken.
+      ownPatchPhase = isSet (pkg.patchPhase or null);
       work = ''--work-dir "$NIX_BUILD_TOP/.licensure"'';
       outputDirs = lib.concatMapStringsSep " " (name: "--output-dir \"\$${name}\"") (pkg.outputs or [ "out" ]);
       record = pkg.overrideAttrs (old: {
         name = "${nameOf pkg}-changes";
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
         phases = [ "licensurePristinePhase" "unpackPhase" "licensureSourceRootPhase" "patchPhase" "licensureChangesPhase" ];
-        postPatch = "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --name after-patches\n" + toString (old.postPatch or "");
+        postPatch = lib.optionalString (!ownPatchPhase) "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --name after-patches\n" + toString (old.postPatch or "");
         # Unpacks its src in a build directory of its own with the post-unpack
         # hooks disabled, so the snapshot shows the source as unpacking alone
         # leaves it, including what pre-unpack hooks put there.
@@ -110,6 +114,7 @@ in
               --source-root-name "''${sourceRoot:-}" \
               --build-top "$licensureBuildTop"
           )
+        '' + lib.optionalString (!ownPatchPhase) ''
           # Right before the patches are applied, after every hook before that.
           licensureBeforePatches() {
             licensure-records fingerprint --work-dir "$licensureWork" --source-root "$licensureSourceRoot" --name before-patches

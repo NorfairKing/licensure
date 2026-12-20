@@ -464,6 +464,9 @@ that it was modified, holding only what they ask:
   binary file.
 - `summary`: the names of the patches applied and the files edited without a
   patch, for the PSF license and Henry Spencer's later one.
+  Where its own patch phase replaces stdenv's, which can edit files between
+  applying patches, nothing tells the two apart, so it names every file
+  changed instead.
 
 Where they ask only that a modified part is marked as such, as zlib, bzip2,
 Info-ZIP and CC-BY 4.0 do, `changes` is `{}`.

@@ -384,6 +384,15 @@ let
     '';
     postUnpack = "sourceRoot+=/sub";
   };
+  # The tool, edited by a patch phase of its own between the hooks of
+  # stdenv's, where nothing tells whether a patch or a hook edited it.
+  ownPatchPhaseTool = tool.overrideAttrs {
+    patchPhase = ''
+      runHook prePatch
+      echo '/* edited */' >> tool.c
+      runHook postPatch
+    '';
+  };
   # The tool, made executable after it is unpacked, and nothing else.
   executableTool = tool.overrideAttrs { postPatch = "chmod +x tool.c"; };
   # The tool, made executable and edited after it is unpacked.
@@ -784,6 +793,10 @@ let
     '';
     "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '[ .files[].path ] == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/own-patch-phase" = pkgs.runCommand "own-patch-phase" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[ .files[].path ] == [ "tool.c" ] and .editedFiles == null' ${changes.changesOf ownPatchPhaseTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
