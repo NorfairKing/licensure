@@ -22,7 +22,16 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/boot/cabal-templates/a-version-after-what-only-starts-like-one/filled
+    test_resources/boot/cabal-templates/a-version-after-what-only-starts-like-one/template
+    test_resources/boot/cabal-templates/what-ghc-leaves-to-itself/filled
+    test_resources/boot/cabal-templates/what-ghc-leaves-to-itself/template
+    test_resources/boot/conf/empty-name.conf
+    test_resources/boot/conf/named.conf
+    test_resources/boot/conf/without-name.conf
+    test_resources/diff/whole-diff.diff
     test_resources/documentation.txt
+    test_resources/fingerprint/fingerprints.json
 
 source-repository head
   type: git
