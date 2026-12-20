@@ -22,17 +22,18 @@ extra-source-files:
 dependencies:
 - base >= 4.7 && < 5
 
+ghc-options:
+- -Wall
+- -Wincomplete-uni-patterns
+- -Wincomplete-record-updates
+- -Wpartial-fields
+- -Widentities
+- -Wredundant-constraints
+- -Wcpp-undef
+- -Wunused-packages
+
 library:
   source-dirs: src/
-  ghc-options:
-  - -Wall
-  - -Wincomplete-uni-patterns
-  - -Wincomplete-record-updates
-  - -Wpartial-fields
-  - -Widentities
-  - -Wredundant-constraints
-  - -Wcpp-undef
-  - -Wunused-packages
   dependencies:
   - genvalidity
   - genvalidity-text
@@ -47,14 +48,6 @@ tests:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
-    - -Wall
-    - -Wincomplete-uni-patterns
-    - -Wincomplete-record-updates
-    - -Wpartial-fields
-    - -Widentities
-    - -Wredundant-constraints
-    - -Wcpp-undef
-    - -Wunused-packages
     dependencies:
     - autodocodec
     - bytestring

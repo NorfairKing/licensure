@@ -22,17 +22,18 @@ extra-source-files:
 dependencies:
 - base >= 4.7 && < 5
 
+ghc-options:
+- -Wall
+- -Wincomplete-uni-patterns
+- -Wincomplete-record-updates
+- -Wpartial-fields
+- -Widentities
+- -Wredundant-constraints
+- -Wcpp-undef
+- -Wunused-packages
+
 library:
   source-dirs: src/
-  ghc-options:
-  - -Wall
-  - -Wincomplete-uni-patterns
-  - -Wincomplete-record-updates
-  - -Wpartial-fields
-  - -Widentities
-  - -Wredundant-constraints
-  - -Wcpp-undef
-  - -Wunused-packages
   dependencies:
   - containers
   - genvalidity
@@ -60,10 +61,8 @@ executables:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
-    - -Wall
     dependencies:
     - licensure-gen
-    - licensure-records
 
   licensure-e2e-known:
     main: E2EKnown.hs
@@ -73,10 +72,8 @@ executables:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
-    - -Wall
     dependencies:
     - licensure-gen
-    - licensure-records
 
   licensure-e2e-check:
     main: E2ECheck.hs
@@ -86,10 +83,8 @@ executables:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
-    - -Wall
     dependencies:
     - licensure-gen
-    - licensure-records
 
 tests:
   licensure-test:
@@ -100,14 +95,6 @@ tests:
     - -threaded
     - -rtsopts
     - -with-rtsopts=-N
-    - -Wall
-    - -Wincomplete-uni-patterns
-    - -Wincomplete-record-updates
-    - -Wpartial-fields
-    - -Widentities
-    - -Wredundant-constraints
-    - -Wcpp-undef
-    - -Wunused-packages
     dependencies:
     - QuickCheck
     - aeson
