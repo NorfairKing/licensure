@@ -2,13 +2,15 @@
 {-# LANGUAGE QuasiQuotes #-}
 
 -- | Checks what licensure made of the small packages of nix/e2e, as nix
--- built it: what each owes and what its licenses page lists.
--- It reads where nix put those from the environment, because sydtest takes
--- the command line.
+-- built it: what each owes and what its licenses page lists, or, for what
+-- licensure must refuse, what it says is wrong, which golden files hold.
+-- It reads where nix put those, and where the golden files are, from the
+-- environment, because sydtest takes the command line.
+-- Run it with --golden-start or --golden-reset to write the golden files from
+-- what nix built.
 module Licensure.E2ECheck (runE2ECheck) where
 
 import Autodocodec (HasCodec, eitherDecodeJSONViaCodec)
-import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import qualified Data.List as List
@@ -22,19 +24,21 @@ import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Obligations
+import qualified Licensure.Records.Store as Store
 import Path
-import Path.IO (doesFileExist, listDir, resolveDir')
+import Path.IO (doesFileExist, listDirRel, resolveDir')
 import System.Environment (getEnv)
 import Test.Syd
 
 runE2ECheck :: IO ()
 runE2ECheck = do
   resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
+  goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
   modificationDate <- getEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
-  sydTest (spec resultsDir (ChangesDate modificationDate))
+  sydTest (spec resultsDir goldenDir (ChangesDate modificationDate))
 
-spec :: Path Abs Dir -> ChangesDate -> Spec
-spec resultsDir modificationDate = do
+spec :: Path Abs Dir -> Path Abs Dir -> ChangesDate -> Spec
+spec resultsDir goldenDir modificationDate = do
   let obligationsAt :: Path Rel File -> IO [OwedPart]
       obligationsAt file = unObligations <$> readResult (resultsDir </> file)
   let licensesAt :: Path Rel File -> IO Licenses
@@ -376,88 +380,25 @@ spec resultsDir modificationDate = do
       (null unrun, [unPartName (owedPartName part) | part <- parts, unPartName (owedPartName part) `elem` (unrun :: [Text.Text])])
         `shouldBe` (False, [])
 
-    it "refuses what only one act cannot do, naming that act alone" $ do
-      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/log|]))
-      exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/exit|]))
-      (exitCode /= "0", filter (not . Text.null) (Text.lines logged))
-        `shouldBe` (True, ["binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable."])
-
-  -- Each fixture lists every problem it reports, in order, so that a fixture
-  -- that also fails for another reason does not pass.
-  -- An expected message need only be part of the problem, so it can leave out
-  -- store paths and long advice.
-  let failures :: [(String, [String])]
-      failures =
-        [ ( "runs-unlisted",
-            [ "-agpl-changed-3.0 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it",
-              -- Only the program, which is no part here, asks these of the policy.
-              "policy.declared.noConflictingObligations: nothing owed asks for it any more",
-              "policy.declared.buildScripts: nothing owed asks for it any more"
-            ]
-          ),
-          ("combined-under-gpl", ["libstatic: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
-          ("dlopen-under-gpl", ["libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met"]),
-          ("relinkable", ["libstatic: it owes recipients that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met"]),
-          ("unknown-path", ["is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]),
-          ("stale-override", ["nothing-like-it: it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go."]),
-          ("non-ascii-problem", ["naïve-part: it is overridden, but no package or extra part of that name is found any more"]),
-          ("stale-fulfilment", ["nothing-like-it: its entry says how what it owes is met, but it owes nothing any more, so that can go."]),
-          ("stale-sources", ["tool: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]),
-          ("missing-library", ["needs libGL.so.1, which is in none of:"]),
-          ("stale-system-library", ["systemLibraries.\"libGL.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]),
-          ( "undated-changes",
-            [ Text.unpack (Text.concat [name, ": its licenses ask for the date of the changes made to it, so give the date by which they were made"])
-            | -- nixpkgs builds GCC, its runtime and glibc from changed sources,
-              -- just like the tool, so they need a date too.
-              name <- ["gcc", "glibc", "tool", "xgcc"]
-            ]
-          ),
-          ("stale-form", ["tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."]),
-          ("stale-use", ["tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."]),
-          ("plugin-library-not-found", ["/lib/libplugin.so needs libchained.so, which is in none of:"]),
-          ( "every-problem-at-once",
-            [ "needs libGL.so.1, which is in none of:",
-              "nothing-like-it: it is overridden, but no package or extra part of that name is found any more"
-            ]
-          ),
-          ("stale-extra-root", ["acts.release.extraRoots"]),
-          ("act-parts-stale", ["acts.library.parts: tool: it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go."]),
-          ("use-none-in-closure", ["tool: its use is overridden as none, but its outputs are in the runtime closure of what is distributed"]),
-          ( "cargo-deps-tarball",
-            [ "ripgrep: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources",
-              -- licensure leaves out every crate of ripgrep, which the entry
-              -- shared with the passing checks of ripgrep is about.
-              "pcre2-sys: it is overridden, but no package or extra part of that name is found any more"
-            ]
-          ),
-          ("cargo-deps-moved", ["vendoring: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources"])
-        ]
   describe "failures" $ do
-    -- So that the outcome of a failure that nix keeps under another name, or
-    -- not at all, is not left unchecked.
-    it "checks the outcome of every failure nix keeps, and of no other" $ do
-      (kept, _) <- listDir (resultsDir </> [reldir|failures|])
-      List.sort [Text.unpack (Text.dropWhileEnd (== '/') (Text.pack (fromRelDir (dirname dir)))) | dir <- kept]
-        `shouldBe` List.sort ("acts-relinkable" : "spliced-tool" : map fst failures)
-    -- Its store path holds a hash that changes with how it is built, so this
-    -- asserts that the one problem names it by the rest of that path and
-    -- asks for it in extraRoots.
-    it "refuses a build tool spliced into what is distributed, whose changes licensure does not record, asking to add it to the extraRoots of the act" $ do
-      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/log|]))
-      exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/exit|]))
-      let problems = filter (not . Text.null) (Text.lines logged)
-      (exitCode /= "0", [all (`Text.isInfixOf` problem) ["-tool-3.0", "extraRoots"] | problem <- problems])
-        `shouldBe` (True, [True])
-    forM_ failures $ \(failure, messages) ->
-      it (unwords ["refuses", failure, "saying why, and for nothing else"]) $ do
-        outcomeDir <- parseRelDir (concat ["failures/", failure])
-        logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> outcomeDir </> [relfile|log|]))
-        exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> outcomeDir </> [relfile|exit|]))
-        let problems = filter (not . Text.null) (Text.lines logged)
-        -- Each problem that contains its expected message is replaced by that
-        -- message, so a mismatch shows the whole problem.
-        let saying = zipWith (\message problem -> if Text.pack message `Text.isInfixOf` problem then message else Text.unpack problem) messages problems
-        (exitCode /= "0", saying, length problems) `shouldBe` (True, messages, length messages)
+    let failuresDir = resultsDir </> [reldir|failures|]
+    let failuresGoldenDir = goldenDir </> [reldir|failures|]
+    -- Each failure is compared with its golden file, so a golden file without
+    -- a failure, such as one nix no longer keeps, would go unnoticed.
+    it "has a golden file for every failure nix keeps and a failure for every golden file" $ do
+      (kept, _) <- listDirRel failuresDir
+      (golden, _) <- listDirRel failuresGoldenDir
+      List.sort golden `shouldBe` List.sort kept
+    -- The golden file holds the whole log, so a failure that also fails for
+    -- another reason does not pass.
+    -- The hash of a store path changes with anything that goes into building
+    -- it, so the problems name store paths with their hashes replaced.
+    scenarioDirOfDirs failuresDir $ \failure ->
+      it "refuses it, saying why, and for nothing else" $ do
+        logged <- TE.decodeUtf8Lenient . Store.withoutStoreHashes Store.defaultStoreDir <$> SB.readFile (fromAbsFile (failuresDir </> failure </> [relfile|log|]))
+        exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (failuresDir </> failure </> [relfile|exit|]))
+        exitCode `shouldNotBe` "0"
+        pure (pureGoldenTextFile (fromAbsFile (failuresGoldenDir </> failure </> [relfile|outcome|])) (Text.concat ["exit ", exitCode, "\n", logged]))
 
   it "unpacks the license files at the root of a source whatever its tarball names its members from, and nothing below them" $ do
     license <- doesFileExist (resultsDir </> [relfile|dotted-source/LICENSE|])

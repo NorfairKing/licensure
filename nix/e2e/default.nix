@@ -1098,6 +1098,7 @@ in
     {
       nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
       LICENSURE_E2E_RESULTS = results;
+      LICENSURE_E2E_GOLDEN = ./golden;
       LICENSURE_E2E_MODIFICATION_DATE = modificationDate;
     } "licensure-e2e-check && touch $out";
 

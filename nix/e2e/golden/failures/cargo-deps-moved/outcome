@@ -1,0 +1,3 @@
+exit 1
+vendoring: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources, such as a tarball, or a copy its build makes of its own, so where their sources are and how its build changed them are unknown; vendor them in a directory, as nixpkgs' fetchCargoVendor and importCargoLock do, or say in its opaque how its crates are accounted for, such as by extraParts.
+

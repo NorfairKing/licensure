@@ -1,0 +1,4 @@
+exit 1
+/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-app-with-system-library/bin/app needs libGL.so.1, which is in none of: /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-libdynamic-2.0/lib:/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-glibc-2.44-79/lib:/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-glibc-2.44-79/lib. If the system it runs on provides it, say why in systemLibraries."libGL.so.1".
+nothing-like-it: it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go.
+

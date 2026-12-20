@@ -1,0 +1,3 @@
+exit 1
+/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-plugin-app/lib/libplugin.so needs libchained.so, which is in none of: ::/nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-glibc-2.44-79/lib. If the system it runs on provides it, say why in systemLibraries."libchained.so".
+

@@ -1,0 +1,3 @@
+exit 1
+tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go.
+

@@ -13,8 +13,8 @@ mkDerivation {
   libraryHaskellDepends = [
     aeson aeson-pretty autodocodec base bytestring containers
     genvalidity genvalidity-containers genvalidity-path
-    genvalidity-text licensure path path-io QuickCheck sydtest text
-    time
+    genvalidity-text licensure licensure-records path path-io
+    QuickCheck sydtest text time
   ];
   executableHaskellDepends = [ base ];
   testHaskellDepends = [

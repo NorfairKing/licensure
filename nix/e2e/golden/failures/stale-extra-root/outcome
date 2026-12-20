@@ -1,0 +1,3 @@
+exit 1
+acts.release.extraRoots: no output of /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-libapache-7.0.drv is in the runtime closure of the act any more, so it changes nothing for the act and can go.
+
