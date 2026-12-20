@@ -967,8 +967,8 @@ spec = do
     -- Inputs in which every Haskell library compiles nothing but Haskell,
     -- unless the inputs give its foreign sources, and every package also holds
     -- a static archive and object code.
-    let withSources :: Manifest -> OweInputs -> OweInputs
-        withSources manifest inputs =
+    let withEveryPackageStaticAndHaskellOnly :: Manifest -> OweInputs -> OweInputs
+        withEveryPackageStaticAndHaskellOnly manifest inputs =
           inputs
             { oweInputsForeignSources =
                 Map.union
@@ -987,8 +987,8 @@ spec = do
                   actViewInputs = inputs
                 }
             ]
-    let run :: Manifest -> OweInputs -> Either [OweProblem] Obligations
-        run manifest inputs = alone manifest (withSources manifest inputs)
+    let runWithEveryPackageStaticAndHaskellOnly :: Manifest -> OweInputs -> Either [OweProblem] Obligations
+        runWithEveryPackageStaticAndHaskellOnly manifest inputs = alone manifest (withEveryPackageStaticAndHaskellOnly manifest inputs)
     -- What licensure owes for a part found by the walk, used the given way,
     -- with nothing overridden, where it owes the one audience of the empty
     -- manifest the given obligations.
@@ -1045,10 +1045,10 @@ spec = do
         `shouldBe` Left [OweProblemUnused "shared-only"]
 
     it "owes nothing for nothing" $
-      run emptyManifest noInputs `shouldBe` Right (Obligations [])
+      runWithEveryPackageStaticAndHaskellOnly emptyManifest noInputs `shouldBe` Right (Obligations [])
 
     it "finds every static, dynamic, shipped and extra part, and what each owes" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring (ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
             manifestPackages =
@@ -1104,7 +1104,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "gpl" "1" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" gplOwed}])
 
     it "asks how a package is used that is linked against and in the closure without being loaded, saying whether it can be loaded with dlopen" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestPackages = [static "both", static "both-shared"]}
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-both-1", StorePath "/nix/store/h-both-shared-1"],
@@ -1190,7 +1190,7 @@ spec = do
         `shouldBe` Left [OweProblemFormUnneeded "program" FormObject]
 
     it "loads a package that is linked against, in the closure and loaded" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestPackages = [static "l"]}
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-l-1"],
@@ -1199,7 +1199,7 @@ spec = do
         `shouldBe` Right (Obligations [owed "l" "1" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice]])
 
     it "asks how a package is used that what is distributed is built with directly but that is found nowhere in it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "compiler" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect},
@@ -1210,7 +1210,7 @@ spec = do
         `shouldBe` Left [OweProblemUnused "compiler"]
 
     it "takes what licensure knows about the use of a package it cannot decide, but not over what it derives, nor for what nothing distributed is built with" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (cLibrary "compiler") {packageDirect = DirectnessDirect},
@@ -1252,7 +1252,7 @@ spec = do
           )
 
     it "asks what code of other projects a part that is not a Haskell library holds, and lists what is declared" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
             manifestPackages =
@@ -1277,7 +1277,7 @@ spec = do
           ]
 
     it "asks the code of others a part holds to name its licenses" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [cLibrary "shipped"],
             manifestParts =
@@ -1288,7 +1288,7 @@ spec = do
         `shouldBe` Left [OweProblemVendoredUnlicensed "shipped" "nameless"]
 
     it "owes the source of a part for the code of other projects it holds, if their licenses ask for it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
             manifestPackages = [cLibrary "loaded"],
@@ -1312,7 +1312,7 @@ spec = do
           )
 
     it "hands on the code of others a shipped part holds as it is, whatever its licenses, and owes its source if they ask for it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages = [cLibrary "shipped"],
@@ -1333,7 +1333,7 @@ spec = do
           )
 
     it "lists the code of other projects that is declared, with what each owes" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(cLibrary "declared") {packageLinkedIn = LinkageLinkedIn}],
             manifestParts = Map.fromList [("declared", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameCC0] Nothing, VendoredCode "w" [LicenseNameMIT] Nothing] "Its third_party holds v and w.")})]
@@ -1350,7 +1350,7 @@ spec = do
           )
 
     it "classifies every foreign file of a Haskell library by the most specific path, and lists the code of other projects among them, but not what is never compiled" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "a"],
             manifestParts =
@@ -1383,7 +1383,7 @@ spec = do
           )
 
     it "classifies every foreign file of a source by ./, less specifically than by any other path, even of one letter" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "a"],
             manifestParts =
@@ -1408,7 +1408,7 @@ spec = do
           )
 
     it "reports every foreign file classified never or twice as specifically, every path of the user's that classifies nothing, and every source it cannot read" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "a",
@@ -1464,7 +1464,7 @@ spec = do
           ]
 
     it "reports a classification of a library that compiles nothing foreign, unless licensure knows it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "user", static "known"],
             manifestParts = Map.fromList [("user", emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])})],
@@ -1474,7 +1474,7 @@ spec = do
         `shouldBe` Left [OweProblemCSourcesWithoutC "user"]
 
     it "takes what a user's classification says a library compiles where the root of its source holds no cabal file" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "no-cabal"],
             manifestParts = Map.fromList [("no-cabal", emptyPartOverride {partOverrideCSources = Just (CSources ["own.c"] [VendoredSources "v" [LicenseNameMIT] ["v/"]] [])})]
@@ -1490,7 +1490,7 @@ spec = do
           )
 
     it "lists only the code of other projects that licensure knows of and that a library compiles" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "known"],
             manifestKnown =
@@ -1522,7 +1522,7 @@ spec = do
           )
 
     it "lists a library whose copyright is held for the code of other projects it compiles, owing nothing for itself, and nothing for one that compiles none" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "ours")
@@ -1573,7 +1573,7 @@ spec = do
           )
 
     it "holds the code of other projects a library whose copyright is held compiles to what its licenses ask of what it is compiled into" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
             manifestCopyrightHeld = Map.fromList [(name, "Its author wrote all of it.") | name <- ["ours", "also-ours"]],
@@ -1687,7 +1687,7 @@ spec = do
         `shouldBe` Left [OweProblemMembersDiffer "ours" "1"]
 
     it "keeps what licensure knows of a part that the user's entry for it says nothing of" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageDirect = DirectnessDirect}],
             manifestParts =
@@ -1712,7 +1712,7 @@ spec = do
           )
 
     it "takes the choice licensure knows of a part whose user's entry says no choice" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages = [package "dual" "1" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])]],
@@ -1810,7 +1810,7 @@ spec = do
           )
 
     it "lists a distributed package that isOurs does not claim as shipped, whatever loads it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
@@ -1827,7 +1827,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "git" "1" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" gplOwed}])
 
     it "finds the code a Haskell library vendors, and records the overrides of its licenses" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "a"],
             manifestParts =
@@ -1856,7 +1856,7 @@ spec = do
           )
 
     it "applies an override of the licenses and of the obligations, saying why" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
             manifestPackages = [package "s" "1" [ExpressionLeaf (LicenseNameOther "unfree")]],
@@ -1886,7 +1886,7 @@ spec = do
           )
 
     it "applies an override only to the versions and outputs it is about" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ package "versioned" "1" [ExpressionLeaf (LicenseNameOther "unfree-v1")],
@@ -1959,7 +1959,7 @@ spec = do
                       },
                 manifestKnown = Map.singleton "xz" declaredNone
               }
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         manifest
         noInputs
           { oweInputsClosure = [StorePath "/nix/store/h-xz-1-bin", StorePath "/nix/store/h-xz-1", StorePath "/nix/store/h-other-xz-1"],
@@ -1999,13 +1999,13 @@ spec = do
                       }
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-foo-1-lib", StorePath "/nix/store/h-foo-1-bin"]}
-      run manifest {manifestPackages = [lib, bin]} inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest {manifestPackages = [lib, bin]} inputs
         `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
-      run manifest {manifestPackages = [bin, lib]} inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest {manifestPackages = [bin, lib]} inputs
         `shouldBe` Left [OweProblemVendoredUndeclared "foo", OweProblemStale "foo"]
 
     it "reports an override of the user's that is about no version or output found" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [package "s" "1" [ExpressionLeaf (LicenseNameOther "unfree")]],
             manifestParts =
@@ -2030,7 +2030,7 @@ spec = do
         `shouldBe` Left [OweProblemForbidden "s" Nothing "recipients" (LicenseNameOther "unfree") (ActRun :| [ActConvey]), OweProblemStale "f", OweProblemStale "s"]
 
     it "reports what the user's entry of an extra part says that an extra part does not take, unless a package of its name is found" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [package "both" "1" [ExpressionLeaf LicenseNameMIT]],
             manifestParts =
@@ -2060,7 +2060,7 @@ spec = do
           ]
 
     it "takes what licensure knows where the user overrides nothing, and each thing the user says of a part over what licensure knows of it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
@@ -2105,7 +2105,7 @@ spec = do
           )
 
     it "never reports what licensure knows as stale" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [package "runtime" "1" [ExpressionLeaf LicenseNameMIT]],
             manifestKnown =
@@ -2118,7 +2118,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "runtime" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]}])
 
     it "takes the source of a package from another of the same name and version that only copies its outputs" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
@@ -2143,7 +2143,7 @@ spec = do
           )
 
     it "merges packages of the same name and version, loaded if either is" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring lgplLoadedDeclared,
             manifestPackages =
@@ -2170,7 +2170,7 @@ spec = do
           )
 
     it "merges packages of the same name and version that are compiled in" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "a",
@@ -2186,7 +2186,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartSources = [StorePath "/src/a", StorePath "/patch/a"]}])
 
     it "reports packages of the same name and version under different licenses" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "a",
@@ -2200,7 +2200,7 @@ spec = do
         `shouldBe` Left [OweProblemMembersDiffer "a" "1"]
 
     it "holds every package of a part to what its licenses ask, and reports a problem once however many share it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -2221,7 +2221,7 @@ spec = do
           ]
 
     it "lists every version of a part on its own, by name and then version" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "a" "2" [ExpressionLeaf LicenseNameMIT]) {packageLinkedIn = LinkageLinkedIn},
@@ -2246,7 +2246,7 @@ spec = do
           )
 
     it "reports the problems of parts by name and then version" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -2261,7 +2261,7 @@ spec = do
           ]
 
     it "takes a path of the runtime closure that is the source of a package found for part of that package" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (cLibrary "scripts")
@@ -2284,7 +2284,7 @@ spec = do
           )
 
     it "takes a path of the runtime closure that a source of a package found is a file of for part of that package" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (cLibrary "scripts")
@@ -2299,13 +2299,13 @@ spec = do
         `shouldBe` Left [OweProblemUnknownPath (StorePath "/nix/store/h-scripts-sdist-other")]
 
     it "takes a path of the runtime closure that is among ourPaths for ours, and reports one that is not in it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestOurPaths = [StorePath "/nix/store/h-ours.desktop", StorePath "/nix/store/h-gone.desktop"]}
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours.desktop"]}
         `shouldBe` Left [OweProblemOurPathUnneeded (StorePath "/nix/store/h-gone.desktop")]
 
     it "refuses a package found only as a tool, whose changes are not recorded, where its outputs are in the runtime closure, naming it once, and not one whose outputs are not" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (cLibrary "spliced")
@@ -2323,7 +2323,7 @@ spec = do
         `shouldBe` Left [OweProblemToolOnlyInClosure "spliced" (StorePath "/nix/store/h-spliced-1")]
 
     it "reports every problem with the runtime closure" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -2344,7 +2344,7 @@ spec = do
           ]
 
     it "reports classifications of what is not a Haskell library or not used, and declarations of what is" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ cLibrary "c",
@@ -2363,7 +2363,7 @@ spec = do
           ]
 
     it "owes what the policy declares a license it does not know asks, and refuses one it declares nothing of, which permits nothing" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
@@ -2397,18 +2397,18 @@ spec = do
                   ]
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
-      run unread inputs
+      runWithEveryPackageStaticAndHaskellOnly unread inputs
         `shouldBe` Left
           [ OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
             OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking
           ]
-      run unread {manifestPolicy = (manifestPolicy unread) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
+      runWithEveryPackageStaticAndHaskellOnly unread {manifestPolicy = (manifestPolicy unread) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
         `shouldBe` Left
           [ OweProblemUnmet "lgpl" Nothing "recipients" (Activation LicenseNameLGPL3Only "§4(d)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking
           ]
 
     it "lists what is owed under a license the policy declares" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
@@ -2420,7 +2420,7 @@ spec = do
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] [ObligationShown ShownNotice]])
 
     it "lists what is owed under a license licensure does not know with an exception it knows, as the policy declares" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
@@ -2441,13 +2441,13 @@ spec = do
                     ],
                 manifestPackages = [(static "notice") {packageLicenses = [ExpressionLeaf (LicenseNameOther "LicenseRef-Notice")]}]
               }
-      run manifest noInputs
+      runWithEveryPackageStaticAndHaskellOnly manifest noInputs
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] [ObligationShown ShownNotice]])
-      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNothing "We read it to ask nothing.")}} noInputs
+      runWithEveryPackageStaticAndHaskellOnly manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNothing "We read it to ask nothing.")}} noInputs
         `shouldBe` Right (Obligations [owed "notice" "1" SectionStatic [LicenseNameOther "LicenseRef-Notice"] []])
 
     it "reports a declaration of a license that says what licensure knows of it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestKnownLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept."),
             manifestPolicy = (manifestPolicy emptyManifest) {policyLicenseTerms = Map.singleton "LicenseRef-Notice" (LicenseTerms AsksNotice "It asks that its notice be kept.")},
@@ -2457,7 +2457,7 @@ spec = do
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Notice"]
 
     it "reports a declaration of a license no part is under, or that licensure knows" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
@@ -2487,7 +2487,7 @@ spec = do
               { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
                 oweInputsChanged = Map.singleton (StorePath "/changes/tool") ["tool.c"]
               }
-      run manifest inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest inputs
         `shouldBe` Right
           ( Obligations
               [ (owed "tool" "1" SectionShipped [LicenseNameAGPL3Only] [])
@@ -2496,7 +2496,7 @@ spec = do
                   }
               ]
           )
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         manifest
           { manifestPolicy = manifestPolicy emptyManifest,
             manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "Nothing that users use over a network runs it.")}
@@ -2514,7 +2514,7 @@ spec = do
           )
 
     it "waives the source a part owes for the code of others it holds where an override says its source is not owed" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
             manifestPackages = [cLibrary "c"],
@@ -2542,7 +2542,7 @@ spec = do
 
     it "accepts parts in one whole that may all be under a license one of them lets the whole be under instead of its own" $
       void
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2562,7 +2562,7 @@ spec = do
 
     it "accepts parts in one whole that may all be under only a license one of them lets the whole be under instead of its own" $
       void
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplCombinedDeclared]) Map.empty,
@@ -2582,7 +2582,7 @@ spec = do
 
     it "refuses parts in one whole where no license that one of them asks for, or lets it be under instead, is one every license in it permits" $ do
       let apacheRefusal = Refusal LicenseNameApache2 [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2605,7 +2605,7 @@ spec = do
           ]
 
     it "refuses parts in one whole that each permit a version of a license of every version after one, but no one version" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2635,7 +2635,7 @@ spec = do
     it "owes the source of every part of others in a whole whose source a license of a part in it asks for, beside its own" $
       fmap
         (filter ((/= "app") . owedPartName) . unObligations)
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2659,7 +2659,7 @@ spec = do
     it "owes the source of a part as part of the whole only for what is compiled, loaded or embedded in object form, is not ours nor a System Library, does not owe it already, and whose entry does not waive it" $
       fmap
         (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationAttested AttestedEligibleCompilation : gplCombinedDeclared]) Map.empty,
@@ -2707,7 +2707,7 @@ spec = do
         ( \(app, holder, held) ->
             fmap
               (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part == "mit"])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- if holder then gplCombinedDeclared else gplDeclared]) Map.empty,
@@ -2733,7 +2733,7 @@ spec = do
         ( \(license, delivery, declared) ->
             fmap
               (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part `elem` ["mit", "script"]])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences =
                         Map.singleton
@@ -2769,7 +2769,7 @@ spec = do
                    ]
 
     it "owes what the later version of a part's license asks, where the whole it is part of may be offered only under that version" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences =
               Map.singleton
@@ -2800,7 +2800,7 @@ spec = do
             | part <- unObligations obligations
             ]
         )
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2861,7 +2861,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
-                actViewInputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
+                actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
               }
       obligationsOf [viewOf "alone" (manifestWith []), viewOf "with-apache" (manifestWith [(static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}])]
         `shouldBe` Left [OweProblemActsDiffer SectionStatic "gpl-or-later" "1" ("its licenses" :| [])]
@@ -2871,7 +2871,7 @@ spec = do
         ( \others ->
             fmap
               (filter ((== "gpl-or-later") . owedPartName) . unObligations)
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences =
                         Map.singleton
@@ -2915,7 +2915,7 @@ spec = do
     it "takes a program of others that is only shipped to bear neither on the license the whole may be offered under nor on whose source the whole asks for" $
       fmap
         (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -2941,7 +2941,7 @@ spec = do
     it "owes the source of a part in a whole only to the audiences a license of a part in it asks that for" $
       fmap
         (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "free"])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences =
                   Map.fromList
@@ -2973,7 +2973,7 @@ spec = do
         ( \obligationsOverride ->
             fmap
               (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "mit"])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences =
                         Map.fromList
@@ -3019,7 +3019,7 @@ spec = do
         ( \(others, parts, held) ->
             fmap
               (\obligations -> [(owedPartName part, owedPartOwedTo part) | part <- unObligations obligations, owedPartName part == "free"])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -3061,7 +3061,7 @@ spec = do
         ( \(others, parts) ->
             fmap
               (\obligations -> [(owedPartName part, owedPartLaterVersions part) | part <- unObligations obligations, owedPartName part /= "app"])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -3115,7 +3115,7 @@ spec = do
         ( \userProduct ->
             fmap
               (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part /= "app"])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences =
                         Map.singleton
@@ -3154,7 +3154,7 @@ spec = do
         ( \(app, parts, audiences, declared) ->
             fmap
               (\obligations -> [(owedPartName part, owedPartLaterVersions part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = audiences,
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- declared]) Map.empty,
@@ -3204,7 +3204,7 @@ spec = do
     it "takes packages of one name and version to be what of ours an act gives, or ours, where any of them is" $
       fmap
         (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
@@ -3230,7 +3230,7 @@ spec = do
     it "uses the code of others a part in a whole holds under the later version of its license the whole needs" $
       fmap
         (\obligations -> [(owedPartName part, [(owedVendoredName code, owedVendoredOwedTo code) | code <- owedPartVendored part], [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations, owedPartName part `elem` ["holder", "mit"]])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -3263,7 +3263,7 @@ spec = do
           ]
 
     it "reports an entry that is about no package found nor any extra part of its name and versions as one that can go" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestParts =
               Map.fromList
@@ -3284,7 +3284,7 @@ spec = do
         `shouldBe` Left [OweProblemStale "gone", OweProblemStale "versioned"]
 
     it "keeps the classification of the foreign files of a crate that only build scripts depend on, where it is compiled in" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(static "lua-src") {packageKind = PackageKindBuildCrate}],
             manifestParts =
@@ -3308,7 +3308,7 @@ spec = do
     it "owes the source of a part in a whole that what of ours an act gives asks for the source of, without asking the whole to be offered under its license, as Sleepycat does" $
       fmap
         (\obligations -> [(owedPartName part, [obligation | obligation@(ObligationSourced (SourcedInWhole _)) <- concat (Map.elems (owedPartOwedTo part))]) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy Map.empty Map.empty,
@@ -3325,7 +3325,7 @@ spec = do
         `shouldBe` Right [("mit", [ObligationSourced (SourcedInWhole LicenseNameSleepycat)]), ("app", [])]
 
     it "refuses what of ours an act gives under a license that a part in the whole it makes refuses to be part of" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
@@ -3342,7 +3342,7 @@ spec = do
 
     it "takes neither a program of others that is only shipped, nor its license, to bear on whether the whole may be offered under one license" $
       void
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                 manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -3364,7 +3364,7 @@ spec = do
     it "takes a boot library compiled into a program of others to be shipped with it" $
       fmap
         (\obligations -> [(owedPartName part, owedPartUse part) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestPackages =
                   [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
@@ -3384,7 +3384,7 @@ spec = do
     it "takes a crate that only build scripts depend on to be used as licensure's entry of it says" $
       fmap
         (\obligations -> [(owedPartName part, owedPartUse part) | part <- unObligations obligations])
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest
               { manifestPackages = [(static "crate") {packageKind = PackageKindBuildCrate}],
                 manifestKnown = Map.singleton "crate" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
@@ -3397,7 +3397,7 @@ spec = do
       map
         ( \override ->
             void
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplCombinedDeclared]) Map.empty,
@@ -3431,7 +3431,7 @@ spec = do
       map
         ( \override ->
             void
-              ( run
+              ( runWithEveryPackageStaticAndHaskellOnly
                   emptyManifest
                     { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
                       manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramRuntimeNotices : gplCombinedDeclared]) Map.empty,
@@ -3458,7 +3458,7 @@ spec = do
                    ]
 
     it "refuses parts in one whole whose licenses may not be combined, though what is ours may be under each" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -3485,7 +3485,7 @@ spec = do
           ]
 
     it "owes the notice of what is compiled into a program of others, which is shipped with it in object form" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
@@ -3539,7 +3539,7 @@ spec = do
           )
 
     it "holds what it hands on of others to what the license of each asks of a copy of it, and not to whether its authors may combine it with the rest" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients,
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplDeclared]) Map.empty,
@@ -3840,7 +3840,7 @@ spec = do
           )
 
     it "reports a declaration about what is ours that only a program of others owes" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients,
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramRelinkable : gplDeclared]) Map.empty,
@@ -3862,7 +3862,7 @@ spec = do
         `shouldBe` Left [OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramRelinkable)]
 
     it "takes the choice that does not make the whole its own over one that does" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.singleton (ObligationAttested AttestedNoFurtherRestrictions) "We do.") Map.empty,
@@ -3886,7 +3886,7 @@ spec = do
           )
 
     it "takes the code of others a part holds to be modified where the changes made to the part change its files, and code whose files it does not know wherever the part is modified" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a") {packageChanges = [StorePath "/changes/a"]},
@@ -3947,7 +3947,7 @@ spec = do
           )
 
     it "takes the code of others a Haskell package holds to be modified where a change, named from the top of its source, is to its files inside the directory its build builds, and not where it is to a file of the same path outside that directory" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a")
@@ -3979,7 +3979,7 @@ spec = do
           )
 
     it "takes the code of others that covers every file of a Haskell package to be modified where a script it installs was edited, though its build builds a directory inside its source" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a")
@@ -4008,7 +4008,7 @@ spec = do
           )
 
     it "takes a part to be modified where the source of any package of its name and version is changed before it is built" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a") {packageLicenses = [ExpressionLeaf LicenseNameApache2]},
@@ -4030,7 +4030,7 @@ spec = do
           )
 
     it "takes a part whose derivation can change its source not to be modified where the record of what it changes lists no file" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a")
@@ -4056,9 +4056,9 @@ spec = do
                   ]
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
-      run manifest inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest inputs
         `shouldBe` Left [OweProblemUnmet "db" Nothing "recipients" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared]
-      run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.fromList [("LicenseRef-OwnershipOurs", LicenseTerms AsksNothing "It permits everything.")]}} inputs
         `shouldBe` Right
           ( Obligations
               [ (owed "db" "1" SectionStatic [LicenseNameSleepycat] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramWholeSource, ObligationOfProgram OfProgramWholeSourceRedistributable]}
@@ -4066,7 +4066,7 @@ spec = do
           )
 
     it "does not report a declaration that a part refused for another reason needs, under any choice of its licenses, as one nothing owed asks for" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedBuildScripts],
             manifestPackages = [(static "gpl") {packageLicenses = [ExpressionOr (ExpressionLeaf LicenseNameGPL3Only) (ExpressionLeaf LicenseNameGPL2Only :| [])]}]
@@ -4092,7 +4092,7 @@ spec = do
           ]
 
     it "reports a declaration of how we meet what nothing owed asks for" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy =
               (manifestPolicy emptyManifest)
@@ -4114,7 +4114,7 @@ spec = do
           ]
 
     it "refuses a library under the LGPL compiled in for an audience that does not receive our source, to relink it with" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages = [(static "lgpl") {packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only]}]
@@ -4126,7 +4126,7 @@ spec = do
           ]
 
     it "accepts a library under the LGPL compiled in for an audience that receives our source" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramModificationPermitted : gplCombinedDeclared]) Map.empty,
@@ -4153,7 +4153,7 @@ spec = do
           )
 
     it "takes the licenses of what is ours from what is distributed and what of what we hold is in it, and not from what we hold that is not" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -4176,7 +4176,7 @@ spec = do
           )
 
     it "reports opaque dependencies of what is used or ours, unless said to be accounted for, and of nothing unused" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "rusty",
@@ -4200,7 +4200,7 @@ spec = do
           ]
 
     it "reports a Rust package whose crates licensure could not compare where it is used or ours, once, and nothing of one unused or with crates it could compare" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "rusty",
@@ -4217,7 +4217,7 @@ spec = do
           ]
 
     it "records an override of opaque dependencies" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [package "rusty" "1" [ExpressionLeaf LicenseNameMIT], static "rusty-lib"],
             manifestOpaque = ["rusty", "rusty-lib"],
@@ -4236,13 +4236,13 @@ spec = do
           )
 
     it "finds no part in a package that nothing links against and that is not in the closure" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestPackages = [package "build-tool" "1" [ExpressionLeaf LicenseNameGPL3Only]]}
         noInputs
         `shouldBe` Right (Obligations [])
 
     it "holds every extra part to the policy for how it is used" $ do
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring lgplLoadedDeclared,
             manifestExtraParts =
@@ -4318,7 +4318,7 @@ spec = do
                   }
               ]
           )
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestExtraParts =
@@ -4337,13 +4337,13 @@ spec = do
           ]
 
     it "refuses what is compiled in under no license at all" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestPackages = [(static "a") {packageLicenses = []}]}
         noInputs
         `shouldBe` Left [OweProblemUnlicensed "a"]
 
     it "reports an extra part of the same name, version and use as a part found, but not of another use" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "a",
@@ -4362,7 +4362,7 @@ spec = do
           ]
 
     it "uses a part as the user's override of its use says, held to the policy for that, saying why" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring lgplLoadedDeclared,
             manifestPackages =
@@ -4398,7 +4398,7 @@ spec = do
           )
 
     it "holds a part to what its licenses ask under the use its override says" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -4422,7 +4422,7 @@ spec = do
           ]
 
     it "reports an override of the use of a part that is how licensure finds it used" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "a",
@@ -4465,7 +4465,7 @@ spec = do
           ]
 
     it "takes an extra part to owe nothing an override waives, so that what it would owe is not refused" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations],
             manifestExtraParts = [ExtraPart "e" "1" [LicenseNameGPL2Only] SectionShipped],
@@ -4494,7 +4494,7 @@ spec = do
 
     it "takes a store path named for an extra part, or for an output of it, to be that part" $
       void
-        ( run
+        ( runWithEveryPackageStaticAndHaskellOnly
             emptyManifest {manifestExtraParts = [ExtraPart "nss-cacert" "3.1" [LicenseNameMIT] SectionShipped]}
             noInputs {oweInputsClosure = map StorePath ["/nix/store/00000000000000000000000000000000-nss-cacert-3.1", "/nix/store/00000000000000000000000000000000-nss-cacert-3.1-p11kit", "/nix/store/00000000000000000000000000000000-nss-cacert-3.10"]}
         )
@@ -4503,7 +4503,7 @@ spec = do
     it "asks no one to look for the code of others in a part that is only run, but does in one also given" $
       map
         ( \audiences ->
-            run
+            runWithEveryPackageStaticAndHaskellOnly
               emptyManifest
                 { manifestAudiences = audiences,
                   manifestPackages = [cLibrary "unseen", (package "classless" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindHaskell}]
@@ -4523,7 +4523,7 @@ spec = do
     it "asks how a package what is given is built with directly is used, where licensure finds none of it, but not of what is only run" $
       map
         ( \audience ->
-            run
+            runWithEveryPackageStaticAndHaskellOnly
               emptyManifest
                 { manifestAudiences = Map.singleton "audience" audience,
                   manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameMIT]) {packageDirect = DirectnessDirect}]
@@ -4534,7 +4534,7 @@ spec = do
         `shouldBe` [Left [OweProblemUnused "tool"], Right (Obligations [])]
 
     it "keeps an override of an extra part, and reports one of nothing once" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestExtraParts = [ExtraPart "e" "1" [LicenseNameCC0] SectionEmbedded],
             manifestParts =
@@ -4547,7 +4547,7 @@ spec = do
         `shouldBe` Left [OweProblemStale "nothing"]
 
     it "accepts a loaded package under the LGPL, but not a compiled one for an audience without our source" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring lgplLoadedDeclared,
             manifestPackages =
@@ -4562,7 +4562,7 @@ spec = do
         `shouldBe` Left [OweProblemUnmet "c" Nothing "recipients" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking]
 
     it "holds the code of others a part holds to what its licenses ask under how the part is used" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -4582,7 +4582,7 @@ spec = do
           ]
 
     it "reports every problem of a part at once, though what it holds is unknown" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -4605,7 +4605,7 @@ spec = do
           ]
 
     it "lists the code of others the user's classification names for a library whose cabal file cannot be parsed" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "a"],
             manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [VendoredSources "v" [LicenseNameMIT] ["v/"]] [])})]
@@ -4622,7 +4622,7 @@ spec = do
           )
 
     it "classifies a path without a trailing slash as that file alone" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "a"],
             manifestParts = Map.fromList [("a", emptyPartOverride {partOverrideCSources = Just (CSources ["a.c"] [] [])})]
@@ -4631,7 +4631,7 @@ spec = do
         `shouldBe` Left [OweProblemUnclassifiedCSources "a" ["a.cc"]]
 
     it "takes what licensure knows of how opaque dependencies are accounted for" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "rusty"],
             manifestOpaque = ["rusty"],
@@ -4641,7 +4641,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "rusty" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatOpaque (Just "Its crates are known.")]}])
 
     it "reports an override of the use of the versions it is about, and of a package what is distributed is built with, that is how licensure finds it used" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "versioned",
@@ -4665,7 +4665,7 @@ spec = do
           ]
 
     it "reports classifications of foreign sources of a Haskell library that is unused, or of ours that is not a Haskell library" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ package "unused" "1" [ExpressionLeaf LicenseNameMIT],
@@ -4684,7 +4684,7 @@ spec = do
           ]
 
     it "reports a declaration of vendored code about no version found once, as stale" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [cLibrary "c"],
             manifestParts =
@@ -4701,7 +4701,7 @@ spec = do
         `shouldBe` Left [OweProblemStale "c"]
 
     it "reports the problems of the foreign files of a library whose copyright is held" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "unclassified" "1" [ExpressionLeaf LicenseNameMIT])
@@ -4723,7 +4723,7 @@ spec = do
           ]
 
     it "owes the source of a library whose copyright is held for the code of other projects it compiles, if their licenses ask for it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationOfProgram OfProgramModificationPermitted : gplCombinedDeclared]) Map.empty,
@@ -4744,7 +4744,7 @@ spec = do
           )
 
     it "keeps the classification of the foreign files of a Haskell library whose copyright is held, though isOurs does not claim it, but not that of another library that is unused" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "held" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = DistributionGiven},
@@ -4761,7 +4761,7 @@ spec = do
         `shouldBe` Left [OweProblemStaleCSources "unused"]
 
     it "asks what code of other projects a crate or a package that is not a Haskell library holds, though its copyright is held, and keeps what is said of it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "held-crate")
@@ -4798,7 +4798,7 @@ spec = do
           ]
 
     it "asks where the source of a crate from a registry or a git repository is, which was not found" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "unresolved")
@@ -4814,7 +4814,7 @@ spec = do
         `shouldBe` Left [OweProblemCrateSourceUnresolved "unresolved"]
 
     it "owes what their own licenses ask for packages of ours, as for any other, because others contribute to them" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplCombinedDeclared,
             manifestPackages =
@@ -4837,7 +4837,7 @@ spec = do
         `shouldBe` Left [OweProblemUnmet "ours-gpl" Nothing "recipients" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) UnmetWithoutOwnSource]
 
     it "lists a library of ours under its own licenses, with what they ask" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
@@ -4865,7 +4865,7 @@ spec = do
           )
 
     it "reports a package whose copyright is said to be held that is not found" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(static "ours") {packageOurs = OwnershipOurs}],
             manifestCopyrightHeld = Map.fromList [("ours", "Its author wrote all of it."), ("gone", "Its author wrote all of it.")]
@@ -4874,7 +4874,7 @@ spec = do
         `shouldBe` Left [OweProblemCopyrightHeldUnneeded "gone"]
 
     it "keeps a classification of a distributed Haskell library that isOurs does not claim, and of a boot library, and reports one of another name" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "claimed-not" "1" [ExpressionLeaf LicenseNameMIT]) {packageDistributed = DistributionGiven},
@@ -4896,7 +4896,7 @@ spec = do
           ]
 
     it "reports an override of the user's about outputs other than those in the closure as stale" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (package "library" "1" [ExpressionLeaf LicenseNameMIT])
@@ -4926,7 +4926,7 @@ spec = do
           (owed name "1" use licenses obligations) {owedPartChosenFrom = Just from}
 
     it "takes the choice of a part's licenses that asks least of us, and records what it chose from" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a") {packageLicenses = [eitherOf LicenseNameMIT (LicenseNameCC0 :| [])]},
@@ -4942,7 +4942,7 @@ spec = do
           )
 
     it "takes a choice that is accepted over one that asks less, and one that asks for no source over one that does" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a") {packageLicenses = [ExpressionOr (ExpressionLeaf (LicenseNameOther "LicenseRef-Unread")) (ExpressionLeaf LicenseNameMIT :| [])]},
@@ -4961,7 +4961,7 @@ spec = do
           )
 
     it "prefers a choice whose notices the root of its source holds a license file named for, and otherwise the one listed first" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "named") {packageLicenses = [eitherOf LicenseNameApache2 (LicenseNameMIT :| [])]},
@@ -4977,13 +4977,13 @@ spec = do
           )
 
     it "refuses what is shipped under no license at all" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest {manifestPackages = [(package "s" "1" []) {packageDistributed = DistributionGiven}]}
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left [OweProblemUnlicensed "s"]
 
     it "prefers a choice that asks for nothing over one whose notice a license file is named for, and one that asks for no source over one whose notices it holds" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "a") {packageLicenses = [eitherOf LicenseNameMIT (LicenseNameCC0 :| [])]},
@@ -5007,7 +5007,7 @@ spec = do
           )
 
     it "reports a part whose licenses leave no choice accepted for how it is used, with every choice" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
@@ -5043,7 +5043,7 @@ spec = do
           ]
 
     it "takes the choice someone made, saying why, and reports one that is not a choice, is not accepted, or is the one licensure takes" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ (static "made") {packageLicenses = [eitherOf LicenseNameMIT (LicenseNameApache2 :| [])]},
@@ -5075,7 +5075,7 @@ spec = do
           ]
 
     it "lists a part under the choice someone made, with why" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(static "made") {packageLicenses = [eitherOf LicenseNameMIT (LicenseNameApache2 :| [])]}],
             manifestParts = Map.fromList [("made", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameApache2] "Its other users take it under Apache.")})]
@@ -5124,7 +5124,7 @@ spec = do
         `shouldBe` Right (Obligations [owed "plain" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
 
     it "refuses each part in the whole a part asks to be offered under its license, however it is in it, and the code of others a part holds, but not what is only shipped beside it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- ObligationAttested AttestedDistinctName : gplCombinedDeclared]) Map.empty,
@@ -5174,7 +5174,7 @@ spec = do
           ]
 
     it "refuses each part in the whole that what of ours an act gives asks to be offered under its license, but not what else it gives, nor for a program of others it gives, nor for what is only shipped" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = declaring gplDeclared,
@@ -5208,7 +5208,7 @@ spec = do
           ]
 
     it "permits code under an exception for object code to be part of any whole only in the form that exception is about" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -5244,7 +5244,7 @@ spec = do
           ]
 
     it "refuses a part in the whole that the code of others a part holds asks to be offered under its license" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -5272,7 +5272,7 @@ spec = do
           ]
 
     it "refuses the code of others a part holds under a license that does not permit what we do with it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [(static "holder") {packageKind = PackageKindNix}],
             manifestParts = Map.singleton "holder" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "u" [LicenseNameOther "LicenseRef-Unknown"] Nothing] "Its lib holds u.")}
@@ -5281,11 +5281,11 @@ spec = do
         `shouldBe` Left [OweProblemForbidden "holder" (Just "u") "recipients" (LicenseNameOther "LicenseRef-Unknown") (ActRun :| [ActConvey, ActCombine])]
 
     it "refuses an extra part under a license that does not permit what we do with it" $
-      run emptyManifest {manifestExtraParts = [ExtraPart "unread" "1" [LicenseNameOther "LicenseRef-Unknown"] SectionShipped]} noInputs
+      runWithEveryPackageStaticAndHaskellOnly emptyManifest {manifestExtraParts = [ExtraPart "unread" "1" [LicenseNameOther "LicenseRef-Unknown"] SectionShipped]} noInputs
         `shouldBe` Left [OweProblemForbidden "unread" Nothing "recipients" (LicenseNameOther "LicenseRef-Unknown") (ActRun :| [ActConvey])]
 
     it "takes what licenses the policy declares to be used by the code of others parts hold, as the user or licensure declares or classifies it, and by extra parts, and reports one licensure knows though a part is under it" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = (manifestPolicy emptyManifest) {policyLicenseTerms = Map.fromList [(name, LicenseTerms AsksNotice "It asks that its notice be kept.") | name <- ["LicenseRef-Declared", "LicenseRef-Known", "LicenseRef-Classified", "LicenseRef-Extra", "MIT"]]},
             manifestPackages =
@@ -5305,7 +5305,7 @@ spec = do
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "MIT"]
 
     it "keeps every declaration that something owed asks for, though nothing owed asks for what the GPL asks" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "readers" recipients {audienceAdvertising = AdvertisingDone},
             manifestPolicy = Policy (Map.fromList [(ObligationAttested AttestedAdvertisingAcknowledgement, "Our advertising acknowledges it."), (ObligationAttested AttestedNoEndorsement, "Our advertising names no one.")]) Map.empty,
@@ -5315,7 +5315,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "adv" "1" SectionStatic [LicenseNameBSD4Clause] [ObligationShown ShownNotice]) {owedPartOwedTo = Map.singleton "readers" [ObligationShown ShownNotice, ObligationAttested AttestedAdvertisingAcknowledgement, ObligationAttested AttestedNoEndorsement]}])
 
     it "waives only the notice of a part where an override says its notice is not owed" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages = [package "s" "2" [ExpressionLeaf LicenseNameGPL3Only]],
@@ -5333,7 +5333,7 @@ spec = do
           )
 
     it "refuses a part that asks for the whole to be offered under its license, where a license of what is ours, which permits everything, may not be" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -5482,7 +5482,7 @@ spec = do
                 manifestExtraParts = [ExtraPart "web" "1" [LicenseNameAGPL3Only] SectionShipped]
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-holder-1"]}
-      run manifest inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest inputs
         `shouldBe` Right
           ( Obligations
               [ (owed "holder" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
@@ -5522,7 +5522,7 @@ spec = do
                   ("§11 and §12", ObligationAttested AttestedNoConflictingObligations)
                 ]
             ]
-      run manifest {manifestPolicy = declaring []} inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest {manifestPolicy = declaring []} inputs
         `shouldBe` Left (undeclared "holder" (Just "a") ++ undeclared "web" Nothing)
       -- Compiled into what is ours, it owes them what the AGPL asks of what it
       -- is part of besides, but still nothing it asks of use over a network.
@@ -5532,7 +5532,7 @@ spec = do
               ++ [ OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
                    OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only "§5(d)" (ObligationOfProgram OfProgramRuntimeNotices)) UnmetUndeclared
                  ]
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         manifest
           { manifestPolicy = declaring [],
             manifestPackages = [(static "holder") {packageKind = PackageKindNix}],
@@ -5542,7 +5542,7 @@ spec = do
         `shouldBe` Left (compiledIn "holder" (Just "a") ++ compiledIn "web" Nothing)
 
     it "takes the form the user's override of a part says, and what of it the packages of its name and version hold, and says nothing of a form licensure knows that is the one it finds" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
               [ static "sources",
@@ -5583,7 +5583,7 @@ spec = do
                     ExtraPart "known" "1" [LicenseNameMIT] SectionShipped
                   ]
               }
-      run manifest noInputs
+      runWithEveryPackageStaticAndHaskellOnly manifest noInputs
         `shouldBe` Right
           ( Obligations
               [ OwedPart
@@ -5618,7 +5618,7 @@ spec = do
                   }
               ]
           )
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         manifest
           { manifestParts =
               Map.fromList
@@ -5639,7 +5639,7 @@ spec = do
           ]
 
     it "holds the code of others a part holds, in the form its override says, and an extra part, to what is ours being offered under its licenses" $
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
             manifestPolicy = Policy (Map.fromList [(obligation, "We do.") | obligation <- gplCombinedDeclared]) Map.empty,
@@ -5709,7 +5709,7 @@ spec = do
               { oweInputsClosure = [StorePath "/nix/store/h-app-1"],
                 oweInputsChanged = Map.singleton (StorePath "/changes/app") ["app.c"]
               }
-      run manifest inputs
+      runWithEveryPackageStaticAndHaskellOnly manifest inputs
         `shouldBe` Right
           ( Obligations
               [ (owed "app" "1" SectionStatic [LicenseNameMIT] [])
@@ -5723,7 +5723,7 @@ spec = do
                   }
               ]
           )
-      run
+      runWithEveryPackageStaticAndHaskellOnly
         manifest
           { manifestPolicy = Policy (Map.singleton (ObligationAttested AttestedEligibleCompilation) "Only GCC compiles it.") Map.empty
           }
@@ -5743,7 +5743,7 @@ spec = do
 
     it "lists a part that several acts hand on once, owing what each act owes those it gives it to" $ do
       let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
-      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
       obligationsOf
         [ ActView
             { actViewName = "sold",
@@ -5772,7 +5772,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
-                    actViewInputs = withSources manifest inputs
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
                   }
       obligationsOf [view "first" [ExpressionLeaf LicenseNameMIT], view "second" []]
         `shouldBe` Left [OweProblemInAct "second" (OweProblemUnlicensed "tool")]
@@ -5791,7 +5791,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
-                    actViewInputs = withSources manifest inputs
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
                   }
       obligationsOf [view "gpl" LicenseNameGPL3Only, view "mit" LicenseNameMIT]
         `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| [])]
@@ -5809,7 +5809,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
-                actViewInputs = withSources manifest inputs
+                actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
               }
       let shipping = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
       obligationsOf [view "shipping" shipping, view "without" noInputs]
@@ -5833,7 +5833,7 @@ spec = do
         [ ActView
             { actViewName = "shipping",
               actViewManifest = manifest,
-              actViewInputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "without",
@@ -5854,7 +5854,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
-                actViewInputs = withSources manifest inputs
+                actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
               }
       obligationsOf [view "shipping" noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}, view "needing" noInputs]
         `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is shipped.")]}])
@@ -5876,7 +5876,7 @@ spec = do
               { actViewName = ActName name,
                 actViewManifest = manifest source changes,
                 actViewInputs =
-                  (withSources (manifest source changes) noInputs)
+                  (withEveryPackageStaticAndHaskellOnly (manifest source changes) noInputs)
                     { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
                       oweInputsChanged = Map.singleton (StorePath changes) []
                     }
@@ -5909,7 +5909,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
-                    actViewInputs = withSources manifest noInputs
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
                   }
       obligationsOf [view "first" LicenseNameMIT, view "second" LicenseNameISC]
         `shouldBe` Left [OweProblemActsDiffer SectionStatic "lib" "1" ("its licenses" :| [])]
@@ -5949,7 +5949,7 @@ spec = do
               { manifestPackages = [package "dual" "1" [licenses]],
                 manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")}
               }
-      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
       obligationsOf
         [ ActView
             { actViewName = "sold",
@@ -5979,7 +5979,7 @@ spec = do
               { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
                 manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
               }
-      let inputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
       obligationsOf
         [ ActView
             { actViewName = "shipping",
@@ -6013,7 +6013,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest {manifestAudiences = Map.singleton (AudienceName name) recipients},
-                actViewInputs = withSources manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
+                actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
               }
       obligationsOf [view "all" ["c.c", "d.c"], view "some" ["c.c"], view "none" []]
         `shouldBe` Right
@@ -6051,18 +6051,18 @@ spec = do
 
       it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it" $
         forAllValid $ \audience ->
-          map (\(_, manifest, inputs) -> run (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
+          map (\(_, manifest, inputs) -> runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
             `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
 
       it "takes an extra part that is shipped, embedded or served to be in both forms" $
         forAllValid $ \audience ->
-          [ fmap (map owedPartForm . unObligations) (run (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
+          [ fmap (map owedPartForm . unObligations) (runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
           | use <- [SectionShipped, SectionEmbedded, SectionServed]
           ]
             `shouldBe` [Right [FormBoth], Right [FormBoth], Right [FormBoth]]
 
       it "refuses a part that states no license in what an act runs, though an override says those it is run for never interact with it" $
-        run
+        runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
             { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
               manifestPackages = [package "unlicensed" "1" []],
@@ -6074,13 +6074,13 @@ spec = do
       it "takes a license with an exception that the exception's text is not about, such as MIT WITH GCC-exception-3.1, to be one licensure does not know, which permits nothing until it is declared" $ do
         let mitWithGcc = LicenseNameWith LicenseNameMIT ExceptionNameGCC31
         let manifest = emptyManifest {manifestPackages = [(static "excepted") {packageLicenses = [ExpressionLeaf mitWithGcc]}]}
-        run manifest noInputs
+        runWithEveryPackageStaticAndHaskellOnly manifest noInputs
           `shouldBe` Left [OweProblemForbidden "excepted" Nothing "recipients" mitWithGcc (ActRun :| [ActConvey, ActCombine])]
-        run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "MIT WITH GCC-exception-3.1" (LicenseTerms AsksNotice "It asks that its notice be kept.")}} noInputs
+        runWithEveryPackageStaticAndHaskellOnly manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "MIT WITH GCC-exception-3.1" (LicenseTerms AsksNotice "It asks that its notice be kept.")}} noInputs
           `shouldBe` Right (Obligations [owed "excepted" "1" SectionStatic [mitWithGcc] [ObligationShown ShownNotice]])
 
       it "checks what licenses ask of advertising, so that a part under the original BSD license in what an act runs for those it advertises to is refused until how its advertising acknowledges it is declared" $
-        run
+        runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
             { manifestAudiences =
                 Map.singleton
@@ -6099,7 +6099,7 @@ spec = do
 
       it "gives every extra part to every audience in the to of every act, so that one served, such as a web asset a service sends its users' browsers, owes its notice to those a service is run for as much as to those given copies" $
         forAllValid $ \audience ->
-          run (withAudience audience emptyManifest {manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionServed]}) noInputs
+          runWithEveryPackageStaticAndHaskellOnly (withAudience audience emptyManifest {manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionServed]}) noInputs
             `shouldBe` Right
               ( Obligations
                   [ OwedPart
@@ -6124,12 +6124,12 @@ spec = do
         forAllValid $ \audience ->
           fmap
             (map owedPartOwedTo . unObligations)
-            (run (withAudience audience {audienceDelivery = DeliveryService} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]}) noInputs)
+            (runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryService} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]}) noInputs)
             `shouldBe` Right [Map.empty]
 
       it "refuses an override saying a part is not used where its outputs are in the runtime closure, as every copy handed on owes what its license asks" $
         forAllValid $ \audience ->
-          run
+          runWithEveryPackageStaticAndHaskellOnly
             ( withAudience
                 audience
                 emptyManifest
@@ -6149,11 +6149,11 @@ spec = do
                     (withAudience audience emptyManifest {manifestPackages = [package "unfree" "1" [unfree]]}, noInputs {oweInputsClosure = [StorePath "/nix/store/h-unfree-1"]})
                   ]
                 overridden manifest = manifest {manifestParts = Map.singleton "unfree" emptyPartOverride {partOverrideObligations = Just obligationsOverride}}
-             in [(isLeft (run manifest inputs), run (overridden manifest) inputs) | (manifest, inputs) <- used]
-                  `shouldBe` [(True, run manifest inputs) | (manifest, inputs) <- used]
+             in [(isLeft (runWithEveryPackageStaticAndHaskellOnly manifest inputs), runWithEveryPackageStaticAndHaskellOnly (overridden manifest) inputs) | (manifest, inputs) <- used]
+                  `shouldBe` [(True, runWithEveryPackageStaticAndHaskellOnly manifest inputs) | (manifest, inputs) <- used]
 
       it "refuses a part under a license not declared in what an act runs, though an override says those it is run for never interact with it, as running it needs a permission that license does not give" $
-        run
+        runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
             { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
               manifestPackages = [package "unfree" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Unfree")]],
@@ -6181,7 +6181,7 @@ spec = do
                 }
          in [ fmap
                 (\obligations -> [(owedPartName part, owedPartLaterVersions part) | part <- unObligations obligations])
-                (run (manifestWaiving waiver) noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]})
+                (runWithEveryPackageStaticAndHaskellOnly (manifestWaiving waiver) noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]})
             | waiver <-
                 [ Nothing,
                   Just (ObligationsOverride (Just Waived) Nothing Nothing "Its notice is shown elsewhere."),
