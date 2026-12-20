@@ -23,19 +23,23 @@
 # a program links bring it in.
 #
 # Packages that can be in the runtime closure are found from the given ones,
-# extraRoots and closureRoots, through what they link against and what builds
-# them; a tool is not followed into what builds it in turn.
+# extraRoots and closureRoots, through what they link against, what licensure
+# knows they splice into themselves by store path, and what builds them; a
+# tool is not followed into what builds it in turn.
 # A store path that ends up in the runtime closure some other way, such as one
 # spliced into a script, is not found here, so the check fails on it until
 # the user accounts for it, such as by adding its package to the extraRoots
 # of the act that gives it.
 { lib, changes }:
-{ packages, extraRoots, closureRoots, isOurs, usedByOverride }:
+{ packages, extraRoots, closureRoots, isOurs, usedByOverride, splices }:
 let
   derivationsIn = list: builtins.filter lib.isDerivation (lib.flatten list);
   inherit (import ./derivations.nix) keyOf nameOf unpacksSource;
   linksAgainst = pkg: derivationsIn [ (pkg.buildInputs or [ ]) (pkg.propagatedBuildInputs or [ ]) ];
   propagates = pkg: derivationsIn [ (pkg.propagatedBuildInputs or [ ]) ];
+  # What a package splices into itself by store path, by what licensure knows
+  # of it, which none of its inputs leads to. [ref:Known]
+  splicedBy = pkg: derivationsIn [ ((splices.${nameOf pkg} or (_: [ ])) pkg) ];
   isHaskellLibrary = pkg: pkg.isHaskellLibrary or false;
   # What a static build of what links against a package compiles in besides
   # it: its buildInputs, but for the Haskell libraries among those of a
@@ -97,12 +101,12 @@ let
     operator = it:
       if it.kind == "code"
       then
-        map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg)
+        map (item "code") (linksAgainst it.pkg ++ splicedBy it.pkg ++ bootLinksAgainst it.pkg)
         ++ map (item "rustStd") (rustStdOf it.pkg)
         ++ map (item "tool") (toolsOf it.pkg)
         ++ map (item "runtime") (runtimeOf it.pkg)
       else if it.kind == "rustStd" then [ ]
-      else map (item "library") (linksAgainst it.pkg);
+      else map (item "library") (linksAgainst it.pkg ++ splicedBy it.pkg);
   };
   found = foundFrom (packages ++ extraRoots);
   rustStdKeys = map (it: keyOf it.pkg) (builtins.filter (it: it.kind == "rustStd") found);

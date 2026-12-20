@@ -21,6 +21,7 @@
 , libunistring
 , licensure
 , licensure-records
+, pkgs
 }:
 {
   # What we do with what is distributed, and for whom, by a name of our
@@ -74,6 +75,10 @@
   # Packages that a NixOS system can hold but that no package walked takes as
   # an input, as nix/nixos.nix takes them. [ref:Known]
 , knownNixos ? (import ./known.nix).nixos
+  # What packages splice into themselves by store path, which none of their
+  # inputs leads to, by part name, as a function from nixpkgs to what
+  # nix/walk.nix takes. [ref:Known]
+, knownSplices ? (import ./known.nix).splices
 }:
 let
   only = import ./only.nix;
@@ -127,6 +132,7 @@ let
   walk = import ./walk.nix { inherit lib changes; } {
     packages = given;
     inherit isOurs usedByOverride;
+    splices = knownSplices pkgs;
     extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs))
       # What NixOS's own derivations can run is walked so that what a system
       # holds of it is found, but none of it is taken to be run.

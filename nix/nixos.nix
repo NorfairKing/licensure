@@ -17,7 +17,7 @@
   # Packages that a system can hold although no package walked takes them as
   # an input, such as those that NixOS's generated derivations run, which only
   # those derivations' .drv files name: each by its attribute path in nixpkgs,
-  # or as a function from nixpkgs to a list of them.
+  # or as a function from the system to a list of them.
 , nixosUses ? [ ]
 }:
 let
@@ -106,7 +106,7 @@ let
   usable = lib.concatMap
     (use:
       let
-        found = builtins.tryEval (if builtins.isFunction use then use pkgs else lib.attrByPath (lib.splitString "." use) null pkgs);
+        found = builtins.tryEval (if builtins.isFunction use then use system else lib.attrByPath (lib.splitString "." use) null pkgs);
       in
       if found.success && found.value != null then lib.toList found.value else [ ])
     nixosUses;
