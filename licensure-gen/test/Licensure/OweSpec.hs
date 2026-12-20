@@ -2,6 +2,7 @@
 
 module Licensure.OweSpec (spec) where
 
+import Control.Applicative ((<|>))
 import Control.Monad (void)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
@@ -418,24 +419,32 @@ spec = do
       forAllValid $ \(over, under) ->
         (overriding over under) {partOverrideReason = Nothing}
           `shouldBe` PartOverride
-            { partOverrideVersions = maybe (partOverrideVersions under) Just (partOverrideVersions over),
-              partOverrideOnlyOutputs = maybe (partOverrideOnlyOutputs under) Just (partOverrideOnlyOutputs over),
-              partOverrideLicenses = maybe (partOverrideLicenses under) Just (partOverrideLicenses over),
-              partOverrideChoice = maybe (partOverrideChoice under) Just (partOverrideChoice over),
-              partOverrideCSources = maybe (partOverrideCSources under) Just (partOverrideCSources over),
-              partOverrideVendored = maybe (partOverrideVendored under) Just (partOverrideVendored over),
-              partOverrideObligations = maybe (partOverrideObligations under) Just (partOverrideObligations over),
-              partOverrideUse = maybe (partOverrideUse under) Just (partOverrideUse over),
-              partOverrideForm = maybe (partOverrideForm under) Just (partOverrideForm over),
-              partOverrideOpaque = maybe (partOverrideOpaque under) Just (partOverrideOpaque over),
+            { partOverrideVersions = partOverrideVersions over <|> partOverrideVersions under,
+              partOverrideOnlyOutputs = partOverrideOnlyOutputs over <|> partOverrideOnlyOutputs under,
+              partOverrideLicenses = partOverrideLicenses over <|> partOverrideLicenses under,
+              partOverrideChoice = partOverrideChoice over <|> partOverrideChoice under,
+              partOverrideCSources = partOverrideCSources over <|> partOverrideCSources under,
+              partOverrideVendored = partOverrideVendored over <|> partOverrideVendored under,
+              partOverrideObligations = partOverrideObligations over <|> partOverrideObligations under,
+              partOverrideUse = partOverrideUse over <|> partOverrideUse under,
+              partOverrideForm = partOverrideForm over <|> partOverrideForm under,
+              partOverrideOpaque = partOverrideOpaque over <|> partOverrideOpaque under,
               partOverrideReason = Nothing
             }
 
     it "gives the reasons of the entries that say its licenses and its foreign sources, each once, and no reason where neither says either" $
       let licensesBy :: Text -> PartOverride
-          licensesBy reason = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just reason}
+          licensesBy reason =
+            emptyPartOverride
+              { partOverrideLicenses = Just [LicenseNameMIT],
+                partOverrideReason = Just reason
+              }
           cSourcesBy :: Text -> PartOverride
-          cSourcesBy reason = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] []), partOverrideReason = Just reason}
+          cSourcesBy reason =
+            emptyPartOverride
+              { partOverrideCSources = Just (CSources ["x.c"] [] []),
+                partOverrideReason = Just reason
+              }
        in map
             (\(over, under) -> partOverrideReason (overriding over under))
             [ (licensesBy "Over.", cSourcesBy "Under."),

@@ -84,9 +84,21 @@ spec = do
       forAllValid $ \(use, form, partModified, audience) ->
         map
           (\towards -> map (holds (activityOf use form partModified towards)) [FactAdvertised, FactUserProduct, FactCommercial])
-          [ audience {audienceAdvertising = AdvertisingDone, audienceUserProduct = UserProductNone, audienceCommercial = CommercialNone},
-            audience {audienceAdvertising = AdvertisingNone, audienceUserProduct = UserProductIncluded, audienceCommercial = CommercialNone},
-            audience {audienceAdvertising = AdvertisingNone, audienceUserProduct = UserProductNone, audienceCommercial = CommercialUse}
+          [ audience
+              { audienceAdvertising = AdvertisingDone,
+                audienceUserProduct = UserProductNone,
+                audienceCommercial = CommercialNone
+              },
+            audience
+              { audienceAdvertising = AdvertisingNone,
+                audienceUserProduct = UserProductIncluded,
+                audienceCommercial = CommercialNone
+              },
+            audience
+              { audienceAdvertising = AdvertisingNone,
+                audienceUserProduct = UserProductNone,
+                audienceCommercial = CommercialUse
+              }
           ]
           `shouldBe` [[True, False, False], [False, True, False], [False, False, True]]
 

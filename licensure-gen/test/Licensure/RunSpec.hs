@@ -462,9 +462,18 @@ spec =
             emptyManifest
               { manifestOurPaths = [StorePath "/nix/store/h-our-file"],
                 manifestPackages =
-                  [ given {packageDistributed = DistributionGiven, packageOurs = OwnershipOthers},
-                    ours {packageDistributed = DistributionNotGiven, packageOurs = OwnershipOurs},
-                    neither {packageDistributed = DistributionNotGiven, packageOurs = OwnershipOthers}
+                  [ given
+                      { packageDistributed = DistributionGiven,
+                        packageOurs = OwnershipOthers
+                      },
+                    ours
+                      { packageDistributed = DistributionNotGiven,
+                        packageOurs = OwnershipOurs
+                      },
+                    neither
+                      { packageDistributed = DistributionNotGiven,
+                        packageOurs = OwnershipOthers
+                      }
                   ]
               }
             `shouldBe` Set.fromList (StorePath "/nix/store/h-our-file" : map outputPath (packageOutputs given ++ packageOutputs ours))
