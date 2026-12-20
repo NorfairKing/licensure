@@ -225,8 +225,8 @@ isObjectCode = \case
   KindScript -> False
   KindOther -> False
 
--- | Whether a store path holds a static archive, within the store it is in,
--- looked for only until one is found.
+-- | Whether a store path holds a static archive, C's or Rust's, within the
+-- store it is in, looked for only until one is found.
 holdsStaticArchive :: StorePath -> IO Bool
 holdsStaticArchive storePath =
   case parseAbsDir (Text.unpack (unStorePath storePath)) of
@@ -248,7 +248,7 @@ anyArchiveUnder store ancestors dir = do
     then pure False
     else do
       (dirs, files) <- listDir dir
-      if any ((== Just ".a") . fileExtension) files
+      if any ((`elem` [Just ".a", Just ".rlib"]) . fileExtension) files
         then pure True
         else
           -- Looked for one directory at a time, so that it stops at the first.

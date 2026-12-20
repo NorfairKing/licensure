@@ -108,18 +108,21 @@ spec = do
 
   describe "holdsStaticArchive" $
     tempDirSpec "licensure-scan" $ do
-      it "finds a static archive anywhere under a store path, and nothing where there is none" $ \tmp -> do
+      it "finds a static archive, C's or Rust's, anywhere under a store path, and nothing where there is none" $ \tmp -> do
         let archives = tmp </> [reldir|store/h-archives|]
         ensureDir (archives </> [reldir|lib/a|])
         ensureDir (archives </> [reldir|lib/b/deeper|])
         SB.writeFile (fromAbsFile (archives </> [relfile|lib/a/libx.so|])) "x"
         SB.writeFile (fromAbsFile (archives </> [relfile|lib/b/deeper/libx.a|])) "!<arch>\n"
+        let rlibs = tmp </> [reldir|store/h-rlibs|]
+        ensureDir (rlibs </> [reldir|lib/rustlib/x86_64-unknown-linux-gnu/lib|])
+        SB.writeFile (fromAbsFile (rlibs </> [relfile|lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-0123.rlib|])) "!<arch>\n"
         let shared = tmp </> [reldir|store/h-shared|]
         ensureDir (shared </> [reldir|lib|])
         SB.writeFile (fromAbsFile (shared </> [relfile|lib/libx.so|])) "x"
         SB.writeFile (fromAbsFile (shared </> [relfile|lib/a.txt|])) "x"
-        found <- mapM (holdsStaticArchive . StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archives, shared]
-        found `shouldBe` [True, False]
+        found <- mapM (holdsStaticArchive . StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archives, rlibs, shared]
+        found `shouldBe` [True, True, False]
 
       it "finds none in a store path that is a file, or that is not one" $ \tmp -> do
         let file = tmp </> [relfile|store/h-libx.a|]
