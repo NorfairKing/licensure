@@ -364,6 +364,8 @@ licenses = pkgs.licensure.licenses {
     # Say none, for example, for a library that only an unshipped output of a
     # program of others links against, which licensure otherwise takes to be
     # compiled into what is shipped of it.
+    # licensure refuses none for a part whose outputs are in the runtime
+    # closure, as a copy of it is handed on or run all the same.
     # Say dynamic for a library a program loads with dlopen.
     # Say static or none for a crate that only build scripts depend on and
     # whose source holds C or other foreign files, which licensure asks about,

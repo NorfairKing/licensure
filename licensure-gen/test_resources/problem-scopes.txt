@@ -37,6 +37,7 @@ OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
 OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
 OweProblemOpaqueUnneeded: ScopeEveryAct
 OweProblemUnused: ScopeAct
+OweProblemUseNoneInClosure: ScopeAct
 OweProblemUndecided: ScopeAct
 OweProblemUndecided: ScopeAct
 OweProblemBuildScriptUndecided: ScopeAct

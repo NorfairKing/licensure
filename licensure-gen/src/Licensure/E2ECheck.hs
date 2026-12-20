@@ -366,7 +366,7 @@ spec resultsDir modificationDate = do
             ]
           ),
           ("stale-extra-root", ["acts.release.extraRoots"]),
-          ("use-none-in-closure", ["tool: its use is overridden as none"])
+          ("use-none-in-closure", ["tool: its use is overridden as none, but its outputs are in the runtime closure of what is distributed"])
         ]
   describe "failures" $ do
     -- So that the outcome of a failure that nix keeps under another name, or

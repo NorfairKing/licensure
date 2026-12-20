@@ -272,6 +272,7 @@ problemScope = \case
   OweProblemUseUnneeded name _ -> ScopeOverride name
   OweProblemOpaqueUnneeded _ -> ScopeEveryAct
   OweProblemUnused _ -> ScopeAct
+  OweProblemUseNoneInClosure _ -> ScopeAct
   OweProblemUndecided _ _ -> ScopeAct
   OweProblemBuildScriptUndecided _ -> ScopeAct
   OweProblemMembersDiffer _ _ -> ScopeAct
@@ -393,7 +394,7 @@ owedInAct manifest inputs =
       derived :: Package -> Derived
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (manifestPackages manifest)
       decided :: [(Package, Either OweProblem Use)]
-      decided = [(package, decideUse (overrideOf package) package (derived package)) | package <- theirs]
+      decided = [(package, decideUse (overrideOf package) package (derived package) >>= usedWhereHeld inClosure package) | package <- theirs]
       -- Packages of the same name and version, used the same way, are one
       -- part, because one of them may only copy the other's outputs.
       grouped :: [(Use, NonEmpty Package)]
@@ -774,6 +775,18 @@ decideUse (override, user) package derived =
         (OriginKnown, Just use, DerivedUndecided _) -> Right use
         (OriginKnown, Just use, DerivedOfBuildScripts _) -> Right use
         (OriginKnown, Just _, DerivedUse use) -> Right use
+
+-- | How a part is used, as decided, unless that is not at all where its
+-- outputs are in the runtime closure, which only an override can say: a copy
+-- of it is handed on, or run, all the same, and owes what its licenses ask.
+usedWhereHeld :: Set StorePath -> Package -> Use -> Either OweProblem Use
+usedWhereHeld inClosure package = \case
+  UseNone
+    | not (null (closureOutputs inClosure package)) -> Left (OweProblemUseNoneInClosure (packageName package))
+    | otherwise -> Right UseNone
+  UseStatic -> Right UseStatic
+  UseDynamic -> Right UseDynamic
+  UseShipped -> Right UseShipped
 
 -- | How a part is told apart from others used the same way, and so how it is
 -- listed.
@@ -1867,6 +1880,9 @@ data OweProblem
   | OweProblemUseUnneeded !PartName !Use
   | OweProblemOpaqueUnneeded !PartName
   | OweProblemUnused !PartName
+  | -- | An override says a part is not used, but its outputs are in the
+    -- runtime closure.
+    OweProblemUseNoneInClosure !PartName
   | OweProblemUndecided !PartName !SharedLibraries
   | OweProblemBuildScriptUndecided !PartName
   | OweProblemMembersDiffer !PartName !Version
@@ -1954,6 +1970,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "it is said to be opaque, but it vendors no dependencies that licensure knows no walk can see into, so that can go."]
   OweProblemUnused name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "what is distributed is built with it, but licensure finds none of it in what is distributed, and cannot tell what it puts there, so say in its use how it is used: none for a tool that puts nothing of its own there, static for a compiler whose runtime it compiles in, saying why."]
+  OweProblemUseNoneInClosure name ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "its use is overridden as none, but its outputs are in the runtime closure of what is distributed, so a copy of it is handed on or run all the same, which owes what its licenses ask; say in its use how it is used, or remove that."]
   OweProblemUndecided name sharedLibraries ->
     unwords
       [ concat [Text.unpack (unPartName name), ":"],
