@@ -84,6 +84,8 @@ data Kind
   = -- | A program or shared library, which the dynamic loader can load.
     KindLoadableElf
   | KindOtherElf
+  | -- | A static archive, such as a Rust library, which holds object files.
+    KindStaticArchive
   | KindBytecode
   | KindScript
   | KindOther
@@ -199,13 +201,15 @@ readKind file = do
   pure (kindOf file (if executable permissions then FileModeExecutable else FileModeNotExecutable) start)
 
 -- | What kind of file a file is, by its name, whether it is executable, and
--- the start of it: the ELF header up to its type, or a script's #!.
+-- the start of it: the ELF header up to its type, an archive's magic, or a
+-- script's #!.
 kindOf :: Path Abs File -> FileMode -> SB.ByteString -> Kind
 kindOf file mode start
   | "\DELELF" `SB.isPrefixOf` start = case SB.unpack (SB.drop 16 start) of
       [2, 0] -> KindLoadableElf
       [3, 0] -> KindLoadableElf
       _ -> KindOtherElf
+  | "!<arch>\n" `SB.isPrefixOf` start = KindStaticArchive
   | fileExtension file `elem` map Just [".jar", ".class", ".pyc", ".pyo", ".wasm", ".beam", ".elc"] = KindBytecode
   | FileModeExecutable <- mode, "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
@@ -216,6 +220,7 @@ isObjectCode :: Kind -> Bool
 isObjectCode = \case
   KindLoadableElf -> True
   KindOtherElf -> True
+  KindStaticArchive -> True
   KindBytecode -> True
   KindScript -> False
   KindOther -> False

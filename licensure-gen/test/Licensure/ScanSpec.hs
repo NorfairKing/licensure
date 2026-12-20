@@ -76,6 +76,16 @@ spec = do
         ]
         `shouldBe` [KindScript, KindOther, KindOther, KindOther, KindOther]
 
+    it "tells a static archive by the magic it starts with, whatever it is named, and nothing else that starts like one" $
+      map
+        (\(file, executable, start) -> kindOf file executable start)
+        [ ([absfile|/s/lib/libx.a|], FileModeNotExecutable, "!<arch>\n/               "),
+          ([absfile|/s/lib/libx.rlib|], FileModeNotExecutable, "!<arch>\n"),
+          ([absfile|/s/lib/thin.a|], FileModeNotExecutable, "!<thin>\n"),
+          ([absfile|/s/share/doc|], FileModeNotExecutable, "!<arch> is how an archive starts")
+        ]
+        `shouldBe` [KindStaticArchive, KindStaticArchive, KindOther, KindOther]
+
   describe "readKind" $
     tempDirSpec "licensure-scan" $
       it "reads whether a file of the store, which cannot be written, is executable, and how it starts" $ \tmp -> do
@@ -92,9 +102,9 @@ spec = do
         kinds `shouldBe` [KindScript, KindOther, KindLoadableElf]
 
   describe "isObjectCode" $
-    it "takes ELF files and bytecode to be object code, and scripts and other files not to be" $
-      map isObjectCode [KindLoadableElf, KindOtherElf, KindBytecode, KindScript, KindOther]
-        `shouldBe` [True, True, True, False, False]
+    it "takes ELF files, static archives and bytecode to be object code, and scripts and other files not to be" $
+      map isObjectCode [KindLoadableElf, KindOtherElf, KindStaticArchive, KindBytecode, KindScript, KindOther]
+        `shouldBe` [True, True, True, True, False, False]
 
   describe "holdsStaticArchive" $
     tempDirSpec "licensure-scan" $ do
