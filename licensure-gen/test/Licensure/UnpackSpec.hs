@@ -68,9 +68,28 @@ spec = do
               }
 
   describe "archiveOf" $
-    it "unpacks a source named as a zip file with unzip, and any other with tar" $
-      map archiveOf [StorePath "/nix/store/h-x-1.zip", StorePath "/nix/store/h-x-1.tar.gz", StorePath "/nix/store/h-zip-1.tar", StorePath "/nix/store/h-x-1.zip.tar"]
-        `shouldBe` [ArchiveZip, ArchiveTar, ArchiveTar, ArchiveTar]
+    it "unpacks a source that starts as a zip file's first member does with unzip, and any other with tar" $
+      map archiveOf ["PK\3\4\20\0", "PK\3\4", "PK\5\6", "PK", "\31\139\8\0", "a-1/\0\0\0", ""]
+        `shouldBe` [ArchiveZip, ArchiveZip, ArchiveTar, ArchiveTar, ArchiveTar, ArchiveTar, ArchiveTar]
+
+  describe "readArchive" $
+    tempDirSpec "licensure-unpack" $
+      it "unpacks a source that is a zip file with unzip, such as a wheel, whatever it is named, and any other with tar" $ \tmp -> do
+        let wheel = tmp </> [relfile|store/h-a-1.whl|]
+        ensureDir (parent wheel)
+        -- A zip file holding one empty a-1/COPYING, stored as it is.
+        SB.writeFile
+          (fromAbsFile wheel)
+          ( SB.concat
+              [ "PK\3\4\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\11\0\0\0a-1/COPYING",
+                "PK\1\2\20\0\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\11\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0a-1/COPYING",
+                "PK\5\6\0\0\0\0\1\0\1\0\57\0\0\0\41\0\0\0\0\0"
+              ]
+          )
+        let tarball = tmp </> [relfile|store/h-a-1.zip|]
+        runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir tmp, "store/h-a-1.whl"])
+        archives <- mapM (readArchive . StorePath . Text.pack . fromAbsFile) [wheel, tarball]
+        archives `shouldBe` [ArchiveZip, ArchiveTar]
 
   describe "unpackSources" $
     tempDirSpec "licensure-unpack" $ do
