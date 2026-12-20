@@ -60,9 +60,15 @@ spec = do
                     ReachWhole -> "reaches the whole,",
                   concat ["declared as ", show (declarationName obligation), ","],
                   concat ["whose name reads back as ", show (declarationName obligation >>= parseDeclarationName), ","],
-                  if metBySource obligation then "met by its source," else "not met by its source,",
-                  if partOfSource obligation then "part of its source," else "not part of its source,",
-                  if asksWholeSource obligation then "asks for the source of the whole," else "asks nothing of the source of the whole,",
+                  case metBySource obligation of
+                    SourceMeets -> "met by its source,"
+                    SourceMeetsNot -> "not met by its source,",
+                  case partOfSource obligation of
+                    PartOfSource -> "part of its source,"
+                    PartOfSourceNot -> "not part of its source,",
+                  case asksWholeSource obligation of
+                    WholeSourceAsked -> "asks for the source of the whole,"
+                    WholeSourceNotAsked -> "asks nothing of the source of the whole,",
                   concat ["owed as ", show (renderOwedObligation obligation)]
                 ]
             | obligation <- obligations ++ [ObligationOfProgram (OfProgramCombinedUnder (LicenseNameOther "LicenseRef-Some-Notice")), ObligationSourced (SourcedInWhole (LicenseNameOther "LicenseRef-Some-Notice"))]
@@ -82,11 +88,11 @@ spec = do
 
   describe "metBySource" $
     it "takes only a source, the source offered over a network, and the source owed as part of a whole, to be met by the source of a part coming along" $
-      filter metBySource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]
+      [obligation | obligation <- obligations, SourceMeets <- [metBySource obligation]] `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]
 
   describe "partOfSource" $
     it "takes a source, the source offered over a network or as part of a whole, and the scripts that build it to be owed as part of its source" $
-      filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only), ObligationAttested AttestedBuildScripts]
+      [obligation | obligation <- obligations, PartOfSource <- [partOfSource obligation]] `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only), ObligationAttested AttestedBuildScripts]
 
   describe "obligationReach" $
     it "reaches the whole of what a part is in only for a whole under its license and for not being a parser generator, and what is ours for what asks of our source or terms" $

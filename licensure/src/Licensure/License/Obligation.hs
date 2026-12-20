@@ -14,8 +14,11 @@ module Licensure.License.Obligation
     renderObligation,
     parseObligation,
     metBySource,
+    SourceMeets (..),
     partOfSource,
+    PartOfSource (..),
     asksWholeSource,
+    WholeSource (..),
     Reach (..),
     obligationReach,
     renderOwedObligation,
@@ -227,6 +230,16 @@ parseObligation = \case
     (ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name)
       <|> (ObligationSourced . SourcedInWhole . parseLicenseName <$> Text.stripPrefix "source-in-whole " name)
 
+-- | Whether a part's own source coming along meets an obligation.
+data SourceMeets = SourceMeets | SourceMeetsNot
+  deriving (Eq)
+
+-- | Whether an obligation is owed only as part of a part's source.
+data PartOfSource = PartOfSource | PartOfSourceNot
+
+-- | Whether an obligation asks for the source of the whole a part is in.
+data WholeSource = WholeSourceAsked | WholeSourceNotAsked
+
 -- [check:ref GoldenObligationTable]
 {-# ANN metBySource ("DisableMutations" :: String) #-}
 
@@ -235,12 +248,12 @@ parseObligation = \case
 -- network.
 -- It does not meet what asks about the changes made, because its patches are
 -- not all its changes; a licenses page lists what of them is owed instead.
-metBySource :: Obligation -> Bool
+metBySource :: Obligation -> SourceMeets
 metBySource = \case
-  ObligationShown _ -> False
-  ObligationSourced _ -> True
-  ObligationOfProgram _ -> False
-  ObligationAttested _ -> False
+  ObligationShown _ -> SourceMeetsNot
+  ObligationSourced _ -> SourceMeets
+  ObligationOfProgram _ -> SourceMeetsNot
+  ObligationAttested _ -> SourceMeetsNot
 
 -- [check:ref GoldenObligationTable]
 {-# ANN partOfSource ("DisableMutations" :: String) #-}
@@ -248,23 +261,23 @@ metBySource = \case
 -- | Whether an obligation is owed only as part of a part's source, so that it
 -- falls away wherever the source is not owed, such as where it is offered
 -- otherwise.
-partOfSource :: Obligation -> Bool
+partOfSource :: Obligation -> PartOfSource
 partOfSource = \case
-  ObligationShown _ -> False
-  ObligationSourced _ -> True
-  ObligationOfProgram _ -> False
+  ObligationShown _ -> PartOfSourceNot
+  ObligationSourced _ -> PartOfSource
+  ObligationOfProgram _ -> PartOfSourceNot
   ObligationAttested attested -> case attested of
-    AttestedAdvertisingAcknowledgement -> False
-    AttestedMaterialsAcknowledgement -> False
-    AttestedInstallationInformation -> False
-    AttestedEligibleCompilation -> False
-    AttestedNoFurtherRestrictions -> False
-    AttestedNoConflictingObligations -> False
-    AttestedChangesLicensed -> False
-    AttestedBuildScripts -> True
-    AttestedDistinctName -> False
-    AttestedNotSoldAlone -> False
-    AttestedNoEndorsement -> False
+    AttestedAdvertisingAcknowledgement -> PartOfSourceNot
+    AttestedMaterialsAcknowledgement -> PartOfSourceNot
+    AttestedInstallationInformation -> PartOfSourceNot
+    AttestedEligibleCompilation -> PartOfSourceNot
+    AttestedNoFurtherRestrictions -> PartOfSourceNot
+    AttestedNoConflictingObligations -> PartOfSourceNot
+    AttestedChangesLicensed -> PartOfSourceNot
+    AttestedBuildScripts -> PartOfSource
+    AttestedDistinctName -> PartOfSourceNot
+    AttestedNotSoldAlone -> PartOfSourceNot
+    AttestedNoEndorsement -> PartOfSourceNot
 
 -- [check:ref GoldenObligationTable]
 {-# ANN asksWholeSource ("DisableMutations" :: String) #-}
@@ -273,20 +286,20 @@ partOfSource = \case
 -- the source of every other part in it: that the whole is offered under a
 -- license, as the GPL's is with its source, or that the source of what it is
 -- in is available, as Sleepycat's asks.
-asksWholeSource :: Obligation -> Bool
+asksWholeSource :: Obligation -> WholeSource
 asksWholeSource = \case
-  ObligationShown _ -> False
-  ObligationSourced _ -> False
+  ObligationShown _ -> WholeSourceNotAsked
+  ObligationSourced _ -> WholeSourceNotAsked
   ObligationOfProgram ofProgram -> case ofProgram of
-    OfProgramCombinedUnder _ -> True
-    OfProgramWholeSource -> True
-    OfProgramRelinkable -> False
-    OfProgramWholeSourceRedistributable -> False
-    OfProgramModificationPermitted -> False
-    OfProgramReplaceable -> False
-    OfProgramRuntimeNotices -> False
-    OfProgramNoParserGenerator -> False
-  ObligationAttested _ -> False
+    OfProgramCombinedUnder _ -> WholeSourceAsked
+    OfProgramWholeSource -> WholeSourceAsked
+    OfProgramRelinkable -> WholeSourceNotAsked
+    OfProgramWholeSourceRedistributable -> WholeSourceNotAsked
+    OfProgramModificationPermitted -> WholeSourceNotAsked
+    OfProgramReplaceable -> WholeSourceNotAsked
+    OfProgramRuntimeNotices -> WholeSourceNotAsked
+    OfProgramNoParserGenerator -> WholeSourceNotAsked
+  ObligationAttested _ -> WholeSourceNotAsked
 
 -- | How far beyond a part what an obligation asks of us reaches, which is
 -- what licensure weighs first when it takes a choice of a part's licenses.

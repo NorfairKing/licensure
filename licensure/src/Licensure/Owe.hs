@@ -56,7 +56,7 @@ import qualified Data.Text as Text
 import Licensure
 import Licensure.License (Activation (..), Form (..), Modified (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), Terms (..), WholeGrant (..), WholeLicenses (..), activityOf, evaluate, permitsEveryAct, renderAct)
 import qualified Licensure.License as License
-import Licensure.License.Obligation (Reach (..), asksWholeSource, declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
+import Licensure.License.Obligation (PartOfSource (..), Reach (..), SourceMeets (..), WholeSource (..), asksWholeSource, declarationName, metBySource, obligationReach, partOfSource, renderObligation, renderOwedObligation)
 import Licensure.Licenses
 import Licensure.Manifest
 import Licensure.Obligation
@@ -1064,7 +1064,7 @@ bestChoice accepts obligationsBy hasLicenseFile choices =
             reaches = map obligationReach obligations
          in ( ReachWhole `elem` reaches,
               ReachOurs `elem` reaches,
-              any metBySource obligations,
+              SourceMeets `elem` map metBySource obligations,
               noticeCost
             )
    in case sortOn rank (filter accepts (NE.toList choices)) of
@@ -1513,7 +1513,7 @@ underVersions versions = map (\license -> Map.findWithDefault license license ve
 -- | Towards each audience, the licenses whose obligations ask for the source
 -- of the whole the code under them is in.
 wholeSourceAskedBy :: Map AudienceName [Activation] -> Map AudienceName [LicenseName]
-wholeSourceAskedBy = Map.filter (not . null) . Map.map (\activations -> [activationLicense activation | activation <- activations, asksWholeSource (activationObligation activation)])
+wholeSourceAskedBy = Map.filter (not . null) . Map.map (\activations -> [activationLicense activation | activation <- activations, WholeSourceAsked <- [asksWholeSource (activationObligation activation)]])
 
 -- | Whether a part is a System Library, whose source the source of a whole
 -- under the GPL leaves out.
@@ -1741,7 +1741,10 @@ waiveVendoredSource override owing =
 -- | Whether an override says a part does not owe its source, which an
 -- obligation is part of.
 sourceWaivedBy :: ObligationsOverride -> Obligation -> Bool
-sourceWaivedBy obligations obligation = obligationsOverrideSource obligations == Just Waived && partOfSource obligation
+sourceWaivedBy obligations obligation =
+  obligationsOverrideSource obligations == Just Waived && case partOfSource obligation of
+    PartOfSource -> True
+    PartOfSourceNot -> False
 
 -- | What a part owes as an override says, and that it was overridden, saying
 -- why.

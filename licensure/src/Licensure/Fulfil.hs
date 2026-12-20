@@ -52,7 +52,7 @@ import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Changes
 import Licensure.Fulfilments
-import Licensure.License.Obligation (Obligation (..), Shown (..), metBySource)
+import Licensure.License.Obligation (Obligation (..), Shown (..), SourceMeets (..), metBySource)
 import Licensure.Manifest (Origin (..), StorePath (..))
 import Licensure.Obligations
 import Licensure.SourcePath (ChangedFile, SourcePath (..), renderChangedFile)
@@ -570,7 +570,7 @@ owesNotice = any (ObligationShown ShownNotice `elem`)
 -- | Whether a part owes its source to any audience, for itself or for the
 -- code of others it holds, which comes along with it.
 owesSource :: OwedPart -> Bool
-owesSource part = any (any (any metBySource)) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
+owesSource part = any (any (any ((== SourceMeets) . metBySource))) (owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part))
 
 -- | The user's fulfilments that match no part owing anything any more, and
 -- the vendored entries of the rest that match no code those parts vendor.

@@ -25,25 +25,32 @@ spec = do
     it "tells a program or shared library from other ELF files, bytecode by its name, and an executable script by its #!" $
       pureGoldenStringFile "test_resources/kinds.txt" $
         unlines
-          [ unwords [fromAbsFile file, if executable then "executable" else "not executable", show start, show (kindOf file executable start)]
+          [ unwords
+              [ fromAbsFile file,
+                case executable of
+                  FileModeExecutable -> "executable"
+                  FileModeNotExecutable -> "not executable",
+                show start,
+                show (kindOf file executable start)
+              ]
           | (file, executable, start) <-
-              [ ([absfile|/s/bin/app|], True, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
-                ([absfile|/s/lib/libx.so|], False, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0"),
-                ([absfile|/s/lib/x.o|], False, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0"),
-                ([absfile|/s/lib/short|], False, "\DELELF\2\1"),
-                ([absfile|/s/lib/elf.jar|], True, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
-                ([absfile|/s/lib/x.pyc|], False, "\r\r\r\n"),
-                ([absfile|/s/lib/x.jar|], False, "PK"),
-                ([absfile|/s/lib/X.class|], False, "\202\254"),
-                ([absfile|/s/lib/x.pyo|], False, "\r\r"),
-                ([absfile|/s/lib/x.wasm|], False, "\NULasm"),
-                ([absfile|/s/lib/x.beam|], False, "FOR1"),
-                ([absfile|/s/lib/x.elc|], False, ";ELC"),
-                ([absfile|/s/bin/run.jar|], True, "#!/bin/sh\n"),
-                ([absfile|/s/bin/script|], True, "#!/bin/sh\n"),
-                ([absfile|/s/share/script|], False, "#!/bin/sh\n"),
-                ([absfile|/s/bin/late|], True, " #!/bin/sh\n"),
-                ([absfile|/s/share/doc|], True, "plain text")
+              [ ([absfile|/s/bin/app|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
+                ([absfile|/s/lib/libx.so|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0"),
+                ([absfile|/s/lib/x.o|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0"),
+                ([absfile|/s/lib/short|], FileModeNotExecutable, "\DELELF\2\1"),
+                ([absfile|/s/lib/elf.jar|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
+                ([absfile|/s/lib/x.pyc|], FileModeNotExecutable, "\r\r\r\n"),
+                ([absfile|/s/lib/x.jar|], FileModeNotExecutable, "PK"),
+                ([absfile|/s/lib/X.class|], FileModeNotExecutable, "\202\254"),
+                ([absfile|/s/lib/x.pyo|], FileModeNotExecutable, "\r\r"),
+                ([absfile|/s/lib/x.wasm|], FileModeNotExecutable, "\NULasm"),
+                ([absfile|/s/lib/x.beam|], FileModeNotExecutable, "FOR1"),
+                ([absfile|/s/lib/x.elc|], FileModeNotExecutable, ";ELC"),
+                ([absfile|/s/bin/run.jar|], FileModeExecutable, "#!/bin/sh\n"),
+                ([absfile|/s/bin/script|], FileModeExecutable, "#!/bin/sh\n"),
+                ([absfile|/s/share/script|], FileModeNotExecutable, "#!/bin/sh\n"),
+                ([absfile|/s/bin/late|], FileModeExecutable, " #!/bin/sh\n"),
+                ([absfile|/s/share/doc|], FileModeExecutable, "plain text")
               ]
           ]
 

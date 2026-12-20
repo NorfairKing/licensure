@@ -461,20 +461,27 @@ readForeignSource components root = do
         Just foreignCode -> ForeignSourceFiles <$> foreignFiles root foreignCode
     several -> pure (ForeignSourceSeveralCabalFiles [Text.pack (toFilePath (filename file)) | file <- several])
 
+-- | How deep into a directory its foreign files are looked for: everything
+-- under it, as for an include directory, or only what is beside a source in
+-- it.
+data Depth = DepthUnder | DepthBeside
+
 foreignFiles :: Path Abs Dir -> CabalForeign -> IO [SourcePath]
 foreignFiles root foreignCode = do
-  let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
-      filesIn recursive dir = do
+  let filesIn :: Depth -> Path Rel Dir -> IO [Path Rel File]
+      filesIn depth dir = do
         let absDir = root </> dir
-        listed <- whereThere (if recursive then listDirRecur absDir else listDir absDir)
+        listed <- whereThere $ case depth of
+          DepthUnder -> listDirRecur absDir
+          DepthBeside -> listDir absDir
         pure [relFile | Just (_, files) <- [listed], file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
   let existing :: Path Rel File -> IO [Path Rel File]
       existing file = do
         exists <- doesFileExist (root </> file)
         pure [file | exists]
   let sources = cabalForeignSources foreignCode
-  beside <- concat <$> mapM (filesIn False . parent) sources
-  underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
+  beside <- concat <$> mapM (filesIn DepthBeside . parent) sources
+  underIncludeDirs <- concat <$> mapM (filesIn DepthUnder) (cabalForeignIncludeDirs foreignCode)
   headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
   found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
   pure (map (SourcePath . Text.pack . fromRelFile) (Set.toAscList found))
