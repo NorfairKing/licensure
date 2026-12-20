@@ -1,21 +1,35 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.Records.FingerprintSpec (spec) where
 
+import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
 import qualified Data.ByteString as SB
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Licensure.Records (Executable (..))
 import Licensure.Records.Fingerprint
+import Licensure.Records.Gen ()
 import Path
 import Path.IO (ensureDir, withSystemTempDir)
 import qualified System.Posix.Files.ByteString as Files
 import qualified System.Posix.IO.ByteString as PosixIO
 import Test.Syd
+import Test.Syd.Validity (forAllValid, genValidSpec)
 
 spec :: Spec
 spec = do
+  genValidSpec @Fingerprint
+  genValidSpec @Sha256
+
+  describe "Fingerprint" $
+    it "decodes what it encodes to, by the path of each file" $
+      forAllValid $ \fingerprints ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec fingerprints)
+          `shouldBe` Right (fingerprints :: Map.Map Text.Text Fingerprint)
+
   describe "pristineRootIn" $
     it "reads back the source root noted, though its name is not valid UTF-8" $
       withSystemTempDir "fingerprint" $ \workDir -> do
@@ -46,8 +60,8 @@ spec = do
         Files.createSymbolicLink "sub/hello" (SB.concat [root, "/link"])
         fingerprintTree root Nothing
           `shouldReturn` Map.fromList
-            [ ("sub/hello", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"),
-              ("link", "link-95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390")
+            [ ("sub/hello", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
+              ("link", FingerprintLink (Sha256 "95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390"))
             ]
 
     it "tells an executable file from one that is not, though their contents are the same" $
@@ -59,8 +73,8 @@ spec = do
         Files.setFileMode (SB.concat [root, "/plain"]) 0o644
         fingerprintTree root Nothing
           `shouldReturn` Map.fromList
-            [ ("plain", "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"),
-              ("executable", "executable-5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")
+            [ ("plain", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
+              ("executable", FingerprintFile ExecutableAllowed (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
             ]
 
     it "takes the name of a file as the UTF-8 it is" $
@@ -69,7 +83,7 @@ spec = do
         fd <- PosixIO.openFd (SB.concat [root, "/na\195\175ve.c"]) PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644}
         PosixIO.closeFd fd
         fingerprintTree root Nothing
-          `shouldReturn` Map.singleton "na\239ve.c" "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+          `shouldReturn` Map.singleton "na\239ve.c" (FingerprintFile ExecutableForbidden (Sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"))
 
     it "fails on the name of a file that is not valid UTF-8, rather than take it for another" $
       withSystemTempDir "fingerprint" $ \dir -> do
@@ -86,7 +100,7 @@ spec = do
         SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
         SB.writeFile (fromAbsFile (dir </> [relfile|other/hello|])) "hello\n"
         fingerprintTree root (Just ["sub", "missing"])
-          `shouldReturn` Map.singleton "sub/hello" "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+          `shouldReturn` Map.singleton "sub/hello" (FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
 
     it "fingerprints a file it may only read, and nothing that is neither a file, a directory nor a symbolic link, such as a named pipe" $
       withSystemTempDir "fingerprint" $ \dir -> do
@@ -95,4 +109,15 @@ spec = do
         Files.setFileMode (SB.concat [root, "/read-only"]) 0o444
         Files.createNamedPipe (SB.concat [root, "/pipe"]) 0o644
         fingerprintTree root Nothing
-          `shouldReturn` Map.singleton "read-only" "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+          `shouldReturn` Map.singleton "read-only" (FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
+
+  describe "executableOf" $
+    it "tells whether the owner of a file may execute it" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let path = TE.encodeUtf8 (Text.pack (fromAbsFile (dir </> [relfile|file|])))
+        SB.writeFile (fromAbsFile (dir </> [relfile|file|])) ""
+        Files.setFileMode path 0o644
+        readable <- executableOf <$> Files.getFileStatus path
+        Files.setFileMode path 0o744
+        runnable <- executableOf <$> Files.getFileStatus path
+        (readable, runnable) `shouldBe` (ExecutableForbidden, ExecutableAllowed)

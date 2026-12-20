@@ -714,19 +714,19 @@ let
     "modified-by-hooks/non-ascii" = changes.changesOf nonAsciiTool;
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
     "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '.files == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
+      jq -e '[ .files[].path ] == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/flat" = pkgs.runCommand "flat" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '.files == [ "Makefile", "tool.c" ]' ${changes.changesOf flatTool}/changes.json
+      jq -e '[ .files[].path ] == [ "Makefile", "tool.c" ]' ${changes.changesOf flatTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '.files == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      jq -e '[ .files[].path ] == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '.files == [ "tool.c" ]' ${changes.changesOf executableTool}/changes.json
+      jq -e '.files == [ { path: "tool.c", contents: "none", mode: { before: "100644", after: "100755" } } ]' ${changes.changesOf executableTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/executable-edited" = pkgs.runCommand "executable-edited" { } ''

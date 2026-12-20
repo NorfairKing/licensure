@@ -14,7 +14,8 @@ module Licensure.Records.Run
   )
 where
 
-import Control.Exception (Exception, handle, throwIO)
+import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
+import Control.Exception (handle, throwIO)
 import Control.Monad (forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
@@ -26,9 +27,10 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
-import Licensure.Records (Record (..), readRecord, writeRecord)
+import Licensure.Records (ChangedFile (..), ContentsChange (..), ModeChange (..), Record (..), readRecord, writeRecord)
 import Licensure.Records.Boot
 import Licensure.Records.CargoSources
+import Licensure.Records.Failure
 import Licensure.Records.FileName
 import Licensure.Records.Fingerprint
 import Licensure.Records.LateChanges
@@ -38,9 +40,8 @@ import Licensure.Records.SourceRoot
 import Licensure.Records.Store
 import Path
 import Path.IO (copyFile, doesDirExist, ensureDir, forgivingAbsence, isSymlink, listDir, removeFile)
-import System.Exit (ExitCode (..), die)
-import qualified System.Posix.Files as Files
-import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_, setWorkingDir)
+import System.Exit (die)
+import System.Process.Typed (proc, readProcessStdout_, runProcess_, setWorkingDir)
 
 -- It reads the command line, so the test suite cannot run it; the checks of
 -- nix/e2e run it, in builds without a locale.
@@ -60,12 +61,6 @@ runLicensureRecords = do
       InstructionsBoot settings -> runBoot settings
       InstructionsFingerprint settings -> runFingerprint settings
       InstructionsPristine settings -> runPristine settings
-
--- | Why licensure-records cannot write what it was asked to.
-newtype RecordsFailure = RecordsFailure String
-  deriving (Show, Eq)
-
-instance Exception RecordsFailure
 
 -- | Writes the record of what nixpkgs edited after building a package in what
 -- it installs: changes.json, and the diff of the n-th file it lists in
@@ -101,7 +96,7 @@ runFingerprint settings =
 
 -- | The fingerprints of a source root, of what unpacking and later phases
 -- left in it.
-fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Text)
+fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Fingerprint)
 fingerprintsOf workDir sourceRoot = do
   sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir sourceRoot))
   tops <- sourceTopsIn workDir sourcePath
@@ -111,10 +106,10 @@ writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
 writeFingerprints workDir sourceRoot fingerprintsName = do
   fingerprints <- fingerprintsOf workDir sourceRoot
   file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
-  JSON.encodeFile (fromAbsFile file) fingerprints
+  LB.writeFile (fromAbsFile file) (encodeJSONViaCodec fingerprints)
 
 -- | Writes the record of how the patch phase changed a package's source:
--- changes.json, and the unified diff of the n-th file it lists in diffs/n,
+-- changes.json, and the diff of the n-th file it lists in diffs/n,
 -- with the hashes of the store paths in it replaced.
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
@@ -134,10 +129,10 @@ runPatched settings = do
       RootChangeSame -> pure pristineRoot
       RootChangeElsewhere -> pure pristineRoot
   mapM_ ensureDir (patchedSettingsOutputDirs settings)
-  let fingerprintsIn :: Text -> IO (Map Text Text)
+  let fingerprintsIn :: Text -> IO (Map Text Fingerprint)
       fingerprintsIn fingerprintsName = do
         file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
-        decoded <- JSON.eitherDecodeFileStrict (fromAbsFile file)
+        decoded <- eitherDecodeJSONViaCodec <$> LB.readFile (fromAbsFile file)
         case decoded of
           Left err -> throwIO (RecordsFailure (unwords ["Could not read the fingerprints in", fromAbsFile file, err]))
           Right fingerprints -> pure fingerprints
@@ -150,9 +145,8 @@ runPatched settings = do
   -- Either is missing where the patch phase of the package runs no hooks.
   before <- forgivingAbsence (fingerprintsIn "before-patches")
   after <- forgivingAbsence (fingerprintsIn "after-patches")
-  let changedFiles =
-        patchedRecord
-          (patchedSettingsPatches settings)
+  let found =
+        patchedFiles
           Fingerprinted
             { fingerprintedUnpacked = unpacked,
               fingerprintedPatched = patched,
@@ -165,59 +159,35 @@ runPatched settings = do
                       aroundPatchesAfter = afterPatches
                     }
             }
-  let record = changedFiles {recordSourceSubdir = sourceSubdir pristineRootName rootName}
   let storeDir = storeDirOf (patchedSettingsStoreDir settings)
-  diffs <- forM (recordFiles record) $ \file -> do
+  changes <- forM (patchedFilesChanged found) $ \file -> do
     let path = Text.unpack file
     let pristinePath = concat [fromAbsDir pristineRootDir, path]
     let patchedPath = concat [fromAbsDir rootDir, path]
     pristineLink <- linkTarget pristinePath
     patchedLink <- linkTarget patchedPath
-    diff <-
+    (changed, diff) <-
       if isJust pristineLink || isJust patchedLink
-        then replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
-        else diffFiles path pristinePath patchedPath
-    pure (withoutStoreHashes storeDir diff)
-  writeRecord (patchedSettingsOutDir settings) record diffs
-
--- Mutation is off because this runs diff, which the test suite does not, and
--- the checks of nix/e2e do.
-{-# ANN diffFiles ("DisableMutations" :: String) #-}
-
--- | What diff makes of a file before and after the patch phase.
-diffFiles :: String -> String -> String -> IO SB.ByteString
-diffFiles path pristinePath patchedPath = do
-  (exitCode, out, err) <-
-    readProcess
-      ( proc
-          "diff"
-          [ "-uN",
-            "--no-dereference",
-            "--label",
-            concat ["a/", path],
-            "--label",
-            concat ["b/", path],
-            pristinePath,
-            patchedPath
-          ]
-      )
-  case exitCode of
-    ExitFailure status | status > 1 -> throwIO (RecordsFailure (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err]))
-    _ -> do
-      pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
-      patched <- forgivingAbsence (Files.getSymbolicLinkStatus patchedPath)
-      -- diff compares contents alone, so the mode of a file, which the patch
-      -- phase may change with or without its contents, is written as git
-      -- writes it ahead of what diff prints.
-      let modeChange = case (pristine, patched) of
-            (Just before, Just after) | executableOf before /= executableOf after -> modeChangeDiff (Text.pack path) (executableOf before) (executableOf after)
-            _ -> SB.empty
-      -- With -N, diff treats a missing file as empty, so it prints nothing for
-      -- an empty file the patch phase creates or removes.
-      pure $ case (LB.null out, pristine, patched) of
-        (True, Just _, Nothing) -> emptyFileDiff (Text.pack path) EmptyFileChangeRemoved
-        (True, Nothing, _) -> emptyFileDiff (Text.pack path) EmptyFileChangeCreated
-        _ -> SB.concat [modeChange, LB.toStrict out]
+        then do
+          replaced <- replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
+          pure
+            ( ChangedFile
+                { changedFilePath = file,
+                  changedFileContents = ContentsChangeDiffed,
+                  changedFileMode = ModeChangeNone
+                },
+              replaced
+            )
+        else diffFiles file pristinePath patchedPath
+    pure (changed, withoutStoreHashes storeDir diff)
+  let record =
+        Record
+          { recordPatches = Just (patchedSettingsPatches settings),
+            recordFiles = map fst changes,
+            recordEditedFiles = patchedFilesEdited found,
+            recordSourceSubdir = sourceSubdir pristineRootName rootName
+          }
+  writeRecord (patchedSettingsOutDir settings) record (map snd changes)
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src.

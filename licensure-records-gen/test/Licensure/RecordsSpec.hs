@@ -16,6 +16,10 @@ import Test.Syd.Validity (forAllValid, genValidSpec)
 spec :: Spec
 spec = do
   genValidSpec @Record
+  genValidSpec @ChangedFile
+  genValidSpec @ContentsChange
+  genValidSpec @ModeChange
+  genValidSpec @Executable
 
   describe "Record" $
     it "decodes what it encodes to" $
@@ -23,13 +27,48 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec record)
           `shouldBe` Right (record :: Record)
 
+  describe "ChangedFile" $
+    it "decodes what it encodes to" $
+      forAllValid $ \file ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec file)
+          `shouldBe` Right (file :: ChangedFile)
+
+  describe "ContentsChange" $
+    it "decodes what it encodes to" $
+      forAllValid $ \change ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec change)
+          `shouldBe` Right (change :: ContentsChange)
+
+  describe "ModeChange" $
+    it "decodes what it encodes to" $
+      forAllValid $ \change ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec change)
+          `shouldBe` Right (change :: ModeChange)
+
+  describe "Executable" $
+    it "decodes what it encodes to" $
+      forAllValid $ \executable ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec executable)
+          `shouldBe` Right (executable :: Executable)
+
   describe "readRecord" $ do
     it "reads back a record as writeRecord writes it" $
       withSystemTempDir "record" $ \dir -> do
         let record =
               Record
                 { recordPatches = Just ["fix.patch"],
-                  recordFiles = ["src/a.c", "src/b.c"],
+                  recordFiles =
+                    [ ChangedFile
+                        { changedFilePath = "src/a.c",
+                          changedFileContents = ContentsChangeDiffed,
+                          changedFileMode = ModeChangeNone
+                        },
+                      ChangedFile
+                        { changedFilePath = "src/b.c",
+                          changedFileContents = ContentsChangeNone,
+                          changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                        }
+                    ],
                   recordEditedFiles = Just ["src/b.c"],
                   recordSourceSubdir = Just "sub"
                 }

@@ -129,11 +129,11 @@ spec resultsDir modificationDate = do
   describe "modified-by-hooks" $ do
     it "names a file the build creates empty, which diff shows nothing of" $ do
       diff <- SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/empty-file/diffs/0|]))
-      diff `shouldBe` "--- /dev/null\n+++ b/empty-file\n"
+      diff `shouldBe` "diff --git a/empty-file b/empty-file\nnew file mode 100644\n--- /dev/null\n+++ b/empty-file\n"
 
     it "diffs a file whose name is not ASCII, though the build runs without a locale" $ do
       diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
-      diff `shouldBe` "--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
+      diff `shouldBe` "diff --git a/na\239ve.c b/na\239ve.c\nnew file mode 100644\n--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
 
     it "takes a part whose patch phase edits its source without a patch to be modified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]

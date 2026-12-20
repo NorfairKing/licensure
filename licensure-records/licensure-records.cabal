@@ -33,6 +33,7 @@ library
       Licensure.Records.Boot
       Licensure.Records.CargoSources
       Licensure.Records.Diff
+      Licensure.Records.Failure
       Licensure.Records.FileName
       Licensure.Records.Fingerprint
       Licensure.Records.LateChanges

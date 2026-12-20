@@ -1,3 +1,5 @@
+{-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
@@ -15,10 +17,14 @@ module Licensure.Records.Fingerprint
     noteBuildTop,
     sourceTopsIn,
     fingerprintTree,
+    Fingerprint (..),
+    Sha256 (..),
+    executableOf,
     entriesOf,
   )
 where
 
+import Autodocodec
 import Control.Exception (bracket, evaluate)
 import Control.Monad (forM, (>=>))
 import qualified Crypto.Hash.SHA256 as SHA256
@@ -26,11 +32,15 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Builder as Builder
 import qualified Data.ByteString.Lazy as LB
 import Data.List (dropWhileEnd)
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
-import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Data.Validity (Validity)
+import Data.Validity.Text ()
+import GHC.Generics (Generic)
+import Licensure.Records (Executable (..))
 import Licensure.Records.FileName
 import Path
 import Path.IO (forgivingAbsence)
@@ -86,13 +96,54 @@ sourceTopsIn workDir sourceRoot = do
 -- | The fingerprints of every file under the given tops of a directory, by
 -- their paths from it, or under all of it where no tops are given.
 -- A top that is not there has no files.
-fingerprintTree :: RawFilePath -> Maybe [RawFilePath] -> IO (Map Text Text)
+fingerprintTree :: RawFilePath -> Maybe [RawFilePath] -> IO (Map Text Fingerprint)
 fingerprintTree root tops = do
   starts <- maybe (entriesOf root) pure tops
   Map.fromList . concat <$> mapM (fingerprintsUnder root) starts
 
+-- | What a file is, as far as a build can change it.
+data Fingerprint
+  = -- | A file, by whether its owner may execute it and the hash of its
+    -- contents.
+    FingerprintFile !Executable !Sha256
+  | -- | A symbolic link, by the hash of its target.
+    FingerprintLink !Sha256
+  deriving (Show, Eq, Generic)
+
+instance Validity Fingerprint
+
+-- | As git writes the mode of a file, and the hash.
+instance HasCodec Fingerprint where
+  codec =
+    dimapCodec
+      ( \case
+          (Just executable, hash) -> FingerprintFile executable hash
+          (Nothing, hash) -> FingerprintLink hash
+      )
+      ( \case
+          FingerprintFile executable hash -> (Just executable, hash)
+          FingerprintLink hash -> (Nothing, hash)
+      )
+      $ object "Fingerprint"
+      $ (,)
+        <$> requiredFieldWith
+          "mode"
+          (stringConstCodec ((Nothing, "120000") :| [(Just ExecutableForbidden, "100644"), (Just ExecutableAllowed, "100755")]))
+          "Whether it is a symbolic link or a file, and whether its owner may execute that"
+          .= fst
+        <*> requiredField "sha256" "The hash of its contents, or of its target" .= snd
+
+-- | A SHA-256 hash in lowercase hexadecimal.
+newtype Sha256 = Sha256 {unSha256 :: Text}
+  deriving (Show, Eq, Generic)
+
+instance Validity Sha256
+
+instance HasCodec Sha256 where
+  codec = dimapCodec Sha256 unSha256 codec
+
 -- | The fingerprints of a path under a root, and of everything under it.
-fingerprintsUnder :: RawFilePath -> RawFilePath -> IO [(Text, Text)]
+fingerprintsUnder :: RawFilePath -> RawFilePath -> IO [(Text, Fingerprint)]
 fingerprintsUnder root relative = do
   let path = SB.concat [root, "/", relative]
   status <- forgivingAbsence (Files.getSymbolicLinkStatus path)
@@ -102,7 +153,7 @@ fingerprintsUnder root relative = do
       | Files.isSymbolicLink found -> do
           target <- Files.readSymbolicLink path
           name <- nameOf relative
-          pure [(name, Text.concat ["link-", hex (SHA256.hash target)])]
+          pure [(name, FingerprintLink (hex (SHA256.hash target)))]
       | Files.isDirectory found -> do
           entries <- entriesOf path
           concat <$> forM entries (\entry -> fingerprintsUnder root (SB.concat [relative, "/", entry]))
@@ -113,8 +164,7 @@ fingerprintsUnder root relative = do
               hClose
               (LB.hGetContents >=> evaluate . SHA256.hashlazy)
           name <- nameOf relative
-          let executable = Files.intersectFileModes (Files.fileMode found) Files.ownerExecuteMode /= Files.nullFileMode
-          pure [(name, if executable then Text.concat ["executable-", hex hash] else hex hash)]
+          pure [(name, FingerprintFile (executableOf found) (hex hash))]
       | otherwise -> pure []
 
 -- | The names in a directory, except `.` and `..`.
@@ -129,6 +179,13 @@ entriesOf dir =
             else go (if entry `elem` [".", ".."] then found else entry : found)
      in go []
 
--- | Bytes in lowercase hexadecimal.
-hex :: SB.ByteString -> Text
-hex = TE.decodeLatin1 . LB.toStrict . Builder.toLazyByteString . Builder.byteStringHex
+-- | A hash, from its bytes.
+hex :: SB.ByteString -> Sha256
+hex = Sha256 . TE.decodeLatin1 . LB.toStrict . Builder.toLazyByteString . Builder.byteStringHex
+
+-- | Whether the owner of a file, as its status says, may execute it.
+executableOf :: Files.FileStatus -> Executable
+executableOf status =
+  if Files.intersectFileModes (Files.fileMode status) Files.ownerExecuteMode == Files.nullFileMode
+    then ExecutableForbidden
+    else ExecutableAllowed

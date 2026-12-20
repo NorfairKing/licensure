@@ -40,7 +40,13 @@ spec = do
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
-                               recordFiles = ["$out/bin/tool"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "$out/bin/tool",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
                                recordEditedFiles = Just ["$out/bin/tool"],
                                recordSourceSubdir = Nothing
                              },
@@ -118,14 +124,50 @@ spec = do
         (,) <$> readRecord outDir <*> doesDirExist outputDir
           `shouldReturn` ( ( Record
                                { recordPatches = Just ["fix.patch"],
-                                 recordFiles = ["a.c", "c.c", "d.c", "e.c", "f2l", "l2f", "link"],
+                                 recordFiles =
+                                   [ ChangedFile
+                                       { changedFilePath = "a.c",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeNone
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "c.c",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeCreated ExecutableForbidden
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "d.c",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeRemoved ExecutableForbidden
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "e.c",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeCreated ExecutableForbidden
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "f2l",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeNone
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "l2f",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeNone
+                                       },
+                                     ChangedFile
+                                       { changedFilePath = "link",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeNone
+                                       }
+                                   ],
                                  recordEditedFiles = Nothing,
                                  recordSourceSubdir = Nothing
                                },
                              [ TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]),
-                               "--- a/c.c\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
-                               "--- a/d.c\n+++ b/d.c\n@@ -1 +0,0 @@\n-gone\n",
-                               "--- /dev/null\n+++ b/e.c\n",
+                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- a/c.c\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
+                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ b/d.c\n@@ -1 +0,0 @@\n-gone\n",
+                               "diff --git a/e.c b/e.c\nnew file mode 100644\n--- /dev/null\n+++ b/e.c\n",
                                "--- a/f2l\n+++ b/f2l\n@@ -1 +1 @@\n-file\n+symbolic link to a.c\n",
                                "--- a/l2f\n+++ b/l2f\n@@ -1 +1 @@\n-symbolic link to b.c\n+file\n",
                                "--- a/link\n+++ b/link\n@@ -1 +1 @@\n-symbolic link to a.c\n+symbolic link to b.c\n"
@@ -179,12 +221,23 @@ spec = do
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just ["fix.patch"],
-                               recordFiles = ["a.c", "h.c"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "a.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     },
+                                   ChangedFile
+                                     { changedFilePath = "h.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeCreated ExecutableForbidden
+                                     }
+                                 ],
                                recordEditedFiles = Just ["h.c"],
                                recordSourceSubdir = Just "sub"
                              },
                            [ "--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two\n",
-                             "--- a/h.c\n+++ b/h.c\n@@ -0,0 +1 @@\n+hook\n"
+                             "diff --git a/h.c b/h.c\nnew file mode 100644\n--- a/h.c\n+++ b/h.c\n@@ -0,0 +1 @@\n+hook\n"
                            ]
                          )
 
@@ -221,7 +274,13 @@ spec = do
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
-                               recordFiles = ["sub/a.c"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "sub/a.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Nothing
                              },
@@ -258,7 +317,13 @@ spec = do
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
-                               recordFiles = ["a.c"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "a.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Nothing
                              },
@@ -316,7 +381,18 @@ spec = do
           ghcRecord
           Record
             { recordPatches = Just ["fix.patch"],
-              recordFiles = ["libraries/base/A.hs", "rts/B.c"],
+              recordFiles =
+                [ ChangedFile
+                    { changedFilePath = "libraries/base/A.hs",
+                      changedFileContents = ContentsChangeDiffed,
+                      changedFileMode = ModeChangeNone
+                    },
+                  ChangedFile
+                    { changedFilePath = "rts/B.c",
+                      changedFileContents = ContentsChangeDiffed,
+                      changedFileMode = ModeChangeNone
+                    }
+                ],
               recordEditedFiles = Just [],
               recordSourceSubdir = Nothing
             }
@@ -358,7 +434,13 @@ spec = do
                            "name: ghc-boot\nversion: 0\n",
                            ( Record
                                { recordPatches = Nothing,
-                                 recordFiles = ["A.hs"],
+                                 recordFiles =
+                                   [ ChangedFile
+                                       { changedFilePath = "A.hs",
+                                         changedFileContents = ContentsChangeDiffed,
+                                         changedFileMode = ModeChangeNone
+                                       }
+                                   ],
                                  recordEditedFiles = Nothing,
                                  recordSourceSubdir = Nothing
                                },
