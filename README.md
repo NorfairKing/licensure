@@ -526,6 +526,9 @@ itself, it walks those as code too, such as the components of Nix that
 nixpkgs' nix gathers into its outputs, and the busybox that the store library
 of every version of Nix takes as the shell of its build sandbox, so a program
 that links against the libraries of Nix needs no extra roots for it.
+licensure finds that busybox in the nixpkgs it is built with, or in that of a
+NixOS system an act runs; a Nix built with any other nixpkgs needs it in the
+act's `extraRoots`.
 Of a NixOS system an act runs, licensure walks as code those it knows a
 system can hold so, such as the ed that GNU patch, one of NixOS's core
 packages, splices into itself, and the components of the Nix it is

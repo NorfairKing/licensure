@@ -964,24 +964,24 @@ in
   # wherever it reaches it, rather than only as tools or not at all.
   # A function is given every package of that name, so it returns none for
   # one it does not know.
-  # Some keep no attribute of what they splice, so all of them are given the
-  # nixpkgs that licensure is built with first, to find it there.
-  splices = pkgs: {
+  # Some keep no attribute of what they splice, so all of them are given
+  # every nixpkgs in play first, that licensure is built with and those the
+  # NixOS systems an act runs are evaluated with, to find it in one of them.
+  splices = nixpkgses: {
     nix = nixSplices;
     # nixpkgs' nix-store, the store library of every version of Nix, splices
     # its busybox-sandbox-shell into itself as the shell of its build
     # sandbox, through its build flags.
     # It keeps no attribute of that busybox, and what links against it holds
     # its dev output, which keeps no override either, so the busybox is that
-    # of nixpkgs, where its build flags name that very one.
+    # of whichever nixpkgs its build flags name the very one of.
     nix-store = store:
       let
-        shell = pkgs.busybox-sandbox-shell or null;
+        shells = builtins.filter (shell: shell != null) (map (nixpkgs: nixpkgs.busybox-sandbox-shell or null) nixpkgses);
         spliced = builtins.getContext (builtins.concatStringsSep " " (store.mesonFlags or [ ]));
+        named = builtins.filter (shell: spliced ? ${builtins.unsafeDiscardStringContext shell.drvPath}) shells;
       in
-      if shell != null && spliced ? ${builtins.unsafeDiscardStringContext shell.drvPath}
-      then [ shell ]
-      else [ ];
+      named;
   };
   # Packages that a NixOS system can hold but that no package walked takes as
   # an input, by the path of the attribute of nixpkgs that builds each, or as

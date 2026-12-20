@@ -1109,4 +1109,6 @@ in
   program-of-others = toolObligationsOf gpl2Tool;
 
   entries = import ./entries.nix { inherit pkgs; };
+
+  splices = import ./splices.nix { inherit pkgs; };
 }

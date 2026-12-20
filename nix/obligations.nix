@@ -78,7 +78,7 @@
   # an input, as nix/nixos.nix takes them. [ref:Known]
 , knownNixos ? (import ./known.nix).nixos
   # What packages splice into themselves by store path, which none of their
-  # inputs leads to, by part name, as a function from nixpkgs to what
+  # inputs leads to, by part name, as a function from a list of nixpkgs to what
   # nix/walk.nix takes. [ref:Known]
 , knownSplices ? (import ./known.nix).splices
 }:
@@ -118,6 +118,9 @@ let
         extraRoots = checked.extraRoots or [ ];
         parts = checked.parts or { };
         nixosUsable = lib.concatMap (system: system.usable) systems;
+        # What the systems it runs are evaluated with, where what a package
+        # splices into itself may have to be found.
+        nixpkgses = map (system: system.pkgs) (runs.nixos or [ ]);
       })
     acts;
 
@@ -135,7 +138,7 @@ let
   walk = import ./walk.nix { inherit lib changes; } {
     packages = given;
     inherit isOurs usedByOverride;
-    splices = knownSplices pkgs;
+    splices = knownSplices ([ pkgs ] ++ lib.concatMap (act: act.nixpkgses) (builtins.attrValues checkedActs));
     extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs))
       # What NixOS's own derivations can run is walked so that what a system
       # holds of it is found, but none of it is taken to be run.

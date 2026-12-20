@@ -187,10 +187,6 @@ let
     services.nginx.enable = true;
     nix.package = pkgs.nixVersions.latest;
     environment.systemPackages = [ pkgs.nix-eval-jobs ];
-    # nixos-rebuild runs Python, which would then be in the runtime closure
-    # of the system, though the use of a part is one for every act, and that
-    # of Python in what the check gives is none.
-    system.tools.nixos-rebuild.enable = false;
   };
 in
 assert lib.assertMsg (unversioned == [ ]) "nix/known.nix: these take a whole directory to be their own without saying of which versions: ${lib.concatStringsSep ", " unversioned}";
@@ -202,6 +198,11 @@ pkgs.licensure.stages.fulfil {
         gives = [ program rustProgram pkgs.licensure tools pkgs.hello pkgs.jq pkgs.sqlite pkgs.pcre2 pkgs.runtimeShellPackage systemScript ];
         to = [ "users" ];
         extraRoots = systemRoots;
+        # The system holds Python, as the interpreter of nixos-rebuild, but
+        # what the check gives does not.
+        parts = lib.genAttrs [ "llvm" "libpfm" "python3" ] (_: {
+          use = { is = "none"; reason = "Only the server of postgresql links against LLVM, which links against libpfm and Python, for its JIT; what is distributed holds only its lib output, libpq, which links against none of them."; };
+        });
       };
       # A NixOS system that serves a site, so that what licensure knows of
       # what NixOS runs is checked too.
@@ -238,9 +239,7 @@ pkgs.licensure.stages.fulfil {
     };
     # And the programs written for this check.
     isOurs = name: builtins.elem name (selfPolicy.ours.packages ++ [ "licensure-known-check" "licensure-known-rust" "licensure-known-tools" "licensure-known-system" ]);
-    parts = known.parts // lib.genAttrs [ "llvm" "libpfm" "python3" ] (_: {
-      use = { is = "none"; reason = "Only the server of postgresql links against LLVM, which links against libpfm and Python, for its JIT; what is distributed holds only its lib output, libpq, which links against none of them."; };
-    }) // {
+    parts = known.parts // {
       licensure-known-rust.vendored = { code = [ ]; reason = "Its source is the one file of Rust written for this check."; };
       licensure-known-tools.vendored = { code = [ ]; reason = "It holds nothing."; };
       licensure-known-system.vendored = { code = [ ]; reason = "It is the one script written for this check."; };
