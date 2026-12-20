@@ -143,7 +143,7 @@
         [33m<string>[m
     
   
-  [34mFingerprint every file of the source root of a build, to tell what it changes in it.[m
+  [34mFingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it.[m
   command: [35mfingerprint[m
     [34mWhere to keep what is found of the build as it goes[m
     option: [37m--work-dir[m [33mDIRECTORY_PATH[m
@@ -159,11 +159,14 @@
       [37msource-root[m: # [32mor null[m
         [33m<string>[m
     
+    [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+    option: [37m--source-root-name[m [33mPATH[m
+    
     [34mWhat to call these fingerprints, by when they are taken[m
     option: [37m--name[m [33mNAME[m
     
   
-  [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint it.[m
+  [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
   command: [35mpristine[m
     [34mWhere to keep what is found of the build as it goes[m
     option: [37m--work-dir[m [33mDIRECTORY_PATH[m
@@ -223,11 +226,12 @@
       [37m--records-file[m [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m
       [37m--work-dir[m     [34mWhere to unpack the source, if it is a tarball[m                                                       
       [37m--out-dir[m      [34mWhere to lay out the boot libraries[m                                                                  
-  [35mfingerprint[m [34mFingerprint every file of the source root of a build, to tell what it changes in it.[m
-      [37m--work-dir[m    [34mWhere to keep what is found of the build as it goes[m    
-      [37m--source-root[m [34mThe source root, which the build unpacked its src to[m   
-      [37m--name[m        [34mWhat to call these fingerprints, by when they are taken[m
-  [35mpristine[m [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint it.[m
+  [35mfingerprint[m [34mFingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it.[m
+      [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                    
+      [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
+      [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+      [37m--name[m             [34mWhat to call these fingerprints, by when they are taken[m                
+  [35mpristine[m [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
       [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                    
       [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
       [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m

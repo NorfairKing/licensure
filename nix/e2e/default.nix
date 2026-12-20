@@ -384,6 +384,19 @@ let
     '';
     postUnpack = "sourceRoot+=/sub";
   };
+  # The tool, in a directory below the root of its source that its sourceRoot
+  # names, with a file of its source outside that directory edited after it
+  # is unpacked.
+  outsideEditedTool = tool.overrideAttrs {
+    src = pkgs.runCommand "outside-tool" { } ''
+      mkdir -p $out/sub
+      cp ${./fixtures/tool}/* $out/sub/
+      echo 'Not built.' > $out/README
+    '';
+    sourceRoot = "outside-tool/sub";
+    # stdenv makes only the source root writable.
+    postPatch = "chmod u+w ../README && echo 'Edited.' >> ../README";
+  };
   # The tool, edited by a patch phase of its own between the hooks of
   # stdenv's, where nothing tells whether a patch or a hook edited it.
   ownPatchPhaseTool = tool.overrideAttrs {
@@ -792,7 +805,11 @@ let
       touch $out
     '';
     "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      jq -e '[ .files[].path ] == [ "sub/tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/outside" = pkgs.runCommand "outside" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[ .files[].path ] == [ "README" ] and .sourceSubdir == "sub"' ${changes.changesOf outsideEditedTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/own-patch-phase" = pkgs.runCommand "own-patch-phase" { nativeBuildInputs = [ pkgs.jq ]; } ''

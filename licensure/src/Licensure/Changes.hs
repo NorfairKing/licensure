@@ -32,7 +32,7 @@ data ChangesRecord = ChangesRecord
     -- where which did is not known.
     changesRecordEditedFiles :: !(Maybe [ChangedPath]),
     -- | The directory inside its source that its build builds, where that is
-    -- not the root of the source, inside which the files are.
+    -- not the root of the source; the files are named from that root.
     changesRecordSourceSubdir :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)

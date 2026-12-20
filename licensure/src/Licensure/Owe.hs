@@ -62,7 +62,7 @@ import Licensure.Manifest
 import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Policy
-import Licensure.SourcePath (ChangedPath, SourcePath (..), renderChangedPath)
+import Licensure.SourcePath (ChangedPath (..), SourcePath (..), renderChangedPath)
 
 -- | What the first stage reads from the disk.
 data OweInputs = OweInputs
@@ -1190,9 +1190,24 @@ heldModified changedFiles partModified held = case heldCodePaths held of
   Just paths -> if any (\file -> any (`matchesPath` renderChangedPath file) paths) changedFiles then ModifiedChanged else ModifiedUnchanged
 
 -- | The files that the records of how stdenv changes the source of a package
--- list.
+-- list, which name them from the top of its source.
+-- licensure finds the code of others a Haskell package holds inside the
+-- directory its build builds, so for one those are named from there, and
+-- those outside it are left out.
 changedFilesOf :: OweInputs -> Package -> [ChangedPath]
-changedFilesOf inputs package = concat [files | record <- packageChanges package, Just files <- [Map.lookup record (oweInputsChanged inputs)]]
+changedFilesOf inputs package =
+  let recorded = concat [files | record <- packageChanges package, Just files <- [Map.lookup record (oweInputsChanged inputs)]]
+      insideSubdir :: Text -> ChangedPath -> Maybe ChangedPath
+      insideSubdir subdir = \case
+        ChangedPathInSource (SourcePath path) -> ChangedPathInSource . SourcePath <$> Text.stripPrefix (Text.concat [subdir, "/"]) path
+        installed@(ChangedPathInstalled _ _) -> Just installed
+   in case (packageKind package, packageSourceSubdir package) of
+        (PackageKindHaskell, Just subdir) -> mapMaybe (insideSubdir subdir) recorded
+        (PackageKindHaskell, Nothing) -> recorded
+        (PackageKindNix, _) -> recorded
+        (PackageKindCrate, _) -> recorded
+        (PackageKindBuildCrate, _) -> recorded
+        (PackageKindBoot, _) -> recorded
 
 -- | The code of other projects that a part holds: for a Haskell package, a
 -- boot library or a crate, as the classification of every foreign file of

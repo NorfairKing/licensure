@@ -20,7 +20,7 @@ import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Owe
 import Licensure.Policy
-import Licensure.SourcePath (ChangedPath, SourcePath (..))
+import Licensure.SourcePath (ChangedPath (..), SourcePath (..))
 import Licensure.TestUtils
 import Test.Syd
 import Test.Syd.Validity
@@ -3895,6 +3895,67 @@ spec = do
                 (owed "ours" "1" SectionStatic [LicenseNameMIT] [])
                   { owedPartChanges = [StorePath "/changes/ours"],
                     owedPartVendored = [OwedVendored "y" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
+                    owedPartLaterVersions = [],
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                  }
+              ]
+          )
+
+    it "takes the code of others a Haskell package holds to be modified where a change, named from the top of its source, is to its files inside the directory its build builds, and not where it is to a file of the same path outside that directory" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a")
+                  { packageChanges = [StorePath "/changes/a"],
+                    packageSourceSubdir = Just "sub"
+                  }
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["cbits/v/"], VendoredSources "w" [LicenseNameApache2] ["cbits/w/"]] [])})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources = Map.singleton (StorePath "/src/a/sub") (ForeignSourceFiles ["cbits/v/v.c", "cbits/w/w.c"]),
+            oweInputsChanged = Map.singleton (StorePath "/changes/a") ["sub/cbits/v/v.c", "cbits/w/w.c"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartChanges = [StorePath "/changes/a"],
+                    owedPartVendored =
+                      [ OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles]),
+                        OwedVendored "w" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice])
+                      ],
+                    owedPartLaterVersions = [],
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                  }
+              ]
+          )
+
+    it "takes the code of others that covers every file of a Haskell package to be modified where a script it installs was edited, though its build builds a directory inside its source" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a")
+                  { packageChanges = [StorePath "/changes/a"],
+                    packageSourceSubdir = Just "sub"
+                  }
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["./"]] [])})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources = Map.singleton (StorePath "/src/a/sub") (ForeignSourceFiles ["v.c"]),
+            oweInputsChanged = Map.singleton (StorePath "/changes/a") [ChangedPathInstalled "out" (Just "bin/a")]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartChanges = [StorePath "/changes/a"],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                   }
