@@ -343,6 +343,14 @@ let
     '';
   });
 
+  # The notice of a crate under MIT or Apache-2.0, used under MIT, whose
+  # COPYING only says which licenses it is under.
+  mitOverCopying = {
+    licenseFiles = [ "LICENSE-MIT" ];
+    excludedLicenseFiles = [ "COPYING" ];
+    reason = "COPYING only says it is under MIT or Apache-2.0.";
+  };
+
   # A program under the GPL shipped as a script, which is its own source.
   scriptTool = (pkgs.writeShellScriptBin "script-tool" "echo script-tool").overrideAttrs (old: {
     meta = (old.meta or { }) // { license = lib.licenses.gpl3Only; };
@@ -828,6 +836,14 @@ let
     # The crates compiled into a Rust program of others that is shipped are
     # parts like any other library compiled into it.
     "rust-of-others/obligations.json" = rustWrappedOf pkgs.ripgrep;
+    "rust-of-others/licenses.json" = fulfilOf {
+      obligations = rustWrappedOf pkgs.ripgrep;
+      fulfilments = {
+        bstr = mitOverCopying;
+        encoding_rs_io = mitOverCopying;
+        encoding_rs.licenseFiles = [ "COPYRIGHT" "LICENSE-APACHE" "LICENSE-WHATWG" ];
+      };
+    };
     # ripgrep, with a crate it vendors edited in its patch phase, through the
     # copy of its vendored crates that nixpkgs' cargoSetupHook makes beside
     # its source, as nixpkgs edits the crates of some Rust programs.

@@ -14,6 +14,7 @@ import qualified Data.ByteString.Lazy as LB
 import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Data.Time.Calendar (fromGregorian)
@@ -108,6 +109,42 @@ spec resultsDir modificationDate = do
     parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part == "memchr"]
       `shouldBe` [("memchr", SectionShipped)]
+
+  it "lists rustc, whose standard library a Rust program of others that a wrapper script runs compiles in, as shipped in it and owing its notice" $ do
+    parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
+    [(owedPartUse part, owedPartForm part, owedPartLicenses part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "rustc"]
+      `shouldBe` [(SectionShipped, FormObject, [LicenseNameMIT], [("recipients", [ObligationShown ShownNotice])])]
+
+  it "lists the license text of rustc, whose standard library a Rust program of others compiles in, from its source" $ do
+    licenses <- licensesAt [relfile|rust-of-others/licenses.json|]
+    [ ( partLicenses part,
+        Text.isInfixOf "Copyright (c) The Rust Project Contributors\n\nPermission is hereby granted" <$> partText part,
+        [(vendoredPartName vendored, isJust (vendoredPartText vendored)) | vendored <- partVendored part]
+      )
+      | part <- licensesShipped licenses,
+        partName part == "rustc"
+      ]
+      `shouldBe` [ ( [LicenseNameMIT],
+                     Just True,
+                     [ ("backtrace-rs", True),
+                       ("stdarch", True),
+                       ("portable-simd", True),
+                       ("compiler-builtins", True),
+                       ("libm", True),
+                       ("addr2line", True),
+                       ("adler2", False),
+                       ("cfg-if", True),
+                       ("foldhash", False),
+                       ("gimli", True),
+                       ("hashbrown", True),
+                       ("libc", True),
+                       ("memchr", False),
+                       ("miniz_oxide", False),
+                       ("object", True),
+                       ("rustc-demangle", True)
+                     ]
+                   )
+                 ]
 
   it "lists the records of what was changed in a crate that a Rust program of others compiles in, where its build edits the crate beside its source" $ do
     parts <- obligationsAt [relfile|cargo-deps-edited/obligations.json|]
