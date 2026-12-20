@@ -70,31 +70,29 @@ data PatchedFiles = PatchedFiles
 
 -- | The files the patch phase changed in a source.
 -- It lists every file that differs, except the .orig backups GNU patch makes
--- when it applies a patch with fuzz.
+-- when it applies a patch with fuzz, where the fingerprints around the
+-- patches tell those from what a hook made.
 -- Where possible, it also lists which of those files the hooks changed rather
 -- than the patches.
 patchedFiles :: Fingerprinted -> PatchedFiles
 patchedFiles fingerprinted =
   let unpacked = fingerprintedUnpacked fingerprinted
       patched = fingerprintedPatched fingerprinted
-      -- A .orig file next to a file a patch applied to with fuzz.
-      -- With fingerprints around the patches, it is one that applying the
-      -- patches created and nothing changed afterwards.
-      -- Without them, it is one whose contents equal what unpacking left of
-      -- the original.
+      -- A .orig file next to a file a patch applied to with fuzz: one that
+      -- applying the patches created and nothing changed afterwards.
+      -- Without the fingerprints around the patches, a hook could have made
+      -- it as much as GNU patch, so none is taken for a backup.
       isBackup :: Text -> Bool
-      isBackup path = case Text.stripSuffix ".orig" path of
-        Nothing -> False
-        Just original ->
-          not (Map.member path unpacked)
-            && case fingerprintedAroundPatches fingerprinted of
-              Just around ->
-                let before = aroundPatchesBefore around
-                    after = aroundPatchesAfter around
-                 in not (Map.member path before)
-                      && Map.lookup path after == Map.lookup path patched
-                      && Map.member original before
-              Nothing -> Map.lookup original unpacked == Map.lookup path patched
+      isBackup path = case (Text.stripSuffix ".orig" path, fingerprintedAroundPatches fingerprinted) of
+        (Just original, Just around) ->
+          let before = aroundPatchesBefore around
+              after = aroundPatchesAfter around
+           in not (Map.member path unpacked)
+                && not (Map.member path before)
+                && Map.lookup path after == Map.lookup path patched
+                && Map.member original before
+        (Just _, Nothing) -> False
+        (Nothing, _) -> False
       differingPaths :: Map Text Fingerprint -> Map Text Fingerprint -> [Text]
       differingPaths from to =
         [ path

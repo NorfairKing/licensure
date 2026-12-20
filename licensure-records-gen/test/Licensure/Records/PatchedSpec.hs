@@ -22,7 +22,7 @@ import Test.Syd
 spec :: Spec
 spec = do
   describe "patchedFiles" $ do
-    it "lists every file that differs but the backup of one patched with fuzz, and cannot tell what hooks edited without the fingerprints around the patches" $
+    it "lists every file that differs, a .orig file as much as any, and cannot tell what hooks edited, without the fingerprints around the patches that tell a backup GNU patch made from a file a hook made" $
       patchedFiles
         Fingerprinted
           { fingerprintedUnpacked =
@@ -46,7 +46,7 @@ spec = do
             fingerprintedAroundPatches = Nothing
           }
         `shouldBe` PatchedFiles
-          { patchedFilesChanged = ["a", "b.orig", "c", "gone", "link", "run"],
+          { patchedFilesChanged = ["a", "a.orig", "b.orig", "c", "gone", "link", "run"],
             patchedFilesEdited = Nothing
           }
 
@@ -92,16 +92,21 @@ spec = do
             patchedFilesEdited = Just ["b", "d", "d.orig"]
           }
 
-    it "lists a .orig file that unpacking left, though it ends up as the original was" $
+    it "lists a .orig file that unpacking left, though a hook removed it and the patches made it again as the original was" $
       patchedFiles
         Fingerprinted
           { fingerprintedUnpacked = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "1")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "0"))],
             fingerprintedPatched = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "2")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))],
-            fingerprintedAroundPatches = Nothing
+            fingerprintedAroundPatches =
+              Just
+                AroundPatches
+                  { aroundPatchesBefore = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "1"))],
+                    aroundPatchesAfter = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "2")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))]
+                  }
           }
         `shouldBe` PatchedFiles
           { patchedFilesChanged = ["a", "a.orig"],
-            patchedFilesEdited = Nothing
+            patchedFilesEdited = Just ["a.orig"]
           }
 
     it "lists a .orig file that hooks made, that hooks changed after the patches, or whose original was not there before the patches" $

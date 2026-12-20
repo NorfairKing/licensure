@@ -47,7 +47,8 @@ in
   # - patches: the names of the patches it applies;
   # - files: the files that differ, in their contents or in whether they can
   #   be executed, by their path inside the source root, but for the backups
-  #   that GNU patch makes of what it patches with fuzz, each with whether its
+  #   that GNU patch makes of what it patches with fuzz, where the hooks
+  #   around the patches tell those from what a hook made, each with whether its
   #   diff shows how its contents changed, which it cannot for a binary file,
   #   and how its mode changed;
   # - editedFiles: the files that its hooks rather than its patches changed,
