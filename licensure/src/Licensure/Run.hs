@@ -33,7 +33,7 @@ where
 
 import Autodocodec
 import Control.Exception (Exception, handle, throwIO, try)
-import Control.Monad (filterM, forM, (>=>))
+import Control.Monad (filterM, forM, forM_, (>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Either (partitionEithers)
@@ -262,28 +262,23 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
     Left failure -> throwIO failure
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
--- | Unpacks the sources of the packages that can be parts.
--- It hands what it reads on to unpackSources, which runs unzip, which the
--- test suite does not have, so the checks of nix/e2e cover it; which sources
--- it unpacks is sourcesToUnpack.
+-- | Unpacks a source, or the files at its top alone.
+-- It hands what it reads on to unpackSource, which runs unzip, which the test
+-- suite does not have, so the checks of nix/e2e cover it.
 {-# ANN runUnpack ("DisableMutations" :: String) #-}
 runUnpack :: UnpackSettings -> IO ()
-runUnpack settings = do
-  manifest <- readJSONFile "manifest" (unpackSettingsManifestFile settings)
-  closure <- Set.fromList <$> readStorePaths (unpackSettingsClosureFile settings)
-  codeKeys <- readJSONFile "keys of the packages found as code" (unpackSettingsCodeKeysFile settings)
-  used <- readJSONFile "names of the parts used" (unpackSettingsUsedFile settings)
-  unpackSources (unpackSettingsOutDir settings) (sourcesToUnpack (Set.fromList codeKeys) closure (Set.fromList used) (manifestPackages manifest))
+runUnpack settings =
+  unpackSource (unpackSettingsOutDir settings) (unpackSettingsExtent settings) (unpackSettingsSource settings)
 
--- | Unpacks the files that fulfilments name.
+-- | Unpacks the files of a source that fulfilments name, beside links to what
+-- was unpacked of it.
 -- It hands what it reads on to extractNamedFiles, which runs unzip, which the
 -- test suite does not have, so the checks of nix/e2e cover it.
 {-# ANN runExtract ("DisableMutations" :: String) #-}
 runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
-  extractions <- readJSONFile "files to unpack" (extractSettingsExtractionsFile settings)
-  linkSources (extractSettingsSourcesDir settings) (extractSettingsOutDir settings)
-  extractNamedFiles (extractSettingsOutDir settings) extractions
+  forM_ (extractSettingsUnpackedDir settings) $ \unpackedDir -> linkSources unpackedDir (extractSettingsOutDir settings)
+  extractNamedFiles (extractSettingsOutDir settings) (extractSettingsSource settings) (extractSettingsFiles settings)
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.
@@ -693,12 +688,15 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
         fulfilInputsChanges = Map.fromList changes
       }
 
--- | Where a source was unpacked, if it was: the directory named for its store
--- path, or, for a source unpacked from an archive, the one directory in it,
--- which is what a source tarball holds; or else the source itself, if it is
--- a directory.
+-- | Where a source was unpacked, if it was: what the entry named for its store
+-- path leads to, or, for a source unpacked from an archive, the one directory
+-- in it, which is what a source tarball holds; or else the source itself, if
+-- it is a directory.
 -- A source that is a directory is copied as it is, so the one directory it
 -- holds is a directory of the source, not its root.
+-- [check:tag SourcesLayout] nix/obligations.nix and nix/fulfil.nix lay out
+-- the directory of sources this reads, each as a link to a store path of its
+-- own, so what reads it must follow links and write nothing there.
 sourceRoot :: Path Abs Dir -> StorePath -> IO (Maybe (Path Abs Dir))
 sourceRoot sourcesDir source = do
   storeDirectory <- case parseAbsDir (Text.unpack (unStorePath source)) of

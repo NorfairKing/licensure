@@ -23,7 +23,6 @@ import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
 import Licensure.SourcePath (ChangedPath, SourcePath)
-import Licensure.Unpack (Extraction (..))
 import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
 instance GenValid Licenses where
@@ -341,10 +340,6 @@ instance GenValid Ghc where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid ChoiceOverride where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid Extraction where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

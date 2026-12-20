@@ -33,7 +33,7 @@ import Licensure.Scan (ClosureScan (..))
 import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
-import Path.IO (copyDirRecur, createFileLink, ensureDir)
+import Path.IO (copyDirRecur, createDirLink, createFileLink, ensureDir)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -292,6 +292,62 @@ spec = do
       it "reads the foreign files of a Haskell package from the cabal file of the directory inside its source that its build builds, apart from those of another package built from the root of the same source" $ \tmp -> do
         copyDirRecur [reldir|test_resources/run/gather-owe-inputs-subdir|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
+        let package :: Text -> Maybe Text -> Package
+            package name subdir =
+              Package
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [],
+                  packageSource = Just (StorePath "/nix/store/h-mono-src"),
+                  packageSourceSubdir = subdir,
+                  packageSources = [],
+                  packageChanges = [],
+                  packageOutputs = [],
+                  packageLinkedIn = LinkageLinkedIn,
+                  packageCompiledInto = [],
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
+                  packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
+                  packageDirect = DirectnessIndirect
+                }
+        let scan =
+              StoreScan
+                { storeScanLoads = Map.empty,
+                  storeScanShared = Set.empty,
+                  storeScanStatic = Set.empty,
+                  storeScanObject = Set.empty,
+                  storeScanScripts = Set.empty
+                }
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package "root" Nothing, package "sub" (Just "sub")]} Set.empty Set.empty sourcesDir [] scan
+        inputs
+          `shouldBe` OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources =
+                Map.fromList
+                  [ (StorePath "/nix/store/h-mono-src", ForeignSourceFiles []),
+                    (StorePath "/nix/store/h-mono-src/sub", ForeignSourceFiles ["cbits/zlib.c"])
+                  ],
+              oweInputsRootFiles = Map.singleton (StorePath "/nix/store/h-mono-src") ["root.cabal"],
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
+            }
+
+      it "reads a source through the link that the directory of sources holds to where it was unpacked" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/run/gather-owe-inputs-linked|] tmp
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        createDirLink (tmp </> [reldir|unpacked/mono-src-whole|]) (sourcesDir </> [reldir|h-mono-src|])
         let package :: Text -> Maybe Text -> Package
             package name subdir =
               Package

@@ -288,6 +288,18 @@ let
 
   fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args);
 
+  # What fulfils the obligations given, with the license file of doc-licensed
+  # below the root of its source.
+  deeperNoticeOf = obligations: fulfilOf {
+    inherit obligations;
+    fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
+  };
+
+  deeperNotice = deeperNoticeOf (obligationsOf {
+    packages = [ app docLicensed ];
+    parts.doc-licensed = fixturePart;
+  });
+
   # What the C toolchain and its libc ship with every program, licensure
   # knows, so this says nothing about them.
   obligations = obligationsOf {
@@ -986,13 +998,30 @@ let
     "haskell-bin/obligations.json" = haskellBinObligations;
     "readme-example/licenses.json" = readmeExample;
     # A license file below the root of a source, which its entry names.
-    "deeper-notice/licenses.json" = fulfilOf {
-      obligations = obligationsOf {
-        packages = [ app docLicensed ];
-        parts.doc-licensed = fixturePart;
-      };
-      fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
-    };
+    "deeper-notice/licenses.json" = deeperNotice;
+    # Whether two calls over packages that share a source link, in each
+    # stage, to the very same unpacking of it, rather than each holding a copy
+    # of its own.
+    "shared-sources/linked.json" =
+      let
+        entryOf = stage: src: "${stage.sources}/${baseNameOf "${src}"}";
+        docLicensedAlone = deeperNoticeOf (obligationsOf {
+          packages = [ docLicensed ];
+          parts.doc-licensed = fixturePart;
+        });
+      in
+      pkgs.runCommand "linked.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
+        sameLink() {
+          if [ -L "$1" ] && [ -L "$2" ] && [ "$(readlink "$1")" = "$(readlink "$2")" ]
+          then echo true
+          else echo false
+          fi
+        }
+        jq -n \
+          --argjson firstStage "$(sameLink ${entryOf obligations tool.src} ${entryOf wrapped tool.src})" \
+          --argjson secondStage "$(sameLink ${entryOf deeperNotice docLicensedSrc} ${entryOf docLicensedAlone docLicensedSrc})" \
+          '{ $firstStage, $secondStage }' > $out
+      '';
     # Whether each of these evaluates, which none should: licensure reads no
     # key it does not know of an audience or an act, as a misspelling makes,
     # and an audience must say whether it is advertised to and receives a
