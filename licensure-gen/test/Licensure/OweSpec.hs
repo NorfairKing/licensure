@@ -5977,7 +5977,13 @@ spec = do
       it "checks what licenses ask of advertising, so that a part under the original BSD license in what an act runs for those it advertises to is refused until how its advertising acknowledges it is declared" $
         run
           emptyManifest
-            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService, audienceAdvertising = AdvertisingDone},
+            { manifestAudiences =
+                Map.singleton
+                  "recipients"
+                  recipients
+                    { audienceDelivery = DeliveryService,
+                      audienceAdvertising = AdvertisingDone
+                    },
               manifestPackages = [package "bsd4" "1" [ExpressionLeaf LicenseNameBSD4Clause]]
             }
           noInputs {oweInputsClosure = [StorePath "/nix/store/h-bsd4-1"]}
