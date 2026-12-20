@@ -1,0 +1,4 @@
+--- /dev/null
++++ b/dir2link
+@@ -0,0 +1 @@
++symbolic link to ../../elsewhere

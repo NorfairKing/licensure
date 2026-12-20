@@ -3,7 +3,6 @@
 
 module Licensure.Records.CargoSourcesSpec (spec) where
 
-import Control.Monad (forM_)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import Data.Maybe (fromMaybe)
@@ -16,6 +15,7 @@ import Licensure.Records.Store
 import Path
 import Path.IO (canonicalizePath, createDirLink, createFileLink, ensureDir, listDirRecurRel, withSystemTempDir)
 import qualified System.Posix.Files as Files
+import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 
 spec :: Spec
@@ -177,33 +177,22 @@ spec = do
         let records = dir </> [reldir|records|]
         let editedCopy = buildTop </> [reldir|vendor/registry/edited-1.0|]
         let untouchedCopy = buildTop </> [reldir|vendor/registry/untouched-1.0|]
-        let write :: Path Abs Dir -> Path Rel File -> SB.ByteString -> IO ()
-            write root path contents = do
-              let file = root </> path
-              ensureDir (parent file)
-              SB.writeFile (fromAbsFile file) contents
         let text :: Path Abs t -> Text
             text = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
         let dependency = TE.encodeUtf8 (text (store </> [reldir|33333333333333333333333333333333-dependency|]))
+        runProcess_ (proc "cp" ["-R", "test_resources/cargo-sources/changed-copy/tree/.", fromAbsDir dir])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir dir])
         ensureDir (deps </> [reldir|registry|])
         createDirLink edited (deps </> [reldir|registry/edited-1.0|])
         createDirLink untouched (deps </> [reldir|registry/untouched-1.0|])
-        forM_ [edited, editedCopy] $ \root -> do
-          write root [relfile|same.rs|] "same\n"
-          write root [relfile|target.rs|] "target\n"
-        write edited [relfile|linked.rs|] "same\n"
         createFileLink [relfile|same.rs|] (editedCopy </> [relfile|linked.rs|])
-        write edited [relfile|src/lib.rs|] "a\n"
-        write editedCopy [relfile|src/lib.rs|] (SB.concat ["a\n", dependency, "\n"])
-        write edited [relfile|removed.rs|] "removed\n"
-        write editedCopy [relfile|added.rs|] "added\n"
-        forM_ [edited, editedCopy] $ \root -> write root [relfile|build.sh|] "build\n"
+        -- This names the store of the test, which is a temporary directory, so
+        -- it cannot be a file of its own.
+        ensureDir (editedCopy </> [reldir|src|])
+        SB.writeFile (fromAbsFile (editedCopy </> [relfile|src/lib.rs|])) (SB.concat ["a\n", dependency, "\n"])
         Files.setFileMode (fromAbsFile (editedCopy </> [relfile|build.sh|])) 0o755
         createFileLink [relfile|target.rs|] (edited </> [relfile|alias.rs|])
-        write editedCopy [relfile|alias.rs|] "target\n"
         createFileLink [relfile|target.rs|] (edited </> [relfile|edited-alias.rs|])
-        write editedCopy [relfile|edited-alias.rs|] "target\nedited\n"
-        forM_ [untouched, untouchedCopy] $ \root -> write root [relfile|src/lib.rs|] "untouched\n"
         let package :: Text -> Path Abs Dir -> JSON.Value
             package name crate = JSON.object ["name" JSON..= name, "manifest_path" JSON..= text (crate </> [relfile|Cargo.toml|])]
         let withChanges :: Text -> Path Abs Dir -> Path Abs Dir -> JSON.Value -> JSON.Value
@@ -229,6 +218,10 @@ spec = do
                   changedFileContents = contents,
                   changedFileMode = mode
                 }
+        diffs <-
+          mapM
+            (SB.readFile . (++) "test_resources/cargo-sources/changed-copy/diffs/")
+            ["added.rs.diff", "build.sh.diff", "edited-alias.rs.diff", "linked.rs.diff", "removed.rs.diff"]
         readRecord (records </> [reldir|registry/edited-1.0|])
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -243,13 +236,7 @@ spec = do
                                recordEditedFiles = Just ["added.rs", "build.sh", "edited-alias.rs", "linked.rs", "removed.rs", "src/lib.rs"],
                                recordSourceSubdir = Nothing
                              },
-                           [ "diff --git a/added.rs b/added.rs\nnew file mode 100644\n--- /dev/null\n+++ b/added.rs\n@@ -0,0 +1 @@\n+added\n",
-                             "diff --git a/build.sh b/build.sh\nold mode 100644\nnew mode 100755\n",
-                             "--- a/edited-alias.rs\n+++ b/edited-alias.rs\n@@ -1 +1,2 @@\n target\n+edited\n",
-                             "--- a/linked.rs\n+++ b/linked.rs\n@@ -1 +1 @@\n-same\n+symbolic link to same.rs\n",
-                             "diff --git a/removed.rs b/removed.rs\ndeleted file mode 100644\n--- a/removed.rs\n+++ /dev/null\n@@ -1 +0,0 @@\n-removed\n",
-                             SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]
-                           ]
+                           diffs ++ [SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]]
                          )
         fmap fst (listDirRecurRel records)
           `shouldReturn` [[reldir|registry/|], [reldir|registry/edited-1.0/|], [reldir|registry/edited-1.0/diffs/|]]

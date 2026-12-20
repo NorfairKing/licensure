@@ -1,0 +1,5 @@
+--- a/linked.rs
++++ b/linked.rs
+@@ -1 +1 @@
+-same
++symbolic link to same.rs

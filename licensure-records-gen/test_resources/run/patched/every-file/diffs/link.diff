@@ -1,0 +1,5 @@
+--- a/link
++++ b/link
+@@ -1 +1 @@
+-symbolic link to a.c
++symbolic link to b.c

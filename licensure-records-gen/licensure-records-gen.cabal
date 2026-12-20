@@ -29,6 +29,25 @@ extra-source-files:
     test_resources/boot/conf/empty-name.conf
     test_resources/boot/conf/named.conf
     test_resources/boot/conf/without-name.conf
+    test_resources/cargo-sources/changed-copy/diffs/added.rs.diff
+    test_resources/cargo-sources/changed-copy/diffs/build.sh.diff
+    test_resources/cargo-sources/changed-copy/diffs/edited-alias.rs.diff
+    test_resources/cargo-sources/changed-copy/diffs/linked.rs.diff
+    test_resources/cargo-sources/changed-copy/diffs/removed.rs.diff
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/added.rs
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/alias.rs
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/build.sh
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/edited-alias.rs
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/same.rs
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/edited-1.0/target.rs
+    test_resources/cargo-sources/changed-copy/tree/build/vendor/registry/untouched-1.0/src/lib.rs
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/build.sh
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/linked.rs
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/removed.rs
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/same.rs
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/src/lib.rs
+    test_resources/cargo-sources/changed-copy/tree/store/00000000000000000000000000000000-edited-1.0/target.rs
+    test_resources/cargo-sources/changed-copy/tree/store/55555555555555555555555555555555-untouched-1.0/src/lib.rs
     test_resources/diff/whole-diff.diff
     test_resources/documentation.txt
     test_resources/fingerprint/fingerprints.json
@@ -103,6 +122,69 @@ extra-source-files:
     test_resources/patched/replaced-diff/emptied.diff
     test_resources/patched/replaced-diff/removed.diff
     test_resources/patched/replaced-diff/replaced.diff
+    test_resources/run/boot/lays-out/ghc-boot-filled
+    test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/base-4.conf
+    test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/ghc-boot-0.conf
+    test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/package.cache
+    test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/system-cxx-std-lib.conf
+    test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/other/lib/package.conf.d/unrelated.conf
+    test_resources/run/boot/lays-out/tree/ghc-source/libraries/base/A.hs
+    test_resources/run/boot/lays-out/tree/ghc-source/libraries/base/base.cabal
+    test_resources/run/boot/lays-out/tree/ghc-source/libraries/ghc-boot/ghc-boot.cabal.in
+    test_resources/run/boot/lays-out/tree/ghc-source/libraries/ghc-boot/LICENSE
+    test_resources/run/boot/lays-out/tree/ghc-source/LICENSE
+    test_resources/run/boot/nameless/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/nameless.conf
+    test_resources/run/boot/tarball/tree/ghc/lib/ghc-9.12/lib/package.conf.d/base-4.conf
+    test_resources/run/boot/tarball/tree/tarred/ghc-9.12/libraries/base/base.cabal
+    test_resources/run/boot/tarball/tree/tarred/ghc-9.12/libraries/base/COPYING
+    test_resources/run/boot/two-cabal-files/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/base-4.conf
+    test_resources/run/boot/two-cabal-files/tree/ghc-source/libraries/base/base.cabal
+    test_resources/run/boot/two-cabal-files/tree/ghc-source/libraries/copy/base.cabal.in
+    test_resources/run/late/outputs-not-utf8
+    test_resources/run/late/outputs-without-tab
+    test_resources/run/patched/directory-and-link-swapped/built/build/source/link2dir/f
+    test_resources/run/patched/directory-and-link-swapped/diffs/dir2link.diff
+    test_resources/run/patched/directory-and-link-swapped/diffs/dir2link/f.diff
+    test_resources/run/patched/directory-and-link-swapped/diffs/link2dir.diff
+    test_resources/run/patched/directory-and-link-swapped/diffs/link2dir/f.diff
+    test_resources/run/patched/directory-and-link-swapped/unpacked/elsewhere/f
+    test_resources/run/patched/directory-and-link-swapped/unpacked/pristine/source/dir2link/f
+    test_resources/run/patched/every-file/built/build/source/b.c
+    test_resources/run/patched/every-file/built/build/source/c.c
+    test_resources/run/patched/every-file/built/build/source/e.c
+    test_resources/run/patched/every-file/built/build/source/l2f
+    test_resources/run/patched/every-file/diffs/c.c.diff
+    test_resources/run/patched/every-file/diffs/d.c.diff
+    test_resources/run/patched/every-file/diffs/e.c.diff
+    test_resources/run/patched/every-file/diffs/f2l.diff
+    test_resources/run/patched/every-file/diffs/l2f.diff
+    test_resources/run/patched/every-file/diffs/link.diff
+    test_resources/run/patched/every-file/unpacked/pristine/source/a.c
+    test_resources/run/patched/every-file/unpacked/pristine/source/b.c
+    test_resources/run/patched/every-file/unpacked/pristine/source/d.c
+    test_resources/run/patched/every-file/unpacked/pristine/source/f2l
+    test_resources/run/patched/source-root-at-build-top/built/build/a.c
+    test_resources/run/patched/source-root-at-build-top/diffs/a.c.diff
+    test_resources/run/patched/source-root-at-build-top/unpacked/pristine/a.c
+    test_resources/run/patched/source-root-inside/built/build/source/sub/a.c
+    test_resources/run/patched/source-root-inside/built/build/source/top.c
+    test_resources/run/patched/source-root-inside/diffs/top.c.diff
+    test_resources/run/patched/source-root-inside/unpacked/pristine/source/sub/a.c
+    test_resources/run/patched/source-root-inside/unpacked/pristine/source/top.c
+    test_resources/run/patched/source-root-moved-by-hook/after-patches/build/source/sub/a.c
+    test_resources/run/patched/source-root-moved-by-hook/before-patches/build/source/sub/a.c
+    test_resources/run/patched/source-root-moved-by-hook/before-patches/build/source/sub/h.c
+    test_resources/run/patched/source-root-moved-by-hook/before-patches/build/source/top.c
+    test_resources/run/patched/source-root-moved-by-hook/diffs/sub/a.c.diff
+    test_resources/run/patched/source-root-moved-by-hook/diffs/sub/h.c.diff
+    test_resources/run/patched/source-root-moved-by-hook/diffs/top.c.diff
+    test_resources/run/patched/source-root-moved-by-hook/unpacked/pristine/source/sub/a.c
+    test_resources/run/patched/source-root-moved-by-hook/unpacked/pristine/source/top.c
+    test_resources/run/patched/source-root-renamed/built/build/renamed/sub/a.c
+    test_resources/run/patched/source-root-renamed/built/build/renamed/sub/b.c
+    test_resources/run/patched/source-root-renamed/diffs/sub/a.c.diff
+    test_resources/run/patched/source-root-renamed/unpacked/pristine/source/sub/a.c
+    test_resources/run/patched/source-root-renamed/unpacked/pristine/source/sub/b.c
 
 source-repository head
   type: git

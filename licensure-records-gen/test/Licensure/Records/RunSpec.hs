@@ -11,7 +11,7 @@ import Licensure.Records
 import Licensure.Records.OptParse
 import Licensure.Records.Run
 import Path
-import Path.IO (createDirLink, createFileLink, doesDirExist, ensureDir, listDirRecurRel, withSystemTempDir)
+import Path.IO (createDirLink, createFileLink, doesDirExist, ensureDir, listDirRecurRel, resolveFile', withSystemTempDir)
 import qualified System.Posix.Files as Files
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
@@ -55,8 +55,7 @@ spec = do
 
     it "fails on a line of the outputs that is not an output name, a tab and a store path" $
       withSystemTempDir "run" $ \tmp -> do
-        let outputsFile = tmp </> [relfile|outputs|]
-        SB.writeFile (fromAbsFile outputsFile) "out /nix/store/0123456789abcdefghijklmnopqrstuv-tool\n"
+        outputsFile <- resolveFile' "test_resources/run/late/outputs-without-tab"
         runLate
           LateSettings
             { lateSettingsOutputsFile = outputsFile,
@@ -67,8 +66,7 @@ spec = do
 
     it "fails on outputs that are not UTF-8, naming where they are" $
       withSystemTempDir "run" $ \tmp -> do
-        let outputsFile = tmp </> [relfile|outputs|]
-        SB.writeFile (fromAbsFile outputsFile) "out\t/nix/store/\255\n"
+        outputsFile <- resolveFile' "test_resources/run/late/outputs-not-utf8"
         runLate
           LateSettings
             { lateSettingsOutputsFile = outputsFile,
@@ -88,11 +86,9 @@ spec = do
         let storeText = Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir store))
         mapM_ ensureDir [workDir, buildTop, pristine]
         SB.writeFile (fromAbsFile (buildTop </> [relfile|env-vars|])) ""
-        SB.writeFile (fromAbsFile (pristine </> [relfile|a.c|])) "one\n"
-        SB.writeFile (fromAbsFile (pristine </> [relfile|b.c|])) "same\n"
-        SB.writeFile (fromAbsFile (pristine </> [relfile|d.c|])) "gone\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/every-file/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         createFileLink [relfile|a.c|] (pristine </> [relfile|link|])
-        SB.writeFile (fromAbsFile (pristine </> [relfile|f2l|])) "file\n"
         createFileLink [relfile|b.c|] (pristine </> [relfile|l2f|])
         runPristine
           PristineSettings
@@ -102,13 +98,13 @@ spec = do
               pristineSettingsBuildTop = buildTop
             }
         ensureDir source
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/every-file/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
+        -- This names the store of the test, which is a temporary directory, so
+        -- it cannot be a file of its own.
         SB.writeFile (fromAbsFile (source </> [relfile|a.c|])) (TE.encodeUtf8 (Text.concat ["two ", storeText, "/0123456789abcdefghijklmnopqrstuv-x\n"]))
-        SB.writeFile (fromAbsFile (source </> [relfile|b.c|])) "same\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|c.c|])) "new\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|e.c|])) ""
         createFileLink [relfile|b.c|] (source </> [relfile|link|])
         createFileLink [relfile|a.c|] (source </> [relfile|f2l|])
-        SB.writeFile (fromAbsFile (source </> [relfile|l2f|])) "file\n"
         let outputDir = tmp </> [reldir|outputs/out|]
         let outDir = tmp </> [reldir|record|]
         runPatched
@@ -121,6 +117,10 @@ spec = do
               patchedSettingsOutputDirs = [outputDir],
               patchedSettingsOutDir = outDir
             }
+        diffs <-
+          mapM
+            (SB.readFile . (++) "test_resources/run/patched/every-file/diffs/")
+            ["c.c.diff", "d.c.diff", "e.c.diff", "f2l.diff", "l2f.diff", "link.diff"]
         (,) <$> readRecord outDir <*> doesDirExist outputDir
           `shouldReturn` ( ( Record
                                { recordPatches = Just ["fix.patch"],
@@ -164,14 +164,7 @@ spec = do
                                  recordEditedFiles = Nothing,
                                  recordSourceSubdir = Nothing
                                },
-                             [ TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]),
-                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- /dev/null\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
-                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone\n",
-                               "diff --git a/e.c b/e.c\nnew file mode 100644\n--- /dev/null\n+++ b/e.c\n",
-                               "--- a/f2l\n+++ b/f2l\n@@ -1 +1 @@\n-file\n+symbolic link to a.c\n",
-                               "--- a/l2f\n+++ b/l2f\n@@ -1 +1 @@\n-symbolic link to b.c\n+file\n",
-                               "--- a/link\n+++ b/link\n@@ -1 +1 @@\n-symbolic link to a.c\n+symbolic link to b.c\n"
-                             ]
+                             TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]) : diffs
                            ),
                            True
                          )
@@ -183,8 +176,8 @@ spec = do
         let pristine = tmp </> [reldir|pristine/source|]
         let source = buildTop </> [reldir|source/sub|]
         mapM_ ensureDir [workDir, buildTop, pristine </> [reldir|sub|]]
-        SB.writeFile (fromAbsFile (pristine </> [relfile|top.c|])) "top\n"
-        SB.writeFile (fromAbsFile (pristine </> [relfile|sub/a.c|])) "one\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-moved-by-hook/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         runPristine
           PristineSettings
             { pristineSettingsWorkDir = workDir,
@@ -193,9 +186,8 @@ spec = do
               pristineSettingsBuildTop = buildTop
             }
         ensureDir source
-        SB.writeFile (fromAbsFile (buildTop </> [relfile|source/top.c|])) "changed, outside what is built\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|a.c|])) "one\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|h.c|])) "hook\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-moved-by-hook/before-patches/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let fingerprint :: Text.Text -> IO ()
             fingerprint name =
               runFingerprint
@@ -206,7 +198,8 @@ spec = do
                     fingerprintSettingsName = name
                   }
         fingerprint "before-patches"
-        SB.writeFile (fromAbsFile (source </> [relfile|a.c|])) "two\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-moved-by-hook/after-patches/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         fingerprint "after-patches"
         let outDir = tmp </> [reldir|record|]
         runPatched
@@ -219,6 +212,10 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
+        diffs <-
+          mapM
+            (SB.readFile . (++) "test_resources/run/patched/source-root-moved-by-hook/diffs/")
+            ["sub/a.c.diff", "sub/h.c.diff", "top.c.diff"]
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just ["fix.patch"],
@@ -242,10 +239,7 @@ spec = do
                                recordEditedFiles = Just ["sub/h.c", "top.c"],
                                recordSourceSubdir = Just "sub"
                              },
-                           [ "--- a/sub/a.c\n+++ b/sub/a.c\n@@ -1 +1 @@\n-one\n+two\n",
-                             "diff --git a/sub/h.c b/sub/h.c\nnew file mode 100644\n--- /dev/null\n+++ b/sub/h.c\n@@ -0,0 +1 @@\n+hook\n",
-                             "--- a/top.c\n+++ b/top.c\n@@ -1 +1 @@\n-top\n+changed, outside what is built\n"
-                           ]
+                           diffs
                          )
 
     it "records what changed in the whole source, by paths from its top, where its sourceRoot names a directory inside it" $
@@ -255,8 +249,8 @@ spec = do
         let pristineTop = tmp </> [reldir|pristine/source|]
         let sourceTop = buildTop </> [reldir|source|]
         mapM_ ensureDir [workDir, pristineTop </> [reldir|sub|], sourceTop </> [reldir|sub|]]
-        SB.writeFile (fromAbsFile (pristineTop </> [relfile|top.c|])) "top\n"
-        SB.writeFile (fromAbsFile (pristineTop </> [relfile|sub/a.c|])) "one\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-inside/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         runPristine
           PristineSettings
             { pristineSettingsWorkDir = workDir,
@@ -264,8 +258,8 @@ spec = do
               pristineSettingsSourceRootName = "source/sub",
               pristineSettingsBuildTop = buildTop
             }
-        SB.writeFile (fromAbsFile (sourceTop </> [relfile|top.c|])) "edited from below\n"
-        SB.writeFile (fromAbsFile (sourceTop </> [relfile|sub/a.c|])) "one\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-inside/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let outDir = tmp </> [reldir|record|]
         runPatched
           PatchedSettings
@@ -277,6 +271,7 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
+        topDiff <- SB.readFile "test_resources/run/patched/source-root-inside/diffs/top.c.diff"
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -290,7 +285,7 @@ spec = do
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Just "sub"
                              },
-                           ["--- a/top.c\n+++ b/top.c\n@@ -1 +1 @@\n-top\n+edited from below\n"]
+                           [topDiff]
                          )
 
     it "compares a source root that a hook renamed with all that unpacking alone left" $
@@ -300,8 +295,8 @@ spec = do
         let pristine = tmp </> [reldir|pristine/source|]
         let source = buildTop </> [reldir|renamed|]
         mapM_ ensureDir [workDir, buildTop, pristine </> [reldir|sub|]]
-        SB.writeFile (fromAbsFile (pristine </> [relfile|sub/a.c|])) "one\n"
-        SB.writeFile (fromAbsFile (pristine </> [relfile|sub/b.c|])) "same\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-renamed/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         runPristine
           PristineSettings
             { pristineSettingsWorkDir = workDir,
@@ -310,8 +305,8 @@ spec = do
               pristineSettingsBuildTop = buildTop
             }
         ensureDir (source </> [reldir|sub|])
-        SB.writeFile (fromAbsFile (source </> [relfile|sub/a.c|])) "two\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|sub/b.c|])) "same\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-renamed/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let outDir = tmp </> [reldir|record|]
         runPatched
           PatchedSettings
@@ -323,6 +318,7 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
+        aDiff <- SB.readFile "test_resources/run/patched/source-root-renamed/diffs/sub/a.c.diff"
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -336,7 +332,7 @@ spec = do
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Nothing
                              },
-                           ["--- a/sub/a.c\n+++ b/sub/a.c\n@@ -1 +1 @@\n-one\n+two\n"]
+                           [aDiff]
                          )
 
     it "leaves out what was at the top of the build before it unpacked anything, where the source root is the top of the build" $
@@ -346,7 +342,8 @@ spec = do
         let pristine = tmp </> [reldir|pristine|]
         mapM_ ensureDir [workDir, buildTop, pristine]
         SB.writeFile (fromAbsFile (buildTop </> [relfile|env-vars|])) ""
-        SB.writeFile (fromAbsFile (pristine </> [relfile|a.c|])) "one\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-at-build-top/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         runPristine
           PristineSettings
             { pristineSettingsWorkDir = workDir,
@@ -354,7 +351,8 @@ spec = do
               pristineSettingsSourceRootName = ".",
               pristineSettingsBuildTop = buildTop
             }
-        SB.writeFile (fromAbsFile (buildTop </> [relfile|a.c|])) "two\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-at-build-top/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let outDir = tmp </> [reldir|record|]
         runPatched
           PatchedSettings
@@ -366,6 +364,7 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
+        aDiff <- SB.readFile "test_resources/run/patched/source-root-at-build-top/diffs/a.c.diff"
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -379,7 +378,7 @@ spec = do
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Nothing
                              },
-                           ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two\n"]
+                           [aDiff]
                          )
 
     it "records a directory the build replaces with a symbolic link to one elsewhere as that link and the removal of what it held, and the reverse, without looking through either link" $
@@ -390,8 +389,8 @@ spec = do
         let source = buildTop </> [reldir|source|]
         let elsewhere = tmp </> [reldir|elsewhere|]
         mapM_ ensureDir [workDir, buildTop, pristine </> [reldir|dir2link|], elsewhere]
-        SB.writeFile (fromAbsFile (elsewhere </> [relfile|f|])) "elsewhere\n"
-        SB.writeFile (fromAbsFile (pristine </> [relfile|dir2link/f|])) "pristine\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/directory-and-link-swapped/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         Files.createSymbolicLink "../../elsewhere" (fromAbsFile (pristine </> [relfile|link2dir|]))
         runPristine
           PristineSettings
@@ -401,7 +400,8 @@ spec = do
               pristineSettingsBuildTop = buildTop
             }
         ensureDir (source </> [reldir|link2dir|])
-        SB.writeFile (fromAbsFile (source </> [relfile|link2dir/f|])) "patched\n"
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/directory-and-link-swapped/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         Files.createSymbolicLink "../../elsewhere" (fromAbsFile (source </> [relfile|dir2link|]))
         let outDir = tmp </> [reldir|record|]
         runPatched
@@ -414,6 +414,10 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
+        diffs <-
+          mapM
+            (SB.readFile . (++) "test_resources/run/patched/directory-and-link-swapped/diffs/")
+            ["dir2link.diff", "dir2link/f.diff", "link2dir.diff", "link2dir/f.diff"]
         readRecord outDir
           `shouldReturn` ( Record
                              { recordPatches = Just [],
@@ -442,11 +446,7 @@ spec = do
                                recordEditedFiles = Nothing,
                                recordSourceSubdir = Nothing
                              },
-                           [ "--- /dev/null\n+++ b/dir2link\n@@ -0,0 +1 @@\n+symbolic link to ../../elsewhere\n",
-                             "diff --git a/dir2link/f b/dir2link/f\ndeleted file mode 100644\n--- a/dir2link/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-pristine\n",
-                             "--- a/link2dir\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to ../../elsewhere\n",
-                             "diff --git a/link2dir/f b/link2dir/f\nnew file mode 100644\n--- /dev/null\n+++ b/link2dir/f\n@@ -0,0 +1 @@\n+patched\n"
-                           ]
+                           diffs
                          )
 
     it "fails on fingerprints it cannot read, naming where they are" $
@@ -478,23 +478,10 @@ spec = do
   describe "runBoot" $ do
     it "lays out each boot library of GHC's package database with its source, a license, and the part of GHC's records about it" $
       withSystemTempDir "run" $ \tmp -> do
+        runProcess_ (proc "cp" ["-R", "test_resources/run/boot/lays-out/tree/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let ghc = tmp </> [reldir|00000000000000000000000000000000-ghc-9.12|]
-        let database = ghc </> [reldir|lib/ghc-9.12/lib/package.conf.d|]
-        ensureDir database
-        ensureDir (ghc </> [reldir|lib/other/lib/package.conf.d|])
-        SB.writeFile (fromAbsFile (database </> [relfile|base-4.conf|])) "name: base\nhs-libraries: HSbase\n"
-        SB.writeFile (fromAbsFile (database </> [relfile|ghc-boot-0.conf|])) "name: ghc-boot\nhs-libraries: HSghc-boot\n"
-        SB.writeFile (fromAbsFile (database </> [relfile|system-cxx-std-lib.conf|])) "name: system-cxx-std-lib\n"
-        SB.writeFile (fromAbsFile (database </> [relfile|package.cache|])) "binary"
-        SB.writeFile (fromAbsFile (ghc </> [relfile|lib/other/lib/package.conf.d/unrelated.conf|])) "name: unrelated\nhs-libraries: HSunrelated\n"
         let source = tmp </> [reldir|ghc-source|]
-        ensureDir (source </> [reldir|libraries/base|])
-        ensureDir (source </> [reldir|libraries/ghc-boot|])
-        SB.writeFile (fromAbsFile (source </> [relfile|LICENSE|])) "GHC's license\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/base/base.cabal|])) "name: base\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/base/A.hs|])) "module A where\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/ghc-boot/ghc-boot.cabal.in|])) "name: ghc-boot@Suffix@\nversion: @ProjectVersionMunged@\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/ghc-boot/LICENSE|])) "ghc-boot's license\n"
         let ghcRecord = tmp </> [reldir|ghc-record|]
         writeRecord
           ghcRecord
@@ -530,6 +517,8 @@ spec = do
         (_, laidOut) <- listDirRecurRel outDir
         let contents :: Path Rel File -> IO SB.ByteString
             contents file = SB.readFile (fromAbsFile (outDir </> file))
+        license <- SB.readFile "test_resources/run/boot/lays-out/tree/ghc-source/LICENSE"
+        filled <- SB.readFile "test_resources/run/boot/lays-out/ghc-boot-filled"
         (,,,,)
           (sort laidOut)
           <$> contents [relfile|sources/base/LICENSE|]
@@ -549,8 +538,8 @@ spec = do
                                [relfile|changes/base/diffs/0|],
                                [relfile|changes/ghc-boot/changes.json|]
                              ],
-                           "GHC's license\n",
-                           "name: ghc-boot\nversion: 0\n",
+                           license,
+                           filled,
                            ( Record
                                { recordPatches = Nothing,
                                  recordFiles =
@@ -577,13 +566,9 @@ spec = do
 
     it "unpacks a source that is a tarball of one directory, and writes no records where GHC has none" $
       withSystemTempDir "run" $ \tmp -> do
+        runProcess_ (proc "cp" ["-R", "test_resources/run/boot/tarball/tree/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let ghc = tmp </> [reldir|ghc|]
-        let database = ghc </> [reldir|lib/ghc-9.12/lib/package.conf.d|]
-        ensureDir database
-        SB.writeFile (fromAbsFile (database </> [relfile|base-4.conf|])) "name: base\nhs-libraries: HSbase\n"
-        ensureDir (tmp </> [reldir|tarred/ghc-9.12/libraries/base|])
-        SB.writeFile (fromAbsFile (tmp </> [relfile|tarred/ghc-9.12/libraries/base/base.cabal|])) "name: base\n"
-        SB.writeFile (fromAbsFile (tmp </> [relfile|tarred/ghc-9.12/libraries/base/COPYING|])) "base's license\n"
         let tarball = tmp </> [relfile|ghc-9.12-src.tar|]
         runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir (tmp </> [reldir|tarred|]), "ghc-9.12"])
         let recordsFile = tmp </> [relfile|records|]
@@ -626,11 +611,10 @@ spec = do
 
     it "fails on a file of the package database that names no unit" $
       withSystemTempDir "run" $ \tmp -> do
+        runProcess_ (proc "cp" ["-R", "test_resources/run/boot/nameless/tree/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let ghc = tmp </> [reldir|00000000000000000000000000000000-ghc-9.12|]
-        let database = ghc </> [reldir|lib/ghc-9.12/lib/package.conf.d|]
-        ensureDir database
-        let conf = database </> [relfile|nameless.conf|]
-        SB.writeFile (fromAbsFile conf) "hs-libraries: HSnameless\n"
+        let conf = ghc </> [relfile|lib/ghc-9.12/lib/package.conf.d/nameless.conf|]
         let recordsFile = tmp </> [relfile|records|]
         SB.writeFile (fromAbsFile recordsFile) ""
         runBoot
@@ -645,15 +629,10 @@ spec = do
 
     it "fails on a boot library with more than one cabal file in GHC's source, naming them" $
       withSystemTempDir "run" $ \tmp -> do
+        runProcess_ (proc "cp" ["-R", "test_resources/run/boot/two-cabal-files/tree/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
         let ghc = tmp </> [reldir|00000000000000000000000000000000-ghc-9.12|]
-        let database = ghc </> [reldir|lib/ghc-9.12/lib/package.conf.d|]
-        ensureDir database
-        SB.writeFile (fromAbsFile (database </> [relfile|base-4.conf|])) "name: base\nhs-libraries: HSbase\n"
         let source = tmp </> [reldir|ghc-source|]
-        ensureDir (source </> [reldir|libraries/base|])
-        ensureDir (source </> [reldir|libraries/copy|])
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/base/base.cabal|])) "name: base\n"
-        SB.writeFile (fromAbsFile (source </> [relfile|libraries/copy/base.cabal.in|])) "name: base\n"
         let recordsFile = tmp </> [relfile|records|]
         SB.writeFile (fromAbsFile recordsFile) ""
         runBoot

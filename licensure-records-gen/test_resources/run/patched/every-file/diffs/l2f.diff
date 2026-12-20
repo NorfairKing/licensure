@@ -1,0 +1,5 @@
+--- a/l2f
++++ b/l2f
+@@ -1 +1 @@
+-symbolic link to b.c
++file
