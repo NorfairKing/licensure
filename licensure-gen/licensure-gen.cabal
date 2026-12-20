@@ -22,6 +22,8 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/acts-problems/misspelt-audience.txt
+    test_resources/acts-problems/no-act.txt
     test_resources/audience/invalid-error/no-advertising.txt
     test_resources/audience/invalid-error/no-user-product.txt
     test_resources/audience/invalid/no-advertising.json
@@ -100,9 +102,12 @@ extra-source-files:
     test_resources/manifest-invalid/use-without-reason.json
     test_resources/manifest/full.json
     test_resources/obligation-table.txt
+    test_resources/obligations-override/invalid-error/notice-owed.txt
+    test_resources/obligations-override/invalid/notice-owed.json
     test_resources/obligations/example.json
     test_resources/overridden-what.txt
     test_resources/owe-problems.txt
+    test_resources/package/nixpkgs-spdx-expression.json
     test_resources/policy/example.json
     test_resources/policy/invalid-error/misspelt-declaration.txt
     test_resources/policy/invalid/misspelt-declaration.json

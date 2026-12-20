@@ -8,9 +8,12 @@ import Autodocodec
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.Aeson.Types as JSON
+import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Fulfilments (VendoredNotice (..), vendoredNoticeCodec)
 import Licensure.Gen ()
@@ -79,21 +82,27 @@ spec = do
                   ++ map (lineVia vendoredNoticeCodec) [VendoredNoticeInPartLicenseFiles, VendoredNoticeSeparate]
               )
 
-    it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $
-      fmap
-        packageLicenses
-        ( eitherDecodeJSONViaCodec
-            "{\"key\":\"/drv/lukko\",\"name\":\"lukko\",\"version\":\"1\",\"licenses\":[{\"spdx\":\"GPL-2.0-or-later AND BSD-3-Clause\"},\"MIT\"],\"outputs\":[],\"ours\":false,\"distributed\":false,\"kind\":\"haskell\"}"
-        )
+    it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $ do
+      contents <- LB.readFile "test_resources/package/nixpkgs-spdx-expression.json"
+      fmap packageLicenses (eitherDecodeJSONViaCodec contents)
         `shouldBe` Right
           [ ExpressionAnd (ExpressionLeaf LicenseNameGPL2OrLater) (ExpressionLeaf LicenseNameBSD3Clause :| []),
             ExpressionLeaf LicenseNameMIT
           ]
 
-  describe "ObligationsOverride" $
-    it "is read only where it waives an obligation, as false" $
-      eitherDecodeJSONViaCodec @ObligationsOverride "{\"notice\":true,\"reason\":\"It is owed.\"}"
-        `shouldBe` Left "Error in $.notice: An override can only say that an obligation is not owed, as false; true would change nothing."
+  describe "ObligationsOverride" $ do
+    -- Such as one that says an obligation is owed, as true, because it is read
+    -- only where it waives one, as false.
+    let invalidDir = [reldir|test_resources/obligations-override/invalid|]
+    let errorDir = [reldir|test_resources/obligations-override/invalid-error|]
+    scenarioDir invalidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (errorDir </> rf)
+      it (unwords ["refuses", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          contents <- LB.readFile (fromRelFile (invalidDir </> rf))
+          case eitherDecodeJSONViaCodec contents of
+            Left err -> pure err
+            Right parsed -> expectationFailure (unwords ["Expected a failure, but read:", show (parsed :: ObligationsOverride)])
 
   describe "actsProblems" $ do
     let act :: NonEmpty AudienceName -> Act
@@ -114,19 +123,19 @@ spec = do
         (Map.fromList [("sold", act ("customers" :| [])), ("given", act ("customers" :| ["donors"]))])
         `shouldBe` []
 
-    it "refuses there being no act, as nothing is distributed then" $
+    -- Each line of the expected file is one problem, so that the problems are
+    -- compared as a list rather than as text that could join two of them.
+    it "refuses there being no act, as nothing is distributed then" $ do
+      expected <- lines . Text.unpack . TE.decodeUtf8Lenient <$> SB.readFile "test_resources/acts-problems/no-act.txt"
       actsProblems (Map.singleton "customers" recipients) Map.empty
-        `shouldBe` [ "acts: there is none, so nothing is distributed; say in acts what is.",
-                     "audiences.customers: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."
-                   ]
+        `shouldBe` expected
 
-    it "refuses an act giving to an audience there is not, and an audience no act gives to, as a misspelling makes both" $
+    it "refuses an act giving to an audience there is not, and an audience no act gives to, as a misspelling makes both" $ do
+      expected <- lines . Text.unpack . TE.decodeUtf8Lenient <$> SB.readFile "test_resources/acts-problems/misspelt-audience.txt"
       actsProblems
         (Map.fromList [("customers", recipients), ("donors", recipients)])
         (Map.singleton "sold" (act ("customers" :| ["costumers"])))
-        `shouldBe` [ "acts.sold.to: it names costumers but there is no such audience, so say who they are in audiences, or name one that is there.",
-                     "audiences.donors: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."
-                   ]
+        `shouldBe` expected
 
   describe "Manifest" $ do
     it "reads back any value it writes" $
