@@ -5,10 +5,13 @@
 -- record that the nix build writes of it says. [ref:Changes]
 module Licensure.Changes
   ( ChangesRecord (..),
+    ChangedFile (..),
+    ContentsChange (..),
   )
 where
 
 import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Text ()
@@ -22,8 +25,8 @@ data ChangesRecord = ChangesRecord
     -- change what the record is about is not known, as for a boot library of
     -- GHC, whose patches are GHC's.
     changesRecordPatches :: !(Maybe [Text]),
-    -- | The files that differ, by their path inside its source.
-    changesRecordFiles :: ![Text],
+    -- | The files that differ.
+    changesRecordFiles :: ![ChangedFile],
     -- | The files that its hooks rather than its patches changed, or none
     -- where which did is not known.
     changesRecordEditedFiles :: !(Maybe [Text]),
@@ -46,3 +49,47 @@ instance HasCodec ChangesRecord where
         <*> requiredField "files" "The files that differ" .= changesRecordFiles
         <*> optionalFieldOrNull "editedFiles" "The files that its hooks changed" .= changesRecordEditedFiles
         <*> optionalFieldOrNull "sourceSubdir" "The directory inside the source that the build builds" .= changesRecordSourceSubdir
+
+-- | A file that differs, and how its contents did.
+-- The record also says how its mode changed, which its diff shows as git
+-- does whatever its contents did, so licensure does not read that.
+data ChangedFile = ChangedFile
+  { -- | Its path inside its source, or for a script edited after it was
+    -- built, inside the output that holds it.
+    changedFilePath :: !Text,
+    changedFileContents :: !ContentsChange
+  }
+  deriving (Show, Eq, Generic)
+
+instance Validity ChangedFile
+
+-- [check:ref ChangesRecordFormat]
+instance HasCodec ChangedFile where
+  codec =
+    object "ChangedFile" $
+      ChangedFile
+        <$> requiredField "path" "Its path inside the source, or inside the output that installs it" .= changedFilePath
+        <*> requiredField "contents" "How its contents changed" .= changedFileContents
+
+-- | How the contents of a file changed.
+data ContentsChange
+  = -- | They are the same, so only its mode changed.
+    ContentsChangeNone
+  | -- | Its diff shows how, as a unified diff.
+    ContentsChangeDiffed
+  | -- | Its diff says only that they differ, as diff does of a binary file,
+    -- which shows nothing of how.
+    ContentsChangeIncomparable
+  deriving (Show, Eq, Generic)
+
+instance Validity ContentsChange
+
+-- [check:ref ChangesRecordFormat]
+instance HasCodec ContentsChange where
+  codec =
+    stringConstCodec
+      ( (ContentsChangeNone, "none")
+          :| [ (ContentsChangeDiffed, "diffed"),
+               (ContentsChangeIncomparable, "incomparable")
+             ]
+      )

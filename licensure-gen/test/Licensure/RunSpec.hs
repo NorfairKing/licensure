@@ -70,7 +70,7 @@ spec =
         write (crateWithBuildScript </> [relfile|csrc/k.c|]) ""
         write (crateWithBuildScript </> [relfile|vendor/v.h|]) ""
         let changedRecord = tmp </> [reldir|store/h-a-changes|]
-        write (changedRecord </> [relfile|changes.json|]) "{\"patches\": [\"a.patch\"], \"files\": [\"cbits/a.c\"], \"editedFiles\": []}"
+        write (changedRecord </> [relfile|changes.json|]) "{\"patches\": [\"a.patch\"], \"files\": [{\"path\": \"cbits/a.c\", \"contents\": \"diffed\"}], \"editedFiles\": []}"
         let unchangedRecord = tmp </> [reldir|store/h-b-changes|]
         write (unchangedRecord </> [relfile|changes.json|]) "{\"patches\": [], \"files\": [], \"editedFiles\": []}"
         let crateWithout = tmp </> [reldir|store/h-l|]
@@ -321,7 +321,7 @@ spec =
       it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         let record = tmp </> [reldir|store/h-a-changes|]
         ensureDir (record </> [reldir|diffs|])
-        writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [\"a.c\", \"b.c\"], \"editedFiles\": [\"b.c\"]}"
+        writeFile (fromAbsFile (record </> [relfile|changes.json|])) "{\"patches\": [\"a.patch\"], \"files\": [{\"path\": \"a.c\", \"contents\": \"diffed\"}, {\"path\": \"b.c\", \"contents\": \"incomparable\", \"mode\": {\"before\": \"100644\", \"after\": \"100755\"}}], \"editedFiles\": [\"b.c\"]}"
         writeFile (fromAbsFile (record </> [relfile|diffs/0|])) "a diff"
         writeFile (fromAbsFile (record </> [relfile|diffs/1|])) "b diff"
         let recordPath = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir record)))
@@ -445,7 +445,16 @@ spec =
                     { recordedChangesRecord =
                         ChangesRecord
                           { changesRecordPatches = Just ["a.patch"],
-                            changesRecordFiles = ["a.c", "b.c"],
+                            changesRecordFiles =
+                              [ ChangedFile
+                                  { changedFilePath = "a.c",
+                                    changedFileContents = ContentsChangeDiffed
+                                  },
+                                ChangedFile
+                                  { changedFilePath = "b.c",
+                                    changedFileContents = ContentsChangeIncomparable
+                                  }
+                              ],
                             changesRecordEditedFiles = Just ["b.c"],
                             changesRecordSourceSubdir = Nothing
                           },
@@ -1180,7 +1189,7 @@ spec =
         write (boot </> [relfile|package.conf.d/exeonly.conf|]) (conf "exeonly" "BSD-3-Clause" ["base-1"] [])
         write (boot </> [relfile|package.conf.d/README|]) "version: not a version\n"
         write (boot </> [relfile|package.conf.d/rts.conf.copy|]) "version: not a version\n"
-        write (boot </> [relfile|changes/base/changes.json|]) "{\"files\": [\"GHC/Base.hs\"]}"
+        write (boot </> [relfile|changes/base/changes.json|]) "{\"files\": [{\"path\": \"GHC/Base.hs\", \"contents\": \"diffed\"}]}"
         mapM_
           ( \name -> do
               dir <- parseRelDir name

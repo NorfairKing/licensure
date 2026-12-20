@@ -289,8 +289,8 @@ changesFor inputs date part =
               dateProblems = case (dated, date) of
                 (True, Nothing) -> [FulfilProblemNoChangesDate name]
                 _ -> []
-              fileDiffs = [(file, shownDiff contents) | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]
-              unshown = [file | (file, Nothing) <- fileDiffs]
+              fileDiffs = [(file, shownDiff file contents) | changes <- recorded, (file, contents) <- zip (changesRecordFiles (recordedChangesRecord changes)) (recordedChangesDiffs changes)]
+              unshown = [changedFilePath file | (file, Nothing) <- fileDiffs]
               diffs = [diff | (_, Just diff) <- fileDiffs]
               owesDiff = owes (ObligationShown ShownChangesDiff)
               diffProblems = case (owesDiff, unshown) of
@@ -302,7 +302,7 @@ changesFor inputs date part =
                     ( Just
                         Changes
                           { changesDate = if dated then date else Nothing,
-                            changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
+                            changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changedPaths records))) else Nothing,
                             changesDiff = if owesDiff then Just (Text.concat diffs) else Nothing,
                             changesSummary = if owes (ObligationShown ShownChangesSummary) then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
                           }
@@ -311,26 +311,31 @@ changesFor inputs date part =
 
 -- | The diff a record holds of a file, where it shows how the file changed
 -- and can be shown faithfully.
-shownDiff :: SB.ByteString -> Maybe Text
-shownDiff contents =
-  case (showsHow contents, TE.decodeUtf8' contents) of
+shownDiff :: ChangedFile -> SB.ByteString -> Maybe Text
+shownDiff file contents =
+  case (showsHow (changedFileContents file), TE.decodeUtf8' contents) of
     (True, Right diff) -> Just diff
     _ -> Nothing
 
--- | Whether the diff a record holds of a file shows how the file changed:
--- a unified diff shows how its contents did, and a change of mode alone is
--- recorded as git writes it, which shows how its mode did.
--- Where diff cannot compare a file, such as a binary one, it says only that
--- the file differs, which shows nothing of how.
-showsHow :: SB.ByteString -> Bool
-showsHow contents = any (`SB.isPrefixOf` contents) ["--- ", "diff --git "]
+-- | Whether the diff a record holds of a file shows how the file changed,
+-- by how the record says its contents did.
+-- Its diff shows how its mode changed whatever its contents did.
+showsHow :: ContentsChange -> Bool
+showsHow = \case
+  ContentsChangeNone -> True
+  ContentsChangeDiffed -> True
+  ContentsChangeIncomparable -> False
+
+-- | The paths of the files a record lists.
+changedPaths :: ChangesRecord -> [Text]
+changedPaths = map changedFilePath . changesRecordFiles
 
 -- | The files a record says the build changed without a patch, or every file
 -- it lists where the record does not say which those are.
 editedFiles :: RecordedChanges -> [Text]
 editedFiles recorded =
   let record = recordedChangesRecord recorded
-   in fromMaybe (changesRecordFiles record) (changesRecordEditedFiles record)
+   in fromMaybe (changedPaths record) (changesRecordEditedFiles record)
 
 -- | Whether the diff a record holds of every file a build changed without a
 -- patch shows how it changed, so that the source it
@@ -339,9 +344,9 @@ editedFiles recorded =
 editsShown :: RecordedChanges -> Bool
 editsShown recorded =
   and
-    [ showsHow diff
-    | (file, diff) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
-      file `elem` editedFiles recorded
+    [ showsHow (changedFileContents file)
+    | file <- changesRecordFiles (recordedChangesRecord recorded),
+      changedFilePath file `elem` editedFiles recorded
     ]
 
 -- | A brief summary of the changes a record lists: the patches applied, and
@@ -358,7 +363,7 @@ summariseChanges record =
       edited = case changesRecordEditedFiles record of
         Just [] -> []
         Just files -> [concat ["Edited without a patch: ", listed files, "."]]
-        Nothing -> [concat ["Changed: ", listed (changesRecordFiles record), "."]]
+        Nothing -> [concat ["Changed: ", listed (changedPaths record), "."]]
    in Text.pack (unwords (patched ++ edited))
 
 -- | Whether a part has a notice of its own to hold that of code it vendors.

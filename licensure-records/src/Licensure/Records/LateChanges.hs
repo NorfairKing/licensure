@@ -46,7 +46,14 @@ lateChanges storeDir files =
       paths = map installedFilePath edited
    in ( Record
           { recordPatches = Just [],
-            recordFiles = paths,
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = path,
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeNone
+                  }
+              | path <- paths
+              ],
             recordEditedFiles = Just paths,
             recordSourceSubdir = Nothing
           },

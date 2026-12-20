@@ -47,16 +47,20 @@ in
   # - patches: the names of the patches it applies;
   # - files: the files that differ, in their contents or in whether they can
   #   be executed, by their path inside the source root, but for the backups
-  #   that GNU patch makes of what it patches with fuzz;
+  #   that GNU patch makes of what it patches with fuzz, each with whether its
+  #   diff shows how its contents changed, which it cannot for a binary file,
+  #   and how its mode changed;
   # - editedFiles: the files that its hooks rather than its patches changed,
   #   or null where it has a patch phase of its own, which may not run the
   #   hooks that tell them apart;
   # - sourceSubdir: the directory inside its source that it builds, where
   #   its sourceRoot, or a hook after unpacking, makes that other than the
   #   root of the source;
-  # and in diffs/<n> the unified diff of the n-th file, with the hashes of
-  # the store paths in it replaced by e's, as nixpkgs' nuke-refs does, so that
-  # the record keeps no reference to the store paths the build used.
+  # and in diffs/<n> the unified diff of the n-th file, or what diff says of
+  # one it cannot compare, after the lines git writes of how its mode changed,
+  # with the hashes of the store paths in it replaced by e's, as nixpkgs'
+  # nuke-refs does, so that the record keeps no reference to the store paths
+  # the build used.
   # [check:ref ChangesRecordFormat]
   changesOf = pkg:
     let

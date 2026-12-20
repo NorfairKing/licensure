@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
@@ -9,48 +10,86 @@ import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
 import Licensure.Records.Diff
+import Licensure.Records.Fingerprint
 import Licensure.Records.Patched
 import Path
 import Path.IO (withSystemTempDir)
+import System.Exit (ExitCode (..))
 import qualified System.Posix.Files.ByteString as Files
+import System.Posix.Types (FileMode)
 import Test.Syd
 
 spec :: Spec
 spec = do
-  describe "patchedRecord" $ do
+  describe "patchedFiles" $ do
     it "lists every file that differs but the backup of one patched with fuzz, and cannot tell what hooks edited without the fingerprints around the patches" $
-      patchedRecord
-        ["fix.patch"]
+      patchedFiles
         Fingerprinted
-          { fingerprintedUnpacked = Map.fromList [("a", "1"), ("b", "1"), ("gone", "1")],
-            fingerprintedPatched = Map.fromList [("a", "2"), ("b", "1"), ("c", "3"), ("a.orig", "1"), ("b.orig", "9")],
+          { fingerprintedUnpacked =
+              Map.fromList
+                [ ("a", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("b", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("gone", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("run", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("link", FingerprintLink (Sha256 "1"))
+                ],
+            fingerprintedPatched =
+              Map.fromList
+                [ ("a", FingerprintFile ExecutableForbidden (Sha256 "2")),
+                  ("b", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("c", FingerprintFile ExecutableForbidden (Sha256 "3")),
+                  ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("b.orig", FingerprintFile ExecutableForbidden (Sha256 "9")),
+                  ("run", FingerprintFile ExecutableAllowed (Sha256 "1")),
+                  ("link", FingerprintFile ExecutableForbidden (Sha256 "1"))
+                ],
             fingerprintedAroundPatches = Nothing
           }
-        `shouldBe` Record
-          { recordPatches = Just ["fix.patch"],
-            recordFiles = ["a", "b.orig", "c", "gone"],
-            recordEditedFiles = Nothing,
-            recordSourceSubdir = Nothing
+        `shouldBe` PatchedFiles
+          { patchedFilesChanged = ["a", "b.orig", "c", "gone", "link", "run"],
+            patchedFilesEdited = Nothing
           }
 
     it "tells what hooks edited from what the patches changed, and the backup of one patched with fuzz by when it appeared" $
-      patchedRecord
-        ["fix.patch"]
+      patchedFiles
         Fingerprinted
-          { fingerprintedUnpacked = Map.fromList [("a", "1"), ("b", "1"), ("d", "1")],
-            fingerprintedPatched = Map.fromList [("a", "2"), ("b", "5"), ("d", "7"), ("a.orig", "1"), ("d.orig", "1")],
+          { fingerprintedUnpacked =
+              Map.fromList
+                [ ("a", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("b", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("d", FingerprintFile ExecutableForbidden (Sha256 "1"))
+                ],
+            fingerprintedPatched =
+              Map.fromList
+                [ ("a", FingerprintFile ExecutableForbidden (Sha256 "2")),
+                  ("b", FingerprintFile ExecutableForbidden (Sha256 "5")),
+                  ("d", FingerprintFile ExecutableForbidden (Sha256 "7")),
+                  ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                  ("d.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))
+                ],
             fingerprintedAroundPatches =
               Just
                 AroundPatches
-                  { aroundPatchesBefore = Map.fromList [("a", "1"), ("b", "1"), ("d", "7"), ("d.orig", "1")],
-                    aroundPatchesAfter = Map.fromList [("a", "2"), ("b", "1"), ("d", "7"), ("a.orig", "1"), ("d.orig", "1")]
+                  { aroundPatchesBefore =
+                      Map.fromList
+                        [ ("a", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                          ("b", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                          ("d", FingerprintFile ExecutableForbidden (Sha256 "7")),
+                          ("d.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))
+                        ],
+                    aroundPatchesAfter =
+                      Map.fromList
+                        [ ("a", FingerprintFile ExecutableForbidden (Sha256 "2")),
+                          ("b", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                          ("d", FingerprintFile ExecutableForbidden (Sha256 "7")),
+                          ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1")),
+                          ("d.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))
+                        ]
                   }
           }
-        `shouldBe` Record
-          { recordPatches = Just ["fix.patch"],
-            recordFiles = ["a", "b", "d", "d.orig"],
-            recordEditedFiles = Just ["b", "d", "d.orig"],
-            recordSourceSubdir = Nothing
+        `shouldBe` PatchedFiles
+          { patchedFilesChanged = ["a", "b", "d", "d.orig"],
+            patchedFilesEdited = Just ["b", "d", "d.orig"]
           }
 
   describe "replacedDiff" $
@@ -133,20 +172,163 @@ spec = do
       [emptyFileDiff "NEWS" EmptyFileChangeCreated, emptyFileDiff "NEWS" EmptyFileChangeRemoved]
         `shouldBe` ["--- /dev/null\n+++ b/NEWS\n", "--- a/NEWS\n+++ /dev/null\n"]
 
-  describe "executableOf" $
-    it "tells whether the owner of a file may execute it" $
-      withSystemTempDir "patched" $ \dir -> do
-        let path = TE.encodeUtf8 (Text.pack (fromAbsFile (dir </> [relfile|file|])))
-        SB.writeFile (fromAbsFile (dir </> [relfile|file|])) ""
-        Files.setFileMode path 0o644
-        readable <- executableOf <$> Files.getFileStatus path
-        Files.setFileMode path 0o744
-        runnable <- executableOf <$> Files.getFileStatus path
-        (readable, runnable) `shouldBe` (ExecutableForbidden, ExecutableAllowed)
+  describe "emptyFileDiff" $
+    it "names a file the build creates or removes empty, which diff shows nothing of" $
+      [emptyFileDiff "NEWS" EmptyFileChangeCreated, emptyFileDiff "NEWS" EmptyFileChangeRemoved]
+        `shouldBe` ["--- /dev/null\n+++ b/NEWS\n", "--- a/NEWS\n+++ /dev/null\n"]
 
-  describe "modeChangeDiff" $
-    it "names a file the build makes executable or not without changing it, as git does" $
-      [modeChangeDiff "run.sh" ExecutableForbidden ExecutableAllowed, modeChangeDiff "run.sh" ExecutableAllowed ExecutableForbidden]
+  describe "modeHeader" $
+    it "says how the build changed the mode of a file as git does, and nothing where that is not recorded" $
+      [ modeHeader "run.sh" (ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
+        modeHeader "run.sh" (ModeChangeSwitched ExecutableAllowed ExecutableForbidden),
+        modeHeader "run.sh" (ModeChangeCreated ExecutableAllowed),
+        modeHeader "run.sh" (ModeChangeRemoved ExecutableForbidden),
+        modeHeader "run.sh" ModeChangeNone
+      ]
         `shouldBe` [ "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n",
-                     "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n"
+                     "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n",
+                     "diff --git a/run.sh b/run.sh\nnew file mode 100755\n",
+                     "diff --git a/run.sh b/run.sh\ndeleted file mode 100644\n",
+                     ""
                    ]
+
+  describe "comparedFile" $ do
+    it "takes what diff prints to show how the contents changed only where it is a unified diff" $
+      [ comparedFile
+          "a.c"
+          Compared
+            { comparedBefore = Just ExecutableForbidden,
+              comparedAfter = Just ExecutableForbidden,
+              comparedDiff = "--- a/a.c\n+++ b/a.c\n"
+            },
+        comparedFile
+          "a.bin"
+          Compared
+            { comparedBefore = Just ExecutableForbidden,
+              comparedAfter = Just ExecutableForbidden,
+              comparedDiff = "Binary files a/a.bin and b/a.bin differ\n"
+            }
+      ]
+        `shouldBe` [ Just
+                       ( ChangedFile
+                           { changedFilePath = "a.c",
+                             changedFileContents = ContentsChangeDiffed,
+                             changedFileMode = ModeChangeNone
+                           },
+                         "--- a/a.c\n+++ b/a.c\n"
+                       ),
+                     Just
+                       ( ChangedFile
+                           { changedFilePath = "a.bin",
+                             changedFileContents = ContentsChangeIncomparable,
+                             changedFileMode = ModeChangeNone
+                           },
+                         "Binary files a/a.bin and b/a.bin differ\n"
+                       )
+                   ]
+
+    it "finds no change where diff prints nothing and the mode stayed" $
+      comparedFile
+        "a.c"
+        Compared
+          { comparedBefore = Just ExecutableAllowed,
+            comparedAfter = Just ExecutableAllowed,
+            comparedDiff = ""
+          }
+        `shouldBe` Nothing
+
+  describe "diffFiles" $ do
+    let diffIn :: Path Abs Dir -> Maybe (SB.ByteString, FileMode) -> Maybe (SB.ByteString, FileMode) -> IO (ChangedFile, SB.ByteString)
+        diffIn dir pristineFile patchedFile = do
+          let pristine = fromAbsFile (dir </> [relfile|pristine|])
+          let patched = fromAbsFile (dir </> [relfile|patched|])
+          let write :: String -> Maybe (SB.ByteString, FileMode) -> IO ()
+              write path = \case
+                Nothing -> pure ()
+                Just (contents, mode) -> do
+                  SB.writeFile path contents
+                  Files.setFileMode (TE.encodeUtf8 (Text.pack path)) mode
+          write pristine pristineFile
+          write patched patchedFile
+          diffFiles "f" pristine patched
+
+    it "records an edit of a text file as the unified diff of it" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\n", 0o644)) (Just ("b\n", 0o644))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeDiffed,
+                               changedFileMode = ModeChangeNone
+                             },
+                           "--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n+b\n"
+                         )
+
+    it "records an edit of a binary file as one it cannot show" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\0b", 0o644)) (Just ("a\0c", 0o644))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeIncomparable,
+                               changedFileMode = ModeChangeNone
+                             },
+                           "Binary files a/f and b/f differ\n"
+                         )
+
+    it "records a change of mode alone as git writes it" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o755))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeNone,
+                               changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                             },
+                           "diff --git a/f b/f\nold mode 100644\nnew mode 100755\n"
+                         )
+
+    it "records an edit of a binary file that also changes its mode as one it cannot show, though git's header comes first" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\0b", 0o755)) (Just ("a\0c", 0o644))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeIncomparable,
+                               changedFileMode = ModeChangeSwitched ExecutableAllowed ExecutableForbidden
+                             },
+                           "diff --git a/f b/f\nold mode 100755\nnew mode 100644\nBinary files a/f and b/f differ\n"
+                         )
+
+    it "records the mode of an executable file the build creates" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir Nothing (Just ("#!/bin/sh\n", 0o755))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeDiffed,
+                               changedFileMode = ModeChangeCreated ExecutableAllowed
+                             },
+                           "diff --git a/f b/f\nnew file mode 100755\n--- a/f\n+++ b/f\n@@ -0,0 +1 @@\n+#!/bin/sh\n"
+                         )
+
+    it "records the mode of a file the build removes" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\n", 0o644)) Nothing
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeDiffed,
+                               changedFileMode = ModeChangeRemoved ExecutableForbidden
+                             },
+                           "diff --git a/f b/f\ndeleted file mode 100644\n--- a/f\n+++ b/f\n@@ -1 +0,0 @@\n-a\n"
+                         )
+
+    it "records an empty file the build creates, which diff shows nothing of" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir Nothing (Just ("", 0o644))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeDiffed,
+                               changedFileMode = ModeChangeCreated ExecutableForbidden
+                             },
+                           "diff --git a/f b/f\nnew file mode 100644\n--- /dev/null\n+++ b/f\n"
+                         )
+
+    it "fails where the files do not differ, rather than record a change that is not there" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o644)) `shouldThrow` (\e -> e == ExitFailure 1)

@@ -385,7 +385,7 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
       pure (source, List.sort (map (Text.pack . toFilePath . filename) files))
   changed <- fmap catMaybes $ forM (Set.toList (Set.fromList (concatMap packageChanges (manifestPackages manifest)))) $ \record -> do
     changes <- readChangesRecord record
-    pure (if null (changesRecordFiles changes) then Nothing else Just (record, changesRecordFiles changes))
+    pure (if null (changesRecordFiles changes) then Nothing else Just (record, map changedFilePath (changesRecordFiles changes)))
   pure
     OweInputs
       { oweInputsClosure = closure,

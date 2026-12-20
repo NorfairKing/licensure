@@ -60,7 +60,7 @@ bootRecord dir records =
         | "$" `Text.isPrefixOf` file = Nothing
         | dir == "." = Just file
         | otherwise = Text.stripPrefix (Text.concat [dir, "/"]) file
-      entries = [(path, diff) | (record, diffs) <- records, (file, diff) <- zip (recordFiles record) diffs, Just path <- [inside file]]
+      entries = [(file {changedFilePath = path}, diff) | (record, diffs) <- records, (file, diff) <- zip (recordFiles record) diffs, Just path <- [inside (changedFilePath file)]]
    in ( Record
           { recordPatches = Nothing,
             recordFiles = map fst entries,

@@ -23,12 +23,28 @@ spec = do
         `shouldBe` [Nothing, Nothing]
 
   describe "bootRecord" $ do
-    it "takes from every record of GHC's the files under the directory of the library, by their paths inside it, without the names of the patches" $
+    it "takes from every record of GHC's the files under the directory of the library, by their paths inside it and as they changed, without the names of the patches" $
       bootRecord
         "libraries/base"
         [ ( Record
               { recordPatches = Just ["fix.patch"],
-                recordFiles = ["libraries/base/A.hs", "libraries/based/B.hs", "rts/C.c"],
+                recordFiles =
+                  [ ChangedFile
+                      { changedFilePath = "libraries/base/A.hs",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      },
+                    ChangedFile
+                      { changedFilePath = "libraries/based/B.hs",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      },
+                    ChangedFile
+                      { changedFilePath = "rts/C.c",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      }
+                  ],
                 recordEditedFiles = Just [],
                 recordSourceSubdir = Nothing
               },
@@ -36,7 +52,18 @@ spec = do
           ),
           ( Record
               { recordPatches = Just [],
-                recordFiles = ["$out/bin/ghc", "libraries/base/D.hs"],
+                recordFiles =
+                  [ ChangedFile
+                      { changedFilePath = "$out/bin/ghc",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      },
+                    ChangedFile
+                      { changedFilePath = "libraries/base/D.hs",
+                        changedFileContents = ContentsChangeIncomparable,
+                        changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                      }
+                  ],
                 recordEditedFiles = Just ["$out/bin/ghc"],
                 recordSourceSubdir = Nothing
               },
@@ -45,7 +72,18 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Nothing,
-                         recordFiles = ["A.hs", "D.hs"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "A.hs",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               },
+                             ChangedFile
+                               { changedFilePath = "D.hs",
+                                 changedFileContents = ContentsChangeIncomparable,
+                                 changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                               }
+                           ],
                          recordEditedFiles = Nothing,
                          recordSourceSubdir = Nothing
                        },
@@ -57,7 +95,13 @@ spec = do
         "."
         [ ( Record
               { recordPatches = Just [],
-                recordFiles = ["rts/C.c"],
+                recordFiles =
+                  [ ChangedFile
+                      { changedFilePath = "rts/C.c",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      }
+                  ],
                 recordEditedFiles = Nothing,
                 recordSourceSubdir = Nothing
               },
@@ -65,7 +109,13 @@ spec = do
           ),
           ( Record
               { recordPatches = Just [],
-                recordFiles = ["$out/bin/ghc"],
+                recordFiles =
+                  [ ChangedFile
+                      { changedFilePath = "$out/bin/ghc",
+                        changedFileContents = ContentsChangeDiffed,
+                        changedFileMode = ModeChangeNone
+                      }
+                  ],
                 recordEditedFiles = Just ["$out/bin/ghc"],
                 recordSourceSubdir = Nothing
               },
@@ -74,7 +124,13 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Nothing,
-                         recordFiles = ["rts/C.c"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "rts/C.c",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Nothing,
                          recordSourceSubdir = Nothing
                        },

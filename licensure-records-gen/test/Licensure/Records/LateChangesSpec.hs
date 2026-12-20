@@ -58,7 +58,13 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
-                         recordFiles = ["$out/bin/greet"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "$out/bin/greet",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Just ["$out/bin/greet"],
                          recordSourceSubdir = Nothing
                        },
@@ -76,7 +82,13 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
-                         recordFiles = ["$out/bin/run"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "$out/bin/run",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Just ["$out/bin/run"],
                          recordSourceSubdir = Nothing
                        },
@@ -106,7 +118,18 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
-                         recordFiles = ["$out/bin/b", "$lib/bin/a"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "$out/bin/b",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               },
+                             ChangedFile
+                               { changedFilePath = "$lib/bin/a",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Just ["$out/bin/b", "$lib/bin/a"],
                          recordSourceSubdir = Nothing
                        },
@@ -125,7 +148,13 @@ spec = do
         ]
         `shouldBe` ( Record
                        { recordPatches = Just [],
-                         recordFiles = ["$out/bin/run"],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "$out/bin/run",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Just ["$out/bin/run"],
                          recordSourceSubdir = Nothing
                        },
@@ -142,7 +171,13 @@ spec = do
         lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "out" script
           `shouldReturn` ( Record
                              { recordPatches = Just [],
-                               recordFiles = ["$out"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "$out",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
                                recordEditedFiles = Just ["$out"],
                                recordSourceSubdir = Nothing
                              },
@@ -164,7 +199,13 @@ spec = do
         lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "bin" output
           `shouldReturn` ( Record
                              { recordPatches = Just [],
-                               recordFiles = ["$bin/bin/greet"],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "$bin/bin/greet",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
                                recordEditedFiles = Just ["$bin/bin/greet"],
                                recordSourceSubdir = Nothing
                              },

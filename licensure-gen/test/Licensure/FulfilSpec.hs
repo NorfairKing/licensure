@@ -812,7 +812,13 @@ spec = do
                 { recordedChangesRecord =
                     ChangesRecord
                       { changesRecordPatches = patches,
-                        changesRecordFiles = files,
+                        changesRecordFiles =
+                          [ ChangedFile
+                              { changedFilePath = file,
+                                changedFileContents = ContentsChangeDiffed
+                              }
+                          | file <- files
+                          ],
                         changesRecordEditedFiles = editedFiles,
                         changesRecordSourceSubdir = Nothing
                       },
@@ -879,7 +885,12 @@ spec = do
                       { recordedChangesRecord =
                           ChangesRecord
                             { changesRecordPatches = Just ["v.patch"],
-                              changesRecordFiles = ["v/v.c"],
+                              changesRecordFiles =
+                                [ ChangedFile
+                                    { changedFilePath = "v/v.c",
+                                      changedFileContents = ContentsChangeDiffed
+                                    }
+                                ],
                               changesRecordEditedFiles = Just [],
                               changesRecordSourceSubdir = Nothing
                             },
@@ -911,7 +922,20 @@ spec = do
                       { recordedChangesRecord =
                           ChangesRecord
                             { changesRecordPatches = Just ["a.patch"],
-                              changesRecordFiles = ["a.c", "b.cabal", "c.c"],
+                              changesRecordFiles =
+                                [ ChangedFile
+                                    { changedFilePath = "a.c",
+                                      changedFileContents = ContentsChangeDiffed
+                                    },
+                                  ChangedFile
+                                    { changedFilePath = "b.cabal",
+                                      changedFileContents = ContentsChangeIncomparable
+                                    },
+                                  ChangedFile
+                                    { changedFilePath = "c.c",
+                                      changedFileContents = ContentsChangeDiffed
+                                    }
+                                ],
                               changesRecordEditedFiles = Just ["b.cabal"],
                               changesRecordSourceSubdir = Nothing
                             },
@@ -923,7 +947,12 @@ spec = do
                       { recordedChangesRecord =
                           ChangesRecord
                             { changesRecordPatches = Just [],
-                              changesRecordFiles = ["d.c"],
+                              changesRecordFiles =
+                                [ ChangedFile
+                                    { changedFilePath = "d.c",
+                                      changedFileContents = ContentsChangeDiffed
+                                    }
+                                ],
                               changesRecordEditedFiles = Just ["d.c"],
                               changesRecordSourceSubdir = Nothing
                             },
@@ -946,7 +975,12 @@ spec = do
                 { recordedChangesRecord =
                     ChangesRecord
                       { changesRecordPatches = Just [],
-                        changesRecordFiles = ["run.sh"],
+                        changesRecordFiles =
+                          [ ChangedFile
+                              { changedFilePath = "run.sh",
+                                changedFileContents = ContentsChangeNone
+                              }
+                          ],
                         changesRecordEditedFiles = Just ["run.sh"],
                         changesRecordSourceSubdir = Nothing
                       },
@@ -975,14 +1009,23 @@ spec = do
             }
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
-      let record :: Text -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
-          record path editedFiles diffs =
+      let record :: Text -> Maybe [Text] -> ContentsChange -> [ByteString] -> (StorePath, RecordedChanges)
+          record path editedFiles cabalChange diffs =
             ( StorePath path,
               RecordedChanges
                 { recordedChangesRecord =
                     ChangesRecord
                       { changesRecordPatches = Just ["a.patch"],
-                        changesRecordFiles = ["a.c", "b.cabal"],
+                        changesRecordFiles =
+                          [ ChangedFile
+                              { changedFilePath = "a.c",
+                                changedFileContents = ContentsChangeDiffed
+                              },
+                            ChangedFile
+                              { changedFilePath = "b.cabal",
+                                changedFileContents = cabalChange
+                              }
+                          ],
                         changesRecordEditedFiles = editedFiles,
                         changesRecordSourceSubdir = Nothing
                       },
@@ -996,11 +1039,12 @@ spec = do
             noInputs
               { fulfilInputsChanges =
                   Map.fromList
-                    [ record "/r/patched" (Just []) ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
-                      record "/r/edited" (Just ["b.cabal"]) ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
-                      record "/r/unknown" Nothing ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
-                      record "/r/binary" (Just ["b.cabal"]) ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"],
-                      record "/r/binary-patched" (Just ["a.c"]) ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"]
+                    [ record "/r/patched" (Just []) ContentsChangeDiffed ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/edited" (Just ["b.cabal"]) ContentsChangeDiffed ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/unknown" Nothing ContentsChangeDiffed ["--- a/a.c\n+++ b/a.c\n", "--- a/b.cabal\n+++ b/b.cabal\n"],
+                      record "/r/binary" (Just ["b.cabal"]) ContentsChangeIncomparable ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"],
+                      record "/r/binary-patched" (Just ["a.c"]) ContentsChangeIncomparable ["--- a/a.c\n+++ b/a.c\n", "Binary files a/b.cabal and b/b.cabal differ\n"],
+                      record "/r/binary-mode" (Just ["b.cabal"]) ContentsChangeIncomparable ["--- a/a.c\n+++ b/a.c\n", "diff --git a/b.cabal b/b.cabal\nold mode 100644\nnew mode 100755\nBinary files a/b.cabal and b/b.cabal differ\n"]
                     ]
               }
       fulfil
@@ -1017,10 +1061,10 @@ spec = do
                 ]
             }
       fulfil
-        (Obligations [changedPart "binary" ["/r/binary"], changedPart "given" ["/r/binary"]])
+        (Obligations [changedPart "binary" ["/r/binary"], changedPart "binary-mode" ["/r/binary-mode"], changedPart "given" ["/r/binary"]])
         emptyFulfilments {fulfilmentsParts = Map.singleton "given" given}
         inputs
-        `shouldBe` Left [FulfilProblemEditsUnshown "binary"]
+        `shouldBe` Left [FulfilProblemEditsUnshown "binary", FulfilProblemEditsUnshown "binary-mode"]
 
     it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
       fulfil
@@ -1047,7 +1091,12 @@ spec = do
                   { recordedChangesRecord =
                       ChangesRecord
                         { changesRecordPatches = Just [],
-                          changesRecordFiles = ["a.c"],
+                          changesRecordFiles =
+                            [ ChangedFile
+                                { changedFilePath = "a.c",
+                                  changedFileContents = ContentsChangeDiffed
+                                }
+                            ],
                           changesRecordEditedFiles = Just ["a.c"],
                           changesRecordSourceSubdir = Nothing
                         },
@@ -1080,7 +1129,13 @@ spec = do
         record patches files editedFiles =
           ChangesRecord
             { changesRecordPatches = patches,
-              changesRecordFiles = files,
+              changesRecordFiles =
+                [ ChangedFile
+                    { changedFilePath = file,
+                      changedFileContents = ContentsChangeDiffed
+                    }
+                | file <- files
+                ],
               changesRecordEditedFiles = editedFiles,
               changesRecordSourceSubdir = Nothing
             }

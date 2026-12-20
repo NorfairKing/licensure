@@ -1,1 +1,1 @@
-{"patches":["fix.patch"],"files":["src/a.c","src/b.c"],"editedFiles":["src/b.c"],"sourceSubdir":"sub"}
+{"patches":["fix.patch"],"files":[{"path":"src/a.c","contents":"diffed"},{"path":"src/b.c","contents":"none","mode":{"before":"100644","after":"100755"}},{"path":"src/c.bin","contents":"incomparable","mode":{"after":"100755"}},{"path":"src/d.c","contents":"diffed","mode":{"before":"100644"}}],"editedFiles":["src/b.c"],"sourceSubdir":"sub"}
