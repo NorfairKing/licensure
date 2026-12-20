@@ -24,7 +24,18 @@ spec = do
   genValidSpec @Fingerprint
   genValidSpec @Sha256
 
-  describe "Fingerprint" $
+  describe "Fingerprint" $ do
+    it "writes a link and a file by their mode, as git writes it, and their hash" $
+      encodeJSONViaCodec
+        ( Map.fromList
+            [ ("link", FingerprintLink (Sha256 "1")),
+              ("plain", FingerprintFile ExecutableForbidden (Sha256 "2")),
+              ("run", FingerprintFile ExecutableAllowed (Sha256 "3"))
+            ] ::
+            Map.Map Text.Text Fingerprint
+        )
+        `shouldBe` "{\"link\":{\"mode\":\"120000\",\"sha256\":\"1\"},\"plain\":{\"mode\":\"100644\",\"sha256\":\"2\"},\"run\":{\"mode\":\"100755\",\"sha256\":\"3\"}}"
+
     it "decodes what it encodes to, by the path of each file" $
       forAllValid $ \fingerprints ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec fingerprints)

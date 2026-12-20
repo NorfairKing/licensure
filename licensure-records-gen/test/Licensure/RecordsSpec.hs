@@ -11,7 +11,7 @@ import Licensure.Records.Gen ()
 import Path
 import Path.IO (withSystemTempDir)
 import Test.Syd
-import Test.Syd.Validity (forAllValid, genValidSpec)
+import Test.Syd.Validity (forAllValid, genValidSpec, isValid)
 
 spec :: Spec
 spec = do
@@ -27,7 +27,38 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec record)
           `shouldBe` Right (record :: Record)
 
-  describe "ChangedFile" $
+  describe "ChangedFile" $ do
+    it "is valid where its contents changed, or where only its mode switched" $
+      map
+        isValid
+        [ ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeNone,
+              changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+            },
+          ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeNone,
+              changedFileMode = ModeChangeNone
+            },
+          ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeNone,
+              changedFileMode = ModeChangeCreated ExecutableForbidden
+            },
+          ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeNone
+            },
+          ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeIncomparable,
+              changedFileMode = ModeChangeNone
+            }
+        ]
+        `shouldBe` [True, False, False, True, True]
+
     it "decodes what it encodes to" $
       forAllValid $ \file ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec file)
@@ -39,7 +70,20 @@ spec = do
         eitherDecodeJSONViaCodec (encodeJSONViaCodec change)
           `shouldBe` Right (change :: ContentsChange)
 
-  describe "ModeChange" $
+  describe "ModeChange" $ do
+    it "is valid but for a switch from a mode to the same mode" $
+      map
+        isValid
+        [ ModeChangeNone,
+          ModeChangeSwitched ExecutableForbidden ExecutableAllowed,
+          ModeChangeSwitched ExecutableAllowed ExecutableForbidden,
+          ModeChangeSwitched ExecutableAllowed ExecutableAllowed,
+          ModeChangeSwitched ExecutableForbidden ExecutableForbidden,
+          ModeChangeCreated ExecutableAllowed,
+          ModeChangeRemoved ExecutableAllowed
+        ]
+        `shouldBe` [True, True, True, False, False, True, True]
+
     it "decodes what it encodes to" $
       forAllValid $ \change ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec change)

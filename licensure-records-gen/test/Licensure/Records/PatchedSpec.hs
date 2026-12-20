@@ -211,13 +211,17 @@ spec = do
       [ modeHeader "run.sh" (ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
         modeHeader "run.sh" (ModeChangeSwitched ExecutableAllowed ExecutableForbidden),
         modeHeader "run.sh" (ModeChangeCreated ExecutableAllowed),
+        modeHeader "run.sh" (ModeChangeCreated ExecutableForbidden),
         modeHeader "run.sh" (ModeChangeRemoved ExecutableForbidden),
+        modeHeader "run.sh" (ModeChangeRemoved ExecutableAllowed),
         modeHeader "run.sh" ModeChangeNone
       ]
         `shouldBe` [ "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n",
                      "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n",
                      "diff --git a/run.sh b/run.sh\nnew file mode 100755\n",
+                     "diff --git a/run.sh b/run.sh\nnew file mode 100644\n",
                      "diff --git a/run.sh b/run.sh\ndeleted file mode 100644\n",
+                     "diff --git a/run.sh b/run.sh\ndeleted file mode 100755\n",
                      ""
                    ]
 
@@ -265,6 +269,23 @@ spec = do
             comparedDiff = ""
           }
         `shouldBe` Nothing
+
+    it "takes the mode of a removed file from before" $
+      comparedFile
+        "run.sh"
+        Compared
+          { comparedBefore = Just ExecutableAllowed,
+            comparedAfter = Nothing,
+            comparedDiff = "--- a/run.sh\n+++ b/run.sh\n@@ -1 +0,0 @@\n-x\n"
+          }
+        `shouldBe` Just
+          ( ChangedFile
+              { changedFilePath = "run.sh",
+                changedFileContents = ContentsChangeDiffed,
+                changedFileMode = ModeChangeRemoved ExecutableAllowed
+              },
+            "diff --git a/run.sh b/run.sh\ndeleted file mode 100755\n--- a/run.sh\n+++ b/run.sh\n@@ -1 +0,0 @@\n-x\n"
+          )
 
   describe "diffFiles" $ do
     let diffIn :: Path Abs Dir -> Maybe (SB.ByteString, FileMode) -> Maybe (SB.ByteString, FileMode) -> IO (ChangedFile, SB.ByteString)
@@ -358,6 +379,23 @@ spec = do
                            "diff --git a/f b/f\nnew file mode 100644\n--- /dev/null\n+++ b/f\n"
                          )
 
+    it "records an empty file the build removes, which diff shows nothing of" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir (Just ("", 0o755)) Nothing
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeDiffed,
+                               changedFileMode = ModeChangeRemoved ExecutableAllowed
+                             },
+                           "diff --git a/f b/f\ndeleted file mode 100755\n--- a/f\n+++ /dev/null\n"
+                         )
+
     it "fails where the files do not differ, rather than record a change that is not there" $
       withSystemTempDir "patched" $ \dir ->
         diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o644)) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f before and after the patch phase, though its fingerprints differ.")
+
+    it "fails where diff cannot compare the files, saying what diff said" $
+      withSystemTempDir "patched" $ \dir -> do
+        let pristine = fromAbsFile (dir </> [relfile|pristine|])
+        diffIn dir (Just ("a\n", 0o000)) (Just ("b\n", 0o644))
+          `shouldThrow` (== RecordsFailure (unwords ["licensure-records: diff could not compare f before and after the patch phase:", show (concat ["diff: ", pristine, ": Permission denied\n"])]))
