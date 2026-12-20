@@ -110,7 +110,7 @@ data Boot = Boot
 
 -- | The key of a boot library of a GHC.
 bootKey :: PackageKey -> UnitId -> PackageKey
-bootKey ghc unit = PackageKey (Text.concat ["boot:", unPackageKey ghc, ":", unUnitId unit])
+bootKey ghc unit = PackageKey (Text.pack (concat ["boot:", Text.unpack (unPackageKey ghc), ":", Text.unpack (unUnitId unit)]))
 
 -- | The packages found, plus every boot library that holds code as a package
 -- of its own.

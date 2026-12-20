@@ -381,8 +381,8 @@ licenses = pkgs.licensure.licenses {
     # What is loaded is object code, or both where its outputs also hold
     # scripts.
     # What is shipped is object code where its outputs in the runtime closure
-    # hold ELF files or bytecode, both where they hold scripts as well, and
-    # source where they hold neither.
+    # hold ELF files, static archives or bytecode, both where they hold scripts
+    # as well, and source where they hold neither.
     # What is embedded or served is both.
     # What is shipped only compiled into a program of others is object code.
     some-python-tool.form = { is = "object"; reason = "Only the bytecode compiled from its scripts is shipped."; };

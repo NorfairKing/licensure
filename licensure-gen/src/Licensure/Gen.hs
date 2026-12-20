@@ -13,6 +13,7 @@ import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, isJust)
 import Data.Time.Calendar (Day (..), fromGregorian)
 import Licensure
+import Licensure.Cargo (Metadata, MetadataDep, MetadataNode, MetadataPackage)
 import Licensure.Changes
 import Licensure.Fulfilments
 import Licensure.License hiding (Act)
@@ -344,5 +345,21 @@ instance GenValid ChoiceOverride where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Extraction where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Metadata where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid MetadataPackage where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid MetadataNode where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid MetadataDep where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

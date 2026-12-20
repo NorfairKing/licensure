@@ -26,6 +26,7 @@ where
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (listToMaybe, mapMaybe)
@@ -84,6 +85,8 @@ data Kind
   = -- | A program or shared library, which the dynamic loader can load.
     KindLoadableElf
   | KindOtherElf
+  | -- | A static archive, such as a Rust library, which holds object files.
+    KindStaticArchive
   | KindBytecode
   | KindScript
   | KindOther
@@ -141,12 +144,11 @@ scanStore inputs = do
 -- ending in a slash.
 storePathOf :: Set Text -> Path Abs File -> Maybe StorePath
 storePathOf stores file =
-  let path = Text.pack (toFilePath file)
-   in listToMaybe
-        [ StorePath (Text.concat [store, Text.takeWhile (/= '/') rest])
-        | store <- Set.toList stores,
-          Just rest <- [Text.stripPrefix store path]
-        ]
+  listToMaybe
+    [ StorePath (Text.pack (concat [store, takeWhile (/= '/') rest]))
+    | store <- map Text.unpack (Set.toList stores),
+      Just rest <- [stripPrefix store (toFilePath file)]
+    ]
 
 -- | The directory of the store a store path is in, ending in a slash.
 storeOf :: StorePath -> Text
@@ -199,13 +201,15 @@ readKind file = do
   pure (kindOf file (if executable permissions then FileModeExecutable else FileModeNotExecutable) start)
 
 -- | What kind of file a file is, by its name, whether it is executable, and
--- the start of it: the ELF header up to its type, or a script's #!.
+-- the start of it: the ELF header up to its type, an archive's magic, or a
+-- script's #!.
 kindOf :: Path Abs File -> FileMode -> SB.ByteString -> Kind
 kindOf file mode start
   | "\DELELF" `SB.isPrefixOf` start = case SB.unpack (SB.drop 16 start) of
       [2, 0] -> KindLoadableElf
       [3, 0] -> KindLoadableElf
       _ -> KindOtherElf
+  | "!<arch>\n" `SB.isPrefixOf` start = KindStaticArchive
   | fileExtension file `elem` map Just [".jar", ".class", ".pyc", ".pyo", ".wasm", ".beam", ".elc"] = KindBytecode
   | FileModeExecutable <- mode, "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
@@ -216,6 +220,7 @@ isObjectCode :: Kind -> Bool
 isObjectCode = \case
   KindLoadableElf -> True
   KindOtherElf -> True
+  KindStaticArchive -> True
   KindBytecode -> True
   KindScript -> False
   KindOther -> False
@@ -271,8 +276,8 @@ elfObjectFrom :: Text -> Text -> ElfObject
 elfObjectFrom dynamic headers =
   let bracketed :: Text -> [Text]
       bracketed tag = [Text.takeWhile (/= ']') (Text.drop 1 rest) | line <- Text.lines dynamic, tag `Text.isInfixOf` line, let rest = Text.dropWhile (/= '[') line, not (Text.null rest)]
-      headerField :: Text -> Text
-      headerField name = Text.concat (take 1 [Text.strip rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix (Text.concat [name, ":"]) (Text.stripStart line)]])
+      headerField :: String -> Text
+      headerField name = Text.concat (take 1 [Text.strip rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix (Text.pack (concat [name, ":"])) (Text.stripStart line)]])
    in ElfObject
         { elfObjectTarget =
             ElfTarget

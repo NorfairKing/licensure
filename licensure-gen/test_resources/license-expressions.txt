@@ -31,3 +31,4 @@
 "$": Left (LicenseExpressionErrorCharacter '$'), so ExpressionLeaf (LicenseNameOther "$")
 "MIT,ISC": Left (LicenseExpressionErrorCharacter ','), so ExpressionLeaf (LicenseNameOther "MIT,ISC")
 "mit or isc": Left LicenseExpressionErrorTrailing, so ExpressionLeaf (LicenseNameOther "mit or isc")
+"MIT AND (Foo WITH LLVM-exception": Left LicenseExpressionErrorUnclosed, so ExpressionLeaf (LicenseNameWith (LicenseNameOther "MIT AND (Foo") ExceptionNameLLVM)

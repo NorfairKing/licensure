@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Which sources of the packages found are unpacked, and how much, for both
@@ -6,8 +7,8 @@
 -- A Haskell package is unpacked whole, because what it compiles is found
 -- throughout its source.
 -- Other parts are unpacked only at the top, where license files are, with
--- what links there lead to, because some sources are large; a zip file is
--- unpacked whole regardless.
+-- what links there lead to, because some sources are large; a zip file, and a
+-- tarball whose top alone tar cannot unpack, are unpacked whole regardless.
 -- The second stage also unpacks the files that fulfilments name inside a
 -- source.
 module Licensure.Unpack
@@ -15,16 +16,19 @@ module Licensure.Unpack
     sourcesToUnpack,
     Archive (..),
     archiveOf,
+    readArchive,
     Extraction (..),
     unpackSources,
     linkSources,
     extractNamedFiles,
+    memberPatterns,
     namedFiles,
   )
 where
 
 import Autodocodec
 import Control.Monad (filterM, forM, forM_, void, when)
+import qualified Data.ByteString as SB
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
@@ -37,8 +41,9 @@ import Licensure.Manifest
 import Licensure.Name (PackageKey, PartName)
 import Licensure.SourcePath (SourcePath (..))
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
+import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, runProcess, runProcess_)
 
 -- | Which sources are unpacked, and how much of each.
@@ -73,23 +78,30 @@ sourcesToUnpack codeKeys closure used packages =
           unpackingTop = Set.difference (Set.fromList [source | package <- packages, isPart package, Just source <- [packageSource package]]) whole
         }
 
--- | How a source that is a file is unpacked, by its name: a zip file with
--- unzip, and anything else with tar.
+-- | How a source that is a file is unpacked: a zip file with unzip, and
+-- anything else with tar.
 data Archive = ArchiveZip | ArchiveTar
   deriving (Show, Eq)
 
-archiveOf :: StorePath -> Archive
-archiveOf source =
-  if ".zip" `Text.isSuffixOf` unStorePath source
+-- | How a source that is a file is unpacked, by how it starts, because a zip
+-- file can be named otherwise, such as a Python wheel or a Java archive.
+archiveOf :: SB.ByteString -> Archive
+archiveOf start =
+  if "PK\3\4" `SB.isPrefixOf` start
     then ArchiveZip
     else ArchiveTar
 
+-- | How a source that is a file is unpacked, by how it starts.
+readArchive :: StorePath -> IO Archive
+readArchive source =
+  archiveOf <$> withBinaryFile (Text.unpack (unStorePath source)) ReadMode (`SB.hGet` 4)
+
 -- | Unpacks each source into a directory of its own, named for its store
 -- path: a directory by copying it, a zip file with unzip, and anything else
--- with tar, or, where tar cannot read it, as a file of its own, such as a
+-- with tar, or, where tar cannot unpack it, as a file of its own, such as a
 -- script that is all of a package's source.
 -- It runs unzip, which the test suite does not have, so the checks of nix/e2e
--- cover it; which archive a source is, is archiveOf.
+-- cover it; which archive a source is, is readArchive.
 {-# ANN unpackSources ("DisableMutations" :: String) #-}
 unpackSources :: Path Abs Dir -> Unpacking -> IO ()
 unpackSources outDir unpacking =
@@ -108,18 +120,41 @@ unpackSources outDir unpacking =
           -- nothing.
           files <- filterM doesFileExist listed
           forM_ files $ \file -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", toFilePath file, toFilePath dest])
-      else case archiveOf source of
-        ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
-        ArchiveTar -> do
-          unpacked <- case depth of
-            DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
-            -- A tarball can name its members from ./, which is not a level
-            -- of its own.
-            DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
-          case (unpacked, depth) of
-            (ExitSuccess, DepthWhole) -> pure ()
-            (ExitSuccess, DepthTop) -> extractLinkTargets source dest
-            (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+      else
+        readArchive source >>= \case
+          ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
+          ArchiveTar -> do
+            let untar :: [String] -> IO ExitCode
+                untar options = runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest] ++ options))
+            -- What tar unpacked before it failed is removed first, so that the
+            -- directory holds nothing but what the source is unpacked as.
+            let unpackWholeOrCopy :: IO ()
+                unpackWholeOrCopy = do
+                  emptyDir dest
+                  untar [] >>= \case
+                    ExitSuccess -> pure ()
+                    ExitFailure _ -> do
+                      emptyDir dest
+                      runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+            case depth of
+              DepthWhole -> unpackWholeOrCopy
+              -- A tarball can name its members from ./, which is not a level
+              -- of its own.
+              DepthTop ->
+                untar ["--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"] >>= \case
+                  ExitSuccess -> extractLinkTargets source dest
+                  -- tar fails on a hard link to a member it left out, such as
+                  -- a COPYING at the top that is the same file as one in doc/,
+                  -- and such a tarball is unpacked whole instead.
+                  ExitFailure _ -> unpackWholeOrCopy
+
+-- | Removes everything in a directory, even what cannot be written, which a
+-- tarball can hold.
+emptyDir :: Path Abs Dir -> IO ()
+emptyDir dir = do
+  runProcess_ (proc "chmod" ["-R", "u+w", toFilePath dir])
+  removeDirRecur dir
+  ensureDir dir
 
 -- | Extracts from a tarball, into where part of it was unpacked, what the
 -- links unpacked lead to inside it, and what links among those lead to in
@@ -195,7 +230,7 @@ extractionCodec =
 -- source, beside what is unpacked of it already, leaving out what is not
 -- there, which licensure reports.
 -- It runs unzip, which the test suite does not have, so the checks of nix/e2e
--- cover it; which archive a source is, is archiveOf.
+-- cover it; which archive a source is, is readArchive.
 {-# ANN extractNamedFiles ("DisableMutations" :: String) #-}
 extractNamedFiles :: Path Abs Dir -> [Extraction] -> IO ()
 extractNamedFiles outDir extractions =
@@ -222,9 +257,18 @@ extractNamedFiles outDir extractions =
       _ -> do
         -- Ignore the exit code: tar and unzip fail on a named file that is
         -- missing, and licensure reports that file later.
-        void $ case archiveOf source of
-          ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
-          ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
+        archive <- readArchive source
+        void $ case archive of
+          ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ concatMap memberPatterns files ++ ["-d", toFilePath dest]))
+          ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ concatMap memberPatterns files))
+
+-- | The patterns, for tar and unzip, of the members of an archive that a file
+-- inside a source can be: at the top of it, or under the one directory the
+-- archive holds everything in.
+-- A pattern matches under deeper directories too, which unpacks more than
+-- is named, beside what is.
+memberPatterns :: Path Rel File -> [String]
+memberPatterns file = [toFilePath file, concat ["*/", toFilePath file]]
 
 -- | What a fulfilment names that is a file inside a source, not a directory.
 namedFiles :: [SourcePath] -> [Path Rel File]

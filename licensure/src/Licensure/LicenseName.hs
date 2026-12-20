@@ -380,8 +380,10 @@ licensesNamedBy :: Text -> [LicenseName]
 licensesNamedBy file =
   let normalise :: String -> String
       normalise = map (\c -> if isAlphaNum c then toUpper c else '-')
+      -- Only after a dot, which normalise does not keep, because a license's
+      -- name can end in what an extension can be, as RSA-MD does.
       withoutExtension :: String -> String
-      withoutExtension name = foldr (\extension rest -> maybe rest reverse (stripPrefix (reverse extension) (reverse name))) name ["-MD", "-TXT"]
+      withoutExtension name = foldr (\extension rest -> maybe rest reverse (stripPrefix (reverse extension) (reverse (map toUpper name)))) name [".MD", ".TXT"]
       withoutWord :: String -> String
       withoutWord name =
         let stripped =
@@ -390,7 +392,7 @@ licensesNamedBy file =
          in case stripped of
               rest : _ -> rest
               [] -> name
-      spelled = withoutWord (withoutExtension (normalise (Text.unpack file)))
+      spelled = withoutWord (normalise (withoutExtension (Text.unpack file)))
       aliases :: [(String, [LicenseName])]
       aliases =
         [ ("APACHE", [LicenseNameApache2]),
