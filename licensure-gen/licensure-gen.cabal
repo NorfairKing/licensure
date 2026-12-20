@@ -229,6 +229,9 @@ extra-source-files:
     test_resources/run/gather-owe-inputs-copied/sources/h-mono/mypkg/mypkg.cabal
     test_resources/run/gather-owe-inputs-copied/store/h-mono/mypkg/cbits/my.c
     test_resources/run/gather-owe-inputs-copied/store/h-mono/mypkg/mypkg.cabal
+    test_resources/run/gather-owe-inputs-linked/unpacked/mono-src-whole/root.cabal
+    test_resources/run/gather-owe-inputs-linked/unpacked/mono-src-whole/sub/cbits/zlib.c
+    test_resources/run/gather-owe-inputs-linked/unpacked/mono-src-whole/sub/sub.cabal
     test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/root.cabal
     test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/sub/cbits/zlib.c
     test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/sub/sub.cabal
