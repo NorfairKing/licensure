@@ -81,6 +81,29 @@ spec resultsDir modificationDate = do
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part == "memchr"]
       `shouldBe` [("memchr", SectionShipped)]
 
+  it "lists the records of what was changed in a crate that a Rust program of others compiles in, where its build edits the crate beside its source" $ do
+    parts <- obligationsAt [relfile|cargo-deps-edited/obligations.json|]
+    [null (owedPartChanges part) | part <- parts, owedPartName part == "memchr"]
+      `shouldBe` [False]
+
+  it "takes a build tool spliced into what is distributed, and so in its runtime closure, to be modified where its build edits its source, as every copy handed on owes what was changed in it" $ do
+    parts <- obligationsAt [relfile|spliced-tool/obligations.json|]
+    [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
+      `shouldBe` [ [ ( "recipients",
+                       [ ObligationShown ShownNotice,
+                         ObligationShown ShownChangesMarked,
+                         ObligationShown ShownChangesDated,
+                         ObligationSourced SourcedSource,
+                         ObligationOfProgram OfProgramRuntimeNotices,
+                         ObligationAttested AttestedNoFurtherRestrictions,
+                         ObligationAttested AttestedNoConflictingObligations,
+                         ObligationAttested AttestedChangesLicensed,
+                         ObligationAttested AttestedBuildScripts
+                       ]
+                     )
+                   ]
+                 ]
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
@@ -265,6 +288,13 @@ spec resultsDir modificationDate = do
                      ("agpl-unchanged", [])
                    ]
 
+    it "takes what a NixOS system runs from what it holds, and lists no package it does not hold, though licensure knows NixOS can run it" $ do
+      parts <- obligationsAt [relfile|runs/obligations.json|]
+      unrun <- readResult (resultsDir </> [relfile|runs/unrun.json|])
+      -- The system must leave some of them out, or this asserts nothing.
+      (null unrun, [owedPartName part | part <- parts, owedPartName part `elem` (unrun :: [Text.Text])])
+        `shouldBe` (False, [])
+
     it "refuses what only one act cannot do, naming that act alone" $ do
       logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/log|]))
       exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/exit|]))
@@ -306,7 +336,13 @@ spec resultsDir modificationDate = do
         ),
         ("stale-form", ["tool: its form is overridden as object, which is the form licensure finds it in, so the override can go."]),
         ("stale-use", ["tool: its use is overridden as shipped, which is how licensure finds it used, so the override can go."]),
-        ("plugin-library-not-found", ["/lib/libplugin.so needs libchained.so, which is in none of:"])
+        ("plugin-library-not-found", ["/lib/libplugin.so needs libchained.so, which is in none of:"]),
+        ( "every-problem-at-once",
+          [ "needs libGL.so.1, which is in none of:",
+            "nothing-like-it: it is overridden, but no package or extra part of that name is found any more"
+          ]
+        ),
+        ("stale-extra-root", ["acts.release.extraRoots"])
       ]
     $ \(failure, messages) ->
       it (unwords ["refuses", failure, "saying why, and for nothing else"]) $ do
