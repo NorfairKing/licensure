@@ -24,6 +24,7 @@ where
 
 import Autodocodec
 import Data.Char (isAlphaNum)
+import Data.List (intersperse)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Text (Text)
@@ -129,19 +130,21 @@ expressionLeaves = \case
 -- parentheses, so that it reads back as it is.
 renderExpression :: forall a. (a -> Text) -> Expression a -> Text
 renderExpression renderLeaf =
-  let parenthesised :: Expression a -> Text
-      parenthesised compound = Text.concat ["(", renderExpression renderLeaf compound, ")"]
-      operand :: Expression a -> Text
-      operand = \case
-        ExpressionLeaf leaf -> renderLeaf leaf
-        compound@(ExpressionAnd _ _) -> parenthesised compound
-        compound@(ExpressionOr _ _) -> parenthesised compound
-      joinedBy :: Text -> Expression a -> NonEmpty (Expression a) -> Text
-      joinedBy operator first rest = Text.intercalate (Text.concat [" ", operator, " "]) (map operand (first : NE.toList rest))
-   in \case
-        ExpressionLeaf leaf -> renderLeaf leaf
+  let rendered :: Expression a -> String
+      rendered = \case
+        ExpressionLeaf leaf -> Text.unpack (renderLeaf leaf)
         ExpressionAnd first rest -> joinedBy "AND" first rest
         ExpressionOr first rest -> joinedBy "OR" first rest
+      operand :: Expression a -> String
+      operand = \case
+        ExpressionLeaf leaf -> Text.unpack (renderLeaf leaf)
+        compound@(ExpressionAnd _ _) -> parenthesised compound
+        compound@(ExpressionOr _ _) -> parenthesised compound
+      parenthesised :: Expression a -> String
+      parenthesised compound = concat ["(", rendered compound, ")"]
+      joinedBy :: String -> Expression a -> NonEmpty (Expression a) -> String
+      joinedBy operator first rest = unwords (intersperse operator (map operand (first : NE.toList rest)))
+   in Text.pack . rendered
 
 -- | Why text is not a license expression.
 data LicenseExpressionError
@@ -221,7 +224,7 @@ joined operator join operandParser tokens = do
 
 withExpression :: Parser (Expression LicenseName)
 withExpression = \case
-  TokenId license : TokenWith : TokenId exception : rest -> Right (ExpressionLeaf (parseLicenseName (Text.unwords [license, "WITH", exception])), rest)
+  TokenId license : TokenWith : TokenId exception : rest -> Right (ExpressionLeaf (parseLicenseName (Text.pack (unwords [Text.unpack license, "WITH", Text.unpack exception]))), rest)
   TokenId license : rest -> Right (ExpressionLeaf (parseLicenseName license), rest)
   TokenOpen : rest -> do
     (expression, rest') <- orExpression rest

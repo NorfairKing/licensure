@@ -201,7 +201,7 @@ withCrates crates packages =
 crateOf :: PackageKey -> PackageKind -> MetadataPackage -> Package
 crateOf rustKey kind crate =
   Package
-    { packageKey = PackageKey (Text.concat ["crate:", unPackageKey rustKey, ":", metadataPackageId crate]),
+    { packageKey = PackageKey (Text.pack (concat ["crate:", Text.unpack (unPackageKey rustKey), ":", Text.unpack (metadataPackageId crate)])),
       packageName = metadataPackageName crate,
       packageVersion = metadataPackageVersion crate,
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),

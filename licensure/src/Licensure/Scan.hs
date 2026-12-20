@@ -26,6 +26,7 @@ where
 import Control.Monad (filterM, forM)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (listToMaybe, mapMaybe)
@@ -143,12 +144,11 @@ scanStore inputs = do
 -- ending in a slash.
 storePathOf :: Set Text -> Path Abs File -> Maybe StorePath
 storePathOf stores file =
-  let path = Text.pack (toFilePath file)
-   in listToMaybe
-        [ StorePath (Text.concat [store, Text.takeWhile (/= '/') rest])
-        | store <- Set.toList stores,
-          Just rest <- [Text.stripPrefix store path]
-        ]
+  listToMaybe
+    [ StorePath (Text.pack (concat [store, takeWhile (/= '/') rest]))
+    | store <- map Text.unpack (Set.toList stores),
+      Just rest <- [stripPrefix store (toFilePath file)]
+    ]
 
 -- | The directory of the store a store path is in, ending in a slash.
 storeOf :: StorePath -> Text
@@ -276,8 +276,8 @@ elfObjectFrom :: Text -> Text -> ElfObject
 elfObjectFrom dynamic headers =
   let bracketed :: Text -> [Text]
       bracketed tag = [Text.takeWhile (/= ']') (Text.drop 1 rest) | line <- Text.lines dynamic, tag `Text.isInfixOf` line, let rest = Text.dropWhile (/= '[') line, not (Text.null rest)]
-      headerField :: Text -> Text
-      headerField name = Text.concat (take 1 [Text.strip rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix (Text.concat [name, ":"]) (Text.stripStart line)]])
+      headerField :: String -> Text
+      headerField name = Text.concat (take 1 [Text.strip rest | line <- Text.lines headers, Just rest <- [Text.stripPrefix (Text.pack (concat [name, ":"])) (Text.stripStart line)]])
    in ElfObject
         { elfObjectTarget =
             ElfTarget
