@@ -1,5 +1,6 @@
 {-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
+{-# LANGUAGE OrPatterns #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE ScopedTypeVariables #-}
 
@@ -226,5 +227,7 @@ withExpression = \case
     (expression, rest') <- orExpression rest
     case rest' of
       TokenClose : after -> Right (expression, after)
-      _ -> Left LicenseExpressionErrorUnclosed
-  _ -> Left LicenseExpressionErrorMissingLicense
+      -- One alternative, because no operator can follow what orExpression
+      -- reads, so a mutant of an alternative for one alone would live.
+      ((TokenId _; TokenAnd; TokenOr; TokenWith; TokenOpen) : _; []) -> Left LicenseExpressionErrorUnclosed
+  ((TokenAnd; TokenOr; TokenWith; TokenClose) : _; []) -> Left LicenseExpressionErrorMissingLicense
