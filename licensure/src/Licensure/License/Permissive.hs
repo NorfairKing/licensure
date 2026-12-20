@@ -47,6 +47,7 @@ module Licensure.License.Permissive
     unlicense,
     wtfpl,
     zlib,
+    libpng2,
   )
 where
 
@@ -289,9 +290,17 @@ wtfpl = unconditional LicenseNameWTFPL
 -- altered versions are plainly marked as such, and that its notice is not
 -- removed.
 zlib :: License
-zlib =
+zlib = zlibConditions LicenseNameZlib
+
+-- | The PNG Reference Library License, version 2, whose numbered conditions
+-- ask what those of zlib do.
+libpng2 :: License
+libpng2 = zlibConditions LicenseNameLibpng2
+
+zlibConditions :: LicenseName -> License
+zlibConditions name =
   withClauses
     [ clause "condition 2" (conveyed .&& modified .&& sourceForm) (obliges (ObligationShown ShownChangesMarked)),
       clause "condition 3" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice))
     ]
-    (unconditional LicenseNameZlib)
+    (unconditional name)

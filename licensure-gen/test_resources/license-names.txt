@@ -53,6 +53,7 @@ Unlicense: LicenseNameUnlicense, decodes as Right LicenseNameUnlicense, encodes 
 WTFPL: LicenseNameWTFPL, decodes as Right LicenseNameWTFPL, encodes as "\"WTFPL\""
 X11: LicenseNameX11, decodes as Right LicenseNameX11, encodes as "\"X11\""
 Zlib: LicenseNameZlib, decodes as Right LicenseNameZlib, encodes as "\"Zlib\""
+libpng-2.0: LicenseNameLibpng2, decodes as Right LicenseNameLibpng2, encodes as "\"libpng-2.0\""
 Artistic-1.0: LicenseNameArtistic1, decodes as Right LicenseNameArtistic1, encodes as "\"Artistic-1.0\""
 Artistic-1.0-Perl: LicenseNameArtistic1Perl, decodes as Right LicenseNameArtistic1Perl, encodes as "\"Artistic-1.0-Perl\""
 Artistic-2.0: LicenseNameArtistic2, decodes as Right LicenseNameArtistic2, encodes as "\"Artistic-2.0\""
@@ -143,6 +144,7 @@ another license spelled Unlicense: invalid
 another license spelled WTFPL: invalid
 another license spelled X11: invalid
 another license spelled Zlib: invalid
+another license spelled libpng-2.0: invalid
 another license spelled Artistic-1.0: invalid
 another license spelled Artistic-1.0-Perl: invalid
 another license spelled Artistic-2.0: invalid

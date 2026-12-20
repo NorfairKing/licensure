@@ -84,6 +84,7 @@ licenseFor = \case
   LicenseNameWTFPL -> Just wtfpl
   LicenseNameX11 -> Just x11
   LicenseNameZlib -> Just zlib
+  LicenseNameLibpng2 -> Just libpng2
   LicenseNameArtistic1 -> Just artistic1
   LicenseNameArtistic1Perl -> Just artistic1Perl
   LicenseNameArtistic2 -> Just artistic2

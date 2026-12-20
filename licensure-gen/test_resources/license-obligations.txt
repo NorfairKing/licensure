@@ -3078,6 +3078,62 @@ Zlib, embedded, both, modified, receiving: changes-marked (condition 2) notice (
 Zlib, embedded, both, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
 Zlib, embedded, both, modified, over a network: nothing
 Zlib, embedded, both, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, static, object, unmodified, receiving: nothing
+libpng-2.0, static, object, unmodified, receiving in an advertised consumer product: nothing
+libpng-2.0, static, object, unmodified, over a network: nothing
+libpng-2.0, static, object, unmodified, receiving without being charged, advertised to: nothing
+libpng-2.0, static, object, modified, receiving: nothing
+libpng-2.0, static, object, modified, receiving in an advertised consumer product: nothing
+libpng-2.0, static, object, modified, over a network: nothing
+libpng-2.0, static, object, modified, receiving without being charged, advertised to: nothing
+libpng-2.0, dynamic, object, unmodified, receiving: nothing
+libpng-2.0, dynamic, object, unmodified, receiving in an advertised consumer product: nothing
+libpng-2.0, dynamic, object, unmodified, over a network: nothing
+libpng-2.0, dynamic, object, unmodified, receiving without being charged, advertised to: nothing
+libpng-2.0, dynamic, object, modified, receiving: nothing
+libpng-2.0, dynamic, object, modified, receiving in an advertised consumer product: nothing
+libpng-2.0, dynamic, object, modified, over a network: nothing
+libpng-2.0, dynamic, object, modified, receiving without being charged, advertised to: nothing
+libpng-2.0, dynamic, with scripts, unmodified, receiving: notice (condition 3)
+libpng-2.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 3)
+libpng-2.0, dynamic, with scripts, unmodified, over a network: nothing
+libpng-2.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 3)
+libpng-2.0, dynamic, with scripts, modified, receiving: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, dynamic, with scripts, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, dynamic, with scripts, modified, over a network: nothing
+libpng-2.0, dynamic, with scripts, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, object, unmodified, receiving: nothing
+libpng-2.0, shipped, object, unmodified, receiving in an advertised consumer product: nothing
+libpng-2.0, shipped, object, unmodified, over a network: nothing
+libpng-2.0, shipped, object, unmodified, receiving without being charged, advertised to: nothing
+libpng-2.0, shipped, object, modified, receiving: nothing
+libpng-2.0, shipped, object, modified, receiving in an advertised consumer product: nothing
+libpng-2.0, shipped, object, modified, over a network: nothing
+libpng-2.0, shipped, object, modified, receiving without being charged, advertised to: nothing
+libpng-2.0, shipped, source, unmodified, receiving: notice (condition 3)
+libpng-2.0, shipped, source, unmodified, receiving in an advertised consumer product: notice (condition 3)
+libpng-2.0, shipped, source, unmodified, over a network: nothing
+libpng-2.0, shipped, source, unmodified, receiving without being charged, advertised to: notice (condition 3)
+libpng-2.0, shipped, source, modified, receiving: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, source, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, source, modified, over a network: nothing
+libpng-2.0, shipped, source, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, with scripts, unmodified, receiving: notice (condition 3)
+libpng-2.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (condition 3)
+libpng-2.0, shipped, with scripts, unmodified, over a network: nothing
+libpng-2.0, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (condition 3)
+libpng-2.0, shipped, with scripts, modified, receiving: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, with scripts, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, shipped, with scripts, modified, over a network: nothing
+libpng-2.0, shipped, with scripts, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, embedded, both, unmodified, receiving: notice (condition 3)
+libpng-2.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (condition 3)
+libpng-2.0, embedded, both, unmodified, over a network: nothing
+libpng-2.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (condition 3)
+libpng-2.0, embedded, both, modified, receiving: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, embedded, both, modified, receiving in an advertised consumer product: changes-marked (condition 2) notice (condition 3)
+libpng-2.0, embedded, both, modified, over a network: nothing
+libpng-2.0, embedded, both, modified, receiving without being charged, advertised to: changes-marked (condition 2) notice (condition 3)
 Artistic-1.0, static, object, unmodified, receiving: notice (§1) not-sold-alone (§5) source (§4(b))
 Artistic-1.0, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
 Artistic-1.0, static, object, unmodified, over a network: nothing

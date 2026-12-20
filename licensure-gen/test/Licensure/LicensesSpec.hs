@@ -760,6 +760,22 @@ spec = do
                        ]
                    ]
 
+    it "owes the notice of libpng 2.0, and that changes to it are marked, only for copies in source form, as its conditions 2 and 3 say" $
+      let libpng = parseLicenseName "libpng-2.0"
+       in map
+            (\form -> evaluate (licenseUnder policy libpng) (activityOf SectionShipped form ModifiedChanged recipients))
+            [FormSource, FormObject, FormBoth]
+            `shouldBe` [ TermsPermitted
+                           [ Activation libpng "condition 2" (ObligationShown ShownChangesMarked),
+                             Activation libpng "condition 3" (ObligationShown ShownNotice)
+                           ],
+                         TermsPermitted [],
+                         TermsPermitted
+                           [ Activation libpng "condition 2" (ObligationShown ShownChangesMarked),
+                             Activation libpng "condition 3" (ObligationShown ShownNotice)
+                           ]
+                       ]
+
     it "owes the notice of the Boost Software License for every copy that is not solely object code" $
       map
         (\form -> evaluate (licenseUnder policy LicenseNameBSL1) (activityOf SectionShipped form ModifiedUnchanged recipients))

@@ -100,6 +100,7 @@ data LicenseName
   | LicenseNameWTFPL
   | LicenseNameX11
   | LicenseNameZlib
+  | LicenseNameLibpng2
   | LicenseNameArtistic1
   | LicenseNameArtistic1Perl
   | LicenseNameArtistic2
@@ -210,6 +211,7 @@ knownLicenseNames =
     LicenseNameWTFPL,
     LicenseNameX11,
     LicenseNameZlib,
+    LicenseNameLibpng2,
     LicenseNameArtistic1,
     LicenseNameArtistic1Perl,
     LicenseNameArtistic2,
@@ -288,6 +290,7 @@ renderLicenseName = \case
   LicenseNameWTFPL -> "WTFPL"
   LicenseNameX11 -> "X11"
   LicenseNameZlib -> "Zlib"
+  LicenseNameLibpng2 -> "libpng-2.0"
   LicenseNameArtistic1 -> "Artistic-1.0"
   LicenseNameArtistic1Perl -> "Artistic-1.0-Perl"
   LicenseNameArtistic2 -> "Artistic-2.0"

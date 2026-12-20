@@ -475,8 +475,8 @@ that it was modified, holding only what they ask:
 - `summary`: the names of the patches applied and the files edited without a
   patch, for the PSF license and Henry Spencer's later one.
 
-Where they ask only that a modified part is marked as such, as zlib, bzip2,
-Info-ZIP and CC-BY 4.0 do, `changes` is `{}`.
+Where they ask only that a modified part is marked as such, as zlib, libpng 2.0,
+bzip2, Info-ZIP and CC-BY 4.0 do, `changes` is `{}`.
 
 Refer to `licenses.json` from what you distribute, so that the sources it
 names come along.
