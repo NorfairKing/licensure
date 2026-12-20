@@ -24,7 +24,6 @@ module Licensure.Unpack
 where
 
 import Autodocodec
-import Control.Applicative ((<|>))
 import Control.Monad (filterM, forM, forM_, void, when)
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
@@ -37,7 +36,7 @@ import GHC.Generics (Generic)
 import Licensure.Cabal (resolveInclude)
 import Licensure.Manifest
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
 import System.Process.Typed (proc, runProcess, runProcess_)
 
@@ -132,36 +131,38 @@ extractLinkTargets source dest =
       missingTargets = do
         (_, files) <- listDirRecur dest
         targets <- forM files $ \file -> do
-          isLink <- isSymlink file
           -- [allow:HsFileExistenceToctou] Nothing else writes to this
           -- directory while it is filled.
+          -- A file listed that is not there is a link to nothing.
           leadsSomewhere <- doesFileExist file
-          if isLink && not leadsSomewhere
-            then do
+          if leadsSomewhere
+            then pure Nothing
+            else do
               target <- getSymlinkTarget file
-              pure (stripProperPrefix dest (parent file) <|> (if parent file == dest then parseRelDir "." else Nothing) >>= \dir -> resolveInclude dir target)
-            else pure Nothing
+              let dir = if parent file == dest then parseRelDir "." else stripProperPrefix dest (parent file)
+              pure (dir >>= \linkDir -> resolveInclude linkDir target)
         pure (Set.fromList (catMaybes targets))
+      -- What was missing before the last extraction, which ends the walk
+      -- where that extracted nothing.
       go :: Set (Path Rel File) -> IO ()
-      go tried = do
+      go before = do
         missing <- missingTargets
-        case Set.toList (Set.difference missing tried) of
-          [] -> pure ()
-          untried -> do
+        if missing == before
+          then pure ()
+          else do
             -- Ignore the exit code: tar fails on a member that is not there,
             -- and a link to it then stays as it is.
             -- A member is named either way a tarball can name it, with ./ or
             -- without, and without what is under it, should it be a
             -- directory.
-            void (runProcess (proc "tar" (["-xf", Text.unpack (unStorePath source), "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, concat ["./", toFilePath member]] | member <- untried])))
-            go (Set.union tried (Set.fromList untried))
+            void (runProcess (proc "tar" (["-xf", Text.unpack (unStorePath source), "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, concat ["./", toFilePath member]] | member <- Set.toList missing])))
+            go missing
    in go Set.empty
 
 -- | Recreates the sources the first stage unpacked as symbolic links inside
 -- writable directories, so that more files can be unpacked beside them.
 linkSources :: Path Abs Dir -> Path Abs Dir -> IO ()
 linkSources sourcesDir outDir = do
-  ensureDir outDir
   runProcess_ (proc "cp" ["-as", concat [fromAbsDir sourcesDir, "."], toFilePath outDir])
   runProcess_ (proc "chmod" ["-R", "u+w", toFilePath outDir])
 

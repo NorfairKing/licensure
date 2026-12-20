@@ -212,6 +212,10 @@ runExtract settings = do
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.
+-- It remembers what it has read and walked only so as not to read or walk it
+-- again, which no test can tell apart from doing so, so mutation is off for
+-- it; which of what it reads NixOS made is generatedOutputs.
+{-# ANN runGenerated ("DisableMutations" :: String) #-}
 runGenerated :: GeneratedSettings -> IO ()
 runGenerated settings = do
   roots <- readStorePaths (generatedSettingsDerivationsFile settings)

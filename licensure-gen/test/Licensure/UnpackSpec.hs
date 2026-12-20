@@ -72,13 +72,18 @@ spec = do
 
   describe "unpackSources" $
     tempDirSpec "licensure-unpack" $ do
-      it "unpacks from a tarball that names its members from ./ what a link at its top leads to below it, and leaves a link to what it does not hold as it is" $ \tmp -> do
+      it "unpacks from a tarball that names its members from the directory it was made in what a link at its top leads to below it, but nothing under a directory a link leads to, and leaves a link to what it does not hold as it is" $ \tmp -> do
         let tree = tmp </> [reldir|tree|]
         ensureDir (tree </> [reldir|doc/real|])
+        ensureDir (tree </> [reldir|doc/deep/manual|])
         writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
+        writeFile (fromAbsFile (tree </> [relfile|doc/real/LICENSE|])) "license"
+        writeFile (fromAbsFile (tree </> [relfile|doc/deep/manual/index.html|])) "manual"
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
+        createFileLink [relfile|doc/real/LICENSE|] (tree </> [relfile|LICENSE|])
         createFileLink [relfile|doc/NOTICE|] (tree </> [relfile|NOTICE|])
+        createFileLink [relfile|doc/deep/manual|] (tree </> [relfile|MANUAL|])
         let tarball = tmp </> [relfile|store/h-b-1.tar|]
         ensureDir (parent tarball)
         runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir tree, "."])
@@ -91,9 +96,11 @@ spec = do
             }
         let unpacked = out </> [reldir|h-b-1.tar|]
         copying <- readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
+        license <- readFile (fromAbsFile (unpacked </> [relfile|LICENSE|]))
         noticeLinked <- isSymlink (unpacked </> [relfile|NOTICE|])
         noticeThere <- doesFileExist (unpacked </> [relfile|NOTICE|])
-        (copying, noticeLinked, noticeThere) `shouldBe` ("copying", True, False)
+        manualThere <- doesFileExist (unpacked </> [relfile|doc/deep/manual/index.html|])
+        (copying, license, noticeLinked, noticeThere, manualThere) `shouldBe` ("copying", "license", True, False, False)
 
       it "unpacks from a tarball what a link at the top of it leads to below it, through links in turn, so that the link can be read" $ \tmp -> do
         let tree = tmp </> [reldir|tree/a-1|]

@@ -1525,7 +1525,13 @@ spec =
               pathOf [relfile|package.drv|],
               "\",[\"out\"])],[\"/nix/store/h-configuration.nix\"],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"etc\")])"
             ]
-        writeFile (pathOf [relfile|module.drv|]) "Derive([(\"out\",\"/nix/store/h-module\",\"\",\"\")],[],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"module\")])"
+        writeFile (pathOf [relfile|module.drv|]) $
+          concat
+            [ "Derive([(\"out\",\"/nix/store/h-module\",\"\",\"\")],[(\"",
+              pathOf [relfile|submodule.drv|],
+              "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"module\")])"
+            ]
+        writeFile (pathOf [relfile|submodule.drv|]) "Derive([(\"out\",\"/nix/store/h-submodule\",\"\",\"\")],[],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"submodule\")])"
         writeFile (pathOf [relfile|package.drv|]) $
           concat
             [ "Derive([(\"out\",\"/nix/store/h-package\",\"\",\"\")],[(\"",
@@ -1549,7 +1555,7 @@ spec =
               generatedSettingsOutFile = outFile
             }
         readStorePaths outFile
-          `shouldReturn` map StorePath ["/nix/store/h-etc", "/nix/store/h-configuration.nix", "/nix/store/h-module"]
+          `shouldReturn` map StorePath ["/nix/store/h-etc", "/nix/store/h-configuration.nix", "/nix/store/h-module", "/nix/store/h-submodule"]
 
       it "fails on a derivation it cannot read" $ \tmp -> do
         let derivationsFile = tmp </> [relfile|derivations|]
