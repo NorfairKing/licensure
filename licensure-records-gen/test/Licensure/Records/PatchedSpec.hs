@@ -290,22 +290,22 @@ spec = do
 
     it "takes the mode of a removed file from before" $ do
       printed <- SB.readFile "test_resources/patched/compared-file/removed/printed"
-      recorded <- SB.readFile "test_resources/patched/compared-file/removed/recorded.diff"
-      comparedFile
-        "run.sh"
-        Compared
-          { comparedBefore = Just ExecutableAllowed,
-            comparedAfter = Nothing,
-            comparedDiff = printed
-          }
+      let compared =
+            comparedFile
+              "run.sh"
+              Compared
+                { comparedBefore = Just ExecutableAllowed,
+                  comparedAfter = Nothing,
+                  comparedDiff = printed
+                }
+      fst <$> compared
         `shouldBe` Just
-          ( ChangedFile
-              { changedFilePath = "run.sh",
-                changedFileContents = ContentsChangeDiffed,
-                changedFileMode = ModeChangeRemoved ExecutableAllowed
-              },
-            recorded
-          )
+          ChangedFile
+            { changedFilePath = "run.sh",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeRemoved ExecutableAllowed
+            }
+      pure (pureGoldenByteStringFile "test_resources/patched/compared-file/removed/recorded.diff" (maybe SB.empty snd compared))
 
   describe "diffFiles" $ do
     let diffIn :: Path Abs Dir -> String -> Maybe FileMode -> Maybe FileMode -> IO (ChangedFile, SB.ByteString)
@@ -325,111 +325,102 @@ spec = do
 
     it "records an edit of a text file as the unified diff of it" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/text-edit/recorded.diff"
-        diffIn dir "text-edit" (Just 0o644) (Just 0o644)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeDiffed,
-                               changedFileMode = ModeChangeNone
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "text-edit" (Just 0o644) (Just 0o644)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeNone
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/text-edit/recorded.diff" recorded)
 
     it "records an edit of a binary file as one it cannot show" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/binary-edit/recorded.diff"
-        diffIn dir "binary-edit" (Just 0o644) (Just 0o644)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeIncomparable,
-                               changedFileMode = ModeChangeNone
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "binary-edit" (Just 0o644) (Just 0o644)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeIncomparable,
+              changedFileMode = ModeChangeNone
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/binary-edit/recorded.diff" recorded)
 
     it "records a change of mode alone as git writes it" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/mode-only/recorded.diff"
-        diffIn dir "mode-only" (Just 0o644) (Just 0o755)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeNone,
-                               changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "mode-only" (Just 0o644) (Just 0o755)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeNone,
+              changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/mode-only/recorded.diff" recorded)
 
     it "records an edit of a binary file that also changes its mode as one it cannot show, though git's header comes first" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/binary-edit-and-mode/recorded.diff"
-        diffIn dir "binary-edit-and-mode" (Just 0o755) (Just 0o644)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeIncomparable,
-                               changedFileMode = ModeChangeSwitched ExecutableAllowed ExecutableForbidden
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "binary-edit-and-mode" (Just 0o755) (Just 0o644)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeIncomparable,
+              changedFileMode = ModeChangeSwitched ExecutableAllowed ExecutableForbidden
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/binary-edit-and-mode/recorded.diff" recorded)
 
     it "records the mode of an executable file the build creates" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/created-executable/recorded.diff"
-        diffIn dir "created-executable" Nothing (Just 0o755)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeDiffed,
-                               changedFileMode = ModeChangeCreated ExecutableAllowed
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "created-executable" Nothing (Just 0o755)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeCreated ExecutableAllowed
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/created-executable/recorded.diff" recorded)
 
     it "records the mode of a file the build removes" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/removed/recorded.diff"
-        diffIn dir "removed" (Just 0o644) Nothing
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeDiffed,
-                               changedFileMode = ModeChangeRemoved ExecutableForbidden
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "removed" (Just 0o644) Nothing
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeRemoved ExecutableForbidden
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/removed/recorded.diff" recorded)
 
     it "names the side of a binary file the build creates, which is not there, as git does" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/created-binary/recorded.diff"
-        diffIn dir "created-binary" Nothing (Just 0o644)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeIncomparable,
-                               changedFileMode = ModeChangeCreated ExecutableForbidden
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "created-binary" Nothing (Just 0o644)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeIncomparable,
+              changedFileMode = ModeChangeCreated ExecutableForbidden
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/created-binary/recorded.diff" recorded)
 
     it "records an empty file the build creates, which diff shows nothing of" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/created-empty/recorded.diff"
-        diffIn dir "created-empty" Nothing (Just 0o644)
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeDiffed,
-                               changedFileMode = ModeChangeCreated ExecutableForbidden
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "created-empty" Nothing (Just 0o644)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeCreated ExecutableForbidden
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/created-empty/recorded.diff" recorded)
 
     it "records an empty file the build removes, which diff shows nothing of" $
       withSystemTempDir "patched" $ \dir -> do
-        recorded <- SB.readFile "test_resources/patched/diff-files/removed-empty/recorded.diff"
-        diffIn dir "removed-empty" (Just 0o755) Nothing
-          `shouldReturn` ( ChangedFile
-                             { changedFilePath = "f",
-                               changedFileContents = ContentsChangeDiffed,
-                               changedFileMode = ModeChangeRemoved ExecutableAllowed
-                             },
-                           recorded
-                         )
+        (changed, recorded) <- diffIn dir "removed-empty" (Just 0o755) Nothing
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeRemoved ExecutableAllowed
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/removed-empty/recorded.diff" recorded)
 
     it "fails where the files do not differ, rather than record a change that is not there" $
       withSystemTempDir "patched" $ \dir ->

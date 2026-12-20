@@ -3,6 +3,7 @@
 
 module Licensure.Records.RunSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import Data.List (sort)
 import qualified Data.Text as Text
@@ -76,7 +77,7 @@ spec = do
           `shouldThrow` (== RecordsFailure (unwords [fromAbsFile outputsFile, "is not UTF-8."]))
 
   describe "runPatched" $ do
-    it "records every file of the source that the build changed from what unpacking alone left, with its diff, and makes the output directories" $
+    it "records every file of the source that the build changed from what unpacking alone left, with its diff, and makes the output directories" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -117,59 +118,59 @@ spec = do
               patchedSettingsOutputDirs = [outputDir],
               patchedSettingsOutDir = outDir
             }
-        diffs <-
-          mapM
-            (SB.readFile . (++) "test_resources/run/patched/every-file/diffs/")
-            ["c.c.diff", "d.c.diff", "e.c.diff", "f2l.diff", "l2f.diff", "link.diff"]
-        (,) <$> readRecord outDir <*> doesDirExist outputDir
-          `shouldReturn` ( ( Record
-                               { recordPatches = Just ["fix.patch"],
-                                 recordFiles =
-                                   [ ChangedFile
-                                       { changedFilePath = "a.c",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeNone
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "c.c",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeCreated ExecutableForbidden
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "d.c",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeRemoved ExecutableForbidden
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "e.c",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeCreated ExecutableForbidden
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "f2l",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeNone
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "l2f",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeNone
-                                       },
-                                     ChangedFile
-                                       { changedFilePath = "link",
-                                         changedFileContents = ContentsChangeDiffed,
-                                         changedFileMode = ModeChangeNone
-                                       }
-                                   ],
-                                 recordEditedFiles = Nothing,
-                                 recordSourceSubdir = Nothing
-                               },
-                             TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]) : diffs
-                           ),
-                           True
-                         )
+        let goldens = map ("test_resources/run/patched/every-file/diffs/" ++) ["c.c.diff", "d.c.diff", "e.c.diff", "f2l.diff", "l2f.diff", "link.diff"]
+        (record, diffs) <- readRecord outDir
+        made <- doesDirExist outputDir
+        (record, take 1 diffs, length (drop 1 diffs), made)
+          `shouldBe` ( Record
+                         { recordPatches = Just ["fix.patch"],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "a.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "c.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeCreated ExecutableForbidden
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "d.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeRemoved ExecutableForbidden
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "e.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeCreated ExecutableForbidden
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "f2l",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "l2f",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "link",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 }
+                             ],
+                           recordEditedFiles = Nothing,
+                           recordSourceSubdir = Nothing
+                         },
+                       [TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"])],
+                       length goldens,
+                       True
+                     )
+        forM_ (zip goldens (drop 1 diffs)) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
-    it "records what changed in the whole source, by paths from its top, where a hook moved the source root into a directory of it, and tells the hooks' edits from the patches' by the fingerprints around them" $
+    it "records what changed in the whole source, by paths from its top, where a hook moved the source root into a directory of it, and tells the hooks' edits from the patches' by the fingerprints around them" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -212,37 +213,36 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
-        diffs <-
-          mapM
-            (SB.readFile . (++) "test_resources/run/patched/source-root-moved-by-hook/diffs/")
-            ["sub/a.c.diff", "sub/h.c.diff", "top.c.diff"]
-        readRecord outDir
-          `shouldReturn` ( Record
-                             { recordPatches = Just ["fix.patch"],
-                               recordFiles =
-                                 [ ChangedFile
-                                     { changedFilePath = "sub/a.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     },
-                                   ChangedFile
-                                     { changedFilePath = "sub/h.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeCreated ExecutableForbidden
-                                     },
-                                   ChangedFile
-                                     { changedFilePath = "top.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     }
-                                 ],
-                               recordEditedFiles = Just ["sub/h.c", "top.c"],
-                               recordSourceSubdir = Just "sub"
-                             },
-                           diffs
-                         )
+        let goldens = map ("test_resources/run/patched/source-root-moved-by-hook/diffs/" ++) ["sub/a.c.diff", "sub/h.c.diff", "top.c.diff"]
+        (record, diffs) <- readRecord outDir
+        (record, length diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just ["fix.patch"],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "sub/a.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "sub/h.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeCreated ExecutableForbidden
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "top.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 }
+                             ],
+                           recordEditedFiles = Just ["sub/h.c", "top.c"],
+                           recordSourceSubdir = Just "sub"
+                         },
+                       length goldens
+                     )
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
-    it "records what changed in the whole source, by paths from its top, where its sourceRoot names a directory inside it" $
+    it "records what changed in the whole source, by paths from its top, where its sourceRoot names a directory inside it" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -271,24 +271,26 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
-        topDiff <- SB.readFile "test_resources/run/patched/source-root-inside/diffs/top.c.diff"
-        readRecord outDir
-          `shouldReturn` ( Record
-                             { recordPatches = Just [],
-                               recordFiles =
-                                 [ ChangedFile
-                                     { changedFilePath = "top.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     }
-                                 ],
-                               recordEditedFiles = Nothing,
-                               recordSourceSubdir = Just "sub"
-                             },
-                           [topDiff]
-                         )
+        let goldens = ["test_resources/run/patched/source-root-inside/diffs/top.c.diff"]
+        (record, diffs) <- readRecord outDir
+        (record, length diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just [],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "top.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 }
+                             ],
+                           recordEditedFiles = Nothing,
+                           recordSourceSubdir = Just "sub"
+                         },
+                       length goldens
+                     )
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
-    it "compares a source root that a hook renamed with all that unpacking alone left" $
+    it "compares a source root that a hook renamed with all that unpacking alone left" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -318,24 +320,26 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
-        aDiff <- SB.readFile "test_resources/run/patched/source-root-renamed/diffs/sub/a.c.diff"
-        readRecord outDir
-          `shouldReturn` ( Record
-                             { recordPatches = Just [],
-                               recordFiles =
-                                 [ ChangedFile
-                                     { changedFilePath = "sub/a.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     }
-                                 ],
-                               recordEditedFiles = Nothing,
-                               recordSourceSubdir = Nothing
-                             },
-                           [aDiff]
-                         )
+        let goldens = ["test_resources/run/patched/source-root-renamed/diffs/sub/a.c.diff"]
+        (record, diffs) <- readRecord outDir
+        (record, length diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just [],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "sub/a.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 }
+                             ],
+                           recordEditedFiles = Nothing,
+                           recordSourceSubdir = Nothing
+                         },
+                       length goldens
+                     )
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
-    it "leaves out what was at the top of the build before it unpacked anything, where the source root is the top of the build" $
+    it "leaves out what was at the top of the build before it unpacked anything, where the source root is the top of the build" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -364,24 +368,26 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
-        aDiff <- SB.readFile "test_resources/run/patched/source-root-at-build-top/diffs/a.c.diff"
-        readRecord outDir
-          `shouldReturn` ( Record
-                             { recordPatches = Just [],
-                               recordFiles =
-                                 [ ChangedFile
-                                     { changedFilePath = "a.c",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     }
-                                 ],
-                               recordEditedFiles = Nothing,
-                               recordSourceSubdir = Nothing
-                             },
-                           [aDiff]
-                         )
+        let goldens = ["test_resources/run/patched/source-root-at-build-top/diffs/a.c.diff"]
+        (record, diffs) <- readRecord outDir
+        (record, length diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just [],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "a.c",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 }
+                             ],
+                           recordEditedFiles = Nothing,
+                           recordSourceSubdir = Nothing
+                         },
+                       length goldens
+                     )
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
-    it "records a directory the build replaces with a symbolic link to one elsewhere as that link and the removal of what it held, and the reverse, without looking through either link" $
+    it "records a directory the build replaces with a symbolic link to one elsewhere as that link and the removal of what it held, and the reverse, without looking through either link" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -414,40 +420,39 @@ spec = do
               patchedSettingsOutputDirs = [],
               patchedSettingsOutDir = outDir
             }
-        diffs <-
-          mapM
-            (SB.readFile . (++) "test_resources/run/patched/directory-and-link-swapped/diffs/")
-            ["dir2link.diff", "dir2link/f.diff", "link2dir.diff", "link2dir/f.diff"]
-        readRecord outDir
-          `shouldReturn` ( Record
-                             { recordPatches = Just [],
-                               recordFiles =
-                                 [ ChangedFile
-                                     { changedFilePath = "dir2link",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     },
-                                   ChangedFile
-                                     { changedFilePath = "dir2link/f",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeRemoved ExecutableForbidden
-                                     },
-                                   ChangedFile
-                                     { changedFilePath = "link2dir",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeNone
-                                     },
-                                   ChangedFile
-                                     { changedFilePath = "link2dir/f",
-                                       changedFileContents = ContentsChangeDiffed,
-                                       changedFileMode = ModeChangeCreated ExecutableForbidden
-                                     }
-                                 ],
-                               recordEditedFiles = Nothing,
-                               recordSourceSubdir = Nothing
-                             },
-                           diffs
-                         )
+        let goldens = map ("test_resources/run/patched/directory-and-link-swapped/diffs/" ++) ["dir2link.diff", "dir2link/f.diff", "link2dir.diff", "link2dir/f.diff"]
+        (record, diffs) <- readRecord outDir
+        (record, length diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just [],
+                           recordFiles =
+                             [ ChangedFile
+                                 { changedFilePath = "dir2link",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "dir2link/f",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeRemoved ExecutableForbidden
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "link2dir",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeNone
+                                 },
+                               ChangedFile
+                                 { changedFilePath = "link2dir/f",
+                                   changedFileContents = ContentsChangeDiffed,
+                                   changedFileMode = ModeChangeCreated ExecutableForbidden
+                                 }
+                             ],
+                           recordEditedFiles = Nothing,
+                           recordSourceSubdir = Nothing
+                         },
+                       length goldens
+                     )
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
     it "fails on fingerprints it cannot read, naming where they are" $
       withSystemTempDir "run" $ \tmp -> do

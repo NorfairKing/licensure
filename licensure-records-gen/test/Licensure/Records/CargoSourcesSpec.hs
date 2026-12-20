@@ -3,6 +3,7 @@
 
 module Licensure.Records.CargoSourcesSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import Data.Maybe (fromMaybe)
@@ -166,7 +167,7 @@ spec = do
               "version" JSON..= (1 :: Int)
             ]
 
-    it "records how the build changed the copy of a crate that it compiles, by each file that differs from its source, whose symbolic links the copy follows, and records nothing of a copy that it did not change" $
+    it "records how the build changed the copy of a crate that it compiles, by each file that differs from its source, whose symbolic links the copy follows, and records nothing of a copy that it did not change" $ stagedGolden $ \golden ->
       withSystemTempDir "cargo-sources" $ \tmp -> do
         dir <- canonicalizePath tmp
         let store = dir </> [reldir|store|]
@@ -218,28 +219,27 @@ spec = do
                   changedFileContents = contents,
                   changedFileMode = mode
                 }
-        diffs <-
-          mapM
-            (SB.readFile . (++) "test_resources/cargo-sources/changed-copy/diffs/")
-            ["added.rs.diff", "build.sh.diff", "edited-alias.rs.diff", "linked.rs.diff", "removed.rs.diff"]
-        readRecord (records </> [reldir|registry/edited-1.0|])
-          `shouldReturn` ( Record
-                             { recordPatches = Just [],
-                               recordFiles =
-                                 [ changed "added.rs" ContentsChangeDiffed (ModeChangeCreated ExecutableForbidden),
-                                   changed "build.sh" ContentsChangeNone (ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
-                                   changed "edited-alias.rs" ContentsChangeDiffed ModeChangeNone,
-                                   changed "linked.rs" ContentsChangeDiffed ModeChangeNone,
-                                   changed "removed.rs" ContentsChangeDiffed (ModeChangeRemoved ExecutableForbidden),
-                                   changed "src/lib.rs" ContentsChangeDiffed ModeChangeNone
-                                 ],
-                               recordEditedFiles = Just ["added.rs", "build.sh", "edited-alias.rs", "linked.rs", "removed.rs", "src/lib.rs"],
-                               recordSourceSubdir = Nothing
-                             },
-                           diffs ++ [SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]]
-                         )
+        let goldens = map ("test_resources/cargo-sources/changed-copy/diffs/" ++) ["added.rs.diff", "build.sh.diff", "edited-alias.rs.diff", "linked.rs.diff", "removed.rs.diff"]
+        (record, diffs) <- readRecord (records </> [reldir|registry/edited-1.0|])
+        (record, drop (length goldens) diffs)
+          `shouldBe` ( Record
+                         { recordPatches = Just [],
+                           recordFiles =
+                             [ changed "added.rs" ContentsChangeDiffed (ModeChangeCreated ExecutableForbidden),
+                               changed "build.sh" ContentsChangeNone (ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
+                               changed "edited-alias.rs" ContentsChangeDiffed ModeChangeNone,
+                               changed "linked.rs" ContentsChangeDiffed ModeChangeNone,
+                               changed "removed.rs" ContentsChangeDiffed (ModeChangeRemoved ExecutableForbidden),
+                               changed "src/lib.rs" ContentsChangeDiffed ModeChangeNone
+                             ],
+                           recordEditedFiles = Just ["added.rs", "build.sh", "edited-alias.rs", "linked.rs", "removed.rs", "src/lib.rs"],
+                           recordSourceSubdir = Nothing
+                         },
+                       [SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]]
+                     )
         fmap fst (listDirRecurRel records)
           `shouldReturn` [[reldir|registry/|], [reldir|registry/edited-1.0/|], [reldir|registry/edited-1.0/diffs/|]]
+        forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
     it "gives no source to a crate that the build unpacked from a cargoDeps that is no directory, such as a tarball, which holds no crate to compare it with" $
       withSystemTempDir "cargo-sources" $ \tmp -> do

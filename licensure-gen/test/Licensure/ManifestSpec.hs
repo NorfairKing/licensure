@@ -8,12 +8,9 @@ import Autodocodec
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.Aeson.Types as JSON
-import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
-import qualified Data.Text as Text
-import qualified Data.Text.Encoding as TE
 import Licensure
 import Licensure.Fulfilments (VendoredNotice (..), vendoredNoticeCodec)
 import Licensure.Gen ()
@@ -123,19 +120,21 @@ spec = do
         (Map.fromList [("sold", act ("customers" :| [])), ("given", act ("customers" :| ["donors"]))])
         `shouldBe` []
 
-    -- Each line of the expected file is one problem, so that the problems are
-    -- compared as a list rather than as text that could join two of them.
+    -- Each line of the golden file is one problem.
+    -- No problem may hold a newline, so that two problems cannot read as one,
+    -- nor one as two.
     it "refuses there being no act, as nothing is distributed then" $ do
-      expected <- lines . Text.unpack . TE.decodeUtf8Lenient <$> SB.readFile "test_resources/acts-problems/no-act.txt"
-      actsProblems (Map.singleton "customers" recipients) Map.empty
-        `shouldBe` expected
+      let problems = actsProblems (Map.singleton "customers" recipients) Map.empty
+      filter (elem '\n') problems `shouldBe` []
+      pure (pureGoldenStringFile "test_resources/acts-problems/no-act.txt" (unlines problems))
 
     it "refuses an act giving to an audience there is not, and an audience no act gives to, as a misspelling makes both" $ do
-      expected <- lines . Text.unpack . TE.decodeUtf8Lenient <$> SB.readFile "test_resources/acts-problems/misspelt-audience.txt"
-      actsProblems
-        (Map.fromList [("customers", recipients), ("donors", recipients)])
-        (Map.singleton "sold" (act ("customers" :| ["costumers"])))
-        `shouldBe` expected
+      let problems =
+            actsProblems
+              (Map.fromList [("customers", recipients), ("donors", recipients)])
+              (Map.singleton "sold" (act ("customers" :| ["costumers"])))
+      filter (elem '\n') problems `shouldBe` []
+      pure (pureGoldenStringFile "test_resources/acts-problems/misspelt-audience.txt" (unlines problems))
 
   describe "Manifest" $ do
     it "reads back any value it writes" $
