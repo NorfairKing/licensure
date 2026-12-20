@@ -510,7 +510,7 @@ builds, says why each part owes what it owes, for whoever reviews it:
 ```
 
 with `<owed>` being
-`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
+`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "laterVersions", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
 
 - `use`: how it ends up in what is distributed, as the keys of
   `licenses.json` name it.
@@ -529,7 +529,9 @@ with `<owed>` being
   audience that is owed anything, such as `notice` or `source`.
 - `changes`: the records of how its source was changed before it was built,
   of those that list a file changed.
-- `vendored`: the code of other projects it compiles in, with what each owes.
+- `vendored`: the code of other projects it compiles in, with the later
+  versions of its licenses whose obligations it owes, as for the part, and
+  what each owes.
 - `overridden`: what an entry decided rather than licensure derived, with the
   entry's reason where it gives one.
 
@@ -575,7 +577,8 @@ of a copy.
   Where the other licenses in the whole permit only a later one, as Apache
   2.0 permits the GPL 3 and not the GPL 2, it owes what that later version
   asks, such as the GPL 3's installation information for a consumer product,
-  and `obligations.json` lists that version in its `laterVersions`.
+  and `obligations.json` lists that version in its `laterVersions`, or in
+  those of the code of others a part holds.
 
 ## What a pass depends on
 

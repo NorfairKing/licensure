@@ -110,6 +110,9 @@ owedPartCodec =
 data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,
     owedVendoredLicenses :: ![LicenseName],
+    -- | The later versions of its licenses whose obligations it owes, as for
+    -- a part.
+    owedVendoredLaterVersions :: ![LicenseName],
     -- | What it obliges us to towards each audience that is owed anything.
     owedVendoredOwedTo :: !(Map AudienceName [Obligation])
   }
@@ -129,6 +132,7 @@ owedVendoredCodec =
     OwedVendored
       <$> requiredField "name" "Name" .= owedVendoredName
       <*> requiredField "licenses" "The licenses it is used under" .= owedVendoredLicenses
+      <*> optionalFieldWithOmittedDefault "laterVersions" [] "The later versions of its licenses whose obligations it owes, because the whole it is part of may be offered only under them" .= owedVendoredLaterVersions
       <*> optionalFieldWithOmittedDefaultWith "owedTo" (textKeysCodec AudienceName unAudienceName codec) mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
 
 data Overridden = Overridden

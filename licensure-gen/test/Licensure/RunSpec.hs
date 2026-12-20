@@ -1006,6 +1006,7 @@ spec = do
                         [ OwedVendored
                             { owedVendoredName = "Lua",
                               owedVendoredLicenses = [LicenseNameMIT],
+                              owedVendoredLaterVersions = [],
                               owedVendoredOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice]
                             }
                         ],
@@ -1182,6 +1183,7 @@ spec = do
                         [ OwedVendored
                             { owedVendoredName = "Lua",
                               owedVendoredLicenses = [LicenseNameMIT],
+                              owedVendoredLaterVersions = [],
                               owedVendoredOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice]
                             }
                         ],

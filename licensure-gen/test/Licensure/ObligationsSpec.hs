@@ -68,7 +68,7 @@ spec = do
                   owedPartSources = [],
                   owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                   owedPartChanges = [],
-                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                  owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                   owedPartLaterVersions = [],
                   owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                 },
@@ -83,7 +83,7 @@ spec = do
                   owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
                   owedPartOwedTo = Map.fromList [("self-hosters", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
-                  owedPartVendored = [],
+                  owedPartVendored = [OwedVendored "gnulib" [LicenseNameLGPL21OrLater] [LicenseNameLGPL3Only] (Map.singleton "users" [ObligationShown ShownNotice])],
                   owedPartLaterVersions = [LicenseNameLGPL3Only],
                   owedPartOverridden = [Overridden OverriddenWhatObligationsSource (Just "The source is offered in writing.")]
                 },

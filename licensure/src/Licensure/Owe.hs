@@ -872,7 +872,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
                                       owedPartSources = packageSources package,
                                       owedPartOwedTo = owed,
                                       owedPartChanges = changedRecords inputs package,
-                                      owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                                      owedPartVendored = [owedVendored versions (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
                                       owedPartOverridden = overriddenBy override
                                     },
                               listedWholeUnder =
@@ -1118,7 +1118,7 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
                                     owedPartSources = packageSources package,
                                     owedPartOwedTo = Map.empty,
                                     owedPartChanges = changedRecords inputs package,
-                                    owedPartVendored = [owedVendored (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
+                                    owedPartVendored = [owedVendored versions (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
                                     owedPartLaterVersions = [],
                                     owedPartOverridden = overriddenBy override
                                   },
@@ -1166,11 +1166,12 @@ heldForm object scripts = case (object, scripts) of
   (ObjectCodeNone, ScriptsHeld) -> FormSource
   (ObjectCodeNone, ScriptsNone) -> FormObject
 
-owedVendored :: VendoredCode -> Map AudienceName [Obligation] -> OwedVendored
-owedVendored code owed =
+owedVendored :: Map LicenseName LicenseName -> VendoredCode -> Map AudienceName [Obligation] -> OwedVendored
+owedVendored versions code owed =
   OwedVendored
     { owedVendoredName = vendoredCodeName code,
       owedVendoredLicenses = vendoredCodeLicenses code,
+      owedVendoredLaterVersions = laterVersions versions (vendoredCodeLicenses code),
       owedVendoredOwedTo = owed
     }
 
