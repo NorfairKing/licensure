@@ -159,6 +159,26 @@ spec = do
           }
         `shouldBe` [vendored "lua-src", vendored "behind-src", vendored "app-src", (vendored "scripted-src") {metadataPackageTargetKinds = [["lib"], ["custom-build"]]}]
 
+  describe "comparedCrates" $
+    it "keeps the crates of a Rust package where each has a source, and none where a crate compiled in or one of build scripts has none" $
+      let unresolved = (crate "unresolved" "unresolved" (Just "MIT") [["lib"]] Nothing) {metadataPackageOrigin = registry}
+          compared :: [MetadataPackage] -> [MetadataPackage] -> Maybe ([MetadataPackage], [MetadataPackage])
+          compared compiled ofBuildScripts =
+            fmap
+              (\crates -> (cratesCompiled crates, cratesOfBuildScripts crates))
+              ( comparedCrates
+                  Crates
+                    { cratesCompiled = compiled,
+                      cratesOfBuildScripts = ofBuildScripts
+                    }
+              )
+       in [ compared [vendored "a"] [vendored "b"],
+            compared [] [],
+            compared [vendored "a", unresolved] [],
+            compared [vendored "a"] [unresolved]
+          ]
+            `shouldBe` [Just ([vendored "a"], [vendored "b"]), Just ([], []), Nothing, Nothing]
+
   describe "withCrates" $ do
     let rust =
           Package

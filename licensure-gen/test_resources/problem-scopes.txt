@@ -43,6 +43,7 @@ OweProblemUndecided: ScopeAct
 OweProblemUndecided: ScopeAct
 OweProblemBuildScriptUndecided: ScopeAct
 OweProblemCrateSourceUnresolved: ScopeAct
+OweProblemCratesUncompared: ScopeAct
 OweProblemMembersDiffer: ScopeAct
 OweProblemNoForeignSource: ScopeAct
 OweProblemNoCabalFile: ScopeAct

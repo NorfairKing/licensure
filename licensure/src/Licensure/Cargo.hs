@@ -12,6 +12,7 @@ module Licensure.Cargo
     compiledCrates,
     buildScriptCrates,
     Crates (..),
+    comparedCrates,
     withCrates,
   )
 where
@@ -187,6 +188,17 @@ data Crates = Crates
     -- compile files of into what it builds.
     cratesOfBuildScripts :: ![MetadataPackage]
   }
+
+-- | The vendored crates of a Rust package, where licensure found the source
+-- of every one of them.
+-- licensure's build finds the source of a crate only where it can compare
+-- that with the copy the build compiles, so a crate without one may have
+-- been changed in ways nothing records.
+comparedCrates :: Crates -> Maybe Crates
+comparedCrates crates =
+  if all (isJust . metadataPackageSource) (cratesCompiled crates ++ cratesOfBuildScripts crates)
+    then Just crates
+    else Nothing
 
 -- | The packages found, plus a package for each crate of a Rust package, by
 -- the key of that package, which it then links against.

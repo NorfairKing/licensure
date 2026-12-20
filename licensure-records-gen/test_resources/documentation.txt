@@ -98,9 +98,6 @@
     [34mThe cargoDeps of the package, as nixpkgs' buildRustPackage sets it[m
     option: [37m--cargo-deps[m [33mPATH[m
     
-    [34mThe cargoVendorDir of the package, as crane sets it[m
-    option: [37m--cargo-vendor-dir[m [33mPATH[m
-    
     [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
     option: [37m--out-dir[m [33mDIRECTORY_PATH[m
     env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
@@ -218,7 +215,6 @@
       [37m--cargo-build-flags[m               [34mThe cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it[m                                             
       [37m--build-top[m                       [34mThe top of the build[m                                                                                                 
       [37m--cargo-deps[m                      [34mThe cargoDeps of the package, as nixpkgs' buildRustPackage sets it[m                                                   
-      [37m--cargo-vendor-dir[m                [34mThe cargoVendorDir of the package, as crane sets it[m                                                                  
       [37m--out-dir[m                         [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
   [35mboot[m [34mLay out the boot libraries of a GHC, their sources and the records of how its build changes them.[m
       [37m--ghc-dir[m      [34mThe GHC, whose package database lists its boot libraries[m                                             

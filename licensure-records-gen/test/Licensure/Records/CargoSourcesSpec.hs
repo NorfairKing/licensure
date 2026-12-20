@@ -112,7 +112,7 @@ spec = do
         `shouldBe` ["--features=a", "--features=b"]
 
   describe "withCrateSources" $ do
-    it "takes the source of a crate in the copy of cargoDeps at the top of the build, or named as one in it, to be where cargoDeps links it to, and that of a crate of the package or of one in the store to be itself" $
+    it "takes the source of a crate in the copy of cargoDeps at the top of the build to be where cargoDeps links it to, and that of a crate in the store to be itself, and gives none to any other crate, even where cargoDeps holds one of its name" $
       withSystemTempDir "cargo-sources" $ \tmp -> do
         dir <- canonicalizePath tmp
         let store = dir </> [reldir|store|]
@@ -145,8 +145,7 @@ spec = do
           CargoLayout
             { cargoLayoutStoreDir = StoreDir (text store),
               cargoLayoutBuildTop = text buildTop,
-              cargoLayoutCargoDeps = Just (text deps),
-              cargoLayoutCargoVendorDir = Nothing
+              cargoLayoutCargoDeps = Just (text deps)
             }
           (dir </> [reldir|records|])
           ( JSON.object
@@ -158,7 +157,7 @@ spec = do
             [ "packages"
                 JSON..= [ withSource "crate" vendoredManifest (JSON.String (text crate)),
                           withSource "inner" innerManifest (JSON.String (text (crate </> [reldir|inner|]))),
-                          withSource "fetched" fetchedManifest (JSON.String (text crate)),
+                          withSource "fetched" fetchedManifest JSON.Null,
                           withSource "own" ownManifest JSON.Null,
                           withSource "in-store" storeManifest (JSON.String (text other)),
                           unnamed,
@@ -213,8 +212,7 @@ spec = do
           CargoLayout
             { cargoLayoutStoreDir = StoreDir (text store),
               cargoLayoutBuildTop = text buildTop,
-              cargoLayoutCargoDeps = Just (text deps),
-              cargoLayoutCargoVendorDir = Nothing
+              cargoLayoutCargoDeps = Just (text deps)
             }
           records
           (JSON.object ["packages" JSON..= [package "edited" editedCopy, package "untouched" untouchedCopy]])
@@ -256,35 +254,27 @@ spec = do
         fmap fst (listDirRecurRel records)
           `shouldReturn` [[reldir|registry/|], [reldir|registry/edited-1.0/|], [reldir|registry/edited-1.0/diffs/|]]
 
-    it "takes the source of a crate to be where crane's vendor directory links its name to, and takes nothing at the top of the build for a copy of cargoDeps where that is no directory" $
+    it "gives no source to a crate that the build unpacked from a cargoDeps that is no directory, such as a tarball, which holds no crate to compare it with" $
       withSystemTempDir "cargo-sources" $ \tmp -> do
         dir <- canonicalizePath tmp
         let store = dir </> [reldir|store|]
-        let crate = store </> [reldir|00000000000000000000000000000000-crate-1.0|]
-        let vendorDir = store </> [reldir|22222222222222222222222222222222-vendor-cargo-deps|]
         let tarball = store </> [relfile|33333333333333333333333333333333-cargo-deps.tar.gz|]
-        ensureDir crate
-        ensureDir vendorDir
-        createDirLink crate (vendorDir </> [reldir|crate-1.0|])
+        let unpacked = dir </> [reldir|build/cargo-deps.tar.gz/crate-1.0|]
+        ensureDir store
+        ensureDir unpacked
         SB.writeFile (fromAbsFile tarball) ""
         let text :: Path Abs t -> Text
             text = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
-        let manifest = text (dir </> [relfile|build/cargo-deps.tar.gz/crate-1.0/Cargo.toml|])
-        let withSrc :: Maybe JSON.Value -> JSON.Value
-            withSrc src = JSON.object ["packages" JSON..= [JSON.object (("manifest_path" JSON..= manifest) : maybe [] (\value -> ["src" JSON..= value, "changes" JSON..= JSON.Null]) src)]]
-        let layout =
-              CargoLayout
-                { cargoLayoutStoreDir = StoreDir (text store),
-                  cargoLayoutBuildTop = text (dir </> [reldir|build|]),
-                  cargoLayoutCargoDeps = Nothing,
-                  cargoLayoutCargoVendorDir = Nothing
-                }
-        mapM
-          (\cargoLayout -> withCrateSources cargoLayout (dir </> [reldir|records|]) (withSrc Nothing))
-          [ layout {cargoLayoutCargoVendorDir = Just (text vendorDir)},
-            layout {cargoLayoutCargoDeps = Just (text tarball)}
-          ]
-          `shouldReturn` [withSrc (Just (JSON.String (text crate))), withSrc (Just JSON.Null)]
+        let manifest = text (unpacked </> [relfile|Cargo.toml|])
+        withCrateSources
+          CargoLayout
+            { cargoLayoutStoreDir = StoreDir (text store),
+              cargoLayoutBuildTop = text (dir </> [reldir|build|]),
+              cargoLayoutCargoDeps = Just (text tarball)
+            }
+          (dir </> [reldir|records|])
+          (JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= manifest]]])
+          `shouldReturn` JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= manifest, "src" JSON..= JSON.Null, "changes" JSON..= JSON.Null]]]
 
     it "leaves what is not cargo metadata with packages as it is" $
       withSystemTempDir "cargo-sources" $ \tmp -> do
@@ -292,21 +282,19 @@ spec = do
               CargoLayout
                 { cargoLayoutStoreDir = StoreDir (Text.pack (fromAbsDir tmp)),
                   cargoLayoutBuildTop = Text.pack (fromAbsDir tmp),
-                  cargoLayoutCargoDeps = Nothing,
-                  cargoLayoutCargoVendorDir = Nothing
+                  cargoLayoutCargoDeps = Nothing
                 }
         let notMetadata = [JSON.String "metadata", JSON.object ["version" JSON..= (1 :: Int)], JSON.object ["packages" JSON..= JSON.Null]]
         mapM (withCrateSources layout tmp) notMetadata `shouldReturn` notMetadata
 
-    it "fails on a vendor directory whose path is not absolute, as no path in the store is" $
+    it "fails on a cargoDeps whose path is not absolute, as no path in the store is" $
       withSystemTempDir "cargo-sources" $ \tmp ->
         withCrateSources
           CargoLayout
             { cargoLayoutStoreDir = StoreDir (Text.pack (fromAbsDir tmp)),
               cargoLayoutBuildTop = Text.pack (fromAbsDir tmp),
-              cargoLayoutCargoDeps = Nothing,
-              cargoLayoutCargoVendorDir = Just "vendor"
+              cargoLayoutCargoDeps = Just "vendor"
             }
           tmp
           (JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= ("/build/crate-1.0/Cargo.toml" :: Text)]]])
-          `shouldThrow` (== userError "licensure-records: the vendored path vendor/crate-1.0 is not absolute.")
+          `shouldThrow` (== userError "licensure-records: the vendored path vendor is not absolute.")

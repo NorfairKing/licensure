@@ -114,6 +114,16 @@ spec resultsDir modificationDate = do
     [null (owedPartChanges part) | part <- parts, owedPartName part == "memchr"]
       `shouldBe` [False]
 
+  it "lists the crate that a Rust program vendors as a directory, unchanged" $ do
+    parts <- obligationsAt [relfile|cargo-deps-directory/obligations.json|]
+    [(owedPartName part, null (owedPartChanges part)) | part <- parts, owedPartName part == "memchr"]
+      `shouldBe` [("memchr", True)]
+
+  it "lists a Rust program with no vendored crates whatever form its cargoDeps takes" $ do
+    parts <- obligationsAt [relfile|cargo-deps-none/obligations.json|]
+    [owedPartName part | part <- parts, owedPartName part == "featured"]
+      `shouldBe` ["featured"]
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
@@ -366,7 +376,15 @@ spec resultsDir modificationDate = do
             ]
           ),
           ("stale-extra-root", ["acts.release.extraRoots"]),
-          ("use-none-in-closure", ["tool: its use is overridden as none, but its outputs are in the runtime closure of what is distributed"])
+          ("use-none-in-closure", ["tool: its use is overridden as none, but its outputs are in the runtime closure of what is distributed"]),
+          ( "cargo-deps-tarball",
+            [ "ripgrep: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources",
+              -- licensure leaves out every crate of ripgrep, which the entry
+              -- shared with the passing checks of ripgrep is about.
+              "pcre2-sys: it is overridden, but no package or extra part of that name is found any more"
+            ]
+          ),
+          ("cargo-deps-moved", ["vendoring: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources"])
         ]
   describe "failures" $ do
     -- So that the outcome of a failure that nix keeps under another name, or

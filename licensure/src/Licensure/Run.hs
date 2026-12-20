@@ -36,6 +36,7 @@ import Control.Exception (Exception, handle, throwIO, try)
 import Control.Monad (filterM, forM, (>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.Either (partitionEithers)
 import Data.List (sortOn)
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
@@ -228,7 +229,7 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
   boots <- mapM (readBoot (manifestPackages readManifest)) (manifestGhcs readManifest)
   directUnits <- readDirectUnits readManifest
-  crates <- forM metadatas $ \(key, metadata) -> do
+  found <- forM metadatas $ \(key, metadata) -> do
     -- A crate that only build scripts depend on can only be compiled in
     -- through the foreign files a build script compiles, so only one that
     -- holds some, or whose source cannot be looked in, can be.
@@ -240,6 +241,9 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
             cratesOfBuildScripts = ofBuildScripts
           }
       )
+  -- A Rust package with a crate licensure cannot compare is reported, rather
+  -- than any of its crates.
+  let (uncompared, crates) = partitionEithers [maybe (Left key) (Right . (,) key) (comparedCrates ofKey) | (key, ofKey) <- found]
   withSubdirs <- withSourceSubdirs (manifestPackages readManifest)
   let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates crates withSubdirs)}
   let buildScripts =
@@ -249,7 +253,7 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
             crate <- filter (any ("custom-build" `elem`) . metadataPackageTargetKinds) (cratesCompiled ofKey) ++ cratesOfBuildScripts ofKey,
             Just source <- [metadataPackageSource crate]
           ]
-  inputs <- gatherOweInputs manifest buildScripts sourcesDir closure scan
+  inputs <- gatherOweInputs manifest buildScripts (Set.fromList uncompared) sourcesDir closure scan
   ofActs <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
     closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
     generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
@@ -435,9 +439,10 @@ data StoreScan = StoreScan
 -- boot package compiles besides Haskell, as the directory of its source that
 -- its build builds says, the foreign files of each crate whose files a build
 -- script can compile in, the names of the files at the root of every source,
--- and which files each record of changes lists.
-gatherOweInputs :: Manifest -> Set StorePath -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
-gatherOweInputs manifest buildScripts sourcesDir closure scan = do
+-- and which files each record of changes lists, with the Rust packages
+-- given whose crates licensure could not compare.
+gatherOweInputs :: Manifest -> Set StorePath -> Set PackageKey -> Path Abs Dir -> [StorePath] -> StoreScan -> IO OweInputs
+gatherOweInputs manifest buildScripts cratesUncompared sourcesDir closure scan = do
   let sourcesOf :: PackageKind -> Set StorePath
       sourcesOf kind = Set.fromList [source | package <- manifestPackages manifest, packageKind package == kind, Just source <- [packageSource package]]
   let inClosure = Set.fromList closure
@@ -496,7 +501,8 @@ gatherOweInputs manifest buildScripts sourcesDir closure scan = do
         oweInputsScripts = storeScanScripts scan,
         oweInputsForeignSources = Map.fromList (haskellSources ++ crateSources),
         oweInputsRootFiles = Map.fromList rootFiles,
-        oweInputsChanged = Map.fromList changed
+        oweInputsChanged = Map.fromList changed,
+        oweInputsCratesUncompared = cratesUncompared
       }
 
 -- | The packages, each with the directory inside its source that its build

@@ -232,7 +232,7 @@ spec = do
                   storeScanObject = Set.singleton (StorePath "/nix/store/h-o"),
                   storeScanScripts = Set.singleton (StorePath "/nix/store/h-s")
                 }
-        inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) sourcesDir [StorePath "/nix/store/h-x"] scan
+        inputs <- gatherOweInputs manifest (Set.singleton (StorePath (storePathOf crateWithBuildScript))) Set.empty sourcesDir [StorePath "/nix/store/h-x"] scan
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [StorePath "/nix/store/h-x"],
@@ -266,7 +266,8 @@ spec = do
                     (StorePath (storePathOf crateWithBuildScript), ["Cargo.toml", "LICENSE-MIT"]),
                     (StorePath (storePathOf crateWithout), ["Cargo.toml", "l.c"])
                   ],
-              oweInputsChanged = Map.singleton (StorePath (storePathOf changedRecord)) ["cbits/a.c"]
+              oweInputsChanged = Map.singleton (StorePath (storePathOf changedRecord)) ["cbits/a.c"],
+              oweInputsCratesUncompared = Set.empty
             }
 
       it "reads as foreign the headers, templates, Objective-C, CUDA, Fortran and preprocessed assembly that a build script can compile" $ \tmp -> do
@@ -312,7 +313,7 @@ spec = do
                   storeScanObject = Set.empty,
                   storeScanScripts = Set.empty
                 }
-        inputs <- gatherOweInputs manifest (Set.singleton source) sourcesDir [] scan
+        inputs <- gatherOweInputs manifest (Set.singleton source) Set.empty sourcesDir [] scan
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [],
@@ -323,7 +324,8 @@ spec = do
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (SourcePath . Text.append "csrc/" . Text.pack) names)),
               oweInputsRootFiles = Map.singleton source [],
-              oweInputsChanged = Map.empty
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
             }
 
       it "reads the foreign files of a Haskell package from the cabal file of the directory inside its source that its build builds, apart from those of another package built from the root of the same source" $ \tmp -> do
@@ -365,7 +367,7 @@ spec = do
                   storeScanObject = Set.empty,
                   storeScanScripts = Set.empty
                 }
-        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package "root" Nothing, package "sub" (Just "sub")]} Set.empty sourcesDir [] scan
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package "root" Nothing, package "sub" (Just "sub")]} Set.empty Set.empty sourcesDir [] scan
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [],
@@ -380,7 +382,8 @@ spec = do
                     (StorePath "/nix/store/h-mono-src/sub", ForeignSourceFiles ["cbits/zlib.c"])
                   ],
               oweInputsRootFiles = Map.singleton (StorePath "/nix/store/h-mono-src") ["root.cabal"],
-              oweInputsChanged = Map.empty
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
             }
 
       it "reads the foreign files of a Haskell package from the directory inside its source that its build builds, where its source is a directory that holds that directory alone, which is copied as it is" $ \tmp -> do
@@ -424,7 +427,7 @@ spec = do
                   storeScanObject = Set.empty,
                   storeScanScripts = Set.empty
                 }
-        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package]} Set.empty sourcesDir [] scan
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package]} Set.empty Set.empty sourcesDir [] scan
         inputs
           `shouldBe` OweInputs
             { oweInputsClosure = [],
@@ -435,7 +438,8 @@ spec = do
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.singleton built (ForeignSourceFiles ["cbits/my.c"]),
               oweInputsRootFiles = Map.singleton source [],
-              oweInputsChanged = Map.empty
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
             }
 
     describe "withSourceSubdirs" $
@@ -933,13 +937,12 @@ spec = do
                     crate "lua-src" [["lib"]] luaSrc,
                     crate "cc" [["lib"]] cc,
                     crate "pkg-config" [["lib"]] pkgConfig,
-                    (crate "unresolved-src" [["lib"]] cc) {metadataPackageSource = Nothing},
                     crate "missing-src" [["lib"]] (tmp </> [reldir|store/h-missing-src|])
                   ],
                 metadataWorkspaceMembers = ["app"],
                 metadataNodes =
                   [ MetadataNode "app" [MetadataDep "mlua-sys" [Nothing]],
-                    MetadataNode "mlua-sys" [MetadataDep "lua-src" [Just "build"], MetadataDep "pkg-config" [Just "build"], MetadataDep "unresolved-src" [Just "build"], MetadataDep "missing-src" [Just "build"]],
+                    MetadataNode "mlua-sys" [MetadataDep "lua-src" [Just "build"], MetadataDep "pkg-config" [Just "build"], MetadataDep "missing-src" [Just "build"]],
                     MetadataNode "lua-src" [MetadataDep "cc" [Nothing]]
                   ]
               }
@@ -1002,12 +1005,94 @@ spec = do
                             ( unlines
                                 [ "lua-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
                                   "cc: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
-                                  "unresolved-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
                                   "missing-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why."
                                 ]
                             )
                             . renderLicensureFailure
                         )
+
+      it "reports a Rust package with a vendored crate whose source licensure's build did not find, rather than any of its crates" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let crate :: Text -> Maybe StorePath -> MetadataPackage
+            crate crateId source =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = PartName crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just "MIT",
+                  metadataPackageTargetKinds = [["lib"]],
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
+                  metadataPackageSource = source,
+                  metadataPackageChanges = Nothing
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "compared" (Just (StorePath (Text.pack (fromAbsDir (tmp </> [reldir|store/h-compared|]))))),
+                    crate "uncompared" Nothing
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes = [MetadataNode "app" [MetadataDep "compared" [Nothing], MetadataDep "uncompared" [Nothing]]]
+              }
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = ["app"],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = ["app"],
+                          actExtraRoots = [],
+                          actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                          actGenerated = Nothing
+                        },
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "app",
+                          packageName = "app",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ],
+                  manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
+                  manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+                }
+        let closureFile = tmp </> [relfile|closure|]
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-app-1\n"
+        let emptyFile = tmp </> [relfile|empty|]
+        SB.writeFile (fromAbsFile emptyFile) ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePaths closureFile
+        writeObligations
+          []
+          manifest
+          sourcesDir
+          (tmp </> [relfile|obligations.json|])
+          closure
+          scan
+          `shouldThrow` (== LicensureFailureObligations [] [OweProblemCratesUncompared "app"])
 
       it "lists a crate that only a build script depends on as an entry says it is used" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]

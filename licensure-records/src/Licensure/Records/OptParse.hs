@@ -222,7 +222,6 @@ data CargoSourcesSettings = CargoSourcesSettings
     cargoSourcesSettingsBuildFlags :: ![Text],
     cargoSourcesSettingsBuildTop :: !Text,
     cargoSourcesSettingsCargoDeps :: !(Maybe Text),
-    cargoSourcesSettingsCargoVendorDir :: !(Maybe Text),
     cargoSourcesSettingsOutDir :: !(Path Abs Dir)
   }
 
@@ -258,15 +257,6 @@ parseCargoSourcesSettings = do
           long "cargo-deps",
           metavar "PATH"
         ]
-  cargoVendorDir <-
-    optional $
-      setting
-        [ help "The cargoVendorDir of the package, as crane sets it",
-          reader str,
-          option,
-          long "cargo-vendor-dir",
-          metavar "PATH"
-        ]
   outDir <-
     directoryPathSetting
       [ help "Where to write what cargo metadata says, with the source of each crate, and the records of how the build changed them",
@@ -282,7 +272,6 @@ parseCargoSourcesSettings = do
         cargoSourcesSettingsBuildFlags = buildFlags,
         cargoSourcesSettingsBuildTop = buildTop,
         cargoSourcesSettingsCargoDeps = cargoDeps,
-        cargoSourcesSettingsCargoVendorDir = cargoVendorDir,
         cargoSourcesSettingsOutDir = outDir
       }
 

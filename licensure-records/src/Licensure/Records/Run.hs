@@ -193,8 +193,7 @@ runCargoSources settings = do
           CargoLayout
             { cargoLayoutStoreDir = defaultStoreDir,
               cargoLayoutBuildTop = cargoSourcesSettingsBuildTop settings,
-              cargoLayoutCargoDeps = cargoSourcesSettingsCargoDeps settings,
-              cargoLayoutCargoVendorDir = cargoSourcesSettingsCargoVendorDir settings
+              cargoLayoutCargoDeps = cargoSourcesSettingsCargoDeps settings
             }
           (outDir </> [reldir|crates|])
           metadata

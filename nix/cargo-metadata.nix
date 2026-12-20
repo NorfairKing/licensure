@@ -27,7 +27,6 @@ let
       cargo-extra-args = setTo (attrs.cargoExtraArgs or null);
       cargo-build-flags = setTo (attrs.cargoBuildFlags or null);
       cargo-deps = if attrs ? cargoDeps && attrs.cargoDeps != null then "${attrs.cargoDeps}" else null;
-      cargo-vendor-dir = if attrs ? cargoVendorDir && attrs.cargoVendorDir != null then "${attrs.cargoVendorDir}" else null;
     };
 
   # [tag:OverrideOut] Overriding a package given by one of its outputs, such
