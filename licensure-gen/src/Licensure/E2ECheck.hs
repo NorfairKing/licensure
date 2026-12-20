@@ -42,22 +42,48 @@ spec resultsDir modificationDate = do
           Left err -> expectationFailure (renderReadLicensesError err)
           Right licenses -> pure licenses
 
+  -- The hash of a store path changes with anything that goes into building
+  -- it, so only the name after it is compared.
+  let withoutStoreHashes :: Part -> Part
+      withoutStoreHashes part = part {partSources = map (Text.drop 1 . snd . Text.breakOn "-") (partSources part)}
+
   describe "sections" $ do
     it "lists each part in the section of how it is used" $ do
       licenses <- licensesAt [relfile|sections/licenses.json|]
       ( map partName (licensesStatic licenses),
         map partName (licensesDynamic licenses),
-        "tool" `elem` map partName (licensesShipped licenses)
+        map partName (licensesShipped licenses),
+        map partName (licensesEmbedded licenses)
         )
-        `shouldBe` (["gcc", "libstatic"], ["glibc", "libdynamic"], True)
+        `shouldBe` (["gcc", "libstatic"], ["glibc", "libdynamic"], ["libidn2", "libunistring", "tool", "xgcc"], [])
 
     it "lists the sources of a part shipped under the GPL" $ do
       licenses <- licensesAt [relfile|sections/licenses.json|]
-      [null (partSources part) | part <- licensesShipped licenses, partName part == "tool"] `shouldBe` [False]
+      [withoutStoreHashes part | part <- licensesShipped licenses, partName part == "tool"]
+        `shouldBe` [ Part
+                       { partName = "tool",
+                         partVersion = "3.0",
+                         partLicenses = [LicenseNameGPL3Only],
+                         partText = Just "tool is free software under the GPL 3.\n",
+                         partVendored = [],
+                         partSources = ["tool"],
+                         partChanges = Nothing
+                       }
+                   ]
 
     it "lists the license text of a part compiled in" $ do
       licenses <- licensesAt [relfile|sections/licenses.json|]
-      [fmap (Text.isPrefixOf "Copyright (c) 2026 Static Author") (partText part) | part <- licensesStatic licenses, partName part == "libstatic"] `shouldBe` [Just True]
+      [part | part <- licensesStatic licenses, partName part == "libstatic"]
+        `shouldBe` [ Part
+                       { partName = "libstatic",
+                         partVersion = "1.0",
+                         partLicenses = [LicenseNameMIT],
+                         partText = Just "Copyright (c) 2026 Static Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n",
+                         partVendored = [],
+                         partSources = [],
+                         partChanges = Nothing
+                       }
+                   ]
 
     it "lists nothing of ours" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
@@ -88,7 +114,17 @@ spec resultsDir modificationDate = do
 
   it "looks for the license files of a package found both as what is linked against and as a tool" $ do
     licenses <- licensesAt [relfile|linked-and-tool/licenses.json|]
-    [fmap (Text.isPrefixOf "libdynamic is free software") (partText part) | part <- licensesDynamic licenses, partName part == "libdynamic"] `shouldBe` [Just True]
+    [withoutStoreHashes part | part <- licensesDynamic licenses, partName part == "libdynamic"]
+      `shouldBe` [ Part
+                     { partName = "libdynamic",
+                       partVersion = "2.0",
+                       partLicenses = [LicenseNameLGPL21Only],
+                       partText = Just "libdynamic is free software under the LGPL 2.1.\n",
+                       partVendored = [],
+                       partSources = ["libdynamic"],
+                       partChanges = Nothing
+                     }
+                 ]
 
   describe "modified-by-hooks" $ do
     it "names a file the build creates empty, which diff shows nothing of" $ do
@@ -201,7 +237,17 @@ spec resultsDir modificationDate = do
 
   it "takes licensure's entry of a part for what a user's entry for it does not say" $ do
     licenses <- licensesAt [relfile|known-use/licenses.json|]
-    [fmap (Text.isPrefixOf "Copyright (c) 2026 Static Author") (partText part) | part <- licensesStatic licenses, partName part == "generator"] `shouldBe` [Just True]
+    [part | part <- licensesStatic licenses, partName part == "generator"]
+      `shouldBe` [ Part
+                     { partName = "generator",
+                       partVersion = "1.0",
+                       partLicenses = [LicenseNameMIT],
+                       partText = Just "Copyright (c) 2026 Static Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n",
+                       partVendored = [],
+                       partSources = [],
+                       partChanges = Nothing
+                     }
+                 ]
 
   it "lists nothing that an override says is not used" $ do
     parts <- obligationsAt [relfile|use/obligations.json|]
@@ -219,8 +265,8 @@ spec resultsDir modificationDate = do
 
     it "has a program of ours owe what its own license asks" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]
-      [(owedPartUse part, owedPartLicenses part, any (elem (ObligationShown ShownNotice)) (owedPartOwedTo part)) | part <- parts, owedPartName part == "haskell-app"]
-        `shouldBe` [(SectionShipped, [LicenseNameMIT], True)]
+      [(owedPartUse part, owedPartLicenses part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "haskell-app"]
+        `shouldBe` [(SectionShipped, [LicenseNameMIT], [("users", [ObligationShown ShownNotice])])]
 
   describe "forms" $ do
     it "takes what is shipped as ELF files to be in object form, owing its source under the GPL" $ do
@@ -240,7 +286,7 @@ spec resultsDir modificationDate = do
 
   it "passes the example of the README, listing GCC's runtime it compiles in" $ do
     licenses <- licensesAt [relfile|readme-example/licenses.json|]
-    "gcc" `elem` map partName (licensesStatic licenses) `shouldBe` True
+    map partName (licensesStatic licenses) `shouldBe` ["gcc"]
 
   describe "acts" $ do
     it "walks each act from what it gives and its own extra roots alone" $ do
@@ -267,10 +313,8 @@ spec resultsDir modificationDate = do
 
     it "refuses what only one act cannot do, naming that act alone" $ do
       logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable.log|]))
-      ( "binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable." `Text.isInfixOf` logged,
-        "source: " `Text.isInfixOf` logged
-        )
-        `shouldBe` (True, False)
+      filter (not . Text.null) (Text.lines logged)
+        `shouldBe` ["binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable."]
 
   -- Each fixture lists every problem it reports, in order, so that a fixture
   -- that also fails for another reason does not pass.
