@@ -192,7 +192,7 @@ parsePatchedSettings = do
   outputDirs <-
     many $
       directoryPathSetting
-        [ help "An output of the build to create, as Nix requires; the record goes to --out-dir",
+        [ help "An output of the build, which Nix requires to exist, left empty but for the one the record goes to, --out-dir",
           option,
           long "output-dir",
           metavar "DIR"

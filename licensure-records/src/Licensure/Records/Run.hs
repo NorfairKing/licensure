@@ -16,7 +16,7 @@ where
 
 import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
 import Control.Exception (handle, throwIO)
-import Control.Monad (forM, forM_, when)
+import Control.Monad (filterM, forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
@@ -39,7 +39,7 @@ import Licensure.Records.Patched
 import Licensure.Records.SourceRoot
 import Licensure.Records.Store
 import Path
-import Path.IO (copyFile, doesDirExist, ensureDir, forgivingAbsence, isSymlink, listDir, removeFile)
+import Path.IO (WalkAction (..), copyFile, doesDirExist, ensureDir, forgivingAbsence, getPermissions, isSymlink, listDir, removeDirRecur, removeFile, setOwnerWritable, setPermissions, walkDir)
 import System.Exit (die)
 import System.Process.Typed (proc, readProcessStdout_, runProcess_, setWorkingDir)
 
@@ -169,6 +169,25 @@ runPatched settings = do
             recordSourceSubdir = sourceSubdir pristineRootName rootName
           }
   writeRecord (patchedSettingsOutDir settings) record (map snd changes)
+  -- What the build left in an output other than the record's is no part of
+  -- the record, such as all of the Linux kernel's source, which nixpkgs
+  -- unpacks into its dev output, so it is removed once the record is written.
+  forM_ (filter (/= patchedSettingsOutDir settings) (patchedSettingsOutputDirs settings)) $ \dir -> do
+    present <- doesDirExist dir
+    when present $ do
+      -- Unpacking can leave directories that cannot be written, whose
+      -- contents cannot be removed until they can.
+      -- A link to a directory is not followed, as what it points to is not
+      -- the output's to change.
+      walkDir
+        ( \sub subdirs _ -> do
+            permissions <- getPermissions sub
+            setPermissions sub (setOwnerWritable True permissions)
+            WalkExclude <$> filterM isSymlink subdirs
+        )
+        dir
+      removeDirRecur dir
+    ensureDir dir
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src, and

@@ -917,6 +917,9 @@ let
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
     "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
       jq -e '[ .files[].path ] == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
+      # The record keeps nothing of the source in the output it was unpacked
+      # into, which for the Linux kernel would be all of its source.
+      [ -z "$(ls -A ${(changes.changesOf outputUnpackedTool).dev})" ]
       touch $out
     '';
     "modified-by-hooks/flat" = pkgs.runCommand "flat" { nativeBuildInputs = [ pkgs.jq ]; } ''

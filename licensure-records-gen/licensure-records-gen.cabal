@@ -185,6 +185,8 @@ extra-source-files:
     test_resources/run/patched/source-root-renamed/diffs/sub/a.c.diff
     test_resources/run/patched/source-root-renamed/unpacked/pristine/source/sub/a.c
     test_resources/run/patched/source-root-renamed/unpacked/pristine/source/sub/b.c
+    test_resources/run/patched/unpacked-into-output/built/outputs/dev/src/source/a.c
+    test_resources/run/patched/unpacked-into-output/unpacked/pristine/source/a.c
 
 source-repository head
   type: git

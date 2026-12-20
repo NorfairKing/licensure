@@ -77,6 +77,43 @@ spec = do
           `shouldThrow` (== RecordsFailure (unwords [fromAbsFile outputsFile, "is not UTF-8."]))
 
   describe "runPatched" $ do
+    -- nixpkgs unpacks the Linux kernel into its dev output, so a record that
+    -- kept that output would hold the whole of its source.
+    it "keeps nothing in an output other than the record's, though the source was unpacked into it" $
+      withSystemTempDir "run" $ \tmp -> do
+        let workDir = tmp </> [reldir|work|]
+        let buildTop = tmp </> [reldir|build|]
+        let pristine = tmp </> [reldir|pristine/source|]
+        let devDir = tmp </> [reldir|outputs/dev|]
+        let source = devDir </> [reldir|src/source|]
+        let outDir = tmp </> [reldir|outputs/out|]
+        mapM_ ensureDir [workDir, buildTop]
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/unpacked-into-output/unpacked/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
+        runPristine
+          PristineSettings
+            { pristineSettingsWorkDir = workDir,
+              pristineSettingsSourceRoot = pristine,
+              pristineSettingsSourceRootName = "source",
+              pristineSettingsBuildTop = buildTop
+            }
+        runProcess_ (proc "cp" ["-R", "test_resources/run/patched/unpacked-into-output/built/.", fromAbsDir tmp])
+        runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
+        runPatched
+          PatchedSettings
+            { patchedSettingsWorkDir = workDir,
+              patchedSettingsSourceRoot = source,
+              patchedSettingsSourceRootName = "source",
+              patchedSettingsPatches = [],
+              patchedSettingsStoreDir = tmp </> [reldir|store|],
+              patchedSettingsOutputDirs = [outDir, devDir],
+              patchedSettingsOutDir = outDir
+            }
+        (record, diffs) <- readRecord outDir
+        (_, kept) <- listDirRecurRel devDir
+        (map changedFilePath (recordFiles record), length diffs, kept)
+          `shouldBe` (["a.c"], 1, [])
+
     it "records every file of the source that the build changed from what unpacking alone left, with its diff, and makes the output directories" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
