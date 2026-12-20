@@ -162,6 +162,9 @@ data Act = Act
     -- | Every package found from what it hands on, as though it were all that
     -- is distributed, by key.
     actFound :: ![PackageKey],
+    -- | The packages its extraRoots name, by key, each of which must have an
+    -- output in its runtime closure, or it changes nothing for it.
+    actExtraRoots :: ![PackageKey],
     -- | A file listing the store paths of the runtime closure of what it hands
     -- on, one per line.
     actClosure :: !StorePath,
@@ -195,6 +198,7 @@ actCodec =
         "Those it hands them on to, by the name of their audience"
         .= actTo
       <*> requiredField "found" "Every package found from what it hands on, by key" .= actFound
+      <*> optionalFieldWithOmittedDefault "extraRoots" [] "The packages its extraRoots name, by key" .= actExtraRoots
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
       <*> optionalField "generated" "Where it runs NixOS, the store paths NixOS made of its modules, one per line" .= actGenerated
 

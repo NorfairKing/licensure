@@ -33,6 +33,9 @@
     "release": {
       "closure": "/nix/store/h-release-closure/store-paths",
       "delivery": "copies",
+      "extraRoots": [
+        "/nix/store/h-coreutils.drv"
+      ],
       "found": [
         "/nix/store/h-app.drv",
         "/nix/store/h-glibc.drv"

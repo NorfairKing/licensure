@@ -42,6 +42,7 @@ emptyManifest =
               actDelivery = DeliveryCopies,
               actTo = "recipients" :| [],
               actFound = [],
+              actExtraRoots = [],
               actClosure = StorePath "/nix/store/h-closure",
               actGenerated = Nothing
             },

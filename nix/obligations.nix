@@ -6,10 +6,10 @@
 # says we cannot do for an audience, on anything in the runtime closure or
 # loaded into an executable it cannot account for, on any package it cannot
 # tell the use of, and on any code of other projects that a part may hold
-# unseen, reporting every problem of each kind at once.
+# unseen, reporting every problem of every kind at once.
 # Each failure says what would resolve it, and an override, path of ours, held
-# copyright or system library that no longer changes anything is a failure
-# too.
+# copyright, system library or extra root of an act that no longer changes
+# anything is a failure too.
 { lib
 , runCommand
 , closureInfo
@@ -197,6 +197,7 @@ let
         roots = map keyOf act.roots;
         inherit (act) to delivery;
         found = walk.foundKeysOf (act.roots ++ act.extraRoots);
+        extraRoots = map keyOf act.extraRoots;
         closure = "${closureInfo { rootPaths = act.closureRoots; }}/store-paths";
       } // lib.optionalAttrs (act.generated != null) {
         generated = "${act.generated}";

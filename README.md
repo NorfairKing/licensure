@@ -165,6 +165,8 @@ licenses = pkgs.licensure.licenses {
       # shipped alone, as nothing it links against names it, so say in its
       # entry that its use is dynamic, so that its license is combined with
       # ours.
+      # One with no output in its runtime closure changes nothing, so it
+      # fails.
       extraRoots = [ pkgs.coreutils ];                      # default [ ]
     };
     cache = {

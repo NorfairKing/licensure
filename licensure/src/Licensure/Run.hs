@@ -17,6 +17,8 @@ module Licensure.Run
     LicensureFailure (..),
     renderLicensureFailure,
     ClosureProblem (..),
+    unneededExtraRoots,
+    obligationsOutcome,
     closureProblems,
     renderClosureProblem,
     StoreScan (..),
@@ -95,8 +97,9 @@ runLicensure = do
 -- It is rendered for the person who ran it only when licensure stops, and
 -- printed as is, without a backtrace.
 data LicensureFailure
-  = LicensureFailureClosure ![ClosureProblem]
-  | LicensureFailureOwe ![OweProblem]
+  = -- | What the first stage found wrong with the runtime closure, and what
+    -- it found owed that cannot be, which are reported together.
+    LicensureFailureObligations ![ClosureProblem] ![OweProblem]
   | LicensureFailureFulfil ![FulfilProblem]
   | -- | What was to be read, the file, and what aeson said about it.
     LicensureFailureUnparseable !String !(Path Abs File) !String
@@ -105,14 +108,13 @@ data LicensureFailure
   | LicensureFailureNotADerivation !StorePath
   | LicensureFailureNotUtf8 !(Path Abs File)
   | LicensureFailureUnreadableUnit !(Path Abs File) !UnitError
-  deriving (Show)
+  deriving (Show, Eq)
 
 instance Exception LicensureFailure
 
 renderLicensureFailure :: LicensureFailure -> String
 renderLicensureFailure = \case
-  LicensureFailureClosure problems -> unlines (map renderClosureProblem problems)
-  LicensureFailureOwe problems -> unlines (map renderOweProblem problems)
+  LicensureFailureObligations closure owed -> unlines (map renderClosureProblem closure ++ map renderOweProblem owed)
   LicensureFailureFulfil problems -> unlines (map renderFulfilProblem problems)
   LicensureFailureUnparseable what file err -> unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]
   LicensureFailureNotADirectory path -> unwords ["Not a directory:", Text.unpack (unStorePath path)]
@@ -128,6 +130,9 @@ data ClosureProblem
   | -- | A library the system is said to provide, by soname, that nothing
     -- needs from it.
     ClosureProblemSystemLibraryUnneeded !Text
+  | -- | A package an act names in its extraRoots, by key, no output of which
+    -- is in its runtime closure.
+    ClosureProblemExtraRootUnneeded !ActName !PackageKey
   deriving (Show, Eq)
 
 -- | What is wrong with the runtime closure that a scan of it found: what the
@@ -145,6 +150,29 @@ renderClosureProblem :: ClosureProblem -> String
 renderClosureProblem = \case
   ClosureProblemLoad problem -> renderLoadProblem problem
   ClosureProblemSystemLibraryUnneeded name -> concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
+  ClosureProblemExtraRootUnneeded act key -> concat ["acts.", Text.unpack (unActName act), ".extraRoots: no output of ", Text.unpack (unPackageKey key), " is in the runtime closure of the act any more, so it changes nothing for the act and can go."]
+
+-- | The packages an act names in its extraRoots, no output of which is in its
+-- runtime closure, given the packages found, so that an extra root that
+-- changes nothing for the act is reported.
+-- One that is no package found has no outputs.
+unneededExtraRoots :: [Package] -> ActName -> Act -> [StorePath] -> [ClosureProblem]
+unneededExtraRoots packages name act closure =
+  let inClosure = Set.fromList closure
+      outputsOf = Map.fromList [(packageKey package, map outputPath (packageOutputs package)) | package <- packages]
+   in [ ClosureProblemExtraRootUnneeded name key
+      | key <- actExtraRoots act,
+        not (any (`Set.member` inClosure) (Map.findWithDefault [] key outputsOf))
+      ]
+
+-- | The obligations, or, where the first stage found anything wrong with the
+-- runtime closure or with what is owed, every problem of both, so that one
+-- does not hide the other.
+obligationsOutcome :: [ClosureProblem] -> Either [OweProblem] Obligations -> Either LicensureFailure Obligations
+obligationsOutcome closure owed = case (closure, owed) of
+  ([], Right obligations) -> Right obligations
+  (_ : _, Right _) -> Left (LicensureFailureObligations closure [])
+  (_, Left problems) -> Left (LicensureFailureObligations closure problems)
 
 -- It scans the store with readelf, which only the checks of nix/e2e have,
 -- and which they cover; what it decides is tested through tracedStorePaths,
@@ -162,10 +190,8 @@ runObligations settings = do
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
-  case closureProblems manifest closureScan of
-    [] -> pure ()
-    problems -> throwIO (LicensureFailureClosure problems)
   writeObligations
+    (closureProblems manifest closureScan)
     manifest
     (obligationsSettingsSourcesDir settings)
     (obligationsSettingsOutFile settings)
@@ -192,10 +218,11 @@ tracedStorePaths manifest =
            ]
     )
 
--- | Writes what is owed, given the manifest, the runtime closure and what its
--- files are.
-writeObligations :: Manifest -> Path Abs Dir -> Path Abs File -> [StorePath] -> StoreScan -> IO ()
-writeObligations readManifest sourcesDir outFile closure scan = do
+-- | Writes what is owed, given the problems of the runtime closure found
+-- already, the manifest, the runtime closure and what its files are, or
+-- fails on those problems together with every other it finds.
+writeObligations :: [ClosureProblem] -> Manifest -> Path Abs Dir -> Path Abs File -> [StorePath] -> StoreScan -> IO ()
+writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
   metadatas <- forM (manifestCargoMetadata readManifest) $ \cargo -> do
     file <- storePathFile (cargoMetadataFile cargo)
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
@@ -223,12 +250,12 @@ writeObligations readManifest sourcesDir outFile closure scan = do
             Just source <- [metadataPackageSource crate]
           ]
   inputs <- gatherOweInputs manifest buildScripts sourcesDir closure scan
-  views <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
+  ofActs <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
     closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
     generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
-    pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated)
-  case obligationsOf views of
-    Left problems -> throwIO (LicensureFailureOwe problems)
+    pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated, unneededExtraRoots (manifestPackages manifest) name act closureOfAct)
+  case obligationsOutcome (foundProblems ++ concatMap snd ofActs) (obligationsOf (map fst ofActs)) of
+    Left failure -> throwIO failure
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
