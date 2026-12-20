@@ -1,6 +1,6 @@
 final: prev:
 let
-  overrides = import ./overrides.nix;
+  overrides = import ./overrides.nix final;
   addOverrides = old: { overrides = final.lib.composeExtensions (old.overrides or (_: _: { })) overrides; };
   # A package set, or a set of package sets, such as those of the GHCs built
   # with native-bignum.
