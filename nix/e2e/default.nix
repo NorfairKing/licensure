@@ -801,7 +801,7 @@ let
       extraRoots = [ hookedTool ];
     };
     "cargo-features/build-flags" = pkgs.runCommand "build-flags" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}
+      jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}/metadata.json
       touch $out
     '';
     "source-file/obligations.json" = obligationsOf {

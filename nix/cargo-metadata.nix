@@ -1,7 +1,9 @@
 # What cargo metadata says of the crates of a Rust package, asked in the
 # environment its own build sets up, so with the crates it vendors, for the
 # platform it is built for and with the features it is built with, and with
-# the store path of each vendored crate's source.
+# the store path of each vendored crate's source, in metadata.json, and, in
+# crates, the record of how its build changed each copy of a crate that it
+# compiles, by the time it builds, where that copy differs from its source.
 # [ref:CargoMetadata]
 { lib, licensure-records }:
 let
@@ -33,12 +35,12 @@ let
   # only out lacks, so override its out output instead.
   cargoMetadataOf = pkg:
     pkg.out.overrideAttrs (finalAttrs: old: {
-      name = "${nameOf pkg}-cargo-metadata.json";
+      name = "${nameOf pkg}-cargo-metadata";
       outputs = [ "out" ];
       separateDebugInfo = false;
       nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
       buildPhase = ''
-        licensure-records cargo-metadata ${cargoMetadataArgs pkg finalAttrs} --build-top "$NIX_BUILD_TOP" --out-file "$out"
+        licensure-records cargo-metadata ${cargoMetadataArgs pkg finalAttrs} --build-top "$NIX_BUILD_TOP" --out-dir "$out"
       '';
       doCheck = false;
       doInstallCheck = false;

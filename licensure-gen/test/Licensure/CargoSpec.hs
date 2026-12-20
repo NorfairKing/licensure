@@ -23,7 +23,8 @@ spec = do
             metadataPackageLicense = license,
             metadataPackageTargetKinds = kinds,
             metadataPackageOrigin = Nothing,
-            metadataPackageSource = source
+            metadataPackageSource = source,
+            metadataPackageChanges = Nothing
           }
   let registry = Just "registry+https://github.com/rust-lang/crates.io-index"
   let vendored :: Text -> MetadataPackage
@@ -40,7 +41,8 @@ spec = do
                     },
                   (crate "registry+https://github.com/rust-lang/crates.io-index#memchr@2.8.1" "memchr" (Just "Unlicense OR MIT") [["lib"]] (Just (StorePath "/nix/store/h-memchr-2.8.1")))
                     { metadataPackageVersion = "2.8.1",
-                      metadataPackageOrigin = registry
+                      metadataPackageOrigin = registry,
+                      metadataPackageChanges = Just (StorePath "/nix/store/h-app-cargo-metadata/crates/memchr-2.8.1")
                     }
                 ],
               metadataWorkspaceMembers = ["path+file:///build/app#0.1.0"],
@@ -232,6 +234,21 @@ spec = do
             ]
             [rust]
             `shouldBe` [rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:bare"]}, crateOf "bare" []]
+
+    it "gives a crate the record of how the build changed the copy of it that it compiles" $
+      let edited = (crate "edited" "edited" (Just "Apache-2.0") [["lib"]] (Just (StorePath "/nix/store/h-edited"))) {metadataPackageChanges = Just (StorePath "/nix/store/h-rust-cargo-metadata/crates/edited")}
+       in withCrates
+            [ ( "/drv/rust",
+                Crates
+                  { cratesCompiled = [edited],
+                    cratesOfBuildScripts = []
+                  }
+              )
+            ]
+            [rust]
+            `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:edited"]},
+                         (crateOf "edited" [ExpressionLeaf LicenseNameApache2]) {packageChanges = [StorePath "/nix/store/h-rust-cargo-metadata/crates/edited"]}
+                       ]
 
     it "adds the crates that a build script of each Rust package depends on as crates of build scripts, which it links against too" $
       withCrates

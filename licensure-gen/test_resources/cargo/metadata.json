@@ -20,7 +20,8 @@
       "source": "registry+https://github.com/rust-lang/crates.io-index",
       "manifest_path": "/build/cargo-vendor-dir/memchr-2.8.1/Cargo.toml",
       "targets": [{ "kind": ["lib"], "name": "memchr" }],
-      "src": "/nix/store/h-memchr-2.8.1"
+      "src": "/nix/store/h-memchr-2.8.1",
+      "changes": "/nix/store/h-app-cargo-metadata/crates/memchr-2.8.1"
     }
   ],
   "workspace_members": ["path+file:///build/app#0.1.0"],

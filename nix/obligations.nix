@@ -206,7 +206,7 @@ let
     inherit knownLicenseTerms;
     inherit (walk) packages;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
-    cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
+    cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}/metadata.json"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;
     haskellUnits = map (pkg: { key = keyOf pkg; file = "${haskellUnitsOf pkg}"; }) walk.haskell;
     ghcs = map (compiler: { key = keyOf compiler.pkg; boot = "${bootOf compiler}"; inherit (compiler) handsOn sources; }) walk.compilers;

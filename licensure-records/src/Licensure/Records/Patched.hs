@@ -10,6 +10,8 @@ module Licensure.Records.Patched
     AroundPatches (..),
     PatchedFiles (..),
     patchedFiles,
+    differingPaths,
+    changedFileOf,
     replacedDiff,
     linkTarget,
     describePath,
@@ -27,6 +29,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (isJust)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -36,6 +39,7 @@ import Licensure.Records.Diff
 import Licensure.Records.Failure
 import Licensure.Records.FileName
 import Licensure.Records.Fingerprint (Fingerprint, executableOf)
+import Licensure.Records.Store (StoreDir, withoutStoreHashes)
 import Path.IO (forgivingAbsence)
 import System.Exit (ExitCode (..))
 import qualified System.Posix.Files.ByteString as Files
@@ -94,19 +98,44 @@ patchedFiles fingerprinted =
                       && Map.lookup path after == Map.lookup path patched
                       && Map.member original before
               Nothing -> Map.lookup original unpacked == Map.lookup path patched
-      differingPaths :: Map Text Fingerprint -> Map Text Fingerprint -> [Text]
-      differingPaths from to =
-        [ path
-        | path <- Set.toAscList (Set.union (Map.keysSet from) (Map.keysSet to)),
-          Map.lookup path from /= Map.lookup path to,
-          not (isBackup path)
-        ]
+      changedPaths :: Map Text Fingerprint -> Map Text Fingerprint -> [Text]
+      changedPaths from to = filter (not . isBackup) (differingPaths from to)
    in PatchedFiles
-        { patchedFilesChanged = differingPaths unpacked patched,
+        { patchedFilesChanged = changedPaths unpacked patched,
           patchedFilesEdited =
-            (\around -> Set.toAscList (Set.fromList (concat [differingPaths unpacked (aroundPatchesBefore around), differingPaths (aroundPatchesAfter around) patched])))
+            (\around -> Set.toAscList (Set.fromList (concat [changedPaths unpacked (aroundPatchesBefore around), changedPaths (aroundPatchesAfter around) patched])))
               <$> fingerprintedAroundPatches fingerprinted
         }
+
+-- | The paths whose fingerprints differ, in order.
+differingPaths :: Map Text Fingerprint -> Map Text Fingerprint -> [Text]
+differingPaths from to =
+  [ path
+  | path <- Set.toAscList (Set.union (Map.keysSet from) (Map.keysSet to)),
+    Map.lookup path from /= Map.lookup path to
+  ]
+
+-- | How a file that differs before and after changed, and its diff with the
+-- hashes of the store paths in it replaced, given its path and the paths of
+-- it before and after.
+changedFileOf :: StoreDir -> Text -> String -> String -> IO (ChangedFile, SB.ByteString)
+changedFileOf storeDir file pristinePath patchedPath = do
+  pristineLink <- linkTarget pristinePath
+  patchedLink <- linkTarget patchedPath
+  (changed, diff) <-
+    if isJust pristineLink || isJust patchedLink
+      then do
+        replaced <- replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
+        pure
+          ( ChangedFile
+              { changedFilePath = file,
+                changedFileContents = ContentsChangeDiffed,
+                changedFileMode = ModeChangeNone
+              },
+            replaced
+          )
+      else diffFiles file pristinePath patchedPath
+  pure (changed, withoutStoreHashes storeDir diff)
 
 -- | A unified diff of a path, as one hunk that takes away every line of what
 -- it was and adds every line of what it is, for what diff cannot compare,

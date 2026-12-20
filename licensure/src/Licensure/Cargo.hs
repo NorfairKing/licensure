@@ -18,7 +18,7 @@ where
 import Autodocodec
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (isJust)
+import Data.Maybe (isJust, maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -27,8 +27,10 @@ import Licensure.Manifest
 import Licensure.Name
 
 -- | What licensure reads of what cargo metadata writes.
--- [tag:CargoMetadata] licensure's build adds the store path of each
--- vendored crate's source to it as src, which cargo metadata cannot know.
+-- [tag:CargoMetadata] licensure's build adds to it what cargo metadata cannot
+-- know: the store path of each vendored crate's source as src, and, where the
+-- build changed the copy of a crate that it compiles, the record of how as
+-- changes.
 data Metadata = Metadata
   { metadataPackages :: ![MetadataPackage],
     metadataWorkspaceMembers :: ![Text],
@@ -59,7 +61,10 @@ data MetadataPackage = MetadataPackage
     -- | The store path of its source, for a vendored crate whose source was
     -- found.
     -- None for a crate that is part of the Rust package's own source.
-    metadataPackageSource :: !(Maybe StorePath)
+    metadataPackageSource :: !(Maybe StorePath),
+    -- | The record of how the build changed the copy of it that it compiles,
+    -- where that differs from its source.
+    metadataPackageChanges :: !(Maybe StorePath)
   }
   deriving (Show, Eq)
 
@@ -74,6 +79,7 @@ instance HasCodec MetadataPackage where
         <*> requiredFieldWith "targets" (listCodec (object "Target" (requiredField "kind" "Its kinds"))) "Its targets" .= metadataPackageTargetKinds
         <*> optionalFieldOrNull "source" "Where Cargo takes it from" .= metadataPackageOrigin
         <*> optionalFieldOrNull "src" "The store path of its source" .= metadataPackageSource
+        <*> optionalFieldOrNull "changes" "The record of how the build changed it" .= metadataPackageChanges
 
 data MetadataNode = MetadataNode
   { metadataNodeId :: !Text,
@@ -196,8 +202,7 @@ crateOf rustKey kind crate =
       packageSource = metadataPackageSource crate,
       packageSourceSubdir = Nothing,
       packageSources = maybe [] pure (metadataPackageSource crate),
-      -- What Cargo compiles is the crate as it was published.
-      packageChanges = [],
+      packageChanges = maybeToList (metadataPackageChanges crate),
       packageOutputs = [],
       packageLinksAgainst = [],
       packagePropagates = [],
