@@ -266,11 +266,13 @@ spec resultsDir modificationDate = do
                    ]
 
     it "refuses what only one act cannot do, naming that act alone" $ do
-      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable.log|]))
-      ( "binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable." `Text.isInfixOf` logged,
+      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/log|]))
+      exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/acts-relinkable/exit|]))
+      ( exitCode /= "0",
+        "binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them what relinking needs otherwise, such as our object files, say how in policy.declared.relinkable." `Text.isInfixOf` logged,
         "source: " `Text.isInfixOf` logged
         )
-        `shouldBe` (True, False)
+        `shouldBe` (True, True, False)
 
   -- Each fixture lists every problem it reports, in order, so that a fixture
   -- that also fails for another reason does not pass.
@@ -308,13 +310,14 @@ spec resultsDir modificationDate = do
       ]
     $ \(failure, messages) ->
       it (unwords ["refuses", failure, "saying why, and for nothing else"]) $ do
-        logFile <- parseRelFile (concat ["failures/", failure, ".log"])
-        logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> logFile))
+        outcomeDir <- parseRelDir (concat ["failures/", failure])
+        logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> outcomeDir </> [relfile|log|]))
+        exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> outcomeDir </> [relfile|exit|]))
         let problems = filter (not . Text.null) (Text.lines logged)
         -- Each problem that contains its expected message is replaced by that
         -- message, so a mismatch shows the whole problem.
         let saying = zipWith (\message problem -> if Text.pack message `Text.isInfixOf` problem then message else Text.unpack problem) messages problems
-        (saying, length problems) `shouldBe` (messages, length messages)
+        (exitCode /= "0", saying, length problems) `shouldBe` (True, messages, length messages)
 
   it "unpacks the license files at the root of a source whatever its tarball names its members from, and nothing below them" $ do
     license <- doesFileExist (resultsDir </> [relfile|dotted-source/LICENSE|])

@@ -586,8 +586,23 @@ let
     without = [ "libstatic" "libdynamic" "tool" ];
   };
 
+  # What a stage logs and the code it exits with, as files of what it builds,
+  # whether it fails or not.
+  # A stage that passes where it must refuse then fails only the check of it,
+  # rather than the build of every other check besides.
+  outcomeOf = stage: stage.overrideAttrs (old: {
+    name = "${old.name}-outcome";
+    buildCommand = ''
+      mkdir "$out"
+      status=0
+      out="$out/result" ${pkgs.runtimeShell} -e ${pkgs.writeText "stage.sh" old.buildCommand} > "$out/log" 2>&1 || status=$?
+      echo "$status" > "$out/exit"
+    '';
+  });
+
   # Inputs licensure must refuse.
-  # The failure log of each is kept, to assert what licensure says.
+  # The outcome of each is kept, to assert that licensure refuses it and what
+  # it says.
   failures = {
     # The program a system runs, which only its unit names, not listed in the
     # runs.packages of the act, though no package of nixpkgs is it.
@@ -850,7 +865,7 @@ let
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
     "dotted-source" = "${(pkgs.licensure.stages.obligations { acts.release = { gives = [ dotted ]; to = [ "recipients" ]; }; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
-  } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}.log" "${pkgs.testers.testBuildFailure drv}/testBuildFailure.log") failures);
+  } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}" (outcomeOf drv)) failures);
 
 in
 {
