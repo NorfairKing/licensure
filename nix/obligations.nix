@@ -208,7 +208,7 @@ let
       checkedActs;
     known = knownParts;
     inherit knownLicenseTerms;
-    inherit (walk) packages;
+    inherit (walk) packages toolsOnly;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;

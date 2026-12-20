@@ -483,8 +483,12 @@ with the setup hooks of what builds it, without building it, and compares the
 two file by file, by their contents and by whether they can be executed.
 A package can be a part where it is found as code, as a library that a build
 tool links against, as what a compiler links into what it builds, such as
-libc, or where an override says it is used; a build tool whose store path ends
-up in the runtime closure some other way is taken to be unchanged.
+libc, or where an override says it is used.
+A build tool whose store path ends up in the runtime closure some other way,
+such as spliced into a script, has no record of its changes, so licensure
+fails on it, naming it, until its package is in the `extraRoots` of the act
+that gives it, or the `runs.packages` of the act that runs it, which walks it
+as code.
 The code of others a part holds counts as modified where a changed file is
 under the paths that its cSources, or the files of its vendored code, give it.
 Where neither gives paths, it counts as modified wherever the part is.

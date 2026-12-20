@@ -275,6 +275,7 @@ spec = do
                       packageDirect = DirectnessIndirect
                     }
                 ],
+              manifestToolsOnly = ["/nix/store/h-cmake.drv"],
               manifestParts =
                 Map.fromList
                   [ ( "xz",

@@ -46,6 +46,7 @@ emptyManifest =
               actGenerated = Nothing
             },
       manifestPackages = [],
+      manifestToolsOnly = [],
       manifestParts = Map.empty,
       manifestKnown = Map.empty,
       manifestKnownLicenseTerms = Map.empty,

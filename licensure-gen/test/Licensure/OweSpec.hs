@@ -100,6 +100,7 @@ spec = do
                 OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
                 OweProblemUnlicensed "a",
                 OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+                OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
                 OweProblemUnparseableCabalFile "a",
                 OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
                 OweProblemCSourcesWithoutC "a",
@@ -610,6 +611,7 @@ spec = do
               OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
               OweProblemUnlicensed "a",
               OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+              OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
               OweProblemUnparseableCabalFile "a",
               OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
               OweProblemCSourcesWithoutC "a",
@@ -2284,6 +2286,24 @@ spec = do
         emptyManifest {manifestOurPaths = [StorePath "/nix/store/h-ours.desktop", StorePath "/nix/store/h-gone.desktop"]}
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours.desktop"]}
         `shouldBe` Left [OweProblemOurPathUnneeded (StorePath "/nix/store/h-gone.desktop")]
+
+    it "refuses a package found only as a tool, whose changes are not recorded, where its outputs are in the runtime closure, naming it once, and not one whose outputs are not" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (cLibrary "spliced")
+                  { packageOutputs =
+                      [ Output "out" (StorePath "/nix/store/h-spliced-1"),
+                        Output "lib" (StorePath "/nix/store/h-spliced-1-lib")
+                      ]
+                  },
+                cLibrary "builder"
+              ],
+            manifestToolsOnly = ["/drv/spliced-1", "/drv/builder-1"],
+            manifestParts = Map.singleton "spliced" declaredNone
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-spliced-1", StorePath "/nix/store/h-spliced-1-lib"]}
+        `shouldBe` Left [OweProblemToolOnlyInClosure "spliced" (StorePath "/nix/store/h-spliced-1")]
 
     it "reports every problem with the runtime closure" $
       run

@@ -584,6 +584,10 @@ let
         packages = programs;
       };
       to = [ "visitors" ];
+      # GNU patch, which the system holds, is built with an ed of stdenv's
+      # bootstrap and splices its store path into itself, so the system holds
+      # that ed, though the walk finds it only as a tool.
+      extraRoots = builtins.filter (input: (input.pname or null) == "ed") pkgs.gnupatch.nativeBuildInputs;
     };
     audiences.visitors = { advertising = false; userProduct = false; };
     # What the licenses of what the system runs ask where it is used over a

@@ -374,8 +374,9 @@ spec resultsDir modificationDate = do
       (kept, _) <- listDir (resultsDir </> [reldir|failures|])
       List.sort [Text.unpack (Text.dropWhileEnd (== '/') (Text.pack (fromRelDir (dirname dir)))) | dir <- kept]
         `shouldBe` List.sort ("acts-relinkable" : "spliced-tool" : map fst failures)
-    -- No problem says this yet, so this asserts only that the one problem
-    -- names the tool by its store path and asks for it in extraRoots.
+    -- Its store path holds a hash that changes with how it is built, so this
+    -- asserts that the one problem names it by the rest of that path and
+    -- asks for it in extraRoots.
     it "refuses a build tool spliced into what is distributed, whose changes licensure does not record, asking to add it to the extraRoots of the act" $ do
       logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/log|]))
       exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/exit|]))

@@ -263,6 +263,7 @@ problemScope = \case
   OweProblemForbidden {} -> ScopeAct
   OweProblemUnlicensed _ -> ScopeAct
   OweProblemUnknownPath _ -> ScopeAct
+  OweProblemToolOnlyInClosure _ _ -> ScopeAct
   OweProblemUnparseableCabalFile _ -> ScopeAct
   OweProblemUnclassifiedCSources _ _ -> ScopeAct
   OweProblemCSourcesWithoutC name -> ScopePart name
@@ -455,6 +456,17 @@ owedInAct manifest inputs =
       sourcePaths = Set.fromList (concatMap packageSources packages)
       ourPaths = Set.fromList (manifestOurPaths manifest)
       unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (holdsAnyOf sourcePaths path), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
+      toolsOnly = Set.fromList (manifestToolsOnly manifest)
+      -- One output of each such package is enough to name it.
+      toolsInClosure =
+        map (uncurry OweProblemToolOnlyInClosure) $
+          nubOrdOn
+            fst
+            [ (packageName package, path)
+            | path <- oweInputsClosure inputs,
+              Just package <- [Map.lookup path byOutput],
+              Set.member (packageKey package) toolsOnly
+            ]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
@@ -473,6 +485,7 @@ owedInAct manifest inputs =
             partProblems,
             extraProblems,
             unknownPaths,
+            toolsInClosure,
             unneededOurPaths,
             unneededCopyrightHeld,
             unneededTermsProblems manifest packages,
@@ -1864,6 +1877,9 @@ data OweProblem
     OweProblemForbidden !PartName !(Maybe Text) !AudienceName !LicenseName !(NonEmpty License.Act)
   | OweProblemUnlicensed !PartName
   | OweProblemUnknownPath !StorePath
+  | -- | A package found only as a tool that builds others, whose changes
+    -- are not recorded, has this output in the runtime closure.
+    OweProblemToolOnlyInClosure !PartName !StorePath
   | OweProblemUnparseableCabalFile !PartName
   | OweProblemUnclassifiedCSources !PartName ![SourcePath]
   | OweProblemCSourcesWithoutC !PartName
@@ -1942,6 +1958,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "it is part of what is distributed, but states no license, so say in its licenses which it is under."]
   OweProblemUnknownPath path ->
     unwords [Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."]
+  OweProblemToolOnlyInClosure name path ->
+    unwords [concat [Text.unpack (unPartName name), ":"], Text.unpack (unStorePath path), "is in the runtime closure of what is distributed, but its package is found only as a tool that builds what is, such as where a store path of it is spliced into a script, so licensure has no record of how it was changed; add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, which walks it as code."]
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->

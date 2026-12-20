@@ -316,5 +316,8 @@
   "policy": {},
   "systemLibraries": {
     "libGL.so.1": "The graphics driver of the system it runs on provides it."
-  }
+  },
+  "toolsOnly": [
+    "/nix/store/h-cmake.drv"
+  ]
 }
