@@ -1,6 +1,9 @@
 {
     "parts": [
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/id2sj985zfjb92z2ksq942774k17isj5-bison-late-changes"
             ],
@@ -36,6 +39,9 @@
             "version": "3.8.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/vjnngnqbb4sd5b25kadzfw02qicfiqp2-gcc-changes"
             ],
@@ -140,6 +146,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/2yby49f06h7bjn8mws28jwvpmj7x2w2i-glibc-changes",
                 "/nix/store/d5bvahhvci34d5lr81gn86apxpzs1453-glibc-late-changes"
@@ -213,6 +222,9 @@
             "version": "2.44"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/h4nrjw1cqk33vxv22mwr2jxqcb0maymk-oniguruma-late-changes"
             ],
@@ -248,6 +260,9 @@
             "version": "6.9.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -302,6 +317,9 @@
             "version": "1.8.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -362,6 +380,9 @@
             "version": "2.3.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -390,6 +411,9 @@
             "version": "1.4.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/g14mx4nragjdj5yakcc9548n3wfd85a2-xgcc-changes"
             ],
@@ -513,6 +537,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/93pb6ya7y7fpzma5lsvcyfv4w6jgm4yf-zlib-changes"
             ],

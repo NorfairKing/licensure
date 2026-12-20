@@ -1,6 +1,9 @@
 {
     "parts": [
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -19,6 +22,9 @@
             "version": "1.6.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -37,6 +43,9 @@
             "version": "0.6.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -55,6 +64,9 @@
             "version": "0.4.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -73,6 +85,9 @@
             "version": "2.16.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -91,6 +106,9 @@
             "version": "1.2.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -109,6 +127,9 @@
             "version": "2.2.5.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/azgz23hsykmnixqb51g7bp6palbxwqcy-ansi-terminal-changes"
             ],
@@ -135,6 +156,9 @@
             "version": "1.1.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/1p7b14n9vi61b84an3q3rns48pkbskvg-ansi-terminal-types-changes"
             ],
@@ -156,6 +180,9 @@
             "version": "1.1.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -174,6 +201,9 @@
             "version": "0.1.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -192,6 +222,9 @@
             "version": "0.5.8.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/df9alk476m2iapik7inkrgms5m9qcc14-assoc-changes"
             ],
@@ -213,6 +246,9 @@
             "version": "1.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -231,6 +267,9 @@
             "version": "2.2.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/ww3k1jy05vvhh2jfbnfby97fyvxc982g-attoparsec-changes"
             ],
@@ -252,6 +291,9 @@
             "version": "0.14.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -270,6 +312,9 @@
             "version": "0.6.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -288,6 +333,9 @@
             "version": "0.1.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -306,6 +354,9 @@
             "version": "0.2.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -324,6 +375,9 @@
             "version": "0.4.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/base"
             ],
@@ -345,6 +399,9 @@
             "version": "4.21.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -363,6 +420,9 @@
             "version": "0.9.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/cxk20hk7jlyq3plsaxji54ma5l1sjfiz-base16-changes"
             ],
@@ -384,6 +444,9 @@
             "version": "1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/nw5q911vhwp4wy1irs3k04xbh2bm90f0-base16-bytestring-changes"
             ],
@@ -405,6 +468,9 @@
             "version": "1.0.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/j11jq5ci71jv3w21fqyc0z2jp3zsnwi2-base64-changes"
             ],
@@ -426,6 +492,9 @@
             "version": "1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/j1chx49chnrvvfkjfs5sp3ch2i1bbfrk-base64-bytestring-changes"
             ],
@@ -447,6 +516,9 @@
             "version": "1.2.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/n35jkzpacw59n0wfz8wzzn58az863ndr-bifunctors-changes"
             ],
@@ -468,6 +540,9 @@
             "version": "5.6.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -486,6 +561,9 @@
             "version": "0.8.9.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -509,6 +587,9 @@
             "version": "1.1.6.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -527,6 +608,9 @@
             "version": "0.4.4.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -545,6 +629,9 @@
             "version": "1.0.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -568,6 +655,9 @@
             "version": "0.12.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/xkx24yb3y0r3sjkhxmr4lwi7azacypln-call-stack-changes"
             ],
@@ -590,6 +680,9 @@
             "version": "0.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -608,6 +701,9 @@
             "version": "1.2.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/zv36dbzwb6ydhzp6np8yfm658kyck53l-cborg-changes"
             ],
@@ -636,6 +732,9 @@
             "version": "0.2.10.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -654,6 +753,9 @@
             "version": "0.5.8.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -672,6 +774,9 @@
             "version": "0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -690,6 +795,9 @@
             "version": "2.3.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -708,6 +816,9 @@
             "version": "5.0.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -731,6 +842,9 @@
             "version": "1.3.6.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -754,6 +868,9 @@
             "version": "0.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -772,6 +889,9 @@
             "version": "1.5.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -790,6 +910,9 @@
             "version": "0.5.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/3w2zl5xacx9f5vvi8kplir0np09g7qad-cryptohash-md5-changes"
             ],
@@ -816,6 +939,9 @@
             "version": "0.11.101.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -937,6 +1063,9 @@
             "version": "1.1.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/v8v8sd5whb8arhbmsq9y4jfsak822qwq-crypton-asn1-encoding-changes"
             ],
@@ -958,6 +1087,9 @@
             "version": "0.10.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/0bcisqpxp7pbflhxdznh7z716s6qxqcw-crypton-asn1-parse-changes"
             ],
@@ -979,6 +1111,9 @@
             "version": "0.10.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/w9cddfw0rqlsh6wdbkxswx6q4113gjlw-crypton-asn1-types-changes"
             ],
@@ -1000,6 +1135,9 @@
             "version": "0.4.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/3m5mclimjgn218knyvr405zwfjdsqi8a-crypton-connection-changes"
             ],
@@ -1021,6 +1159,9 @@
             "version": "0.4.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/jyx0yp9d3nflikmicbpk04dpxzbs7xw6-crypton-pem-changes"
             ],
@@ -1042,6 +1183,9 @@
             "version": "0.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/6f23bzkgisyrhwyk333hjzvanil1bvnf-crypton-socks-changes"
             ],
@@ -1063,6 +1207,9 @@
             "version": "0.6.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1081,6 +1228,9 @@
             "version": "1.9.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1099,6 +1249,9 @@
             "version": "1.9.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/hwvx7nx008pfw2vvryw4bvzz7jga8k31-crypton-x509-system-changes"
             ],
@@ -1120,6 +1273,9 @@
             "version": "1.9.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/x0mshfxpfp889gy2582bjvvr4i3gfm9d-crypton-x509-validation-changes"
             ],
@@ -1141,6 +1297,9 @@
             "version": "1.9.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1159,6 +1318,9 @@
             "version": "0.8.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1177,6 +1339,9 @@
             "version": "0.2.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/1sp6h0b4f3vrrg3kflz1wrd68kwgg038-data-fix-changes"
             ],
@@ -1198,6 +1363,9 @@
             "version": "0.3.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1216,6 +1384,9 @@
             "version": "1.5.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/directory"
             ],
@@ -1242,6 +1413,9 @@
             "version": "1.3.10.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1260,6 +1434,9 @@
             "version": "0.6.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/a16vli847am7044jrxvf7glky49x0xc0-dlist-changes"
             ],
@@ -1281,6 +1458,9 @@
             "version": "1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/y89n0v49l0wraf8qljbhn7q5lfims4r8-ech-config-changes"
             ],
@@ -1302,6 +1482,9 @@
             "version": "0.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1320,6 +1503,9 @@
             "version": "0.10.12"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1338,6 +1524,9 @@
             "version": "0.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1356,6 +1545,9 @@
             "version": "0.1.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1374,6 +1566,9 @@
             "version": "1.5.5.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1392,6 +1587,9 @@
             "version": "1.1.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1410,6 +1608,9 @@
             "version": "1.0.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1428,6 +1629,9 @@
             "version": "1.0.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1446,6 +1650,9 @@
             "version": "1.0.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1464,6 +1671,9 @@
             "version": "1.0.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1482,6 +1692,9 @@
             "version": "1.0.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1500,6 +1713,9 @@
             "version": "1.0.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/ghc-bignum"
             ],
@@ -1526,6 +1742,9 @@
             "version": "1.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1544,6 +1763,9 @@
             "version": "9.12.4.20261102"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/ghc-internal"
             ],
@@ -1578,6 +1800,9 @@
             "version": "9.1204.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1601,6 +1826,9 @@
             "version": "0.13.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/hmvcfl7mjfwr5cf9w5f50j0zvg4aqsx4-half-changes"
             ],
@@ -1627,6 +1855,9 @@
             "version": "0.3.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -1651,6 +1882,9 @@
             "version": "2.1.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1687,6 +1921,9 @@
             "version": "1.5.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1705,6 +1942,9 @@
             "version": "1.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1723,6 +1963,9 @@
             "version": "0.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1741,6 +1984,9 @@
             "version": "0.7.19"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1759,6 +2005,9 @@
             "version": "0.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1777,6 +2026,9 @@
             "version": "0.12.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -1795,6 +2047,9 @@
             "version": "0.1.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -1813,6 +2068,9 @@
             "version": "0.1.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/ag253hz2xp1fsgcvgm9jwxp7w3i6gg7j-integer-conversion-changes"
             ],
@@ -1834,6 +2092,9 @@
             "version": "0.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1852,6 +2113,9 @@
             "version": "1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1870,6 +2134,9 @@
             "version": "1.0.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1888,6 +2155,9 @@
             "version": "1.7.15"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1911,6 +2181,9 @@
             "version": "0.1.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1946,6 +2219,9 @@
             "version": "0.2.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1964,6 +2240,9 @@
             "version": "0.1.2.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -1982,6 +2261,9 @@
             "version": "0.2.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2000,6 +2282,9 @@
             "version": "1.0.21.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2018,6 +2303,9 @@
             "version": "2.3.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2041,6 +2329,9 @@
             "version": "3.2.9.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2059,6 +2350,9 @@
             "version": "0.1.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/qzyhz7wvjlkrinijsva3xma9zgzkbrpx-network-uri-changes"
             ],
@@ -2080,6 +2374,9 @@
             "version": "2.6.4.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-only"
@@ -2105,6 +2402,9 @@
             "version": "0.15.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/5gp621ijcj61swdsbyq3a94gif47jbb5-optparse-applicative-changes"
             ],
@@ -2126,6 +2426,9 @@
             "version": "0.19.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2144,6 +2447,9 @@
             "version": "2.0.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -2162,6 +2468,9 @@
             "version": "3.1.18.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/z68d3n87ghmgmc25xgka5c80k7jj07i7-path-changes"
             ],
@@ -2183,6 +2492,9 @@
             "version": "0.9.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/03v6cwy9w53yzdwk6d2334ifysn4212w-path-io-changes"
             ],
@@ -2204,6 +2516,9 @@
             "version": "1.8.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2222,6 +2537,9 @@
             "version": "1.1.3.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2240,6 +2558,9 @@
             "version": "1.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -2263,6 +2584,9 @@
             "version": "1.7.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-2-Clause"
@@ -2286,6 +2610,9 @@
             "version": "1.1.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/yw7bajk2vw4dcyf81mpi7lxr5b26cai2-primitive-changes"
             ],
@@ -2312,6 +2639,9 @@
             "version": "0.9.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/process"
             ],
@@ -2338,6 +2668,9 @@
             "version": "1.6.30.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2356,6 +2689,9 @@
             "version": "0.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2374,6 +2710,9 @@
             "version": "0.22.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2392,6 +2731,9 @@
             "version": "1.3.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2410,6 +2752,9 @@
             "version": "0.0.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2428,6 +2773,9 @@
             "version": "1.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2446,6 +2794,9 @@
             "version": "0.9.3.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/rts"
             ],
@@ -2496,6 +2847,9 @@
             "version": "1.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/s4951i1ivc0hcrry1swqwdkrzqbqln91-safe-changes"
             ],
@@ -2517,6 +2871,9 @@
             "version": "0.3.21"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2535,6 +2892,9 @@
             "version": "0.6.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2553,6 +2913,9 @@
             "version": "0.2.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2571,6 +2934,9 @@
             "version": "0.3.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2589,6 +2955,9 @@
             "version": "0.3.8.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/g767ql9vg5kl9sf51lvmfln294k6y656-selective-changes"
             ],
@@ -2610,6 +2979,9 @@
             "version": "0.7.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2628,6 +3000,9 @@
             "version": "1.3.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/949qhr88jz55bbyijgjzavqfs2mcfvz9-semigroupoids-changes"
             ],
@@ -2649,6 +3024,9 @@
             "version": "6.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/n62x6n2yph78ljs0jqgnsqqf6zgs6hg7-serialise-changes"
             ],
@@ -2670,6 +3048,9 @@
             "version": "0.2.6.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2688,6 +3069,9 @@
             "version": "0.2.5.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2711,6 +3095,9 @@
             "version": "0.1.3.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/stm"
             ],
@@ -2732,6 +3119,9 @@
             "version": "2.5.3.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2769,6 +3159,9 @@
             "version": "0.2.3.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/26jid10wx9qbyc5d40mddm5288d8gbb8-strict-changes"
             ],
@@ -2790,6 +3183,9 @@
             "version": "0.5.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/rynsyfchv8y7sps79whmxnnifb0g8bb6-svg-builder-changes"
             ],
@@ -2811,6 +3207,9 @@
             "version": "0.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/8vbw45cj86gp21pym0crr4qzf5pvxfb9-tagged-changes"
             ],
@@ -2832,6 +3231,9 @@
             "version": "0.8.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -2850,6 +3252,9 @@
             "version": "1.5.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2868,6 +3273,9 @@
             "version": "2.23.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2886,6 +3294,9 @@
             "version": "1.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/terminfo"
             ],
@@ -2907,6 +3318,9 @@
             "version": "0.4.1.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/text"
             ],
@@ -2947,6 +3361,9 @@
             "version": "2.1.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2965,6 +3382,9 @@
             "version": "0.1.1.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -2988,6 +3408,9 @@
             "version": "0.1.6.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "ISC"
@@ -3006,6 +3429,9 @@
             "version": "0.7.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3024,6 +3450,9 @@
             "version": "0.1.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/8j4scx179nykh18188rp8fmlpabyl7p5-these-changes"
             ],
@@ -3045,6 +3474,9 @@
             "version": "1.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/time"
             ],
@@ -3071,6 +3503,9 @@
             "version": "1.14"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/3sp7ga9s7h9gr9pd8pjigkdzmpl0v5vj-time-compat-changes"
             ],
@@ -3092,6 +3527,9 @@
             "version": "1.9.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/19ykh2mfh2vxlz2x923p63zijwfy27mk-time-hourglass-changes"
             ],
@@ -3119,6 +3557,9 @@
             "version": "0.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3137,6 +3578,9 @@
             "version": "2.4.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3155,6 +3599,9 @@
             "version": "0.6.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3173,6 +3620,9 @@
             "version": "0.7.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/pk6kwkjks8ashxjxrx9519d2yifrkg5b-ghc-9.12.4.20261102-boot/changes/unix"
             ],
@@ -3200,6 +3650,9 @@
             "version": "2.8.8.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3236,6 +3689,9 @@
             "version": "0.7.4.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3294,6 +3750,9 @@
             "version": "0.5.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/9kpmbw3fxrljvg7a48yqkmbca8aq5v5f-unliftio-core-changes"
             ],
@@ -3315,6 +3774,9 @@
             "version": "0.2.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/kg5y2ifh2k9xz07rzfz5g72sxzhjadgn-unordered-containers-changes"
             ],
@@ -3336,6 +3798,9 @@
             "version": "0.2.21"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3354,6 +3819,9 @@
             "version": "1.0.6.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3372,6 +3840,9 @@
             "version": "0.12.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3390,6 +3861,9 @@
             "version": "0.2.0.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3408,6 +3882,9 @@
             "version": "0.4.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3426,6 +3903,9 @@
             "version": "0.5.0.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3444,6 +3924,9 @@
             "version": "0.4.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3462,6 +3945,9 @@
             "version": "0.2.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3480,6 +3966,9 @@
             "version": "0.3.1.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3498,6 +3987,9 @@
             "version": "0.2.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -3516,6 +4008,9 @@
             "version": "0.2.0.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/v92cq7mms3drayqsd33bl379szgggrj5-vector-changes"
             ],
@@ -3542,6 +4037,9 @@
             "version": "0.13.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/37vz3p789nhwzi8k5ip0vif3xy7jmhv0-vector-algorithms-changes"
             ],
@@ -3568,6 +4066,9 @@
             "version": "0.9.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/ndh1mgzcqlgd4fvbwj6yhh6331l07rsr-vector-stream-changes"
             ],
@@ -3589,6 +4090,9 @@
             "version": "0.1.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/118jfpykmwgcr18mla0jwf8f8fsmvbmw-witherable-changes"
             ],
@@ -3610,6 +4114,9 @@
             "version": "0.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/ci1f5jz2pavfq0n1lkcqxs7aklg3wywx-yaml-changes"
             ],
@@ -3631,6 +4138,9 @@
             "version": "0.11.11.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "BSD-3-Clause"
@@ -3658,6 +4168,9 @@
             "version": "0.7.1.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/483gmyj4142yx4jfh4qffd1kbxgsqggq-bzip2-changes"
             ],
@@ -3687,6 +4200,9 @@
             "version": "1.0.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/kmpdq4y4qxavav2r8maml4d4r8ghzw2s-elfutils-changes",
                 "/nix/store/9jyq59a6a5j0cqnrz8rjdj6kygwd35qw-elfutils-late-changes"
@@ -3758,6 +4274,9 @@
             "version": "0.195"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/bcr2c89pm7fmjy8cc1455g1r8zbf4sgi-glibc-changes",
                 "/nix/store/m2dj2sarri9lz0fy420ixpwgjgyjhnv4-glibc-late-changes"
@@ -3831,6 +4350,9 @@
             "version": "2.44"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -3866,6 +4388,9 @@
             "version": "6.3.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/gl66wf4qrghjm9nhap61p6qncigjkwgd-libffi-changes"
             ],
@@ -3902,6 +4427,9 @@
             "version": "3.8.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/w1053d91kzrsbjmv74vhn27pr01vd8b9-ncurses-changes",
                 "/nix/store/p0sd4v7jkz1f31gslcp3cmw18wl8g2x1-ncurses-late-changes"
@@ -3930,6 +4458,9 @@
             "version": "6.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/a3idnh53akyibv83iwwx7vwkfj1k8n2m-numactl-changes"
             ],
@@ -3972,6 +4503,9 @@
             "version": "2.0.18"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/sjfr1qgy797p282by3mr5f0pfyp12j3f-xz-changes"
             ],
@@ -3998,6 +4532,9 @@
             "version": "5.8.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/h8d95y77s972a8wb6s8sqv647inh93kh-zlib-changes"
             ],
@@ -4024,6 +4561,9 @@
             "version": "1.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/xnw4h0phm927r5gpk10q7sjlyiylkx90-zstd-changes",
                 "/nix/store/pzi7p0vx79lp6x68rnpphs398mj604zx-zstd-late-changes"
@@ -4071,6 +4611,9 @@
             "version": "1.5.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/4acjgnjaq8wmbbm8bf692a6vkggag9zb-brotli-changes"
             ],
@@ -4099,6 +4642,9 @@
             "version": "1.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/dhj82hc5zfvq4yrr31r4zz5by4yn5azs-curl-changes",
                 "/nix/store/2ynbfagg1gvhnp79qhvbgn9pql8b9bcr-curl-late-changes"
@@ -4151,6 +4697,9 @@
             "version": "8.23.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/bnd5vmjhszr9xcrcwq0fnd463bq0szs2-gcc-changes"
             ],
@@ -4274,6 +4823,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/24mp3r2lslwbkgbbkzk8m5cy5yi9vmnn-json-c-changes"
             ],
@@ -4310,6 +4862,9 @@
             "version": "0.19"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/jw0ciqb5xh9v1lmr3z7g9i79yv6zdswi-keyutils-changes",
                 "/nix/store/gap8hyazgak3iq30ccmr29gwlnqx0gp2-keyutils-late-changes"
@@ -4353,6 +4908,9 @@
             "version": "1.6.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/26zgzyjhs2a93y8h4lqj2cr93y4jgbqy-krb5-changes",
                 "/nix/store/nmb4gviqd7ww85g06qcdxnxjbs5nh765-krb5-late-changes"
@@ -4428,6 +4986,9 @@
             "version": "1.22.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -4488,6 +5049,9 @@
             "version": "2.3.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -4538,6 +5102,9 @@
             "version": "0.23.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/c5pr3ky1n7wygjfpf592bdcdvwcja5p6-libssh2-changes"
             ],
@@ -4623,6 +5190,9 @@
             "version": "1.11.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -4651,6 +5221,9 @@
             "version": "1.4.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/x1qsch2i5lk72vs47s5sns1bkrrmq83g-nghttp2-changes"
             ],
@@ -4691,6 +5264,9 @@
             "version": "1.70.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -4728,6 +5304,9 @@
             "version": "1.19.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -4765,6 +5344,9 @@
             "version": "1.26.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/2jqg4sq1fzkd9h7aj9nm4wn7gh3ahv7b-openssl-changes",
                 "/nix/store/yj1saaswa0bvv0sgj6jd8q0s0ik4vl1k-openssl-late-changes"
@@ -4810,6 +5392,9 @@
             "version": "3.5.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "source",
             "licenses": [
                 "MPL-2.0"
@@ -4843,6 +5428,9 @@
             "version": "0-unstable-2026-10-22"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/2z1dylr8rdh06rdyxpl15kg9l01xf953-sqlite-changes",
                 "/nix/store/fnc916sgy83zq7j85n4slfm4cf69cnsb-sqlite-late-changes"
@@ -4871,6 +5459,9 @@
             "version": "3.54.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/xqwf3331szl374c5b4mnwlljiwx0yrb1-xgcc-changes"
             ],
@@ -4994,6 +5585,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/i3byy6a0rrns9npa9lzn9g2pmlhz5bf7-zlib-changes"
             ],

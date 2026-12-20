@@ -1,6 +1,9 @@
 {
     "parts": [
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Unlicense",
@@ -20,6 +23,9 @@
             "version": "1.1.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -44,6 +50,9 @@
             "version": "1.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -68,6 +77,9 @@
             "version": "1.0.15"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -92,6 +104,9 @@
             "version": "1.0.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -116,6 +131,9 @@
             "version": "1.1.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -140,6 +158,9 @@
             "version": "2.13.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -164,6 +185,9 @@
             "version": "4.6.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -188,6 +212,9 @@
             "version": "4.6.10"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -212,6 +239,9 @@
             "version": "1.1.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -236,6 +266,9 @@
             "version": "1.0.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -260,6 +293,9 @@
             "version": "1.2.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -284,6 +320,9 @@
             "version": "0.19.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -308,6 +347,9 @@
             "version": "0.3.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -326,6 +368,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -344,6 +389,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -362,6 +410,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -380,6 +431,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -398,6 +452,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -416,6 +473,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -434,6 +494,9 @@
             "version": "2.4.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -458,6 +521,9 @@
             "version": "1.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Apache-2.0",
@@ -482,6 +548,9 @@
             "version": "1.2.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -506,6 +575,9 @@
             "version": "1.70.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -530,6 +602,9 @@
             "version": "1.0.19"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -554,6 +629,9 @@
             "version": "0.2.191"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -729,6 +807,9 @@
             "version": "0.17.0+1.8.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -817,6 +898,9 @@
             "version": "0.3.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -861,6 +945,9 @@
             "version": "1.1.33"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -879,6 +966,9 @@
             "version": "0.8.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -903,6 +993,9 @@
             "version": "0.4.35"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "AGPL-3.0-or-later"
@@ -935,6 +1028,9 @@
             "version": "0.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Unlicense",
@@ -954,6 +1050,9 @@
             "version": "2.8.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -978,6 +1077,9 @@
             "version": "0.1.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1002,6 +1104,9 @@
             "version": "0.9.118"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1026,6 +1131,9 @@
             "version": "2.3.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1044,6 +1152,9 @@
             "version": "0.1.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1068,6 +1179,9 @@
             "version": "1.13.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1092,6 +1206,9 @@
             "version": "0.4.19"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1116,6 +1233,9 @@
             "version": "0.8.12"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/4lvfhcpzfr7wc14hv3caasbg153d6iyy-rustc-changes",
                 "/nix/store/vgjw2z5kg8imvqrf49z180zajmqvwiia-rustc-late-changes"
@@ -1315,6 +1435,9 @@
             "version": "1.99.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1339,6 +1462,9 @@
             "version": "1.0.229"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1363,6 +1489,9 @@
             "version": "1.0.229"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1387,6 +1516,9 @@
             "version": "1.0.154"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1411,6 +1543,9 @@
             "version": "1.16.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1435,6 +1570,9 @@
             "version": "1.2.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1459,6 +1597,9 @@
             "version": "0.1.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1477,6 +1618,9 @@
             "version": "0.11.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1495,6 +1639,9 @@
             "version": "0.8.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1532,6 +1679,9 @@
             "version": "0.24.7"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1556,6 +1706,9 @@
             "version": "0.23.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1580,6 +1733,9 @@
             "version": "0.23.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1604,6 +1760,9 @@
             "version": "0.23.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1628,6 +1787,9 @@
             "version": "0.23.1"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1652,6 +1814,9 @@
             "version": "0.1.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1676,6 +1841,9 @@
             "version": "0.0.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1700,6 +1868,9 @@
             "version": "0.23.6"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1724,6 +1895,9 @@
             "version": "0.23.3"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1748,6 +1922,9 @@
             "version": "0.23.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "MIT",
@@ -1772,6 +1949,9 @@
             "version": "2.5.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Apache-2.0",
@@ -1796,6 +1976,9 @@
             "version": "1.1.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Apache-2.0",
@@ -1820,6 +2003,9 @@
             "version": "0.2.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Apache-2.0",
@@ -1844,6 +2030,9 @@
             "version": "1.0.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1862,6 +2051,9 @@
             "version": "0.6.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1880,6 +2072,9 @@
             "version": "0.8.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1898,6 +2093,9 @@
             "version": "0.1.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1916,6 +2114,9 @@
             "version": "0.2.5"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "Unicode-3.0"
@@ -1934,6 +2135,9 @@
             "version": "0.11.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "MIT"
@@ -1952,6 +2156,9 @@
             "version": "1.0.23"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/bnd5vmjhszr9xcrcwq0fnd463bq0szs2-gcc-changes"
             ],
@@ -2056,6 +2263,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/bcr2c89pm7fmjy8cc1455g1r8zbf4sgi-glibc-changes",
                 "/nix/store/m2dj2sarri9lz0fy420ixpwgjgyjhnv4-glibc-late-changes"
@@ -2129,6 +2339,9 @@
             "version": "2.44"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/2jqg4sq1fzkd9h7aj9nm4wn7gh3ahv7b-openssl-changes",
                 "/nix/store/yj1saaswa0bvv0sgj6jd8q0s0ik4vl1k-openssl-late-changes"
@@ -2174,6 +2387,9 @@
             "version": "3.5.9"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/h8d95y77s972a8wb6s8sqv647inh93kh-zlib-changes"
             ],
@@ -2197,6 +2413,9 @@
             "version": "1.4"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -2257,6 +2476,9 @@
             "version": "2.3.8"
         },
         {
+            "acts": [
+                "release"
+            ],
             "form": "object",
             "licenses": [
                 "LGPL-3.0-or-later"
@@ -2285,6 +2507,9 @@
             "version": "1.4.2"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/xqwf3331szl374c5b4mnwlljiwx0yrb1-xgcc-changes"
             ],
@@ -2408,6 +2633,9 @@
             "version": "16.2.0"
         },
         {
+            "acts": [
+                "release"
+            ],
             "changes": [
                 "/nix/store/i3byy6a0rrns9npa9lzn9g2pmlhz5bf7-zlib-changes"
             ],
