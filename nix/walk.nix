@@ -13,6 +13,9 @@
 # nativeBuildInputs, what those hand on to whatever they build (their
 # depsTargetTarget and depsTargetTargetPropagated), and its compiler's runtime
 # libraries and libc.
+# A package built with rustc is recorded as linking against the rustc that
+# holds Rust's standard library too, because rustc links that statically into
+# everything it builds.
 # GHC is the exception: it is not recorded as building a Haskell package.
 # What it puts into one is its boot libraries, which licensure finds from
 # GHC's package database.
@@ -40,9 +43,15 @@ let
   # nixpkgs' Haskell builder propagates every Haskell library that the
   # package's library and executables depend on, so the Haskell libraries left
   # in its buildInputs are only those of its tests and benchmarks.
-  compiledInWith = pkg: builtins.filter
-    (dep: !(isHaskellLibrary pkg && isHaskellLibrary dep))
-    (derivationsIn [ (pkg.buildInputs or [ ]) ]);
+  # Rust's standard library compiles in no library of others, only code of
+  # its own source, so the buildInputs of the rustc that holds it, which
+  # rustc itself links against, are none of it.
+  compiledInWith = pkg:
+    if isRustStd pkg then [ ]
+    else
+      builtins.filter
+        (dep: !(isHaskellLibrary pkg && isHaskellLibrary dep))
+        (derivationsIn [ (pkg.buildInputs or [ ]) ]);
   handedOn = tool: derivationsIn [ (tool.depsTargetTarget or [ ]) (tool.depsTargetTargetPropagated or [ ]) ];
   # The GHC that nixpkgs' Haskell builder builds a package with, if it does:
   # by the phase that builder alone has, and the GHC among what builds it,
@@ -65,26 +74,41 @@ let
     ++ derivationsIn [ (cc.cc or null) (cc.libc or null) (cc.libc.libgcc or null) ];
   builtWith = pkg: toolsOf pkg ++ runtimeOf pkg;
   bootLinksAgainst = pkg: if isHaskell pkg then handedOn (compilerOf pkg) else [ ];
+  # The rustcs among what builds a package, by the name nixpkgs gives rustc
+  # and its wrapper alike, each as the rustc that holds Rust's standard
+  # library, because nixpkgs' wrapper holds only a script that runs it.
+  # rustc links the standard library, from rlibs in its own outputs,
+  # statically into what it builds unless that opts out of it, so a package
+  # built with one is taken to have it compiled in.
+  rustStdOf = pkg: map
+    (rustc: rustc.unwrapped or rustc)
+    (builtins.filter (tool: nameOf tool == "rustc") (derivationsIn [ (pkg.nativeBuildInputs or [ ]) ]));
+  isRustStd = pkg: builtins.elem (keyOf pkg) rustStdKeys;
 
   item = kind: pkg: { key = "${kind}:${keyOf pkg}"; inherit kind pkg; };
   # Every package that the given ones, or what they ship, can be built from:
   # as code, whose code can be shipped; as a library that a tool links
   # against, which a tool in the runtime closure can have compiled in; as
-  # the runtime of a tool; or as a tool, which only builds it.
+  # the runtime of a tool; as the rustc that holds the standard library
+  # compiled into code, of which nothing else is compiled in; or as a tool,
+  # which only builds it.
   foundFrom = roots: builtins.genericClosure {
     startSet = map (item "code") (roots ++ closureRoots);
     operator = it:
       if it.kind == "code"
       then
         map (item "code") (linksAgainst it.pkg ++ bootLinksAgainst it.pkg)
+        ++ map (item "rustStd") (rustStdOf it.pkg)
         ++ map (item "tool") (toolsOf it.pkg)
         ++ map (item "runtime") (runtimeOf it.pkg)
+      else if it.kind == "rustStd" then [ ]
       else map (item "library") (linksAgainst it.pkg);
   };
   found = foundFrom (packages ++ extraRoots);
+  rustStdKeys = map (it: keyOf it.pkg) (builtins.filter (it: it.kind == "rustStd") found);
   # Each package once, as the kind it is found as that ranks first, from code
   # to tool, which sorts first for listToAttrs to keep.
-  kindOrder = { code = 0; runtime = 1; library = 2; tool = 3; };
+  kindOrder = { code = 0; runtime = 1; library = 2; rustStd = 3; tool = 4; };
   byKey = builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) it) (builtins.sort (a: b: kindOrder.${a.kind} < kindOrder.${b.kind}) found));
   isDistributed = builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) true) packages);
 
@@ -184,15 +208,16 @@ let
     ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
   # Whether a package found can be a part by what the walk tells: as code, as
   # a library that a tool links against, which a tool in the runtime closure
-  # can have compiled in or hold, as the runtime of a tool, or where an
-  # override says it is used.
+  # can have compiled in or hold, as the runtime of a tool, as the rustc that
+  # holds the standard library compiled into code, or where an override says
+  # it is used.
   # Only those get the records of their changes, so that a tool that only
   # builds code, such as cmake, is not unpacked again.
   # A tool whose store path ends up in the runtime closure some other way
   # would count as unchanged without those, so licensure is told which
   # packages are found only so, and fails on any whose outputs are in the
   # runtime closure until the act walks it as code from its extraRoots.
-  canBePart = it: builtins.elem it.kind [ "code" "library" "runtime" ] || builtins.elem (nameOf it.pkg) usedByOverride;
+  canBePart = it: builtins.elem it.kind [ "code" "library" "runtime" "rustStd" ] || builtins.elem (nameOf it.pkg) usedByOverride;
 
   # [check:ref ManifestFormat]
   packageOf = it:
@@ -217,7 +242,7 @@ let
       outputs = map
         (output: { name = output; path = builtins.unsafeDiscardStringContext pkg.${output}.outPath; })
         (pkg.outputs or [ "out" ]);
-      linksAgainst = map keyOf (linksAgainst pkg);
+      linksAgainst = map keyOf (linksAgainst pkg ++ rustStdOf pkg);
       propagates = map keyOf (propagates pkg);
       compiledInWith = map keyOf (compiledInWith pkg);
       builtWith = map keyOf (if it.kind == "code" then builtWith pkg else [ ]);

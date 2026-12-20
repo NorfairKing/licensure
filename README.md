@@ -576,6 +576,8 @@ of a copy.
   inside that program.
   Where only an output of a package that is not shipped links against it, it
   is taken to be compiled in all the same, and its `use` can say it is not.
+- A package built with rustc is taken to link against the rustc that holds
+  Rust's standard library, which rustc links statically into what it builds.
 - A library under the LGPL that our program loads can be replaced with a
   modified version of it, because what nixpkgs builds loads it from a file of
   its own, so that is not owed.
@@ -647,7 +649,8 @@ It does not check:
 - what is compiled into a program of others by what builds it rather than
   from what it links against, such as the boot libraries of GHC in a Haskell
   program of others, or the runtime of its compiler, which it does check of
-  what is ours and of what an act gives itself;
+  what is ours and of what an act gives itself, besides Rust's standard
+  library, which it takes to be linked against;
 - whether the authors of a program of others may combine it with what it
   compiles in or loads, which is theirs to answer, nor, where its license
   asks for the source of all of it, as the GPL does, the source of what it
