@@ -3,6 +3,7 @@
 
 module Licensure.ScanSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.Set as Set
 import qualified Data.Text as Text
@@ -10,7 +11,7 @@ import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
 import Path (absfile, fromAbsDir, fromAbsFile, parent, reldir, relfile, (</>))
-import Path.IO (createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setPermissions)
+import Path.IO (createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
 
@@ -57,7 +58,7 @@ spec = do
 
   describe "readKind" $
     tempDirSpec "licensure-scan" $
-      it "reads whether a file is executable, and how it starts" $ \tmp -> do
+      it "reads whether a file of the store, which cannot be written, is executable, and how it starts" $ \tmp -> do
         let script = tmp </> [relfile|script|]
         let notExecutable = tmp </> [relfile|not-executable|]
         let program = tmp </> [relfile|program|]
@@ -65,6 +66,8 @@ spec = do
         writeFile (fromAbsFile notExecutable) "#!/bin/sh\necho hello\n"
         SB.writeFile (fromAbsFile program) "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\62\0\1\0\0\0 and the rest of it"
         getPermissions script >>= setPermissions script . setOwnerExecutable True
+        forM_ [script, notExecutable, program] $ \file ->
+          getPermissions file >>= setPermissions file . setOwnerWritable False
         kinds <- mapM readKind [script, notExecutable, program]
         kinds `shouldBe` [KindScript, KindOther, KindLoadableElf]
 
@@ -105,7 +108,10 @@ spec = do
         ensureDir outside
         writeFile (fromAbsFile (outside </> [relfile|libz.a|])) "!<arch>\n"
         createDirLink outside (storePath </> [reldir|lib/etc|])
+        -- Two links back into it make a walk that follows them branch out
+        -- without end.
         createDirLink storePath (storePath </> [reldir|lib/loop|])
+        createDirLink storePath (storePath </> [reldir|lib/other-loop|])
         alone <- holdsStaticArchive (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
         createDirLink other (storePath </> [reldir|lib/y|])
         linked <- holdsStaticArchive (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
@@ -222,6 +228,8 @@ spec = do
         createDirLink outside (storePath </> [reldir|etc|])
         createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])
         createDirLink storePath (storePath </> [reldir|bin/loop|])
+        createDirLink storePath (storePath </> [reldir|bin/other-loop|])
+        createFileLink (other </> [relfile|y|]) (outside </> [relfile|back|])
         files <- filesOfStorePath (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
         files
           `shouldBe` [ (storePath </> [relfile|bin/x|], storePath </> [relfile|bin/x|]),
