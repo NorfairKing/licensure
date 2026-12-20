@@ -1,5 +1,7 @@
 # Changelog
 
-## [0.0.0.0]
+## [Unreleased]
 
-- Write records of how nixpkgs changes what it builds.
+### Added
+
+* The `licensure-records` executable, which writes records of how nixpkgs changes what it builds.

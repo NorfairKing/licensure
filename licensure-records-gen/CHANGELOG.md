@@ -1,5 +1,7 @@
 # Changelog
 
-## [0.0.0.0]
+## [Unreleased]
 
-- Test licensure-records.
+### Added
+
+* Generators and tests for licensure-records.
