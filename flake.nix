@@ -101,6 +101,7 @@
       checks.${system} = {
         release = self.packages.${system}.default;
         tests = pkgs.haskellPackages.licensure-gen;
+        tests-records = pkgs.haskellPackages.licensure-records-gen;
         shell = self.devShells.${system}.default;
         # The overlay adds licensure to every Haskell package set of nixpkgs,
         # including those kept in a set of package sets of their own.
