@@ -9,7 +9,6 @@
 -- no longer made.
 module Licensure.E2EGolden (runE2EGolden) where
 
-import Control.Monad (forM_)
 import Data.Aeson (Value, decodeStrict)
 import Data.Aeson.Encode.Pretty (encodePretty)
 import qualified Data.ByteString as SB
@@ -24,15 +23,15 @@ runE2EGolden :: IO ()
 runE2EGolden = do
   resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
   goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
-  (_, files) <- listDirRecurRel resultsDir
-  (_, goldenFiles) <- listDirRecurRel goldenDir
   sydTest $ do
     -- Each result is compared with its golden file, so a golden file without
     -- a result, such as one of a program no longer run, would go unnoticed.
-    it "has a golden file for every result and a result for every golden file" $
+    it "has a golden file for every result and a result for every golden file" $ do
+      (_, files) <- listDirRecurRel resultsDir
+      (_, goldenFiles) <- listDirRecurRel goldenDir
       sort goldenFiles `shouldBe` sort files
-    forM_ (sort files) $ \file ->
-      it (fromRelFile file) $
+    scenarioDirRecur resultsDir $ \file ->
+      it "is as its golden file holds it" $
         goldenByteStringFile (fromAbsFile (goldenDir </> file)) (readResult (resultsDir </> file))
 
 -- | A result as its golden file holds it: JSON laid out to be read and
