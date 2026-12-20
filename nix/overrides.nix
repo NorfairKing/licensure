@@ -1,12 +1,10 @@
-{ haskell }:
-
 self: _:
 let
-  # A default build, made strict: built from an sdist, so a file the cabal
-  # file forgot to list fails here rather than on Hackage, and with warnings
-  # as errors, which stays out of the cabal files so that a warning a later
-  # GHC invents fails this build and not the build of whoever depends on this.
-  licensurePkg = name: haskell.lib.buildStrictly (self.callPackage (../${name}) { });
+  # A default build, with no warnings as errors: the overlay builds licensure
+  # with the libraries of whoever applies it, which may warn where licensure's
+  # own do not, and that must not keep them from building it.
+  # licensure's own checks build it strictly instead.
+  licensurePkg = name: self.callPackage (../${name}) { };
 
   licensurePackages = {
     licensure = licensurePkg "licensure";

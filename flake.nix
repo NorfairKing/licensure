@@ -79,6 +79,13 @@
       # licensure's checks pass it explicitly, because nixpkgs imported with
       # `import` does not record it in lib.trivial.versionSuffix.
       modificationDate = dateOf nixpkgs;
+      # licensure's packages built strictly, for its own checks alone: from an
+      # sdist, so a file the cabal file forgot to list fails here rather than
+      # on Hackage, and with warnings as errors, which stays out of the cabal
+      # files and the overlay so that a warning a later GHC or library invents
+      # fails these checks and not the builds of whoever uses licensure.
+      strictHaskellPackages = pkgs.haskellPackages.extend (_: super:
+        builtins.mapAttrs (name: _: pkgs.haskell.lib.buildStrictly super.${name}) super.licensurePackages);
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
         inherit dateOf modificationDate;
@@ -100,8 +107,10 @@
       };
       checks.${system} = {
         release = self.packages.${system}.default;
-        tests = pkgs.haskellPackages.licensure-gen;
-        tests-records = pkgs.haskellPackages.licensure-records-gen;
+        # Each builds what it depends on strictly as well, so between them
+        # they build every package of licensure strictly.
+        tests = strictHaskellPackages.licensure-gen;
+        tests-records = strictHaskellPackages.licensure-records-gen;
         shell = self.devShells.${system}.default;
         # The overlay adds licensure to every Haskell package set of nixpkgs,
         # including those kept in a set of package sets of their own.
@@ -113,6 +122,17 @@
           in
           pkgs.writeText "haskell-package-sets"
             (builtins.unsafeDiscardStringContext overlaid.haskell.packages.native-bignum.ghc912.licensure.drvPath);
+        # The overlay builds licensure with the libraries of whoever applies
+        # it, so a warning that one of those causes must not fail that build.
+        overlay-not-strict =
+          let
+            overlaid = import nixpkgs { inherit system; overlays = [ self.overlays.default ]; };
+            strict = builtins.filter
+              (name: pkgs.lib.hasInfix "-Werror" (toString overlaid.haskellPackages.${name}.configureFlags))
+              (builtins.attrNames overlaid.haskellPackages.licensurePackages);
+          in
+          pkgs.runCommand "overlay-not-strict" { }
+            (if strict == [ ] then "touch $out" else "echo 'The overlay builds these with warnings as errors: ${toString strict}'; exit 1");
         e2e = pkgs.linkFarm "e2e" (import ./nix/e2e { inherit pkgs modificationDate; });
         self = import ./nix/self.nix { inherit pkgs modificationDate; };
         known = import ./nix/known-check { inherit pkgs modificationDate; };
