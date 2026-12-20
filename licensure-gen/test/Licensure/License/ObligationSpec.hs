@@ -5,7 +5,7 @@ module Licensure.License.ObligationSpec (spec) where
 
 import Autodocodec
 import Control.Monad ((>=>))
-import Data.Maybe (isJust)
+import Data.Maybe (isJust, mapMaybe)
 import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.License.Obligation
@@ -88,6 +88,11 @@ spec = do
     it "takes a source, the source offered over a network or as part of a whole, and the scripts that build it to be owed as part of its source" $
       filter partOfSource obligations `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only), ObligationAttested AttestedBuildScripts]
 
+  describe "asksWholeSource" $
+    it "takes offering the whole under a license, as the GPL asks, and the source of the whole, as Sleepycat asks, to ask for the source of the whole, and relinking, as the LGPL asks, not to" $
+      filter asksWholeSource obligations
+        `shouldBe` [ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramWholeSource]
+
   describe "obligationReach" $
     it "reaches the whole of what a part is in only for a whole under its license and for not being a parser generator, and what is ours for what asks of our source or terms" $
       map (\reach -> filter ((== reach) . obligationReach) obligations) [ReachPart, ReachOurs, ReachWhole]
@@ -129,7 +134,27 @@ spec = do
       renderOwedObligation (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))
         `shouldBe` "that the whole of what it is compiled or loaded into is offered under AGPL-3.0-only"
 
-  describe "declarationName" $
+  describe "declarationName" $ do
+    it "names each obligation by its key under policy.declared in the README" $
+      mapMaybe declarationName obligations
+        `shouldBe` [ "relinkable",
+                     "wholeSourceRedistributable",
+                     "modificationPermitted",
+                     "notAParserGenerator",
+                     "runtimeNotices",
+                     "advertisingAcknowledgement",
+                     "materialsAcknowledgement",
+                     "installationInformation",
+                     "eligibleCompilation",
+                     "noFurtherRestrictions",
+                     "noConflictingObligations",
+                     "changesLicensed",
+                     "buildScripts",
+                     "distinctName",
+                     "notSoldAlone",
+                     "noEndorsement"
+                   ]
+
     it "names every obligation that no licenses page can meet in every case, and only those" $
       filter (isJust . declarationName) obligations
         `shouldBe` [ ObligationOfProgram OfProgramRelinkable,
