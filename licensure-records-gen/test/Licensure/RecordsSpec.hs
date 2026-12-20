@@ -55,9 +55,14 @@ spec = do
             { changedFilePath = "a",
               changedFileContents = ContentsChangeIncomparable,
               changedFileMode = ModeChangeNone
+            },
+          ChangedFile
+            { changedFilePath = "a",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeSwitched ExecutableAllowed ExecutableAllowed
             }
         ]
-        `shouldBe` [True, False, False, True, True]
+        `shouldBe` [True, False, False, True, True, False]
 
     it "decodes what it encodes to" $
       forAllValid $ \file ->

@@ -123,16 +123,15 @@ data ModeChange
     ModeChangeRemoved !Executable
   deriving (Show, Eq, Generic)
 
+-- | Its modes need no checking of their own, as every value of them is
+-- valid.
 instance Validity ModeChange where
   validate change =
-    mconcat
-      [ genericValidate change,
-        declare "A mode that switched differs from what it was" $ case change of
-          ModeChangeSwitched before after -> before /= after
-          ModeChangeNone -> True
-          ModeChangeCreated _ -> True
-          ModeChangeRemoved _ -> True
-      ]
+    declare "A mode that switched differs from what it was" $ case change of
+      ModeChangeSwitched before after -> before /= after
+      ModeChangeNone -> True
+      ModeChangeCreated _ -> True
+      ModeChangeRemoved _ -> True
 
 -- | The mode before and after, where the file was there.
 instance HasCodec ModeChange where
