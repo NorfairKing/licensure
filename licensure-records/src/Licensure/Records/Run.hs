@@ -39,7 +39,7 @@ import Licensure.Records.Patched
 import Licensure.Records.SourceRoot
 import Licensure.Records.Store
 import Path
-import Path.IO (WalkAction (..), copyFile, doesDirExist, ensureDir, forgivingAbsence, getPermissions, isSymlink, listDir, removeDirRecur, removeFile, setOwnerWritable, setPermissions, walkDir)
+import Path.IO (WalkAction (..), copyFile, doesDirExist, ensureDir, forgivingAbsence, getPermissions, ignoringAbsence, isSymlink, listDir, removeDirRecur, removeFile, setOwnerWritable, setPermissions, walkDir)
 import System.Exit (die)
 import System.Process.Typed (proc, readProcessStdout_, runProcess_, setWorkingDir)
 
@@ -173,8 +173,8 @@ runPatched settings = do
   -- the record, such as all of the Linux kernel's source, which nixpkgs
   -- unpacks into its dev output, so it is removed once the record is written.
   forM_ (filter (/= patchedSettingsOutDir settings) (patchedSettingsOutputDirs settings)) $ \dir -> do
-    present <- doesDirExist dir
-    when present $ do
+    -- An output the build left nothing in has nothing to remove.
+    ignoringAbsence $ do
       -- Unpacking can leave directories that cannot be written, whose
       -- contents cannot be removed until they can.
       -- A link to a directory is not followed, as what it points to is not
