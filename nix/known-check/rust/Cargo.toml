@@ -11,6 +11,10 @@ license = "MIT"
 [build-dependencies]
 ar_archive_writer = "0.5"
 cc = "1"
+cexpr = "0.6"
+# As bindgen takes it by default, loading libclang when run, so that building
+# it needs no libclang.
+clang-sys = { version = "1", features = ["runtime"] }
 lua-src = "551"
 luajit-src = "210"
 openssl-src = "300"
