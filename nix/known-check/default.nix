@@ -131,7 +131,6 @@ let
     pkgs.perlPackages.IOPager
     pkgs.coreutils
     pkgs.util-linux
-    pkgs.util-linuxMinimal
     pkgs.shadow
     pkgs.tcb
     pkgs.libbsd
