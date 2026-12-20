@@ -22,6 +22,13 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
+    test_resources/audience/invalid-error/no-advertising.txt
+    test_resources/audience/invalid-error/no-user-product.txt
+    test_resources/audience/invalid/no-advertising.json
+    test_resources/audience/invalid/no-user-product.json
+    test_resources/audience/leaves-out-what-it-does-not-receive.json
+    test_resources/audience/receives-everything.json
+    test_resources/audience/receives-nothing.json
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
     test_resources/documentation.txt
@@ -97,6 +104,9 @@ extra-source-files:
     test_resources/overridden-what.txt
     test_resources/owe-problems.txt
     test_resources/policy/example.json
+    test_resources/policy/invalid-error/misspelt-declaration.txt
+    test_resources/policy/invalid/misspelt-declaration.json
+    test_resources/policy/says-nothing.json
     test_resources/problem-scopes.txt
     test_resources/read-licenses-error/invalid.txt
     test_resources/read-licenses-error/unparseable.txt

@@ -1,0 +1,1 @@
+Error in $.declared: policy.declared.relinkabel: it names no obligation that a declaration can meet.
