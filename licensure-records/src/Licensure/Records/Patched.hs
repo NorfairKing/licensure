@@ -209,7 +209,7 @@ modeHeader path change =
         ModeChangeCreated after -> header [unwords ["new file mode", mode after]]
         ModeChangeRemoved before -> header [unwords ["deleted file mode", mode before]]
 
--- | How a file that differs before and after the patch phase changed, and
+-- | How a file that differs as it was and as the build left it changed, and
 -- its diff, given its path and the paths of it before and after, neither of
 -- which is a symbolic link.
 diffFiles :: Text -> String -> String -> IO (ChangedFile, SB.ByteString)
@@ -231,7 +231,7 @@ diffFiles path pristinePath patchedPath = do
           ]
       )
   case exitCode of
-    ExitFailure status | status > 1 -> throwIO (RecordsFailure (unwords ["licensure-records: diff could not compare", Text.unpack path, "before and after the patch phase:", show err]))
+    ExitFailure status | status > 1 -> throwIO (RecordsFailure (unwords ["licensure-records: diff could not compare", Text.unpack path, "as it was and as the build left it:", show err]))
     _ -> do
       let compared =
             Compared
@@ -241,9 +241,9 @@ diffFiles path pristinePath patchedPath = do
               }
       case comparedFile path compared of
         Just changed -> pure changed
-        Nothing -> throwIO (RecordsFailure (unwords ["licensure-records: diff found no difference in", Text.unpack path, "before and after the patch phase, though its fingerprints differ."]))
+        Nothing -> throwIO (RecordsFailure (unwords ["licensure-records: diff found no difference in", Text.unpack path, "as it was and as the build left it, though its fingerprints differ."]))
 
--- | What diff -uN printed of a file before and after the patch phase, with
+-- | What diff -uN printed of a file as it was and as the build left it, with
 -- the mode of each side where the file is there.
 data Compared = Compared
   { comparedBefore :: !(Maybe Executable),

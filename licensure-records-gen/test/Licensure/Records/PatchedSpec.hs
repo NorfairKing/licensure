@@ -421,10 +421,10 @@ spec = do
 
     it "fails where the files do not differ, rather than record a change that is not there" $
       withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o644)) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f before and after the patch phase, though its fingerprints differ.")
+        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o644)) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f as it was and as the build left it, though its fingerprints differ.")
 
     it "fails where diff cannot compare the files, saying what diff said" $
       withSystemTempDir "patched" $ \dir -> do
         let pristine = fromAbsFile (dir </> [relfile|pristine|])
         diffIn dir (Just ("a\n", 0o000)) (Just ("b\n", 0o644))
-          `shouldThrow` (== RecordsFailure (unwords ["licensure-records: diff could not compare f before and after the patch phase:", show (concat ["diff: ", pristine, ": Permission denied\n"])]))
+          `shouldThrow` (== RecordsFailure (unwords ["licensure-records: diff could not compare f as it was and as the build left it:", show (concat ["diff: ", pristine, ": Permission denied\n"])]))
