@@ -311,10 +311,11 @@ licenses = pkgs.licensure.licenses {
       # patches and any other file its derivation names as a path, because
       # nixpkgs bootstraps itself from source.
       # Where its build edits its source without a patch, such as a hook that
-      # substitutes in a file or one that takes a revision of a cabal file,
-      # licensure lists with them the record of its changes, whose diffs show
-      # those edits, and fails where they cannot, such as for a binary file,
-      # until paths gives its source.
+      # substitutes in a file, one that takes a revision of a cabal file, or the
+      # build of a Rust package editing a crate it vendors, licensure lists with
+      # them the record of its changes, whose diffs show those edits, and fails
+      # where they cannot, such as for a binary file, until paths gives its
+      # source.
       # An extra part has no src licensure can see, so it needs paths where its
       # source is owed.
       # The scripts that build it are owed besides, where its licenses count
@@ -495,12 +496,16 @@ up in the runtime closure some other way is taken to be unchanged.
 The code of others a part holds counts as modified where a changed file is
 under the paths that its cSources, or the files of its vendored code, give it.
 Where neither gives paths, it counts as modified wherever the part is.
-Edits made after the patch phase, such as in preConfigure, are not seen, but
-for those to the scripts it installs: a script it installs that names a path
-in the Nix store, as the fixup phase makes every interpreter line, counts as
-modified as well, listed by where it is installed, such as `$out/bin/hello`,
-with a diff that adds it as it is installed, because what it was before is
-not kept.
+A crate that a Rust package vendors counts as modified where the copy of it
+that the package's build compiles, which nixpkgs' cargoSetupHook makes at the
+top of the build, differs from the crate as vendored by the time the build
+phase starts, so with what the patch phase edits in it.
+Other edits made after the patch phase, such as in preConfigure, are not
+seen, but for those to the scripts it installs: a script it installs that
+names a path in the Nix store, as the fixup phase makes every interpreter
+line, counts as modified as well, listed by where it is installed, such as
+`$out/bin/hello`, with a diff that adds it as it is installed, because what
+it was before is not kept.
 
 `obligations.json`, the `obligations` of what `pkgs.licensure.licenses`
 builds, says why each part owes what it owes, for whoever reviews it:

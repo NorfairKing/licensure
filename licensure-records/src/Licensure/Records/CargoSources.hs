@@ -1,10 +1,11 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
--- | Where the source of each crate in cargo metadata lives in the store.
+-- | Where the source of each crate in cargo metadata lives in the store, and
+-- how the build changed the copy of it that it compiles.
 -- A Rust build vendors each crate either in its own store path, which the
 -- vendor directory links to, or in the vendor directory that cargoSetupHook
--- copies into the top of the build.
+-- copies into the top of the build, where the build can edit it.
 -- [ref:CargoMetadata]
 module Licensure.Records.CargoSources
   ( CargoLayout (..),
@@ -17,13 +18,16 @@ module Licensure.Records.CargoSources
   )
 where
 
-import Control.Monad (foldM)
+import Control.Monad (foldM, forM)
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Maybe (catMaybes, fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Licensure.Records (Record (..), writeRecord)
 import Licensure.Records.FileName
+import Licensure.Records.Fingerprint (Links (..), fingerprintTree)
+import Licensure.Records.Patched (changedFileOf, differingPaths)
 import Licensure.Records.Store
 import Path
 import Path.IO (canonicalizePath, doesDirExist)
@@ -102,14 +106,23 @@ cargoFeatureFlags features =
 -- as src, or null where that source is not in the store, such as the
 -- package's own crates in the build directory, or a vendored crate whose
 -- store path is not found.
-withCrateSources :: CargoLayout -> JSON.Value -> IO JSON.Value
-withCrateSources layout =
-  let withSource :: JSON.Value -> IO JSON.Value
+-- Each crate gets as changes the record of how the copy of it that the build
+-- compiles differs from its source, which it writes in a directory of its
+-- own under the given one, or null where the build compiles no copy, or one
+-- that does not differ.
+withCrateSources :: CargoLayout -> Path Abs Dir -> JSON.Value -> IO JSON.Value
+withCrateSources layout recordsDir =
+  let nullable :: Maybe Text -> JSON.Value
+      nullable = maybe JSON.Null JSON.String
+      withSource :: JSON.Value -> IO JSON.Value
       withSource = \case
         JSON.Object package -> case KeyMap.lookup "manifest_path" package of
           Just (JSON.String manifest) -> do
             source <- crateSource layout manifest
-            pure (JSON.Object (KeyMap.insert "src" (maybe JSON.Null JSON.String source) package))
+            changes <- case crateSourceCopy source of
+              Nothing -> pure Nothing
+              Just copy -> recordCrateChanges (cargoLayoutStoreDir layout) recordsDir copy
+            pure (JSON.Object (KeyMap.insert "changes" (nullable changes) (KeyMap.insert "src" (nullable (crateSourceSrc source)) package)))
           _ -> pure (JSON.Object package)
         other -> pure other
    in \case
@@ -120,7 +133,24 @@ withCrateSources layout =
           _ -> pure (JSON.Object metadata)
         other -> pure other
 
-crateSource :: CargoLayout -> Text -> IO (Maybe Text)
+-- | Where the source of a crate is in the store, and the copy of that source
+-- that the build compiles, where it compiles one.
+data CrateSource = CrateSource
+  { crateSourceSrc :: !(Maybe Text),
+    crateSourceCopy :: !(Maybe CrateCopy)
+  }
+
+-- | A copy of the source of a crate in the copy of cargoDeps that
+-- cargoSetupHook makes at the top of the build, which the build can edit.
+data CrateCopy = CrateCopy
+  { crateCopyDir :: !Text,
+    -- | Its path inside the copy of cargoDeps.
+    crateCopyPath :: !Text,
+    -- | The source in the store that it is a copy of.
+    crateCopySource :: !Text
+  }
+
+crateSource :: CargoLayout -> Text -> IO CrateSource
 crateSource layout manifest = do
   let dir = Text.dropWhileEnd (/= '/') manifest
   let name = Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') dir)
@@ -144,11 +174,19 @@ crateSource layout manifest = do
     Just deps -> do
       isDeps <- isDirectory deps
       pure (if isDeps then Just (Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]) else Nothing)
-  copied <- case (vendorCopy, cargoLayoutCargoDeps layout) of
-    (Just copy, Just deps)
-      | Just inCopy <- Text.stripPrefix (Text.concat [copy, "/"]) built ->
-          real (Text.intercalate "/" [deps, inCopy])
-    _ -> pure built
+  copy <- case (vendorCopy, cargoLayoutCargoDeps layout) of
+    (Just copyDir, Just deps)
+      | Just inCopy <- Text.stripPrefix (Text.concat [copyDir, "/"]) built -> do
+          source <- real (Text.intercalate "/" [deps, inCopy])
+          pure
+            ( Just
+                CrateCopy
+                  { crateCopyDir = built,
+                    crateCopyPath = inCopy,
+                    crateCopySource = source
+                  }
+            )
+    _ -> pure Nothing
   found <-
     foldM
       ( \source vendor ->
@@ -158,6 +196,38 @@ crateSource layout manifest = do
               vendored <- isDirectory (Text.intercalate "/" [vendor, name])
               if vendored then real (Text.intercalate "/" [vendor, name]) else pure source
       )
-      copied
+      (maybe built crateCopySource copy)
       (catMaybes [cargoLayoutCargoDeps layout, cargoLayoutCargoVendorDir layout])
-  pure (if inStore found then Just found else Nothing)
+  pure
+    CrateSource
+      { crateSourceSrc = if inStore found then Just found else Nothing,
+        crateSourceCopy = copy
+      }
+
+-- | Writes the record of how a copy of the source of a crate differs from
+-- that source, where it does, and gives where it wrote it.
+-- The copy follows the symbolic links of the source, as cargoSetupHook's
+-- does, so the source is compared through them.
+recordCrateChanges :: StoreDir -> Path Abs Dir -> CrateCopy -> IO (Maybe Text)
+recordCrateChanges storeDir recordsDir copy = do
+  let source = Text.unpack (crateCopySource copy)
+  let built = Text.unpack (crateCopyDir copy)
+  sourceFingerprints <- rawFilePath source >>= \raw -> fingerprintTree LinksFollowed raw Nothing
+  builtFingerprints <- rawFilePath built >>= \raw -> fingerprintTree LinksKept raw Nothing
+  case differingPaths sourceFingerprints builtFingerprints of
+    [] -> pure Nothing
+    paths -> do
+      changes <- forM paths $ \path -> do
+        sourcePath <- parseAbsFile (concat [source, "/", Text.unpack path]) >>= canonicalizePath
+        changedFileOf storeDir path (fromAbsFile sourcePath) (concat [built, "/", Text.unpack path])
+      dir <- (recordsDir </>) <$> parseRelDir (Text.unpack (crateCopyPath copy))
+      writeRecord
+        dir
+        Record
+          { recordPatches = Just [],
+            recordFiles = map fst changes,
+            recordEditedFiles = Just paths,
+            recordSourceSubdir = Nothing
+          }
+        (map snd changes)
+      pure (Just (dirText dir))

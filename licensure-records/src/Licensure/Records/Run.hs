@@ -22,12 +22,11 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (dropWhileEnd, isPrefixOf)
 import Data.Map.Strict (Map)
-import Data.Maybe (isJust)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import GHC.IO.Encoding (mkTextEncoding, setFileSystemEncoding, setForeignEncoding, setLocaleEncoding, utf8)
-import Licensure.Records (ChangedFile (..), ContentsChange (..), ModeChange (..), Record (..), readRecord, writeRecord)
+import Licensure.Records (Record (..), readRecord, writeRecord)
 import Licensure.Records.Boot
 import Licensure.Records.CargoSources
 import Licensure.Records.Failure
@@ -100,7 +99,7 @@ fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Fingerprint)
 fingerprintsOf workDir sourceRoot = do
   sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir sourceRoot))
   tops <- sourceTopsIn workDir sourcePath
-  fingerprintTree sourcePath tops
+  fingerprintTree LinksKept sourcePath tops
 
 writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
 writeFingerprints workDir sourceRoot fingerprintsName = do
@@ -162,24 +161,7 @@ runPatched settings = do
   let storeDir = storeDirOf (patchedSettingsStoreDir settings)
   changes <- forM (patchedFilesChanged found) $ \file -> do
     let path = Text.unpack file
-    let pristinePath = concat [fromAbsDir pristineRootDir, path]
-    let patchedPath = concat [fromAbsDir rootDir, path]
-    pristineLink <- linkTarget pristinePath
-    patchedLink <- linkTarget patchedPath
-    (changed, diff) <-
-      if isJust pristineLink || isJust patchedLink
-        then do
-          replaced <- replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
-          pure
-            ( ChangedFile
-                { changedFilePath = file,
-                  changedFileContents = ContentsChangeDiffed,
-                  changedFileMode = ModeChangeNone
-                },
-              replaced
-            )
-        else diffFiles file pristinePath patchedPath
-    pure (changed, withoutStoreHashes storeDir diff)
+    changedFileOf storeDir file (concat [fromAbsDir pristineRootDir, path]) (concat [fromAbsDir rootDir, path])
   let record =
         Record
           { recordPatches = Just (patchedSettingsPatches settings),
@@ -190,7 +172,8 @@ runPatched settings = do
   writeRecord (patchedSettingsOutDir settings) record (map snd changes)
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
--- build builds them, with the store path of the source of each as src.
+-- build builds them, with the store path of the source of each as src, and
+-- the records of how the build changed the copies of them that it compiles.
 -- It runs cargo, which the test suite does not have; the checks of nix/e2e
 -- run it, and what it makes of what cargo says is tested through
 -- withCrateSources.
@@ -209,6 +192,8 @@ runCargoSources settings = do
   case JSON.eitherDecode output of
     Left err -> throwIO (RecordsFailure (unwords ["cargo metadata wrote what is not valid JSON:", err]))
     Right metadata -> do
+      let outDir = cargoSourcesSettingsOutDir settings
+      ensureDir outDir
       withSources <-
         withCrateSources
           CargoLayout
@@ -217,8 +202,9 @@ runCargoSources settings = do
               cargoLayoutCargoDeps = cargoSourcesSettingsCargoDeps settings,
               cargoLayoutCargoVendorDir = cargoSourcesSettingsCargoVendorDir settings
             }
+          (outDir </> [reldir|crates|])
           metadata
-      JSON.encodeFile (fromAbsFile (cargoSourcesSettingsOutFile settings)) withSources
+      JSON.encodeFile (fromAbsFile (outDir </> [relfile|metadata.json|])) withSources
 
 -- | Lays out the boot libraries of a GHC: its package database, the source of
 -- each boot library, where its cabal file is, and the record of how the

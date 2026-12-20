@@ -694,7 +694,8 @@ spec = do
                   metadataPackageLicense = Just license,
                   metadataPackageTargetKinds = kinds,
                   metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
-                  metadataPackageSource = Just (storePathOf dir)
+                  metadataPackageSource = Just (storePathOf dir),
+                  metadataPackageChanges = Nothing
                 }
         let metadataFile = tmp </> [relfile|metadata.json|]
         LB.writeFile (fromAbsFile metadataFile) $
@@ -792,7 +793,8 @@ spec = do
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
                   metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
-                  metadataPackageSource = Just (storePathOf dir)
+                  metadataPackageSource = Just (storePathOf dir),
+                  metadataPackageChanges = Nothing
                 }
         let metadataFile = tmp </> [relfile|metadata.json|]
         LB.writeFile (fromAbsFile metadataFile) $
@@ -904,7 +906,8 @@ spec = do
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
                   metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
-                  metadataPackageSource = Just (storePathOf dir)
+                  metadataPackageSource = Just (storePathOf dir),
+                  metadataPackageChanges = Nothing
                 }
         let metadataFile = tmp </> [relfile|metadata.json|]
         LB.writeFile (fromAbsFile metadataFile) $
@@ -1058,7 +1061,8 @@ spec = do
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
                   metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
-                  metadataPackageSource = Just (storePathOf dir)
+                  metadataPackageSource = Just (storePathOf dir),
+                  metadataPackageChanges = Nothing
                 }
         let metadataFile = tmp </> [relfile|metadata.json|]
         LB.writeFile (fromAbsFile metadataFile) $

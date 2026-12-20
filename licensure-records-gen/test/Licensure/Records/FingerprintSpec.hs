@@ -69,7 +69,7 @@ spec = do
         ensureDir (dir </> [reldir|sub|])
         SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
         Files.createSymbolicLink "sub/hello" (SB.concat [root, "/link"])
-        fingerprintTree root Nothing
+        fingerprintTree LinksKept root Nothing
           `shouldReturn` Map.fromList
             [ ("sub/hello", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
               ("link", FingerprintLink (Sha256 "95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390"))
@@ -82,7 +82,7 @@ spec = do
         SB.writeFile (fromAbsFile (dir </> [relfile|executable|])) "hello\n"
         Files.setFileMode (SB.concat [root, "/executable"]) 0o755
         Files.setFileMode (SB.concat [root, "/plain"]) 0o644
-        fingerprintTree root Nothing
+        fingerprintTree LinksKept root Nothing
           `shouldReturn` Map.fromList
             [ ("plain", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
               ("executable", FingerprintFile ExecutableAllowed (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
@@ -93,7 +93,7 @@ spec = do
         let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
         fd <- PosixIO.openFd (SB.concat [root, "/na\195\175ve.c"]) PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644}
         PosixIO.closeFd fd
-        fingerprintTree root Nothing
+        fingerprintTree LinksKept root Nothing
           `shouldReturn` Map.singleton "na\239ve.c" (FingerprintFile ExecutableForbidden (Sha256 "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"))
 
     it "fails on the name of a file that is not valid UTF-8, rather than take it for another" $
@@ -101,7 +101,7 @@ spec = do
         let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
         fd <- PosixIO.openFd (SB.concat [root, "/a\255"]) PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644}
         PosixIO.closeFd fd
-        fingerprintTree root Nothing `shouldThrow` anyIOException
+        fingerprintTree LinksKept root Nothing `shouldThrow` anyIOException
 
     it "fingerprints only what is under the tops given, of which one that is not there has nothing" $
       withSystemTempDir "fingerprint" $ \dir -> do
@@ -110,7 +110,7 @@ spec = do
         ensureDir (dir </> [reldir|other|])
         SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
         SB.writeFile (fromAbsFile (dir </> [relfile|other/hello|])) "hello\n"
-        fingerprintTree root (Just ["sub", "missing"])
+        fingerprintTree LinksKept root (Just ["sub", "missing"])
           `shouldReturn` Map.singleton "sub/hello" (FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
 
     it "fingerprints a file it may only read, and nothing that is neither a file, a directory nor a symbolic link, such as a named pipe" $
@@ -119,7 +119,7 @@ spec = do
         SB.writeFile (fromAbsFile (dir </> [relfile|read-only|])) "hello\n"
         Files.setFileMode (SB.concat [root, "/read-only"]) 0o444
         Files.createNamedPipe (SB.concat [root, "/pipe"]) 0o644
-        fingerprintTree root Nothing
+        fingerprintTree LinksKept root Nothing
           `shouldReturn` Map.singleton "read-only" (FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
 
   describe "executableOf" $

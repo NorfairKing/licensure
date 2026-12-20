@@ -6,7 +6,7 @@
 -- | Fingerprints of a source root, to tell what a build changes in it: every
 -- file under it by its path, with the hash of its contents and whether its
 -- owner may execute it, or the hash of its target for a symbolic link, which
--- is not followed.
+-- is followed only where asked.
 -- Paths are read as bytes, as the file system has them, and a name that is
 -- not valid UTF-8 fails.
 module Licensure.Records.Fingerprint
@@ -17,6 +17,7 @@ module Licensure.Records.Fingerprint
     noteBuildTop,
     sourceTopsIn,
     fingerprintTree,
+    Links (..),
     Fingerprint (..),
     Sha256 (..),
     executableOf,
@@ -93,13 +94,16 @@ sourceTopsIn workDir sourceRoot = do
       before <- SB.split 0 <$> SB.readFile (fromAbsFile (workDir </> [relfile|build-top-entries|]))
       Just . filter (`notElem` before) <$> entriesOf sourceRoot
 
+-- | Whether to fingerprint a symbolic link as a link, or as what it is to.
+data Links = LinksKept | LinksFollowed
+
 -- | The fingerprints of every file under the given tops of a directory, by
 -- their paths from it, or under all of it where no tops are given.
 -- A top that is not there has no files.
-fingerprintTree :: RawFilePath -> Maybe [RawFilePath] -> IO (Map Text Fingerprint)
-fingerprintTree root tops = do
+fingerprintTree :: Links -> RawFilePath -> Maybe [RawFilePath] -> IO (Map Text Fingerprint)
+fingerprintTree links root tops = do
   starts <- maybe (entriesOf root) pure tops
-  Map.fromList . concat <$> mapM (fingerprintsUnder root) starts
+  Map.fromList . concat <$> mapM (fingerprintsUnder links root) starts
 
 -- | What a file is, as far as a build can change it.
 data Fingerprint
@@ -143,10 +147,12 @@ instance HasCodec Sha256 where
   codec = dimapCodec Sha256 unSha256 codec
 
 -- | The fingerprints of a path under a root, and of everything under it.
-fingerprintsUnder :: RawFilePath -> RawFilePath -> IO [(Text, Fingerprint)]
-fingerprintsUnder root relative = do
+fingerprintsUnder :: Links -> RawFilePath -> RawFilePath -> IO [(Text, Fingerprint)]
+fingerprintsUnder links root relative = do
   let path = SB.concat [root, "/", relative]
-  status <- forgivingAbsence (Files.getSymbolicLinkStatus path)
+  status <- forgivingAbsence $ case links of
+    LinksKept -> Files.getSymbolicLinkStatus path
+    LinksFollowed -> Files.getFileStatus path
   case status of
     Nothing -> pure []
     Just found
@@ -156,7 +162,7 @@ fingerprintsUnder root relative = do
           pure [(name, FingerprintLink (hex (SHA256.hash target)))]
       | Files.isDirectory found -> do
           entries <- entriesOf path
-          concat <$> forM entries (\entry -> fingerprintsUnder root (SB.concat [relative, "/", entry]))
+          concat <$> forM entries (\entry -> fingerprintsUnder links root (SB.concat [relative, "/", entry]))
       | Files.isRegularFile found -> do
           hash <-
             bracket
