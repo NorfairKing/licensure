@@ -235,7 +235,7 @@ spec = do
                            recordEditedFiles = Just ["added.rs", "build.sh", "edited-alias.rs", "linked.rs", "removed.rs", "src/lib.rs"],
                            recordSourceSubdir = Nothing
                          },
-                       [SB.concat ["--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]]
+                       [SB.concat ["diff --git a/src/lib.rs b/src/lib.rs\nindex eeeeeee..eeeeeee 100644\n--- a/src/lib.rs\n+++ b/src/lib.rs\n@@ -1 +1,2 @@\n a\n+", TE.encodeUtf8 (text store), "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-dependency\n"]]
                      )
         fmap fst (listDirRecurRel records)
           `shouldReturn` [[reldir|registry/|], [reldir|registry/edited-1.0/|], [reldir|registry/edited-1.0/diffs/|]]

@@ -1,6 +1,0 @@
---- a/ext/lib
-+++ b/ext/lib
-@@ -1,2 +1 @@
--symbolic link to old
--second
-+symbolic link to new

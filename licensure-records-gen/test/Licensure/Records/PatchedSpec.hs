@@ -4,16 +4,16 @@
 
 module Licensure.Records.PatchedSpec (spec) where
 
-import Control.Monad (forM_)
 import qualified Data.ByteString as SB
+import Data.List (isInfixOf, isPrefixOf, isSuffixOf)
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
-import Licensure.Records.Diff
 import Licensure.Records.Failure (RecordsFailure (..))
 import Licensure.Records.Fingerprint
 import Licensure.Records.Patched
+import Licensure.Records.Store (StoreDir (..))
 import Path
 import Path.IO (withSystemTempDir)
 import qualified System.Posix.Files.ByteString as Files
@@ -127,122 +127,24 @@ spec = do
             patchedFilesEdited = Just ["x.orig", "y.orig"]
           }
 
-  describe "replacedDiff"
-    $ describe "diffs what is described of a path before and after, line by line, as one hunk, naming a side where the path is not there as git does"
-    $ forM_
-      [ ( "created",
-          replacedDiff
-            "ext/lib"
-            Nothing
-            ( Just
-                DiffLines
-                  { diffLinesLines = ["symbolic link to ../lib"],
-                    diffLinesFinalNewline = FinalNewlinePresent
-                  }
-            )
-        ),
-        ( "replaced",
-          replacedDiff
-            "ext/lib"
-            ( Just
-                DiffLines
-                  { diffLinesLines = ["symbolic link to old", "second"],
-                    diffLinesFinalNewline = FinalNewlinePresent
-                  }
-            )
-            ( Just
-                DiffLines
-                  { diffLinesLines = ["symbolic link to new"],
-                    diffLinesFinalNewline = FinalNewlinePresent
-                  }
-            )
-        ),
-        ( "removed",
-          replacedDiff
-            "gone"
-            ( Just
-                DiffLines
-                  { diffLinesLines = ["symbolic link to x"],
-                    diffLinesFinalNewline = FinalNewlinePresent
-                  }
-            )
-            Nothing
-        ),
-        ( "emptied",
-          replacedDiff
-            "emptied"
-            ( Just
-                DiffLines
-                  { diffLinesLines = ["symbolic link to x"],
-                    diffLinesFinalNewline = FinalNewlinePresent
-                  }
-            )
-            (Just noLines)
-        )
-      ]
-    $ \(name, diff) ->
-      it name $
-        pureGoldenByteStringFile (concat ["test_resources/patched/replaced-diff/", name, ".diff"]) diff
-
-  describe "linkTarget" $ do
-    it "reads where a symbolic link is to as the bytes it is, though they are not valid UTF-8" $
+  describe "changedFileOf" $
+    it "records a symbolic link the build points elsewhere as git does" $
       withSystemTempDir "patched" $ \dir -> do
-        let link = dir </> [relfile|link|]
-        Files.createSymbolicLink "a\255" (TE.encodeUtf8 (Text.pack (fromAbsFile link)))
-        linkTarget (fromAbsFile link) `shouldReturn` Just "a\255"
-
-    it "is Nothing for a file that is not a symbolic link, and for a missing path" $
-      withSystemTempDir "patched" $ \dir -> do
-        let file = fromAbsFile (dir </> [relfile|file|])
-        SB.writeFile file "contents"
-        (,) <$> linkTarget file <*> linkTarget (fromAbsFile (dir </> [relfile|missing|]))
-          `shouldReturn` (Nothing, Nothing)
-
-  describe "describePath" $ do
-    it "describes a symbolic link by where it is to, as one line that ends in a newline" $
-      withSystemTempDir "patched" $ \dir -> do
-        let missing = fromAbsFile (dir </> [relfile|missing|])
-        diff <- replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
-        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/link.diff" diff)
-
-    it "describes a file with one empty line differently from a missing file" $
-      withSystemTempDir "patched" $ \dir -> do
-        let missing = fromAbsFile (dir </> [relfile|missing|])
-        diff <- replacedDiff "f" <$> describePath missing Nothing <*> describePath "test_resources/patched/describe-path/newline" Nothing
-        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/newline.diff" diff)
-
-    it "describes an empty file as there, with no lines" $
-      describePath "test_resources/patched/describe-path/empty" Nothing `shouldReturn` Just noLines
-
-    it "says where a file does not end in a newline" $
-      withSystemTempDir "patched" $ \dir -> do
-        let missing = fromAbsFile (dir </> [relfile|missing|])
-        diff <- replacedDiff "f" <$> describePath "test_resources/patched/describe-path/unterminated" Nothing <*> describePath missing Nothing
-        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/unterminated.diff" diff)
-
-  describe "emptyFileDiff" $
-    describe "names a file the build creates or removes empty, which diff shows nothing of" $
-      forM_ [("created", EmptyFileChangeCreated), ("removed", EmptyFileChangeRemoved)] $ \(name, change) ->
-        it name $
-          pureGoldenByteStringFile (concat ["test_resources/patched/empty-file-diff/", name, ".diff"]) (emptyFileDiff "NEWS" change)
-
-  describe "modeHeader"
-    $ describe "says how the build changed the mode of a file as git does, and nothing where that is not recorded"
-    $ forM_
-      [ ("switched-to-executable", ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
-        ("switched-to-not-executable", ModeChangeSwitched ExecutableAllowed ExecutableForbidden),
-        ("created-executable", ModeChangeCreated ExecutableAllowed),
-        ("created-not-executable", ModeChangeCreated ExecutableForbidden),
-        ("removed-not-executable", ModeChangeRemoved ExecutableForbidden),
-        ("removed-executable", ModeChangeRemoved ExecutableAllowed),
-        ("unchanged", ModeChangeNone)
-      ]
-    $ \(name, change) ->
-      it name $
-        pureGoldenByteStringFile (concat ["test_resources/patched/mode-header/", name, ".diff"]) (modeHeader "run.sh" change)
+        let pristine = fromAbsFile (dir </> [relfile|pristine|])
+        let patched = fromAbsFile (dir </> [relfile|patched|])
+        Files.createSymbolicLink "old" (TE.encodeUtf8 (Text.pack pristine))
+        Files.createSymbolicLink "new" (TE.encodeUtf8 (Text.pack patched))
+        (changed, recorded) <- changedFileOf (StoreDir "/nix/store") "ext/lib" (Just pristine) (Just patched)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "ext/lib",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeNone
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/changed-file-of/link-retargeted.diff" recorded)
 
   describe "comparedFile" $ do
-    it "takes what diff prints to show how the contents changed only where it is a unified diff" $ do
+    it "takes what git diff prints to show how the contents changed only where it has a hunk, not where it says a binary file differs" $ do
       text <- SB.readFile "test_resources/patched/compared-file/text/printed"
       binary <- SB.readFile "test_resources/patched/compared-file/binary/printed"
       [ comparedFile
@@ -278,7 +180,7 @@ spec = do
                        )
                    ]
 
-    it "finds no change where diff prints nothing and the mode stayed" $
+    it "finds no change where git diff prints nothing and the mode stayed" $
       comparedFile
         "a.c"
         Compared
@@ -334,6 +236,17 @@ spec = do
             }
         pure (pureGoldenByteStringFile "test_resources/patched/diff-files/text-edit/recorded.diff" recorded)
 
+    it "records an edit of a text file that also changes its mode as git does" $
+      withSystemTempDir "patched" $ \dir -> do
+        (changed, recorded) <- diffIn dir "text-edit-and-mode" (Just 0o644) (Just 0o755)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "f",
+              changedFileContents = ContentsChangeDiffed,
+              changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/diff-files/text-edit-and-mode/recorded.diff" recorded)
+
     it "records an edit of a binary file as one it cannot show" $
       withSystemTempDir "patched" $ \dir -> do
         (changed, recorded) <- diffIn dir "binary-edit" (Just 0o644) (Just 0o644)
@@ -356,7 +269,7 @@ spec = do
             }
         pure (pureGoldenByteStringFile "test_resources/patched/diff-files/mode-only/recorded.diff" recorded)
 
-    it "records an edit of a binary file that also changes its mode as one it cannot show, though git's header comes first" $
+    it "records an edit of a binary file that also changes its mode as one it cannot show" $
       withSystemTempDir "patched" $ \dir -> do
         (changed, recorded) <- diffIn dir "binary-edit-and-mode" (Just 0o755) (Just 0o644)
         changed
@@ -400,7 +313,7 @@ spec = do
             }
         pure (pureGoldenByteStringFile "test_resources/patched/diff-files/created-binary/recorded.diff" recorded)
 
-    it "records an empty file the build creates, which diff shows nothing of" $
+    it "records an empty file the build creates, which shows no lines of it" $
       withSystemTempDir "patched" $ \dir -> do
         (changed, recorded) <- diffIn dir "created-empty" Nothing (Just 0o644)
         changed
@@ -411,7 +324,7 @@ spec = do
             }
         pure (pureGoldenByteStringFile "test_resources/patched/diff-files/created-empty/recorded.diff" recorded)
 
-    it "records an empty file the build removes, which diff shows nothing of" $
+    it "records an empty file the build removes, which shows no lines of it" $
       withSystemTempDir "patched" $ \dir -> do
         (changed, recorded) <- diffIn dir "removed-empty" (Just 0o755) Nothing
         changed
@@ -424,10 +337,14 @@ spec = do
 
     it "fails where the files do not differ, rather than record a change that is not there" $
       withSystemTempDir "patched" $ \dir ->
-        diffIn dir "no-difference" (Just 0o644) (Just 0o644) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f as it was and as the build left it, though its fingerprints differ.")
+        diffIn dir "no-difference" (Just 0o644) (Just 0o644) `shouldThrow` (== RecordsFailure "licensure-records: git diff found no difference in f as it was and as the build left it, though its fingerprints differ.")
 
-    it "fails where diff cannot compare the files, saying what diff said" $
+    it "fails where it cannot read a file to compare it, saying which and why" $
       withSystemTempDir "patched" $ \dir -> do
         let pristine = fromAbsFile (dir </> [relfile|pristine|])
         diffIn dir "unreadable" (Just 0o000) (Just 0o644)
-          `shouldThrow` (== RecordsFailure (unwords ["licensure-records: diff could not compare f as it was and as the build left it:", show (concat ["diff: ", pristine, ": Permission denied\n"])]))
+          `shouldThrow` ( \(RecordsFailure message) ->
+                            "licensure-records: could not lay out f to compare it: " `isPrefixOf` message
+                              && pristine `isInfixOf` message
+                              && "(Permission denied)" `isSuffixOf` message
+                        )

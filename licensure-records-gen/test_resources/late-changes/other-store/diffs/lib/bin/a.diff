@@ -1,3 +1,6 @@
+diff --git a/$lib/bin/a b/$lib/bin/a
+new file mode 100755
+index 0000000..eeeeeee
 --- /dev/null
 +++ b/$lib/bin/a
 @@ -0,0 +1 @@

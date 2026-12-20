@@ -41,6 +41,8 @@ library:
   - bytestring
   - containers
   - cryptohash-sha256
+  - directory
+  - filepath
   - opt-env-conf
   - path
   - path-io

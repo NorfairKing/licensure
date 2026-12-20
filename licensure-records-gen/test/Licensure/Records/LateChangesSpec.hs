@@ -38,31 +38,31 @@ spec = do
               installedFileContents = listing
             }
         ]
-        `shouldBe` ( Record
-                       { recordPatches = Just [],
-                         recordFiles = [],
-                         recordEditedFiles = Just [],
-                         recordSourceSubdir = Nothing
-                       },
-                     []
-                   )
+        `shouldReturn` ( Record
+                           { recordPatches = Just [],
+                             recordFiles = [],
+                             recordEditedFiles = Just [],
+                             recordSourceSubdir = Nothing
+                           },
+                         []
+                       )
 
     it "records a script that names a path in the store, adding it as it is installed with the hashes of store paths replaced" $ stagedGolden $ \golden -> do
       greet <- SB.readFile "test_resources/late-changes/store-path/installed/out/bin/greet"
       plain <- SB.readFile "test_resources/late-changes/store-path/installed/bin/bin/plain"
       let goldens = ["test_resources/late-changes/store-path/diffs/out/bin/greet.diff"]
-      let (record, diffs) =
-            lateChanges
-              (StoreDir "/nix/store")
-              [ InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "bin/greet"),
-                    installedFileContents = greet
-                  },
-                InstalledFile
-                  { installedFilePath = InstalledPath "bin" (Just "bin/plain"),
-                    installedFileContents = plain
-                  }
-              ]
+      (record, diffs) <-
+        lateChanges
+          (StoreDir "/nix/store")
+          [ InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/greet"),
+                installedFileContents = greet
+              },
+            InstalledFile
+              { installedFilePath = InstalledPath "bin" (Just "bin/plain"),
+                installedFileContents = plain
+              }
+          ]
       (record, length diffs)
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -83,14 +83,14 @@ spec = do
     it "records a script that names a path in the store only past its interpreter line" $ stagedGolden $ \golden -> do
       run <- SB.readFile "test_resources/late-changes/store-path-past-interpreter/installed/out/bin/run"
       let goldens = ["test_resources/late-changes/store-path-past-interpreter/diffs/out/bin/run.diff"]
-      let (record, diffs) =
-            lateChanges
-              (StoreDir "/nix/store")
-              [ InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "bin/run"),
-                    installedFileContents = run
-                  }
-              ]
+      (record, diffs) <-
+        lateChanges
+          (StoreDir "/nix/store")
+          [ InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/run"),
+                installedFileContents = run
+              }
+          ]
       (record, length diffs)
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -114,26 +114,26 @@ spec = do
       library <- SB.readFile "test_resources/late-changes/other-store/installed/out/lib/a.so"
       a <- SB.readFile "test_resources/late-changes/other-store/installed/lib/bin/a"
       let goldens = ["test_resources/late-changes/other-store/diffs/out/bin/b.diff", "test_resources/late-changes/other-store/diffs/lib/bin/a.diff"]
-      let (record, diffs) =
-            lateChanges
-              (StoreDir "/gnu/store")
-              [ InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "bin/b"),
-                    installedFileContents = b
-                  },
-                InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "bin/nix"),
-                    installedFileContents = nix
-                  },
-                InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "lib/a.so"),
-                    installedFileContents = library
-                  },
-                InstalledFile
-                  { installedFilePath = InstalledPath "lib" (Just "bin/a"),
-                    installedFileContents = a
-                  }
-              ]
+      (record, diffs) <-
+        lateChanges
+          (StoreDir "/gnu/store")
+          [ InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/b"),
+                installedFileContents = b
+              },
+            InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/nix"),
+                installedFileContents = nix
+              },
+            InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "lib/a.so"),
+                installedFileContents = library
+              },
+            InstalledFile
+              { installedFilePath = InstalledPath "lib" (Just "bin/a"),
+                installedFileContents = a
+              }
+          ]
       (record, length diffs)
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -159,14 +159,14 @@ spec = do
     it "says where a script does not end in a newline" $ stagedGolden $ \golden -> do
       run <- SB.readFile "test_resources/late-changes/unterminated/installed/out/bin/run"
       let goldens = ["test_resources/late-changes/unterminated/diffs/out/bin/run.diff"]
-      let (record, diffs) =
-            lateChanges
-              (StoreDir "/nix/store")
-              [ InstalledFile
-                  { installedFilePath = InstalledPath "out" (Just "bin/run"),
-                    installedFileContents = run
-                  }
-              ]
+      (record, diffs) <-
+        lateChanges
+          (StoreDir "/nix/store")
+          [ InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/run"),
+                installedFileContents = run
+              }
+          ]
       (record, length diffs)
         `shouldBe` ( Record
                        { recordPatches = Just [],
@@ -191,7 +191,7 @@ spec = do
         SB.readFile "test_resources/late-changes/single-script/installed/out" >>= SB.writeFile (fromAbsFile script)
         setPermissions script (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
         let goldens = ["test_resources/late-changes/single-script/diffs/out.diff"]
-        (record, diffs) <- lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "out" script
+        (record, diffs) <- readInstalledFiles "out" script >>= lateChanges (StoreDir "/nix/store")
         (record, length diffs)
           `shouldBe` ( Record
                          { recordPatches = Just [],
@@ -222,7 +222,7 @@ spec = do
         setPermissions executableScript (setOwnerExecutable True (setOwnerReadable True emptyPermissions))
         createFileLink executableScript link
         let goldens = ["test_resources/late-changes/directory/diffs/bin/bin/greet.diff"]
-        (record, diffs) <- lateChanges (StoreDir "/nix/store") <$> readInstalledFiles "bin" output
+        (record, diffs) <- readInstalledFiles "bin" output >>= lateChanges (StoreDir "/nix/store")
         (record, length diffs)
           `shouldBe` ( Record
                          { recordPatches = Just [],
