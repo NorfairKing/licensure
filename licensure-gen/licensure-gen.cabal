@@ -22,7 +22,6 @@ build-type:     Simple
 extra-source-files:
     LICENSE
     CHANGELOG.md
-    test_resources/activity-facts.txt
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
     test_resources/documentation.txt
