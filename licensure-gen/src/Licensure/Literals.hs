@@ -18,6 +18,8 @@ instance IsString ChangedPath where
 
 -- | A value from a literal in a test, which is a mistake in the test where
 -- it does not parse.
+-- [allow:HsNoStringError] It takes the parsers that licensure reads paths
+-- with, which give what they refuse as a String, as bimapCodec takes it.
 literal :: (Text.Text -> Either String a) -> String -> a
 literal parse string = case parse (Text.pack string) of
   Left err -> error (unwords ["A literal in a test does not parse:", show string, err])

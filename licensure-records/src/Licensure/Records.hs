@@ -123,9 +123,10 @@ data ModeChange
     ModeChangeRemoved !Executable
   deriving (Show, Eq, Generic)
 
--- | Its modes need no checking of their own, as every value of them is
--- valid.
 instance Validity ModeChange where
+  -- [allow:HsValidateExtendsGeneric] Its modes need no checking of their
+  -- own, as every value of them is valid, so generic validation would check
+  -- nothing, and no test could tell it gone.
   validate change =
     declare "A mode that switched differs from what it was" $ case change of
       ModeChangeSwitched before after -> before /= after

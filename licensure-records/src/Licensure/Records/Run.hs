@@ -232,6 +232,9 @@ runBoot settings = do
   let ghcName = stripHash (dirText (bootSettingsGhcDir settings))
   root <- do
     asDir <- parseAbsDir source
+    -- [allow:HsFileExistenceToctou] GHC's source is a directory or a tarball
+    -- in the store, which nothing changes, and is unpacked only where it is
+    -- not a directory.
     isDirectory <- doesDirExist asDir
     if isDirectory
       then pure asDir
