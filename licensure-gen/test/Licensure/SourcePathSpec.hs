@@ -15,7 +15,11 @@ spec = do
   genValidSpec @SourcePath
   genValidSpec @ChangedPath
 
-  describe "SourcePath" $
+  describe "SourcePath" $ do
+    it "is valid only where it stays inside its source" $
+      map isValid [SourcePath "cbits/a.c", SourcePath "/etc/passwd", SourcePath "../a.c", SourcePath ""]
+        `shouldBe` [True, False, False, False]
+
     it "reads back any value it writes" $
       forAllValid $ \value ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: SourcePath)
@@ -38,7 +42,19 @@ spec = do
       eitherDecodeJSONViaCodec @CSources "{\"own\":[\"../a.c\"]}"
         `shouldBe` Left "Error in $.own[0]: A path inside a source cannot go up out of it with ..: ../a.c"
 
-  describe "ChangedPath" $
+  describe "ChangedPath" $ do
+    it "is valid only where its path stays inside its source or output, and the name of an output holds no slash" $
+      map
+        isValid
+        [ ChangedPathInSource (SourcePath "src/a.c"),
+          ChangedPathInSource (SourcePath "/etc/passwd"),
+          ChangedPathInstalled "out" (Just (SourcePath "bin/hello")),
+          ChangedPathInstalled "out" (Just (SourcePath "../etc/passwd")),
+          ChangedPathInstalled "bin" Nothing,
+          ChangedPathInstalled "out/bin" Nothing
+        ]
+        `shouldBe` [True, False, True, False, True, False]
+
     it "reads back any value it writes" $
       forAllValid $ \value ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec value) `shouldBe` Right (value :: ChangedPath)

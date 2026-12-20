@@ -75,6 +75,28 @@ spec = do
         `shouldBe` [True, True, False, False]
 
   describe "elfObjectFrom" $ do
+    it "takes a 32-bit file to be one" $
+      elfObjectFrom
+        ""
+        ( Text.unlines
+            [ "ELF Header:",
+              "  Class:                             ELF32",
+              "  Machine:                           Intel 80386"
+            ]
+        )
+        `shouldBe` ElfObject
+          { elfObjectTarget =
+              ElfTarget
+                { elfTargetClass = ElfClass32,
+                  elfTargetMachine = ElfMachine "Intel 80386"
+                },
+            elfObjectNeeded = [],
+            elfObjectRunpath = "",
+            elfObjectRpath = "",
+            elfObjectSoname = Nothing,
+            elfObjectInterpreter = Nothing
+          }
+
     it "takes the class and machine readelf says first, where it says them of each file of an archive" $
       elfObjectFrom
         ""
