@@ -201,6 +201,9 @@
           hooks = {
             hpack.enable = true;
             ormolu.enable = true;
+            # The tests read the files under test_resources byte for byte, so
+            # no hook may rewrite them.
+            ormolu.excludes = [ "^licensure-records-gen/test_resources/" ];
             nixpkgs-fmt.enable = true;
             nixpkgs-fmt.excludes = [
               "^[^/]+/default.nix$"
@@ -212,6 +215,9 @@
               "^[^/]+/default.nix$"
             ];
             cabal2nix.enable = true;
+            # A cabal file under test_resources is a file a test reads, not a
+            # package to make a default.nix for.
+            cabal2nix.excludes = [ "^licensure-records-gen/test_resources/" ];
             tagref.enable = true;
             marginalia = {
               enable = true;
