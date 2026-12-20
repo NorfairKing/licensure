@@ -90,21 +90,40 @@
       as: [JSON]
 
 # Note: every entry here needs a 'within', otherwise it does nothing.
+# hlint takes a name that comes in with the implicit Prelude import to be
+# Prelude's, whichever module defines it, so banning such a name takes an
+# entry for Prelude as well as one for the module it is imported from
+# explicitly.
 - functions:
     # Partial list and text functions.
     - name: Data.List.head
       message: "Partial function. Use 'listToMaybe' instead."
       within: []
+    - name: Prelude.head
+      message: "Partial function. Use 'listToMaybe' instead."
+      within: []
     - name: Data.List.tail
+      message: "Partial function. Use pattern matching instead."
+      within: []
+    - name: Prelude.tail
       message: "Partial function. Use pattern matching instead."
       within: []
     - name: Data.List.init
       message: "Partial function. Use 'NonEmpty' or pattern matching instead."
       within: []
+    - name: Prelude.init
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
     - name: Data.List.last
       message: "Partial function. Use 'NonEmpty' or pattern matching instead."
       within: []
+    - name: Prelude.last
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
     - name: "Data.List.!!"
+      message: "Partial function. Use 'lookup' or 'Map' instead."
+      within: []
+    - name: "Prelude.!!"
       message: "Partial function. Use 'lookup' or 'Map' instead."
       within: []
     - name: Data.List.genericIndex
@@ -187,10 +206,19 @@
     - name: GHC.Enum.pred
       message: "Partial function. Can fail at minBound."
       within: []
+    - name: Prelude.pred
+      message: "Partial function. Can fail at minBound."
+      within: []
     - name: GHC.Enum.succ
       message: "Partial function. Can fail at maxBound."
       within: []
+    - name: Prelude.succ
+      message: "Partial function. Can fail at maxBound."
+      within: []
     - name: GHC.Enum.toEnum
+      message: "Partial function. Use bounded checks instead."
+      within: []
+    - name: Prelude.toEnum
       message: "Partial function. Use bounded checks instead."
       within: []
 
@@ -230,6 +258,9 @@
       message: "Lazy accumulator causes space leaks. Use 'foldl'' instead."
       within: []
     - name: Data.Foldable.foldMap
+      message: "Lazy accumulator causes space leaks. Use 'foldMap'' instead."
+      within: []
+    - name: Prelude.foldMap
       message: "Lazy accumulator causes space leaks. Use 'foldMap'' instead."
       within: []
     - name: modifyIORef
@@ -312,16 +343,31 @@
     - name: GHC.Enum.fromEnum
       message: "Does not do what you think it does."
       within: []
+    - name: Prelude.fromEnum
+      message: "Does not do what you think it does."
+      within: []
     - name: GHC.Enum.enumFrom
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFrom
       message: "Does not do what you think it does, depending on the type."
       within: []
     - name: GHC.Enum.enumFromThen
       message: "Does not do what you think it does, depending on the type."
       within: []
+    - name: Prelude.enumFromThen
+      message: "Does not do what you think it does, depending on the type."
+      within: []
     - name: GHC.Enum.enumFromTo
       message: "Does not do what you think it does, depending on the type."
       within: []
+    - name: Prelude.enumFromTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
     - name: GHC.Enum.enumFromThenTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFromThenTo
       message: "Does not do what you think it does, depending on the type."
       within: []
     - name: unless
@@ -330,7 +376,13 @@
     - name: Data.Foldable.sum
       message: "Lazy accumulator causes space leaks."
       within: []
+    - name: Prelude.sum
+      message: "Lazy accumulator causes space leaks."
+      within: []
     - name: Data.Foldable.product
+      message: "Lazy accumulator causes space leaks."
+      within: []
+    - name: Prelude.product
       message: "Lazy accumulator causes space leaks."
       within: []
     - name: realToFrac
@@ -342,40 +394,79 @@
     - name: System.IO.putChar
       message: "Don't use String for command-line output."
       within: []
+    - name: Prelude.putChar
+      message: "Don't use String for command-line output."
+      within: []
     - name: System.IO.putStr
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.putStr
       message: "Don't use String for command-line output."
       within: []
     - name: System.IO.putStrLn
       message: "Don't use String for command-line output."
       within: []
+    - name: Prelude.putStrLn
+      message: "Don't use String for command-line output."
+      within: []
     - name: System.IO.print
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.print
       message: "Don't use String for command-line output."
       within: []
     - name: System.IO.getChar
       message: "Don't use String for command-line input."
       within: []
+    - name: Prelude.getChar
+      message: "Don't use String for command-line input."
+      within: []
     - name: System.IO.getLine
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.getLine
       message: "Don't use String for command-line input."
       within: []
     - name: System.IO.getContents
       message: "Lazy IO, and String for command-line input."
       within: []
+    - name: Prelude.getContents
+      message: "Lazy IO, and String for command-line input."
+      within: []
     - name: System.IO.interact
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.interact
       message: "Don't use String for command-line input."
       within: []
     - name: System.IO.readIO
       message: "Don't use String for command-line input."
       within: []
+    - name: Prelude.readIO
+      message: "Don't use String for command-line input."
+      within: []
     - name: System.IO.readLn
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.readLn
       message: "Don't use String for command-line input."
       within: []
     - name: System.IO.readFile
       message: "Don't use String to interact with files."
       within: []
+    - name: Prelude.readFile
+      message: "Don't use String to interact with files."
+      within: []
     - name: System.IO.writeFile
       message: "Don't use String to interact with files."
       within: []
+    - name: Prelude.writeFile
+      message: "Don't use String to interact with files."
+      within: []
     - name: System.IO.appendFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: Prelude.appendFile
       message: "Don't use String to interact with files."
       within: []
     - name: Data.Text.IO.Lazy.readFile
