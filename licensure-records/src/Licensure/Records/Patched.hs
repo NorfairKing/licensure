@@ -213,7 +213,6 @@ data Compared = Compared
     comparedAfter :: !(Maybe Executable),
     comparedDiff :: !SB.ByteString
   }
-  deriving (Show, Eq)
 
 -- | How a file changed, and its diff, from what diff -uN printed of it, or
 -- Nothing where nothing of it changed.

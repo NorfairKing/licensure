@@ -92,7 +92,7 @@ writeFingerprints workDir sourceRoot fingerprintsName = do
   LB.writeFile (fromAbsFile file) (encodeJSONViaCodec fingerprints)
 
 -- | Writes the record of how the patch phase changed a package's source:
--- changes.json, and the unified diff of the n-th file it lists in diffs/n,
+-- changes.json, and the diff of the n-th file it lists in diffs/n,
 -- with the hashes of the store paths in it replaced.
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
