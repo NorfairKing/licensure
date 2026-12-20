@@ -240,9 +240,6 @@ data PartOfSource = PartOfSource | PartOfSourceNot
 -- | Whether an obligation asks for the source of the whole a part is in.
 data WholeSource = WholeSourceAsked | WholeSourceNotAsked
 
--- [check:ref GoldenObligationTable]
-{-# ANN metBySource ("DisableMutations" :: String) #-}
-
 -- | Whether the part's own source, with its patches, coming along meets an
 -- obligation; that source is also what is offered to those who use it over a
 -- network.
@@ -254,9 +251,6 @@ metBySource = \case
   ObligationSourced _ -> SourceMeets
   ObligationOfProgram _ -> SourceMeetsNot
   ObligationAttested _ -> SourceMeetsNot
-
--- [check:ref GoldenObligationTable]
-{-# ANN partOfSource ("DisableMutations" :: String) #-}
 
 -- | Whether an obligation is owed only as part of a part's source, so that it
 -- falls away wherever the source is not owed, such as where it is offered
@@ -278,9 +272,6 @@ partOfSource = \case
     AttestedDistinctName -> PartOfSourceNot
     AttestedNotSoldAlone -> PartOfSourceNot
     AttestedNoEndorsement -> PartOfSourceNot
-
--- [check:ref GoldenObligationTable]
-{-# ANN asksWholeSource ("DisableMutations" :: String) #-}
 
 -- | Whether an obligation asks for the source of the whole a part is in, with
 -- the source of every other part in it: that the whole is offered under a
@@ -312,8 +303,6 @@ data Reach
     ReachWhole
   deriving (Eq)
 
--- [check:ref GoldenObligationTable]
-{-# ANN obligationReach ("DisableMutations" :: String) #-}
 obligationReach :: Obligation -> Reach
 obligationReach = \case
   ObligationShown _ -> ReachPart
@@ -383,9 +372,6 @@ renderOwedObligation = \case
     AttestedNotSoldAlone -> "that it is not sold by itself, nor licensed for a fee of its own"
     AttestedNoEndorsement -> "that the names its license reserves are not used to endorse or promote what holds it without permission"
 
--- [check:ref GoldenObligationTable]
-{-# ANN declarationName ("DisableMutations" :: String) #-}
-
 -- | The name by which policy.declared says how we meet an obligation, for one
 -- that no licenses page can meet in every case, and that a declaration can.
 declarationName :: Obligation -> Maybe Text
@@ -414,8 +400,6 @@ declarationName = \case
     AttestedNotSoldAlone -> "notSoldAlone"
     AttestedNoEndorsement -> "noEndorsement"
 
--- [check:ref GoldenObligationTable]
-{-# ANN parseDeclarationName ("DisableMutations" :: String) #-}
 parseDeclarationName :: Text -> Maybe Obligation
 parseDeclarationName = \case
   "relinkable" -> Just (ObligationOfProgram OfProgramRelinkable)

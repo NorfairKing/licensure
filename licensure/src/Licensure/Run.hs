@@ -10,7 +10,9 @@
 module Licensure.Run
   ( runLicensure,
     runObligations,
+    tracedStorePaths,
     writeObligations,
+    runGenerated,
     runFulfil,
     LicensureFailure (..),
     renderLicensureFailure,
@@ -144,23 +146,19 @@ renderClosureProblem = \case
   ClosureProblemLoad problem -> renderLoadProblem problem
   ClosureProblemSystemLibraryUnneeded name -> concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
 
--- It scans the store, which only the checks of nix/e2e have, and which they
--- cover; what it writes is tested through writeObligations.
+-- It scans the store with readelf, which only the checks of nix/e2e have,
+-- and which they cover; what it decides is tested through tracedStorePaths,
+-- closureProblems and writeObligations.
 {-# ANN runObligations ("DisableMutations" :: String) #-}
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
-  let traced =
-        Set.fromList
-          ( manifestOurPaths manifest
-              ++ [outputPath output | package <- manifestPackages manifest, packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs, output <- packageOutputs package]
-          )
   closureScan <-
     scanStore
       ScanInputs
         { scanInputsClosure = closure,
-          scanInputsTraced = traced,
+          scanInputsTraced = tracedStorePaths manifest,
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
@@ -179,6 +177,20 @@ runObligations settings = do
         storeScanObject = closureScanObject closureScan,
         storeScanScripts = closureScanScripts closureScan
       }
+
+-- | The store paths for whose programs and libraries everything the dynamic
+-- loader loads must be found: our files, and the outputs of what is ours and
+-- of what an act gives.
+tracedStorePaths :: Manifest -> Set StorePath
+tracedStorePaths manifest =
+  Set.fromList
+    ( manifestOurPaths manifest
+        ++ [ outputPath output
+           | package <- manifestPackages manifest,
+             packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs,
+             output <- packageOutputs package
+           ]
+    )
 
 -- | Writes what is owed, given the manifest, the runtime closure and what its
 -- files are.
@@ -220,8 +232,9 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
--- It reads the store, which only the checks of nix/e2e have, and which they
--- cover.
+-- It hands what it reads on to unpackSources, which runs unzip, which the
+-- test suite does not have, so the checks of nix/e2e cover it; which sources
+-- it unpacks is sourcesToUnpack.
 {-# ANN runUnpack ("DisableMutations" :: String) #-}
 runUnpack :: UnpackSettings -> IO ()
 runUnpack settings = do
@@ -232,8 +245,8 @@ runUnpack settings = do
   unpackSources (unpackSettingsOutDir settings) (sourcesToUnpack (Set.fromList codeKeys) closure (Set.fromList used) (manifestPackages manifest))
 
 -- | Unpacks the files that fulfilments name.
--- It reads the store, which only the checks of nix/e2e have, and which they
--- cover.
+-- It hands what it reads on to extractNamedFiles, which runs unzip, which the
+-- test suite does not have, so the checks of nix/e2e cover it.
 {-# ANN runExtract ("DisableMutations" :: String) #-}
 runExtract :: ExtractSettings -> IO ()
 runExtract settings = do
@@ -243,8 +256,9 @@ runExtract settings = do
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.
--- It reads the .drv files of the store, which only the checks of nix/e2e run,
--- and which they cover.
+-- It remembers what it has read and walked only so as not to read or walk it
+-- again, which no test can tell apart from doing so, so mutation is off for
+-- it; which of what it reads NixOS made is generatedOutputs.
 {-# ANN runGenerated ("DisableMutations" :: String) #-}
 runGenerated :: GeneratedSettings -> IO ()
 runGenerated settings = do

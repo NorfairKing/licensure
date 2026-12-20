@@ -3,9 +3,7 @@
 
 module Licensure.LicenseSpec (spec) where
 
-import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
-import qualified Data.List.NonEmpty as NE
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Gen ()
@@ -23,10 +21,96 @@ spec = do
   genValidSpec @Modified
   genValidSpec @Act
 
+  describe "withException" $
+    it "adds the clauses and whole grants of an exception to a license, and keeps only the versions it is written for, with the exception" $
+      withException
+        License
+          { licenseName = LicenseNameGPL2OrLater,
+            licenseClauses = [clause "§1" always (permits ActRun)],
+            licenseWholeGrants = [permitsWholeUnder "§2" WholeFormsAny (WholeLicensesOnly [LicenseNameGPL2Only])],
+            licenseVersions = [LicenseNameGPL2Only, LicenseNameGPL3Only]
+          }
+        Exception
+          { exceptionName = ExceptionNameGCC20,
+            exceptionLicenses = [LicenseNameGPL2OrLater, LicenseNameGPL2Only],
+            exceptionClauses = [clause "§E" combined (waives (WaiverOnly [ObligationSourced SourcedSource]))],
+            exceptionWholeGrants = [permitsWholeUnder "§E" WholeFormsObjectCode WholeLicensesAny]
+          }
+        `shouldBe` License
+          { licenseName = LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20,
+            licenseClauses =
+              [ clause "§1" always (permits ActRun),
+                clause "§E" combined (waives (WaiverOnly [ObligationSourced SourcedSource]))
+              ],
+            licenseWholeGrants =
+              [ permitsWholeUnder "§2" WholeFormsAny (WholeLicensesOnly [LicenseNameGPL2Only]),
+                permitsWholeUnder "§E" WholeFormsObjectCode WholeLicensesAny
+              ],
+            licenseVersions = [LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20]
+          }
+
+  describe "activityOf" $ do
+    it "gives copies to an audience an act gives copies to, who do not use them over a network" $
+      forAllValid $ \(use, form, partModified, audience) ->
+        map (holds (activityOf use form partModified audience {audienceDelivery = DeliveryCopies})) [FactConveyed, FactNetworkInteraction]
+          `shouldBe` [True, False]
+
+    it "gives no copies to an audience a service is to, who use it over a network" $
+      forAllValid $ \(use, form, partModified, audience) ->
+        map (holds (activityOf use form partModified audience {audienceDelivery = DeliveryService})) [FactConveyed, FactNetworkInteraction]
+          `shouldBe` [False, True]
+
+    it "takes what is compiled in or embedded to be compiled into what is distributed, and what is loaded or shipped not to be" $
+      forAllValid $ \(form, partModified, audience) ->
+        map (\use -> holds (activityOf use form partModified audience) FactCompiledIn) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]
+          `shouldBe` [True, False, False, True]
+
+    it "takes what is compiled in, loaded or embedded to be part of one program with other code, and what is shipped alongside not to be" $
+      forAllValid $ \(form, partModified, audience) ->
+        map (\use -> holds (activityOf use form partModified audience) FactCombined) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]
+          `shouldBe` [True, True, False, True]
+
+    it "takes a copy in both forms to be in source form and in object form" $
+      forAllValid $ \(use, partModified, audience) ->
+        map (\form -> map (holds (activityOf use form partModified audience)) [FactSourceForm, FactObjectForm]) [FormSource, FormObject, FormBoth]
+          `shouldBe` [[True, False], [False, True], [True, True]]
+
+    it "takes a part to be modified exactly where it was" $
+      forAllValid $ \(use, form, audience) ->
+        map (\partModified -> holds (activityOf use form partModified audience) FactModified) [ModifiedChanged, ModifiedUnchanged]
+          `shouldBe` [True, False]
+
+    it "takes from the audience whether we advertise to it, give it a consumer product, and charge it" $
+      forAllValid $ \(use, form, partModified, audience) ->
+        map
+          (\towards -> map (holds (activityOf use form partModified towards)) [FactAdvertised, FactUserProduct, FactCommercial])
+          [ audience
+              { audienceAdvertising = AdvertisingDone,
+                audienceUserProduct = UserProductNone,
+                audienceCommercial = CommercialNone
+              },
+            audience
+              { audienceAdvertising = AdvertisingNone,
+                audienceUserProduct = UserProductIncluded,
+                audienceCommercial = CommercialNone
+              },
+            audience
+              { audienceAdvertising = AdvertisingNone,
+                audienceUserProduct = UserProductNone,
+                audienceCommercial = CommercialUse
+              }
+          ]
+          `shouldBe` [[True, False, False], [False, True, False], [False, False, True]]
+
   describe "activityActs" $ do
     it "always runs what is distributed" $
       forAllValid $ \activity ->
         ActRun `elem` activityActs activity `shouldBe` True
+
+    it "modifies, gives copies of and combines what it covers exactly where each of those holds" $
+      forAllValid $ \activity ->
+        map (`elem` activityActs activity) [ActModify, ActConvey, ActCombine]
+          `shouldBe` map (holds activity) [FactModified, FactConveyed, FactCombined]
 
     it "consists of every act a part used every way asks permission for" $
       activityActs (activityOf SectionStatic FormObject ModifiedChanged recipients)
@@ -36,45 +120,10 @@ spec = do
       activityActs (activityOf SectionShipped FormObject ModifiedUnchanged recipients) {activityConveyed = ConveyedNothing}
         `shouldBe` ActRun :| []
 
-  describe "holds" $
-    -- [check:tag GoldenActivityFacts] Mutation is off for the code that refers
-    -- to this, because this covers every case of it: each fact reads one field
-    -- of an activity, and this varies every field over every value.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "says which facts hold of an activity, and which acts it consists of, for every value of every field" $
-      let base = activityOf SectionShipped FormObject ModifiedUnchanged recipients
-          variants =
-            concat
-              [ [(concat ["use ", show use], base {activityUse = use}) | use <- [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]],
-                [(concat ["form ", show form], base {activityForm = form}) | form <- [FormObject, FormSource, FormBoth]],
-                [(concat ["modified ", show partModified], base {activityModified = partModified}) | partModified <- [ModifiedChanged, ModifiedUnchanged]],
-                [(concat ["conveyed ", show conveyedTo], base {activityConveyed = conveyedTo}) | conveyedTo <- [ConveyedCopies, ConveyedNothing]],
-                [(concat ["network ", show network], base {activityNetwork = network}) | network <- [NetworkInteraction, NetworkNone]],
-                [(concat ["advertising ", show advertising], base {activityAdvertising = advertising}) | advertising <- [AdvertisingDone, AdvertisingNone]],
-                [(concat ["user product ", show included], base {activityUserProduct = included}) | included <- [UserProductIncluded, UserProductNone]],
-                [(concat ["commercial ", show commerce], base {activityCommercial = commerce}) | commerce <- [CommercialUse, CommercialNone]]
-              ]
-          facts = [FactConveyed, FactCompiledIn, FactCombined, FactSourceForm, FactObjectForm, FactModified, FactNetworkInteraction, FactAdvertised, FactUserProduct, FactCommercial]
-       in pureGoldenStringFile "test_resources/activity-facts.txt" $
-            unlines
-              [ concat
-                  [ label,
-                    ": ",
-                    unwords [show fact | fact <- facts, holds activity fact],
-                    "; ",
-                    List.intercalate ", " (map (Text.unpack . renderAct) (NE.toList (activityActs activity)))
-                  ]
-              | (label, activity) <- variants
-              ]
-
   describe "building blocks" $
     -- [check:tag GoldenBuildingBlocks] Mutation is off for the code that
     -- refers to this, because this covers every case of it: the condition
-    -- each fact makes; each way of joining conditions, tried on activities
-    -- where the joined facts differ; the activity of every value of each
-    -- thing it is made of; and a license that permits every act, with each
-    -- way one may not.
+    -- each fact makes, and the clauses of a license that permits everything.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
     it "makes conditions, activities and licenses that permit everything as it says" $
@@ -143,6 +192,11 @@ spec = do
                 ++ [concat ["permits everything: ", show everything]]
 
   describe "satisfies" $ do
+    it "satisfies the condition of a fact exactly where it holds" $
+      forAllValid $ \activity ->
+        let facts = [FactConveyed, FactCompiledIn, FactCombined, FactSourceForm, FactObjectForm, FactModified, FactNetworkInteraction, FactAdvertised, FactUserProduct, FactCommercial]
+         in map (satisfies activity . ConditionFact) facts `shouldBe` map (holds activity) facts
+
     it "satisfies a condition that holds always" $
       forAllValid $ \activity ->
         satisfies activity always `shouldBe` True
@@ -265,6 +319,33 @@ spec = do
               )
             ]
             `shouldBe` [True, True, False]
+
+  describe "wholeGrants" $
+    it "grants a copy in any form what a clause for any form grants, and only a copy in object form alone what a clause for object code grants" $
+      let license =
+            License
+              { licenseName = LicenseNameMIT,
+                licenseClauses = [],
+                licenseWholeGrants =
+                  [ permitsWholeUnder "§1" WholeFormsAny (WholeLicensesOnly [LicenseNameGPL3Only]),
+                    permitsWholeUnder "§2" WholeFormsObjectCode WholeLicensesAny
+                  ],
+                licenseVersions = []
+              }
+          anyForm =
+            WholeGrant
+              { wholeGrantLicense = LicenseNameMIT,
+                wholeGrantCitation = "§1",
+                wholeGrantLicenses = WholeLicensesOnly [LicenseNameGPL3Only]
+              }
+          objectCode =
+            WholeGrant
+              { wholeGrantLicense = LicenseNameMIT,
+                wholeGrantCitation = "§2",
+                wholeGrantLicenses = WholeLicensesAny
+              }
+       in map (wholeGrants license) [FormSource, FormObject, FormBoth]
+            `shouldBe` [[anyForm], [anyForm, objectCode], [anyForm]]
 
   describe "permitsEveryAct" $
     it "takes a license to permit every act only where it permits each without condition" $

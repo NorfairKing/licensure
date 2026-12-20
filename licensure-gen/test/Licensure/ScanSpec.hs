@@ -3,57 +3,139 @@
 
 module Licensure.ScanSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.Set as Set
 import qualified Data.Text as Text
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
-import Path (absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
-import Path.IO (createDirLink, createFileLink, ensureDir)
+import Path (absfile, fromAbsDir, fromAbsFile, parent, reldir, relfile, (</>))
+import Path.IO (createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
 
 spec :: Spec
 spec = do
-  describe "kindOf" $
-    -- [check:tag GoldenKinds] Mutation is off for the code that refers to
-    -- this, because this covers every case of it: each kind of ELF file, each
-    -- bytecode extension, a script executable or not, and which of those wins
-    -- where a file is more than one.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "tells a program or shared library from other ELF files, bytecode by its name, and an executable script by its #!" $
-      pureGoldenStringFile "test_resources/kinds.txt" $
-        unlines
-          [ unwords
-              [ fromAbsFile file,
-                case executable of
-                  FileModeExecutable -> "executable"
-                  FileModeNotExecutable -> "not executable",
-                show start,
-                show (kindOf file executable start)
-              ]
-          | (file, executable, start) <-
-              [ ([absfile|/s/bin/app|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
-                ([absfile|/s/lib/libx.so|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0"),
-                ([absfile|/s/lib/x.o|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0"),
-                ([absfile|/s/lib/short|], FileModeNotExecutable, "\DELELF\2\1"),
-                ([absfile|/s/lib/elf.jar|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
-                ([absfile|/s/lib/x.pyc|], FileModeNotExecutable, "\r\r\r\n"),
-                ([absfile|/s/lib/x.jar|], FileModeNotExecutable, "PK"),
-                ([absfile|/s/lib/X.class|], FileModeNotExecutable, "\202\254"),
-                ([absfile|/s/lib/x.pyo|], FileModeNotExecutable, "\r\r"),
-                ([absfile|/s/lib/x.wasm|], FileModeNotExecutable, "\NULasm"),
-                ([absfile|/s/lib/x.beam|], FileModeNotExecutable, "FOR1"),
-                ([absfile|/s/lib/x.elc|], FileModeNotExecutable, ";ELC"),
-                ([absfile|/s/bin/run.jar|], FileModeExecutable, "#!/bin/sh\n"),
-                ([absfile|/s/bin/script|], FileModeExecutable, "#!/bin/sh\n"),
-                ([absfile|/s/share/script|], FileModeNotExecutable, "#!/bin/sh\n"),
-                ([absfile|/s/bin/late|], FileModeExecutable, " #!/bin/sh\n"),
-                ([absfile|/s/share/doc|], FileModeExecutable, "plain text")
-              ]
-          ]
+  describe "scanStore" $
+    tempDirSpec "licensure-scan" $
+      it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
+        let archive = tmp </> [reldir|store/h-archive|]
+        ensureDir (archive </> [reldir|lib|])
+        SB.writeFile (fromAbsFile (archive </> [relfile|lib/libx.a|])) "!<arch>\n/               0           0     0     0       4         `\n"
+        let rlib = tmp </> [reldir|store/h-rlib|]
+        ensureDir (rlib </> [reldir|lib|])
+        SB.writeFile (fromAbsFile (rlib </> [relfile|lib/libx.rlib|])) "!<arch>\n/               0           0     0     0       4         `\n"
+        let storePaths = map (StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archive, rlib]
+        scan <-
+          scanStore
+            ScanInputs
+              { scanInputsClosure = storePaths,
+                scanInputsTraced = Set.empty,
+                scanInputsPackageOutputs = [],
+                scanInputsSystemLibraries = Set.empty
+              }
+        closureScanObject scan `shouldBe` Set.fromList storePaths
+
+  describe "kindOf" $ do
+    it "tells a program or shared library, which the dynamic loader can load, from other ELF files, by the type in its header, whatever it is named" $
+      map
+        (\(file, executable, start) -> kindOf file executable start)
+        [ ([absfile|/s/bin/app|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0"),
+          ([absfile|/s/lib/libx.so|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0"),
+          ([absfile|/s/lib/x.o|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\1\0"),
+          ([absfile|/s/lib/core|], FileModeNotExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\4\0"),
+          ([absfile|/s/lib/big-endian|], FileModeExecutable, "\DELELF\2\2\1\0\0\0\0\0\0\0\0\0\0\2"),
+          ([absfile|/s/lib/short|], FileModeNotExecutable, "\DELELF\2\1"),
+          ([absfile|/s/lib/elf.jar|], FileModeExecutable, "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0")
+        ]
+        `shouldBe` [KindLoadableElf, KindLoadableElf, KindOtherElf, KindOtherElf, KindOtherElf, KindOtherElf, KindLoadableElf]
+
+    it "tells bytecode by its name, whatever it starts with or whether it is executable" $
+      map
+        (\(file, executable, start) -> kindOf file executable start)
+        [ ([absfile|/s/lib/x.pyc|], FileModeNotExecutable, "\r\r\r\n"),
+          ([absfile|/s/lib/x.jar|], FileModeNotExecutable, "PK"),
+          ([absfile|/s/lib/X.class|], FileModeNotExecutable, "\202\254"),
+          ([absfile|/s/lib/x.pyo|], FileModeNotExecutable, "\r\r"),
+          ([absfile|/s/lib/x.wasm|], FileModeNotExecutable, "\NULasm"),
+          ([absfile|/s/lib/x.beam|], FileModeNotExecutable, "FOR1"),
+          ([absfile|/s/lib/x.elc|], FileModeNotExecutable, ";ELC"),
+          ([absfile|/s/bin/run.jar|], FileModeExecutable, "#!/bin/sh\n")
+        ]
+        `shouldBe` replicate 8 KindBytecode
+
+    it "tells a script by the #! it starts with, only where it is executable" $
+      map
+        (\(file, executable, start) -> kindOf file executable start)
+        [ ([absfile|/s/bin/script|], FileModeExecutable, "#!/bin/sh\n"),
+          ([absfile|/s/share/script|], FileModeNotExecutable, "#!/bin/sh\n"),
+          ([absfile|/s/bin/late|], FileModeExecutable, " #!/bin/sh\n"),
+          ([absfile|/s/share/doc|], FileModeExecutable, "plain text"),
+          ([absfile|/s/share/x.py|], FileModeNotExecutable, "import os\n")
+        ]
+        `shouldBe` [KindScript, KindOther, KindOther, KindOther, KindOther]
+
+  describe "readKind" $
+    tempDirSpec "licensure-scan" $
+      it "reads whether a file of the store, which cannot be written, is executable, and how it starts" $ \tmp -> do
+        let script = tmp </> [relfile|script|]
+        let notExecutable = tmp </> [relfile|not-executable|]
+        let program = tmp </> [relfile|program|]
+        writeFile (fromAbsFile script) "#!/bin/sh\necho hello\n"
+        writeFile (fromAbsFile notExecutable) "#!/bin/sh\necho hello\n"
+        SB.writeFile (fromAbsFile program) "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\62\0\1\0\0\0 and the rest of it"
+        getPermissions script >>= setPermissions script . setOwnerExecutable True
+        forM_ [script, notExecutable, program] $ \file ->
+          getPermissions file >>= setPermissions file . setOwnerWritable False
+        kinds <- mapM readKind [script, notExecutable, program]
+        kinds `shouldBe` [KindScript, KindOther, KindLoadableElf]
+
+  describe "isObjectCode" $
+    it "takes ELF files and bytecode to be object code, and scripts and other files not to be" $
+      map isObjectCode [KindLoadableElf, KindOtherElf, KindBytecode, KindScript, KindOther]
+        `shouldBe` [True, True, True, False, False]
+
+  describe "holdsStaticArchive" $
+    tempDirSpec "licensure-scan" $ do
+      it "finds a static archive anywhere under a store path, and nothing where there is none" $ \tmp -> do
+        let archives = tmp </> [reldir|store/h-archives|]
+        ensureDir (archives </> [reldir|lib/a|])
+        ensureDir (archives </> [reldir|lib/b/deeper|])
+        writeFile (fromAbsFile (archives </> [relfile|lib/a/libx.so|])) "x"
+        writeFile (fromAbsFile (archives </> [relfile|lib/b/deeper/libx.a|])) "!<arch>\n"
+        let shared = tmp </> [reldir|store/h-shared|]
+        ensureDir (shared </> [reldir|lib|])
+        writeFile (fromAbsFile (shared </> [relfile|lib/libx.so|])) "x"
+        writeFile (fromAbsFile (shared </> [relfile|lib/a.txt|])) "x"
+        found <- mapM (holdsStaticArchive . StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archives, shared]
+        found `shouldBe` [True, False]
+
+      it "finds none in a store path that is a file, or that is not one" $ \tmp -> do
+        let file = tmp </> [relfile|store/h-libx.a|]
+        ensureDir (parent file)
+        writeFile (fromAbsFile file) "!<arch>\n"
+        found <- mapM holdsStaticArchive [StorePath (Text.pack (fromAbsFile file)), StorePath "store/h-relative"]
+        found `shouldBe` [False, False]
+
+      it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
+        let storePath = tmp </> [reldir|store/h-x|]
+        ensureDir (storePath </> [reldir|lib|])
+        let other = tmp </> [reldir|store/h-y|]
+        ensureDir other
+        writeFile (fromAbsFile (other </> [relfile|liby.a|])) "!<arch>\n"
+        let outside = tmp </> [reldir|etc|]
+        ensureDir outside
+        writeFile (fromAbsFile (outside </> [relfile|libz.a|])) "!<arch>\n"
+        createDirLink outside (storePath </> [reldir|lib/etc|])
+        -- Two links back into it make a walk that follows them branch out
+        -- without end.
+        createDirLink storePath (storePath </> [reldir|lib/loop|])
+        createDirLink storePath (storePath </> [reldir|lib/other-loop|])
+        alone <- holdsStaticArchive (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
+        createDirLink other (storePath </> [reldir|lib/y|])
+        linked <- holdsStaticArchive (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
+        (alone, linked) `shouldBe` (False, True)
 
   describe "storePathOf" $ do
     it "takes the store path a file in the store is in" $
@@ -174,7 +256,7 @@ spec = do
         files <- filesOfStorePath (StorePath (Text.pack (fromAbsFile link)))
         files `shouldBe` [(link, target)]
 
-      it "follows links within the store, but none out of it" $ \tmp -> do
+      it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
         let storePath = tmp </> [reldir|store/h-x|]
         ensureDir (storePath </> [reldir|bin|])
         SB.writeFile (fromAbsFile (storePath </> [relfile|bin/x|])) "x"
@@ -187,6 +269,9 @@ spec = do
         createDirLink other (storePath </> [reldir|y|])
         createDirLink outside (storePath </> [reldir|etc|])
         createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])
+        createDirLink storePath (storePath </> [reldir|bin/loop|])
+        createDirLink storePath (storePath </> [reldir|bin/other-loop|])
+        createFileLink (other </> [relfile|y|]) (outside </> [relfile|back|])
         files <- filesOfStorePath (StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storePath))))
         files
           `shouldBe` [ (storePath </> [relfile|bin/x|], storePath </> [relfile|bin/x|]),

@@ -1,3 +1,4 @@
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | What the files of the runtime closure are: which hold object code, scripts
@@ -11,6 +12,9 @@ module Licensure.Scan
     Kind (..),
     kindOf,
     FileMode (..),
+    readKind,
+    isObjectCode,
+    holdsStaticArchive,
     isSharedLibrary,
     storePathOf,
     storeOf,
@@ -88,8 +92,9 @@ data Kind
 -- | Whether a file's mode lets it be run, which a script needs to be one.
 data FileMode = FileModeExecutable | FileModeNotExecutable
 
--- It reads the store, which only the checks of nix/e2e have, and which
--- they cover; what it hands on is checked in Licensure.Loader.
+-- It reads what readelf says of every program and shared library, which only
+-- the checks of nix/e2e have, and which they cover; what it hands on is
+-- checked in Licensure.Loader, and which files are which kind in readKind.
 {-# ANN scanStore ("DisableMutations" :: String) #-}
 scanStore :: ScanInputs -> IO ClosureScan
 scanStore inputs = do
@@ -126,7 +131,7 @@ scanStore inputs = do
       { closureScanLoads = Map.fromList [(storePath, storePathsOf loaded) | (storePath, loaded) <- traced],
         closureScanShared = holding (isSharedLibrary . reachedPath),
         closureScanStatic = Set.fromList staticPaths,
-        closureScanObject = holding (\it -> kindAt (reachedFile it) `elem` [KindLoadableElf, KindOtherElf, KindBytecode]),
+        closureScanObject = holding (isObjectCode . kindAt . reachedFile),
         closureScanScripts = holding (\it -> kindAt (reachedFile it) == KindScript),
         closureScanUsedSystemLibraries = Set.unions (map (loadedSystemLibraries . snd) traced),
         closureScanProblems = concatMap (loadedProblems . snd) traced
@@ -172,10 +177,6 @@ filesOfStorePath storePath = do
           Nothing -> pure []
           Just file -> (\real -> [(file, real)]) <$> canonicalizePath file
 
--- It reads the store, which the checks of nix/e2e cover on real store
--- paths, and mutation testing does not run those.
-{-# ANN filesUnder ("DisableMutations" :: String) #-}
-
 -- | Every file under a directory, following symbolic links within a store, as
 -- reached and as the file it is.
 -- A link to a directory it is already in is not followed, as find -L does
@@ -191,17 +192,11 @@ filesUnder store ancestors dir = do
       reached <- forM files $ \file -> (,) file <$> canonicalizePath file
       pure (filter (isProperPrefixOf store . snd) reached ++ inDirs)
 
--- It reads the store, which the checks of nix/e2e cover on real store
--- paths, and mutation testing does not run those.
-{-# ANN readKind ("DisableMutations" :: String) #-}
 readKind :: Path Abs File -> IO Kind
 readKind file = do
   start <- withBinaryFile (toFilePath file) ReadMode (`SB.hGet` 18)
   permissions <- getPermissions file
   pure (kindOf file (if executable permissions then FileModeExecutable else FileModeNotExecutable) start)
-
--- [check:ref GoldenKinds]
-{-# ANN kindOf ("DisableMutations" :: String) #-}
 
 -- | What kind of file a file is, by its name, whether it is executable, and
 -- the start of it: the ELF header up to its type, or a script's #!.
@@ -215,9 +210,15 @@ kindOf file mode start
   | FileModeExecutable <- mode, "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
 
--- It reads the store, which the checks of nix/e2e cover on real store
--- paths, and mutation testing does not run those.
-{-# ANN holdsStaticArchive ("DisableMutations" :: String) #-}
+-- | Whether a kind of file is object code: machine code or bytecode, which a
+-- compiler made.
+isObjectCode :: Kind -> Bool
+isObjectCode = \case
+  KindLoadableElf -> True
+  KindOtherElf -> True
+  KindBytecode -> True
+  KindScript -> False
+  KindOther -> False
 
 -- | Whether a store path holds a static archive, within the store it is in,
 -- looked for only until one is found.
@@ -235,9 +236,6 @@ holdsStaticArchive storePath =
           anyArchiveUnder store Set.empty dir
         else pure False
 
--- It reads the store, which the checks of nix/e2e cover on real store
--- paths, and mutation testing does not run those.
-{-# ANN anyArchiveUnder ("DisableMutations" :: String) #-}
 anyArchiveUnder :: Path Abs Dir -> Set (Path Abs Dir) -> Path Abs Dir -> IO Bool
 anyArchiveUnder store ancestors dir = do
   real <- canonicalizePath dir
@@ -251,8 +249,8 @@ anyArchiveUnder store ancestors dir = do
           -- Looked for one directory at a time, so that it stops at the first.
           foldr (\under rest -> anyArchiveUnder store (Set.insert real ancestors) under >>= \found -> if found then pure True else rest) (pure False) dirs
 
--- It reads the store, which the checks of nix/e2e cover on real store
--- paths, and mutation testing does not run those.
+-- It runs readelf on real ELF files, which only the checks of nix/e2e give
+-- it; what it makes of what readelf says is elfObjectFrom.
 {-# ANN readElfObject ("DisableMutations" :: String) #-}
 
 -- | What readelf says the dynamic loader reads of an ELF file.

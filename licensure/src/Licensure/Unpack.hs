@@ -13,6 +13,8 @@
 module Licensure.Unpack
   ( Unpacking (..),
     sourcesToUnpack,
+    Archive (..),
+    archiveOf,
     Extraction (..),
     unpackSources,
     linkSources,
@@ -22,7 +24,6 @@ module Licensure.Unpack
 where
 
 import Autodocodec
-import Control.Applicative ((<|>))
 import Control.Monad (filterM, forM, forM_, void, when)
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
@@ -36,7 +37,7 @@ import Licensure.Manifest
 import Licensure.Name (PackageKey, PartName)
 import Licensure.SourcePath (SourcePath (..))
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
 import System.Process.Typed (proc, runProcess, runProcess_)
 
@@ -72,12 +73,23 @@ sourcesToUnpack codeKeys closure used packages =
           unpackingTop = Set.difference (Set.fromList [source | package <- packages, isPart package, Just source <- [packageSource package]]) whole
         }
 
+-- | How a source that is a file is unpacked, by its name: a zip file with
+-- unzip, and anything else with tar.
+data Archive = ArchiveZip | ArchiveTar
+  deriving (Show, Eq)
+
+archiveOf :: StorePath -> Archive
+archiveOf source =
+  if ".zip" `Text.isSuffixOf` unStorePath source
+    then ArchiveZip
+    else ArchiveTar
+
 -- | Unpacks each source into a directory of its own, named for its store
 -- path: a directory by copying it, a zip file with unzip, and anything else
 -- with tar, or, where tar cannot read it, as a file of its own, such as a
 -- script that is all of a package's source.
--- It reads store paths, which only the nix/e2e checks have, and those checks
--- cover it.
+-- It runs unzip, which the test suite does not have, so the checks of nix/e2e
+-- cover it; which archive a source is, is archiveOf.
 {-# ANN unpackSources ("DisableMutations" :: String) #-}
 unpackSources :: Path Abs Dir -> Unpacking -> IO ()
 unpackSources outDir unpacking =
@@ -96,67 +108,62 @@ unpackSources outDir unpacking =
           -- nothing.
           files <- filterM doesFileExist listed
           forM_ files $ \file -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", toFilePath file, toFilePath dest])
-      else
-        if ".zip" `Text.isSuffixOf` unStorePath source
-          then runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
-          else do
-            unpacked <- case depth of
-              DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
-              -- A tarball can name its members from ./, which is not a level
-              -- of its own.
-              DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
-            case (unpacked, depth) of
-              (ExitSuccess, DepthWhole) -> pure ()
-              (ExitSuccess, DepthTop) -> extractLinkTargets source dest
-              (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+      else case archiveOf source of
+        ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
+        ArchiveTar -> do
+          unpacked <- case depth of
+            DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
+            -- A tarball can name its members from ./, which is not a level
+            -- of its own.
+            DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
+          case (unpacked, depth) of
+            (ExitSuccess, DepthWhole) -> pure ()
+            (ExitSuccess, DepthTop) -> extractLinkTargets source dest
+            (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
 
 -- | Extracts from a tarball, into where part of it was unpacked, what the
 -- links unpacked lead to inside it, and what links among those lead to in
 -- turn, so that a file at the top that links below it, such as a COPYRIGHT
 -- that links into doc/, can be read.
 -- A link that leads out of the tarball, or to nothing in it, stays as it is.
--- It reads store paths, which only the nix/e2e checks have, and those checks
--- cover it.
-{-# ANN extractLinkTargets ("DisableMutations" :: String) #-}
 extractLinkTargets :: StorePath -> Path Abs Dir -> IO ()
 extractLinkTargets source dest =
   let missingTargets :: IO (Set (Path Rel File))
       missingTargets = do
         (_, files) <- listDirRecur dest
         targets <- forM files $ \file -> do
-          isLink <- isSymlink file
           -- [allow:HsFileExistenceToctou] Nothing else writes to this
           -- directory while it is filled.
+          -- A file listed that is not there is a link to nothing.
           leadsSomewhere <- doesFileExist file
-          if isLink && not leadsSomewhere
-            then do
+          if leadsSomewhere
+            then pure Nothing
+            else do
               target <- getSymlinkTarget file
-              pure (stripProperPrefix dest (parent file) <|> (if parent file == dest then parseRelDir "." else Nothing) >>= \dir -> resolveInclude dir target)
-            else pure Nothing
+              let dir = if parent file == dest then parseRelDir "." else stripProperPrefix dest (parent file)
+              pure (dir >>= \linkDir -> resolveInclude linkDir target)
         pure (Set.fromList (catMaybes targets))
+      -- What was missing before the last extraction, which ends the walk
+      -- where that extracted nothing.
       go :: Set (Path Rel File) -> IO ()
-      go tried = do
+      go before = do
         missing <- missingTargets
-        case Set.toList (Set.difference missing tried) of
-          [] -> pure ()
-          untried -> do
+        if missing == before
+          then pure ()
+          else do
             -- Ignore the exit code: tar fails on a member that is not there,
             -- and a link to it then stays as it is.
             -- A member is named either way a tarball can name it, with ./ or
             -- without, and without what is under it, should it be a
             -- directory.
-            void (runProcess (proc "tar" (["-xf", Text.unpack (unStorePath source), "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, concat ["./", toFilePath member]] | member <- untried])))
-            go (Set.union tried (Set.fromList untried))
+            void (runProcess (proc "tar" (["-xf", Text.unpack (unStorePath source), "-C", toFilePath dest, "--skip-old-files", "--no-recursion"] ++ concat [[toFilePath member, concat ["./", toFilePath member]] | member <- Set.toList missing])))
+            go missing
    in go Set.empty
 
 -- | Recreates the sources the first stage unpacked as symbolic links inside
 -- writable directories, so that more files can be unpacked beside them.
--- It reads store paths, which only the nix/e2e checks have, and those checks
--- cover it.
-{-# ANN linkSources ("DisableMutations" :: String) #-}
 linkSources :: Path Abs Dir -> Path Abs Dir -> IO ()
 linkSources sourcesDir outDir = do
-  ensureDir outDir
   runProcess_ (proc "cp" ["-as", concat [fromAbsDir sourcesDir, "."], toFilePath outDir])
   runProcess_ (proc "chmod" ["-R", "u+w", toFilePath outDir])
 
@@ -187,8 +194,8 @@ extractionCodec =
 -- | Unpacks the files that fulfilments name into the directory of each
 -- source, beside what is unpacked of it already, leaving out what is not
 -- there, which licensure reports.
--- It reads store paths, which only the nix/e2e checks have, and those checks
--- cover it.
+-- It runs unzip, which the test suite does not have, so the checks of nix/e2e
+-- cover it; which archive a source is, is archiveOf.
 {-# ANN extractNamedFiles ("DisableMutations" :: String) #-}
 extractNamedFiles :: Path Abs Dir -> [Extraction] -> IO ()
 extractNamedFiles outDir extractions =
@@ -215,10 +222,9 @@ extractNamedFiles outDir extractions =
       _ -> do
         -- Ignore the exit code: tar and unzip fail on a named file that is
         -- missing, and licensure reports that file later.
-        void $
-          if ".zip" `Text.isSuffixOf` unStorePath source
-            then runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
-            else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
+        void $ case archiveOf source of
+          ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
+          ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
 
 -- | What a fulfilment names that is a file inside a source, not a directory.
 namedFiles :: [SourcePath] -> [Path Rel File]
