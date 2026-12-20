@@ -8,10 +8,6 @@ import (pkgs.path + "/nixos/lib/eval-config.nix") {
     {
       boot.isContainer = true;
       system.stateVersion = pkgs.lib.trivial.release;
-      # The nix package splices in derivations that are not packages of
-      # nixpkgs, which licensure could only account for through entries of
-      # their own, so the checks' systems leave Nix out.
-      nix.enable = false;
     }
     module
   ];

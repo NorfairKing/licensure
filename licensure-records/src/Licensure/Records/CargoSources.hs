@@ -22,6 +22,7 @@ where
 import Control.Monad (forM)
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
+import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -208,8 +209,11 @@ recordCrateChanges storeDir recordsDir copy = do
     [] -> pure Nothing
     paths -> do
       changes <- forM paths $ \path -> do
-        sourcePath <- parseAbsFile (concat [source, "/", Text.unpack path]) >>= canonicalizePath
-        changedFileOf storeDir path (fromAbsFile sourcePath) (concat [built, "/", Text.unpack path])
+        sourcePath <-
+          if Map.member path sourceFingerprints
+            then Just . fromAbsFile <$> (parseAbsFile (concat [source, "/", Text.unpack path]) >>= canonicalizePath)
+            else pure Nothing
+        changedFileOf storeDir path sourcePath (concat [built, "/", Text.unpack path] <$ Map.lookup path builtFingerprints)
       dir <- (recordsDir </>) <$> parseRelDir (Text.unpack (crateCopyPath copy))
       writeRecord
         dir

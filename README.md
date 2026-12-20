@@ -521,9 +521,15 @@ such as spliced into a script, has no record of its changes, so licensure
 fails on it, naming it, until its package is in the `extraRoots` of the act
 that gives it, or the `runs.packages` of the act that runs it, which walks it
 as code.
+Wherever the walk reaches a package licensure knows splices others into
+itself, it walks those as code too, such as the components of Nix that
+nixpkgs' nix gathers into its outputs, and the busybox that the store library
+of every version of Nix takes as the shell of its build sandbox, so a program
+that links against the libraries of Nix needs no extra roots for it.
 Of a NixOS system an act runs, licensure walks as code those it knows a
 system can hold so, such as the ed that GNU patch, one of NixOS's core
-packages, splices into itself.
+packages, splices into itself, and the components of the Nix it is
+configured with.
 The code of others a part holds counts as modified where a changed file is
 under the paths that its cSources, or the files of its vendored code, give it.
 Where neither gives paths, it counts as modified wherever the part is.

@@ -179,8 +179,18 @@ let
   unversioned = builtins.attrNames (lib.filterAttrs
     (_: part: !(part ? versions) && builtins.any (lib.hasSuffix "/") ((part.cSources.own or [ ]) ++ (part.cSources.unused or [ ])))
     known.parts);
+  # It runs a Nix other than nixpkgs' default, beside a program that links
+  # against the libraries of the default one, so that what licensure knows of
+  # what Nix splices into itself is checked for the Nix a system is configured
+  # with, and for more than one version of the store library of Nix.
   nixosSystem = import ../container-system.nix { inherit pkgs; } {
     services.nginx.enable = true;
+    nix.package = pkgs.nixVersions.latest;
+    environment.systemPackages = [ pkgs.nix-eval-jobs ];
+    # nixos-rebuild runs Python, which would then be in the runtime closure
+    # of the system, though the use of a part is one for every act, and that
+    # of Python in what the check gives is none.
+    system.tools.nixos-rebuild.enable = false;
   };
 in
 assert lib.assertMsg (unversioned == [ ]) "nix/known.nix: these take a whole directory to be their own without saying of which versions: ${lib.concatStringsSep ", " unversioned}";
@@ -202,6 +212,7 @@ pkgs.licensure.stages.fulfil {
     };
     audiences = selfPolicy.audiences // { visitors = { advertising = false; userProduct = false; }; };
     knownNixos = known.nixos;
+    knownSplices = known.splices;
     # NixOS builds its CA bundle from nixpkgs' cacert with its own settings, so
     # it is not a package of nixpkgs.
     extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];

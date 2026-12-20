@@ -46,6 +46,7 @@ let
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
     knownNixos = known.nixos or [ ];
+    knownSplices = known.splices or (_: { });
   };
 in
 fulfil

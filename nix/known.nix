@@ -183,6 +183,26 @@ let
     "Hash prefixes by Olivier Chéron".noticeFiles = [ "cbits/${prefix}_hash_prefix.c" ];
     "RDRAND by Thomas DuBuisson".noticeFiles = [ "cbits/${prefix}_rdrand.c" ];
   };
+  # nixpkgs' nix gathers the components of Nix into its outputs by their
+  # store paths: its command line, and on Linux its namespace wrapper, into
+  # its out, its manual into its doc and man, and the headers of its
+  # libraries into its dev.
+  # Its command line links against every one of those libraries, so the walk
+  # finds them from it.
+  # It keeps no attribute of its manual or wrapper, but its overrideScope
+  # returns what the scope of its components makes its nix-everything, so
+  # one that makes that the scope itself returns the scope.
+  # Only nix as nixpkgs gives it has that overrideScope, which none of its
+  # outputs keeps.
+  nixSplices = nix:
+    let
+      components = nix.overrideScope (scope: _: { nix-everything = scope; });
+    in
+    if nix ? overrideScope
+    then
+      [ components.nix-cli components.nix-manual ]
+      ++ (if nix.stdenv.hostPlatform.isLinux then [ components.nix-nswrapper ] else [ ])
+    else [ ];
 in
 {
   parts = beside "parts" ({
@@ -459,6 +479,13 @@ in
         ];
       };
     };
+
+    # nixpkgs builds Python with a shared library, which the dynamic loader
+    # finds wherever a program loads Python, so where Python is in the runtime
+    # closure without being loaded, it is there as the interpreter that what
+    # links against it runs, such as nixos-rebuild-ng, which every NixOS
+    # system with Nix holds.
+    python3.use = { is = "shipped"; reason = "Where nothing loads its library, it is there as the interpreter of the scripts that link against it, and nothing compiles in its static archive."; };
 
     # Tools that put nothing of their own into what they build.
     remove-references-to.use = { is = "none"; reason = "It only removes references to store paths from what is built."; };
@@ -931,9 +958,35 @@ in
   });
 
   licenseTerms = import ./known/license-terms.nix;
+  # What packages splice into themselves by store path, which no input of
+  # theirs leads to, by part name, each as a function from such a package to
+  # the packages it splices, so that the walk finds those as what it holds
+  # wherever it reaches it, rather than only as tools or not at all.
+  # A function is given every package of that name, so it returns none for
+  # one it does not know.
+  # Some keep no attribute of what they splice, so all of them are given the
+  # nixpkgs that licensure is built with first, to find it there.
+  splices = pkgs: {
+    nix = nixSplices;
+    # nixpkgs' nix-store, the store library of every version of Nix, splices
+    # its busybox-sandbox-shell into itself as the shell of its build
+    # sandbox, through its build flags.
+    # It keeps no attribute of that busybox, and what links against it holds
+    # its dev output, which keeps no override either, so the busybox is that
+    # of nixpkgs, where its build flags name that very one.
+    nix-store = store:
+      let
+        shell = pkgs.busybox-sandbox-shell or null;
+        spliced = builtins.getContext (builtins.concatStringsSep " " (store.mesonFlags or [ ]));
+      in
+      if shell != null && spliced ? ${builtins.unsafeDiscardStringContext shell.drvPath}
+      then [ shell ]
+      else [ ];
+  };
   # Packages that a NixOS system can hold but that no package walked takes as
   # an input, by the path of the attribute of nixpkgs that builds each, or as
-  # a function from nixpkgs to a list of them.
+  # a function from the system, as nixpkgs.lib.nixosSystem returns it, to a
+  # list of them.
   # Most are what NixOS makes of its modules runs, which nothing outside the
   # .drv files of what it makes leads to, such as those nixos-generate-config
   # runs.
@@ -941,7 +994,11 @@ in
     # GNU patch, one of NixOS's core packages, is built with an ed of stdenv's
     # bootstrap and splices its store path into itself, so a system holds
     # that ed, though the walk finds it only as a tool.
-    (pkgs: builtins.filter (input: (input.pname or null) == "ed") pkgs.gnupatch.nativeBuildInputs)
+    (system: builtins.filter (input: (input.pname or null) == "ed") system.pkgs.gnupatch.nativeBuildInputs)
+    # NixOS runs the out output of the Nix it is configured with, which keeps
+    # nothing that tells what that Nix splices into itself, so that is read
+    # from the Nix of its configuration.
+    (system: if system.config.nix.enable then nixSplices system.config.nix.package else [ ])
     "bcachefs-tools"
     "btrfs-progs"
     "dejavu_fonts.minimal"
