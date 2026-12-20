@@ -3,9 +3,13 @@
 let
   libpqTool = version: {
     versions = [ version ];
+    # Other programs link against these too, such as OpenSSH against libedit,
+    # which puts them in the runtime closure, where licensure finds how they
+    # are used itself.
+    onlyOutputs = [ ];
     use = {
       is = "none";
-      reason = "Only the build of libpq that postgresql-libpq-pkgconfig finds takes it, and that puts none of it into libpq.";
+      reason = "None of its outputs is in the runtime closure, so only the builds of programs that are not distributed take it, such as that of libpq that postgresql-libpq-pkgconfig finds, which puts none of it into libpq.";
     };
   };
 in
