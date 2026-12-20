@@ -10,6 +10,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.Manifest
+import Licensure.Name
 import Licensure.Unpack
 import Path
 import Path.IO (createFileLink, ensureDir)
@@ -27,8 +28,8 @@ spec = do
       let package :: Text -> PackageKind -> Package
           package name kind =
             Package
-              { packageKey = Text.concat ["/drv/", name],
-                packageName = name,
+              { packageKey = PackageKey (Text.concat ["/drv/", name]),
+                packageName = PartName name,
                 packageLinksAgainst = [],
                 packagePropagates = [],
                 packageCompiledInWith = [],

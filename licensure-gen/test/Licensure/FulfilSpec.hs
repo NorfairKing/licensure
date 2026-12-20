@@ -164,7 +164,7 @@ spec = do
     let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
         owing name use licenses obligations =
           OwedPart
-            { owedPartName = name,
+            { owedPartName = PartName name,
               owedPartVersion = "1",
               owedPartUse = use,
               owedPartForm = case use of

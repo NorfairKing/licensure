@@ -63,19 +63,19 @@ import Licensure.Policy (Audience, Delivery, LicenseTerms, Policy)
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
     -- | The audiences that acts give to, by a name of our choosing.
-    manifestAudiences :: !(Map Text Audience),
+    manifestAudiences :: !(Map AudienceName Audience),
     -- | What we do with what is distributed, and for whom, by a name of our
     -- choosing.
-    manifestActs :: !(Map Text Act),
+    manifestActs :: !(Map ActName Act),
     -- | Every package found, each once.
     manifestPackages :: ![Package],
     -- | What licensure cannot know, or knows wrong, about a part, by its name.
-    manifestParts :: !(Map Text PartOverride),
+    manifestParts :: !(Map PartName PartOverride),
     -- | What licensure knows about parts that nixpkgs gets wrong or leaves
     -- out, by their name, for those the user does not override.
     -- It is about parts that many users distribute and need not be about any
     -- part this user does, so licensure never reports one as stale.
-    manifestKnown :: !(Map Text PartOverride),
+    manifestKnown :: !(Map PartName PartOverride),
     -- | What licensure knows that licenses it does not know of ask, by the
     -- names parts give them, for those the policy does not declare.
     -- Like what it knows of parts, it need not be about any part this user
@@ -85,7 +85,7 @@ data Manifest = Manifest
     manifestExtraParts :: ![ExtraPart],
     -- | The names of packages whose dependencies are vendored in a way no walk
     -- of nixpkgs can see into.
-    manifestOpaque :: ![Text],
+    manifestOpaque :: ![PartName],
     -- | What Cargo says of the crates of each Rust package found.
     manifestCargoMetadata :: ![CargoMetadata],
     -- | Store paths in the runtime closure that are our own files and that no
@@ -101,7 +101,7 @@ data Manifest = Manifest
     -- know, so that their own licenses do not bind us.
     -- By default no package is, because others usually contribute to free
     -- software under its license.
-    manifestCopyrightHeld :: !(Map Text Text),
+    manifestCopyrightHeld :: !(Map PartName Text),
     -- | The libraries that are needed from outside the search path of the
     -- dynamic loader, because the system that runs what is distributed
     -- provides them, by soname, each with why.
@@ -134,11 +134,11 @@ manifestCodec =
     $ object "Manifest"
     $ Manifest
       <$> requiredField "policy" "How we meet what no licenses page can, and what licenses licensure does not know ask" .= manifestPolicy
-      <*> requiredField "audiences" "Those an act gives what it gives to, by name" .= manifestAudiences
-      <*> requiredField "acts" "What we do with what is distributed, and for whom, by name" .= manifestActs
+      <*> requiredFieldWith "audiences" (textKeysCodec AudienceName unAudienceName codec) "Those an act gives what it gives to, by name" .= manifestAudiences
+      <*> requiredFieldWith "acts" (textKeysCodec ActName unActName codec) "What we do with what is distributed, and for whom, by name" .= manifestActs
       <*> requiredField "packages" "Every package found" .= manifestPackages
-      <*> optionalFieldWithOmittedDefault "parts" mempty "Overrides by part name" .= manifestParts
-      <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= manifestKnown
+      <*> optionalFieldWithOmittedDefaultWith "parts" (textKeysCodec PartName unPartName codec) mempty "Overrides by part name" .= manifestParts
+      <*> optionalFieldWithOmittedDefaultWith "known" (textKeysCodec PartName unPartName codec) mempty "What licensure knows, by part name" .= manifestKnown
       <*> optionalFieldWithOmittedDefault "knownLicenseTerms" mempty "What licensure knows that licenses it does not know of ask, by name" .= manifestKnownLicenseTerms
       <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
       <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
@@ -146,21 +146,21 @@ manifestCodec =
       <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
       <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits
       <*> optionalFieldWithOmittedDefault "ghcs" [] "The GHCs that build Haskell code that can be shipped" .= manifestGhcs
-      <*> optionalFieldWithOmittedDefault "copyrightHeld" mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
+      <*> optionalFieldWithOmittedDefaultWith "copyrightHeld" (textKeysCodec PartName unPartName codec) mempty "The names of packages whose whole copyright we hold, with how we know" .= manifestCopyrightHeld
       <*> optionalFieldWithOmittedDefault "systemLibraries" mempty "The libraries the system it runs on provides, by soname, with why" .= manifestSystemLibraries
 
 -- | One thing we do with what is distributed: giving the runtime closure of
 -- some packages to some audiences, or running it as a service for them.
 data Act = Act
   { -- | The packages it hands on, or runs, by key.
-    actRoots :: ![Text],
+    actRoots :: ![PackageKey],
     -- | Whether it gives copies of them, or runs them as a service.
     actDelivery :: !Delivery,
     -- | Those it hands them on to, by the name of their audience.
-    actTo :: !(NonEmpty Text),
+    actTo :: !(NonEmpty AudienceName),
     -- | Every package found from what it hands on, as though it were all that
     -- is distributed, by key.
-    actFound :: ![Text],
+    actFound :: ![PackageKey],
     -- | A file listing the store paths of the runtime closure of what it hands
     -- on, one per line.
     actClosure :: !StorePath,
@@ -201,16 +201,16 @@ actCodec =
 -- no act, an act names an audience that does not exist, or an audience no act
 -- names.
 -- An unnamed audience is owed nothing, so it is most likely a misspelling.
-actsProblems :: Map Text Audience -> Map Text Act -> [String]
+actsProblems :: Map AudienceName Audience -> Map ActName Act -> [String]
 actsProblems audiences acts =
   concat
     [ ["acts: there is none, so nothing is distributed; say in acts what is." | Map.null acts],
-      [ unwords [concat ["acts.", Text.unpack name, ".to:"], "it names", Text.unpack audience, "but there is no such audience, so say who they are in audiences, or name one that is there."]
+      [ unwords [concat ["acts.", Text.unpack (unActName name), ".to:"], "it names", Text.unpack (unAudienceName audience), "but there is no such audience, so say who they are in audiences, or name one that is there."]
       | (name, act) <- Map.toList acts,
         audience <- NE.toList (actTo act),
         not (Map.member audience audiences)
       ],
-      [ unwords [concat ["audiences.", Text.unpack audience, ":"], "no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."]
+      [ unwords [concat ["audiences.", Text.unpack (unAudienceName audience), ":"], "no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it."]
       | audience <- Map.keys audiences,
         not (any ((audience `elem`) . actTo) acts)
       ]
@@ -228,9 +228,9 @@ instance HasCodec StorePath where
 data Package = Package
   { -- | A key unique among packages, by which other packages name it: its
     -- derivation, for a package nixpkgs builds.
-    packageKey :: !Text,
-    packageName :: !Text,
-    packageVersion :: !Text,
+    packageKey :: !PackageKey,
+    packageName :: !PartName,
+    packageVersion :: !Version,
     -- | Expressions of its licenses, all of which apply.
     packageLicenses :: ![Expression LicenseName],
     -- | Its source as its authors released it, where licensure looks for its
@@ -251,14 +251,14 @@ data Package = Package
     packageChanges :: ![StorePath],
     packageOutputs :: ![Output],
     -- | What it links against, by key.
-    packageLinksAgainst :: ![Text],
+    packageLinksAgainst :: ![PackageKey],
     -- | What of that it hands on to whatever links against it, by key.
-    packagePropagates :: ![Text],
+    packagePropagates :: ![PackageKey],
     -- | What a static build of whatever links against it compiles in besides
     -- it, by key.
-    packageCompiledInWith :: ![Text],
+    packageCompiledInWith :: ![PackageKey],
     -- | What builds it, if its code can be shipped, by key.
-    packageBuiltWith :: ![Text],
+    packageBuiltWith :: ![PackageKey],
     -- | Whether what is shipped links against it.
     -- The manifest leaves it out; licensure sets it once it knows the runtime
     -- closure.
@@ -267,7 +267,7 @@ data Package = Package
     -- be compiled into, by key.
     -- The manifest leaves it out; licensure sets it once it knows the runtime
     -- closure.
-    packageCompiledInto :: ![Text],
+    packageCompiledInto :: ![PackageKey],
     -- | Whether the user declared it ours, so that what it is built with is
     -- ours to account for.
     packageOurs :: !Ownership,
@@ -277,7 +277,7 @@ data Package = Package
     packageKind :: !PackageKind,
     -- | The GHC that builds it, by key, if it is a Haskell package that
     -- nixpkgs' Haskell builder builds.
-    packageCompiler :: !(Maybe Text),
+    packageCompiler :: !(Maybe PackageKey),
     -- | Whether what is shipped is built with it directly, rather than
     -- reaching it only through a dependency.
     -- licensure must then know how it is used.
@@ -449,7 +449,7 @@ packageKindCodec =
 -- | Where what Cargo says of the crates of a Rust package is.
 data CargoMetadata = CargoMetadata
   { -- | The key of the Rust package.
-    cargoMetadataKey :: !Text,
+    cargoMetadataKey :: !PackageKey,
     -- | What cargo metadata wrote, with the store path of each crate's
     -- source.
     cargoMetadataFile :: !StorePath
@@ -474,7 +474,7 @@ cargoMetadataCodec =
 -- on, except its test suites and benchmarks.
 data HaskellUnits = HaskellUnits
   { -- | The key of the Haskell package.
-    haskellUnitsKey :: !Text,
+    haskellUnitsKey :: !PackageKey,
     -- | A file listing the ids of the units, one per line.
     haskellUnitsFile :: !StorePath
   }
@@ -497,7 +497,7 @@ haskellUnitsCodec =
 -- | A GHC that builds Haskell code that can be shipped.
 data Ghc = Ghc
   { -- | Its key.
-    ghcKey :: !Text,
+    ghcKey :: !PackageKey,
     -- | A directory with its package database in package.conf.d, the source
     -- of each boot library that holds code in sources, by name, and, where
     -- GHC's build changes a boot library's source, a record of that in
@@ -505,7 +505,7 @@ data Ghc = Ghc
     ghcBoot :: !StorePath,
     -- | What it hands on to what it builds, by key, which is what its boot
     -- libraries link against.
-    ghcHandsOn :: ![Text],
+    ghcHandsOn :: ![PackageKey],
     -- | What it is built from, which its boot libraries are too.
     ghcSources :: ![StorePath]
   }
@@ -582,7 +582,7 @@ data PartOverride = PartOverride
   { -- | The versions of the part it is about, if not all.
     -- What licensure knows is about the versions someone looked at, because
     -- what a part holds and how it is licensed can change with any of them.
-    partOverrideVersions :: !(Maybe [Text]),
+    partOverrideVersions :: !(Maybe [Version]),
     -- | The outputs of the part it is about, by name, if not all: it applies
     -- only where no other output of the part is in the runtime closure, such
     -- as a choice of license that holds for a library but not for the
@@ -911,8 +911,8 @@ writtenWaived :: Waived -> Bool
 writtenWaived Waived = False
 
 data ExtraPart = ExtraPart
-  { extraPartName :: !Text,
-    extraPartVersion :: !Text,
+  { extraPartName :: !PartName,
+    extraPartVersion :: !Version,
     extraPartLicenses :: ![LicenseName],
     extraPartUse :: !Section
   }

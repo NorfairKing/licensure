@@ -47,8 +47,8 @@ obligationsCodec =
       <$> requiredField "parts" "Every part that is distributed" .= unObligations
 
 data OwedPart = OwedPart
-  { owedPartName :: !Text,
-    owedPartVersion :: !Text,
+  { owedPartName :: !PartName,
+    owedPartVersion :: !Version,
     owedPartUse :: !Section,
     -- | In which form it is in what is distributed, which some clauses of
     -- licenses bind and others do not.
@@ -69,7 +69,7 @@ data OwedPart = OwedPart
     owedPartSources :: ![StorePath],
     -- | What it obliges us to towards each audience that is owed anything, by
     -- the audience's name.
-    owedPartOwedTo :: !(Map Text [Obligation]),
+    owedPartOwedTo :: !(Map AudienceName [Obligation]),
     -- | The records of how its source was changed before and during its
     -- build that list at least one changed file. [ref:Changes]
     owedPartChanges :: ![StorePath],
@@ -100,7 +100,7 @@ owedPartCodec =
       <*> optionalFieldWith "chosenFrom" (expressionCodec codec) "The licenses it is under, where they leave a choice" .= owedPartChosenFrom
       <*> optionalFieldOrNull "source" "Where its license files are" .= owedPartSource
       <*> optionalFieldWithOmittedDefault "sources" [] "Its source and patches" .= owedPartSources
-      <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedPartOwedTo
+      <*> optionalFieldWithOmittedDefaultWith "owedTo" (textKeysCodec AudienceName unAudienceName codec) mempty "What it obliges us to towards each audience" .= owedPartOwedTo
       <*> optionalFieldWithOmittedDefault "changes" [] "The records of how its source was changed before it was built" .= owedPartChanges
       <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
       <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
@@ -109,7 +109,7 @@ data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,
     owedVendoredLicenses :: ![LicenseName],
     -- | What it obliges us to towards each audience that is owed anything.
-    owedVendoredOwedTo :: !(Map Text [Obligation])
+    owedVendoredOwedTo :: !(Map AudienceName [Obligation])
   }
   deriving (Show, Eq, Generic)
 
@@ -127,7 +127,7 @@ owedVendoredCodec =
     OwedVendored
       <$> requiredField "name" "Name" .= owedVendoredName
       <*> requiredField "licenses" "The licenses it is used under" .= owedVendoredLicenses
-      <*> optionalFieldWithOmittedDefault "owedTo" mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
+      <*> optionalFieldWithOmittedDefaultWith "owedTo" (textKeysCodec AudienceName unAudienceName codec) mempty "What it obliges us to towards each audience" .= owedVendoredOwedTo
 
 data Overridden = Overridden
   { -- | Which of what licensure derived was decided by hand instead.

@@ -30,6 +30,7 @@ import GHC.Generics (Generic)
 import Licensure (ChangesDate)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath)
+import Licensure.Name (Version)
 import Path
 
 data Fulfilments = Fulfilments
@@ -75,7 +76,7 @@ relFileCodec = bimapCodec (\s -> maybe (Left (unwords ["Not a relative file:", s
 
 data Fulfilment = Fulfilment
   { -- | The versions of the part it is about, if not all.
-    fulfilmentVersions :: !(Maybe [Text]),
+    fulfilmentVersions :: !(Maybe [Version]),
     -- | Which license files of its source make its notice, by their paths
     -- inside it.
     -- Needed for files at its root when it holds several different ones, or

@@ -167,6 +167,7 @@ test-suite licensure-test
       Licensure.LicensesSpec
       Licensure.LoaderSpec
       Licensure.ManifestSpec
+      Licensure.NameSpec
       Licensure.ObligationSpec
       Licensure.ObligationsSpec
       Licensure.OptParseSpec

@@ -34,6 +34,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.Cabal (resolveInclude)
 import Licensure.Manifest
+import Licensure.Name (PackageKey, PartName)
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
@@ -58,7 +59,7 @@ data Depth
 -- package that can be a part, to unpack at its top.
 -- A package can be a part when it was found as code, is in the runtime
 -- closure, or an override says it is used.
-sourcesToUnpack :: Set Text -> Set StorePath -> Set Text -> [Package] -> Unpacking
+sourcesToUnpack :: Set PackageKey -> Set StorePath -> Set PartName -> [Package] -> Unpacking
 sourcesToUnpack codeKeys closure used packages =
   let isPart :: Package -> Bool
       isPart package =

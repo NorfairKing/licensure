@@ -24,6 +24,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Manifest
+import Licensure.Name
 
 -- | What licensure reads of what cargo metadata writes.
 -- [tag:CargoMetadata] licensure's build adds the store path of each
@@ -45,8 +46,8 @@ instance HasCodec Metadata where
 
 data MetadataPackage = MetadataPackage
   { metadataPackageId :: !Text,
-    metadataPackageName :: !Text,
-    metadataPackageVersion :: !Text,
+    metadataPackageName :: !PartName,
+    metadataPackageVersion :: !Version,
     -- | Its SPDX license expression.
     metadataPackageLicense :: !(Maybe Text),
     -- | The kinds of each of its targets, such as lib, proc-macro or
@@ -171,9 +172,9 @@ data Crates = Crates
 
 -- | The packages found, plus a package for each crate of a Rust package, by
 -- the key of that package, which it then links against.
-withCrates :: [(Text, Crates)] -> [Package] -> [Package]
+withCrates :: [(PackageKey, Crates)] -> [Package] -> [Package]
 withCrates crates packages =
-  let cratesOf :: Map Text [Package]
+  let cratesOf :: Map PackageKey [Package]
       cratesOf =
         Map.fromList
           [ (key, map (crateOf key PackageKindCrate) (cratesCompiled ofKey) ++ map (crateOf key PackageKindBuildCrate) (cratesOfBuildScripts ofKey))
@@ -185,10 +186,10 @@ withCrates crates packages =
         Just linkedCrates -> package {packageLinksAgainst = packageLinksAgainst package ++ map packageKey linkedCrates}
    in map linked packages ++ concat (Map.elems cratesOf)
 
-crateOf :: Text -> PackageKind -> MetadataPackage -> Package
+crateOf :: PackageKey -> PackageKind -> MetadataPackage -> Package
 crateOf rustKey kind crate =
   Package
-    { packageKey = Text.concat ["crate:", rustKey, ":", metadataPackageId crate],
+    { packageKey = PackageKey (Text.concat ["crate:", unPackageKey rustKey, ":", metadataPackageId crate]),
       packageName = metadataPackageName crate,
       packageVersion = metadataPackageVersion crate,
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),

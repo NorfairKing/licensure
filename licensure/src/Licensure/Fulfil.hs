@@ -123,10 +123,10 @@ fulfil obligations fulfilments inputs =
 -- Where the user says anything of the notice, their notice replaces
 -- licensure's whole; their sources, and their vendored notices as a whole,
 -- replace licensure's where they give any.
-fulfilmentFor :: Fulfilments -> Text -> Text -> (Fulfilment, Fulfilment)
+fulfilmentFor :: Fulfilments -> PartName -> Version -> (Fulfilment, Fulfilment)
 fulfilmentFor fulfilments name version =
   let lookupIn :: Map Text Fulfilment -> Fulfilment
-      lookupIn found = fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup name found))
+      lookupIn found = fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup (unPartName name) found))
       user = lookupIn (fulfilmentsParts fulfilments)
       known = lookupIn (fulfilmentsKnown fulfilments)
       notice = case noticeOrigin user of
@@ -149,16 +149,16 @@ noticeOrigin user
 
 -- | Whether a fulfilment is about a version of its part: every version, or
 -- one of those it names.
-aboutVersion :: Text -> Fulfilment -> Bool
+aboutVersion :: Version -> Fulfilment -> Bool
 aboutVersion version fulfilment = maybe True (version `elem`) (fulfilmentVersions fulfilment)
 
 -- | The key of a fulfilment of one version of a part.
-versionedKey :: Text -> Text -> Text
-versionedKey name version = Text.concat [name, "@", version]
+versionedKey :: PartName -> Version -> Text
+versionedKey name version = Text.concat [unPartName name, "@", unVersion version]
 
 -- | Text from a file, which must be UTF-8, because a notice garbled in the
 -- decoding would misname whoever holds the copyright.
-decodeFile :: Text -> Text -> SB.ByteString -> Either FulfilProblem Text
+decodeFile :: PartName -> Text -> SB.ByteString -> Either FulfilProblem Text
 decodeFile name file contents =
   case TE.decodeUtf8' contents of
     Left _ -> Left (FulfilProblemNotUtf8 name file)
@@ -372,7 +372,7 @@ data PartNotice
 -- fulfilment names.
 -- Where that says the notice is among the part's own license files, the part
 -- must have a notice.
-vendoredPart :: FulfilInputs -> Text -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
+vendoredPart :: FulfilInputs -> PartName -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
 vendoredPart inputs name source partNotice vendoredFulfilment code =
   let part = owedVendoredName code
       fileContents :: Path Rel File -> Either FulfilProblem Text
@@ -460,7 +460,7 @@ data LicenseFilesChoice
 -- Every other license file at the root must be chosen or excluded, so that one
 -- that appears in a later version is not left out unseen; one below it counts
 -- only where it is chosen, and makes the choice needed.
-licenseText :: Text -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
+licenseText :: PartName -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
 licenseText name choice chosenFiles excluded sourceFiles =
   let rootFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file)]
       candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
@@ -547,7 +547,7 @@ aboutChanges = \case
   ObligationAttested _ -> False
 
 -- | Whether any audience is owed a notice.
-owesNotice :: Map Text [Obligation] -> Bool
+owesNotice :: Map AudienceName [Obligation] -> Bool
 owesNotice = any (ObligationShown ShownNotice `elem`)
 
 -- | Whether a part owes its source to any audience, for itself or for the
@@ -567,7 +567,7 @@ staleFulfilmentProblems obligations fulfilments =
         let versioned = versionedKey (owedPartName part) (owedPartVersion part)
          in if Map.member versioned user
               then Just versioned
-              else owedPartName part <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (owedPartName part) user)
+              else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) user)
       -- Several parts can take one fulfilment, so a vendored entry is stale
       -- only where none of them vendors that code.
       vendoredByKey :: Map Text (Set.Set Text)
@@ -587,29 +587,29 @@ staleFulfilmentProblems obligations fulfilments =
         ]
 
 data FulfilProblem
-  = FulfilProblemTextMissing !Text !StorePath
-  | FulfilProblemNoSource !Section !Text
-  | FulfilProblemVendoredFileMissing !Text !Text !(Path Rel File)
-  | FulfilProblemNoNoticeComment !Text !Text !(Path Rel File)
-  | FulfilProblemUnknownSpdxText !Text !Text !LicenseName
-  | FulfilProblemAmbiguous !Text ![Text]
-  | FulfilProblemChoiceUnneeded !Text
-  | FulfilProblemChoiceMissing !Text !Text ![Text]
+  = FulfilProblemTextMissing !PartName !StorePath
+  | FulfilProblemNoSource !Section !PartName
+  | FulfilProblemVendoredFileMissing !PartName !Text !(Path Rel File)
+  | FulfilProblemNoNoticeComment !PartName !Text !(Path Rel File)
+  | FulfilProblemUnknownSpdxText !PartName !Text !LicenseName
+  | FulfilProblemAmbiguous !PartName ![Text]
+  | FulfilProblemChoiceUnneeded !PartName
+  | FulfilProblemChoiceMissing !PartName !Text ![Text]
   | FulfilProblemStale !Text
   | FulfilProblemStaleVendored !Text !Text
-  | FulfilProblemNoNotice !Text
-  | FulfilProblemNoVendoredNotice !Text !Text
-  | FulfilProblemNoPartTextForVendored !Text !Text
-  | FulfilProblemNotUtf8 !Text !Text
-  | FulfilProblemChoiceNeeded !Text ![Text]
-  | FulfilProblemUnchosen !Text !Text
-  | FulfilProblemExcludedMissing !Text !Text
-  | FulfilProblemSourcesAssumed !Text
-  | FulfilProblemSourcesUnneeded !Text
-  | FulfilProblemChangesUnrecorded !Text
-  | FulfilProblemNoChangesDate !Text
-  | FulfilProblemEditsUnshown !Text
-  | FulfilProblemDiffUnshown !Text ![Text]
+  | FulfilProblemNoNotice !PartName
+  | FulfilProblemNoVendoredNotice !PartName !Text
+  | FulfilProblemNoPartTextForVendored !PartName !Text
+  | FulfilProblemNotUtf8 !PartName !Text
+  | FulfilProblemChoiceNeeded !PartName ![Text]
+  | FulfilProblemUnchosen !PartName !Text
+  | FulfilProblemExcludedMissing !PartName !Text
+  | FulfilProblemSourcesAssumed !PartName
+  | FulfilProblemSourcesUnneeded !PartName
+  | FulfilProblemChangesUnrecorded !PartName
+  | FulfilProblemNoChangesDate !PartName
+  | FulfilProblemEditsUnshown !PartName
+  | FulfilProblemDiffUnshown !PartName ![Text]
   deriving (Show, Eq)
 
 -- [check:ref GoldenFulfilProblems]
@@ -617,48 +617,48 @@ data FulfilProblem
 renderFulfilProblem :: FulfilProblem -> String
 renderFulfilProblem = \case
   FulfilProblemTextMissing name file ->
-    unwords [concat [Text.unpack name, ":"], "its notice is given as", Text.unpack (unStorePath file), "which could not be read."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its notice is given as", Text.unpack (unStorePath file), "which could not be read."]
   FulfilProblemNoSource use name ->
-    unwords [concat [Text.unpack name, ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, but nixpkgs names none, so give its sources in its entry."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, but nixpkgs names none, so give its sources in its entry."]
   FulfilProblemVendoredFileMissing name part file ->
-    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be in", fromRelFile file, "which its source does not hold."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the notice of", Text.unpack part, "is said to be in", fromRelFile file, "which its source does not hold."]
   FulfilProblemNoNoticeComment name part file ->
-    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be in a comment of", fromRelFile file, "about its copyright, which has none."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the notice of", Text.unpack part, "is said to be in a comment of", fromRelFile file, "about its copyright, which has none."]
   FulfilProblemUnknownSpdxText name part license ->
-    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "takes the standard text of", Text.unpack (renderLicenseName license), "which has none."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the notice of", Text.unpack part, "takes the standard text of", Text.unpack (renderLicenseName license), "which has none."]
   FulfilProblemAmbiguous name candidates ->
-    unwords [concat [Text.unpack name, ":"], "its source holds several different license files, so choose which make its notice in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source holds several different license files, so choose which make its notice in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
   FulfilProblemChoiceUnneeded name ->
-    unwords [concat [Text.unpack name, ":"], "license files are chosen, but its source holds at most one, so the choice can go."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "license files are chosen, but its source holds at most one, so the choice can go."]
   FulfilProblemChoiceMissing name file candidates ->
-    unwords [concat [Text.unpack name, ":"], "the chosen license file", Text.unpack file, "is not in its source; the license files at its root are:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the chosen license file", Text.unpack file, "is not in its source; the license files at its root are:", unwords (map Text.unpack candidates)]
   FulfilProblemStale name ->
     unwords [concat [Text.unpack name, ":"], "its entry says how what it owes is met, but it owes nothing any more, so that can go."]
   FulfilProblemStaleVendored name part ->
     unwords [concat [Text.unpack name, ":"], "its entry says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
   FulfilProblemNoNotice name ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask for its notice to be shown, but no license file at the root of its source makes its notice, so give its notice as a text in its entry, or override its obligations if none is owed."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask for its notice to be shown, but no license file at the root of its source makes its notice, so give its notice as a text in its entry, or override its obligations if none is owed."]
   FulfilProblemNoVendoredNotice name part ->
-    unwords [concat [Text.unpack name, ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the licenses of", Text.unpack part, "ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles."]
   FulfilProblemNoPartTextForVendored name part ->
-    unwords [concat [Text.unpack name, ":"], "the notice of", Text.unpack part, "is said to be among its license files, but it has none."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "the notice of", Text.unpack part, "is said to be among its license files, but it has none."]
   FulfilProblemNotUtf8 name file ->
-    unwords [concat [Text.unpack name, ":"], Text.unpack file, "is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its entry."]
+    unwords [concat [Text.unpack (unPartName name), ":"], Text.unpack file, "is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its entry."]
   FulfilProblemChoiceNeeded name candidates ->
-    unwords [concat [Text.unpack name, ":"], "it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles:", unwords (map Text.unpack candidates)]
   FulfilProblemUnchosen name file ->
-    unwords [concat [Text.unpack name, ":"], "its source holds the license file", Text.unpack file, "which its entry neither chooses nor excludes, so do one or the other."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source holds the license file", Text.unpack file, "which its entry neither chooses nor excludes, so do one or the other."]
   FulfilProblemExcludedMissing name file ->
-    unwords [concat [Text.unpack name, ":"], "its entry excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its entry excludes the license file", Text.unpack file, "which the root of its source does not hold any more, so that can go."]
   FulfilProblemSourcesAssumed name ->
-    unwords [concat [Text.unpack name, ":"], "its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]
   FulfilProblemSourcesUnneeded name ->
-    unwords [concat [Text.unpack name, ":"], "its entry gives its sources, but it does not owe them, so they can go."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its entry gives its sources, but it does not owe them, so they can go."]
   FulfilProblemChangesUnrecorded name ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
   FulfilProblemNoChangesDate name ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
   FulfilProblemEditsUnshown name ->
-    unwords [concat [Text.unpack name, ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
   FulfilProblemDiffUnshown name files ->
-    unwords [concat [Text.unpack name, ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map Text.unpack files)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map Text.unpack files)]

@@ -81,8 +81,8 @@ spec =
         let package :: Text -> Text -> Package
             package name src =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -230,8 +230,8 @@ spec =
         let package :: Text -> Maybe Text -> Package
             package name subdir =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -290,8 +290,8 @@ spec =
         let package :: Text -> [StorePath] -> Package
             package name changes =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -363,7 +363,7 @@ spec =
         let part :: Text -> Text -> OwedPart
             part name src =
               OwedPart
-                { owedPartName = name,
+                { owedPartName = PartName name,
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
                   owedPartForm = FormObject,
@@ -460,8 +460,8 @@ spec =
         let cPackage :: Text -> Package
             cPackage name =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -620,7 +620,7 @@ spec =
             crate crateId license kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just license,
                   metadataPackageTargetKinds = kinds,
@@ -718,7 +718,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -830,7 +830,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -983,7 +983,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -1206,8 +1206,8 @@ spec =
         let package :: Text -> PackageKind -> [Path Abs Dir] -> Package
             package name kind outputs =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -1279,7 +1279,7 @@ spec =
           closure
           scan
         written <- LB.readFile (fromAbsFile outFile)
-        let bootPart :: Text -> Path Rel Dir -> OwedPart
+        let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
               OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
         let overridden = [Overridden "vendored" (Just "It holds nothing else.")]

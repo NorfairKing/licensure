@@ -7,6 +7,7 @@
 -- what it builds, and Cabal, tell which of them a program links.
 module Licensure.Ghc
   ( Unit (..),
+    UnitId (..),
     UnitCode (..),
     parseUnit,
     UnitError (..),
@@ -26,29 +27,38 @@ import qualified Data.Map.Strict as Map
 import Data.Maybe (maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as Set
+import Data.String (IsString (..))
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Distribution.InstalledPackageInfo (InstalledPackageInfo (..), parseInstalledPackageInfo)
 import Distribution.Pretty (prettyShow)
 import Distribution.Types.PackageId (PackageIdentifier (..))
 import Distribution.Types.PackageName (unPackageName)
-import Distribution.Types.UnitId (unUnitId)
+import qualified Distribution.Types.UnitId as Cabal
 import Licensure.Manifest
+import Licensure.Name
 
 -- | What licensure reads of a unit of a package database.
 data Unit = Unit
-  { unitId :: !Text,
-    unitName :: !Text,
-    unitVersion :: !Text,
+  { unitId :: !UnitId,
+    unitName :: !PartName,
+    unitVersion :: !Version,
     -- | Its SPDX license expression.
     unitLicense :: !Text,
     -- | The units it depends on.
-    unitDepends :: ![Text],
+    unitDepends :: ![UnitId],
     -- | The C libraries it links against, by the name the linker takes.
     unitExtraLibraries :: ![Text],
     unitCode :: !UnitCode
   }
   deriving (Show, Eq)
+
+-- | The id of a unit in a package database, which GHCs can share.
+newtype UnitId = UnitId {unUnitId :: Text}
+  deriving (Show, Eq, Ord)
+
+instance IsString UnitId where
+  fromString = UnitId . Text.pack
 
 -- | Whether a unit holds Haskell code, which a virtual unit, such as
 -- system-cxx-std-lib, does not: that only stands for what it links against.
@@ -69,13 +79,13 @@ parseUnit contents = case parseInstalledPackageInfo contents of
   Right (_, info) ->
     Right
       Unit
-        { unitId = Text.pack (unUnitId (installedUnitId info)),
-          unitName = Text.pack (unPackageName (pkgName (sourcePackageId info))),
-          unitVersion = Text.pack (prettyShow (pkgVersion (sourcePackageId info))),
+        { unitId = UnitId (Text.pack (Cabal.unUnitId (installedUnitId info))),
+          unitName = PartName (Text.pack (unPackageName (pkgName (sourcePackageId info)))),
+          unitVersion = Version (Text.pack (prettyShow (pkgVersion (sourcePackageId info)))),
           unitLicense = Text.pack $ case license info of
             Left spdx -> prettyShow spdx
             Right legacy -> prettyShow legacy,
-          unitDepends = map (Text.pack . unUnitId) (depends info),
+          unitDepends = map (UnitId . Text.pack . Cabal.unUnitId) (depends info),
           unitExtraLibraries = map Text.pack (extraLibraries info),
           unitCode = if null (hsLibraries info) then UnitCodeNone else UnitCodeHaskell
         }
@@ -83,24 +93,24 @@ parseUnit contents = case parseInstalledPackageInfo contents of
 -- | What licensure knows of the boot libraries of one GHC.
 data Boot = Boot
   { -- | The key of GHC.
-    bootGhc :: !Text,
+    bootGhc :: !PackageKey,
     -- | What GHC is built from, which its boot libraries are too.
     bootSources :: ![StorePath],
     -- | The record of how GHC's build changes the source of each boot
     -- library, by its name, where it can change any.
-    bootChanges :: !(Map Text StorePath),
+    bootChanges :: !(Map PartName StorePath),
     -- | The units of its package database.
     bootUnits :: ![Unit],
     -- | Where the source of each boot library is, by its name.
-    bootSourceOf :: !(Map Text StorePath),
+    bootSourceOf :: !(Map PartName StorePath),
     -- | For each C library, by the name the linker takes, the key of the
     -- package holding it that GHC hands on to what it builds.
-    bootLibraryPackages :: !(Map Text Text)
+    bootLibraryPackages :: !(Map Text PackageKey)
   }
 
 -- | The key of a boot library of a GHC.
-bootKey :: Text -> Text -> Text
-bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
+bootKey :: PackageKey -> UnitId -> PackageKey
+bootKey ghc unit = PackageKey (Text.concat ["boot:", unPackageKey ghc, ":", unUnitId unit])
 
 -- | The packages found, plus every boot library that holds code as a package
 -- of its own.
@@ -116,12 +126,12 @@ bootKey ghc unit = Text.concat ["boot:", ghc, ":", unit]
 -- compiler of whatever links it, as for any other package.
 -- nixpkgs hands GHC itself to what depends on its ghc library, so linking
 -- against GHC is linking against that boot library.
-withBootLibraries :: [Boot] -> Map Text (Set Text) -> [Package] -> [Package]
+withBootLibraries :: [Boot] -> Map PackageKey (Set UnitId) -> [Package] -> [Package]
 withBootLibraries boots directUnits packages =
   let -- What depending on a unit amounts to, by its GHC and its id, because
       -- GHCs can share the ids of their units: linking against it,
       -- or for one without code, against what it links against.
-      linksOf :: Map (Text, Text) [Text]
+      linksOf :: Map (PackageKey, UnitId) [PackageKey]
       -- Lazily, because what depending on a unit without code amounts to is
       -- what depending on its own dependencies does.
       linksOf =
@@ -134,7 +144,7 @@ withBootLibraries boots directUnits packages =
           | boot <- boots,
             unit <- bootUnits boot
           ]
-      unitLinks :: Boot -> Unit -> [Text]
+      unitLinks :: Boot -> Unit -> [PackageKey]
       unitLinks boot unit =
         concat
           [ concatMap (\dependency -> Map.findWithDefault [] (bootGhc boot, dependency) linksOf) (unitDepends unit),
@@ -165,7 +175,7 @@ withBootLibraries boots directUnits packages =
                 packageCompiler = Nothing,
                 packageDirect = DirectnessIndirect
               }
-      ghcLibraries :: Map Text Text
+      ghcLibraries :: Map PackageKey PackageKey
       ghcLibraries =
         Map.fromList
           [ (bootGhc boot, bootKey (bootGhc boot) (unitId unit))
@@ -174,12 +184,12 @@ withBootLibraries boots directUnits packages =
             unitName unit == "ghc",
             unitCode unit == UnitCodeHaskell
           ]
-      instead :: [Text] -> [Text]
+      instead :: [PackageKey] -> [PackageKey]
       instead = map (\key -> Map.findWithDefault key key ghcLibraries)
       linked :: Package -> Package
       linked package =
         let units = maybe [] Set.toList (Map.lookup (packageKey package) directUnits)
-            ghcs :: [Text]
+            ghcs :: [PackageKey]
             ghcs = maybe (map bootGhc boots) pure (packageCompiler package)
             links = [link | ghc <- ghcs, unit <- units, link <- Map.findWithDefault [] (ghc, unit) linksOf]
          in package

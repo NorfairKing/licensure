@@ -286,8 +286,8 @@ readBoot packages ghc = do
       }
 
 -- | Directories by their names, as store paths.
-byDirName :: [Path Abs Dir] -> Map.Map Text StorePath
-byDirName dirs = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
+byDirName :: [Path Abs Dir] -> Map.Map PartName StorePath
+byDirName dirs = Map.fromList [(PartName (Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir)))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
 
 -- | The units of a package database.
 readUnits :: Path Abs Dir -> IO [Unit]
@@ -305,11 +305,11 @@ readUnits dir =
 -- | The units each Haskell package depends on directly, as its libraries'
 -- package databases say, and, for a package that is distributed or ours, as
 -- well as Cabal says any of its components does.
-readDirectUnits :: Manifest -> IO (Map.Map Text (Set Text))
+readDirectUnits :: Manifest -> IO (Map.Map PackageKey (Set UnitId))
 readDirectUnits manifest = do
   fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
-    ids <- Text.lines . Text.pack <$> readFile (fromAbsFile file)
+    ids <- map UnitId . Text.lines . Text.pack <$> readFile (fromAbsFile file)
     pure (haskellUnitsKey units, Set.fromList ids)
   fromDatabases <- forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
     units <- fmap concat $ forM (packageOutputs package) $ \output -> do

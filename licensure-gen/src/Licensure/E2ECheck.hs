@@ -61,7 +61,7 @@ spec resultsDir modificationDate = do
 
     it "lists nothing of ours" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
-      [name | part <- parts, name <- owedPartName part : map owedVendoredName (owedPartVendored part), name == "app"] `shouldBe` []
+      [name | part <- parts, name <- unPartName (owedPartName part) : map owedVendoredName (owedPartVendored part), name == "app"] `shouldBe` []
 
     it "says where licensure knows better than nixpkgs" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]

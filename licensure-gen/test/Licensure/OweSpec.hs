@@ -228,8 +228,8 @@ spec = do
     let node :: Text -> Package
         node key =
           Package
-            { packageKey = key,
-              packageName = key,
+            { packageKey = PackageKey key,
+              packageName = PartName key,
               packageVersion = "1",
               packageLicenses = [],
               packageSource = Nothing,
@@ -249,7 +249,7 @@ spec = do
               packageCompiler = Nothing,
               packageDirect = DirectnessIndirect
             }
-    let flags :: [Package] -> [(Text, Linkage, Directness)]
+    let flags :: [Package] -> [(PackageKey, Linkage, Directness)]
         flags packages = [(packageKey package, packageLinkedIn package, packageDirect package) | package <- packages]
 
     it "takes what a program of others in the runtime closure links against, and what that hands on and compiles in with it, but is not in the runtime closure itself, to be compiled into it" $
@@ -422,7 +422,7 @@ spec = do
       let entry :: Text.Text -> LicenseName -> Use -> Form -> PartOverride
           entry name license use form =
             PartOverride
-              { partOverrideVersions = Just [name],
+              { partOverrideVersions = Just [Version name],
                 partOverrideOnlyOutputs = Just [name],
                 partOverrideLicenses = Just [license],
                 partOverrideChoice = Just (ChoiceOverride [license] name),
@@ -770,11 +770,11 @@ spec = do
         `shouldBe` inputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist-other"]}
 
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
-      let package :: Text -> Text -> [Text] -> Package
+      let package :: Text -> Text -> [PackageKey] -> Package
           package key name links =
             Package
-              { packageKey = key,
-                packageName = name,
+              { packageKey = PackageKey key,
+                packageName = PartName name,
                 packageLinksAgainst = links,
                 packagePropagates = [],
                 packageCompiledInWith = [],
@@ -800,7 +800,7 @@ spec = do
               { packageKind = PackageKindCrate,
                 packageOutputs = []
               }
-      let boot :: Text -> Text -> [Text] -> Package
+      let boot :: Text -> Text -> [PackageKey] -> Package
           boot key name links =
             (package key name links)
               { packageKind = PackageKindBoot,
@@ -921,13 +921,13 @@ spec = do
     let package :: Text -> Text -> [Expression LicenseName] -> Package
         package name version licenses =
           Package
-            { packageKey = Text.concat ["/drv/", name, "-", version],
-              packageName = name,
+            { packageKey = PackageKey (Text.concat ["/drv/", name, "-", version]),
+              packageName = PartName name,
               packageLinksAgainst = [],
               packagePropagates = [],
               packageCompiledInWith = [],
               packageBuiltWith = [],
-              packageVersion = version,
+              packageVersion = Version version,
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
               packageSourceSubdir = Nothing,
@@ -980,8 +980,8 @@ spec = do
     let owed :: Text -> Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
         owed name version use licenses obligations =
           OwedPart
-            { owedPartName = name,
-              owedPartVersion = version,
+            { owedPartName = PartName name,
+              owedPartVersion = Version version,
               owedPartUse = use,
               owedPartForm = case use of
                 SectionStatic -> FormObject
@@ -2817,7 +2817,7 @@ spec = do
       let viewOf :: Text -> Manifest -> ActView
           viewOf name manifest =
             ActView
-              { actViewName = name,
+              { actViewName = ActName name,
                 actViewManifest = manifest,
                 actViewInputs = withSources manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
               }
@@ -5393,7 +5393,7 @@ spec = do
           )
       -- Only what the AGPL asks of the copies they are given, and nothing it
       -- asks of use over a network, is owed them.
-      let undeclared :: Text -> Maybe Text -> [OweProblem]
+      let undeclared :: PartName -> Maybe Text -> [OweProblem]
           undeclared name code =
             [ OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only citation obligation) UnmetUndeclared
             | (citation, obligation) <-
@@ -5406,7 +5406,7 @@ spec = do
         `shouldBe` Left (undeclared "holder" (Just "a") ++ undeclared "web" Nothing)
       -- Compiled into what is ours, it owes them what the AGPL asks of what it
       -- is part of besides, but still nothing it asks of use over a network.
-      let compiledIn :: Text -> Maybe Text -> [OweProblem]
+      let compiledIn :: PartName -> Maybe Text -> [OweProblem]
           compiledIn name code =
             undeclared name code
               ++ [ OweProblemUnmet name code "customers" (Activation LicenseNameAGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
@@ -5650,7 +5650,7 @@ spec = do
           view name licenses =
             let manifest = emptyManifest {manifestPackages = [package "tool" "1" licenses]}
              in ActView
-                  { actViewName = name,
+                  { actViewName = ActName name,
                     actViewManifest = manifest,
                     actViewInputs = withSources manifest inputs
                   }
@@ -5669,7 +5669,7 @@ spec = do
                       manifestPackages = [package "tool" "1" [ExpressionLeaf license]]
                     }
              in ActView
-                  { actViewName = name,
+                  { actViewName = ActName name,
                     actViewManifest = manifest,
                     actViewInputs = withSources manifest inputs
                   }
@@ -5687,7 +5687,7 @@ spec = do
       let view :: Text -> OweInputs -> ActView
           view name inputs =
             ActView
-              { actViewName = name,
+              { actViewName = ActName name,
                 actViewManifest = manifest,
                 actViewInputs = withSources manifest inputs
               }
@@ -5732,7 +5732,7 @@ spec = do
       let view :: Text -> OweInputs -> ActView
           view name inputs =
             ActView
-              { actViewName = name,
+              { actViewName = ActName name,
                 actViewManifest = manifest,
                 actViewInputs = withSources manifest inputs
               }
@@ -5753,7 +5753,7 @@ spec = do
       let view :: Text -> Text -> Text -> ActView
           view name source changes =
             ActView
-              { actViewName = name,
+              { actViewName = ActName name,
                 actViewManifest = manifest source changes,
                 actViewInputs =
                   (withSources (manifest source changes) noInputs)
@@ -5787,7 +5787,7 @@ spec = do
           view name license =
             let manifest = emptyManifest {manifestPackages = [(static "lib") {packageLicenses = [ExpressionLeaf license]}]}
              in ActView
-                  { actViewName = name,
+                  { actViewName = ActName name,
                     actViewManifest = manifest,
                     actViewInputs = withSources manifest noInputs
                   }
@@ -5809,7 +5809,7 @@ spec = do
       let view :: Text -> [Text] -> ActView
           view name files =
             ActView
-              { actViewName = name,
+              { actViewName = ActName name,
                 actViewManifest = manifest,
                 actViewInputs =
                   noInputs
@@ -5891,8 +5891,8 @@ spec = do
       let view :: Text -> [Text] -> ActView
           view name files =
             ActView
-              { actViewName = name,
-                actViewManifest = manifest {manifestAudiences = Map.singleton name recipients},
+              { actViewName = ActName name,
+                actViewManifest = manifest {manifestAudiences = Map.singleton (AudienceName name) recipients},
                 actViewInputs = withSources manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
               }
       obligationsOf [view "all" ["c.c", "d.c"], view "some" ["c.c"], view "none" []]
