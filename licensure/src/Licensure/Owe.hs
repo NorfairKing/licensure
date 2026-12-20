@@ -92,7 +92,13 @@ data OweInputs = OweInputs
     -- | The records of how stdenv changes the source of a package before
     -- building it that list a file it changes, with the files each lists.
     -- [ref:Changes]
-    oweInputsChanged :: !(Map StorePath [ChangedPath])
+    oweInputsChanged :: !(Map StorePath [ChangedPath]),
+    -- | The Rust packages with a vendored crate that licensure found no
+    -- source of, by key, whose crates it leaves out.
+    -- Such a crate is compiled from a copy that licensure cannot compare with
+    -- its source, such as one unpacked from a tarball, so how the build
+    -- changed it is unknown.
+    oweInputsCratesUncompared :: !(Set PackageKey)
   }
   deriving (Show, Eq)
 
@@ -294,6 +300,7 @@ problemScope = \case
   OweProblemOurPathUnneeded _ -> ScopeEveryAct
   OweProblemCopyrightHeldUnneeded _ -> ScopeEveryAct
   OweProblemCrateSourceUnresolved _ -> ScopeAct
+  OweProblemCratesUncompared _ -> ScopeAct
   OweProblemFormUnneeded name _ -> ScopePart name
   OweProblemNotForExtraPart name _ -> ScopeOverride name
   OweProblemActsDiffer {} -> ScopeAct
@@ -482,6 +489,13 @@ owedInAct manifest inputs =
               -- the entry names.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [manifestParts manifest, manifestKnown manifest]
             ],
+            map OweProblemCratesUncompared $
+              nubOrd
+                [ packageName package
+                | package <- packages,
+                  Set.member (packageKey package) (oweInputsCratesUncompared inputs),
+                  Set.member (packageName package) usedNames || packageOurs package == OwnershipOurs
+                ],
             [problem | (_, Left problem) <- decided],
             partProblems,
             extraProblems,
@@ -1939,6 +1953,9 @@ data OweProblem
   | OweProblemOurPathUnneeded !StorePath
   | OweProblemCopyrightHeldUnneeded !PartName
   | OweProblemCrateSourceUnresolved !PartName
+  | -- | A Rust package that vendors crates licensure cannot compare with
+    -- their sources.
+    OweProblemCratesUncompared !PartName
   | OweProblemFormUnneeded !PartName !Form
   | -- | The user's entry of an extra part says these keys, which an extra
     -- part does not take.
@@ -2071,6 +2088,8 @@ renderOweProblem = \case
       ]
   OweProblemCrateSourceUnresolved name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "it is a crate from a registry or a git repository, but licensure found no store path of its source among what the Rust package vendors, so what it holds is unknown."]
+  OweProblemCratesUncompared name ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "it is a Rust package that vendors its crates in a form licensure cannot compare with their sources, such as a tarball, or a copy its build makes of its own, so where their sources are and how its build changed them are unknown; vendor them in a directory, as nixpkgs' fetchCargoVendor and importCargoLock do, or say in its opaque how its crates are accounted for, such as by extraParts."]
   OweProblemActsDiffer use name version differing ->
     unwords [concat [Text.unpack (unPartName name), ":"], "acts find the", Text.unpack (renderSection use), "part of this name and version", Text.unpack (unVersion version), "differently, in", concat [Text.unpack (Text.intercalate ", " (NE.toList differing)), ","], "which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which."]
   OweProblemInAct act problem ->

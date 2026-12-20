@@ -509,6 +509,14 @@ A crate that a Rust package vendors counts as modified where the copy of it
 that the package's build compiles, which nixpkgs' cargoSetupHook makes at the
 top of the build, differs from the crate as vendored by the time the build
 phase starts, so with what the patch phase edits in it.
+licensure knows how a vendored crate was changed only where the build
+compiles it from that copy, of a cargoDeps that is a directory, as nixpkgs'
+fetchCargoVendor and importCargoLock make, or from the store, where no build
+can edit it, as with crane.
+licensure fails on a Rust package that compiles any other vendored crate,
+such as one unpacked from a cargoDeps tarball, as nixpkgs' fetchCargoTarball
+made, or from a copy its build makes of its own, until it vendors its crates
+in a directory or its opaque says how its crates are accounted for.
 Other edits made after the patch phase, such as in preConfigure, are not
 seen, but for those to the scripts it installs: a script it installs that
 names a path in the Nix store, as the fixup phase makes every interpreter

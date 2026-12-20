@@ -332,6 +332,17 @@ let
     };
   };
 
+  # A Rust package with the crates it vendors in a tarball, as nixpkgs'
+  # fetchCargoTarball made them, which cargoSetupHook unpacks beside its
+  # source, where its build can edit them.
+  withCargoDepsTarball = pkg: pkg.overrideAttrs (old: {
+    cargoDeps = pkgs.runCommand "${old.cargoDeps.name}.tar.gz" { } ''
+      cp -rL ${old.cargoDeps} "$name"
+      chmod -R u+w "$name"
+      tar -czf $out "$name"
+    '';
+  });
+
   # A program under the GPL shipped as a script, which is its own source.
   scriptTool = (pkgs.writeShellScriptBin "script-tool" "echo script-tool").overrideAttrs (old: {
     meta = (old.meta or { }) // { license = lib.licenses.gpl3Only; };
@@ -447,6 +458,34 @@ let
     cargoLock.lockFile = ./fixtures/featured/Cargo.lock;
     cargoBuildFlags = [ "--features=extra" ];
     meta.license = lib.licenses.mit;
+  };
+
+  # A Rust program that vendors one crate, with importCargoLock, which links
+  # each crate it vendors by its name.
+  vendoring = pkgs.rustPlatform.buildRustPackage {
+    pname = "vendoring";
+    version = "0.1.0";
+    src = ./fixtures/vendoring;
+    cargoLock.lockFile = ./fixtures/vendoring/Cargo.lock;
+    meta.license = lib.licenses.mit;
+  };
+
+  # The program, with a build that compiles a copy of its vendored crates of
+  # its own, other than the one cargoSetupHook makes, and edits it.
+  movedVendoring = vendoring.overrideAttrs {
+    postPatch = ''
+      cp -r "$cargoDepsCopy" ../moved
+      echo '// edited' >> ../moved/memchr-2.8.3/src/lib.rs
+      substituteInPlace ../.cargo/config.toml --replace-fail '"cargo-vendor-dir"' '"moved"'
+    '';
+  };
+
+  # The obligations of a Rust program of others given as it is.
+  rustObligationsOf = program: obligationsOf {
+    packages = [ program ];
+    extraRoots = [ ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    parts.${program.pname} = fixturePart;
   };
 
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
@@ -751,6 +790,21 @@ let
         packages = [ app ];
         parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
       };
+    # ripgrep, with the crates it vendors in a tarball, and one of them edited
+    # in its patch phase, which licensure cannot compare with its source.
+    cargo-deps-tarball = rustWrappedOf (withCargoDepsTarball (pkgs.ripgrep.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        edited=$(find "$cargoDepsCopy" -path '*/memchr-*/src/lib.rs')
+        test -n "$edited"
+        for file in $edited; do
+          echo '// edited' >> "$file"
+        done
+      '';
+    })));
+    # A Rust program whose build edits a copy of a crate it vendors that is
+    # neither in the store nor in the copy that cargoSetupHook makes, though
+    # cargoDeps holds a crate of its name.
+    cargo-deps-moved = rustObligationsOf movedVendoring;
   };
 
   # What licensure makes of the fixtures, each in a file named for the
@@ -786,6 +840,12 @@ let
         done
       '';
     }));
+    # A Rust program that vendors its crates as a directory, which licensure
+    # compares with the copy its build compiles.
+    "cargo-deps-directory/obligations.json" = rustObligationsOf vendoring;
+    # A Rust program with no vendored crates, whose cargoDeps, a tarball,
+    # holds none for licensure to compare.
+    "cargo-deps-none/obligations.json" = rustObligationsOf (withCargoDepsTarball featured);
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];

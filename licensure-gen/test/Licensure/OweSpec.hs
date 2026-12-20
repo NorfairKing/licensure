@@ -121,6 +121,7 @@ spec = do
                 OweProblemUndecided "a" SharedLibrariesHeld,
                 OweProblemBuildScriptUndecided "a",
                 OweProblemCrateSourceUnresolved "a",
+                OweProblemCratesUncompared "a",
                 OweProblemMembersDiffer "a" "1",
                 OweProblemNoForeignSource "a",
                 OweProblemNoCabalFile "a",
@@ -634,6 +635,7 @@ spec = do
               OweProblemUndecided "a" SharedLibrariesHeld,
               OweProblemBuildScriptUndecided "a",
               OweProblemCrateSourceUnresolved "a",
+              OweProblemCratesUncompared "a",
               OweProblemMembersDiffer "a" "1",
               OweProblemNoForeignSource "a",
               OweProblemNoCabalFile "a",
@@ -738,7 +740,8 @@ spec = do
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.empty,
               oweInputsRootFiles = Map.empty,
-              oweInputsChanged = Map.empty
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
             }
     it "takes the store path that a source is a file of out of the runtime closure, as a licenses page refers to that store path" $ do
       let sourced =
@@ -825,7 +828,8 @@ spec = do
                 oweInputsScripts = Set.empty,
                 oweInputsForeignSources = Map.empty,
                 oweInputsRootFiles = Map.empty,
-                oweInputsChanged = Map.empty
+                oweInputsChanged = Map.empty,
+                oweInputsCratesUncompared = Set.empty
               }
       let manifest =
             emptyManifest
@@ -924,7 +928,8 @@ spec = do
               oweInputsScripts = Set.empty,
               oweInputsForeignSources = Map.empty,
               oweInputsRootFiles = Map.empty,
-              oweInputsChanged = Map.empty
+              oweInputsChanged = Map.empty,
+              oweInputsCratesUncompared = Set.empty
             }
     -- A Haskell library of the given name, version and licenses, with one
     -- output and one source, both named for it.
@@ -4192,6 +4197,23 @@ spec = do
           [ OweProblemOpaque "rusty",
             OweProblemOpaque "our-rusty",
             OweProblemOpaqueUnneeded "plain"
+          ]
+
+    it "reports a Rust package whose crates licensure could not compare where it is used or ours, once, and nothing of one unused or with crates it could compare" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ static "rusty",
+                (static "rusty") {packageKey = "/drv/rusty-1-copy"},
+                (package "our-rusty" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = OwnershipOurs},
+                package "cargo" "1" [ExpressionLeaf LicenseNameMIT],
+                static "compared"
+              ]
+          }
+        noInputs {oweInputsCratesUncompared = Set.fromList ["/drv/rusty-1", "/drv/rusty-1-copy", "/drv/our-rusty-1", "/drv/cargo-1"]}
+        `shouldBe` Left
+          [ OweProblemCratesUncompared "rusty",
+            OweProblemCratesUncompared "our-rusty"
           ]
 
     it "records an override of opaque dependencies" $

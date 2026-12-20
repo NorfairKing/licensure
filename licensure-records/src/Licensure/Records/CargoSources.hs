@@ -3,9 +3,10 @@
 
 -- | Where the source of each crate in cargo metadata lives in the store, and
 -- how the build changed the copy of it that it compiles.
--- A Rust build vendors each crate either in its own store path, which the
--- vendor directory links to, or in the vendor directory that cargoSetupHook
--- copies into the top of the build, where the build can edit it.
+-- It finds the source of a vendored crate only where the build compiles it
+-- from the store, where no build can edit it, or from the copy of a vendor
+-- directory that cargoSetupHook makes at the top of the build, where the
+-- build can edit it.
 -- [ref:CargoMetadata]
 module Licensure.Records.CargoSources
   ( CargoLayout (..),
@@ -18,10 +19,10 @@ module Licensure.Records.CargoSources
   )
 where
 
-import Control.Monad (foldM, forM)
+import Control.Monad (forM)
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
-import Data.Maybe (catMaybes, fromMaybe)
+import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Records (Record (..), writeRecord)
@@ -39,9 +40,7 @@ data CargoLayout = CargoLayout
     -- | The top of the build.
     cargoLayoutBuildTop :: !Text,
     -- | Its cargoDeps, which nixpkgs' buildRustPackage sets.
-    cargoLayoutCargoDeps :: !(Maybe Text),
-    -- | Its cargoVendorDir, which crane sets.
-    cargoLayoutCargoVendorDir :: !(Maybe Text)
+    cargoLayoutCargoDeps :: !(Maybe Text)
   }
 
 -- | How a Rust package's build chooses the features of its crates.
@@ -104,8 +103,8 @@ cargoFeatureFlags features =
 
 -- | What cargo metadata says, with the store path of the source of each crate
 -- as src, or null where that source is not in the store, such as the
--- package's own crates in the build directory, or a vendored crate whose
--- store path is not found.
+-- package's own crates in the build directory, or a vendored crate compiled
+-- from neither the store nor the copy of cargoDeps.
 -- Each crate gets as changes the record of how the copy of it that the build
 -- compiles differs from its source, which it writes in a directory of its
 -- own under the given one, or null where the build compiles no copy, or one
@@ -150,57 +149,48 @@ data CrateCopy = CrateCopy
     crateCopySource :: !Text
   }
 
+-- | The source of the crate of a manifest, and its copy.
+-- A crate is compiled either from the store, where no build can edit it, or
+-- from the copy of a directory of cargoDeps that cargoSetupHook makes, which
+-- is compared with cargoDeps.
+-- Any other crate, such as one unpacked from a tarball of cargoDeps, or one
+-- that a build copied elsewhere, has no source that licensure can compare it
+-- with, so it gets none, even where cargoDeps holds a crate of its name.
 crateSource :: CargoLayout -> Text -> IO CrateSource
 crateSource layout manifest = do
   let dir = Text.dropWhileEnd (/= '/') manifest
-  let name = Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') dir)
-  let inStore :: Text -> Bool
-      inStore = isInStore (cargoLayoutStoreDir layout)
   -- The canonical path of a directory, or the path unchanged when it is not
   -- absolute.
   let real :: Text -> IO Text
       real path = case parseAbsDir (Text.unpack path) of
         Nothing -> pure path
         Just found -> dirText <$> canonicalizePath found
-  -- The vendor directories, and what is in them, are in the store, so their
-  -- paths are absolute.
-  let isDirectory :: Text -> IO Bool
-      isDirectory path = case parseAbsDir (Text.unpack path) of
-        Nothing -> ioError (userError (unwords ["licensure-records: the vendored path", Text.unpack path, "is not absolute."]))
-        Just found -> doesDirExist found
   built <- real dir
-  vendorCopy <- case cargoLayoutCargoDeps layout of
+  copy <- case cargoLayoutCargoDeps layout of
     Nothing -> pure Nothing
     Just deps -> do
-      isDeps <- isDirectory deps
-      pure (if isDeps then Just (Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]) else Nothing)
-  copy <- case (vendorCopy, cargoLayoutCargoDeps layout) of
-    (Just copyDir, Just deps)
-      | Just inCopy <- Text.stripPrefix (Text.concat [copyDir, "/"]) built -> do
-          source <- real (Text.intercalate "/" [deps, inCopy])
-          pure
-            ( Just
-                CrateCopy
-                  { crateCopyDir = built,
-                    crateCopyPath = inCopy,
-                    crateCopySource = source
-                  }
-            )
-    _ -> pure Nothing
-  found <-
-    foldM
-      ( \source vendor ->
-          if inStore source
-            then pure source
-            else do
-              vendored <- isDirectory (Text.intercalate "/" [vendor, name])
-              if vendored then real (Text.intercalate "/" [vendor, name]) else pure source
-      )
-      (maybe built crateCopySource copy)
-      (catMaybes [cargoLayoutCargoDeps layout, cargoLayoutCargoVendorDir layout])
+      -- cargoDeps is in the store, so its path is absolute.
+      isDeps <- case parseAbsDir (Text.unpack deps) of
+        Nothing -> ioError (userError (unwords ["licensure-records: the vendored path", Text.unpack deps, "is not absolute."]))
+        Just found -> doesDirExist found
+      let copyDir = Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]
+      case Text.stripPrefix (Text.concat [copyDir, "/"]) built of
+        Just inCopy
+          | isDeps -> do
+              source <- real (Text.intercalate "/" [deps, inCopy])
+              pure
+                ( Just
+                    CrateCopy
+                      { crateCopyDir = built,
+                        crateCopyPath = inCopy,
+                        crateCopySource = source
+                      }
+                )
+        _ -> pure Nothing
+  let found = maybe built crateCopySource copy
   pure
     CrateSource
-      { crateSourceSrc = if inStore found then Just found else Nothing,
+      { crateSourceSrc = if isInStore (cargoLayoutStoreDir layout) found then Just found else Nothing,
         crateSourceCopy = copy
       }
 
