@@ -16,6 +16,7 @@ import Licensure.Cargo
 import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.Gen ()
 import Licensure.License (Form (..), Obligation (..), Shown (..), Sourced (..))
 import Licensure.Manifest
 import Licensure.Obligations
@@ -28,6 +29,7 @@ import Path
 import Path.IO (createFileLink, ensureDir)
 import Test.Syd
 import Test.Syd.Path
+import Test.Syd.Validity
 
 spec :: Spec
 spec =
@@ -452,6 +454,27 @@ spec =
                       recordedChangesDiffs = ["a diff", "b diff"]
                     }
             }
+
+    describe "tracedStorePaths" $
+      it "traces our files and the outputs of what is ours and of what an act gives, and of nothing else" $ \_ ->
+        forAllValid $ \(given, ours, neither) ->
+          tracedStorePaths
+            emptyManifest
+              { manifestOurPaths = [StorePath "/nix/store/h-our-file"],
+                manifestPackages =
+                  [ given {packageDistributed = DistributionGiven, packageOurs = OwnershipOthers},
+                    ours {packageDistributed = DistributionNotGiven, packageOurs = OwnershipOurs},
+                    neither {packageDistributed = DistributionNotGiven, packageOurs = OwnershipOthers}
+                  ]
+              }
+            `shouldBe` Set.fromList (StorePath "/nix/store/h-our-file" : map outputPath (packageOutputs given ++ packageOutputs ours))
+
+    describe "unneededSystemLibraries" $
+      it "says that a system library declared that nothing needs can go, and nothing of one that something needs" $ \_ ->
+        unneededSystemLibraries
+          emptyManifest {manifestSystemLibraries = Map.fromList [("libGL.so.1", "The graphics driver provides it."), ("libcuda.so.1", "The graphics driver provides it.")]}
+          (Set.fromList ["libGL.so.1", "libEGL.so.1"])
+          `shouldBe` ["systemLibraries.\"libcuda.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
 
     describe "writeObligations" $ do
       it "writes what is owed for what is distributed, from what is loaded, what holds shared libraries, static archives, object code and scripts" $ \tmp -> do

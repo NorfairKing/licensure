@@ -10,6 +10,8 @@
 module Licensure.Run
   ( runLicensure,
     runObligations,
+    tracedStorePaths,
+    unneededSystemLibraries,
     writeObligations,
     runFulfil,
     LicensureFailure (..),
@@ -90,32 +92,23 @@ newtype LicensureFailure = LicensureFailure String
 
 instance Exception LicensureFailure
 
--- It scans the store, which only the checks of nix/e2e have, and which they
--- cover; what it writes is tested through writeObligations.
+-- It scans the store with readelf, which only the checks of nix/e2e have,
+-- and which they cover; what it decides is tested through tracedStorePaths,
+-- unneededSystemLibraries and writeObligations.
 {-# ANN runObligations ("DisableMutations" :: String) #-}
 runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
-  let traced =
-        Set.fromList
-          ( manifestOurPaths manifest
-              ++ [outputPath output | package <- manifestPackages manifest, packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs, output <- packageOutputs package]
-          )
   closureScan <-
     scanStore
       ScanInputs
         { scanInputsClosure = closure,
-          scanInputsTraced = traced,
+          scanInputsTraced = tracedStorePaths manifest,
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
-  let systemLibraryProblems =
-        [ concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
-        | name <- Map.keys (manifestSystemLibraries manifest),
-          not (Set.member name (closureScanUsedSystemLibraries closureScan))
-        ]
-  case map renderLoadProblem (closureScanProblems closureScan) ++ systemLibraryProblems of
+  case map renderLoadProblem (closureScanProblems closureScan) ++ unneededSystemLibraries manifest (closureScanUsedSystemLibraries closureScan) of
     [] -> pure ()
     problems -> throwIO (LicensureFailure (unlines problems))
   writeObligations
@@ -130,6 +123,29 @@ runObligations settings = do
         storeScanObject = closureScanObject closureScan,
         storeScanScripts = closureScanScripts closureScan
       }
+
+-- | The store paths for whose programs and libraries everything the dynamic
+-- loader loads must be found: our files, and the outputs of what is ours and
+-- of what an act gives.
+tracedStorePaths :: Manifest -> Set StorePath
+tracedStorePaths manifest =
+  Set.fromList
+    ( manifestOurPaths manifest
+        ++ [ outputPath output
+           | package <- manifestPackages manifest,
+             packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs,
+             output <- packageOutputs package
+           ]
+    )
+
+-- | That each system library the manifest declares, but that nothing needs
+-- from outside the search path of the dynamic loader, can go.
+unneededSystemLibraries :: Manifest -> Set Text -> [String]
+unneededSystemLibraries manifest used =
+  [ concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
+  | name <- Map.keys (manifestSystemLibraries manifest),
+    not (Set.member name used)
+  ]
 
 -- | Writes what is owed, given the manifest, the runtime closure and what its
 -- files are.
