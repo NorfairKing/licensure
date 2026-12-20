@@ -657,30 +657,31 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
       }
 
 -- | Where a source was unpacked, if it was: the directory named for its store
--- path, or the one directory in it, which is what a source tarball holds;
--- or else the source itself, if it is a directory.
+-- path, or, for a source unpacked from an archive, the one directory in it,
+-- which is what a source tarball holds; or else the source itself, if it is
+-- a directory.
+-- A source that is a directory is copied as it is, so the one directory it
+-- holds is a directory of the source, not its root.
 sourceRoot :: Path Abs Dir -> StorePath -> IO (Maybe (Path Abs Dir))
-sourceRoot sourcesDir source =
-  let -- A source that is a directory of the store, such as a vendored crate,
-      -- needs no unpacking, so it is read where it is.
-      storeDirectory :: IO (Maybe (Path Abs Dir))
-      storeDirectory = case parseAbsDir (Text.unpack (unStorePath source)) of
-        Nothing -> pure Nothing
-        Just dir -> do
-          -- [allow:HsFileExistenceToctou] A source in the store is a directory or a
-          -- file such as a tarball, which nothing removes, and only a directory
-          -- is read where it is.
-          isDirectory <- doesDirExist dir
-          pure (if isDirectory then Just dir else Nothing)
-   in case parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source))) of
-        Nothing -> pure Nothing
-        Just name -> do
-          let dir = sourcesDir </> name
-          listed <- whereThere (listDir dir)
-          case listed of
-            Just ([only], []) -> pure (Just only)
-            Just _ -> pure (Just dir)
-            Nothing -> storeDirectory
+sourceRoot sourcesDir source = do
+  storeDirectory <- case parseAbsDir (Text.unpack (unStorePath source)) of
+    Nothing -> pure Nothing
+    Just dir -> do
+      -- [allow:HsFileExistenceToctou] A source in the store is a directory or
+      -- a file such as a tarball, which nothing removes.
+      isDirectory <- doesDirExist dir
+      pure (if isDirectory then Just dir else Nothing)
+  case parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source))) of
+    Nothing -> pure Nothing
+    Just name -> do
+      let dir = sourcesDir </> name
+      listed <- whereThere (listDir dir)
+      case (listed, storeDirectory) of
+        (Just ([only], []), Nothing) -> pure (Just only)
+        (Just _, _) -> pure (Just dir)
+        -- A source that is a directory of the store, such as a vendored
+        -- crate, needs no unpacking, so it is read where it is.
+        (Nothing, _) -> pure storeDirectory
 
 -- | The files at the root of a source whose names are wanted, with their
 -- contents, by name.

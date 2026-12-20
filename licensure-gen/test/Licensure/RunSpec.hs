@@ -4,6 +4,7 @@
 module Licensure.RunSpec (spec) where
 
 import Autodocodec
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
@@ -311,6 +312,61 @@ spec = do
                     (StorePath "/nix/store/h-mono-src/sub", ForeignSourceFiles ["cbits/zlib.c"])
                   ],
               oweInputsRootFiles = Map.singleton (StorePath "/nix/store/h-mono-src") ["root.cabal"],
+              oweInputsChanged = Map.empty
+            }
+
+      it "reads the foreign files of a Haskell package from the directory inside its source that its build builds, where its source is a directory that holds that directory alone, which is copied as it is" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let storeSource = tmp </> [reldir|store/h-mono|]
+        let copied = sourcesDir </> [reldir|h-mono|]
+        forM_ [storeSource, copied] $ \root -> do
+          ensureDir (root </> [reldir|mypkg/cbits|])
+          SB.writeFile (fromAbsFile (root </> [relfile|mypkg/mypkg.cabal|])) "cabal-version: 2.4\nname: mypkg\nversion: 1\nlibrary\n  exposed-modules: MyPkg\n  c-sources: cbits/my.c\n"
+          SB.writeFile (fromAbsFile (root </> [relfile|mypkg/cbits/my.c|])) ""
+        let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storeSource)))
+        let built = StorePath (Text.concat [unStorePath source, "/mypkg"])
+        let package =
+              Package
+                { packageKey = "mypkg",
+                  packageName = "mypkg",
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [],
+                  packageSource = Just source,
+                  packageSourceSubdir = Just "mypkg",
+                  packageSources = [],
+                  packageChanges = [],
+                  packageOutputs = [],
+                  packageLinkedIn = LinkageLinkedIn,
+                  packageCompiledInto = [],
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
+                  packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
+                  packageDirect = DirectnessIndirect
+                }
+        let scan =
+              StoreScan
+                { storeScanLoads = Map.empty,
+                  storeScanShared = Set.empty,
+                  storeScanStatic = Set.empty,
+                  storeScanObject = Set.empty,
+                  storeScanScripts = Set.empty
+                }
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package]} Set.empty sourcesDir [] scan
+        inputs
+          `shouldBe` OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources = Map.singleton built (ForeignSourceFiles ["cbits/my.c"]),
+              oweInputsRootFiles = Map.singleton source [],
               oweInputsChanged = Map.empty
             }
 
