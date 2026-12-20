@@ -14,7 +14,7 @@ import Licensure.Manifest
 import Licensure.Name
 import Licensure.Unpack
 import Path
-import Path.IO (createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, setOwnerWritable, setPermissions)
+import Path.IO (createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 import Test.Syd.Path
@@ -126,6 +126,28 @@ spec = do
         copyright <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYRIGHT|]))
         copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
         (copyright, copying) `shouldBe` ("copyright", "copying")
+
+      it "unpacks a file at the top of a tarball that is a hard link to one below it, and nothing else beside the directory the tarball holds" $ \tmp -> do
+        let tree = tmp </> [reldir|tree/a-1|]
+        ensureDir (tree </> [reldir|doc|])
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYING|])) "copying"
+        runProcess_ (proc "ln" [fromAbsFile (tree </> [relfile|doc/COPYING|]), fromAbsFile (tree </> [relfile|COPYING|])])
+        let tarball = tmp </> [relfile|store/h-a-1.tar|]
+        ensureDir (parent tarball)
+        -- The file below comes first, so that the one at the top is stored
+        -- as a hard link to it.
+        runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir (tmp </> [reldir|tree|]), "a-1/doc/COPYING", "a-1/COPYING"])
+        let out = tmp </> [reldir|sources|]
+        unpackSources
+          out
+          Unpacking
+            { unpackingWhole = Set.empty,
+              unpackingTop = Set.singleton (StorePath (Text.pack (fromAbsFile tarball)))
+            }
+        let unpacked = out </> [reldir|h-a-1.tar|]
+        listed <- listDir unpacked
+        copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|a-1/COPYING|]))
+        (listed, copying) `shouldBe` (([unpacked </> [reldir|a-1|]], []), "copying")
 
   describe "linkSources" $
     tempDirSpec "licensure-unpack" $

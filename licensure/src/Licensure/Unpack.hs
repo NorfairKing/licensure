@@ -1,4 +1,5 @@
 {-# LANGUAGE DeriveGeneric #-}
+{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Which sources of the packages found are unpacked, and how much, for both
@@ -6,8 +7,8 @@
 -- A Haskell package is unpacked whole, because what it compiles is found
 -- throughout its source.
 -- Other parts are unpacked only at the top, where license files are, with
--- what links there lead to, because some sources are large; a zip file is
--- unpacked whole regardless.
+-- what links there lead to, because some sources are large; a zip file, and a
+-- tarball whose top alone tar cannot unpack, are unpacked whole regardless.
 -- The second stage also unpacks the files that fulfilments name inside a
 -- source.
 module Licensure.Unpack
@@ -37,7 +38,7 @@ import Licensure.Manifest
 import Licensure.Name (PackageKey, PartName)
 import Licensure.SourcePath (SourcePath (..))
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
 import System.Process.Typed (proc, runProcess, runProcess_)
 
@@ -86,7 +87,7 @@ archiveOf source =
 
 -- | Unpacks each source into a directory of its own, named for its store
 -- path: a directory by copying it, a zip file with unzip, and anything else
--- with tar, or, where tar cannot read it, as a file of its own, such as a
+-- with tar, or, where tar cannot unpack it, as a file of its own, such as a
 -- script that is all of a package's source.
 -- It runs unzip, which the test suite does not have, so the checks of nix/e2e
 -- cover it; which archive a source is, is archiveOf.
@@ -111,15 +112,37 @@ unpackSources outDir unpacking =
       else case archiveOf source of
         ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
         ArchiveTar -> do
-          unpacked <- case depth of
-            DepthWhole -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest])
+          let untar :: [String] -> IO ExitCode
+              untar options = runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest] ++ options))
+          -- What tar unpacked before it failed is removed first, so that the
+          -- directory holds nothing but what the source is unpacked as.
+          let unpackWholeOrCopy :: IO ()
+              unpackWholeOrCopy = do
+                emptyDir dest
+                untar [] >>= \case
+                  ExitSuccess -> pure ()
+                  ExitFailure _ -> do
+                    emptyDir dest
+                    runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+          case depth of
+            DepthWhole -> unpackWholeOrCopy
             -- A tarball can name its members from ./, which is not a level
             -- of its own.
-            DepthTop -> runProcess (proc "tar" ["-xf", path, "-C", toFilePath dest, "--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"])
-          case (unpacked, depth) of
-            (ExitSuccess, DepthWhole) -> pure ()
-            (ExitSuccess, DepthTop) -> extractLinkTargets source dest
-            (ExitFailure _, _) -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", path, toFilePath dest])
+            DepthTop ->
+              untar ["--wildcards", "--exclude=[!.]*/*/*", "--exclude=./*/*/*"] >>= \case
+                ExitSuccess -> extractLinkTargets source dest
+                -- tar fails on a hard link to a member it left out, such as
+                -- a COPYING at the top that is the same file as one in doc/,
+                -- and such a tarball is unpacked whole instead.
+                ExitFailure _ -> unpackWholeOrCopy
+
+-- | Removes everything in a directory, even what cannot be written, which a
+-- tarball can hold.
+emptyDir :: Path Abs Dir -> IO ()
+emptyDir dir = do
+  runProcess_ (proc "chmod" ["-R", "u+w", toFilePath dir])
+  removeDirRecur dir
+  ensureDir dir
 
 -- | Extracts from a tarball, into where part of it was unpacked, what the
 -- links unpacked lead to inside it, and what links among those lead to in
