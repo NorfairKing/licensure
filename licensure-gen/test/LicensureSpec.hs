@@ -6,7 +6,6 @@ module LicensureSpec (spec) where
 
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
-import qualified Data.ByteString as SB
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
@@ -221,12 +220,16 @@ spec = do
 
   describe "renderReadLicensesError" $ do
     it "names the file it could not parse" $
-      renderReadLicensesError (ReadLicensesErrorUnparseable [absfile|/licenses.json|] "an error")
-        `shouldBe` "Could not parse the licenses in /licenses.json: an error"
+      pureGoldenStringFile "test_resources/read-licenses-error/unparseable.txt" $
+        renderReadLicensesError (ReadLicensesErrorUnparseable [absfile|/licenses.json|] "an error")
 
-    it "names the file it could not read, and the file whose licenses are not valid" $
-      map renderReadLicensesError [ReadLicensesErrorUnreadable [absfile|/licenses.json|] "gone", ReadLicensesErrorInvalid [absfile|/licenses.json|] "a year of five digits"]
-        `shouldBe` ["Could not read the licenses in /licenses.json: gone", "The licenses in /licenses.json are not valid: a year of five digits"]
+    it "names the file it could not read" $
+      pureGoldenStringFile "test_resources/read-licenses-error/unreadable.txt" $
+        renderReadLicensesError (ReadLicensesErrorUnreadable [absfile|/licenses.json|] "gone")
+
+    it "names the file whose licenses are not valid" $
+      pureGoldenStringFile "test_resources/read-licenses-error/invalid.txt" $
+        renderReadLicensesError (ReadLicensesErrorInvalid [absfile|/licenses.json|] "a year of five digits")
 
   describe "readLicenses" $ do
     it "reads the example" $ do
@@ -242,10 +245,21 @@ spec = do
         let file = tmp </> [relfile|missing.json|]
         readLicenses file `shouldReturn` Left (ReadLicensesErrorUnreadable file (concat [fromAbsFile file, ": withBinaryFile: does not exist (No such file or directory)"]))
 
-      it "refuses licenses that are not valid, saying why, such as a date of changes whose year has five digits" $ \tmp -> do
-        let file = tmp </> [relfile|licenses.json|]
-        SB.writeFile (fromAbsFile file) "{\"static\": [{\"name\": \"a\", \"version\": \"1\", \"licenses\": [\"MIT\"], \"text\": null, \"vendored\": [], \"changes\": {\"date\": \"10000-01-01\"}}], \"dynamic\": [], \"shipped\": [], \"embedded\": [], \"served\": []}"
-        readLicenses file `shouldReturn` Left (ReadLicensesErrorInvalid file "Licenses\n \\ licensesStatic\n  \\ The element at index 0 in the list\n   \\ Part\n    \\ partChanges\n     \\ The 'Just'\n      \\ Changes\n       \\ changesDate\n        \\ The 'Just'\n         \\ Violated: Its year has four digits")
+    let notValidDir = [reldir|test_resources/licenses-not-valid|]
+    let notValidErrorDir = [reldir|test_resources/licenses-not-valid-error|]
+    scenarioDir notValidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (notValidErrorDir </> rf)
+      it (unwords ["refuses licenses that are not valid, saying why:", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          af <- makeAbsolute (notValidDir </> rf)
+          result <- readLicenses af
+          case result of
+            Left (ReadLicensesErrorInvalid erroredFile err) -> do
+              erroredFile `shouldBe` af
+              pure err
+            Left err@(ReadLicensesErrorUnreadable _ _) -> expectationFailure (renderReadLicensesError err)
+            Left err@(ReadLicensesErrorUnparseable _ _) -> expectationFailure (renderReadLicensesError err)
+            Right licenses -> expectationFailure (unwords ["Expected a failure, but read:", show licenses])
 
     let invalidDir = [reldir|test_resources/licenses-invalid|]
     let errorDir = [reldir|test_resources/licenses-invalid-error|]

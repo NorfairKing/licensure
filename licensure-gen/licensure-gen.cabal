@@ -71,6 +71,8 @@ extra-source-files:
     test_resources/licenses-invalid/part-without-name.json
     test_resources/licenses-invalid/sections-as-maps.json
     test_resources/licenses-invalid/text-not-a-string.json
+    test_resources/licenses-not-valid-error/five-digit-year.txt
+    test_resources/licenses-not-valid/five-digit-year.json
     test_resources/licenses/empty.json
     test_resources/licenses/example.json
     test_resources/manifest-invalid-error/act-to-nobody.txt
@@ -96,6 +98,9 @@ extra-source-files:
     test_resources/owe-problems.txt
     test_resources/policy/example.json
     test_resources/problem-scopes.txt
+    test_resources/read-licenses-error/invalid.txt
+    test_resources/read-licenses-error/unparseable.txt
+    test_resources/read-licenses-error/unreadable.txt
     test_resources/whole-grants.txt
 
 source-repository head
