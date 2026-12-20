@@ -28,8 +28,11 @@ where
 
 import Control.Applicative ((<|>))
 import Data.Containers.ListUtils (nubOrd)
+import Data.Foldable (toList)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Sequence (Seq)
+import qualified Data.Sequence as Seq
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -151,7 +154,10 @@ data TraceState = TraceState
     -- the name it was loaded by, which a library without a soname, such as
     -- a Rust cdylib, is found by alone.
     traceStateNames :: !(Map Text (Path Abs File)),
-    traceStateLoaded :: !Loaded
+    traceStateFiles :: !(Set (Path Abs File)),
+    traceStateSystemLibraries :: !(Set Text),
+    -- | In the order they were found.
+    traceStateProblems :: !(Seq LoadProblem)
   }
 
 -- | What the dynamic loader loads into the programs and libraries given, as
@@ -187,38 +193,43 @@ traceRoot inputs interpreterDirs root =
         TraceState
           { traceStateSeen = Set.empty,
             traceStateNames = Map.empty,
-            traceStateLoaded = Loaded Set.empty Set.empty []
+            traceStateFiles = Set.empty,
+            traceStateSystemLibraries = Set.empty,
+            traceStateProblems = Seq.empty
           }
-   in traceStateLoaded (drain inputs [Pending root root "" interpreterDirs] start)
+      traced = drain inputs (Seq.singleton (Pending root root "" interpreterDirs)) start
+   in Loaded
+        { loadedFiles = traceStateFiles traced,
+          loadedSystemLibraries = traceStateSystemLibraries traced,
+          loadedProblems = toList (traceStateProblems traced)
+        }
 
-withLoaded :: (Loaded -> Loaded) -> TraceState -> TraceState
-withLoaded change state = state {traceStateLoaded = change (traceStateLoaded state)}
+withProblem :: LoadProblem -> TraceState -> TraceState
+withProblem problem state = state {traceStateProblems = traceStateProblems state Seq.|> problem}
 
 -- | Traces every file pending, and what each loads in turn, breadth first, as
 -- the loader does.
-drain :: LoaderInputs -> [Pending] -> TraceState -> TraceState
-drain inputs pending state = case pending of
-  [] -> state
-  current : rest
+drain :: LoaderInputs -> Seq Pending -> TraceState -> TraceState
+drain inputs pending state = case Seq.viewl pending of
+  Seq.EmptyL -> state
+  current Seq.:< rest
     | Set.member (pendingFile current) (traceStateSeen state) -> drain inputs rest state
     | otherwise ->
         let file = pendingFile current
             seenState = state {traceStateSeen = Set.insert file (traceStateSeen state)}
-            withProblem :: LoadProblem -> TraceState
-            withProblem problem = withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [problem]}) seenState
          in case Map.lookup file (loaderInputsObjects inputs) of
-              Nothing -> drain inputs rest (withProblem (LoadProblemNotLoadable file))
-              Just (Left err) -> drain inputs rest (withProblem (LoadProblemUnreadable file err))
+              Nothing -> drain inputs rest (withProblem (LoadProblemNotLoadable file) seenState)
+              Just (Left err) -> drain inputs rest (withProblem (LoadProblemUnreadable file err) seenState)
               Just (Right object) ->
                 let (newPending, newState) = traceObject inputs current object seenState
-                 in drain inputs (rest ++ newPending) newState
+                 in drain inputs (rest Seq.>< newPending) newState
 
 -- | What an object makes the loader load, searched for one needed library
 -- after the other, so that a library loaded for an earlier one is found by
 -- its names for a later one, but not the other way around.
 -- The loader reads the soname of a library as it maps it, before it loads
 -- what that needs in turn.
-traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> ([Pending], TraceState)
+traceObject :: LoaderInputs -> Pending -> ElfObject -> TraceState -> (Seq Pending, TraceState)
 traceObject inputs current object state =
   let file = pendingFile current
       -- What a path leads to, as the path it is and the file it is.
@@ -259,23 +270,26 @@ traceObject inputs current object state =
       missing :: Text -> LoadProblem -> TraceState -> TraceState
       missing name problem =
         if Set.member name (loaderInputsSystemLibraries inputs)
-          then withLoaded (\loaded -> loaded {loadedSystemLibraries = Set.insert name (loadedSystemLibraries loaded)})
-          else withLoaded (\loaded -> loaded {loadedProblems = loadedProblems loaded ++ [problem]})
+          then \traced -> traced {traceStateSystemLibraries = Set.insert name (traceStateSystemLibraries traced)}
+          else withProblem problem
       withFound :: Text -> Path Abs File -> TraceState -> TraceState
       withFound name resolved traced =
         let names = Map.insert name resolved $ case Map.lookup resolved (loaderInputsObjects inputs) of
               Just (Right found) -> maybe id (`Map.insert` resolved) (elfObjectSoname found) (traceStateNames traced)
               _ -> traceStateNames traced
-         in withLoaded (\loaded -> loaded {loadedFiles = Set.insert resolved (loadedFiles loaded)}) traced {traceStateNames = names}
+         in traced
+              { traceStateNames = names,
+                traceStateFiles = Set.insert resolved (traceStateFiles traced)
+              }
       withSoname :: TraceState -> TraceState
       withSoname traced = traced {traceStateNames = maybe id (`Map.insert` file) (elfObjectSoname object) (traceStateNames traced)}
       (interpreterPending, interpreted) = case interpreter of
-        Nothing -> ([], withSoname state)
-        Just (path, Just (reached, resolved)) -> ([Pending reached resolved "" defaults], withFound path resolved (withSoname state))
-        Just (path, Nothing) -> ([], missing (fileNameOf path) (LoadProblemInterpreterNotFound file path) (withSoname state))
-      step :: ([Pending], TraceState) -> Text -> ([Pending], TraceState)
+        Nothing -> (Seq.empty, withSoname state)
+        Just (path, Just (reached, resolved)) -> (Seq.singleton (Pending reached resolved "" defaults), withFound path resolved (withSoname state))
+        Just (path, Nothing) -> (Seq.empty, missing (fileNameOf path) (LoadProblemInterpreterNotFound file path) (withSoname state))
+      step :: (Seq Pending, TraceState) -> Text -> (Seq Pending, TraceState)
       step (found, traced) needed = case find (traceStateNames traced) needed of
-        Just (reached, resolved) -> (found ++ [Pending reached resolved passed defaults], withFound needed resolved traced)
+        Just (reached, resolved) -> (found Seq.|> Pending reached resolved passed defaults, withFound needed resolved traced)
         Nothing -> (found, missing needed (LoadProblemNotFound file needed search) traced)
    in foldl' step (interpreterPending, interpreted) (elfObjectNeeded object)
 

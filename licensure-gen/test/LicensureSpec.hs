@@ -6,12 +6,14 @@ module LicensureSpec (spec) where
 
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
+import qualified Data.ByteString as SB
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
 import Path
 import Path.IO (makeAbsolute)
 import Test.Syd
+import Test.Syd.Path
 import Test.Syd.Validity
 
 spec :: Spec
@@ -217,10 +219,14 @@ spec = do
     it "reads no other name" $
       parseSection "Static" `shouldBe` Nothing
 
-  describe "renderReadLicensesError" $
+  describe "renderReadLicensesError" $ do
     it "names the file it could not parse" $
       renderReadLicensesError (ReadLicensesErrorUnparseable [absfile|/licenses.json|] "an error")
         `shouldBe` "Could not parse the licenses in /licenses.json: an error"
+
+    it "names the file it could not read, and the file whose licenses are not valid" $
+      map renderReadLicensesError [ReadLicensesErrorUnreadable [absfile|/licenses.json|] "gone", ReadLicensesErrorInvalid [absfile|/licenses.json|] "a year of five digits"]
+        `shouldBe` ["Could not read the licenses in /licenses.json: gone", "The licenses in /licenses.json are not valid: a year of five digits"]
 
   describe "readLicenses" $ do
     it "reads the example" $ do
@@ -230,6 +236,16 @@ spec = do
     it "reads a file without parts" $ do
       file <- makeAbsolute [relfile|test_resources/licenses/empty.json|]
       readLicenses file `shouldReturn` Right (Licenses mempty mempty mempty mempty mempty)
+
+    tempDirSpec "licensure" $ do
+      it "refuses a file it cannot read, saying why" $ \tmp -> do
+        let file = tmp </> [relfile|missing.json|]
+        readLicenses file `shouldReturn` Left (ReadLicensesErrorUnreadable file (concat [fromAbsFile file, ": withBinaryFile: does not exist (No such file or directory)"]))
+
+      it "refuses licenses that are not valid, saying why, such as a date of changes whose year has five digits" $ \tmp -> do
+        let file = tmp </> [relfile|licenses.json|]
+        SB.writeFile (fromAbsFile file) "{\"static\": [{\"name\": \"a\", \"version\": \"1\", \"licenses\": [\"MIT\"], \"text\": null, \"vendored\": [], \"changes\": {\"date\": \"10000-01-01\"}}], \"dynamic\": [], \"shipped\": [], \"embedded\": []}"
+        readLicenses file `shouldReturn` Left (ReadLicensesErrorInvalid file "Licenses\n \\ licensesStatic\n  \\ The element at index 0 in the list\n   \\ Part\n    \\ partChanges\n     \\ The 'Just'\n      \\ Changes\n       \\ changesDate\n        \\ The 'Just'\n         \\ Violated: Its year has four digits")
 
     let invalidDir = [reldir|test_resources/licenses-invalid|]
     let errorDir = [reldir|test_resources/licenses-invalid-error|]
@@ -243,4 +259,6 @@ spec = do
             Left (ReadLicensesErrorUnparseable erroredFile err) -> do
               erroredFile `shouldBe` af
               pure err
+            Left err@(ReadLicensesErrorUnreadable _ _) -> expectationFailure (renderReadLicensesError err)
+            Left err@(ReadLicensesErrorInvalid _ _) -> expectationFailure (renderReadLicensesError err)
             Right licenses -> expectationFailure (unwords ["Expected a failure, but read:", show licenses])

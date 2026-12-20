@@ -26,6 +26,32 @@ import Test.Syd.Validity (forAllValid)
 
 spec :: Spec
 spec = do
+  -- A part that owes the one audience the given obligations, with a source
+  -- named for it.
+  let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
+      owing name use licenses obligations =
+        OwedPart
+          { owedPartName = PartName name,
+            owedPartVersion = "1",
+            owedPartUse = use,
+            owedPartForm = case use of
+              SectionStatic -> FormObject
+              SectionDynamic -> FormObject
+              SectionShipped -> FormObject
+              SectionEmbedded -> FormBoth
+              SectionServed -> FormBoth,
+            owedPartLicenses = licenses,
+            owedPartChosenFrom = Nothing,
+            owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
+            owedPartSources = [StorePath (Text.concat ["/src/", name])],
+            owedPartOwedTo = case obligations of
+              [] -> Map.empty
+              _ : _ -> Map.singleton "recipients" obligations,
+            owedPartChanges = [],
+            owedPartVendored = [],
+            owedPartLaterVersions = [],
+            owedPartOverridden = []
+          }
   describe "noticeComment" $ do
     it "finds a block comment about the copyright" $
       noticeComment "/* Copyright (c) 1987 Someone */\nint x;"
@@ -138,9 +164,13 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE"]) [] [("LICENSE", "one"), ("COPYING", "one")]
         `shouldBe` Left [FulfilProblemChoiceUnneeded "a"]
 
-    it "says a license file is neither chosen nor excluded before it says a chosen one is missing" $
+    it "says a license file is neither chosen nor excluded, and then that a chosen one is missing" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["NOTICE"]) ["COPYING"] [("LICENSE", "one"), ("COPYING", "two"), ("README", "three")]
-        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE"]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE", FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE"]]
+
+    it "says a misspelt chosen file is missing, rather than that the choice can go, where the one license file is not chosen" $
+      licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENCE"]) [] [("LICENSE", "one")]
+        `shouldBe` Left [FulfilProblemUnchosen "a" "LICENSE", FulfilProblemChoiceMissing "a" "LICENCE" ["LICENSE"]]
 
     it "says when a chosen file is not there, though every license file is chosen" $
       licenseText "a" LicenseFilesChoiceIfSeveral (Just ["LICENSE", "COPYING", "NOTICE"]) [] [("LICENSE", "one"), ("COPYING", "two")]
@@ -154,6 +184,18 @@ spec = do
       licenseText "a" LicenseFilesChoiceIfSeveral Nothing [] [("LICENSE", "\xff\xfe")]
         `shouldBe` Left [FulfilProblemNotUtf8 "a" "LICENSE"]
 
+  describe "choiceUnneeded" $
+    it "takes a choice to be unneeded only where one file can be assumed, the root holds one license file, the choice is of it and nothing at the root is excluded" $
+      [ choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] [] [("LICENSE", "one"), ("COPYING", "one"), ("doc/COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceAlways ["LICENSE"] [] [("LICENSE", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] [] [("LICENSE", "one"), ("COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENCE"] [] [("LICENSE", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["doc/COPYING"] [] [("LICENSE", "one"), ("doc/COPYING", "one")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["doc/COPYING"] [("LICENSE", "one"), ("doc/COPYING", "two")]
+      ]
+        `shouldBe` [True, False, False, False, False, False, True]
+
   describe "fulfil" $ do
     let noInputs =
           FulfilInputs
@@ -161,32 +203,6 @@ spec = do
               fulfilInputsSpdxTexts = Map.empty,
               fulfilInputsTexts = Map.empty,
               fulfilInputsChanges = Map.empty
-            }
-    -- A part that owes the one audience the given obligations, with a source
-    -- named for it.
-    let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
-        owing name use licenses obligations =
-          OwedPart
-            { owedPartName = PartName name,
-              owedPartVersion = "1",
-              owedPartUse = use,
-              owedPartForm = case use of
-                SectionStatic -> FormObject
-                SectionDynamic -> FormObject
-                SectionShipped -> FormObject
-                SectionEmbedded -> FormBoth
-                SectionServed -> FormBoth,
-              owedPartLicenses = licenses,
-              owedPartChosenFrom = Nothing,
-              owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
-              owedPartSources = [StorePath (Text.concat ["/src/", name])],
-              owedPartOwedTo = case obligations of
-                [] -> Map.empty
-                _ : _ -> Map.singleton "recipients" obligations,
-              owedPartChanges = [],
-              owedPartVendored = [],
-              owedPartLaterVersions = [],
-              owedPartOverridden = []
             }
     let source :: [(Text, ByteString)] -> [(Path Rel File, ByteString)] -> Source
         source rootFiles namedFiles =
@@ -435,7 +451,7 @@ spec = do
                     "1"
                     [LicenseNameCC0]
                     (Just "a and w license")
-                    [ VendoredPart "v" [LicenseNameMIT] (Just "license\n/* Copyright v */\nMIT text\nISC text"),
+                    [ VendoredPart "v" [LicenseNameMIT] (Just "license\n\n/* Copyright v */\n\nMIT text\n\nISC text"),
                       VendoredPart "w" [LicenseNameMIT] Nothing,
                       VendoredPart "x" [LicenseNameCC0] Nothing
                     ]
@@ -443,6 +459,13 @@ spec = do
                     Nothing
                 ]
             }
+
+    it "lists the notices of vendored code a blank line apart" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])]}])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentLicenseFiles = [[relfile|v/ONE|], [relfile|v/TWO|]]})]})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [] [([relfile|v/ONE|], "one"), ([relfile|v/TWO|], "two")])]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "one\n\ntwo")] [] Nothing]}
 
     it "takes the notice of vendored code given as a file" $
       fulfil
@@ -741,7 +764,7 @@ spec = do
         (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
         emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
-        `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE"]
+        `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE", FulfilProblemChoiceMissing "k" "COPYING.LIB" ["COPYING", "LICENSE"]]
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
@@ -1148,6 +1171,88 @@ spec = do
             { licensesStatic = [Part "z" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] [] Nothing],
               licensesDynamic = [Part "z" "2" [LicenseNameMIT] (Just "mit") [] [] Nothing]
             }
+
+  describe "otherChoiceFiles" $ do
+    it "takes the files named only for licenses of the choice a part is not used under" $
+      otherChoiceFiles
+        ((owing "a" SectionStatic [LicenseNameMIT] []) {owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| []))})
+        ["LICENSE", "LICENSE-APACHE", "LICENSE-GPL", "LICENSE-MIT", "README", "UNLICENSE"]
+        `shouldBe` ["LICENSE-APACHE"]
+
+    it "takes none where a part's licenses left no choice" $
+      otherChoiceFiles (owing "a" SectionStatic [LicenseNameMIT] []) ["LICENSE-APACHE", "LICENSE-MIT"]
+        `shouldBe` []
+
+  describe "filesNamedForChosen" $
+    it "takes the license files that are not excluded where each is named for a license a part is used under and each of those has one, only where its licenses left a choice" $
+      let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
+          chosen :: [LicenseName] -> OwedPart
+          chosen licenses = (owing "a" SectionStatic licenses []) {owedPartChosenFrom = Just mitOrApache}
+       in [ filesNamedForChosen (chosen [LicenseNameMIT]) [] ["LICENSE-MIT", "README"],
+            filesNamedForChosen (chosen [LicenseNameMIT]) ["LICENSE"] ["LICENSE", "LICENSE-MIT"],
+            filesNamedForChosen (chosen [LicenseNameMIT]) [] ["LICENSE", "LICENSE-MIT"],
+            filesNamedForChosen (chosen [LicenseNameMIT, LicenseNameApache2]) [] ["LICENSE-MIT"],
+            filesNamedForChosen (chosen [LicenseNameMIT]) [] ["README"],
+            filesNamedForChosen (owing "a" SectionStatic [LicenseNameMIT] []) [] ["LICENSE-MIT"]
+          ]
+            `shouldBe` [Just ["LICENSE-MIT"], Just ["LICENSE-MIT"], Nothing, Nothing, Nothing, Nothing]
+
+  describe "sourcesComingAlong" $ do
+    let sources :: Maybe [StorePath] -> Fulfilment
+        sources paths = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment paths "Its src is all of it.")}
+    let owingSource = owing "a" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]
+    let owingNone = owing "a" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]
+    it "gives no sources for a part that owes none, and reports the user's entry that gives them as stale" $
+      [ sourcesComingAlong Map.empty (emptyFulfilment, emptyFulfilment) owingNone,
+        sourcesComingAlong Map.empty (sources (Just [StorePath "/nix/store/h-s"]), emptyFulfilment) owingNone,
+        sourcesComingAlong Map.empty (sources (Just [StorePath "/nix/store/h-s"]), sources (Just [StorePath "/nix/store/h-s"])) owingNone
+      ]
+        `shouldBe` [Right [], Right [], Left [FulfilProblemSourcesUnneeded "a"]]
+
+    it "gives the paths a fulfilment gives, and refuses one that gives none" $
+      [ sourcesComingAlong Map.empty (sources (Just [StorePath "/nix/store/h-s"]), emptyFulfilment) owingSource,
+        sourcesComingAlong Map.empty (sources (Just []), sources (Just [])) owingSource
+      ]
+        `shouldBe` [Right ["/nix/store/h-s"], Left [FulfilProblemNoSource SectionShipped "a"]]
+
+    it "gives what nixpkgs builds a part from, where no fulfilment gives paths, but reports the user's entry that only says why that is all of it as stale" $
+      [ sourcesComingAlong Map.empty (emptyFulfilment, emptyFulfilment) owingSource,
+        sourcesComingAlong Map.empty (sources Nothing, emptyFulfilment) owingSource,
+        sourcesComingAlong Map.empty (sources Nothing, sources Nothing) owingSource,
+        sourcesComingAlong Map.empty (sources Nothing, sources Nothing) owingSource {owedPartSources = []}
+      ]
+        `shouldBe` [Right ["/src/a"], Right ["/src/a"], Left [FulfilProblemSourcesAssumed "a"], Left [FulfilProblemNoSource SectionShipped "a"]]
+
+  describe "builtFromSources" $ do
+    let recorded :: ContentsChange -> Maybe [ChangedPath] -> RecordedChanges
+        recorded contents edited =
+          RecordedChanges
+            { recordedChangesRecord =
+                ChangesRecord
+                  { changesRecordPatches = Just [],
+                    changesRecordFiles =
+                      [ ChangedFile
+                          { changedFilePath = "a.c",
+                            changedFileContents = contents
+                          }
+                      ],
+                    changesRecordEditedFiles = edited,
+                    changesRecordSourceSubdir = Nothing
+                  },
+              recordedChangesDiffs = ["diff"]
+            }
+    it "gives what nixpkgs builds a part from with each record of changes made without a patch, and refuses where it names nothing" $
+      [ builtFromSources Map.empty (owing "a" SectionShipped [] []),
+        builtFromSources Map.empty (owing "a" SectionDynamic [] []) {owedPartSources = []},
+        builtFromSources
+          (Map.fromList [(StorePath "/r/edited", recorded ContentsChangeDiffed Nothing), (StorePath "/r/patched", recorded ContentsChangeDiffed (Just []))])
+          (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/r/edited", StorePath "/r/patched", StorePath "/r/unread"]}
+      ]
+        `shouldBe` [Right ["/src/a"], Left [FulfilProblemNoSource SectionDynamic "a"], Right ["/src/a", "/r/edited"]]
+
+    it "refuses a part whose build made a change without a patch that its record cannot show" $
+      builtFromSources (Map.singleton (StorePath "/r/edited") (recorded ContentsChangeIncomparable (Just ["a.c"]))) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/r/edited"]}
+        `shouldBe` Left [FulfilProblemEditsUnshown "a"]
 
   describe "overridesLicenses" $
     it "takes only an override of its licenses to replace the licenses of a part" $

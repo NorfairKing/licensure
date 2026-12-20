@@ -770,6 +770,7 @@ spec = do
                 actDelivery = DeliveryService,
                 actTo = "visitors" :| [],
                 actFound = ["/drv/sourced"],
+                actExtraRoots = [],
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
@@ -855,6 +856,7 @@ spec = do
                 actDelivery = DeliveryService,
                 actTo = "developers" :| [],
                 actFound = ["/drv/app", "/drv/lib", "/drv/mine"],
+                actExtraRoots = [],
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }

@@ -21,6 +21,10 @@ module Licensure.Fulfil
     RecordedChanges (..),
     fulfil,
     fulfilmentFor,
+    otherChoiceFiles,
+    filesNamedForChosen,
+    sourcesComingAlong,
+    builtFromSources,
     overridesLicenses,
     FulfilProblem (..),
     renderFulfilProblem,
@@ -28,6 +32,7 @@ module Licensure.Fulfil
     noticeComment,
     LicenseFilesChoice (..),
     licenseText,
+    choiceUnneeded,
     isLicenseFile,
     isBelowRoot,
   )
@@ -176,29 +181,9 @@ fulfilPart inputs date (fulfilment, user) part =
         if length (owedPartLicenses part) > 1 || any (overridesLicenses . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
           else LicenseFilesChoiceIfSeveral
-      -- Where its licenses left a choice, a license file named only for
-      -- licenses it is not used under is the text of another choice.
-      otherChoices =
-        [ file
-        | Just chosenFrom <- [owedPartChosenFrom part],
-          file <- Map.keys (sourceRootFiles source),
-          let namedFor = licensesNamedBy file,
-          any (`elem` expressionLeaves chosenFrom) namedFor,
-          not (any (`elem` owedPartLicenses part) namedFor)
-        ]
-      -- Where its licenses left a choice, every license file at its root
-      -- that is not excluded is named for a license it is used under, and
-      -- every license it is used under has such a file, those files are its
-      -- notice without anyone choosing them.
-      namedForChosen =
-        case [file | file <- Map.keys (sourceRootFiles source), isLicenseFile file, file `notElem` excluded] of
-          files@(_ : _)
-            | isJust (owedPartChosenFrom part),
-              all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
-              all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
-                Just files
-          _ -> Nothing
-      excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoices
+      rootFiles = Map.keys (sourceRootFiles source)
+      excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoiceFiles part rootFiles
+      namedForChosen = filesNamedForChosen part excluded rootFiles
       -- The files at its root, and those below it that its fulfilment, or that
       -- of the code of others it holds, names.
       sourceFiles = Map.toList (sourceRootFiles source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
@@ -208,17 +193,16 @@ fulfilPart inputs date (fulfilment, user) part =
           Just contents -> case decodeFile name (unStorePath file) contents of
             Left problem -> Left [problem]
             Right text -> Right (Just text)
-        Nothing ->
-          let chosen = case (map unSourcePath <$> fulfilmentLicenseFiles fulfilment, namedForChosen) of
-                (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
-                (files, _) -> licenseText name choice files excluded sourceFiles
-           in case noticeOrigin user of
-                OriginUser -> chosen
-                -- What licensure knows may be about another version of the
-                -- part, which needed a choice where this one needs none.
-                OriginKnown -> case chosen of
-                  Left [FulfilProblemChoiceUnneeded _] -> licenseText name LicenseFilesChoiceIfSeveral Nothing [] sourceFiles
-                  _ -> chosen
+        Nothing -> case (map unSourcePath <$> fulfilmentLicenseFiles fulfilment, namedForChosen) of
+          (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
+          (Just files, _)
+            -- What licensure knows may be about another version of the
+            -- part, which needed a choice, of files this one may not hold,
+            -- where this one needs none.
+            | OriginKnown <- noticeOrigin user,
+              choiceUnneeded choice (filter (`elem` map fst sourceFiles) files) excluded sourceFiles ->
+                licenseText name LicenseFilesChoiceIfSeveral Nothing [] sourceFiles
+          (files, _) -> licenseText name choice files excluded sourceFiles
       excludedProblems =
         [ FulfilProblemExcludedMissing name file
         | OriginUser <- [noticeOrigin user],
@@ -232,27 +216,7 @@ fulfilPart inputs date (fulfilment, user) part =
         Left _ -> PartNoticeFound
         Right Nothing -> PartNoticeNone
         Right (Just _) -> PartNoticeFound
-      -- What nixpkgs builds a part from is all of its source, because
-      -- nixpkgs bootstraps itself from source.
-      builtFrom = case owedPartSources part of
-        [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-        paths ->
-          let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record (fulfilInputsChanges inputs)], not (null (editedFiles recorded))]
-           in if all (editsShown . snd) edited
-                then Right (map unStorePath (paths ++ map fst edited))
-                else Left [FulfilProblemEditsUnshown name]
-      sourcesResult = case (owesSource part, fulfilmentSources fulfilment) of
-        (False, Nothing) -> Right []
-        (False, Just _) -> case fulfilmentSources user of
-          Just _ -> Left [FulfilProblemSourcesUnneeded name]
-          Nothing -> Right []
-        (True, Nothing) -> builtFrom
-        (True, Just sources) -> case sourcesFulfilmentPaths sources of
-          Just paths@(_ : _) -> Right (map unStorePath paths)
-          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          Nothing -> case (fulfilmentSources user, owedPartSources part) of
-            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
-            _ -> builtFrom
+      sourcesResult = sourcesComingAlong (fulfilInputsChanges inputs) (fulfilment, user) part
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -272,6 +236,72 @@ fulfilPart inputs date (fulfilment, user) part =
                 partChanges = changes
               }
         (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
+
+-- | Where a part's licenses left a choice, the files at the root of its
+-- source named only for licenses it is not used under, which are the texts
+-- of another choice.
+otherChoiceFiles :: OwedPart -> [Text] -> [Text]
+otherChoiceFiles part rootFiles =
+  [ file
+  | Just chosenFrom <- [owedPartChosenFrom part],
+    file <- rootFiles,
+    let namedFor = licensesNamedBy file,
+    any (`elem` expressionLeaves chosenFrom) namedFor,
+    not (any (`elem` owedPartLicenses part) namedFor)
+  ]
+
+-- | Where a part's licenses left a choice, every license file at the root of
+-- its source that is not excluded is named for a license it is used under,
+-- and every license it is used under has such a file, those files, which are
+-- its notice without anyone choosing them.
+filesNamedForChosen :: OwedPart -> [Text] -> [Text] -> Maybe [Text]
+filesNamedForChosen part excluded rootFiles =
+  case [file | file <- rootFiles, isLicenseFile file, file `notElem` excluded] of
+    [] -> Nothing
+    files
+      | isJust (owedPartChosenFrom part),
+        all (any (`elem` owedPartLicenses part) . licensesNamedBy) files,
+        all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
+          Just files
+      | otherwise -> Nothing
+
+-- | The sources that come along with a part, given the records of changes by
+-- their store paths, the fulfilment in effect for it and the user's own:
+-- none where it owes none, the paths a fulfilment gives, or else what
+-- nixpkgs builds it from.
+-- An entry of the user's that gives sources a part does not owe, or that
+-- only says why what nixpkgs builds it from is all of it, is stale.
+sourcesComingAlong :: Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Text]
+sourcesComingAlong changes (fulfilment, user) part =
+  let name = owedPartName part
+   in case (owesSource part, fulfilmentSources fulfilment) of
+        (False, Nothing) -> Right []
+        (False, Just _) -> case fulfilmentSources user of
+          Just _ -> Left [FulfilProblemSourcesUnneeded name]
+          Nothing -> Right []
+        (True, Nothing) -> builtFromSources changes part
+        (True, Just sources) -> case sourcesFulfilmentPaths sources of
+          Just paths@(_ : _) -> Right (map unStorePath paths)
+          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+          Nothing -> case (fulfilmentSources user, owedPartSources part) of
+            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
+            (Just _, []) -> builtFromSources changes part
+            (Nothing, _) -> builtFromSources changes part
+
+-- | What nixpkgs builds a part from, which is all of its source, because
+-- nixpkgs bootstraps itself from source, with each record of the changes its
+-- build made without a patch, given the records by their store paths.
+-- Where a record cannot show how such a change was made, those are not all
+-- of its source.
+builtFromSources :: Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Text]
+builtFromSources changes part =
+  case owedPartSources part of
+    [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
+    paths ->
+      let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
+       in if all (editsShown . snd) edited
+            then Right (map unStorePath (paths ++ map fst edited))
+            else Left [FulfilProblemEditsUnshown (owedPartName part)]
 
 -- | Whether what an override decided replaced the licenses of a part, so that
 -- no one license file of its source can be assumed to be their notice.
@@ -392,7 +422,7 @@ data PartNotice
   deriving (Eq)
 
 -- | The notice of code a part vendors, from the files and texts its
--- fulfilment names.
+-- fulfilment names, a blank line apart as a part's license files are.
 -- Where that says the notice is among the part's own license files, the part
 -- must have a notice.
 vendoredPart :: FulfilInputs -> PartName -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
@@ -431,7 +461,7 @@ vendoredPart inputs name source partNotice vendoredFulfilment code =
                     vendoredPartLicenses = owedVendoredLicenses code,
                     vendoredPartText = case texts of
                       [] -> Nothing
-                      _ -> Just (Text.intercalate "\n" texts)
+                      text : rest -> Just (blankLineApart (text :| rest))
                   }
         (problems, _) -> Left problems
 
@@ -485,36 +515,52 @@ data LicenseFilesChoice
 -- only where it is chosen, and makes the choice needed.
 licenseText :: PartName -> LicenseFilesChoice -> Maybe [Text] -> [Text] -> [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
 licenseText name choice chosenFiles excluded sourceFiles =
-  let rootFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file)]
-      candidateFiles = [(file, contents) | (file, contents) <- rootFiles, isLicenseFile file, file `notElem` excluded]
+  let candidateFiles = candidateLicenseFiles excluded sourceFiles
       candidates = map fst candidateFiles
-      contentsOf :: Text -> Maybe SB.ByteString
-      contentsOf file = lookup file sourceFiles
-      distinct = map fst (nubOrdOn (essence . snd) candidateFiles)
-      textOf :: [Text] -> Either [FulfilProblem] (Maybe Text)
+      textOf :: [(Text, SB.ByteString)] -> Either [FulfilProblem] (Maybe Text)
       textOf files =
-        case partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (decodeFile name file) (contentsOf file) | file <- files] of
+        case partitionEithers [decodeFile name file contents | (file, contents) <- files] of
           ([], []) -> Right Nothing
           ([], text : texts) -> Right (Just (blankLineApart (text :| texts)))
           (problems, _) -> Left problems
    in case chosenFiles of
-        Nothing -> case (choice, distinct) of
+        Nothing -> case (choice, nubOrdOn (essence . snd) candidateFiles) of
           (_, []) -> Right Nothing
           (LicenseFilesChoiceAlways, _ : _) -> Left [FulfilProblemChoiceNeeded name candidates]
           (LicenseFilesChoiceIfSeveral, [file]) -> textOf [file]
           (LicenseFilesChoiceIfSeveral, _ : _ : _) -> Left [FulfilProblemAmbiguous name candidates]
         Just chosen
-          | choice == LicenseFilesChoiceIfSeveral && length distinct <= 1 && all (`elem` candidates) (filter (`elem` map fst rootFiles) chosen) && not (any (`elem` map fst rootFiles) excluded) && not (any isBelowRoot chosen) -> Left [FulfilProblemChoiceUnneeded name]
+          | choiceUnneeded choice chosen excluded sourceFiles -> Left [FulfilProblemChoiceUnneeded name]
           | otherwise ->
-              let chosenEssences = Set.fromList [essence contents | file <- chosen, Just contents <- [contentsOf file]]
+              let (missing, found) = partitionEithers [maybe (Left (FulfilProblemChoiceMissing name file candidates)) (Right . (,) file) (lookup file sourceFiles) | file <- chosen]
+                  chosenEssences = Set.fromList (map (essence . snd) found)
                   unchosen =
                     [ FulfilProblemUnchosen name file
                     | (file, contents) <- candidateFiles,
                       essence contents `Set.notMember` chosenEssences
                     ]
-               in case unchosen of
-                    [] -> textOf chosen
-                    _ -> Left unchosen
+               in case unchosen ++ missing of
+                    [] -> textOf found
+                    problems -> Left problems
+
+-- | Whether a choice of license files changes nothing: one file can be
+-- assumed to be the notice, the root of the source holds at most one license
+-- file up to its whitespace and digits, the choice is of such files alone,
+-- and nothing at the root is excluded.
+-- A chosen file that is not there makes the choice needed, so that a
+-- misspelt one is reported as missing rather than as a choice that can go.
+choiceUnneeded :: LicenseFilesChoice -> [Text] -> [Text] -> [(Text, SB.ByteString)] -> Bool
+choiceUnneeded choice chosen excluded sourceFiles =
+  let candidateFiles = candidateLicenseFiles excluded sourceFiles
+   in choice == LicenseFilesChoiceIfSeveral
+        && length (nubOrdOn (essence . snd) candidateFiles) <= 1
+        && all (`elem` map fst candidateFiles) chosen
+        && not (any (`elem` [file | (file, _) <- sourceFiles, not (isBelowRoot file)]) excluded)
+
+-- | The license files at the root of a source that are not excluded, with
+-- their contents.
+candidateLicenseFiles :: [Text] -> [(Text, SB.ByteString)] -> [(Text, SB.ByteString)]
+candidateLicenseFiles excluded sourceFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file), isLicenseFile file, file `notElem` excluded]
 
 -- | Texts one after the other, with a blank line between each and the next,
 -- so that a reader can tell where one license file ends and the next begins.

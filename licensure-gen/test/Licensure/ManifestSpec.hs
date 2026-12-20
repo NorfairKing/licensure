@@ -103,6 +103,7 @@ spec = do
               actDelivery = DeliveryCopies,
               actTo = to,
               actFound = [],
+              actExtraRoots = [],
               actClosure = StorePath "/nix/store/h-closure",
               actGenerated = Nothing
             }
@@ -160,6 +161,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "self-hosters" :| ["anyone"],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
+                          actExtraRoots = [],
                           actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
                           actGenerated = Nothing
                         }
@@ -170,6 +172,7 @@ spec = do
                           actDelivery = DeliveryService,
                           actTo = "anyone" :| [],
                           actFound = ["/nix/store/h-app-server.drv"],
+                          actExtraRoots = [],
                           actClosure = StorePath "/nix/store/h-hosted-closure/store-paths",
                           actGenerated = Just (StorePath "/nix/store/h-hosted-generated/store-paths")
                         }
@@ -180,6 +183,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "self-hosters" :| [],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv"],
+                          actExtraRoots = ["/nix/store/h-coreutils.drv"],
                           actClosure = StorePath "/nix/store/h-release-closure/store-paths",
                           actGenerated = Nothing
                         }

@@ -27,6 +27,8 @@ module Licensure
 where
 
 import Autodocodec
+import Control.Exception (IOException, displayException, try)
+import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -238,18 +240,33 @@ vendoredPartCodec =
       <*> optionalFieldOrNull "text" "Its notice" .= vendoredPartText
 
 data ReadLicensesError
-  = -- | The file, and what aeson said about it.
+  = -- | The file, and why it could not be read.
+    ReadLicensesErrorUnreadable !(Path Abs File) !String
+  | -- | The file, and what aeson said about it.
     ReadLicensesErrorUnparseable !(Path Abs File) !String
+  | -- | The file, and what is not valid about the licenses it holds.
+    ReadLicensesErrorInvalid !(Path Abs File) !String
   deriving (Show, Eq)
 
 renderReadLicensesError :: ReadLicensesError -> String
 renderReadLicensesError = \case
+  ReadLicensesErrorUnreadable file err ->
+    unwords ["Could not read the licenses in", concat [fromAbsFile file, ":"], err]
   ReadLicensesErrorUnparseable file err ->
     unwords ["Could not parse the licenses in", concat [fromAbsFile file, ":"], err]
+  ReadLicensesErrorInvalid file err ->
+    unwords ["The licenses in", fromAbsFile file, "are not valid:", err]
 
+-- | The licenses a file holds, which must be valid, so that a program can
+-- rely on what the check promises of them.
 readLicenses :: Path Abs File -> IO (Either ReadLicensesError Licenses)
 readLicenses file = do
-  contents <- LB.readFile (fromAbsFile file)
-  pure $ case eitherDecodeJSONViaCodec contents of
-    Left err -> Left (ReadLicensesErrorUnparseable file err)
-    Right licenses -> Right licenses
+  -- Read strictly, so that whatever reading it raises is caught here.
+  readResult <- try (SB.readFile (fromAbsFile file))
+  pure $ case readResult of
+    Left err -> Left (ReadLicensesErrorUnreadable file (displayException (err :: IOException)))
+    Right contents -> case eitherDecodeJSONViaCodec (LB.fromStrict contents) of
+      Left err -> Left (ReadLicensesErrorUnparseable file err)
+      Right licenses -> case prettyValidate licenses of
+        Left err -> Left (ReadLicensesErrorInvalid file err)
+        Right checked -> Right checked

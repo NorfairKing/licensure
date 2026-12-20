@@ -4,6 +4,7 @@
 module Licensure.RunSpec (spec) where
 
 import Autodocodec
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
@@ -38,18 +39,86 @@ import Test.Syd.Validity
 spec :: Spec
 spec = do
   describe "renderLicensureFailure" $
-    it "says what the problems of the runtime closure are, one a line, and what is not a derivation" $
+    it "says what the problems of the runtime closure are, and then what is owed that cannot be, one a line, and what is not a derivation" $
       map
         renderLicensureFailure
-        [ LicensureFailureClosure [ClosureProblemSystemLibraryUnneeded "libcuda.so.1", ClosureProblemLoad (LoadProblemNotLoadable [absfile|/nix/store/h-a/lib/liba.so|])],
+        [ LicensureFailureObligations
+            [ ClosureProblemSystemLibraryUnneeded "libcuda.so.1",
+              ClosureProblemLoad (LoadProblemNotLoadable [absfile|/nix/store/h-a/lib/liba.so|]),
+              ClosureProblemExtraRootUnneeded "release" "/nix/store/h-tool-1.drv"
+            ]
+            [OweProblemOpaque "vendoring"],
           LicensureFailureNotADerivation (StorePath "/nix/store/h-a.drv")
         ]
         `shouldBe` [ unlines
                        [ "systemLibraries.\"libcuda.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go.",
-                         "/nix/store/h-a/lib/liba.so is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load."
+                         "/nix/store/h-a/lib/liba.so is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load.",
+                         "acts.release.extraRoots: no output of /nix/store/h-tool-1.drv is in the runtime closure of the act any more, so it changes nothing for the act and can go.",
+                         "vendoring: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts."
                        ],
                      "/nix/store/h-a.drv is not a derivation licensure can read."
                    ]
+
+  describe "obligationsOutcome" $
+    it "gives the obligations only where nothing is wrong, and otherwise every problem of the runtime closure and every problem of what is owed together" $
+      let closureProblem = ClosureProblemSystemLibraryUnneeded "libcuda.so.1"
+          oweProblem = OweProblemOpaque "vendoring"
+          obligations = Obligations []
+       in [ obligationsOutcome [] (Right obligations),
+            obligationsOutcome [closureProblem] (Right obligations),
+            obligationsOutcome [] (Left [oweProblem]),
+            obligationsOutcome [closureProblem] (Left [oweProblem])
+          ]
+            `shouldBe` [ Right obligations,
+                         Left (LicensureFailureObligations [closureProblem] []),
+                         Left (LicensureFailureObligations [] [oweProblem]),
+                         Left (LicensureFailureObligations [closureProblem] [oweProblem])
+                       ]
+
+  describe "unneededExtraRoots" $
+    it "finds the extra roots of an act no output of which is in its runtime closure, and those that are no package found" $
+      let package :: Text -> [Text] -> Package
+          package name outputs =
+            Package
+              { packageKey = PackageKey (Text.concat ["/nix/store/h-", name, ".drv"]),
+                packageName = PartName name,
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [],
+                packageSource = Nothing,
+                packageSourceSubdir = Nothing,
+                packageSources = [],
+                packageChanges = [],
+                packageOutputs = [Output output (StorePath (Text.concat ["/nix/store/h-", name, "-", output])) | output <- outputs],
+                packageLinkedIn = LinkageLinkedIn,
+                packageCompiledInto = [],
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
+                packageKind = PackageKindNix,
+                packageCompiler = Nothing,
+                packageDirect = DirectnessIndirect
+              }
+          act =
+            Act
+              { actRoots = [],
+                actDelivery = DeliveryCopies,
+                actTo = "recipients" :| [],
+                actFound = [],
+                actExtraRoots = ["/nix/store/h-spliced.drv", "/nix/store/h-split.drv", "/nix/store/h-unused.drv", "/nix/store/h-unknown.drv"],
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = Nothing
+              }
+       in unneededExtraRoots
+            [package "spliced" ["out"], package "split" ["dev", "lib"], package "unused" ["out"]]
+            "release"
+            act
+            [StorePath "/nix/store/h-spliced-out", StorePath "/nix/store/h-split-lib"]
+            `shouldBe` [ ClosureProblemExtraRootUnneeded "release" "/nix/store/h-unused.drv",
+                         ClosureProblemExtraRootUnneeded "release" "/nix/store/h-unknown.drv"
+                       ]
 
   describe "closureProblems" $
     it "finds what the dynamic loader cannot load, and the system libraries nothing needs from the system" $
@@ -314,6 +383,61 @@ spec = do
               oweInputsChanged = Map.empty
             }
 
+      it "reads the foreign files of a Haskell package from the directory inside its source that its build builds, where its source is a directory that holds that directory alone, which is copied as it is" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let storeSource = tmp </> [reldir|store/h-mono|]
+        let copied = sourcesDir </> [reldir|h-mono|]
+        forM_ [storeSource, copied] $ \root -> do
+          ensureDir (root </> [reldir|mypkg/cbits|])
+          SB.writeFile (fromAbsFile (root </> [relfile|mypkg/mypkg.cabal|])) "cabal-version: 2.4\nname: mypkg\nversion: 1\nlibrary\n  exposed-modules: MyPkg\n  c-sources: cbits/my.c\n"
+          SB.writeFile (fromAbsFile (root </> [relfile|mypkg/cbits/my.c|])) ""
+        let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storeSource)))
+        let built = StorePath (Text.concat [unStorePath source, "/mypkg"])
+        let package =
+              Package
+                { packageKey = "mypkg",
+                  packageName = "mypkg",
+                  packageLinksAgainst = [],
+                  packagePropagates = [],
+                  packageCompiledInWith = [],
+                  packageBuiltWith = [],
+                  packageVersion = "1",
+                  packageLicenses = [],
+                  packageSource = Just source,
+                  packageSourceSubdir = Just "mypkg",
+                  packageSources = [],
+                  packageChanges = [],
+                  packageOutputs = [],
+                  packageLinkedIn = LinkageLinkedIn,
+                  packageCompiledInto = [],
+                  packageOurs = OwnershipOthers,
+                  packageDistributed = DistributionNotGiven,
+                  packageKind = PackageKindHaskell,
+                  packageCompiler = Nothing,
+                  packageDirect = DirectnessIndirect
+                }
+        let scan =
+              StoreScan
+                { storeScanLoads = Map.empty,
+                  storeScanShared = Set.empty,
+                  storeScanStatic = Set.empty,
+                  storeScanObject = Set.empty,
+                  storeScanScripts = Set.empty
+                }
+        inputs <- gatherOweInputs emptyManifest {manifestPackages = [package]} Set.empty sourcesDir [] scan
+        inputs
+          `shouldBe` OweInputs
+            { oweInputsClosure = [],
+              oweInputsLinked = Set.empty,
+              oweInputsShared = Set.empty,
+              oweInputsStatic = Set.empty,
+              oweInputsObject = Set.empty,
+              oweInputsScripts = Set.empty,
+              oweInputsForeignSources = Map.singleton built (ForeignSourceFiles ["cbits/my.c"]),
+              oweInputsRootFiles = Map.singleton source [],
+              oweInputsChanged = Map.empty
+            }
+
     describe "withSourceSubdirs" $
       it "takes the directory inside its source that a package's build builds from the records of how its source is changed" $ \tmp -> do
         let record = tmp </> [reldir|store/h-sub-changes|]
@@ -566,6 +690,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app", "loaded", "compiled", "shared", "tool"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Just (StorePath (Text.pack (fromAbsFile generatedFile)))
                         },
@@ -591,6 +716,7 @@ spec = do
         let storePaths :: [Text.Text] -> Set.Set StorePath
             storePaths = Set.fromList . map (\name -> StorePath (Text.concat ["/nix/store/h-", name, "-1"]))
         writeObligations
+          []
           manifest
           sourcesDir
           outFile
@@ -718,6 +844,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -756,6 +883,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         writeObligations
+          []
           manifest
           sourcesDir
           (tmp </> [relfile|obligations.json|])
@@ -825,6 +953,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -863,6 +992,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         writeObligations
+          []
           manifest
           sourcesDir
           (tmp </> [relfile|obligations.json|])
@@ -935,6 +1065,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -989,7 +1120,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         let outFile = tmp </> [relfile|obligations.json|]
-        writeObligations manifest sourcesDir outFile closure scan
+        writeObligations [] manifest sourcesDir outFile closure scan
         written <- LB.readFile (fromAbsFile outFile)
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
@@ -1090,6 +1221,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app", "tool"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1167,7 +1299,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         let outFile = tmp </> [relfile|obligations.json|]
-        writeObligations manifest sourcesDir outFile closure scan
+        writeObligations [] manifest sourcesDir outFile closure scan
         written <- LB.readFile (fromAbsFile outFile)
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
@@ -1313,6 +1445,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["app", "lib", "notlib", "libffi", "ncurses"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1349,6 +1482,7 @@ spec = do
         scan <- readStoreScan emptyFile staticFile staticFile staticFile
         closure <- readStorePaths closureFile
         writeObligations
+          []
           manifest
           sourcesDir
           outFile
@@ -1449,6 +1583,7 @@ spec = do
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
                           actFound = ["program"],
+                          actExtraRoots = [],
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Nothing
                         },
@@ -1482,6 +1617,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths closureFile
         writeObligations
+          []
           manifest
           sourcesDir
           (tmp </> [relfile|obligations.json|])
@@ -1497,6 +1633,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
+          []
           manifest
           tmp
           (tmp </> [relfile|obligations.json|])
@@ -1516,6 +1653,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
+          []
           manifest
           tmp
           (tmp </> [relfile|obligations.json|])
@@ -1531,6 +1669,7 @@ spec = do
         scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
         closure <- readStorePaths emptyFile
         writeObligations
+          []
           manifest
           tmp
           (tmp </> [relfile|obligations.json|])
@@ -1550,6 +1689,7 @@ spec = do
                   actDelivery = DeliveryCopies,
                   actTo = "recipients" :| [],
                   actFound = [],
+                  actExtraRoots = [],
                   actClosure = StorePath (Text.pack (fromAbsFile closure)),
                   actGenerated = Nothing
                 }
@@ -1557,12 +1697,50 @@ spec = do
         scan <- readStoreScan closureFile closureFile closureFile closureFile
         closure <- readStorePaths closureFile
         writeObligations
+          []
           manifest
           tmp
           (tmp </> [relfile|out.json|])
           closure
           scan
           `shouldThrow` ((== "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.\n") . renderLicensureFailure)
+
+      it "fails on every problem at once: those of the runtime closure given, the extra roots of each act that change nothing for it, and what is owed that cannot be" $ \tmp -> do
+        let closureFile = tmp </> [relfile|closure|]
+        SB.writeFile (fromAbsFile closureFile) "/nix/store/h-unknown-1\n"
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = [],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = [],
+                          actExtraRoots = ["/nix/store/h-unused.drv"],
+                          actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
+                          actGenerated = Nothing
+                        }
+                }
+        scan <- readStoreScan closureFile closureFile closureFile closureFile
+        closure <- readStorePaths closureFile
+        writeObligations
+          [ClosureProblemSystemLibraryUnneeded "libcuda.so.1"]
+          manifest
+          tmp
+          (tmp </> [relfile|out.json|])
+          closure
+          scan
+          `shouldThrow` ( (==)
+                            ( unlines
+                                [ "systemLibraries.\"libcuda.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go.",
+                                  "acts.release.extraRoots: no output of /nix/store/h-unused.drv is in the runtime closure of the act any more, so it changes nothing for the act and can go.",
+                                  "/nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths."
+                                ]
+                            )
+                            . renderLicensureFailure
+                        )
 
     describe "runGenerated" $ do
       it "writes the outputs and the files of what NixOS made of its modules, walking into what those are made of, and no further into what a package is built with than telling it is a package" $ \tmp -> do
