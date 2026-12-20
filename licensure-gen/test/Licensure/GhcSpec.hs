@@ -68,19 +68,19 @@ spec = do
       let unit :: Text -> [Text] -> [Text] -> UnitCode -> Unit
           unit uid depends extra code =
             Unit
-              { unitId = uid,
-                unitName = uid,
+              { unitId = UnitId uid,
+                unitName = PartName uid,
                 unitVersion = "1",
                 unitLicense = "BSD-3-Clause",
-                unitDepends = depends,
+                unitDepends = map UnitId depends,
                 unitExtraLibraries = extra,
                 unitCode = code
               }
       let package :: Text -> Package
           package key =
             Package
-              { packageKey = key,
-                packageName = key,
+              { packageKey = PackageKey key,
+                packageName = PartName key,
                 packageVersion = "1",
                 packageLicenses = [],
                 packageSource = Nothing,
@@ -100,11 +100,11 @@ spec = do
                 packageCompiler = Nothing,
                 packageDirect = DirectnessIndirect
               }
-      let bootPackage :: Text -> [Text] -> Package
+      let bootPackage :: Text -> [PackageKey] -> Package
           bootPackage uid links =
             Package
-              { packageKey = bootKey "/drv/ghc" uid,
-                packageName = uid,
+              { packageKey = bootKey "/drv/ghc" (UnitId uid),
+                packageName = PartName uid,
                 packageVersion = "1",
                 packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
@@ -137,7 +137,7 @@ spec = do
                     unit "text" ["base", "system-cxx-std-lib"] [] UnitCodeHaskell,
                     unit "terminfo" ["base"] ["tinfo"] UnitCodeHaskell
                   ],
-                bootSourceOf = Map.fromList [(uid, StorePath (mconcat ["/nix/store/h-boot/sources/", uid])) | uid <- ["rts", "base", "text", "terminfo", "ghc"]],
+                bootSourceOf = Map.fromList [(PartName uid, StorePath (mconcat ["/nix/store/h-boot/sources/", uid])) | uid <- ["rts", "base", "text", "terminfo", "ghc"]],
                 bootLibraryPackages = Map.fromList [("ffi", "/drv/libffi"), ("gmp", "/drv/gmp"), ("tinfo", "/drv/ncurses")]
               }
       let virtualGhc =
@@ -179,15 +179,15 @@ spec = do
       let unit :: Text -> [Text] -> Unit
           unit uid depends =
             Unit
-              { unitId = uid,
-                unitName = uid,
+              { unitId = UnitId uid,
+                unitName = PartName uid,
                 unitVersion = "1",
                 unitLicense = "BSD-3-Clause",
-                unitDepends = depends,
+                unitDepends = map UnitId depends,
                 unitExtraLibraries = [],
                 unitCode = UnitCodeHaskell
               }
-      let bootOf :: Text -> Boot
+      let bootOf :: PackageKey -> Boot
           bootOf ghc =
             Boot
               { bootGhc = ghc,
@@ -197,11 +197,11 @@ spec = do
                 bootSourceOf = Map.empty,
                 bootLibraryPackages = Map.empty
               }
-      let package :: Text -> Text -> Package
+      let package :: Text -> PackageKey -> Package
           package key ghc =
             Package
-              { packageKey = key,
-                packageName = key,
+              { packageKey = PackageKey key,
+                packageName = PartName key,
                 packageVersion = "1",
                 packageLicenses = [],
                 packageSource = Nothing,

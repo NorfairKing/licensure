@@ -342,6 +342,8 @@ licenses = pkgs.licensure.licenses {
     # it cannot parse, these are taken to be all it compiles.
     # A path ending in a slash covers everything under it, and ./ covers every
     # file.
+    # A path inside a source, here or anywhere else, may be neither absolute
+    # nor go up with .., and licensure refuses one that does.
     # Code of others it holds takes the notice keys of vendored.
     my-c-binding.cSources = {
       own = [ "cbits/" ];

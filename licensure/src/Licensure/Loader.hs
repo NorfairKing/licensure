@@ -14,6 +14,9 @@
 module Licensure.Loader
   ( ElfObject (..),
     ElfTarget (..),
+    ElfClass (..),
+    parseElfClass,
+    ElfMachine (..),
     ElfReadError (..),
     LoaderInputs (..),
     Loaded (..),
@@ -50,10 +53,31 @@ data ElfObject = ElfObject
 -- such as a 32-bit one in a directory searched before a 64-bit one, and
 -- searches on.
 data ElfTarget = ElfTarget
-  { -- | Whether it is 32-bit or 64-bit.
-    elfTargetClass :: !Text,
-    elfTargetMachine :: !Text
+  { elfTargetClass :: !ElfClass,
+    elfTargetMachine :: !ElfMachine
   }
+  deriving (Show, Eq)
+
+-- | Whether an ELF file is 32-bit or 64-bit.
+data ElfClass
+  = ElfClass32
+  | ElfClass64
+  | -- | Neither, as readelf writes it, such as none for a file that says no
+    -- class, which still differs from both and from other such files.
+    ElfClassOther !Text
+  deriving (Show, Eq)
+
+-- | The class of an ELF file, from what readelf writes of it.
+parseElfClass :: Text -> ElfClass
+parseElfClass = \case
+  "ELF32" -> ElfClass32
+  "ELF64" -> ElfClass64
+  other -> ElfClassOther other
+
+-- | The machine an ELF file is built for, as readelf names it.
+-- The loader only tells machines apart, and readelf knows hundreds, so it is
+-- kept as named rather than parsed.
+newtype ElfMachine = ElfMachine Text
   deriving (Show, Eq)
 
 -- | Why what the dynamic loader reads of an ELF file could not be read.

@@ -17,6 +17,7 @@ import Licensure.License (Form (..))
 import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
+import Licensure.SourcePath (ChangedPath)
 import Licensure.TestUtils
 import Path (File, Path, Rel, relfile)
 import Test.Syd
@@ -164,7 +165,7 @@ spec = do
     let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
         owing name use licenses obligations =
           OwedPart
-            { owedPartName = name,
+            { owedPartName = PartName name,
               owedPartVersion = "1",
               owedPartUse = use,
               owedPartForm = case use of
@@ -377,9 +378,9 @@ spec = do
       fulfil
         ( Obligations
             [ owing "several" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
-              (owing "overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
+              (owing "overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatLicenses (Just "It is MIT.")]},
               owing "chosen" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
-              (owing "use-overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "use" (Just "It is compiled in.")]}
+              (owing "use-overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is compiled in.")]}
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
@@ -805,7 +806,7 @@ spec = do
           ]
 
     it "lists what the licenses of each modified part ask of its changes, and only that, from the records of them" $ do
-      let record :: Text -> Maybe [Text] -> [Text] -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
+      let record :: Text -> Maybe [Text] -> [ChangedPath] -> Maybe [ChangedPath] -> [ByteString] -> (StorePath, RecordedChanges)
           record path patches files editedFiles diffs =
             ( StorePath path,
               RecordedChanges
@@ -1009,7 +1010,7 @@ spec = do
             }
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
-      let record :: Text -> Maybe [Text] -> ContentsChange -> [ByteString] -> (StorePath, RecordedChanges)
+      let record :: Text -> Maybe [ChangedPath] -> ContentsChange -> [ByteString] -> (StorePath, RecordedChanges)
           record path editedFiles cabalChange diffs =
             ( StorePath path,
               RecordedChanges
@@ -1124,8 +1125,25 @@ spec = do
               licensesDynamic = [Part "z" "2" [LicenseNameMIT] (Just "mit") [] [] Nothing]
             }
 
+  describe "overridesLicenses" $
+    it "takes only an override of its licenses to replace the licenses of a part" $
+      filter
+        overridesLicenses
+        [ OverriddenWhatLicenses,
+          OverriddenWhatChoice,
+          OverriddenWhatCSources,
+          OverriddenWhatVendored,
+          OverriddenWhatUse,
+          OverriddenWhatForm,
+          OverriddenWhatOpaque,
+          OverriddenWhatObligationsNotice,
+          OverriddenWhatObligationsSource,
+          OverriddenWhatObligationsNetworkSource
+        ]
+        `shouldBe` [OverriddenWhatLicenses]
+
   describe "summariseChanges" $ do
-    let record :: Maybe [Text] -> [Text] -> Maybe [Text] -> ChangesRecord
+    let record :: Maybe [Text] -> [ChangedPath] -> Maybe [ChangedPath] -> ChangesRecord
         record patches files editedFiles =
           ChangesRecord
             { changesRecordPatches = patches,

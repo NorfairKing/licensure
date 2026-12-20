@@ -16,6 +16,7 @@ import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure.SourcePath (ChangedPath)
 
 -- | What changes.json in a record holds.
 -- Beside it, the record holds the diff of each file it lists in diffs/<i>,
@@ -29,7 +30,7 @@ data ChangesRecord = ChangesRecord
     changesRecordFiles :: ![ChangedFile],
     -- | The files that its hooks rather than its patches changed, or none
     -- where which did is not known.
-    changesRecordEditedFiles :: !(Maybe [Text]),
+    changesRecordEditedFiles :: !(Maybe [ChangedPath]),
     -- | The directory inside its source that its build builds, where that is
     -- not the root of the source, inside which the files are.
     changesRecordSourceSubdir :: !(Maybe Text)
@@ -56,7 +57,7 @@ instance HasCodec ChangesRecord where
 data ChangedFile = ChangedFile
   { -- | Its path inside its source, or for a script edited after it was
     -- built, inside the output that holds it.
-    changedFilePath :: !Text,
+    changedFilePath :: !ChangedPath,
     changedFileContents :: !ContentsChange
   }
   deriving (Show, Eq, Generic)

@@ -10,6 +10,7 @@ module Licensure.Scan
     scanStore,
     Kind (..),
     kindOf,
+    FileMode (..),
     isSharedLibrary,
     storePathOf,
     storeOf,
@@ -83,6 +84,9 @@ data Kind
   | KindScript
   | KindOther
   deriving (Show, Eq)
+
+-- | Whether a file's mode lets it be run, which a script needs to be one.
+data FileMode = FileModeExecutable | FileModeNotExecutable
 
 -- It reads the store, which only the checks of nix/e2e have, and which
 -- they cover; what it hands on is checked in Licensure.Loader.
@@ -193,22 +197,22 @@ filesUnder store ancestors dir = do
 readKind :: Path Abs File -> IO Kind
 readKind file = do
   start <- withBinaryFile (toFilePath file) ReadMode (`SB.hGet` 18)
-  isExecutable <- executable <$> getPermissions file
-  pure (kindOf file isExecutable start)
+  permissions <- getPermissions file
+  pure (kindOf file (if executable permissions then FileModeExecutable else FileModeNotExecutable) start)
 
 -- [check:ref GoldenKinds]
 {-# ANN kindOf ("DisableMutations" :: String) #-}
 
 -- | What kind of file a file is, by its name, whether it is executable, and
 -- the start of it: the ELF header up to its type, or a script's #!.
-kindOf :: Path Abs File -> Bool -> SB.ByteString -> Kind
-kindOf file isExecutable start
+kindOf :: Path Abs File -> FileMode -> SB.ByteString -> Kind
+kindOf file mode start
   | "\DELELF" `SB.isPrefixOf` start = case SB.unpack (SB.drop 16 start) of
       [2, 0] -> KindLoadableElf
       [3, 0] -> KindLoadableElf
       _ -> KindOtherElf
   | fileExtension file `elem` map Just [".jar", ".class", ".pyc", ".pyo", ".wasm", ".beam", ".elc"] = KindBytecode
-  | isExecutable && "#!" `SB.isPrefixOf` start = KindScript
+  | FileModeExecutable <- mode, "#!" `SB.isPrefixOf` start = KindScript
   | otherwise = KindOther
 
 -- It reads the store, which the checks of nix/e2e cover on real store
@@ -274,8 +278,8 @@ elfObjectFrom dynamic headers =
    in ElfObject
         { elfObjectTarget =
             ElfTarget
-              { elfTargetClass = headerField "Class",
-                elfTargetMachine = headerField "Machine"
+              { elfTargetClass = parseElfClass (headerField "Class"),
+                elfTargetMachine = ElfMachine (headerField "Machine")
               },
           elfObjectNeeded = bracketed "(NEEDED)",
           elfObjectRunpath = Text.concat (bracketed "(RUNPATH)"),

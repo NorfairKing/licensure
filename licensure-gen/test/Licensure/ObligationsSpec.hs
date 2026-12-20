@@ -21,6 +21,34 @@ spec = do
   genValidSpec @OwedPart
   genValidSpec @OwedVendored
   genValidSpec @Overridden
+  genValidSpec @OverriddenWhat
+
+  describe "OverriddenWhat" $
+    -- [check:tag GoldenOverriddenWhat]
+    -- This spells every value, and reads each back.
+    -- Keep it covering every value when the type changes.
+    it "spells everything an override can decide as the key of the override that says it, and reads each back" $
+      pureGoldenStringFile "test_resources/overridden-what.txt" $
+        unlines
+          [ unwords
+              [ concat [show what, ":"],
+                show (encodeJSONViaCodec what),
+                "reads back as",
+                show (eitherDecodeJSONViaCodec (encodeJSONViaCodec what) `asTypeOf` Right what)
+              ]
+          | what <-
+              [ OverriddenWhatLicenses,
+                OverriddenWhatChoice,
+                OverriddenWhatCSources,
+                OverriddenWhatVendored,
+                OverriddenWhatUse,
+                OverriddenWhatForm,
+                OverriddenWhatOpaque,
+                OverriddenWhatObligationsNotice,
+                OverriddenWhatObligationsSource,
+                OverriddenWhatObligationsNetworkSource
+              ]
+          ]
 
   describe "Obligations" $ do
     it "reads back any value it writes" $
@@ -42,7 +70,7 @@ spec = do
                   owedPartChanges = [],
                   owedPartVendored = [OwedVendored "xxHash" [LicenseNameBSD2Clause] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                   owedPartLaterVersions = [],
-                  owedPartOverridden = [Overridden "cSources" Nothing]
+                  owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                 },
               OwedPart
                 { owedPartName = "glibc",
@@ -57,7 +85,7 @@ spec = do
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [],
                   owedPartLaterVersions = [LicenseNameLGPL3Only],
-                  owedPartOverridden = [Overridden "obligations.source" (Just "The source is offered in writing.")]
+                  owedPartOverridden = [Overridden OverriddenWhatObligationsSource (Just "The source is offered in writing.")]
                 },
               OwedPart
                 { owedPartName = "memchr",

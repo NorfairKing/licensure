@@ -9,6 +9,9 @@
 module Licensure.Records.CargoSources
   ( CargoLayout (..),
     CargoFeatures (..),
+    DefaultFeatures (..),
+    nixWords,
+    defaultFeaturesOf,
     cargoFeatureFlags,
     withCrateSources,
   )
@@ -40,26 +43,43 @@ data CargoLayout = CargoLayout
 -- | How a Rust package's build chooses the features of its crates.
 data CargoFeatures = CargoFeatures
   { -- | Its cargoBuildFeatures, which nixpkgs' buildRustPackage sets, as
-    -- words.
-    cargoFeaturesBuildFeatures :: !(Maybe Text),
-    -- | Its cargoBuildNoDefaultFeatures, which nixpkgs' buildRustPackage sets.
-    cargoFeaturesNoDefaultFeatures :: !(Maybe Text),
+    -- words, where it is set.
+    cargoFeaturesBuildFeatures :: !(Maybe [Text]),
+    -- | As its cargoBuildNoDefaultFeatures, which nixpkgs' buildRustPackage
+    -- sets, says.
+    cargoFeaturesDefaultFeatures :: !DefaultFeatures,
     -- | Its cargoExtraArgs, which crane sets, as words.
-    cargoFeaturesExtraArgs :: !(Maybe Text),
+    cargoFeaturesExtraArgs :: ![Text],
     -- | Its cargoBuildFlags, which nixpkgs' buildRustPackage passes to cargo
     -- build, as words.
-    cargoFeaturesBuildFlags :: !(Maybe Text)
+    cargoFeaturesBuildFlags :: ![Text]
   }
+
+-- | Whether a build has cargo build the default features of its crates.
+data DefaultFeatures = DefaultFeaturesBuilt | DefaultFeaturesLeftOut
+
+-- | The words of an attribute of a derivation, where it is set: given, and
+-- not empty, which is how the builder sees false and an empty list.
+nixWords :: Maybe Text -> Maybe [Text]
+nixWords = \case
+  Nothing -> Nothing
+  Just value
+    | Text.null value -> Nothing
+    | otherwise -> Just (Text.words value)
+
+-- | What cargoBuildNoDefaultFeatures says of the default features, from the
+-- attribute of the derivation, which leaves them out wherever it is set:
+-- given, and not empty, which is how the builder sees true.
+defaultFeaturesOf :: Maybe Text -> DefaultFeatures
+defaultFeaturesOf noDefaultFeatures = case nixWords noDefaultFeatures of
+  Nothing -> DefaultFeaturesBuilt
+  Just _ -> DefaultFeaturesLeftOut
 
 -- | The arguments that ask cargo for the features a Rust package's build
 -- builds its crates with, and no others.
 cargoFeatureFlags :: CargoFeatures -> [Text]
 cargoFeatureFlags features =
-  let set :: Maybe Text -> Maybe Text
-      set = \case
-        Just value | not (Text.null value) -> Just value
-        _ -> Nothing
-      fromCargoArgs :: [Text] -> [Text]
+  let fromCargoArgs :: [Text] -> [Text]
       fromCargoArgs = \case
         flag : value : rest | flag `elem` ["--features", "-F"] -> "--features" : value : fromCargoArgs rest
         flag : rest
@@ -70,10 +90,12 @@ cargoFeatureFlags features =
           | otherwise -> fromCargoArgs rest
         [] -> []
    in concat
-        [ [Text.concat ["--features=", Text.intercalate "," (Text.words buildFeatures)] | Just buildFeatures <- [set (cargoFeaturesBuildFeatures features)]],
-          ["--no-default-features" | Just _ <- [set (cargoFeaturesNoDefaultFeatures features)]],
-          maybe [] (fromCargoArgs . Text.words) (cargoFeaturesExtraArgs features),
-          maybe [] (fromCargoArgs . Text.words) (cargoFeaturesBuildFlags features)
+        [ [Text.concat ["--features=", Text.intercalate "," buildFeatures] | Just buildFeatures <- [cargoFeaturesBuildFeatures features]],
+          case cargoFeaturesDefaultFeatures features of
+            DefaultFeaturesBuilt -> []
+            DefaultFeaturesLeftOut -> ["--no-default-features"],
+          fromCargoArgs (cargoFeaturesExtraArgs features),
+          fromCargoArgs (cargoFeaturesBuildFlags features)
         ]
 
 -- | What cargo metadata says, with the store path of the source of each crate

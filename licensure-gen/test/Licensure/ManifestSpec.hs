@@ -11,7 +11,6 @@ import qualified Data.Aeson.Types as JSON
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
-import Data.Text (Text)
 import Licensure
 import Licensure.Fulfilments (VendoredNotice (..), vendoredNoticeCodec)
 import Licensure.Gen ()
@@ -97,7 +96,7 @@ spec = do
         `shouldBe` Left "Error in $.notice: An override can only say that an obligation is not owed, as false; true would change nothing."
 
   describe "actsProblems" $ do
-    let act :: NonEmpty Text -> Act
+    let act :: NonEmpty AudienceName -> Act
         act to =
           Act
             { actRoots = [],

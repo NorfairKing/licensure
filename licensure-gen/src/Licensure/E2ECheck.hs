@@ -87,11 +87,11 @@ spec resultsDir modificationDate = do
 
     it "lists nothing of ours" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
-      [name | part <- parts, name <- owedPartName part : map owedVendoredName (owedPartVendored part), name == "app"] `shouldBe` []
+      [name | part <- parts, name <- unPartName (owedPartName part) : map owedVendoredName (owedPartVendored part), name == "app"] `shouldBe` []
 
     it "says where licensure knows better than nixpkgs" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
-      [map overriddenWhat (owedPartOverridden part) | part <- parts, owedPartName part == "xgcc"] `shouldBe` [["licenses", "vendored", "use"]]
+      [map overriddenWhat (owedPartOverridden part) | part <- parts, owedPartName part == "xgcc"] `shouldBe` [[OverriddenWhatLicenses, OverriddenWhatVendored, OverriddenWhatUse]]
 
   it "finds what the program a wrapper script runs loads and compiles in, as though that program were distributed" $ do
     parts <- obligationsAt [relfile|wrapper/obligations.json|]

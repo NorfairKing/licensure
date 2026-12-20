@@ -13,6 +13,10 @@ module Licensure.Run
     writeObligations,
     runFulfil,
     LicensureFailure (..),
+    renderLicensureFailure,
+    ClosureProblem (..),
+    closureProblems,
+    renderClosureProblem,
     StoreScan (..),
     gatherOweInputs,
     withSourceSubdirs,
@@ -48,12 +52,13 @@ import Licensure.Derivation (Derivation (..), derivationFrom, generatedOutputs, 
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Ghc
-import Licensure.Loader (renderLoadProblem)
+import Licensure.Loader (LoadProblem, renderLoadProblem)
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Scan
+import Licensure.SourcePath
 import Licensure.Unpack
 import Path
 import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
@@ -75,7 +80,7 @@ runLicensure = do
   setLocaleEncoding utf8
   hSetEncoding stdout utf8
   hSetEncoding stderr utf8
-  handle (\(LicensureFailure message) -> die message) $
+  handle (die . renderLicensureFailure) $
     getInstructions >>= \case
       InstructionsObligations settings -> runObligations settings
       InstructionsFulfil settings -> runFulfil settings
@@ -83,12 +88,61 @@ runLicensure = do
       InstructionsExtract settings -> runExtract settings
       InstructionsGenerated settings -> runGenerated settings
 
--- | Why licensure stops, worded for the person who ran it.
--- It is printed as is, without a backtrace, and licensure exits with failure.
-newtype LicensureFailure = LicensureFailure String
-  deriving (Show, Eq)
+-- | Why licensure stops: the problems a stage found, or what it could not
+-- read.
+-- It is rendered for the person who ran it only when licensure stops, and
+-- printed as is, without a backtrace.
+data LicensureFailure
+  = LicensureFailureClosure ![ClosureProblem]
+  | LicensureFailureOwe ![OweProblem]
+  | LicensureFailureFulfil ![FulfilProblem]
+  | -- | What was to be read, the file, and what aeson said about it.
+    LicensureFailureUnparseable !String !(Path Abs File) !String
+  | LicensureFailureNotADirectory !StorePath
+  | LicensureFailureNotAFile !StorePath
+  | LicensureFailureNotADerivation !StorePath
+  | LicensureFailureNotUtf8 !(Path Abs File)
+  | LicensureFailureUnreadableUnit !(Path Abs File) !UnitError
+  deriving (Show)
 
 instance Exception LicensureFailure
+
+renderLicensureFailure :: LicensureFailure -> String
+renderLicensureFailure = \case
+  LicensureFailureClosure problems -> unlines (map renderClosureProblem problems)
+  LicensureFailureOwe problems -> unlines (map renderOweProblem problems)
+  LicensureFailureFulfil problems -> unlines (map renderFulfilProblem problems)
+  LicensureFailureUnparseable what file err -> unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]
+  LicensureFailureNotADirectory path -> unwords ["Not a directory:", Text.unpack (unStorePath path)]
+  LicensureFailureNotAFile path -> unwords ["Not a file:", Text.unpack (unStorePath path)]
+  LicensureFailureNotADerivation path -> unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]
+  LicensureFailureNotUtf8 file -> unwords [fromAbsFile file, "is not UTF-8."]
+  LicensureFailureUnreadableUnit file (UnitErrorUnparseable errors) -> unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]
+
+-- | What the first stage finds wrong with the runtime closure, as the dynamic
+-- loader sees it, before it works out what is owed.
+data ClosureProblem
+  = ClosureProblemLoad !LoadProblem
+  | -- | A library the system is said to provide, by soname, that nothing
+    -- needs from it.
+    ClosureProblemSystemLibraryUnneeded !Text
+  deriving (Show, Eq)
+
+-- | What is wrong with the runtime closure that a scan of it found: what the
+-- dynamic loader cannot load, and the libraries the manifest says the system
+-- provides that nothing needs.
+closureProblems :: Manifest -> ClosureScan -> [ClosureProblem]
+closureProblems manifest closureScan =
+  map ClosureProblemLoad (closureScanProblems closureScan)
+    ++ [ ClosureProblemSystemLibraryUnneeded name
+       | name <- Map.keys (manifestSystemLibraries manifest),
+         not (Set.member name (closureScanUsedSystemLibraries closureScan))
+       ]
+
+renderClosureProblem :: ClosureProblem -> String
+renderClosureProblem = \case
+  ClosureProblemLoad problem -> renderLoadProblem problem
+  ClosureProblemSystemLibraryUnneeded name -> concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
 
 -- It scans the store, which only the checks of nix/e2e have, and which they
 -- cover; what it writes is tested through writeObligations.
@@ -110,14 +164,9 @@ runObligations settings = do
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
-  let systemLibraryProblems =
-        [ concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
-        | name <- Map.keys (manifestSystemLibraries manifest),
-          not (Set.member name (closureScanUsedSystemLibraries closureScan))
-        ]
-  case map renderLoadProblem (closureScanProblems closureScan) ++ systemLibraryProblems of
+  case closureProblems manifest closureScan of
     [] -> pure ()
-    problems -> throwIO (LicensureFailure (unlines problems))
+    problems -> throwIO (LicensureFailureClosure problems)
   writeObligations
     manifest
     (obligationsSettingsSourcesDir settings)
@@ -167,7 +216,7 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
     pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated)
   case obligationsOf views of
-    Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
+    Left problems -> throwIO (LicensureFailureOwe problems)
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
@@ -203,7 +252,7 @@ runGenerated settings = do
   let readDerivation :: StorePath -> IO Derivation
       readDerivation path = do
         text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
-        maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
+        maybe (throwIO (LicensureFailureNotADerivation path)) pure (parseTerm text >>= derivationFrom)
   -- Read each derivation given together with the derivations it is built
   -- with, because telling whether it is made of modules needs those.
   -- Walk on into the inputs only of those that are made of modules.
@@ -226,24 +275,24 @@ runFulfil settings = do
   fulfilments <- readJSONFile "fulfilments" (fulfilSettingsFulfilmentsFile settings)
   inputs <- gatherFulfilInputs obligations fulfilments (fulfilSettingsSourcesDir settings)
   case fulfil obligations fulfilments inputs of
-    Left problems -> throwIO (LicensureFailure (unlines (map renderFulfilProblem problems)))
+    Left problems -> throwIO (LicensureFailureFulfil problems)
     Right licenses -> LB.writeFile (fromAbsFile (fulfilSettingsOutFile settings)) (encodeJSONViaCodec licenses)
 
 readJSONFile :: (HasCodec a) => String -> Path Abs File -> IO a
 readJSONFile what file = do
   contents <- LB.readFile (fromAbsFile file)
   case eitherDecodeJSONViaCodec contents of
-    Left err -> throwIO (LicensureFailure (unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]))
+    Left err -> throwIO (LicensureFailureUnparseable what file err)
     Right value -> pure value
 
 storePathDir :: StorePath -> IO (Path Abs Dir)
 storePathDir path = case parseAbsDir (Text.unpack (unStorePath path)) of
-  Nothing -> throwIO (LicensureFailure (unwords ["Not a directory:", Text.unpack (unStorePath path)]))
+  Nothing -> throwIO (LicensureFailureNotADirectory path)
   Just dir -> pure dir
 
 storePathFile :: StorePath -> IO (Path Abs File)
 storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
-  Nothing -> throwIO (LicensureFailure (unwords ["Not a file:", Text.unpack (unStorePath path)]))
+  Nothing -> throwIO (LicensureFailureNotAFile path)
   Just file -> pure file
 
 readStorePaths :: Path Abs File -> IO [StorePath]
@@ -255,7 +304,7 @@ readUtf8File :: Path Abs File -> IO Text
 readUtf8File file = do
   contents <- SB.readFile (fromAbsFile file)
   case TE.decodeUtf8' contents of
-    Left _ -> throwIO (LicensureFailure (unwords [fromAbsFile file, "is not UTF-8."]))
+    Left _ -> throwIO (LicensureFailureNotUtf8 file)
     Right text -> pure text
 
 -- | What licensure knows of the boot libraries of a GHC: from its package
@@ -295,8 +344,8 @@ readBoot packages ghc = do
       }
 
 -- | Directories by their names, as store paths.
-byDirName :: [Path Abs Dir] -> Map.Map Text StorePath
-byDirName dirs = Map.fromList [(Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
+byDirName :: [Path Abs Dir] -> Map.Map PartName StorePath
+byDirName dirs = Map.fromList [(PartName (Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir)))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
 
 -- | The units of a package database.
 readUnits :: Path Abs Dir -> IO [Unit]
@@ -308,17 +357,17 @@ readUnits dir =
       forM [file | file <- files, fileExtension file == Just ".conf"] $ \file -> do
         contents <- SB.readFile (fromAbsFile file)
         case parseUnit contents of
-          Left (UnitErrorUnparseable errors) -> throwIO (LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]))
+          Left err -> throwIO (LicensureFailureUnreadableUnit file err)
           Right unit -> pure unit
 
 -- | The units each Haskell package depends on directly, as its libraries'
 -- package databases say, and, for a package that is distributed or ours, as
 -- well as Cabal says any of its components does.
-readDirectUnits :: Manifest -> IO (Map.Map Text (Set Text))
+readDirectUnits :: Manifest -> IO (Map.Map PackageKey (Set UnitId))
 readDirectUnits manifest = do
   fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
-    ids <- Text.lines <$> readUtf8File file
+    ids <- map UnitId . Text.lines <$> readUtf8File file
     pure (haskellUnitsKey units, Set.fromList ids)
   fromDatabases <- forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
     units <- fmap concat $ forM (packageOutputs package) $ \output -> do
@@ -446,10 +495,10 @@ mayHoldForeignFiles sourcesDir crate = case metadataPackageSource crate of
   Just source -> sourceRoot sourcesDir source >>= maybe (pure True) (fmap (not . null) . allForeignFiles)
 
 -- | Every file under a root of a kind that is compiled or included.
-allForeignFiles :: Path Abs Dir -> IO [Text]
+allForeignFiles :: Path Abs Dir -> IO [SourcePath]
 allForeignFiles root = do
   (_, files) <- listDirRecur root
-  pure (Set.toAscList (Set.fromList [Text.pack (fromRelFile relFile) | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]))
+  pure (Set.toAscList (Set.fromList [SourcePath (Text.pack (fromRelFile relFile)) | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]))
 
 -- | The foreign files of the Haskell package whose source is at the given
 -- root, from its one cabal file: what it compiles, every file of a kind C
@@ -469,23 +518,30 @@ readForeignSource components root = do
         Just foreignCode -> ForeignSourceFiles <$> foreignFiles root foreignCode
     several -> pure (ForeignSourceSeveralCabalFiles [Text.pack (toFilePath (filename file)) | file <- several])
 
-foreignFiles :: Path Abs Dir -> CabalForeign -> IO [Text]
+-- | How deep into a directory its foreign files are looked for: everything
+-- under it, as for an include directory, or only what is beside a source in
+-- it.
+data Depth = DepthUnder | DepthBeside
+
+foreignFiles :: Path Abs Dir -> CabalForeign -> IO [SourcePath]
 foreignFiles root foreignCode = do
-  let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
-      filesIn recursive dir = do
+  let filesIn :: Depth -> Path Rel Dir -> IO [Path Rel File]
+      filesIn depth dir = do
         let absDir = root </> dir
-        listed <- whereThere (if recursive then listDirRecur absDir else listDir absDir)
+        listed <- whereThere $ case depth of
+          DepthUnder -> listDirRecur absDir
+          DepthBeside -> listDir absDir
         pure [relFile | Just (_, files) <- [listed], file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
   let existing :: Path Rel File -> IO [Path Rel File]
       existing file = do
         exists <- doesFileExist (root </> file)
         pure [file | exists]
   let sources = cabalForeignSources foreignCode
-  beside <- concat <$> mapM (filesIn False . parent) sources
-  underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
+  beside <- concat <$> mapM (filesIn DepthBeside . parent) sources
+  underIncludeDirs <- concat <$> mapM (filesIn DepthUnder) (cabalForeignIncludeDirs foreignCode)
   headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
   found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
-  pure (map (Text.pack . fromRelFile) (Set.toAscList found))
+  pure (map (SourcePath . Text.pack . fromRelFile) (Set.toAscList found))
 
 -- | The given files of a source and every file they include, transitively,
 -- by a quoted path relative to the including file, which is where a C
@@ -538,7 +594,7 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
       namedFilesOf part =
         let fulfilment = fulfilmentOf part
          in concat
-              [ [file | Just files <- [fulfilmentLicenseFiles fulfilment], path <- files, isBelowRoot path, Just file <- [parseRelFile (Text.unpack path)]],
+              [ [file | Just files <- [fulfilmentLicenseFiles fulfilment], path <- map unSourcePath files, isBelowRoot path, Just file <- [parseRelFile (Text.unpack path)]],
                 concat
                   [ vendoredFulfilmentLicenseFiles vendored ++ vendoredFulfilmentNoticeFiles vendored
                   | vendored <- Map.elems (fulfilmentVendored fulfilment)
@@ -549,7 +605,7 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
   let rootNamesOf :: OwedPart -> Set Text
       rootNamesOf part =
         let fulfilment = fulfilmentOf part
-         in Set.fromList (concat (maybeToList (fulfilmentLicenseFiles fulfilment)) ++ fulfilmentExcludedLicenseFiles fulfilment)
+         in Set.fromList (map unSourcePath (concat (maybeToList (fulfilmentLicenseFiles fulfilment)) ++ fulfilmentExcludedLicenseFiles fulfilment))
   let sourcesByPath = Map.fromListWith (<>) [(source, (namedFilesOf part, rootNamesOf part)) | part <- unObligations obligations, Just source <- [owedPartSource part]]
   sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, (fulfilmentFiles, rootNames)) -> do
     mRoot <- sourceRoot sourcesDir source

@@ -23,17 +23,17 @@ OweProblemUnlicensed: ScopeAct
 OweProblemUnknownPath: ScopeAct
 OweProblemUnparseableCabalFile: ScopeAct
 OweProblemUnclassifiedCSources: ScopeAct
-OweProblemCSourcesWithoutC: ScopePart "a"
+OweProblemCSourcesWithoutC: ScopePart (PartName {unPartName = "a"})
 OweProblemStale: ScopeEveryAct
-OweProblemStaleCSources: ScopeOverride "a"
+OweProblemStaleCSources: ScopeOverride (PartName {unPartName = "a"})
 OweProblemDuplicateName: ScopeAct
 OweProblemDuplicateName: ScopeAct
 OweProblemDuplicateName: ScopeAct
 OweProblemDuplicateName: ScopeAct
-OweProblemUseUnneeded: ScopeOverride "a"
-OweProblemUseUnneeded: ScopeOverride "a"
-OweProblemUseUnneeded: ScopeOverride "a"
-OweProblemUseUnneeded: ScopeOverride "a"
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
 OweProblemOpaqueUnneeded: ScopeEveryAct
 OweProblemUnused: ScopeAct
 OweProblemUndecided: ScopeAct
@@ -45,16 +45,16 @@ OweProblemNoForeignSource: ScopeAct
 OweProblemNoCabalFile: ScopeAct
 OweProblemSeveralCabalFiles: ScopeAct
 OweProblemCSourcesOverlap: ScopeAct
-OweProblemCSourcesUnmatched: ScopePart "a"
+OweProblemCSourcesUnmatched: ScopePart (PartName {unPartName = "a"})
 OweProblemVendoredUndeclared: ScopeAct
-OweProblemStaleVendored: ScopeOverride "a"
+OweProblemStaleVendored: ScopeOverride (PartName {unPartName = "a"})
 OweProblemNoChoiceAccepted: ScopeAct
 OweProblemNoChoiceAccepted: ScopeAct
 OweProblemNotAChoice: ScopeAct
-OweProblemChoiceUnneeded: ScopePart "a"
+OweProblemChoiceUnneeded: ScopePart (PartName {unPartName = "a"})
 OweProblemOurPathUnneeded: ScopeEveryAct
 OweProblemCopyrightHeldUnneeded: ScopeEveryAct
-OweProblemFormUnneeded: ScopePart "a"
-OweProblemNotForExtraPart: ScopeOverride "a"
+OweProblemFormUnneeded: ScopePart (PartName {unPartName = "a"})
+OweProblemNotForExtraPart: ScopeOverride (PartName {unPartName = "a"})
 OweProblemActsDiffer: ScopeAct
 OweProblemInAct: ScopeAct

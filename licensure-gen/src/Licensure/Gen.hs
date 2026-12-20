@@ -17,9 +17,11 @@ import Licensure.Changes
 import Licensure.Fulfilments
 import Licensure.License hiding (Act)
 import qualified Licensure.License as License
+import Licensure.Literals ()
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
+import Licensure.SourcePath (ChangedPath, SourcePath)
 import Licensure.Unpack (Extraction (..))
 import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
@@ -58,6 +60,34 @@ instance GenValid VendoredPart where
 instance GenValid Section where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid PartName where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid Version where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid PackageKey where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid ActName where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid AudienceName where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+-- | Uses the default generator, which filters by validity, because a path
+-- that is absolute or goes up is invalid.
+instance GenValid SourcePath
+
+-- | Uses the default generator, which filters by validity, because the name
+-- of an output with a slash in it is invalid.
+instance GenValid ChangedPath
 
 -- | Uses the default generator, which filters by validity, because an other
 -- license spelled like a known one is invalid.
@@ -225,6 +255,10 @@ instance GenValid OwedVendored where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Overridden where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid OverriddenWhat where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

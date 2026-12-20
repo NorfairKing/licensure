@@ -8,6 +8,8 @@
 -- [ref:Changes]
 module Licensure.Records.LateChanges
   ( InstalledFile (..),
+    InstalledPath (..),
+    renderInstalledPath,
     lateChanges,
     readInstalledFiles,
   )
@@ -30,9 +32,22 @@ import System.IO (IOMode (ReadMode), withBinaryFile)
 data InstalledFile = InstalledFile
   { -- | Where it is, as the output that holds it and the path inside that,
     -- such as $out/bin/hello.
-    installedFilePath :: !Text,
+    installedFilePath :: !InstalledPath,
     installedFileContents :: !SB.ByteString
   }
+
+-- | Where a file a package installs is: the name of the output that holds it,
+-- and its path inside that output, unless the output is the file.
+data InstalledPath = InstalledPath
+  { installedPathOutput :: !Text,
+    installedPathFile :: !(Maybe Text)
+  }
+
+-- | As a record of changes names it, such as $out/bin/hello.
+renderInstalledPath :: InstalledPath -> Text
+renderInstalledPath installed = case installedPathFile installed of
+  Nothing -> Text.concat ["$", installedPathOutput installed]
+  Just path -> Text.concat ["$", installedPathOutput installed, "/", path]
 
 -- | The record of what was edited after the build in what a package installs,
 -- given its store directory: every script that names a path in it, with a
@@ -43,7 +58,7 @@ data InstalledFile = InstalledFile
 lateChanges :: StoreDir -> [InstalledFile] -> (Record, [SB.ByteString])
 lateChanges storeDir files =
   let edited = [file | file <- files, "#!" `SB.isPrefixOf` installedFileContents file, storeDirPrefix storeDir `SB.isInfixOf` installedFileContents file]
-      paths = map installedFilePath edited
+      paths = map (renderInstalledPath . installedFilePath) edited
    in ( Record
           { recordPatches = Just [],
             recordFiles =
@@ -69,7 +84,7 @@ addedDiff storeDir file =
         diffSideLines = noLines
       }
     DiffSide
-      { diffSideLabel = Text.concat ["b/", installedFilePath file],
+      { diffSideLabel = Text.concat ["b/", renderInstalledPath (installedFilePath file)],
         diffSideLines = diffLines (withoutStoreHashes storeDir (installedFileContents file))
       }
 
@@ -93,14 +108,22 @@ readInstalledFiles outputName output = do
           relative <- stripProperPrefix asDir file >>= rawFilePath . fromRelFile >>= nameOf
           pure
             InstalledFile
-              { installedFilePath = Text.concat ["$", outputName, "/", relative],
+              { installedFilePath =
+                  InstalledPath
+                    { installedPathOutput = outputName,
+                      installedPathFile = Just relative
+                    },
                 installedFileContents = contents
               }
     else do
       script <- readScript output
       pure
         [ InstalledFile
-            { installedFilePath = Text.concat ["$", outputName],
+            { installedFilePath =
+                InstalledPath
+                  { installedPathOutput = outputName,
+                    installedPathFile = Nothing
+                  },
               installedFileContents = contents
             }
         | Just contents <- [script]

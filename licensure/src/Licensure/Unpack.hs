@@ -27,13 +27,14 @@ import Control.Monad (filterM, forM, forM_, void, when)
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
-import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity (Validity)
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.Cabal (resolveInclude)
 import Licensure.Manifest
+import Licensure.Name (PackageKey, PartName)
+import Licensure.SourcePath (SourcePath (..))
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
@@ -58,7 +59,7 @@ data Depth
 -- package that can be a part, to unpack at its top.
 -- A package can be a part when it was found as code, is in the runtime
 -- closure, or an override says it is used.
-sourcesToUnpack :: Set Text -> Set StorePath -> Set Text -> [Package] -> Unpacking
+sourcesToUnpack :: Set PackageKey -> Set StorePath -> Set PartName -> [Package] -> Unpacking
 sourcesToUnpack codeKeys closure used packages =
   let isPart :: Package -> Bool
       isPart package =
@@ -162,7 +163,7 @@ linkSources sourcesDir outDir = do
 -- | Files inside a source that a fulfilment names, to unpack as well.
 data Extraction = Extraction
   { extractionSource :: !StorePath,
-    extractionFiles :: ![Text]
+    extractionFiles :: ![SourcePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -219,7 +220,6 @@ extractNamedFiles outDir extractions =
             then runProcess (proc "unzip" (["-q", "-n", path] ++ map toFilePath files ++ ["-d", toFilePath dest]))
             else runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ map (\file -> concat ["*/", toFilePath file]) files))
 
--- | What a fulfilment names that is a file inside a source: not a directory,
--- nor a path that leaves it.
-namedFiles :: [Text] -> [Path Rel File]
-namedFiles = mapMaybe (parseRelFile . Text.unpack)
+-- | What a fulfilment names that is a file inside a source, not a directory.
+namedFiles :: [SourcePath] -> [Path Rel File]
+namedFiles = mapMaybe (parseRelFile . Text.unpack . unSourcePath)

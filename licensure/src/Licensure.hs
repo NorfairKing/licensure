@@ -18,6 +18,7 @@ module Licensure
     ChangesDate (..),
     VendoredPart (..),
     module Licensure.LicenseName,
+    module Licensure.Name,
     module Licensure.LicenseExpression,
     ReadLicensesError (..),
     renderReadLicensesError,
@@ -36,6 +37,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.LicenseExpression
 import Licensure.LicenseName
+import Licensure.Name
 import Path
 
 -- | The parts of each section, sorted by name and then version.
@@ -113,8 +115,8 @@ parseSection = \case
   _ -> Nothing
 
 data Part = Part
-  { partName :: !Text,
-    partVersion :: !Text,
+  { partName :: !PartName,
+    partVersion :: !Version,
     partLicenses :: ![LicenseName],
     -- | Its notice: the license files of its source, or a text a fulfilment
     -- gives for it.

@@ -16,6 +16,7 @@ import qualified Data.Set as Set
 import Licensure
 import Licensure.Fulfilments
 import Licensure.License.Obligation
+import Licensure.Literals ()
 import Licensure.Manifest
 import Licensure.Policy
 import Licensure.Run (StoreScan (..), readStorePaths)

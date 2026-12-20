@@ -53,6 +53,7 @@ library
       Licensure.Licenses
       Licensure.Loader
       Licensure.Manifest
+      Licensure.Name
       Licensure.Obligation
       Licensure.Obligations
       Licensure.OptParse
@@ -60,6 +61,7 @@ library
       Licensure.Policy
       Licensure.Run
       Licensure.Scan
+      Licensure.SourcePath
       Licensure.Unpack
   other-modules:
       Paths_licensure

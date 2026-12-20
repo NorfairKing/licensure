@@ -18,12 +18,15 @@ import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.License (Form (..), Obligation (..), Shown (..), Sourced (..))
+import Licensure.Loader (LoadProblem (..))
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Policy (Delivery (..))
 import Licensure.Run
+import Licensure.Scan (ClosureScan (..))
+import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
 import Path.IO (createFileLink, ensureDir)
@@ -31,7 +34,38 @@ import Test.Syd
 import Test.Syd.Path
 
 spec :: Spec
-spec =
+spec = do
+  describe "renderLicensureFailure" $
+    it "says what the problems of the runtime closure are, one a line, and what is not a derivation" $
+      map
+        renderLicensureFailure
+        [ LicensureFailureClosure [ClosureProblemSystemLibraryUnneeded "libcuda.so.1", ClosureProblemLoad (LoadProblemNotLoadable [absfile|/nix/store/h-a/lib/liba.so|])],
+          LicensureFailureNotADerivation (StorePath "/nix/store/h-a.drv")
+        ]
+        `shouldBe` [ unlines
+                       [ "systemLibraries.\"libcuda.so.1\": nothing needs it from outside the search path of the dynamic loader any more, so it can go.",
+                         "/nix/store/h-a/lib/liba.so is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load."
+                       ],
+                     "/nix/store/h-a.drv is not a derivation licensure can read."
+                   ]
+
+  describe "closureProblems" $
+    it "finds what the dynamic loader cannot load, and the system libraries nothing needs from the system" $
+      closureProblems
+        emptyManifest {manifestSystemLibraries = Map.fromList [("libGL.so.1", "The system provides its driver."), ("libcuda.so.1", "The system provides its driver.")]}
+        ClosureScan
+          { closureScanLoads = Map.empty,
+            closureScanShared = Set.empty,
+            closureScanStatic = Set.empty,
+            closureScanObject = Set.empty,
+            closureScanScripts = Set.empty,
+            closureScanUsedSystemLibraries = Set.singleton "libGL.so.1",
+            closureScanProblems = [LoadProblemNotLoadable [absfile|/nix/store/h-a/lib/liba.so|]]
+          }
+        `shouldBe` [ ClosureProblemLoad (LoadProblemNotLoadable [absfile|/nix/store/h-a/lib/liba.so|]),
+                     ClosureProblemSystemLibraryUnneeded "libcuda.so.1"
+                   ]
+
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $ do
       it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source, and which of the records of how their sources change list a changed file" $ \tmp -> do
@@ -82,8 +116,8 @@ spec =
         let package :: Text -> Text -> Package
             package name src =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -138,7 +172,7 @@ spec =
               oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
               oweInputsForeignSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (map SourcePath (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"]))),
                     (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),
@@ -216,7 +250,7 @@ spec =
               oweInputsStatic = Set.empty,
               oweInputsObject = Set.empty,
               oweInputsScripts = Set.empty,
-              oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (Text.append "csrc/" . Text.pack) names)),
+              oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (SourcePath . Text.append "csrc/" . Text.pack) names)),
               oweInputsRootFiles = Map.singleton source [],
               oweInputsChanged = Map.empty
             }
@@ -231,8 +265,8 @@ spec =
         let package :: Text -> Maybe Text -> Package
             package name subdir =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -291,8 +325,8 @@ spec =
         let package :: Text -> [StorePath] -> Package
             package name changes =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -364,7 +398,7 @@ spec =
         let part :: Text -> Text -> OwedPart
             part name src =
               OwedPart
-                { owedPartName = name,
+                { owedPartName = PartName name,
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
                   owedPartForm = FormObject,
@@ -470,8 +504,8 @@ spec =
         let cPackage :: Text -> Package
             cPackage name =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -544,7 +578,7 @@ spec =
               storeScanScripts = storePaths ["shared"]
             }
         written <- LB.readFile (fromAbsFile outFile)
-        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
+        let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
@@ -630,7 +664,7 @@ spec =
             crate crateId license kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just license,
                   metadataPackageTargetKinds = kinds,
@@ -701,7 +735,7 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n")
+          `shouldThrow` ((== "scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c\n") . renderLicensureFailure)
 
       it "asks how the crates that only a build script depends on are used, where their sources hold foreign files, and those whose sources it cannot look in" $ \tmp -> do
         let sourcesDir = tmp </> [reldir|sources|]
@@ -728,7 +762,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -807,15 +841,15 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` ( ==
-                            LicensureFailure
-                              ( unlines
-                                  [ "lua-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
-                                    "cc: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
-                                    "unresolved-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
-                                    "missing-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why."
-                                  ]
-                              )
+          `shouldThrow` ( (==)
+                            ( unlines
+                                [ "lua-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
+                                  "cc: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
+                                  "unresolved-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.",
+                                  "missing-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why."
+                                ]
+                            )
+                            . renderLicensureFailure
                         )
 
       it "lists a crate that only a build script depends on as an entry says it is used" $ \tmp -> do
@@ -840,7 +874,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -951,7 +985,7 @@ spec =
                             }
                         ],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                      owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles Lua in.")]
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
@@ -993,7 +1027,7 @@ spec =
             crate crateId kinds dir =
               MetadataPackage
                 { metadataPackageId = crateId,
-                  metadataPackageName = crateId,
+                  metadataPackageName = PartName crateId,
                   metadataPackageVersion = "1",
                   metadataPackageLicense = Just "MIT",
                   metadataPackageTargetKinds = kinds,
@@ -1127,7 +1161,7 @@ spec =
                             }
                         ],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                      owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles Lua in.")]
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
@@ -1157,7 +1191,7 @@ spec =
                       owedPartChanges = [],
                       owedPartVendored = [],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "vendored" (Just "It holds nothing else.")]
+                      owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
                     }
                 ]
             )
@@ -1217,8 +1251,8 @@ spec =
         let package :: Text -> PackageKind -> [Path Abs Dir] -> Package
             package name kind outputs =
               Package
-                { packageKey = name,
-                  packageName = name,
+                { packageKey = PackageKey name,
+                  packageName = PartName name,
                   packageLinksAgainst = [],
                   packagePropagates = [],
                   packageCompiledInWith = [],
@@ -1290,10 +1324,10 @@ spec =
           closure
           scan
         written <- LB.readFile (fromAbsFile outFile)
-        let bootPart :: Text -> Path Rel Dir -> OwedPart
+        let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
               OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
-        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
+        let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
@@ -1422,7 +1456,7 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure "program: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: program.c\n")
+          `shouldThrow` ((== "program: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: program.c\n") . renderLicensureFailure)
 
       it "fails on a GHC whose package database is not at an absolute path" $ \tmp -> do
         let manifest =
@@ -1437,7 +1471,7 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure "Not a directory: relative")
+          `shouldThrow` ((== "Not a directory: relative") . renderLicensureFailure)
 
       it "fails on a unit of GHC's package database it cannot read" $ \tmp -> do
         let boot = tmp </> [reldir|store/h-ghc-boot|]
@@ -1456,7 +1490,7 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile confFile, ":"], ".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n\n"]))
+          `shouldThrow` ((== unwords ["Could not read the unit in", concat [fromAbsFile confFile, ":"], ".:1:10: \nunexpected \"n\"\nexpecting white space, \"\\\"\" or version digit (integral without leading zeroes)\n\n"]) . renderLicensureFailure)
 
       it "fails on cargo metadata that is not at an absolute path" $ \tmp -> do
         let manifest =
@@ -1471,7 +1505,7 @@ spec =
           (tmp </> [relfile|obligations.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure "Not a file: relative")
+          `shouldThrow` ((== "Not a file: relative") . renderLicensureFailure)
 
       it "fails on a problem of an act, in the runtime closure of that act alone" $ \tmp -> do
         let closureFile = tmp </> [relfile|closure|]
@@ -1497,7 +1531,7 @@ spec =
           (tmp </> [relfile|out.json|])
           closure
           scan
-          `shouldThrow` (== LicensureFailure "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.\n")
+          `shouldThrow` ((== "unknown: /nix/store/h-unknown-1 is in the runtime closure of what is distributed, but is not an output of any package found, so add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, or, where no package of nixpkgs is it, say what it is in extraParts, by its name and version, or, if it is a file of our own, add it to ours.paths.\n") . renderLicensureFailure)
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
@@ -1569,14 +1603,14 @@ spec =
               fulfilSettingsSourcesDir = tmp,
               fulfilSettingsOutFile = tmp </> [relfile|licenses.json|]
             }
-          `shouldThrow` (== LicensureFailure "s: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its entry.\n")
+          `shouldThrow` ((== "s: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its entry.\n") . renderLicensureFailure)
 
     describe "readJSONFile" $
       it "fails on a file it cannot parse, naming what it holds" $ \tmp -> do
         let manifestFile = tmp </> [relfile|manifest.json|]
         SB.writeFile (fromAbsFile manifestFile) "{}"
         (readJSONFile "manifest" manifestFile :: IO Manifest)
-          `shouldThrow` (== LicensureFailure (unwords ["Could not parse the manifest in", concat [fromAbsFile manifestFile, ":"], "Error in $: key \"policy\" not found"]))
+          `shouldThrow` ((== unwords ["Could not parse the manifest in", concat [fromAbsFile manifestFile, ":"], "Error in $: key \"policy\" not found"]) . renderLicensureFailure)
 
     describe "readStorePaths" $ do
       it "reads one store path per line as UTF-8, whatever the locale" $ \tmp -> do
@@ -1587,7 +1621,7 @@ spec =
       it "fails on a file that is not UTF-8, naming it" $ \tmp -> do
         let file = tmp </> [relfile|paths|]
         SB.writeFile (fromAbsFile file) "/nix/store/a-\255\n"
-        readStorePaths file `shouldThrow` (== LicensureFailure (unwords [fromAbsFile file, "is not UTF-8."]))
+        readStorePaths file `shouldThrow` ((== unwords [fromAbsFile file, "is not UTF-8."]) . renderLicensureFailure)
 
     describe "readFileIfExists" $ do
       it "reads a file, and takes what is not there or is a directory for no file" $ \tmp -> do

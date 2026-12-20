@@ -18,7 +18,7 @@ spec = do
       crate crateId name license kinds source =
         MetadataPackage
           { metadataPackageId = crateId,
-            metadataPackageName = name,
+            metadataPackageName = PartName name,
             metadataPackageVersion = "1",
             metadataPackageLicense = license,
             metadataPackageTargetKinds = kinds,
@@ -178,8 +178,8 @@ spec = do
     let crateOf :: Text -> [Expression LicenseName] -> Package
         crateOf crateId licenses =
           Package
-            { packageKey = Text.concat ["crate:/drv/rust:", crateId],
-              packageName = crateId,
+            { packageKey = PackageKey (Text.concat ["crate:/drv/rust:", crateId]),
+              packageName = PartName crateId,
               packageVersion = "1",
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/nix/store/h-", crateId])),
