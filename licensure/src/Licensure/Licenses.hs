@@ -118,9 +118,6 @@ exceptionFor = \case
   ExceptionNameGCC31 -> gccException31
   ExceptionNameLLVM -> llvmException
 
--- [check:ref GoldenLicenseObligations]
-{-# ANN licenseUnder ("DisableMutations" :: String) #-}
-
 -- | What a license says: what licensure knows it says, or else what the
 -- policy declares it asks, or else that it permits nothing, because nobody
 -- has read it.
@@ -136,9 +133,6 @@ licenseUnder policy name = case licenseFor name of
           licenseWholeGrants = [],
           licenseVersions = []
         }
-
--- [check:ref GoldenLicenseObligations]
-{-# ANN declaredLicense ("DisableMutations" :: String) #-}
 
 -- | A license the policy declares: it permits every act and every whole, and
 -- asks at most that its notice is shown.
@@ -168,9 +162,6 @@ data Refusal = Refusal
   }
   deriving (Show, Eq)
 
--- [check:ref GoldenLicenseRefusals]
-{-# ANN combinationRefusal ("DisableMutations" :: String) #-}
-
 -- | Why code under one license, in a form, may not be part of a whole offered
 -- under another, if it may not.
 -- It may be when some version it may be used under is a version the whole
@@ -194,9 +185,6 @@ ownVersions :: Policy -> LicenseName -> [LicenseName]
 ownVersions policy name =
   let license = licenseUnder policy name
    in name : filter (sameTerms license . licenseUnder policy) (licenseVersions license)
-
--- [check:ref GoldenLicenseRefusals]
-{-# ANN refusalAmong ("DisableMutations" :: String) #-}
 
 -- | Why code under one license, in a form, may not be part of a whole offered
 -- under another, taking each license to be usable under the versions given.
