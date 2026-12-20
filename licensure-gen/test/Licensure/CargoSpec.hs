@@ -1,4 +1,5 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.CargoSpec (spec) where
 
@@ -9,11 +10,18 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
 import Licensure.Cargo
+import Licensure.Gen ()
 import Licensure.Manifest
 import Test.Syd
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  genValidSpec @MetadataDep
+  genValidSpec @MetadataNode
+  genValidSpec @MetadataPackage
+  genValidSpec @Metadata
+
   let crate :: Text -> Text -> Maybe Text -> [[Text]] -> Maybe StorePath -> MetadataPackage
       crate crateId name license kinds source =
         MetadataPackage
@@ -30,6 +38,21 @@ spec = do
       vendored crateId = (crate crateId crateId (Just "MIT") [["lib"]] (Just (StorePath (Text.concat ["/nix/store/h-", crateId])))) {metadataPackageOrigin = registry}
   let node :: Text -> [(Text, [Maybe Text])] -> MetadataNode
       node crateId deps = MetadataNode crateId [MetadataDep dep kinds | (dep, kinds) <- deps]
+
+  describe "MetadataDep" $
+    it "reads back any value it writes" $
+      forAllValid $ \dep ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec dep) `shouldBe` Right (dep :: MetadataDep)
+
+  describe "MetadataNode" $
+    it "reads back any value it writes" $
+      forAllValid $ \metadataNode ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec metadataNode) `shouldBe` Right (metadataNode :: MetadataNode)
+
+  describe "MetadataPackage" $
+    it "reads back any value it writes" $
+      forAllValid $ \package ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec package) `shouldBe` Right (package :: MetadataPackage)
 
   describe "Metadata" $ do
     let written =
@@ -53,8 +76,9 @@ spec = do
       contents <- LB.readFile "test_resources/cargo/metadata.json"
       eitherDecodeJSONViaCodec contents `shouldBe` Right written
 
-    it "reads back what it writes" $
-      eitherDecodeJSONViaCodec (encodeJSONViaCodec written) `shouldBe` Right written
+    it "reads back any value it writes" $
+      forAllValid $ \metadata ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec metadata) `shouldBe` Right (metadata :: Metadata)
 
   describe "compiledCrates" $ do
     it "takes the vendored crates the workspace depends on normally, through normal dependencies, also of a crate it has no package of, but not through procedural macros, build scripts or tests" $

@@ -1,3 +1,4 @@
+{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -23,6 +24,9 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Data.Validity (Validity)
+import Data.Validity.Text ()
+import GHC.Generics (Generic)
 import Licensure.Manifest
 import Licensure.Name
 
@@ -34,7 +38,9 @@ data Metadata = Metadata
     metadataWorkspaceMembers :: ![Text],
     metadataNodes :: ![MetadataNode]
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity Metadata
 
 instance HasCodec Metadata where
   codec =
@@ -61,7 +67,9 @@ data MetadataPackage = MetadataPackage
     -- None for a crate that is part of the Rust package's own source.
     metadataPackageSource :: !(Maybe StorePath)
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity MetadataPackage
 
 instance HasCodec MetadataPackage where
   codec =
@@ -79,7 +87,9 @@ data MetadataNode = MetadataNode
   { metadataNodeId :: !Text,
     metadataNodeDeps :: ![MetadataDep]
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity MetadataNode
 
 instance HasCodec MetadataNode where
   codec =
@@ -94,7 +104,9 @@ data MetadataDep = MetadataDep
     -- dependency, build or dev otherwise.
     metadataDepKinds :: ![Maybe Text]
   }
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity MetadataDep
 
 instance HasCodec MetadataDep where
   codec =
