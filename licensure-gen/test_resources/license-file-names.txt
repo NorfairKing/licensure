@@ -64,7 +64,7 @@ LICENSE-EUPL-1.2: EUPL-1.2
 LICENSE-GPL-1.0-or-later: GPL-1.0-or-later
 LICENSE-Info-ZIP: Info-ZIP
 LICENSE-Python-2.0: Python-2.0
-LICENSE-RSA-MD: 
+LICENSE-RSA-MD: RSA-MD
 LICENSE-Sleepycat: Sleepycat
 LICENSE-Spencer-86: Spencer-86
 LICENSE-Spencer-99: Spencer-99

@@ -134,6 +134,10 @@ spec = do
                      [LicenseName0BSD]
                    ]
 
+    it "takes only what follows a dot for an extension, so that a license whose name ends in MD or TXT is read" $
+      map licensesNamedBy ["LICENSE-RSA-MD", "LICENSE-RSA-MD.md", "LICENSE-RSA-MD.TXT", "LICENSE-MIT.MD"]
+        `shouldBe` [[LicenseNameRSAMD], [LicenseNameRSAMD], [LicenseNameRSAMD], [LicenseNameMIT]]
+
     it "reads either Unicode license for a file named for Unicode" $
       licensesNamedBy "LICENSE-UNICODE" `shouldBe` [LicenseNameUnicode3, LicenseNameUnicodeDFS2016]
 
