@@ -93,8 +93,8 @@ addedDiff path contents =
     path
     Nothing
     ( Just $ \destination -> do
-        SB.writeFile destination contents
-        rawFilePath destination >>= (`Files.setFileMode` 0o755)
+        SB.writeFile (fromAbsFile destination) contents
+        rawFilePath (fromAbsFile destination) >>= (`Files.setFileMode` 0o755)
     )
 
 -- | The scripts an output installs, in it or as it where it is a single file:

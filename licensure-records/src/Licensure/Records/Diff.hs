@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 -- | Diffs of what a file was and is, as git writes them.
 module Licensure.Records.Diff
@@ -22,12 +23,9 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Records.Failure
 import Licensure.Records.FileName
-import Path (fromAbsDir)
-import Path.IO (forgivingAbsence, withSystemTempDir)
-import System.Directory (copyFile, createDirectoryIfMissing)
-import System.Environment (lookupEnv)
+import Path
+import Path.IO (copyFile, ensureDir, forgivingAbsence, withSystemTempDir)
 import System.Exit (ExitCode (..))
-import System.FilePath (takeDirectory, (</>))
 import qualified System.Posix.Files.ByteString as Files
 import System.Process.Typed (proc, readProcess, setEnv, setWorkingDir)
 
@@ -39,44 +37,41 @@ import System.Process.Typed (proc, readProcess, setEnv, setWorkingDir)
 -- those directories.
 -- Given a symbolic link to a directory rather than a directory holding it,
 -- git would compare what the link is to.
-gitDiff :: Text -> Maybe (FilePath -> IO ()) -> Maybe (FilePath -> IO ()) -> IO SB.ByteString
+gitDiff :: Text -> Maybe (Path Abs File -> IO ()) -> Maybe (Path Abs File -> IO ()) -> IO SB.ByteString
 gitDiff path before after =
-  withSystemTempDir "licensure-records-diff" $ \scratchDir -> do
-    let scratch = fromAbsDir scratchDir
-    let layOut :: FilePath -> Maybe (FilePath -> IO ()) -> IO ()
+  withSystemTempDir "licensure-records-diff" $ \scratch -> do
+    relative <- parseRelFile (Text.unpack path)
+    let layOut :: Path Rel Dir -> Maybe (Path Abs File -> IO ()) -> IO ()
         layOut side = \case
-          Nothing -> createDirectoryIfMissing True (scratch </> side)
+          Nothing -> ensureDir (scratch </> side)
           Just write -> do
-            let destination = scratch </> side </> Text.unpack path
-            createDirectoryIfMissing True (takeDirectory destination)
+            let destination = scratch </> side </> relative
+            ensureDir (parent destination)
             try (write destination) >>= \case
               Left err -> throwIO (RecordsFailure (unwords ["licensure-records: could not lay out", Text.unpack path, "to compare it:", show (err :: IOException)]))
               Right () -> pure ()
-    layOut "a" before
-    layOut "b" after
+    layOut [reldir|a|] before
+    layOut [reldir|b|] after
     withoutBlobNames . namedOnBothSides <$> runGitDiff path scratch ["--no-prefix", "--", "a", "b"]
 
 -- | What git diff --no-index prints, run in a directory with the given
 -- arguments after its options.
--- git reads no configuration, attributes or repository of the machine it
--- runs on, which could change what it prints, such as a .gitattributes of a
--- repository the directory is in that makes every file binary.
-runGitDiff :: Text -> FilePath -> [String] -> IO SB.ByteString
+-- git runs with no environment but what it is given, and reads no
+-- configuration, attributes or repository of the machine it runs on, which
+-- could change what it prints, such as a .gitattributes of a repository the
+-- directory is in that makes every file binary.
+runGitDiff :: Text -> Path Abs Dir -> [String] -> IO SB.ByteString
 runGitDiff path dir arguments = do
-  searchPath <- lookupEnv "PATH"
   let environment =
-        concat
-          [ [("PATH", found) | Just found <- [searchPath]],
-            [ ("GIT_CONFIG_NOSYSTEM", "1"),
-              ("GIT_CONFIG_GLOBAL", "/dev/null"),
-              ("GIT_ATTR_NOSYSTEM", "1"),
-              -- A repository that is not there, so that git looks for none.
-              ("GIT_DIR", "/dev/null")
-            ]
-          ]
+        [ ("GIT_CONFIG_NOSYSTEM", "1"),
+          ("GIT_CONFIG_GLOBAL", "/dev/null"),
+          ("GIT_ATTR_NOSYSTEM", "1"),
+          -- A repository that is not there, so that git looks for none.
+          ("GIT_DIR", "/dev/null")
+        ]
   (exitCode, out, err) <-
     readProcess
-      ( setWorkingDir dir $
+      ( setWorkingDir (fromAbsDir dir) $
           setEnv environment $
             proc
               "git"
@@ -192,8 +187,8 @@ linkTarget path = do
 
 -- | Lays out what is at a path at another: a symbolic link as one to the same
 -- target, and a file as a copy of it, with its permissions.
-copyPath :: FilePath -> FilePath -> IO ()
+copyPath :: String -> Path Abs File -> IO ()
 copyPath source destination =
   linkTarget source >>= \case
-    Just target -> rawFilePath destination >>= Files.createSymbolicLink target
-    Nothing -> copyFile source destination
+    Just target -> rawFilePath (fromAbsFile destination) >>= Files.createSymbolicLink target
+    Nothing -> parseAbsFile source >>= (`copyFile` destination)

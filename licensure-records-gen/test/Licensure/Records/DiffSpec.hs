@@ -16,26 +16,26 @@ spec :: Spec
 spec = do
   describe "gitDiff" $ do
     it "names a path that starts with a dash as a path rather than an option" $ do
-      diff <- gitDiff "-n" Nothing (Just (\destination -> SB.writeFile destination "added\n"))
+      diff <- gitDiff "-n" Nothing (Just (\destination -> SB.writeFile (fromAbsFile destination) "added\n"))
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/dash.diff" diff)
 
     it "removes and then creates what is a symbolic link on one side alone, naming both sides by the path, as git does for a change of type in a repository" $ do
-      let writeRegular :: FilePath -> IO ()
-          writeRegular destination = SB.writeFile destination "file\n"
-      let writeLink :: FilePath -> IO ()
-          writeLink destination = Files.createSymbolicLink "a.c" (TE.encodeUtf8 (Text.pack destination))
+      let writeRegular :: Path Abs File -> IO ()
+          writeRegular destination = SB.writeFile (fromAbsFile destination) "file\n"
+      let writeLink :: Path Abs File -> IO ()
+          writeLink destination = Files.createSymbolicLink "a.c" (TE.encodeUtf8 (Text.pack (fromAbsFile destination)))
       diff <- gitDiff "sub/f2l" (Just writeRegular) (Just writeLink)
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/type-change.diff" diff)
 
     it "removes a symbolic link to a directory as a link, rather than looking through it" $ do
-      let writeLink :: FilePath -> IO ()
-          writeLink destination = Files.createSymbolicLink "/" (TE.encodeUtf8 (Text.pack destination))
+      let writeLink :: Path Abs File -> IO ()
+          writeLink destination = Files.createSymbolicLink "/" (TE.encodeUtf8 (Text.pack (fromAbsFile destination)))
       diff <- gitDiff "sub/zoneinfo" (Just writeLink) Nothing
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/link-to-directory-removed.diff" diff)
 
     it "compares two symbolic links to directories as links, rather than looking through them" $ do
-      let writeLink :: SB.ByteString -> FilePath -> IO ()
-          writeLink target destination = Files.createSymbolicLink target (TE.encodeUtf8 (Text.pack destination))
+      let writeLink :: SB.ByteString -> Path Abs File -> IO ()
+          writeLink target destination = Files.createSymbolicLink target (TE.encodeUtf8 (Text.pack (fromAbsFile destination)))
       diff <- gitDiff "zoneinfo" (Just (writeLink "/")) (Just (writeLink "."))
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/links-to-directories.diff" diff)
 
