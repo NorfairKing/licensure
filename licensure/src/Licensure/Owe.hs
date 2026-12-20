@@ -818,7 +818,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
             versions = if sectionInWhole partSection || givenOurs then wholeVersions else Map.empty
             formProblems = formUnneededProblems user name derived
             owingUnder :: [LicenseName] -> Owing
-            owingUnder = owingTo policy (audiencesUnder override audiences) partSection form modified . underVersions versions
+            owingUnder = owingOnlyTo override audiences . owingTo policy audiences partSection form modified . underVersions versions
             owedUnder :: [LicenseName] -> Map AudienceName [Activation]
             owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
             -- A choice is accepted where it names a license, its licenses
@@ -836,7 +836,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
             -- of each audience under how the part is used, as the part's own
             -- is.
             vendoredOwed :: HeldCode -> Owing
-            vendoredOwed held = waiveVendoredSource override (owingTo policy (audiencesUnder override audiences) partSection form (heldModified (changedFilesOf inputs package) modified held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held))))
+            vendoredOwed held = waiveVendoredSource override (owingOnlyTo override audiences (owingTo policy audiences partSection form (heldModified (changedFilesOf inputs package) modified held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held)))))
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -853,7 +853,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
          in WithUnneeded (concat [formProblems, choiceUnneeded, withUnneededProblems vendoredFound]) $ case (concat [differ, choiceProblems, vendoredProblems], chosen, vendoredResult) of
               ([], Right (licenses, _), Right vendored) ->
                 let owed = obligationsTo (owedUnder licenses)
-                    givenCombined = givenWholeOwing policy (audiencesUnder override audiences) form inputs package (underVersions versions licenses)
+                    givenCombined = givenWholeOwing policy (owedAudiences override audiences) form inputs package (underVersions versions licenses)
                  in Right
                       ( Just
                           Listed
@@ -1098,7 +1098,7 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
           let outputs = [outputPath output | member <- first : rest, output <- packageOutputs member]
               form = heldForm (holdsObject inputs outputs) (holdsScripts inputs outputs)
               vendoredOwed :: HeldCode -> Owing
-              vendoredOwed held = waiveVendoredSource override (combinedOwing policy (audiencesUnder override audiences) form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held))))
+              vendoredOwed held = waiveVendoredSource override (owingOnlyTo override audiences (combinedOwing policy audiences form (heldModified (changedFilesOf inputs package) (modifiedIn inputs package) held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held)))))
            in case differ ++ concat [vendoredCodeProblems policy audiences ourWork (packageName package) (heldCodeCode held) (vendoredOwed held) | held <- vendored] of
                 [] ->
                   Right
@@ -1338,14 +1338,21 @@ mergePackages package other =
       packageChanges = nubOrd (packageChanges package ++ packageChanges other)
     }
 
--- | The audiences as they are towards a part: where an override says that
--- those who use what an act runs over a network never interact with the
--- part, it is nothing to those it is a service to, so that nothing a license
--- asks of such use is owed for it.
-audiencesUnder :: PartOverride -> Map AudienceName Audience -> Map AudienceName Audience
-audiencesUnder override audiences = case partOverrideObligations override >>= obligationsOverrideNetworkSource of
+-- | The audiences a part can owe anything: where an override says that those
+-- who use what an act runs over a network never interact with the part,
+-- nothing a license asks of such use is owed to those it is a service to.
+owedAudiences :: PartOverride -> Map AudienceName Audience -> Map AudienceName Audience
+owedAudiences override audiences = case partOverrideObligations override >>= obligationsOverrideNetworkSource of
   Just Waived -> Map.filter ((== DeliveryCopies) . audienceDelivery) audiences
   Nothing -> audiences
+
+-- | What licenses say of a part, owing only the audiences it can owe
+-- anything.
+-- What they do not permit stays towards every audience, because an override
+-- says only what is not owed, and running a part needs a permission however
+-- anyone uses it.
+owingOnlyTo :: PartOverride -> Map AudienceName Audience -> Owing -> Owing
+owingOnlyTo override audiences owing = owing {owingActivations = Map.restrictKeys (owingActivations owing) (Map.keysSet (owedAudiences override audiences))}
 
 -- | What licenses say of what we do with a part towards each audience, by
 -- its name: the acts one of them does not permit, and what the others oblige
@@ -1581,7 +1588,7 @@ withWholeSource audiences listed =
                       Map.fromList
                         [ (name, map (ObligationSourced . SourcedInWhole) (nubOrd licenses))
                         | (name, licenses) <- Map.toList asked,
-                          Just audience <- [Map.lookup name (audiencesUnder override audiences)],
+                          Just audience <- [Map.lookup name (owedAudiences override audiences)],
                           inForm part audience,
                           not (owesOwnSource (Map.findWithDefault [] name (owedPartOwedTo part)))
                         ]
@@ -1687,7 +1694,7 @@ extraPart policy audiences versions (override, _) part =
 -- | What licenses say of an extra part under how someone said it is used.
 extraPartOwing :: Policy -> Map AudienceName Audience -> Map LicenseName LicenseName -> PartOverride -> ExtraPart -> Owing
 extraPartOwing policy audiences versions override part =
-  owingTo policy (audiencesUnder override audiences) (extraPartUse part) (extraPartForm override part) ModifiedUnchanged (underVersions (extraPartVersions versions part) (extraPartLicenses part))
+  owingOnlyTo override audiences (owingTo policy audiences (extraPartUse part) (extraPartForm override part) ModifiedUnchanged (underVersions (extraPartVersions versions part) (extraPartLicenses part)))
 
 -- | The later versions of licenses that an extra part is used under, which
 -- are those of the whole only where it is part of the whole.
@@ -1721,9 +1728,9 @@ without :: (a -> Bool) -> Map AudienceName [a] -> Map AudienceName [a]
 without waived = Map.filter (not . null) . Map.map (filter (not . waived))
 
 -- | Whether an override says a part does not owe an obligation.
--- A waived network source needs no handling here: the audiences who use what
--- is distributed over a network are dropped before obligations are worked
--- out, so nothing asks for it.
+-- A waived network source needs no handling here: nothing is owed to those
+-- who use what is distributed over a network as licenses are evaluated, so
+-- nothing asks for it.
 waivedBy :: ObligationsOverride -> Obligation -> Bool
 waivedBy obligations obligation =
   (obligationsOverrideNotice obligations == Just Waived && obligation == ObligationShown ShownNotice)

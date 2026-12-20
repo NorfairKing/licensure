@@ -356,7 +356,8 @@ licenses = pkgs.licensure.licenses {
     # An obligation licensure derives that does not apply: notice; source,
     # with the build scripts that are part of it; or networkSource, that those
     # an act runs it for never interact with it over a network, so that
-    # nothing is owed them for it, such as its source.
+    # nothing is owed them for it, such as its source, though its licenses
+    # must still permit running it.
     some-tool.obligations = { networkSource = false; reason = "Only our machines run it."; };
     # How it is used, where the walk and the dynamic loader cannot tell:
     # static, dynamic, shipped or none.
