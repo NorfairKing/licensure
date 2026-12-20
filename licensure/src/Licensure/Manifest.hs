@@ -700,8 +700,8 @@ useOverrideCodec =
 
 -- | How a package licensure found is used: in one section of what is
 -- distributed, or not at all.
--- A package can only be embedded as an extra part, because a Nix package is
--- not embedded without some build step that no walk sees.
+-- A package can only be embedded or served as an extra part, because a Nix
+-- package is not embedded without some build step that no walk sees.
 data Use
   = UseStatic
   | UseDynamic

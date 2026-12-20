@@ -174,7 +174,8 @@ spec = do
                 SectionStatic -> FormObject
                 SectionDynamic -> FormObject
                 SectionShipped -> FormObject
-                SectionEmbedded -> FormBoth,
+                SectionEmbedded -> FormBoth
+                SectionServed -> FormBoth,
               owedPartLicenses = licenses,
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
@@ -194,7 +195,7 @@ spec = do
               sourceNamedFiles = Map.fromList namedFiles
             }
     let assumed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
-    let noLicenses = Licenses [] [] [] []
+    let noLicenses = Licenses [] [] [] [] []
 
     it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
       let mitOrApache = ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])
@@ -351,10 +352,14 @@ spec = do
               (owing "e" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice])
                 { owedPartSource = Nothing,
                   owedPartSources = []
+                },
+              (owing "w" SectionServed [LicenseNameMIT] [ObligationShown ShownNotice])
+                { owedPartSource = Nothing,
+                  owedPartSources = []
                 }
             ]
         )
-        emptyFulfilments {fulfilmentsParts = Map.singleton "e" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")}}
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("e", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-e-LICENSE")}), ("w", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-w-LICENSE")})]}
         noInputs
           { fulfilInputsSources =
               Map.fromList
@@ -362,7 +367,7 @@ spec = do
                   (StorePath "/src/l", source [("COPYING", "l license")] []),
                   (StorePath "/src/s", source [("COPYING", "s license")] [])
                 ],
-            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-e-LICENSE", "e license")]
+            fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-e-LICENSE", "e license"), (StorePath "/nix/store/h-w-LICENSE", "w license")]
           }
         `shouldBe` Right
           Licenses
@@ -373,7 +378,8 @@ spec = do
                   Part "s" "2" [LicenseNameGPL3Only] (Just "s license") [] ["/src/s"] Nothing,
                   Part "source-only" "1" [LicenseNameCC0] Nothing [] ["/src/source-only"] Nothing
                 ],
-              licensesEmbedded = [Part "e" "1" [LicenseNameMIT] (Just "e license") [] [] Nothing]
+              licensesEmbedded = [Part "e" "1" [LicenseNameMIT] (Just "e license") [] [] Nothing],
+              licensesServed = [Part "w" "1" [LicenseNameMIT] (Just "w license") [] [] Nothing]
             }
 
     it "asks which license files make the notice of a part under several licenses, or licenses that were overridden" $

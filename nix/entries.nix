@@ -93,7 +93,7 @@ let
         inherit name;
         version = checked.version or (throw "licensure: extraParts.${name}: say its version");
         licenses = checked.licenses or (throw "licensure: extraParts.${name}: say its licenses");
-        use = checked.use or (throw "licensure: extraParts.${name}: say in its use how it is used: static, dynamic, shipped or embedded");
+        use = checked.use or (throw "licensure: extraParts.${name}: say in its use how it is used: static, dynamic, shipped, embedded or served");
       };
       entry = entryOf name (filterAttrs (key: _: builtins.elem key [ "form" "obligations" "notice" "sources" ]) checked);
     };

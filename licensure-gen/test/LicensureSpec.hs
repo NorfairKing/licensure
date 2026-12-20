@@ -146,6 +146,17 @@ spec = do
                     partChanges = Nothing,
                     partSources = []
                   }
+              ],
+            licensesServed =
+              [ Part
+                  { partName = "alpinejs",
+                    partVersion = "3.14.9",
+                    partLicenses = [LicenseNameMIT],
+                    partText = Just "Copyright (c) 2019-2021 Caleb Porzio and contributors",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources = []
+                  }
               ]
           }
 
@@ -189,13 +200,14 @@ spec = do
         `shouldBe` [ licensesStatic exampleLicenses,
                      licensesDynamic exampleLicenses,
                      licensesShipped exampleLicenses,
-                     licensesEmbedded exampleLicenses
+                     licensesEmbedded exampleLicenses,
+                     licensesServed exampleLicenses
                    ]
 
   describe "renderSection" $
     it "names each section for its URL" $
       map renderSection [minBound .. maxBound]
-        `shouldBe` ["static", "dynamic", "shipped", "embedded"]
+        `shouldBe` ["static", "dynamic", "shipped", "embedded", "served"]
 
   describe "parseSection" $ do
     it "reads back what renderSection writes" $
@@ -217,7 +229,7 @@ spec = do
 
     it "reads a file without parts" $ do
       file <- makeAbsolute [relfile|test_resources/licenses/empty.json|]
-      readLicenses file `shouldReturn` Right (Licenses mempty mempty mempty mempty)
+      readLicenses file `shouldReturn` Right (Licenses mempty mempty mempty mempty mempty)
 
     let invalidDir = [reldir|test_resources/licenses-invalid|]
     let errorDir = [reldir|test_resources/licenses-invalid-error|]

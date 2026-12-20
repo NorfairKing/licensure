@@ -47,7 +47,8 @@ data Licenses = Licenses
   { licensesStatic :: ![Part],
     licensesDynamic :: ![Part],
     licensesShipped :: ![Part],
-    licensesEmbedded :: ![Part]
+    licensesEmbedded :: ![Part],
+    licensesServed :: ![Part]
   }
   deriving (Show, Eq, Generic)
 
@@ -69,6 +70,7 @@ licensesCodec =
       <*> requiredField "dynamic" "Loaded into what is distributed as it runs, or can be with dlopen" .= licensesDynamic
       <*> requiredField "shipped" "Shipped alongside what is distributed" .= licensesShipped
       <*> requiredField "embedded" "Compiled in without being a Nix package" .= licensesEmbedded
+      <*> requiredField "served" "Compiled in without being a Nix package, and sent by a service to those it serves" .= licensesServed
 
 licensesSection :: Section -> Licenses -> [Part]
 licensesSection = \case
@@ -76,6 +78,7 @@ licensesSection = \case
   SectionDynamic -> licensesDynamic
   SectionShipped -> licensesShipped
   SectionEmbedded -> licensesEmbedded
+  SectionServed -> licensesServed
 
 -- | How a part ends up in what is distributed.
 data Section
@@ -90,8 +93,13 @@ data Section
     -- distributed or ours, or compiled into a program or library of others
     -- that is in the runtime closure.
     SectionShipped
-  | -- | Compiled in without being a Nix package, such as a fetched web asset.
+  | -- | Compiled in without being a Nix package, such as a fetched font a
+    -- program draws with.
     SectionEmbedded
+  | -- | Compiled in without being a Nix package, and sent by a service to those
+    -- it serves, such as a web asset their browsers run: they receive copies
+    -- of it, though not of the rest of what an act runs.
+    SectionServed
   deriving (Show, Eq, Ord, Enum, Bounded, Generic)
 
 instance Validity Section
@@ -105,6 +113,7 @@ renderSection = \case
   SectionDynamic -> "dynamic"
   SectionShipped -> "shipped"
   SectionEmbedded -> "embedded"
+  SectionServed -> "served"
 
 parseSection :: Text -> Maybe Section
 parseSection = \case
@@ -112,6 +121,7 @@ parseSection = \case
   "dynamic" -> Just SectionDynamic
   "shipped" -> Just SectionShipped
   "embedded" -> Just SectionEmbedded
+  "served" -> Just SectionServed
   _ -> Nothing
 
 data Part = Part

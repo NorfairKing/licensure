@@ -202,16 +202,21 @@ instance Validity Activity
 
 -- | What we do with a part used one way, in one form, towards an audience an
 -- act hands it on to: one given copies of it receives them, and one it is a
--- service to uses it over a network without receiving any.
+-- service to uses it over a network without receiving any, but for what the
+-- service sends them, which they receive copies of.
 activityOf :: Section -> Form -> Modified -> Audience -> Activity
 activityOf use form partModified audience =
   Activity
     { activityUse = use,
       activityForm = form,
       activityModified = partModified,
-      activityConveyed = case audienceDelivery audience of
-        DeliveryCopies -> ConveyedCopies
-        DeliveryService -> ConveyedNothing,
+      activityConveyed = case (audienceDelivery audience, use) of
+        (DeliveryCopies, _) -> ConveyedCopies
+        (DeliveryService, SectionServed) -> ConveyedCopies
+        (DeliveryService, SectionStatic) -> ConveyedNothing
+        (DeliveryService, SectionDynamic) -> ConveyedNothing
+        (DeliveryService, SectionShipped) -> ConveyedNothing
+        (DeliveryService, SectionEmbedded) -> ConveyedNothing,
       activityNetwork = case audienceDelivery audience of
         DeliveryCopies -> NetworkNone
         DeliveryService -> NetworkInteraction,
@@ -317,9 +322,9 @@ data Fact
     FactConveyed
   | -- | It is compiled into what is distributed, rather than loaded or
     -- handed on.
-    -- What is embedded counts, because it is built into the binary that is
-    -- distributed, whatever form it takes inside it, such as web assets a
-    -- server sends on.
+    -- What is embedded or served counts, because it is built into the binary
+    -- that is distributed, whatever form it takes inside it, such as web
+    -- assets a server sends on.
     FactCompiledIn
   | -- | It is part of one program with other code: compiled in, or loaded.
     -- What is shipped alongside is only handed on.
@@ -349,12 +354,14 @@ holds activity = \case
   FactCompiledIn -> case activityUse activity of
     SectionStatic -> True
     SectionEmbedded -> True
+    SectionServed -> True
     SectionDynamic -> False
     SectionShipped -> False
   FactCombined -> case activityUse activity of
     SectionStatic -> True
     SectionDynamic -> True
     SectionEmbedded -> True
+    SectionServed -> True
     SectionShipped -> False
   FactSourceForm -> case activityForm activity of
     FormSource -> True

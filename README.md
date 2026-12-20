@@ -380,7 +380,7 @@ licenses = pkgs.licensure.licenses {
     # What is shipped is object code where its outputs in the runtime closure
     # hold ELF files or bytecode, both where they hold scripts as well, and
     # source where they hold neither.
-    # What is embedded is both.
+    # What is embedded or served is both.
     # What is shipped only compiled into a program of others is object code.
     some-python-tool.form = { is = "object"; reason = "Only the bytecode compiled from its scripts is shipped."; };
     # How the dependencies it vendors where no walk can see are accounted for.
@@ -393,15 +393,21 @@ licenses = pkgs.licensure.licenses {
   # Parts no walk finds, such as a web asset fetched with fetchurl, by name,
   # with its notice, sources, form and obligations as for parts, which is all
   # its entry in parts may say of it besides its versions; one that is
-  # shipped or embedded is taken to be in both forms.
-  # Every act gives every extra part, to every audience in its to.
+  # shipped, embedded or served is taken to be in both forms.
+  # Every act holds every extra part, used as its use says: static, dynamic,
+  # shipped, embedded, for what is compiled in, or served, for what is
+  # compiled in and sent to those an act runs it for, such as a web asset
+  # their browsers run.
+  # An act that runs a service gives those it is for copies of what it
+  # serves them, but not of what is embedded; an act that gives copies gives
+  # both alike.
   # A store path named for one, by its name and version, or for an output of
   # it, is taken to be it, as for a part spliced into another that no package
   # of nixpkgs is, such as nix-manual in nix.
   extraParts.bulma = {
     version = "1.0.4";
     licenses = [ "MIT" ];
-    use = "embedded";
+    use = "served";
     notice.text = ./bulma-LICENSE;
   };                                                        # default { }
 
@@ -434,7 +440,8 @@ licenses = pkgs.licensure.licenses {
   "static":   [<part>],
   "dynamic":  [<part>],
   "shipped":  [<part>],
-  "embedded": [<part>]
+  "embedded": [<part>],
+  "served":   [<part>]
 }
 ```
 

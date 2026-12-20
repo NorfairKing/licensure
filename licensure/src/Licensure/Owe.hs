@@ -915,7 +915,7 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
 --   hold scripts; object code if it is only compiled into programs of
 --   others; and source otherwise.
 --
--- Only an extra part is embedded.
+-- Only an extra part is embedded or served.
 sectionAndForm :: OweInputs -> [Package] -> Use -> Maybe (Section, Form)
 sectionAndForm inputs packages =
   let outputs = [outputPath output | package <- packages, output <- packageOutputs package]
@@ -978,14 +978,15 @@ sectionAndFormOf held = \case
       )
 
 -- | In which form an extra part is, which licensure cannot look at: what is
--- compiled in or loaded is object code, and what is embedded or shipped may
--- be either, so it is taken to be both.
+-- compiled in or loaded is object code, and what is embedded, served or
+-- shipped may be either, so it is taken to be both.
 extraPartDerivedForm :: Section -> Form
 extraPartDerivedForm = \case
   SectionStatic -> FormObject
   SectionDynamic -> FormObject
   SectionShipped -> FormBoth
   SectionEmbedded -> FormBoth
+  SectionServed -> FormBoth
 
 -- | In which form an extra part is: as its override says, or else as derived.
 extraPartForm :: PartOverride -> ExtraPart -> Form
@@ -1453,6 +1454,7 @@ sectionInWhole = \case
   SectionStatic -> True
   SectionDynamic -> True
   SectionEmbedded -> True
+  SectionServed -> True
   SectionShipped -> False
 
 -- | The parts whose licenses bear on the license the whole may be offered
@@ -2046,6 +2048,7 @@ renderUsedAs = \case
   SectionDynamic -> "loaded into what is distributed as it runs, or can be with dlopen,"
   SectionShipped -> "in the runtime closure of what is distributed,"
   SectionEmbedded -> "embedded in what is distributed,"
+  SectionServed -> "embedded in what is distributed and sent to those it serves,"
 
 -- [check:ref GoldenOweProblems]
 {-# ANN intercalateChoices ("DisableMutations" :: String) #-}

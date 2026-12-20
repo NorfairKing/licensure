@@ -31,6 +31,17 @@
       "version": "1.0.4"
     }
   ],
+  "served": [
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "alpinejs",
+      "text": "Copyright (c) 2019-2021 Caleb Porzio and contributors",
+      "vendored": [],
+      "version": "3.14.9"
+    }
+  ],
   "shipped": [
     {
       "changes": {

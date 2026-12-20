@@ -55,20 +55,20 @@ spec = do
         map (holds (activityOf use form partModified audience {audienceDelivery = DeliveryCopies})) [FactConveyed, FactNetworkInteraction]
           `shouldBe` [True, False]
 
-    it "gives no copies to an audience a service is to, who use it over a network" $
-      forAllValid $ \(use, form, partModified, audience) ->
-        map (holds (activityOf use form partModified audience {audienceDelivery = DeliveryService})) [FactConveyed, FactNetworkInteraction]
-          `shouldBe` [False, True]
-
-    it "takes what is compiled in or embedded to be compiled into what is distributed, and what is loaded or shipped not to be" $
+    it "gives an audience a service is to, who use it over a network, copies only of what the service sends them" $
       forAllValid $ \(form, partModified, audience) ->
-        map (\use -> holds (activityOf use form partModified audience) FactCompiledIn) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]
-          `shouldBe` [True, False, False, True]
+        map (\use -> map (holds (activityOf use form partModified audience {audienceDelivery = DeliveryService})) [FactConveyed, FactNetworkInteraction]) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded, SectionServed]
+          `shouldBe` [[False, True], [False, True], [False, True], [False, True], [True, True]]
 
-    it "takes what is compiled in, loaded or embedded to be part of one program with other code, and what is shipped alongside not to be" $
+    it "takes what is compiled in, embedded or served to be compiled into what is distributed, and what is loaded or shipped not to be" $
       forAllValid $ \(form, partModified, audience) ->
-        map (\use -> holds (activityOf use form partModified audience) FactCombined) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded]
-          `shouldBe` [True, True, False, True]
+        map (\use -> holds (activityOf use form partModified audience) FactCompiledIn) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded, SectionServed]
+          `shouldBe` [True, False, False, True, True]
+
+    it "takes what is compiled in, loaded, embedded or served to be part of one program with other code, and what is shipped alongside not to be" $
+      forAllValid $ \(form, partModified, audience) ->
+        map (\use -> holds (activityOf use form partModified audience) FactCombined) [SectionStatic, SectionDynamic, SectionShipped, SectionEmbedded, SectionServed]
+          `shouldBe` [True, True, False, True, True]
 
     it "takes a copy in both forms to be in source form and in object form" $
       forAllValid $ \(use, partModified, audience) ->

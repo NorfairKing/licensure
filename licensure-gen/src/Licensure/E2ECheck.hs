@@ -54,9 +54,10 @@ spec resultsDir modificationDate = do
       ( map partName (licensesStatic licenses),
         map partName (licensesDynamic licenses),
         map partName (licensesShipped licenses),
-        map partName (licensesEmbedded licenses)
+        map partName (licensesEmbedded licenses),
+        map partName (licensesServed licenses)
         )
-        `shouldBe` (["gcc", "libstatic"], ["glibc", "libdynamic"], ["libidn2", "libunistring", "tool", "xgcc"], [])
+        `shouldBe` (["gcc", "libstatic"], ["glibc", "libdynamic"], ["libidn2", "libunistring", "tool", "xgcc"], [], [])
 
     it "lists the sources of a part shipped under the GPL" $ do
       licenses <- licensesAt [relfile|sections/licenses.json|]

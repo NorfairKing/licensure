@@ -2,7 +2,6 @@
 
 module Licensure.OweSpec (spec) where
 
-import Autodocodec (eitherDecodeJSONViaCodec)
 import Control.Applicative ((<|>))
 import Control.Monad (void)
 import Data.Either (isLeft, isRight)
@@ -109,6 +108,7 @@ spec = do
                 OweProblemDuplicateName SectionDynamic "a" "1",
                 OweProblemDuplicateName SectionShipped "a" "1",
                 OweProblemDuplicateName SectionEmbedded "a" "1",
+                OweProblemDuplicateName SectionServed "a" "1",
                 OweProblemUseUnneeded "a" UseStatic,
                 OweProblemUseUnneeded "a" UseDynamic,
                 OweProblemUseUnneeded "a" UseShipped,
@@ -619,6 +619,7 @@ spec = do
               OweProblemDuplicateName SectionDynamic "a" "1",
               OweProblemDuplicateName SectionShipped "a" "1",
               OweProblemDuplicateName SectionEmbedded "a" "1",
+              OweProblemDuplicateName SectionServed "a" "1",
               OweProblemUseUnneeded "a" UseStatic,
               OweProblemUseUnneeded "a" UseDynamic,
               OweProblemUseUnneeded "a" UseShipped,
@@ -652,6 +653,12 @@ spec = do
               OweProblemNoChoiceAccepted
                 "a"
                 SectionEmbedded
+                [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey, ActCombine])]),
+                  ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey, ActCombine])])
+                ],
+              OweProblemNoChoiceAccepted
+                "a"
+                SectionServed
                 [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey, ActCombine])]),
                   ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey, ActCombine])])
                 ],
@@ -984,7 +991,8 @@ spec = do
                 SectionStatic -> FormObject
                 SectionDynamic -> FormObject
                 SectionShipped -> FormObject
-                SectionEmbedded -> FormBoth,
+                SectionEmbedded -> FormBoth
+                SectionServed -> FormBoth,
               owedPartLicenses = licenses,
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
@@ -2756,7 +2764,7 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
         `shouldBe` Left [OweProblemUnmet "gpl-or-later" Nothing "recipients" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared]
 
-    it "uses under a later version of their license only what is in the whole: the code of others a part holds and an extra part compiled, loaded or embedded in, but not what is only shipped" $
+    it "uses under a later version of their license only what is in the whole: the code of others a part holds and an extra part compiled, loaded, embedded or served, but not what is only shipped" $
       fmap
         ( \obligations ->
             [ (owedPartName part, owedPartLaterVersions part, [target | byAudience <- owedPartOwedTo part : map owedVendoredOwedTo (owedPartVendored part), ObligationOfProgram (OfProgramCombinedUnder target) <- concat (Map.elems byAudience)])
@@ -2781,6 +2789,7 @@ spec = do
                 manifestParts = Map.singleton "ours-lib" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "gplcode" [LicenseNameGPL2OrLater] Nothing] "Looked through.")},
                 manifestExtraParts =
                   [ ExtraPart "asset" "1" [LicenseNameGPL2OrLater] SectionEmbedded,
+                    ExtraPart "web" "1" [LicenseNameGPL2OrLater] SectionServed,
                     ExtraPart "doc" "1" [LicenseNameGPL2OrLater] SectionShipped
                   ]
               }
@@ -2792,7 +2801,8 @@ spec = do
             ("ours-lib", [], [LicenseNameGPL3Only]),
             ("doc", [], []),
             ("tool", [], []),
-            ("asset", [LicenseNameGPL3Only], [LicenseNameGPL3Only])
+            ("asset", [LicenseNameGPL3Only], [LicenseNameGPL3Only]),
+            ("web", [LicenseNameGPL3Only], [LicenseNameGPL3Only])
           ]
 
     it "refuses a part that one act uses under a later version of its license and another under its own, which one entry of a licenses page could not show" $ do
@@ -5931,12 +5941,12 @@ spec = do
           map (\(_, manifest, inputs) -> run (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
             `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
 
-      it "takes an extra part that is shipped or embedded to be in both forms" $
+      it "takes an extra part that is shipped, embedded or served to be in both forms" $
         forAllValid $ \audience ->
           [ fmap (map owedPartForm . unObligations) (run (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
-          | use <- [SectionShipped, SectionEmbedded]
+          | use <- [SectionShipped, SectionEmbedded, SectionServed]
           ]
-            `shouldBe` [Right [FormBoth], Right [FormBoth]]
+            `shouldBe` [Right [FormBoth], Right [FormBoth], Right [FormBoth]]
 
       it "refuses a part that states no license in what an act runs, though an override says those it is run for never interact with it" $
         run
@@ -5968,17 +5978,28 @@ spec = do
               OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)) UnmetUndeclared
             ]
 
-      -- The part is read from the manifest as nix/obligations.nix writes
-      -- it, so that this compiles before licensure has a use called served.
       it "gives every extra part to every audience in the to of every act, so that one served, such as a web asset a service sends its users' browsers, owes its notice to those a service is run for as much as to those given copies" $
         forAllValid $ \audience ->
-          case eitherDecodeJSONViaCodec "{\"name\":\"bulma\",\"version\":\"1.0.4\",\"licenses\":[\"MIT\"],\"use\":\"served\"}" of
-            Left err -> expectationFailure err
-            Right served ->
-              fmap
-                (map owedPartOwedTo . unObligations)
-                (run (withAudience audience emptyManifest {manifestExtraParts = [served]}) noInputs)
-                `shouldBe` Right [Map.singleton "recipients" [ObligationShown ShownNotice]]
+          run (withAudience audience emptyManifest {manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionServed]}) noInputs
+            `shouldBe` Right
+              ( Obligations
+                  [ OwedPart
+                      { owedPartName = "bulma",
+                        owedPartVersion = "1.0.4",
+                        owedPartUse = SectionServed,
+                        owedPartForm = FormBoth,
+                        owedPartLicenses = [LicenseNameMIT],
+                        owedPartChosenFrom = Nothing,
+                        owedPartSource = Nothing,
+                        owedPartSources = [],
+                        owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                        owedPartChanges = [],
+                        owedPartVendored = [],
+                        owedPartLaterVersions = [],
+                        owedPartOverridden = []
+                      }
+                  ]
+              )
 
       it "gives those a service is run for no copy of an extra part embedded in what it runs, as it stays on the machines that run it" $
         forAllValid $ \audience ->

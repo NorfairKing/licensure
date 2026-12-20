@@ -113,7 +113,8 @@ fulfil obligations fulfilments inputs =
               { licensesStatic = inSection SectionStatic,
                 licensesDynamic = inSection SectionDynamic,
                 licensesShipped = inSection SectionShipped,
-                licensesEmbedded = inSection SectionEmbedded
+                licensesEmbedded = inSection SectionEmbedded,
+                licensesServed = inSection SectionServed
               }
         _ -> Left problems
 
