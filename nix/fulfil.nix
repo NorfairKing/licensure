@@ -4,6 +4,7 @@
 # that fulfils nothing.
 { lib
 , runCommand
+, linkFarm
 , zstd
 , lzip
 , unzip
@@ -82,21 +83,25 @@ let
         (lib.unique (map (package: package.src)
           (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) named));
-  # [check:ref ExtractionFormat]
   extractions = lib.concatMap extractionsOf ([ knownFulfilments fulfilments ] ++ builtins.attrValues actFulfilments);
-  sources = runCommand "licensure-sources-with-named-files"
-    {
-      nativeBuildInputs = [ licensure zstd lzip unzip ];
-      passAsFile = [ "extractions" ];
-      extractions = builtins.toJSON extractions;
-    } ''
-    licensure extract --sources-dir ${obligations.sources} --extractions-file "$extractionsPath" --out-dir "$out"
-  '';
+  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure; };
+  # Each source with the files named of it, by its store path, which the
+  # second stage reads in place of what the first stage unpacked of it.
+  extracted = builtins.mapAttrs
+    (src: ofSource: unpack.extractedOf {
+      inherit (builtins.head ofSource) src;
+      files = lib.concatMap (extraction: extraction.files) ofSource;
+      unpacked = obligations.unpackedSources.${src} or null;
+    })
+    (builtins.groupBy (extraction: builtins.unsafeDiscardStringContext extraction.src) extractions);
+  # [check:ref SourcesLayout]
+  sources = linkFarm "licensure-sources-with-named-files" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) (obligations.unpackedSources // extracted));
 in
 runCommand "licenses.json"
 {
   nativeBuildInputs = [ licensure ];
   passAsFile = [ "fulfilments" ];
+  passthru = { inherit sources; };
   fulfilments = fulfilmentsJSON;
 } ''
   licensure fulfil \

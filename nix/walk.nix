@@ -270,9 +270,6 @@ in
   # have no records of their changes.
   # [check:ref ManifestFormat]
   toolsOnly = map (it: keyOf it.pkg) (builtins.filter (it: !(canBePart it)) (builtins.attrValues byKey));
-  # The keys of the packages found as code, whose code can be shipped, rather
-  # than as tools alone.
-  codeKeys = map (it: keyOf it.pkg) code;
   # The Rust packages that can be parts, whose crates are compiled into them,
   # those of others as much as those that are distributed or ours, because a
   # program of others in the runtime closure ships its crates too.

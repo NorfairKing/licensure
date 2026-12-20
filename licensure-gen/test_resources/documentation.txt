@@ -24,7 +24,7 @@
       [37mclosure-file[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe unpacked sources, each in a directory named for its store path[m
+    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
     option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
     env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
     config:
@@ -55,7 +55,7 @@
       [37mfulfilments-file[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe unpacked sources, each in a directory named for its store path[m
+    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
     option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
     env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
     config:
@@ -70,37 +70,20 @@
         [33m<string>[m
     
   
-  [34mUnpack the sources of the packages that can be parts, for both stages to read.[m
+  [34mUnpack a source, or the files at its top alone, for both stages to read.[m
   command: [35munpack[m
-    [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-    option: [37m--manifest-file[m [33mFILE_PATH[m
-    env: [37mMANIFEST_FILE[m [33mFILE_PATH[m
+    [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+    option: [37m--src[m [33mSTORE_PATH[m
+    env: [37mSRC[m [33mSTORE_PATH[m
     config:
-      [37mmanifest-file[m: # [32mor null[m
+      [37msrc[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe store paths of the runtime closure of what is distributed, one per line[m
-    option: [37m--closure-file[m [33mFILE_PATH[m
-    env: [37mCLOSURE_FILE[m [33mFILE_PATH[m
-    config:
-      [37mclosure-file[m: # [32mor null[m
-        [33m<string>[m
+    [34mUnpack all of the source, rather than the files at its top alone[m
+    switch: [37m--whole[m
+    default: [33mthe files at its top alone[m
     
-    [34mThe keys of the packages found as code, whose code can be shipped, as a JSON list[m
-    option: [37m--code-keys-file[m [33mFILE_PATH[m
-    env: [37mCODE_KEYS_FILE[m [33mFILE_PATH[m
-    config:
-      [37mcode-keys-file[m: # [32mor null[m
-        [33m<string>[m
-    
-    [34mThe names of the parts that an override says are used, as a JSON list[m
-    option: [37m--used-file[m [33mFILE_PATH[m
-    env: [37mUSED_FILE[m [33mFILE_PATH[m
-    config:
-      [37mused-file[m: # [32mor null[m
-        [33m<string>[m
-    
-    [34mWhere to unpack each source, in a directory named for its store path[m
+    [34mWhere to unpack the source[m
     option: [37m--out-dir[m [33mDIRECTORY_PATH[m
     env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
     config:
@@ -108,23 +91,26 @@
         [33m<string>[m
     
   
-  [34mUnpack the files that fulfilments name, beside what is unpacked of each source already.[m
+  [34mUnpack the files of a source that fulfilments name, beside what the unpack command unpacked of it.[m
   command: [35mextract[m
-    [34mThe unpacked sources, each in a directory named for its store path[m
-    option: [37m--sources-dir[m [33mDIRECTORY_PATH[m
-    env: [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m
+    [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+    option: [37m--src[m [33mSTORE_PATH[m
+    env: [37mSRC[m [33mSTORE_PATH[m
     config:
-      [37msources-dir[m: # [32mor null[m
+      [37msrc[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
-    option: [37m--extractions-file[m [33mFILE_PATH[m
-    env: [37mEXTRACTIONS_FILE[m [33mFILE_PATH[m
+    [34mA file to unpack, by its path inside the root of the source[m
+    option: [37m--file[m [33mPATH[m
+    
+    [34mWhat the unpack command unpacked of the source, to link beside the files[m
+    option: [37m--unpacked-dir[m [33mDIRECTORY_PATH[m
+    env: [37mUNPACKED_DIR[m [33mDIRECTORY_PATH[m
     config:
-      [37mextractions-file[m: # [32mor null[m
+      [37munpacked-dir[m: # [32mor null[m
         [33m<string>[m
     
-    [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m
+    [34mWhere to put the files, beside links to what was unpacked of the source[m
     option: [37m--out-dir[m [33mDIRECTORY_PATH[m
     env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
     config:
@@ -154,48 +140,44 @@
   [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
   [37m--version[m [34mOutput version information[m
   [35mobligations[m [34mFind what is distributed, how, under which licenses, and so what we owe for it.[m
-      [37m--manifest-file[m [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-      [37m--closure-file[m  [34mThe store paths of the runtime closure of what is distributed, one per line[m         
-      [37m--sources-dir[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
-      [37m--out-file[m      [34mWhere to write what we owe[m                                                          
+      [37m--manifest-file[m [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m 
+      [37m--closure-file[m  [34mThe store paths of the runtime closure of what is distributed, one per line[m          
+      [37m--sources-dir[m   [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
+      [37m--out-file[m      [34mWhere to write what we owe[m                                                           
   [35mfulfil[m [34mFind what fulfils every obligation, and write what a licenses page lists.[m
-      [37m--obligations-file[m [34mWhat we owe, as the obligations command wrote it[m                  
-      [37m--fulfilments-file[m [34mHow the user says obligations are fulfilled[m                       
-      [37m--sources-dir[m      [34mThe unpacked sources, each in a directory named for its store path[m
-      [37m--out-file[m         [34mWhere to write what a licenses page lists[m                         
-  [35munpack[m [34mUnpack the sources of the packages that can be parts, for both stages to read.[m
-      [37m--manifest-file[m  [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-      [37m--closure-file[m   [34mThe store paths of the runtime closure of what is distributed, one per line[m         
-      [37m--code-keys-file[m [34mThe keys of the packages found as code, whose code can be shipped, as a JSON list[m   
-      [37m--used-file[m      [34mThe names of the parts that an override says are used, as a JSON list[m               
-      [37m--out-dir[m        [34mWhere to unpack each source, in a directory named for its store path[m                
-  [35mextract[m [34mUnpack the files that fulfilments name, beside what is unpacked of each source already.[m
-      [37m--sources-dir[m      [34mThe unpacked sources, each in a directory named for its store path[m                  
-      [37m--extractions-file[m [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
-      [37m--out-dir[m          [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m  
+      [37m--obligations-file[m [34mWhat we owe, as the obligations command wrote it[m                                     
+      [37m--fulfilments-file[m [34mHow the user says obligations are fulfilled[m                                          
+      [37m--sources-dir[m      [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
+      [37m--out-file[m         [34mWhere to write what a licenses page lists[m                                            
+  [35munpack[m [34mUnpack a source, or the files at its top alone, for both stages to read.[m
+      [37m--src[m     [34mThe source, by its store path: a directory, or an archive such as a tarball[m                                    
+      [37m--whole[m   [34mUnpack all of the source, rather than the files at its top alone[m            default: [33mthe files at its top alone[m
+      [37m--out-dir[m [34mWhere to unpack the source[m                                                                                     
+  [35mextract[m [34mUnpack the files of a source that fulfilments name, beside what the unpack command unpacked of it.[m
+      [37m--src[m          [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+      [37m--file[m         [34mA file to unpack, by its path inside the root of the source[m                
+      [37m--unpacked-dir[m [34mWhat the unpack command unpacked of the source, to link beside the files[m   
+      [37m--out-dir[m      [34mWhere to put the files, beside links to what was unpacked of the source[m    
   [35mgenerated[m [34mFind the store paths NixOS made of its modules, rather than built of a source, among what a system is built from.[m
       [37m--derivations-file[m [34mThe derivations to look through, by the paths of their .drv files, one per line[m
       [37m--out-file[m         [34mWhere to write the store paths NixOS made of its modules, one per line[m         
 
 [36mEnvironment Variables[m:
-  [37mMANIFEST_FILE[m [33mFILE_PATH[m      [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-  [37mCLOSURE_FILE[m [33mFILE_PATH[m       [34mThe store paths of the runtime closure of what is distributed, one per line[m         
-  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what we owe[m                                                          
-  [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m   [34mWhat we owe, as the obligations command wrote it[m                                    
-  [37mFULFILMENTS_FILE[m [33mFILE_PATH[m   [34mHow the user says obligations are fulfilled[m                                         
-  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what a licenses page lists[m                                           
-  [37mMANIFEST_FILE[m [33mFILE_PATH[m      [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-  [37mCLOSURE_FILE[m [33mFILE_PATH[m       [34mThe store paths of the runtime closure of what is distributed, one per line[m         
-  [37mCODE_KEYS_FILE[m [33mFILE_PATH[m     [34mThe keys of the packages found as code, whose code can be shipped, as a JSON list[m   
-  [37mUSED_FILE[m [33mFILE_PATH[m          [34mThe names of the parts that an override says are used, as a JSON list[m               
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to unpack each source, in a directory named for its store path[m                
-  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory named for its store path[m                  
-  [37mEXTRACTIONS_FILE[m [33mFILE_PATH[m   [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m  
-  [37mDERIVATIONS_FILE[m [33mFILE_PATH[m   [34mThe derivations to look through, by the paths of their .drv files, one per line[m     
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write the store paths NixOS made of its modules, one per line[m              
+  [37mMANIFEST_FILE[m [33mFILE_PATH[m       [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m 
+  [37mCLOSURE_FILE[m [33mFILE_PATH[m        [34mThe store paths of the runtime closure of what is distributed, one per line[m          
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what we owe[m                                                           
+  [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m    [34mWhat we owe, as the obligations command wrote it[m                                     
+  [37mFULFILMENTS_FILE[m [33mFILE_PATH[m    [34mHow the user says obligations are fulfilled[m                                          
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what a licenses page lists[m                                            
+  [37mSRC[m [33mSTORE_PATH[m                [34mThe source, by its store path: a directory, or an archive such as a tarball[m          
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to unpack the source[m                                                           
+  [37mSRC[m [33mSTORE_PATH[m                [34mThe source, by its store path: a directory, or an archive such as a tarball[m          
+  [37mUNPACKED_DIR[m [33mDIRECTORY_PATH[m   [34mWhat the unpack command unpacked of the source, to link beside the files[m             
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to put the files, beside links to what was unpacked of the source[m              
+  [37mDERIVATIONS_FILE[m [33mFILE_PATH[m    [34mThe derivations to look through, by the paths of their .drv files, one per line[m      
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write the store paths NixOS made of its modules, one per line[m               
 
 [36mConfiguration Values[m:
   [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
@@ -206,7 +188,7 @@
   [37mclosure-file[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe unpacked sources, each in a directory named for its store path[m
+  [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
   [37msources-dir[m:
     # [32mor null[m
     [33m<string>[m
@@ -222,7 +204,7 @@
   [37mfulfilments-file[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe unpacked sources, each in a directory named for its store path[m
+  [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
   [37msources-dir[m:
     # [32mor null[m
     [33m<string>[m
@@ -230,35 +212,23 @@
   [37mout-file[m:
     # [32mor null[m
     [33m<string>[m
-  [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
-  [37mmanifest-file[m:
+  [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37msrc[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe store paths of the runtime closure of what is distributed, one per line[m
-  [37mclosure-file[m:
-    # [32mor null[m
-    [33m<string>[m
-  [34mThe keys of the packages found as code, whose code can be shipped, as a JSON list[m
-  [37mcode-keys-file[m:
-    # [32mor null[m
-    [33m<string>[m
-  [34mThe names of the parts that an override says are used, as a JSON list[m
-  [37mused-file[m:
-    # [32mor null[m
-    [33m<string>[m
-  [34mWhere to unpack each source, in a directory named for its store path[m
+  [34mWhere to unpack the source[m
   [37mout-dir[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe unpacked sources, each in a directory named for its store path[m
-  [37msources-dir[m:
+  [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37msrc[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe files to unpack of each source, as a JSON list of objects with its src and files[m
-  [37mextractions-file[m:
+  [34mWhat the unpack command unpacked of the source, to link beside the files[m
+  [37munpacked-dir[m:
     # [32mor null[m
     [33m<string>[m
-  [34mWhere to put the unpacked sources with the files that fulfilments name beside them[m
+  [34mWhere to put the files, beside links to what was unpacked of the source[m
   [37mout-dir[m:
     # [32mor null[m
     [33m<string>[m

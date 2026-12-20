@@ -311,6 +311,10 @@ spec resultsDir goldenDir modificationDate = do
     fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
     fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
 
+  it "links each source, in both stages, to an unpacking of it that every call over it shares" $ do
+    linked <- readResult (resultsDir </> [relfile|shared-sources/linked.json|])
+    linked `shouldBe` (Map.fromList [("firstStage", True), ("secondStage", True)] :: Map.Map Text.Text Bool)
+
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]

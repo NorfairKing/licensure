@@ -11,6 +11,10 @@ module Licensure.OptParse
   )
 where
 
+import qualified Data.Text as Text
+import Licensure.Manifest (StorePath (..))
+import Licensure.SourcePath (SourcePath, parseSourcePath)
+import Licensure.Unpack (Extent (..))
 import OptEnvConf
 import Path
 import Paths_licensure (version)
@@ -38,9 +42,9 @@ parseInstructions =
           InstructionsObligations <$> parseObligationsSettings,
         command "fulfil" "Find what fulfils every obligation, and write what a licenses page lists." $
           InstructionsFulfil <$> parseFulfilSettings,
-        command "unpack" "Unpack the sources of the packages that can be parts, for both stages to read." $
+        command "unpack" "Unpack a source, or the files at its top alone, for both stages to read." $
           InstructionsUnpack <$> parseUnpackSettings,
-        command "extract" "Unpack the files that fulfilments name, beside what is unpacked of each source already." $
+        command "extract" "Unpack the files of a source that fulfilments name, beside what the unpack command unpacked of it." $
           InstructionsExtract <$> parseExtractSettings,
         command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
           InstructionsGenerated <$> parseGeneratedSettings
@@ -117,77 +121,87 @@ parseFulfilSettings = do
 sourcesDirSetting :: Parser (Path Abs Dir)
 sourcesDirSetting =
   directoryPathSetting
-    [ help "The unpacked sources, each in a directory named for its store path",
+    [ help "The unpacked sources, each in a directory, or a link to one, named for its store path",
       name "sources-dir"
     ]
 
+-- [check:tag UnpackCommands] nix/unpack.nix runs the unpack and extract
+-- commands with these options, so the two must stay in step.
 data UnpackSettings = UnpackSettings
-  { unpackSettingsManifestFile :: !(Path Abs File),
-    unpackSettingsClosureFile :: !(Path Abs File),
-    unpackSettingsCodeKeysFile :: !(Path Abs File),
-    unpackSettingsUsedFile :: !(Path Abs File),
+  { unpackSettingsSource :: !StorePath,
+    unpackSettingsExtent :: !Extent,
     unpackSettingsOutDir :: !(Path Abs Dir)
   }
 
 parseUnpackSettings :: Parser UnpackSettings
 parseUnpackSettings = do
-  manifestFile <-
-    filePathSetting
-      [ help "What the nix build knows: the packages, their licenses, the policy and the overrides",
-        name "manifest-file"
-      ]
-  closureFile <-
-    filePathSetting
-      [ help "The store paths of the runtime closure of what is distributed, one per line",
-        name "closure-file"
-      ]
-  codeKeysFile <-
-    filePathSetting
-      [ help "The keys of the packages found as code, whose code can be shipped, as a JSON list",
-        name "code-keys-file"
-      ]
-  usedFile <-
-    filePathSetting
-      [ help "The names of the parts that an override says are used, as a JSON list",
-        name "used-file"
+  source <- sourceSetting
+  extent <-
+    setting
+      [ help "Unpack all of the source, rather than the files at its top alone",
+        switch ExtentWhole,
+        long "whole",
+        valueWithShown (const "the files at its top alone") ExtentTop
       ]
   outDir <-
     directoryPathSetting
-      [ help "Where to unpack each source, in a directory named for its store path",
+      [ help "Where to unpack the source",
         name "out-dir"
       ]
   pure
     UnpackSettings
-      { unpackSettingsManifestFile = manifestFile,
-        unpackSettingsClosureFile = closureFile,
-        unpackSettingsCodeKeysFile = codeKeysFile,
-        unpackSettingsUsedFile = usedFile,
+      { unpackSettingsSource = source,
+        unpackSettingsExtent = extent,
         unpackSettingsOutDir = outDir
       }
 
+-- [check:ref GoldenDocumentation]
+{-# ANN sourceSetting ("DisableMutations" :: String) #-}
+sourceSetting :: Parser StorePath
+sourceSetting =
+  StorePath . Text.pack
+    <$> setting
+      [ help "The source, by its store path: a directory, or an archive such as a tarball",
+        reader str,
+        metavar "STORE_PATH",
+        name "src"
+      ]
+
 data ExtractSettings = ExtractSettings
-  { extractSettingsSourcesDir :: !(Path Abs Dir),
-    extractSettingsExtractionsFile :: !(Path Abs File),
+  { extractSettingsSource :: !StorePath,
+    extractSettingsFiles :: ![SourcePath],
+    extractSettingsUnpackedDir :: !(Maybe (Path Abs Dir)),
     extractSettingsOutDir :: !(Path Abs Dir)
   }
 
 parseExtractSettings :: Parser ExtractSettings
 parseExtractSettings = do
-  sourcesDir <- sourcesDirSetting
-  extractionsFile <-
-    filePathSetting
-      [ help "The files to unpack of each source, as a JSON list of objects with its src and files",
-        name "extractions-file"
-      ]
+  source <- sourceSetting
+  files <-
+    many $
+      setting
+        [ help "A file to unpack, by its path inside the root of the source",
+          reader (eitherReader (parseSourcePath . Text.pack)),
+          option,
+          long "file",
+          metavar "PATH"
+        ]
+  unpackedDir <-
+    optional $
+      directoryPathSetting
+        [ help "What the unpack command unpacked of the source, to link beside the files",
+          name "unpacked-dir"
+        ]
   outDir <-
     directoryPathSetting
-      [ help "Where to put the unpacked sources with the files that fulfilments name beside them",
+      [ help "Where to put the files, beside links to what was unpacked of the source",
         name "out-dir"
       ]
   pure
     ExtractSettings
-      { extractSettingsSourcesDir = sourcesDir,
-        extractSettingsExtractionsFile = extractionsFile,
+      { extractSettingsSource = source,
+        extractSettingsFiles = files,
+        extractSettingsUnpackedDir = unpackedDir,
         extractSettingsOutDir = outDir
       }
 

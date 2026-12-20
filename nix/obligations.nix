@@ -12,6 +12,7 @@
 # anything is a failure too.
 { lib
 , runCommand
+, linkFarm
 , closureInfo
 , binutils
 , zstd
@@ -248,28 +249,28 @@ let
     in
     lib.unique (lib.concatMap usedIn ([ knownParts ] ++ everyEntry));
 
-  # The sources both stages read, unpacked once: that of every Haskell package
-  # in whole, because what it compiles is found throughout, and only the
-  # top-level files of the rest that can be parts, because that is where
-  # license files are and some sources are large.
-  # What can be a part is what can be linked against, what is in the runtime
-  # closure, and what an override says is used.
-  sources = runCommand "licensure-sources"
-    {
-      nativeBuildInputs = [ licensure zstd lzip unzip ];
-      passAsFile = [ "manifest" "usedByOverride" "codeKeys" ];
-      inherit manifest;
-      usedByOverride = builtins.toJSON usedByOverride;
-      codeKeys = builtins.toJSON walk.codeKeys;
-    } ''
-    mkdir $out
-    licensure unpack \
-      --manifest-file "$manifestPath" \
-      --closure-file ${closure}/store-paths \
-      --code-keys-file "$codeKeysPath" \
-      --used-file "$usedByOverridePath" \
-      --out-dir "$out"
-  '';
+  # The sources both stages read, each unpacked by a derivation of its own:
+  # that of every Haskell package in whole, because what it compiles is found
+  # throughout, and only the top-level files of the rest that can be parts,
+  # because that is where license files are and some sources are large.
+  # Which packages are parts only the runtime closure tells, after the walk,
+  # so every package that the walk says can be one is unpacked.
+  # A package found only as a tool fails the build if it is in the runtime
+  # closure, so its source is not needed.
+  unpackedSources =
+    let
+      toolOnly = builtins.listToAttrs (map (key: lib.nameValuePair key null) walk.toolsOnly);
+      withSource = builtins.filter (package: package.src != null) walk.packages;
+      depthsOf = whole: packages: builtins.listToAttrs (map
+        (package: lib.nameValuePair (builtins.unsafeDiscardStringContext package.src) { inherit (package) src; inherit whole; })
+        packages);
+    in
+    builtins.mapAttrs (_: unpack.unpackedOf)
+      (depthsOf false (builtins.filter (package: !(toolOnly ? ${package.key})) withSource)
+        // depthsOf true (builtins.filter (package: package.kind == "haskell") withSource));
+  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure; };
+  # [check:ref SourcesLayout]
+  sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) unpackedSources);
 in
 runCommand "obligations.json"
 {
@@ -279,7 +280,7 @@ runCommand "obligations.json"
   # web service's outgrow.
   passAsFile = [ "manifest" "packageOutputs" ];
   inherit manifest;
-  passthru = { inherit sources; inherit (walk) packages; };
+  passthru = { inherit sources unpackedSources; inherit (walk) packages; };
   inherit (walk) packageOutputs;
 } ''
   licensure obligations \
