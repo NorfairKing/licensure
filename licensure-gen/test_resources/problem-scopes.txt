@@ -21,6 +21,7 @@ OweProblemDeclarationUnneeded: ScopeEveryAct
 OweProblemDeclarationUnneeded: ScopeEveryAct
 OweProblemUnlicensed: ScopeAct
 OweProblemUnknownPath: ScopeAct
+OweProblemToolOnlyInClosure: ScopeAct
 OweProblemUnparseableCabalFile: ScopeAct
 OweProblemUnclassifiedCSources: ScopeAct
 OweProblemCSourcesWithoutC: ScopePart (PartName {unPartName = "a"})

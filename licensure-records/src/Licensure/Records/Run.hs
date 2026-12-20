@@ -76,57 +76,55 @@ runLate settings = do
   writeRecord (lateSettingsOutDir settings) record diffs
 
 -- | Notes the top of the build, as it is before the build unpacks anything,
--- and the source root that unpacking alone leaves in a build directory of its
--- own, which is wherever its hooks before unpacking take it, with the name
--- stdenv gives it, and fingerprints that source root.
+-- and the top of the source that unpacking alone leaves in a build directory
+-- of its own, which is wherever its hooks before unpacking take it, with the
+-- name stdenv gives its source root, and fingerprints the source from that
+-- top.
 runPristine :: PristineSettings -> IO ()
 runPristine settings = do
   let workDir = pristineSettingsWorkDir settings
-  let sourceRoot = pristineSettingsSourceRoot settings
+  let rootName = pristineSettingsSourceRootName settings
+  let top = sourceTop rootName rootName (pristineSettingsSourceRoot settings)
   noteBuildTop workDir (pristineSettingsBuildTop settings)
-  notePristineRoot workDir sourceRoot
-  notePristineRootName workDir (pristineSettingsSourceRootName settings)
-  writeFingerprints workDir sourceRoot "unpacked"
+  notePristineRoot workDir top
+  notePristineRootName workDir rootName
+  writeFingerprints workDir top "unpacked"
 
--- | Fingerprints the source root of the build.
+-- | Fingerprints the source of the build from its top.
 runFingerprint :: FingerprintSettings -> IO ()
-runFingerprint settings =
-  writeFingerprints (fingerprintSettingsWorkDir settings) (fingerprintSettingsSourceRoot settings) (fingerprintSettingsName settings)
+runFingerprint settings = do
+  let workDir = fingerprintSettingsWorkDir settings
+  pristineRootName <- pristineRootNameIn workDir
+  writeFingerprints workDir (sourceTop pristineRootName (fingerprintSettingsSourceRootName settings) (fingerprintSettingsSourceRoot settings)) (fingerprintSettingsName settings)
 
--- | The fingerprints of a source root, of what unpacking and later phases
--- left in it.
+-- | The fingerprints of a source, from its top, of what unpacking and later
+-- phases left in it.
 fingerprintsOf :: Path Abs Dir -> Path Abs Dir -> IO (Map Text Fingerprint)
-fingerprintsOf workDir sourceRoot = do
-  sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir sourceRoot))
+fingerprintsOf workDir top = do
+  sourcePath <- rawFilePath (dropWhileEnd (== '/') (fromAbsDir top))
   tops <- sourceTopsIn workDir sourcePath
   fingerprintTree LinksKept sourcePath tops
 
 writeFingerprints :: Path Abs Dir -> Path Abs Dir -> Text -> IO ()
-writeFingerprints workDir sourceRoot fingerprintsName = do
-  fingerprints <- fingerprintsOf workDir sourceRoot
+writeFingerprints workDir top fingerprintsName = do
+  fingerprints <- fingerprintsOf workDir top
   file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
   LB.writeFile (fromAbsFile file) (encodeJSONViaCodec fingerprints)
 
 -- | Writes the record of how the patch phase changed a package's source:
 -- changes.json, and the diff of the n-th file it lists in diffs/n,
 -- with the hashes of the store paths in it replaced.
+-- It compares the whole of the source, from its top, as unpacking alone left
+-- it and after the patch phase, because the build can edit files outside the
+-- directory it builds, and names each file by its path from that top.
 runPatched :: PatchedSettings -> IO ()
 runPatched settings = do
   -- [check:ref ChangesRecordFormat]
   let workDir = patchedSettingsWorkDir settings
-  let rootDir = patchedSettingsSourceRoot settings
   let rootName = patchedSettingsSourceRootName settings
   pristineRootName <- pristineRootNameIn workDir
-  let change = rootChange pristineRootName rootName
-  -- Where a hook after unpacking moved the source root into a directory of
-  -- the source, that directory as unpacking alone left it is what the build
-  -- changed.
-  pristineRootDir <- do
-    pristineRoot <- pristineRootIn workDir
-    case change of
-      RootChangeInside dir -> (pristineRoot </>) <$> parseRelDir (Text.unpack dir)
-      RootChangeSame -> pure pristineRoot
-      RootChangeElsewhere -> pure pristineRoot
+  pristineTop <- pristineRootIn workDir
+  let top = sourceTop pristineRootName rootName (patchedSettingsSourceRoot settings)
   mapM_ ensureDir (patchedSettingsOutputDirs settings)
   let fingerprintsIn :: Text -> IO (Map Text Fingerprint)
       fingerprintsIn fingerprintsName = do
@@ -135,12 +133,8 @@ runPatched settings = do
         case decoded of
           Left err -> throwIO (RecordsFailure (unwords ["Could not read the fingerprints in", fromAbsFile file, err]))
           Right fingerprints -> pure fingerprints
-  unpackedRoot <- fingerprintsIn "unpacked"
-  let unpacked = case change of
-        RootChangeInside dir -> insideDirectory dir unpackedRoot
-        RootChangeSame -> unpackedRoot
-        RootChangeElsewhere -> unpackedRoot
-  patched <- fingerprintsOf workDir rootDir
+  unpacked <- fingerprintsIn "unpacked"
+  patched <- fingerprintsOf workDir top
   -- Either is missing where the patch phase of the package runs no hooks.
   before <- forgivingAbsence (fingerprintsIn "before-patches")
   after <- forgivingAbsence (fingerprintsIn "after-patches")
@@ -161,7 +155,7 @@ runPatched settings = do
   let storeDir = storeDirOf (patchedSettingsStoreDir settings)
   changes <- forM (patchedFilesChanged found) $ \file -> do
     let path = Text.unpack file
-    changedFileOf storeDir file (concat [fromAbsDir pristineRootDir, path]) (concat [fromAbsDir rootDir, path])
+    changedFileOf storeDir file (concat [fromAbsDir pristineTop, path]) (concat [fromAbsDir top, path])
   let record =
         Record
           { recordPatches = Just (patchedSettingsPatches settings),

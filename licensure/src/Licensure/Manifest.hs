@@ -70,6 +70,9 @@ data Manifest = Manifest
     manifestActs :: !(Map ActName Act),
     -- | Every package found, each once.
     manifestPackages :: ![Package],
+    -- | The packages found only as tools that build others, by key, whose
+    -- changes are not recorded, so that none of them can be a part.
+    manifestToolsOnly :: ![PackageKey],
     -- | What licensure cannot know, or knows wrong, about a part, by its name.
     manifestParts :: !(Map PartName PartOverride),
     -- | What licensure knows about parts that nixpkgs gets wrong or leaves
@@ -138,6 +141,7 @@ manifestCodec =
       <*> requiredFieldWith "audiences" (textKeysCodec AudienceName unAudienceName codec) "Those an act gives what it gives to, by name" .= manifestAudiences
       <*> requiredFieldWith "acts" (textKeysCodec ActName unActName codec) "What we do with what is distributed, and for whom, by name" .= manifestActs
       <*> requiredField "packages" "Every package found" .= manifestPackages
+      <*> optionalFieldWithOmittedDefault "toolsOnly" [] "The packages found only as tools that build others, whose changes are not recorded" .= manifestToolsOnly
       <*> optionalFieldWithOmittedDefaultWith "parts" (textKeysCodec PartName unPartName codec) mempty "Overrides by part name" .= manifestParts
       <*> optionalFieldWithOmittedDefaultWith "known" (textKeysCodec PartName unPartName codec) mempty "What licensure knows, by part name" .= manifestKnown
       <*> optionalFieldWithOmittedDefault "knownLicenseTerms" mempty "What licensure knows that licenses it does not know of ask, by name" .= manifestKnownLicenseTerms

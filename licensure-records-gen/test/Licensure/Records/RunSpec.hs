@@ -165,8 +165,8 @@ spec = do
                                  recordSourceSubdir = Nothing
                                },
                              [ TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]),
-                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- a/c.c\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
-                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ b/d.c\n@@ -1 +0,0 @@\n-gone\n",
+                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- /dev/null\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
+                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone\n",
                                "diff --git a/e.c b/e.c\nnew file mode 100644\n--- /dev/null\n+++ b/e.c\n",
                                "--- a/f2l\n+++ b/f2l\n@@ -1 +1 @@\n-file\n+symbolic link to a.c\n",
                                "--- a/l2f\n+++ b/l2f\n@@ -1 +1 @@\n-symbolic link to b.c\n+file\n",
@@ -176,7 +176,7 @@ spec = do
                            True
                          )
 
-    it "records only what is inside the directory a hook moved the source root into, and tells the hooks' edits from the patches' by the fingerprints around them" $
+    it "records what changed in the whole source, by paths from its top, where a hook moved the source root into a directory of it, and tells the hooks' edits from the patches' by the fingerprints around them" $
       withSystemTempDir "run" $ \tmp -> do
         let workDir = tmp </> [reldir|work|]
         let buildTop = tmp </> [reldir|build|]
@@ -193,7 +193,7 @@ spec = do
               pristineSettingsBuildTop = buildTop
             }
         ensureDir source
-        SB.writeFile (fromAbsFile (buildTop </> [relfile|source/top.c|])) "changed, but outside\n"
+        SB.writeFile (fromAbsFile (buildTop </> [relfile|source/top.c|])) "changed, outside what is built\n"
         SB.writeFile (fromAbsFile (source </> [relfile|a.c|])) "one\n"
         SB.writeFile (fromAbsFile (source </> [relfile|h.c|])) "hook\n"
         let fingerprint :: Text.Text -> IO ()
@@ -202,6 +202,7 @@ spec = do
                 FingerprintSettings
                   { fingerprintSettingsWorkDir = workDir,
                     fingerprintSettingsSourceRoot = source,
+                    fingerprintSettingsSourceRootName = "source/sub",
                     fingerprintSettingsName = name
                   }
         fingerprint "before-patches"
@@ -223,22 +224,73 @@ spec = do
                              { recordPatches = Just ["fix.patch"],
                                recordFiles =
                                  [ ChangedFile
-                                     { changedFilePath = "a.c",
+                                     { changedFilePath = "sub/a.c",
                                        changedFileContents = ContentsChangeDiffed,
                                        changedFileMode = ModeChangeNone
                                      },
                                    ChangedFile
-                                     { changedFilePath = "h.c",
+                                     { changedFilePath = "sub/h.c",
                                        changedFileContents = ContentsChangeDiffed,
                                        changedFileMode = ModeChangeCreated ExecutableForbidden
+                                     },
+                                   ChangedFile
+                                     { changedFilePath = "top.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
                                      }
                                  ],
-                               recordEditedFiles = Just ["h.c"],
+                               recordEditedFiles = Just ["sub/h.c", "top.c"],
                                recordSourceSubdir = Just "sub"
                              },
-                           [ "--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two\n",
-                             "diff --git a/h.c b/h.c\nnew file mode 100644\n--- a/h.c\n+++ b/h.c\n@@ -0,0 +1 @@\n+hook\n"
+                           [ "--- a/sub/a.c\n+++ b/sub/a.c\n@@ -1 +1 @@\n-one\n+two\n",
+                             "diff --git a/sub/h.c b/sub/h.c\nnew file mode 100644\n--- /dev/null\n+++ b/sub/h.c\n@@ -0,0 +1 @@\n+hook\n",
+                             "--- a/top.c\n+++ b/top.c\n@@ -1 +1 @@\n-top\n+changed, outside what is built\n"
                            ]
+                         )
+
+    it "records what changed in the whole source, by paths from its top, where its sourceRoot names a directory inside it" $
+      withSystemTempDir "run" $ \tmp -> do
+        let workDir = tmp </> [reldir|work|]
+        let buildTop = tmp </> [reldir|build|]
+        let pristineTop = tmp </> [reldir|pristine/source|]
+        let sourceTop = buildTop </> [reldir|source|]
+        mapM_ ensureDir [workDir, pristineTop </> [reldir|sub|], sourceTop </> [reldir|sub|]]
+        SB.writeFile (fromAbsFile (pristineTop </> [relfile|top.c|])) "top\n"
+        SB.writeFile (fromAbsFile (pristineTop </> [relfile|sub/a.c|])) "one\n"
+        runPristine
+          PristineSettings
+            { pristineSettingsWorkDir = workDir,
+              pristineSettingsSourceRoot = pristineTop </> [reldir|sub|],
+              pristineSettingsSourceRootName = "source/sub",
+              pristineSettingsBuildTop = buildTop
+            }
+        SB.writeFile (fromAbsFile (sourceTop </> [relfile|top.c|])) "edited from below\n"
+        SB.writeFile (fromAbsFile (sourceTop </> [relfile|sub/a.c|])) "one\n"
+        let outDir = tmp </> [reldir|record|]
+        runPatched
+          PatchedSettings
+            { patchedSettingsWorkDir = workDir,
+              patchedSettingsSourceRoot = sourceTop </> [reldir|sub|],
+              patchedSettingsSourceRootName = "source/sub",
+              patchedSettingsPatches = [],
+              patchedSettingsStoreDir = tmp,
+              patchedSettingsOutputDirs = [],
+              patchedSettingsOutDir = outDir
+            }
+        readRecord outDir
+          `shouldReturn` ( Record
+                             { recordPatches = Just [],
+                               recordFiles =
+                                 [ ChangedFile
+                                     { changedFilePath = "top.c",
+                                       changedFileContents = ContentsChangeDiffed,
+                                       changedFileMode = ModeChangeNone
+                                     }
+                                 ],
+                               recordEditedFiles = Nothing,
+                               recordSourceSubdir = Just "sub"
+                             },
+                           ["--- a/top.c\n+++ b/top.c\n@@ -1 +1 @@\n-top\n+edited from below\n"]
                          )
 
     it "compares a source root that a hook renamed with all that unpacking alone left" $

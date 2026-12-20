@@ -1,26 +1,14 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 
 module Licensure.Records.SourceRootSpec (spec) where
 
-import qualified Data.Map.Strict as Map
 import Licensure.Records.SourceRoot
+import Path
 import Test.Syd
 
 spec :: Spec
 spec = do
-  describe "rootChange" $ do
-    it "takes the source root to be the one unpacking left where the build's is that one, however it is spelt" $
-      map (uncurry rootChange) [("source", "source"), ("source", "./source/"), ("/build/abs", "/build/abs"), ("", ".")]
-        `shouldBe` [RootChangeSame, RootChangeSame, RootChangeSame, RootChangeSame]
-
-    it "finds the directory inside the one unpacking left that a hook after unpacking moves the source root to" $
-      map (uncurry rootChange) [("source", "source/sub"), ("source", "source/sub/deeper/"), ("", "./sub")]
-        `shouldBe` [RootChangeInside "sub", RootChangeInside "sub/deeper", RootChangeInside "sub"]
-
-    it "compares the source roots as they are where the build's is not inside the one unpacking left" $
-      map (uncurry rootChange) [("tool", "source"), ("source/sub", "source"), ("source", "/build/source/sub"), ("/build/source", "/build/source/sub")]
-        `shouldBe` [RootChangeElsewhere, RootChangeElsewhere, RootChangeElsewhere, RootChangeElsewhere]
-
   describe "sourceSubdir" $ do
     it "finds no directory inside the source where the build builds the directory unpacking created" $
       map (uncurry sourceSubdir) [("source", "source"), ("tool", "source"), ("", ""), ("", ".")]
@@ -37,7 +25,25 @@ spec = do
     it "finds nothing where the build's source root is not a relative path" $
       sourceSubdir "source" "/build/source/sub" `shouldBe` Nothing
 
-  describe "insideDirectory" $
-    it "keeps what is said of the files inside a directory, by their paths inside it, and nothing else" $
-      insideDirectory "sub" (Map.fromList [("sub/a.c", "1"), ("sub/deeper/b.c", "2"), ("subway/c.c", "3"), ("sub", "4"), ("d.c", "5")])
-        `shouldBe` Map.fromList [("a.c", "1" :: String), ("deeper/b.c", "2")]
+  describe "sourceTop" $ do
+    it "takes the source root to be the top of the source where the build builds the directory unpacking created, or one a hook renamed" $
+      [ sourceTop "source" "source" [absdir|/build/source|],
+        sourceTop "source" "./source/" [absdir|/build/source|],
+        sourceTop "tool" "source" [absdir|/build/source|],
+        sourceTop "" "." [absdir|/build|]
+      ]
+        `shouldBe` [[absdir|/build/source|], [absdir|/build/source|], [absdir|/build/source|], [absdir|/build|]]
+
+    it "finds the top of the source above a source root that its sourceRoot, or a hook after unpacking, puts inside it" $
+      [ sourceTop "source/sub" "source/sub" [absdir|/build/source/sub|],
+        sourceTop "source" "source/sub/deeper" [absdir|/build/source/sub/deeper|],
+        sourceTop "" "sub" [absdir|/build/sub|],
+        sourceTop "." "./sub/deeper/" [absdir|/build/sub/deeper|]
+      ]
+        `shouldBe` [[absdir|/build/source|], [absdir|/build/source|], [absdir|/build|], [absdir|/build|]]
+
+    it "takes the source root to be the top of the source where the build's sourceRoot tells nothing of where that is, being absolute or going up" $
+      [ sourceTop "source" "/build/source/sub" [absdir|/build/source/sub|],
+        sourceTop "source" "source/sub/.." [absdir|/build/source|]
+      ]
+        `shouldBe` [[absdir|/build/source/sub|], [absdir|/build/source|]]

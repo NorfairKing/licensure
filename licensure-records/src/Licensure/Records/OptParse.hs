@@ -45,9 +45,9 @@ instance HasParser Instructions where
             InstructionsCargoSources <$> parseCargoSourcesSettings,
           command "boot" "Lay out the boot libraries of a GHC, their sources and the records of how its build changes them." $
             InstructionsBoot <$> parseBootSettings,
-          command "fingerprint" "Fingerprint every file of the source root of a build, to tell what it changes in it." $
+          command "fingerprint" "Fingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it." $
             InstructionsFingerprint <$> parseFingerprintSettings,
-          command "pristine" "Note the source root that unpacking alone leaves, in a build directory of its own, and fingerprint it." $
+          command "pristine" "Note the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created." $
             InstructionsPristine <$> parsePristineSettings
         ]
 
@@ -135,6 +135,7 @@ parsePristineSettings = do
 data FingerprintSettings = FingerprintSettings
   { fingerprintSettingsWorkDir :: !(Path Abs Dir),
     fingerprintSettingsSourceRoot :: !(Path Abs Dir),
+    fingerprintSettingsSourceRootName :: !Text,
     fingerprintSettingsName :: !Text
   }
 
@@ -142,6 +143,7 @@ parseFingerprintSettings :: Parser FingerprintSettings
 parseFingerprintSettings = do
   workDir <- workDirSetting
   sourceRoot <- sourceRootSetting
+  sourceRootName <- sourceRootNameSetting
   fingerprintName <-
     setting
       [ help "What to call these fingerprints, by when they are taken",
@@ -154,6 +156,7 @@ parseFingerprintSettings = do
     FingerprintSettings
       { fingerprintSettingsWorkDir = workDir,
         fingerprintSettingsSourceRoot = sourceRoot,
+        fingerprintSettingsSourceRootName = sourceRootName,
         fingerprintSettingsName = fingerprintName
       }
 

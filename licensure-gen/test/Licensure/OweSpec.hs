@@ -19,7 +19,7 @@ import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Owe
 import Licensure.Policy
-import Licensure.SourcePath (ChangedPath, SourcePath (..))
+import Licensure.SourcePath (ChangedPath (..), SourcePath (..))
 import Licensure.TestUtils
 import Test.Syd
 import Test.Syd.Validity
@@ -99,6 +99,7 @@ spec = do
                 OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
                 OweProblemUnlicensed "a",
                 OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+                OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
                 OweProblemUnparseableCabalFile "a",
                 OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
                 OweProblemCSourcesWithoutC "a",
@@ -611,6 +612,7 @@ spec = do
               OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
               OweProblemUnlicensed "a",
               OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+              OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
               OweProblemUnparseableCabalFile "a",
               OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
               OweProblemCSourcesWithoutC "a",
@@ -2295,6 +2297,24 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours.desktop"]}
         `shouldBe` Left [OweProblemOurPathUnneeded (StorePath "/nix/store/h-gone.desktop")]
 
+    it "refuses a package found only as a tool, whose changes are not recorded, where its outputs are in the runtime closure, naming it once, and not one whose outputs are not" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (cLibrary "spliced")
+                  { packageOutputs =
+                      [ Output "out" (StorePath "/nix/store/h-spliced-1"),
+                        Output "lib" (StorePath "/nix/store/h-spliced-1-lib")
+                      ]
+                  },
+                cLibrary "builder"
+              ],
+            manifestToolsOnly = ["/drv/spliced-1", "/drv/builder-1"],
+            manifestParts = Map.singleton "spliced" declaredNone
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-spliced-1", StorePath "/nix/store/h-spliced-1-lib"]}
+        `shouldBe` Left [OweProblemToolOnlyInClosure "spliced" (StorePath "/nix/store/h-spliced-1")]
+
     it "reports every problem with the runtime closure" $
       run
         emptyManifest
@@ -3913,6 +3933,67 @@ spec = do
                 (owed "ours" "1" SectionStatic [LicenseNameMIT] [])
                   { owedPartChanges = [StorePath "/changes/ours"],
                     owedPartVendored = [OwedVendored "y" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
+                    owedPartLaterVersions = [],
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                  }
+              ]
+          )
+
+    it "takes the code of others a Haskell package holds to be modified where a change, named from the top of its source, is to its files inside the directory its build builds, and not where it is to a file of the same path outside that directory" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a")
+                  { packageChanges = [StorePath "/changes/a"],
+                    packageSourceSubdir = Just "sub"
+                  }
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["cbits/v/"], VendoredSources "w" [LicenseNameApache2] ["cbits/w/"]] [])})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources = Map.singleton (StorePath "/src/a/sub") (ForeignSourceFiles ["cbits/v/v.c", "cbits/w/w.c"]),
+            oweInputsChanged = Map.singleton (StorePath "/changes/a") ["sub/cbits/v/v.c", "cbits/w/w.c"]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartChanges = [StorePath "/changes/a"],
+                    owedPartVendored =
+                      [ OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles]),
+                        OwedVendored "w" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice])
+                      ],
+                    owedPartLaterVersions = [],
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                  }
+              ]
+          )
+
+    it "takes the code of others that covers every file of a Haskell package to be modified where a script it installs was edited, though its build builds a directory inside its source" $
+      run
+        emptyManifest
+          { manifestPackages =
+              [ (static "a")
+                  { packageChanges = [StorePath "/changes/a"],
+                    packageSourceSubdir = Just "sub"
+                  }
+              ],
+            manifestParts =
+              Map.fromList
+                [ ("a", emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["./"]] [])})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources = Map.singleton (StorePath "/src/a/sub") (ForeignSourceFiles ["v.c"]),
+            oweInputsChanged = Map.singleton (StorePath "/changes/a") [ChangedPathInstalled "out" (Just "bin/a")]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartChanges = [StorePath "/changes/a"],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameApache2] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                   }

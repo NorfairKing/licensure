@@ -22,7 +22,7 @@ import Test.Syd
 spec :: Spec
 spec = do
   describe "patchedFiles" $ do
-    it "lists every file that differs but the backup of one patched with fuzz, and cannot tell what hooks edited without the fingerprints around the patches" $
+    it "lists every file that differs, a .orig file as much as any, and cannot tell what hooks edited, without the fingerprints around the patches that tell a backup GNU patch made from a file a hook made" $
       patchedFiles
         Fingerprinted
           { fingerprintedUnpacked =
@@ -46,7 +46,7 @@ spec = do
             fingerprintedAroundPatches = Nothing
           }
         `shouldBe` PatchedFiles
-          { patchedFilesChanged = ["a", "b.orig", "c", "gone", "link", "run"],
+          { patchedFilesChanged = ["a", "a.orig", "b.orig", "c", "gone", "link", "run"],
             patchedFilesEdited = Nothing
           }
 
@@ -92,16 +92,21 @@ spec = do
             patchedFilesEdited = Just ["b", "d", "d.orig"]
           }
 
-    it "lists a .orig file that unpacking left, though it ends up as the original was" $
+    it "lists a .orig file that unpacking left, though a hook removed it and the patches made it again as the original was" $
       patchedFiles
         Fingerprinted
           { fingerprintedUnpacked = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "1")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "0"))],
             fingerprintedPatched = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "2")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))],
-            fingerprintedAroundPatches = Nothing
+            fingerprintedAroundPatches =
+              Just
+                AroundPatches
+                  { aroundPatchesBefore = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "1"))],
+                    aroundPatchesAfter = Map.fromList [("a", FingerprintFile ExecutableForbidden (Sha256 "2")), ("a.orig", FingerprintFile ExecutableForbidden (Sha256 "1"))]
+                  }
           }
         `shouldBe` PatchedFiles
           { patchedFilesChanged = ["a", "a.orig"],
-            patchedFilesEdited = Nothing
+            patchedFilesEdited = Just ["a.orig"]
           }
 
     it "lists a .orig file that hooks made, that hooks changed after the patches, or whose original was not there before the patches" $
@@ -122,41 +127,53 @@ spec = do
           }
 
   describe "replacedDiff" $
-    it "diffs what is described of a path before and after, line by line, as one hunk" $
+    it "diffs what is described of a path before and after, line by line, as one hunk, naming a side where the path is not there as git does" $
       [ replacedDiff
           "ext/lib"
-          DiffLines
-            { diffLinesLines = [],
-              diffLinesFinalNewline = FinalNewlinePresent
-            }
-          DiffLines
-            { diffLinesLines = ["symbolic link to ../lib"],
-              diffLinesFinalNewline = FinalNewlinePresent
-            },
+          Nothing
+          ( Just
+              DiffLines
+                { diffLinesLines = ["symbolic link to ../lib"],
+                  diffLinesFinalNewline = FinalNewlinePresent
+                }
+          ),
         replacedDiff
           "ext/lib"
-          DiffLines
-            { diffLinesLines = ["symbolic link to old", "second"],
-              diffLinesFinalNewline = FinalNewlinePresent
-            }
-          DiffLines
-            { diffLinesLines = ["symbolic link to new"],
-              diffLinesFinalNewline = FinalNewlinePresent
-            },
+          ( Just
+              DiffLines
+                { diffLinesLines = ["symbolic link to old", "second"],
+                  diffLinesFinalNewline = FinalNewlinePresent
+                }
+          )
+          ( Just
+              DiffLines
+                { diffLinesLines = ["symbolic link to new"],
+                  diffLinesFinalNewline = FinalNewlinePresent
+                }
+          ),
         replacedDiff
           "gone"
-          DiffLines
-            { diffLinesLines = ["symbolic link to x"],
-              diffLinesFinalNewline = FinalNewlinePresent
-            }
-          DiffLines
-            { diffLinesLines = [],
-              diffLinesFinalNewline = FinalNewlinePresent
-            }
+          ( Just
+              DiffLines
+                { diffLinesLines = ["symbolic link to x"],
+                  diffLinesFinalNewline = FinalNewlinePresent
+                }
+          )
+          Nothing,
+        replacedDiff
+          "emptied"
+          ( Just
+              DiffLines
+                { diffLinesLines = ["symbolic link to x"],
+                  diffLinesFinalNewline = FinalNewlinePresent
+                }
+          )
+          (Just noLines)
       ]
-        `shouldBe` [ "--- a/ext/lib\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
+        `shouldBe` [ "--- /dev/null\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
                      "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
-                     "--- a/gone\n+++ b/gone\n@@ -1 +0,0 @@\n-symbolic link to x\n"
+                     "--- a/gone\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to x\n",
+                     "--- a/emptied\n+++ b/emptied\n@@ -1 +0,0 @@\n-symbolic link to x\n"
                    ]
 
   describe "linkTarget" $ do
@@ -178,7 +195,7 @@ spec = do
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])
         replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
-          `shouldReturn` "--- a/f\n+++ b/f\n@@ -1 +0,0 @@\n-symbolic link to target\n"
+          `shouldReturn` "--- a/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to target\n"
 
     it "describes a file with one empty line differently from a missing file" $
       withSystemTempDir "patched" $ \dir -> do
@@ -186,7 +203,13 @@ spec = do
         let newline = fromAbsFile (dir </> [relfile|newline|])
         SB.writeFile newline "\n"
         replacedDiff "f" <$> describePath missing Nothing <*> describePath newline Nothing
-          `shouldReturn` "--- a/f\n+++ b/f\n@@ -0,0 +1 @@\n+\n"
+          `shouldReturn` "--- /dev/null\n+++ b/f\n@@ -0,0 +1 @@\n+\n"
+
+    it "describes an empty file as there, with no lines" $
+      withSystemTempDir "patched" $ \dir -> do
+        let empty = fromAbsFile (dir </> [relfile|empty|])
+        SB.writeFile empty ""
+        describePath empty Nothing `shouldReturn` Just noLines
 
     it "says where a file does not end in a newline" $
       withSystemTempDir "patched" $ \dir -> do
@@ -194,12 +217,7 @@ spec = do
         let unterminated = fromAbsFile (dir </> [relfile|unterminated|])
         SB.writeFile unterminated "a\nb"
         replacedDiff "f" <$> describePath unterminated Nothing <*> describePath missing Nothing
-          `shouldReturn` "--- a/f\n+++ b/f\n@@ -1,2 +0,0 @@\n-a\n-b\n\\ No newline at end of file\n"
-
-  describe "emptyFileDiff" $
-    it "names a file the build creates or removes empty, which diff shows nothing of" $
-      [emptyFileDiff "NEWS" EmptyFileChangeCreated, emptyFileDiff "NEWS" EmptyFileChangeRemoved]
-        `shouldBe` ["--- /dev/null\n+++ b/NEWS\n", "--- a/NEWS\n+++ /dev/null\n"]
+          `shouldReturn` "--- a/f\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a\n-b\n\\ No newline at end of file\n"
 
   describe "emptyFileDiff" $
     it "names a file the build creates or removes empty, which diff shows nothing of" $
@@ -354,7 +372,7 @@ spec = do
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeCreated ExecutableAllowed
                              },
-                           "diff --git a/f b/f\nnew file mode 100755\n--- a/f\n+++ b/f\n@@ -0,0 +1 @@\n+#!/bin/sh\n"
+                           "diff --git a/f b/f\nnew file mode 100755\n--- /dev/null\n+++ b/f\n@@ -0,0 +1 @@\n+#!/bin/sh\n"
                          )
 
     it "records the mode of a file the build removes" $
@@ -365,7 +383,18 @@ spec = do
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeRemoved ExecutableForbidden
                              },
-                           "diff --git a/f b/f\ndeleted file mode 100644\n--- a/f\n+++ b/f\n@@ -1 +0,0 @@\n-a\n"
+                           "diff --git a/f b/f\ndeleted file mode 100644\n--- a/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n"
+                         )
+
+    it "names the side of a binary file the build creates, which is not there, as git does" $
+      withSystemTempDir "patched" $ \dir ->
+        diffIn dir Nothing (Just ("a\0b", 0o644))
+          `shouldReturn` ( ChangedFile
+                             { changedFilePath = "f",
+                               changedFileContents = ContentsChangeIncomparable,
+                               changedFileMode = ModeChangeCreated ExecutableForbidden
+                             },
+                           "diff --git a/f b/f\nnew file mode 100644\nBinary files /dev/null and b/f differ\n"
                          )
 
     it "records an empty file the build creates, which diff shows nothing of" $

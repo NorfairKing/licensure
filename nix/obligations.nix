@@ -109,6 +109,7 @@ let
         generated = if systems == [ ] then null else runCommand "licensure-generated" { } "cat ${lib.concatMapStringsSep " " (system: "${system.generated}") systems} > $out";
         to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
         extraRoots = checked.extraRoots or [ ];
+        nixosUsable = lib.concatMap (system: system.usable) systems;
       })
     acts;
 
@@ -126,7 +127,10 @@ let
   walk = import ./walk.nix { inherit lib changes; } {
     packages = given;
     inherit isOurs usedByOverride;
-    extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs));
+    extraRoots = uniquePackages (lib.concatMap (act: act.extraRoots) (builtins.attrValues checkedActs))
+      # What NixOS's own derivations can run is walked so that what a system
+      # holds of it is found, but none of it is taken to be run.
+      ++ uniquePackages (lib.concatMap (act: act.nixosUsable) (builtins.attrValues checkedActs));
     # nixpkgs' glibc loads libidn2 by its store path, which no metadata leads
     # to, so everything that links against glibc has it, and what it links
     # against, in its runtime closure.
@@ -204,7 +208,7 @@ let
       checkedActs;
     known = knownParts;
     inherit knownLicenseTerms;
-    inherit (walk) packages;
+    inherit (walk) packages toolsOnly;
     opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}/metadata.json"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;

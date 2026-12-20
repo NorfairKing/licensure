@@ -188,8 +188,10 @@ let
   # override says it is used.
   # Only those get the records of their changes, so that a tool that only
   # builds code, such as cmake, is not unpacked again.
-  # A tool whose store path ends up in the runtime closure some other way is
-  # a part too, but without those, so it counts as unchanged.
+  # A tool whose store path ends up in the runtime closure some other way
+  # would count as unchanged without those, so licensure is told which
+  # packages are found only so, and fails on any whose outputs are in the
+  # runtime closure until the act walks it as code from its extraRoots.
   canBePart = it: builtins.elem it.kind [ "code" "library" "runtime" ] || builtins.elem (nameOf it.pkg) usedByOverride;
 
   # [check:ref ManifestFormat]
@@ -235,6 +237,10 @@ in
   # and its extra roots, as though they were all that is distributed.
   foundKeysOf = roots: builtins.attrNames (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) null) (foundFrom roots)));
   opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey)));
+  # The keys of the packages that cannot be parts by what the walk tells, so
+  # have no records of their changes.
+  # [check:ref ManifestFormat]
+  toolsOnly = map (it: keyOf it.pkg) (builtins.filter (it: !(canBePart it)) (builtins.attrValues byKey));
   # The keys of the packages found as code, whose code can be shipped, rather
   # than as tools alone.
   codeKeys = map (it: keyOf it.pkg) code;

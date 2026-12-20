@@ -39,7 +39,7 @@ data Record = Record
     -- hooks cannot be told apart from patches.
     recordEditedFiles :: !(Maybe [Text]),
     -- | The directory inside the source that the build builds, where that is
-    -- not the root of the source, inside which the files are.
+    -- not the root of the source; the files are named from that root.
     recordSourceSubdir :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)

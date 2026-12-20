@@ -42,20 +42,23 @@ in
   # Any package with a source of its own can have changes, because a setup
   # hook of what builds it can edit its source in the patch phase as much as
   # anything its derivation says.
-  # It compares its source root as unpacking alone leaves it with that after
-  # the patch phase, file by file, and writes in changes.json:
+  # It compares the whole of its source, from the top of what unpacking
+  # created, as unpacking alone leaves it with that after the patch phase, file
+  # by file, because the patch phase can edit files outside the directory it
+  # builds, and writes in changes.json:
   # - patches: the names of the patches it applies;
   # - files: the files that differ, in their contents or in whether they can
-  #   be executed, by their path inside the source root, but for the backups
-  #   that GNU patch makes of what it patches with fuzz, each with whether its
+  #   be executed, by their path from that top, but for the backups
+  #   that GNU patch makes of what it patches with fuzz, where the hooks
+  #   around the patches tell those from what a hook made, each with whether its
   #   diff shows how its contents changed, which it cannot for a binary file,
   #   and how its mode changed;
   # - editedFiles: the files that its hooks rather than its patches changed,
-  #   or null where it has a patch phase of its own, which may not run the
-  #   hooks that tell them apart;
-  # - sourceSubdir: the directory inside its source that it builds, where
-  #   its sourceRoot, or a hook after unpacking, makes that other than the
-  #   root of the source;
+  #   or null where it has a patch phase of its own, which can edit it
+  #   between the hooks that tell them apart, or no patch phase at all;
+  # - sourceSubdir: the directory inside its source, from that top, that it
+  #   builds, where its sourceRoot, or a hook after unpacking, makes that
+  #   other than the top;
   # and in diffs/<n> the unified diff of the n-th file, or what diff says of
   # one it cannot compare, after the lines git writes of how its mode changed,
   # with the hashes of the store paths in it replaced by e's, as nixpkgs'
@@ -73,13 +76,17 @@ in
         in
         if unhashed == null then base else builtins.head unhashed;
       patchNames = lib.optionals (!(isSet (pkg.dontPatch or null))) (map patchName (lib.toList (pkg.patches or [ ])));
+      # A patch phase of its own can edit the source between the hooks around
+      # the patches as much as apply patches there, so the fingerprints those
+      # hooks would take tell nothing of which did what, and are not taken.
+      ownPatchPhase = isSet (pkg.patchPhase or null);
       work = ''--work-dir "$NIX_BUILD_TOP/.licensure"'';
       outputDirs = lib.concatMapStringsSep " " (name: "--output-dir \"\$${name}\"") (pkg.outputs or [ "out" ]);
       record = pkg.overrideAttrs (old: {
         name = "${nameOf pkg}-changes";
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
         phases = [ "licensurePristinePhase" "unpackPhase" "licensureSourceRootPhase" "patchPhase" "licensureChangesPhase" ];
-        postPatch = "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --name after-patches\n" + toString (old.postPatch or "");
+        postPatch = lib.optionalString (!ownPatchPhase) "licensure-records fingerprint ${work} --source-root \"$licensureSourceRoot\" --source-root-name \"$licensureSourceRootName\" --name after-patches\n" + toString (old.postPatch or "");
         # Unpacks its src in a build directory of its own with the post-unpack
         # hooks disabled, so the snapshot shows the source as unpacking alone
         # leaves it, including what pre-unpack hooks put there.
@@ -110,9 +117,10 @@ in
               --source-root-name "''${sourceRoot:-}" \
               --build-top "$licensureBuildTop"
           )
+        '' + lib.optionalString (!ownPatchPhase) ''
           # Right before the patches are applied, after every hook before that.
           licensureBeforePatches() {
-            licensure-records fingerprint --work-dir "$licensureWork" --source-root "$licensureSourceRoot" --name before-patches
+            licensure-records fingerprint --work-dir "$licensureWork" --source-root "$licensureSourceRoot" --source-root-name "$licensureSourceRootName" --name before-patches
           }
           prePatchHooks+=(licensureBeforePatches)
         '';

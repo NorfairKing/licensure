@@ -384,6 +384,28 @@ let
     '';
     postUnpack = "sourceRoot+=/sub";
   };
+  # The tool, in a directory below the root of its source that its sourceRoot
+  # names, with a file of its source outside that directory edited after it
+  # is unpacked.
+  outsideEditedTool = tool.overrideAttrs {
+    src = pkgs.runCommand "outside-tool" { } ''
+      mkdir -p $out/sub
+      cp ${./fixtures/tool}/* $out/sub/
+      echo 'Not built.' > $out/README
+    '';
+    sourceRoot = "outside-tool/sub";
+    # stdenv makes only the source root writable.
+    postPatch = "chmod u+w ../README && echo 'Edited.' >> ../README";
+  };
+  # The tool, edited by a patch phase of its own between the hooks of
+  # stdenv's, where nothing tells whether a patch or a hook edited it.
+  ownPatchPhaseTool = tool.overrideAttrs {
+    patchPhase = ''
+      runHook prePatch
+      echo '/* edited */' >> tool.c
+      runHook postPatch
+    '';
+  };
   # The tool, made executable after it is unpacked, and nothing else.
   executableTool = tool.overrideAttrs { postPatch = "chmod +x tool.c"; };
   # The tool, made executable and edited after it is unpacked.
@@ -562,6 +584,10 @@ let
         packages = programs;
       };
       to = [ "visitors" ];
+      # GNU patch, which the system holds, is built with an ed of stdenv's
+      # bootstrap and splices its store path into itself, so the system holds
+      # that ed, though the walk finds it only as a tool.
+      extraRoots = builtins.filter (input: (input.pname or null) == "ed") pkgs.gnupatch.nativeBuildInputs;
     };
     audiences.visitors = { advertising = false; userProduct = false; };
     # What the licenses of what the system runs ask where it is used over a
@@ -783,7 +809,15 @@ let
       touch $out
     '';
     "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      jq -e '[ .files[].path ] == [ "sub/tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/outside" = pkgs.runCommand "outside" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[ .files[].path ] == [ "README" ] and .sourceSubdir == "sub"' ${changes.changesOf outsideEditedTool}/changes.json
+      touch $out
+    '';
+    "modified-by-hooks/own-patch-phase" = pkgs.runCommand "own-patch-phase" { nativeBuildInputs = [ pkgs.jq ]; } ''
+      jq -e '[ .files[].path ] == [ "tool.c" ] and .editedFiles == null' ${changes.changesOf ownPatchPhaseTool}/changes.json
       touch $out
     '';
     "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''

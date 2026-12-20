@@ -140,7 +140,7 @@ spec resultsDir modificationDate = do
 
     it "diffs a file whose name is not ASCII, though the build runs without a locale" $ do
       diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
-      diff `shouldBe` "diff --git a/na\239ve.c b/na\239ve.c\nnew file mode 100644\n--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
+      diff `shouldBe` "diff --git a/na\239ve.c b/na\239ve.c\nnew file mode 100644\n--- /dev/null\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
 
     it "takes a part whose patch phase edits its source without a patch to be modified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]
@@ -375,8 +375,9 @@ spec resultsDir modificationDate = do
       (kept, _) <- listDir (resultsDir </> [reldir|failures|])
       List.sort [Text.unpack (Text.dropWhileEnd (== '/') (Text.pack (fromRelDir (dirname dir)))) | dir <- kept]
         `shouldBe` List.sort ("acts-relinkable" : "spliced-tool" : map fst failures)
-    -- No problem says this yet, so this asserts only that the one problem
-    -- names the tool by its store path and asks for it in extraRoots.
+    -- Its store path holds a hash that changes with how it is built, so this
+    -- asserts that the one problem names it by the rest of that path and
+    -- asks for it in extraRoots.
     it "refuses a build tool spliced into what is distributed, whose changes licensure does not record, asking to add it to the extraRoots of the act" $ do
       logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/log|]))
       exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/exit|]))
