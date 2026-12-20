@@ -1755,7 +1755,6 @@ applyObligationsOverride override part =
           -- Only the source waiver reaches the code of others a part holds;
           -- the rest of what an override says is about the part.
           owedPartVendored = [code {owedVendoredOwedTo = without (sourceWaivedBy obligations) (owedVendoredOwedTo code)} | code <- owedPartVendored part],
-          owedPartLaterVersions = [],
           owedPartOverridden =
             owedPartOverridden part
               ++ [ Overridden what (Just (obligationsOverrideReason obligations))
