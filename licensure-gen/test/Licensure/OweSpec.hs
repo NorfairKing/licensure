@@ -9,6 +9,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
+import Licensure.Gen ()
 import Licensure.License (Act (..), Activation (..), Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), WholeGrant (..), WholeLicenses (..))
 import Licensure.Licenses (Refusal (..))
 import Licensure.Manifest
@@ -18,6 +19,7 @@ import Licensure.Owe
 import Licensure.Policy
 import Licensure.TestUtils
 import Test.Syd
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
@@ -411,85 +413,68 @@ spec = do
                      ("other-compiler", LinkageNone, DirectnessIndirect)
                    ]
 
-  describe "overriding" $
-    -- [check:tag GoldenOverriding] Mutation is off for the code that refers
-    -- to this, because this covers every case of it: every field said by
-    -- either entry, both or neither, and the reasons of licenses and foreign
-    -- sources said by either.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "takes each field from the entry over another, or else from the one under it, with the reasons of what each says" $
-      let entry :: Text.Text -> LicenseName -> Use -> Form -> PartOverride
-          entry name license use form =
-            PartOverride
-              { partOverrideVersions = Just [name],
-                partOverrideOnlyOutputs = Just [name],
-                partOverrideLicenses = Just [license],
-                partOverrideChoice = Just (ChoiceOverride [license] name),
-                partOverrideCSources = Just (CSources [name] [] []),
-                partOverrideVendored = Just (VendoredDeclaration [] name),
-                partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing name),
-                partOverrideUse = Just (UseOverride use name),
-                partOverrideForm = Just (FormOverride form name),
-                partOverrideOpaque = Just name,
-                partOverrideReason = Just (Text.concat [name, " reason"])
-              }
-          over = entry "over" LicenseNameMIT UseNone FormSource
-          under = entry "under" LicenseNameISC UseShipped FormBoth
-          reasoned :: Text -> PartOverride -> PartOverride
-          reasoned reason fields = fields {partOverrideReason = Just reason}
-          licensesOnly = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}
-          cSourcesOnly = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] [])}
-       in pureGoldenStringFile "test_resources/overriding.txt" $
-            unlines
-              [ concat [label, ": ", show (overriding upper lower)]
-              | (label, upper, lower) <-
-                  [ ("both say everything", over, under),
-                    ("only the one over says anything", over, emptyPartOverride),
-                    ("only the one under says anything", emptyPartOverride, under),
-                    ("neither says anything", emptyPartOverride, emptyPartOverride),
-                    ("licenses over, foreign sources under", reasoned "Over." licensesOnly, reasoned "Under." cSourcesOnly),
-                    ("foreign sources over, licenses under", reasoned "Over." cSourcesOnly, reasoned "Under." licensesOnly),
-                    ("both over, for one reason", reasoned "Over." (licensesOnly {partOverrideCSources = partOverrideCSources cSourcesOnly}), emptyPartOverride),
-                    ("a reason over of neither", reasoned "Over." emptyPartOverride, reasoned "Under." licensesOnly)
-                  ]
-              ]
+  describe "overriding" $ do
+    it "takes each thing the entry over another says, and else what the one under it says" $
+      forAllValid $ \(over, under) ->
+        (overriding over under) {partOverrideReason = Nothing}
+          `shouldBe` PartOverride
+            { partOverrideVersions = maybe (partOverrideVersions under) Just (partOverrideVersions over),
+              partOverrideOnlyOutputs = maybe (partOverrideOnlyOutputs under) Just (partOverrideOnlyOutputs over),
+              partOverrideLicenses = maybe (partOverrideLicenses under) Just (partOverrideLicenses over),
+              partOverrideChoice = maybe (partOverrideChoice under) Just (partOverrideChoice over),
+              partOverrideCSources = maybe (partOverrideCSources under) Just (partOverrideCSources over),
+              partOverrideVendored = maybe (partOverrideVendored under) Just (partOverrideVendored over),
+              partOverrideObligations = maybe (partOverrideObligations under) Just (partOverrideObligations over),
+              partOverrideUse = maybe (partOverrideUse under) Just (partOverrideUse over),
+              partOverrideForm = maybe (partOverrideForm under) Just (partOverrideForm over),
+              partOverrideOpaque = maybe (partOverrideOpaque under) Just (partOverrideOpaque over),
+              partOverrideReason = Nothing
+            }
 
-  describe "sectionAndFormOf" $
-    -- [check:tag GoldenSectionAndForm] Mutation is off for the code that
-    -- refers to this, because this covers every case of it: every use, with
-    -- every combination of what the outputs of a part hold.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "lists a part used every way in the section and form what its outputs hold say" $
-      pureGoldenStringFile "test_resources/section-and-form.txt" $
-        unlines
-          [ unwords
-              [ concat [show use, ","],
-                case object of
-                  ObjectCodeHeld -> "object,"
-                  ObjectCodeNone -> "no object,",
-                case scripts of
-                  ScriptsHeld -> "scripts,"
-                  ScriptsNone -> "no scripts,",
-                case compiledInto of
-                  CompiledIntoOthersOnly -> "only compiled into others:"
-                  CompiledIntoOthersNotOnly -> "in the closure:",
-                show
-                  ( sectionAndFormOf
-                      OutputsHold
-                        { outputsHoldObject = object,
-                          outputsHoldScripts = scripts,
-                          outputsHoldOnlyCompiledIntoOthers = compiledInto
-                        }
-                      use
-                  )
-              ]
-          | use <- [UseStatic, UseDynamic, UseShipped, UseNone],
-            object <- [ObjectCodeHeld, ObjectCodeNone],
+    it "gives the reasons of the entries that say its licenses and its foreign sources, each once, and no reason where neither says either" $
+      let licensesBy :: Text -> PartOverride
+          licensesBy reason = emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT], partOverrideReason = Just reason}
+          cSourcesBy :: Text -> PartOverride
+          cSourcesBy reason = emptyPartOverride {partOverrideCSources = Just (CSources ["x.c"] [] []), partOverrideReason = Just reason}
+       in map
+            (\(over, under) -> partOverrideReason (overriding over under))
+            [ (licensesBy "Over.", cSourcesBy "Under."),
+              (cSourcesBy "Over.", licensesBy "Under."),
+              ((licensesBy "Over.") {partOverrideCSources = Just (CSources ["x.c"] [] [])}, emptyPartOverride),
+              ((licensesBy "Over.") {partOverrideCSources = Just (CSources ["x.c"] [] [])}, licensesBy "Under."),
+              (licensesBy "Same.", cSourcesBy "Same."),
+              (emptyPartOverride {partOverrideReason = Just "Over."}, licensesBy "Under."),
+              (emptyPartOverride {partOverrideReason = Just "Over."}, emptyPartOverride {partOverrideReason = Just "Under."})
+            ]
+            `shouldBe` [Just "Over. Under.", Just "Under. Over.", Just "Over.", Just "Over.", Just "Same.", Just "Under.", Nothing]
+
+  describe "sectionAndFormOf" $ do
+    let everyHold :: [OutputsHold]
+        everyHold =
+          [ OutputsHold
+              { outputsHoldObject = object,
+                outputsHoldScripts = scripts,
+                outputsHoldOnlyCompiledIntoOthers = compiledInto
+              }
+          | object <- [ObjectCodeHeld, ObjectCodeNone],
             scripts <- [ScriptsHeld, ScriptsNone],
             compiledInto <- [CompiledIntoOthersOnly, CompiledIntoOthersNotOnly]
           ]
+    it "takes what is compiled in to be object code, whatever its outputs hold" $
+      map (`sectionAndFormOf` UseStatic) everyHold
+        `shouldBe` replicate 8 (Just (SectionStatic, FormObject))
+
+    it "takes what is loaded to be object code, or both where its outputs also hold scripts" $
+      map (`sectionAndFormOf` UseDynamic) everyHold
+        `shouldBe` map (Just . (,) SectionDynamic) [FormBoth, FormBoth, FormObject, FormObject, FormBoth, FormBoth, FormObject, FormObject]
+
+    it "takes what is shipped to be object code where its outputs hold object code, both where they hold scripts as well, object code where it is only compiled into programs of others, and source otherwise" $
+      map (`sectionAndFormOf` UseShipped) everyHold
+        `shouldBe` map (Just . (,) SectionShipped) [FormBoth, FormBoth, FormObject, FormObject, FormObject, FormSource, FormObject, FormSource]
+
+    it "lists nothing of what is not used" $
+      map (`sectionAndFormOf` UseNone) everyHold
+        `shouldBe` replicate 8 Nothing
 
   describe "owesOwnSource" $
     it "takes a part to owe its own source only where it owes something of its source" $

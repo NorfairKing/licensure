@@ -90,38 +90,6 @@ spec = do
           )
 
   describe "unmetBy" $ do
-    -- [check:tag GoldenUnmetObligations] Mutation is off for the code that
-    -- refers to this, because this covers every case of it: every obligation,
-    -- declared or not, towards an audience that receives our source or not,
-    -- with our work proprietary, or under a license the whole may be offered
-    -- under or one it may not.
-    -- Keep it covering every case when that code changes, or turn mutation
-    -- back on there.
-    it "says of every obligation why it cannot be met, if it cannot, in every case" $
-      let ourWorks =
-            [ ("proprietary", OurWorkProprietary),
-              ("MIT", OurWorkLicensed (([LicenseNameMIT] :| []) :| [])),
-              ("Some-License", OurWorkLicensed (([LicenseNameOther "Some-License"] :| []) :| []))
-            ]
-          audiences =
-            [ ("withheld", recipients),
-              ("received", recipients {audienceOwnSource = OwnSourceReceived})
-            ]
-       in pureGoldenStringFile "test_resources/unmet-obligations.txt" $
-            unlines
-              [ concat
-                  [ Text.unpack (renderObligation obligation),
-                    ":",
-                    concat
-                      [ concat [" ", declaredName, "/", audienceName, "/", workName, "=", maybe "met" show (unmetBy policy declared ourWork audience obligation)]
-                      | (declaredName, declared) <- [("undeclared", Map.empty), ("declared", Map.singleton obligation "It is declared.")],
-                        (audienceName, audience) <- audiences,
-                        (workName, ourWork) <- ourWorks
-                      ]
-                  ]
-              | obligation <- everyObligation
-              ]
-
     let declaring =
           policy
             { policyDeclared =
@@ -134,6 +102,20 @@ spec = do
             }
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
+
+    it "takes a declaration in the policy to meet any obligation, whatever is ours and whatever its audience receives" $
+      forAllValid $ \(obligation, audience) ->
+        map (\ourWork -> unmetBy policy (Map.singleton obligation "We do.") ourWork audience obligation) [OurWorkProprietary, mit]
+          `shouldBe` [Nothing, Nothing]
+
+    it "meets what a licenses page shows and what the sources that come along give, whatever is ours and whatever its audience receives" $
+      forAllValid $ \(shown, sourced, audience) ->
+        [unmetBy policy (policyDeclared policy) ourWork audience obligation | ourWork <- [OurWorkProprietary, mit], obligation <- [ObligationShown shown, ObligationSourced sourced]]
+          `shouldBe` [Nothing, Nothing, Nothing, Nothing]
+
+    it "takes the free licenses of what is ours to let its source be redistributed freely, and needs a declaration for what is proprietary" $
+      map (\ourWork -> unmetBy policy (policyDeclared policy) ourWork withOwnSource (ObligationOfProgram OfProgramWholeSourceRedistributable)) [mit, OurWorkProprietary]
+        `shouldBe` [Nothing, Just UnmetUndeclared]
 
     it "meets a notice, a source, also as those it is a service to use it, and the changes made in any case" $
       map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationShown ShownChangesMarked, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationShown ShownChangesDiff, ObligationShown ShownChangesSummary]

@@ -70,12 +70,9 @@ extra-source-files:
     test_resources/manifest/full.json
     test_resources/obligation-table.txt
     test_resources/obligations/example.json
-    test_resources/overriding.txt
     test_resources/owe-problems.txt
     test_resources/policy/example.json
     test_resources/problem-scopes.txt
-    test_resources/section-and-form.txt
-    test_resources/unmet-obligations.txt
     test_resources/whole-grants.txt
 
 source-repository head

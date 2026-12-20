@@ -579,9 +579,6 @@ overrideFor manifest name version outputs =
       user = of_ (manifestParts manifest)
    in (overriding user (of_ (manifestKnown manifest)), user)
 
--- [check:ref GoldenOverriding]
-{-# ANN overriding ("DisableMutations" :: String) #-}
-
 -- | Each thing one override says, or else what the other says of it.
 overriding :: PartOverride -> PartOverride -> PartOverride
 overriding over under =
@@ -958,8 +955,6 @@ holdsScripts inputs outputs =
 -- outputs being in the runtime closure.
 data CompiledInto = CompiledIntoOthersOnly | CompiledIntoOthersNotOnly
 
--- [check:ref GoldenSectionAndForm]
-{-# ANN sectionAndFormOf ("DisableMutations" :: String) #-}
 sectionAndFormOf :: OutputsHold -> Use -> Maybe (Section, Form)
 sectionAndFormOf held = \case
   UseNone -> Nothing
