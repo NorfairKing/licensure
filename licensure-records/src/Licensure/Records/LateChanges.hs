@@ -17,6 +17,7 @@ where
 
 import Control.Monad (forM)
 import qualified Data.ByteString as SB
+import Data.List (sort)
 import Data.Maybe (catMaybes)
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -89,7 +90,9 @@ addedDiff storeDir file =
       }
 
 -- | The scripts an output installs, in it or as it where it is a single file:
--- each executable file that is not a link and starts with #!.
+-- each executable file that is not a link and starts with #!, in the order
+-- of their paths, so that the record of them is the same for every build of
+-- the same outputs, whatever order the file system lists them in.
 -- Only the first two bytes of any other executable are read, and nothing of a
 -- file that is not executable, so large libraries are not read whole.
 readInstalledFiles :: Text -> Path Abs File -> IO [InstalledFile]
@@ -102,7 +105,7 @@ readInstalledFiles outputName output = do
   if isDir
     then do
       (_, installed) <- listDirRecur asDir
-      fmap catMaybes $ forM installed $ \file -> do
+      fmap catMaybes $ forM (sort installed) $ \file -> do
         script <- readScript file
         forM script $ \contents -> do
           relative <- stripProperPrefix asDir file >>= rawFilePath . fromRelFile >>= nameOf
