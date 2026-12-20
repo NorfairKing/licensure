@@ -445,7 +445,7 @@ spec = do
                     "1"
                     [LicenseNameCC0]
                     (Just "a and w license")
-                    [ VendoredPart "v" [LicenseNameMIT] (Just "license\n/* Copyright v */\nMIT text\nISC text"),
+                    [ VendoredPart "v" [LicenseNameMIT] (Just "license\n\n/* Copyright v */\n\nMIT text\n\nISC text"),
                       VendoredPart "w" [LicenseNameMIT] Nothing,
                       VendoredPart "x" [LicenseNameCC0] Nothing
                     ]
@@ -453,6 +453,13 @@ spec = do
                     Nothing
                 ]
             }
+
+    it "lists the notices of vendored code a blank line apart" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] (Map.singleton "recipients" [ObligationShown ShownNotice])]}])
+        emptyFulfilments {fulfilmentsParts = Map.fromList [("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentLicenseFiles = [[relfile|v/ONE|], [relfile|v/TWO|]]})]})]}
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [] [([relfile|v/ONE|], "one"), ([relfile|v/TWO|], "two")])]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "one\n\ntwo")] [] Nothing]}
 
     it "takes the notice of vendored code given as a file" $
       fulfil

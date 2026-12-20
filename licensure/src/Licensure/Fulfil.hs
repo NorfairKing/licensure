@@ -391,7 +391,7 @@ data PartNotice
   deriving (Eq)
 
 -- | The notice of code a part vendors, from the files and texts its
--- fulfilment names.
+-- fulfilment names, a blank line apart as a part's license files are.
 -- Where that says the notice is among the part's own license files, the part
 -- must have a notice.
 vendoredPart :: FulfilInputs -> PartName -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
@@ -430,7 +430,7 @@ vendoredPart inputs name source partNotice vendoredFulfilment code =
                     vendoredPartLicenses = owedVendoredLicenses code,
                     vendoredPartText = case texts of
                       [] -> Nothing
-                      _ -> Just (Text.intercalate "\n" texts)
+                      text : rest -> Just (blankLineApart (text :| rest))
                   }
         (problems, _) -> Left problems
 
