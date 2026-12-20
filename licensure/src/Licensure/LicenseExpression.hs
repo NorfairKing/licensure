@@ -159,9 +159,6 @@ data Token
   | TokenClose
   deriving (Eq)
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN parseLicenseExpression ("DisableMutations" :: String) #-}
-
 -- | An SPDX license expression, as a Cargo manifest's license field holds
 -- one, with a slash between licenses read as OR, as Cargo once had them.
 -- A license with an exception is one license, which licensure may know.
@@ -173,8 +170,6 @@ parseLicenseExpression input = do
     [] -> Right expression
     _ : _ -> Left LicenseExpressionErrorTrailing
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN tokenize ("DisableMutations" :: String) #-}
 tokenize :: Text -> Either LicenseExpressionError [Token]
 tokenize input =
   let isIdChar :: Char -> Bool
@@ -201,18 +196,12 @@ tokenize input =
 
 type Parser b = [Token] -> Either LicenseExpressionError (b, [Token])
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN orExpression ("DisableMutations" :: String) #-}
 orExpression :: Parser (Expression LicenseName)
 orExpression = joined TokenOr ExpressionOr andExpression
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN andExpression ("DisableMutations" :: String) #-}
 andExpression :: Parser (Expression LicenseName)
 andExpression = joined TokenAnd ExpressionAnd withExpression
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN joined ("DisableMutations" :: String) #-}
 joined :: Token -> (Expression LicenseName -> NonEmpty (Expression LicenseName) -> Expression LicenseName) -> Parser (Expression LicenseName) -> Parser (Expression LicenseName)
 joined operator join operandParser tokens = do
   (first, rest) <- operandParser tokens
@@ -229,8 +218,6 @@ joined operator join operandParser tokens = do
     [] -> (first, rest')
     second : others -> (join first (second :| others), rest')
 
--- [check:ref GoldenLicenseExpressions]
-{-# ANN withExpression ("DisableMutations" :: String) #-}
 withExpression :: Parser (Expression LicenseName)
 withExpression = \case
   TokenId license : TokenWith : TokenId exception : rest -> Right (ExpressionLeaf (parseLicenseName (Text.unwords [license, "WITH", exception])), rest)
