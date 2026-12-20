@@ -812,6 +812,7 @@ let
       act-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoot = [ tool ]; }; };
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
+      gives-and-runs = obligationsOf { acts.release = { gives = [ app ]; runs.packages = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
     }));
     # Whether the derivations licensure makes of a package, which are named
     # after it, depend on the very dependencies its builder fetches under the

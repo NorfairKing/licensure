@@ -13,6 +13,7 @@ import Licensure
 import Licensure.Changes
 import Licensure.Fulfil
 import Licensure.Fulfilments
+import Licensure.Gen ()
 import Licensure.License (Form (..))
 import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Manifest (StorePath (..))
@@ -20,6 +21,7 @@ import Licensure.Obligations
 import Licensure.TestUtils
 import Path (File, Path, Rel, relfile)
 import Test.Syd
+import Test.Syd.Validity (forAllValid)
 
 spec :: Spec
 spec = do
@@ -657,6 +659,22 @@ spec = do
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
         `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] ["/src/u"] Nothing]}
+
+    it "lists a part that owes any audience its notice, or only its source to those who use it over a network, whoever that audience is" $
+      forAllValid $ \audience ->
+        fulfil
+          ( Obligations
+              [ (owing "notice" SectionStatic [LicenseNameMIT] []) {owedPartOwedTo = Map.singleton audience [ObligationShown ShownNotice]},
+                (owing "network-source" SectionShipped [LicenseNameAGPL3Only] []) {owedPartOwedTo = Map.singleton audience [ObligationSourced SourcedNetworkSource]}
+              ]
+          )
+          emptyFulfilments
+          noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/notice") (source [("LICENSE", "a license")] [])}
+          `shouldBe` Right
+            noLicenses
+              { licensesStatic = [Part "notice" "1" [LicenseNameMIT] (Just "a license") [] [] Nothing],
+                licensesShipped = [Part "network-source" "1" [LicenseNameAGPL3Only] Nothing [] ["/src/network-source"] Nothing]
+              }
 
     it "leaves off a part that owes only what no licenses page shows" $
       fulfil

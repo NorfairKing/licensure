@@ -9,6 +9,7 @@ import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure
+import Licensure.Gen ()
 import Licensure.License (Act (..), Activation (..), Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..), WholeGrant (..), WholeLicenses (..))
 import Licensure.Licenses (Refusal (..))
 import Licensure.Manifest
@@ -18,6 +19,7 @@ import Licensure.Owe
 import Licensure.Policy
 import Licensure.TestUtils
 import Test.Syd
+import Test.Syd.Validity (forAllValid)
 
 spec :: Spec
 spec = do
@@ -5905,3 +5907,68 @@ spec = do
                   }
               ]
           )
+
+    -- What the README promises, each written from the README and the texts
+    -- of the licenses rather than from how licensure derives it, with the
+    -- side a false pass would hide.
+    describe "as the README promises" $ do
+      -- A part under MIT, used each way a package found can be.
+      let usedEach :: [(Section, Manifest, OweInputs)]
+          usedEach =
+            [ (SectionStatic, emptyManifest {manifestPackages = [static "mit"]}, noInputs),
+              ( SectionDynamic,
+                emptyManifest {manifestPackages = [package "mit" "1" [ExpressionLeaf LicenseNameMIT]]},
+                noInputs
+                  { oweInputsClosure = [StorePath "/nix/store/h-mit-1"],
+                    oweInputsLinked = Set.singleton (StorePath "/nix/store/h-mit-1")
+                  }
+              ),
+              ( SectionShipped,
+                emptyManifest {manifestPackages = [package "mit" "1" [ExpressionLeaf LicenseNameMIT]]},
+                noInputs {oweInputsClosure = [StorePath "/nix/store/h-mit-1"]}
+              )
+            ]
+      let withAudience :: Audience -> Manifest -> Manifest
+          withAudience audience manifest = manifest {manifestAudiences = Map.singleton "recipients" audience}
+
+      it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it" $
+        forAllValid $ \audience ->
+          map (\(_, manifest, inputs) -> run (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
+            `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
+
+      it "takes an extra part that is shipped or embedded to be in both forms" $
+        forAllValid $ \audience ->
+          [ fmap (map owedPartForm . unObligations) (run (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
+          | use <- [SectionShipped, SectionEmbedded]
+          ]
+            `shouldBe` [Right [FormBoth], Right [FormBoth]]
+
+      it "refuses a part that states no license in what an act runs, though an override says those it is run for never interact with it" $
+        run
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
+              manifestPackages = [package "unlicensed" "1" []],
+              manifestParts = Map.singleton "unlicensed" emptyPartOverride {partOverrideObligations = Just (ObligationsOverride Nothing Nothing (Just Waived) "No one uses it over a network.")}
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-unlicensed-1"]}
+          `shouldBe` Left [OweProblemUnlicensed "unlicensed"]
+
+      it "takes a license with an exception that the exception's text is not about, such as MIT WITH GCC-exception-3.1, to be one licensure does not know, which permits nothing until it is declared" $ do
+        let mitWithGcc = LicenseNameWith LicenseNameMIT ExceptionNameGCC31
+        let manifest = emptyManifest {manifestPackages = [(static "excepted") {packageLicenses = [ExpressionLeaf mitWithGcc]}]}
+        run manifest noInputs
+          `shouldBe` Left [OweProblemForbidden "excepted" Nothing "recipients" mitWithGcc (ActRun :| [ActConvey, ActCombine])]
+        run manifest {manifestPolicy = (manifestPolicy manifest) {policyLicenseTerms = Map.singleton "MIT WITH GCC-exception-3.1" (LicenseTerms AsksNotice "It asks that its notice be kept.")}} noInputs
+          `shouldBe` Right (Obligations [owed "excepted" "1" SectionStatic [mitWithGcc] [ObligationShown ShownNotice]])
+
+      it "checks what licenses ask of advertising, so that a part under the original BSD license in what an act runs for those it advertises to is refused until how its advertising acknowledges it is declared" $
+        run
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService, audienceAdvertising = AdvertisingDone},
+              manifestPackages = [package "bsd4" "1" [ExpressionLeaf LicenseNameBSD4Clause]]
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-bsd4-1"]}
+          `shouldBe` Left
+            [ OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
+              OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)) UnmetUndeclared
+            ]
