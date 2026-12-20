@@ -571,12 +571,13 @@ outputCodec =
 
 -- | The licenses of an SPDX expression that a package states itself, rather
 -- than through nixpkgs.
--- An expression that does not parse is taken whole as one license licensure
--- does not know.
+-- An expression that does not parse is read whole as the name of one license,
+-- as any license name is, so that it is spelled the one way it is parsed even
+-- where it ends in an exception licensure knows.
 spdxPackageLicenses :: Text -> Expression LicenseName
 spdxPackageLicenses expression =
   case parseLicenseExpression expression of
-    Left _ -> ExpressionLeaf (LicenseNameOther expression)
+    Left _ -> ExpressionLeaf (parseLicenseName expression)
     Right parsed -> parsed
 
 data PartOverride = PartOverride

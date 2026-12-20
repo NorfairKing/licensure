@@ -78,7 +78,14 @@ spec = do
       renderExpression renderLicenseName (ExpressionOr (ExpressionAnd mit (apache :| [])) (leaf LicenseNameCC0 :| []))
         `shouldBe` "(MIT AND Apache-2.0) OR CC0-1.0"
 
-  describe "spdxPackageLicenses" $
+  describe "spdxPackageLicenses" $ do
+    it "takes one that is none, but ends in an exception it knows, to be a valid license" $
+      shouldBeValid (spdxPackageLicenses "MIT AND (Foo WITH LLVM-exception")
+
+    it "takes any text to be valid licenses" $
+      forAllValid $ \text ->
+        shouldBeValid (spdxPackageLicenses text)
+
     -- [check:tag GoldenLicenseExpressions] Mutation is off for the code that
     -- refers to this, because this covers every case of it: every token,
     -- every way operands join, nest and fail to, and a license with an
@@ -122,7 +129,8 @@ spec = do
                 "MIT $",
                 "$",
                 "MIT,ISC",
-                "mit or isc"
+                "mit or isc",
+                "MIT AND (Foo WITH LLVM-exception"
               ]
           ]
 
