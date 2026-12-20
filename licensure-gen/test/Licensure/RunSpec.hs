@@ -1564,7 +1564,9 @@ spec = do
             drv name = tmp </> name
         let pathOf :: Path Rel File -> String
             pathOf = fromAbsFile . drv
-        writeFile (pathOf [relfile|etc.drv|]) $
+        let write :: Path Rel File -> String -> IO ()
+            write name = SB.writeFile (pathOf name) . TE.encodeUtf8 . Text.pack
+        write [relfile|etc.drv|] $
           concat
             [ "Derive([(\"out\",\"/nix/store/h-etc\",\"\",\"\")],[(\"",
               pathOf [relfile|module.drv|],
@@ -1572,14 +1574,14 @@ spec = do
               pathOf [relfile|package.drv|],
               "\",[\"out\"])],[\"/nix/store/h-configuration.nix\"],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"etc\")])"
             ]
-        writeFile (pathOf [relfile|module.drv|]) $
+        write [relfile|module.drv|] $
           concat
             [ "Derive([(\"out\",\"/nix/store/h-module\",\"\",\"\")],[(\"",
               pathOf [relfile|submodule.drv|],
               "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"module\")])"
             ]
-        writeFile (pathOf [relfile|submodule.drv|]) "Derive([(\"out\",\"/nix/store/h-submodule\",\"\",\"\")],[],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"submodule\")])"
-        writeFile (pathOf [relfile|package.drv|]) $
+        write [relfile|submodule.drv|] "Derive([(\"out\",\"/nix/store/h-submodule\",\"\",\"\")],[],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"submodule\")])"
+        write [relfile|package.drv|] $
           concat
             [ "Derive([(\"out\",\"/nix/store/h-package\",\"\",\"\")],[(\"",
               pathOf [relfile|built-with.drv|],
@@ -1587,14 +1589,14 @@ spec = do
             ]
         -- What the package is built with is built with what is not there, so
         -- walking into it fails.
-        writeFile (pathOf [relfile|built-with.drv|]) $
+        write [relfile|built-with.drv|] $
           concat
             [ "Derive([(\"out\",\"/nix/store/h-built-with\",\"\",\"\")],[(\"",
               pathOf [relfile|missing.drv|],
               "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"built-with\")])"
             ]
         let derivationsFile = tmp </> [relfile|derivations|]
-        writeFile (fromAbsFile derivationsFile) (unlines [pathOf [relfile|etc.drv|]])
+        write [relfile|derivations|] (unlines [pathOf [relfile|etc.drv|]])
         let outFile = tmp </> [relfile|generated|]
         runGenerated
           GeneratedSettings
@@ -1607,8 +1609,8 @@ spec = do
       it "fails on a derivation it cannot read" $ \tmp -> do
         let derivationsFile = tmp </> [relfile|derivations|]
         let unreadable = tmp </> [relfile|unreadable.drv|]
-        writeFile (fromAbsFile unreadable) "Other()"
-        writeFile (fromAbsFile derivationsFile) (unlines [fromAbsFile unreadable])
+        SB.writeFile (fromAbsFile unreadable) "Other()"
+        SB.writeFile (fromAbsFile derivationsFile) (TE.encodeUtf8 (Text.pack (unlines [fromAbsFile unreadable])))
         runGenerated
           GeneratedSettings
             { generatedSettingsDerivationsFile = derivationsFile,

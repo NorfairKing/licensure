@@ -78,9 +78,9 @@ spec = do
         let tree = tmp </> [reldir|tree|]
         ensureDir (tree </> [reldir|doc/real|])
         ensureDir (tree </> [reldir|doc/deep/manual|])
-        writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
-        writeFile (fromAbsFile (tree </> [relfile|doc/real/LICENSE|])) "license"
-        writeFile (fromAbsFile (tree </> [relfile|doc/deep/manual/index.html|])) "manual"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/LICENSE|])) "license"
+        SB.writeFile (fromAbsFile (tree </> [relfile|doc/deep/manual/index.html|])) "manual"
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
         createFileLink [relfile|doc/real/LICENSE|] (tree </> [relfile|LICENSE|])
@@ -97,8 +97,8 @@ spec = do
               unpackingTop = Set.singleton (StorePath (Text.pack (fromAbsFile tarball)))
             }
         let unpacked = out </> [reldir|h-b-1.tar|]
-        copying <- readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
-        license <- readFile (fromAbsFile (unpacked </> [relfile|LICENSE|]))
+        copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
+        license <- SB.readFile (fromAbsFile (unpacked </> [relfile|LICENSE|]))
         noticeLinked <- isSymlink (unpacked </> [relfile|NOTICE|])
         noticeThere <- doesFileExist (unpacked </> [relfile|NOTICE|])
         manualThere <- doesFileExist (unpacked </> [relfile|doc/deep/manual/index.html|])
@@ -133,7 +133,7 @@ spec = do
         let sources = tmp </> [reldir|sources|]
         let doc = sources </> [reldir|h-a-1/doc|]
         ensureDir doc
-        writeFile (fromAbsFile (doc </> [relfile|COPYING|])) "copying"
+        SB.writeFile (fromAbsFile (doc </> [relfile|COPYING|])) "copying"
         -- What the first stage unpacked is in the store, where nothing can be
         -- written.
         getPermissions doc >>= setPermissions doc . setOwnerWritable False
@@ -142,9 +142,9 @@ spec = do
         getPermissions doc >>= setPermissions doc . setOwnerWritable True
         let linked = out </> [relfile|h-a-1/doc/COPYING|]
         isLink <- isSymlink linked
-        copying <- readFile (fromAbsFile linked)
-        writeFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|])) "notice"
-        notice <- readFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|]))
+        copying <- SB.readFile (fromAbsFile linked)
+        SB.writeFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|])) "notice"
+        notice <- SB.readFile (fromAbsFile (out </> [relfile|h-a-1/doc/NOTICE|]))
         (isLink, copying, notice) `shouldBe` (True, "copying", "notice")
 
   describe "namedFiles" $

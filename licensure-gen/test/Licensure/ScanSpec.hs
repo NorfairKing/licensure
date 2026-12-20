@@ -82,8 +82,8 @@ spec = do
         let script = tmp </> [relfile|script|]
         let notExecutable = tmp </> [relfile|not-executable|]
         let program = tmp </> [relfile|program|]
-        writeFile (fromAbsFile script) "#!/bin/sh\necho hello\n"
-        writeFile (fromAbsFile notExecutable) "#!/bin/sh\necho hello\n"
+        SB.writeFile (fromAbsFile script) "#!/bin/sh\necho hello\n"
+        SB.writeFile (fromAbsFile notExecutable) "#!/bin/sh\necho hello\n"
         SB.writeFile (fromAbsFile program) "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\62\0\1\0\0\0 and the rest of it"
         getPermissions script >>= setPermissions script . setOwnerExecutable True
         forM_ [script, notExecutable, program] $ \file ->
@@ -102,19 +102,19 @@ spec = do
         let archives = tmp </> [reldir|store/h-archives|]
         ensureDir (archives </> [reldir|lib/a|])
         ensureDir (archives </> [reldir|lib/b/deeper|])
-        writeFile (fromAbsFile (archives </> [relfile|lib/a/libx.so|])) "x"
-        writeFile (fromAbsFile (archives </> [relfile|lib/b/deeper/libx.a|])) "!<arch>\n"
+        SB.writeFile (fromAbsFile (archives </> [relfile|lib/a/libx.so|])) "x"
+        SB.writeFile (fromAbsFile (archives </> [relfile|lib/b/deeper/libx.a|])) "!<arch>\n"
         let shared = tmp </> [reldir|store/h-shared|]
         ensureDir (shared </> [reldir|lib|])
-        writeFile (fromAbsFile (shared </> [relfile|lib/libx.so|])) "x"
-        writeFile (fromAbsFile (shared </> [relfile|lib/a.txt|])) "x"
+        SB.writeFile (fromAbsFile (shared </> [relfile|lib/libx.so|])) "x"
+        SB.writeFile (fromAbsFile (shared </> [relfile|lib/a.txt|])) "x"
         found <- mapM (holdsStaticArchive . StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archives, shared]
         found `shouldBe` [True, False]
 
       it "finds none in a store path that is a file, or that is not one" $ \tmp -> do
         let file = tmp </> [relfile|store/h-libx.a|]
         ensureDir (parent file)
-        writeFile (fromAbsFile file) "!<arch>\n"
+        SB.writeFile (fromAbsFile file) "!<arch>\n"
         found <- mapM holdsStaticArchive [StorePath (Text.pack (fromAbsFile file)), StorePath "store/h-relative"]
         found `shouldBe` [False, False]
 
@@ -123,10 +123,10 @@ spec = do
         ensureDir (storePath </> [reldir|lib|])
         let other = tmp </> [reldir|store/h-y|]
         ensureDir other
-        writeFile (fromAbsFile (other </> [relfile|liby.a|])) "!<arch>\n"
+        SB.writeFile (fromAbsFile (other </> [relfile|liby.a|])) "!<arch>\n"
         let outside = tmp </> [reldir|etc|]
         ensureDir outside
-        writeFile (fromAbsFile (outside </> [relfile|libz.a|])) "!<arch>\n"
+        SB.writeFile (fromAbsFile (outside </> [relfile|libz.a|])) "!<arch>\n"
         createDirLink outside (storePath </> [reldir|lib/etc|])
         -- Two links back into it make a walk that follows them branch out
         -- without end.
