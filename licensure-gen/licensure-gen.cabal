@@ -34,7 +34,6 @@ extra-source-files:
     test_resources/fulfilments/full.json
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
-    test_resources/kinds.txt
     test_resources/license-building-blocks.txt
     test_resources/license-combinations.txt
     test_resources/license-expressions.txt
