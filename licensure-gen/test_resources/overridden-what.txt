@@ -1,0 +1,10 @@
+OverriddenWhatLicenses: "\"licenses\"" reads back as Right OverriddenWhatLicenses
+OverriddenWhatChoice: "\"choice\"" reads back as Right OverriddenWhatChoice
+OverriddenWhatCSources: "\"cSources\"" reads back as Right OverriddenWhatCSources
+OverriddenWhatVendored: "\"vendored\"" reads back as Right OverriddenWhatVendored
+OverriddenWhatUse: "\"use\"" reads back as Right OverriddenWhatUse
+OverriddenWhatForm: "\"form\"" reads back as Right OverriddenWhatForm
+OverriddenWhatOpaque: "\"opaque\"" reads back as Right OverriddenWhatOpaque
+OverriddenWhatObligationsNotice: "\"obligations.notice\"" reads back as Right OverriddenWhatObligationsNotice
+OverriddenWhatObligationsSource: "\"obligations.source\"" reads back as Right OverriddenWhatObligationsSource
+OverriddenWhatObligationsNetworkSource: "\"obligations.networkSource\"" reads back as Right OverriddenWhatObligationsNetworkSource

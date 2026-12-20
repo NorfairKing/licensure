@@ -10,10 +10,12 @@ module Licensure.Obligations
     OwedPart (..),
     OwedVendored (..),
     Overridden (..),
+    OverriddenWhat (..),
   )
 where
 
 import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import Data.Text (Text)
 import Data.Validity
@@ -131,7 +133,7 @@ owedVendoredCodec =
 
 data Overridden = Overridden
   { -- | Which of what licensure derived was decided by hand instead.
-    overriddenWhat :: !Text,
+    overriddenWhat :: !OverriddenWhat,
     overriddenReason :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
@@ -150,3 +152,41 @@ overriddenCodec =
     Overridden
       <$> requiredField "what" "What was overridden" .= overriddenWhat
       <*> optionalFieldOrNull "reason" "Why" .= overriddenReason
+
+-- | Which of what licensure derives of a part an override decided instead,
+-- written as the key of the override that says it.
+data OverriddenWhat
+  = OverriddenWhatLicenses
+  | OverriddenWhatChoice
+  | OverriddenWhatCSources
+  | OverriddenWhatVendored
+  | OverriddenWhatUse
+  | OverriddenWhatForm
+  | OverriddenWhatOpaque
+  | OverriddenWhatObligationsNotice
+  | OverriddenWhatObligationsSource
+  | OverriddenWhatObligationsNetworkSource
+  deriving (Show, Eq, Generic)
+
+instance Validity OverriddenWhat
+
+instance HasCodec OverriddenWhat where
+  codec = overriddenWhatCodec
+
+-- [check:ref ObligationsFormat]
+-- [check:ref GoldenOverriddenWhat]
+overriddenWhatCodec :: JSONCodec OverriddenWhat
+overriddenWhatCodec =
+  stringConstCodec
+    ( (OverriddenWhatLicenses, "licenses")
+        :| [ (OverriddenWhatChoice, "choice"),
+             (OverriddenWhatCSources, "cSources"),
+             (OverriddenWhatVendored, "vendored"),
+             (OverriddenWhatUse, "use"),
+             (OverriddenWhatForm, "form"),
+             (OverriddenWhatOpaque, "opaque"),
+             (OverriddenWhatObligationsNotice, "obligations.notice"),
+             (OverriddenWhatObligationsSource, "obligations.source"),
+             (OverriddenWhatObligationsNetworkSource, "obligations.networkSource")
+           ]
+    )

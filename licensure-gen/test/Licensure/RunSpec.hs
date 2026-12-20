@@ -534,7 +534,7 @@ spec =
               storeScanScripts = storePaths ["shared"]
             }
         written <- LB.readFile (fromAbsFile outFile)
-        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
+        let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations
@@ -941,7 +941,7 @@ spec =
                             }
                         ],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                      owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles Lua in.")]
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
@@ -1117,7 +1117,7 @@ spec =
                             }
                         ],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "cSources" Nothing, Overridden "use" (Just "Its build script compiles Lua in.")]
+                      owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles Lua in.")]
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
@@ -1147,7 +1147,7 @@ spec =
                       owedPartChanges = [],
                       owedPartVendored = [],
                       owedPartLaterVersions = [],
-                      owedPartOverridden = [Overridden "vendored" (Just "It holds nothing else.")]
+                      owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
                     }
                 ]
             )
@@ -1282,7 +1282,7 @@ spec =
         let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
               OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
-        let overridden = [Overridden "vendored" (Just "It holds nothing else.")]
+        let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
             ( Obligations

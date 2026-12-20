@@ -1657,14 +1657,14 @@ overriddenBy :: PartOverride -> [Overridden]
 overriddenBy override =
   concat
     [ -- [check:tag OverriddenLicenses] Licensure.Fulfil takes a part whose
-      -- licenses were overridden by this name to need its license files chosen.
-      [Overridden "licenses" (partOverrideReason override) | isJust (partOverrideLicenses override)],
-      [Overridden "choice" (Just (choiceOverrideReason choice)) | Just choice <- [partOverrideChoice override]],
-      [Overridden "cSources" (partOverrideReason override) | isJust (partOverrideCSources override)],
-      [Overridden "vendored" (Just (vendoredDeclarationReason declaration)) | Just declaration <- [partOverrideVendored override]],
-      [Overridden "use" (Just (useOverrideReason useOverride)) | Just useOverride <- [partOverrideUse override]],
-      [Overridden "form" (Just (formOverrideReason formOverride)) | Just formOverride <- [partOverrideForm override]],
-      [Overridden "opaque" (Just reason) | Just reason <- [partOverrideOpaque override]]
+      -- licenses were overridden to need its license files chosen.
+      [Overridden OverriddenWhatLicenses (partOverrideReason override) | isJust (partOverrideLicenses override)],
+      [Overridden OverriddenWhatChoice (Just (choiceOverrideReason choice)) | Just choice <- [partOverrideChoice override]],
+      [Overridden OverriddenWhatCSources (partOverrideReason override) | isJust (partOverrideCSources override)],
+      [Overridden OverriddenWhatVendored (Just (vendoredDeclarationReason declaration)) | Just declaration <- [partOverrideVendored override]],
+      [Overridden OverriddenWhatUse (Just (useOverrideReason useOverride)) | Just useOverride <- [partOverrideUse override]],
+      [Overridden OverriddenWhatForm (Just (formOverrideReason formOverride)) | Just formOverride <- [partOverrideForm override]],
+      [Overridden OverriddenWhatOpaque (Just reason) | Just reason <- [partOverrideOpaque override]]
     ]
 
 extraPart :: Policy -> Map AudienceName Audience -> Map LicenseName LicenseName -> (PartOverride, PartOverride) -> ExtraPart -> OwedPart
@@ -1759,9 +1759,9 @@ applyObligationsOverride override part =
             owedPartOverridden part
               ++ [ Overridden what (Just (obligationsOverrideReason obligations))
                  | (what, Just _) <-
-                     [ ("obligations.notice", obligationsOverrideNotice obligations),
-                       ("obligations.source", obligationsOverrideSource obligations),
-                       ("obligations.networkSource", obligationsOverrideNetworkSource obligations)
+                     [ (OverriddenWhatObligationsNotice, obligationsOverrideNotice obligations),
+                       (OverriddenWhatObligationsSource, obligationsOverrideSource obligations),
+                       (OverriddenWhatObligationsNetworkSource, obligationsOverrideNetworkSource obligations)
                      ]
                  ]
         }

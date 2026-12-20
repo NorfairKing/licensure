@@ -72,6 +72,7 @@ extra-source-files:
     test_resources/manifest/full.json
     test_resources/obligation-table.txt
     test_resources/obligations/example.json
+    test_resources/overridden-what.txt
     test_resources/overriding.txt
     test_resources/owe-problems.txt
     test_resources/policy/example.json

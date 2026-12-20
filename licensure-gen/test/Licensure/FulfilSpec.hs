@@ -377,9 +377,9 @@ spec = do
       fulfil
         ( Obligations
             [ owing "several" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
-              (owing "overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "licenses" (Just "It is MIT.")]},
+              (owing "overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatLicenses (Just "It is MIT.")]},
               owing "chosen" SectionStatic [LicenseNameMIT, LicenseNameISC] [ObligationShown ShownNotice],
-              (owing "use-overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden "use" (Just "It is compiled in.")]}
+              (owing "use-overridden" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is compiled in.")]}
             ]
         )
         emptyFulfilments {fulfilmentsParts = Map.fromList [("chosen", emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})]}
@@ -1074,6 +1074,23 @@ spec = do
             { licensesStatic = [Part "z" "1" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] [] Nothing],
               licensesDynamic = [Part "z" "2" [LicenseNameMIT] (Just "mit") [] [] Nothing]
             }
+
+  describe "overridesLicenses" $
+    it "takes only an override of its licenses to replace the licenses of a part" $
+      filter
+        overridesLicenses
+        [ OverriddenWhatLicenses,
+          OverriddenWhatChoice,
+          OverriddenWhatCSources,
+          OverriddenWhatVendored,
+          OverriddenWhatUse,
+          OverriddenWhatForm,
+          OverriddenWhatOpaque,
+          OverriddenWhatObligationsNotice,
+          OverriddenWhatObligationsSource,
+          OverriddenWhatObligationsNetworkSource
+        ]
+        `shouldBe` [OverriddenWhatLicenses]
 
   describe "summariseChanges" $ do
     let record :: Maybe [Text] -> [Text] -> Maybe [Text] -> ChangesRecord

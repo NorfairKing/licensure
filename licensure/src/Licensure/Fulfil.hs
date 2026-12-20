@@ -21,6 +21,7 @@ module Licensure.Fulfil
     RecordedChanges (..),
     fulfil,
     fulfilmentFor,
+    overridesLicenses,
     FulfilProblem (..),
     renderFulfilProblem,
     summariseChanges,
@@ -170,7 +171,7 @@ fulfilPart inputs date (fulfilment, user) part =
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       -- [check:ref OverriddenLicenses]
       choice =
-        if length (owedPartLicenses part) > 1 || any ((== "licenses") . overriddenWhat) (owedPartOverridden part)
+        if length (owedPartLicenses part) > 1 || any (overridesLicenses . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
           else LicenseFilesChoiceIfSeveral
       -- Where its licenses left a choice, a license file named only for
@@ -269,6 +270,21 @@ fulfilPart inputs date (fulfilment, user) part =
                 partChanges = changes
               }
         (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
+
+-- | Whether what an override decided replaced the licenses of a part, so that
+-- no one license file of its source can be assumed to be their notice.
+overridesLicenses :: OverriddenWhat -> Bool
+overridesLicenses = \case
+  OverriddenWhatLicenses -> True
+  OverriddenWhatChoice -> False
+  OverriddenWhatCSources -> False
+  OverriddenWhatVendored -> False
+  OverriddenWhatUse -> False
+  OverriddenWhatForm -> False
+  OverriddenWhatOpaque -> False
+  OverriddenWhatObligationsNotice -> False
+  OverriddenWhatObligationsSource -> False
+  OverriddenWhatObligationsNetworkSource -> False
 
 -- | What of the changes made to a part its licenses, or those of the code it
 -- vendors, ask to be shown, taken from the records of those changes.
