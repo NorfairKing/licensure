@@ -8,10 +8,14 @@ import Test.Syd
 
 spec :: Spec
 spec = do
-  describe "fromCabalTemplate" $
+  describe "fromCabalTemplate" $ do
     it "fills in the versions, the name suffix and the source root that GHC's build leaves to itself" $
       fromCabalTemplate "name: ghc-boot@Suffix@\nversion: @ProjectVersionMunged@\nbuild-depends: base == @ProjectVersionForLib@\nhs-source-dirs: @SourceRoot@\nmail: me@ProjectVersion.org\n"
         `shouldBe` "name: ghc-boot\nversion: 0\nbuild-depends: base == 0\nhs-source-dirs: .\nmail: me@ProjectVersion.org\n"
+
+    it "fills in a version after something that only starts like one" $
+      fromCabalTemplate "mail: me@ProjectVersion.org\nversion: @ProjectVersionMunged@\n"
+        `shouldBe` "mail: me@ProjectVersion.org\nversion: 0\n"
 
   describe "confUnitName" $ do
     it "takes the name of a unit from its name field" $

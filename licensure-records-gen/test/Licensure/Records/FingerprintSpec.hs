@@ -25,6 +25,18 @@ spec = do
         notePristineRoot workDir sourceRoot
         pristineRootIn workDir `shouldReturn` sourceRoot
 
+  describe "sourceTopsIn" $
+    it "takes all of a source root but the top of the build, and of that only what was not there before the build unpacked anything" $
+      withSystemTempDir "fingerprint" $ \workDir ->
+        withSystemTempDir "build" $ \buildTop -> do
+          let top = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir buildTop)))
+          SB.writeFile (fromAbsFile (buildTop </> [relfile|env-vars|])) ""
+          SB.writeFile (fromAbsFile (buildTop </> [relfile|.attrs.sh|])) ""
+          noteBuildTop workDir buildTop
+          ensureDir (buildTop </> [reldir|source|])
+          (,) <$> sourceTopsIn workDir top <*> sourceTopsIn workDir (SB.concat [top, "/source"])
+            `shouldReturn` (Just ["source"], Nothing)
+
   describe "fingerprintTree" $ do
     it "fingerprints a file by the hash of its contents and a symbolic link by that of its target, under every directory" $
       withSystemTempDir "fingerprint" $ \dir -> do
@@ -65,3 +77,22 @@ spec = do
         fd <- PosixIO.openFd (SB.concat [root, "/a\255"]) PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644}
         PosixIO.closeFd fd
         fingerprintTree root Nothing `shouldThrow` anyIOException
+
+    it "fingerprints only what is under the tops given, of which one that is not there has nothing" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
+        ensureDir (dir </> [reldir|sub|])
+        ensureDir (dir </> [reldir|other|])
+        SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
+        SB.writeFile (fromAbsFile (dir </> [relfile|other/hello|])) "hello\n"
+        fingerprintTree root (Just ["sub", "missing"])
+          `shouldReturn` Map.singleton "sub/hello" "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"
+
+    it "fingerprints a file it may only read, and nothing that is neither a file, a directory nor a symbolic link, such as a named pipe" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
+        SB.writeFile (fromAbsFile (dir </> [relfile|read-only|])) "hello\n"
+        Files.setFileMode (SB.concat [root, "/read-only"]) 0o444
+        Files.createNamedPipe (SB.concat [root, "/pipe"]) 0o644
+        fingerprintTree root Nothing
+          `shouldReturn` Map.singleton "read-only" "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"

@@ -2,14 +2,26 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
-module Licensure.Records.Run (runLicensureRecords) where
+module Licensure.Records.Run
+  ( runLicensureRecords,
+    RecordsFailure (..),
+    runLate,
+    runPristine,
+    runFingerprint,
+    runPatched,
+    runBoot,
+    cabalFilesUnder,
+  )
+where
 
+import Control.Exception (Exception, handle, throwIO)
 import Control.Monad (forM, forM_, when)
 import qualified Data.Aeson as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
-import Data.List (dropWhileEnd, isPrefixOf, sortOn)
+import Data.List (dropWhileEnd, isPrefixOf)
 import Data.Map.Strict (Map)
+import Data.Maybe (isJust)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
@@ -30,6 +42,9 @@ import System.Exit (ExitCode (..), die)
 import qualified System.Posix.Files as Files
 import System.Process.Typed (proc, readProcess, readProcessStdout_, runProcess_, setWorkingDir)
 
+-- It reads the command line, so the test suite cannot run it; the checks of
+-- nix/e2e run it, in builds without a locale.
+{-# ANN runLicensureRecords ("DisableMutations" :: String) #-}
 runLicensureRecords :: IO ()
 runLicensureRecords = do
   -- A build runs without a locale, in which file names, and the arguments of
@@ -37,13 +52,20 @@ runLicensureRecords = do
   mkTextEncoding "UTF-8//ROUNDTRIP" >>= setFileSystemEncoding
   mkTextEncoding "UTF-8//ROUNDTRIP" >>= setForeignEncoding
   setLocaleEncoding utf8
-  getInstructions >>= \case
-    InstructionsLate settings -> runLate settings
-    InstructionsPatched settings -> runPatched settings
-    InstructionsCargoSources settings -> runCargoSources settings
-    InstructionsBoot settings -> runBoot settings
-    InstructionsFingerprint settings -> runFingerprint settings
-    InstructionsPristine settings -> runPristine settings
+  handle (\(RecordsFailure message) -> die message) $
+    getInstructions >>= \case
+      InstructionsLate settings -> runLate settings
+      InstructionsPatched settings -> runPatched settings
+      InstructionsCargoSources settings -> runCargoSources settings
+      InstructionsBoot settings -> runBoot settings
+      InstructionsFingerprint settings -> runFingerprint settings
+      InstructionsPristine settings -> runPristine settings
+
+-- | Why licensure-records cannot write what it was asked to.
+newtype RecordsFailure = RecordsFailure String
+  deriving (Show, Eq)
+
+instance Exception RecordsFailure
 
 -- | Writes the record of what nixpkgs edited after building a package in what
 -- it installs: changes.json, and the diff of the n-th file it lists in
@@ -55,7 +77,7 @@ runLate settings = do
   files <- fmap concat $ forM outputLines $ \outputLine ->
     case break (== '\t') outputLine of
       (outputName, '\t' : outputPath) -> parseAbsFile outputPath >>= readInstalledFiles (Text.pack outputName)
-      _ -> die (unwords ["Not an output name, a tab and a store path:", outputLine])
+      _ -> throwIO (RecordsFailure (unwords ["Not an output name, a tab and a store path:", outputLine]))
   let (record, diffs) = lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
   writeRecord (lateSettingsOutDir settings) record diffs
 
@@ -117,7 +139,7 @@ runPatched settings = do
         file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))
         decoded <- JSON.eitherDecodeFileStrict (fromAbsFile file)
         case decoded of
-          Left err -> die (unwords ["Could not read the fingerprints in", fromAbsFile file, err])
+          Left err -> throwIO (RecordsFailure (unwords ["Could not read the fingerprints in", fromAbsFile file, err]))
           Right fingerprints -> pure fingerprints
   unpackedRoot <- fingerprintsIn "unpacked"
   let unpacked = case change of
@@ -151,9 +173,10 @@ runPatched settings = do
     let patchedPath = concat [fromAbsDir rootDir, path]
     pristineLink <- linkTarget pristinePath
     patchedLink <- linkTarget patchedPath
-    diff <- case (pristineLink, patchedLink) of
-      (Nothing, Nothing) -> diffFiles path pristinePath patchedPath
-      _ -> replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
+    diff <-
+      if isJust pristineLink || isJust patchedLink
+        then replacedDiff file <$> describePath pristinePath pristineLink <*> describePath patchedPath patchedLink
+        else diffFiles path pristinePath patchedPath
     pure (withoutStoreHashes storeDir diff)
   writeRecord (patchedSettingsOutDir settings) record diffs
 
@@ -179,7 +202,7 @@ diffFiles path pristinePath patchedPath = do
           ]
       )
   case exitCode of
-    ExitFailure status | status > 1 -> die (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err])
+    ExitFailure status | status > 1 -> throwIO (RecordsFailure (unwords ["licensure-records: diff could not compare", path, "before and after the patch phase:", show err]))
     _ -> do
       pristine <- forgivingAbsence (Files.getSymbolicLinkStatus pristinePath)
       patched <- forgivingAbsence (Files.getSymbolicLinkStatus patchedPath)
@@ -198,6 +221,10 @@ diffFiles path pristinePath patchedPath = do
 
 -- | Writes what cargo metadata says of the crates of a Rust package, as its
 -- build builds them, with the store path of the source of each as src.
+-- It runs cargo, which the test suite does not have; the checks of nix/e2e
+-- run it, and what it makes of what cargo says is tested through
+-- withCrateSources.
+{-# ANN runCargoSources ("DisableMutations" :: String) #-}
 runCargoSources :: CargoSourcesSettings -> IO ()
 runCargoSources settings = do
   let flags =
@@ -210,12 +237,13 @@ runCargoSources settings = do
             }
   output <- readProcessStdout_ (maybe id (setWorkingDir . Text.unpack) (cargoSourcesSettingsSubdir settings) (proc "cargo" (concat [["metadata", "--format-version", "1", "--offline", "--filter-platform", Text.unpack (cargoSourcesSettingsTarget settings)], map Text.unpack flags])))
   case JSON.eitherDecode output of
-    Left err -> die (unwords ["cargo metadata wrote what is not valid JSON:", err])
+    Left err -> throwIO (RecordsFailure (unwords ["cargo metadata wrote what is not valid JSON:", err]))
     Right metadata -> do
       withSources <-
         withCrateSources
           CargoLayout
-            { cargoLayoutBuildTop = cargoSourcesSettingsBuildTop settings,
+            { cargoLayoutStoreDir = defaultStoreDir,
+              cargoLayoutBuildTop = cargoSourcesSettingsBuildTop settings,
               cargoLayoutCargoDeps = cargoSourcesSettingsCargoDeps settings,
               cargoLayoutCargoVendorDir = cargoSourcesSettingsCargoVendorDir settings
             }
@@ -233,24 +261,25 @@ runBoot settings = do
   let source = Text.unpack (bootSettingsSource settings)
   let ghcName = stripHash (dirText (bootSettingsGhcDir settings))
   root <- do
-    isDirectory <- maybe (pure False) doesDirExist (parseAbsDir source)
-    case (isDirectory, parseAbsDir source) of
-      (True, Just dir) -> pure dir
-      _ -> do
+    asDir <- parseAbsDir source
+    isDirectory <- doesDirExist asDir
+    if isDirectory
+      then pure asDir
+      else do
         let unpacked = bootSettingsWorkDir settings </> [reldir|unpacked|]
         ensureDir unpacked
         runProcess_ (proc "tar" ["-xf", source, "-C", toFilePath unpacked])
         (dirs, _) <- listDir unpacked
         case dirs of
           [only] -> pure only
-          _ -> die (unwords ["The source of", Text.unpack ghcName, "should unpack to one directory, but unpacks to", show (length dirs)])
+          _ -> throwIO (RecordsFailure (unwords ["The source of", Text.unpack ghcName, "should unpack to one directory, but unpacks to", show (length dirs)]))
   let outDir = bootSettingsOutDir settings
   ensureDir (outDir </> [reldir|package.conf.d|])
   ensureDir (outDir </> [reldir|sources|])
   (libDirs, _) <- listDir (bootSettingsGhcDir settings </> [reldir|lib|])
   confs <- fmap concat $ forM [dir | dir <- libDirs, "ghc-" `isPrefixOf` toFilePath (dirname dir)] $ \dir -> do
     (_, files) <- listDir (dir </> [reldir|lib/package.conf.d|])
-    pure (sortOn filename [file | file <- files, fileExtension file == Just ".conf"])
+    pure [file | file <- files, fileExtension file == Just ".conf"]
   recordDirs <- mapM (parseAbsDir . Text.unpack) . filter (not . Text.null) . Text.lines =<< readUtf8File (bootSettingsRecordsFile settings)
   records <- mapM readRecord recordDirs
   cabalFiles <- cabalFilesUnder root
@@ -260,7 +289,7 @@ runBoot settings = do
     let confLines = Text.lines confContents
     name <- case confUnitName confContents of
       Just found -> pure found
-      Nothing -> die (unwords ["The file", fromAbsFile conf, "of the package database of", Text.unpack ghcName, "names no unit."])
+      Nothing -> throwIO (RecordsFailure (unwords ["The file", fromAbsFile conf, "of the package database of", Text.unpack ghcName, "names no unit."]))
     -- A unit without Haskell libraries, such as system-cxx-std-lib, holds no
     -- code, and only stands for what it links against.
     when (any ("hs-libraries:" `Text.isPrefixOf`) confLines) $ do
@@ -284,7 +313,7 @@ runBoot settings = do
             changesDir <- ((outDir </> [reldir|changes|]) </>) <$> parseRelDir (Text.unpack name)
             writeRecord changesDir record diffs
         found ->
-          die (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show (length found), ":"], unwords (map fromAbsFile found)])
+          throwIO (RecordsFailure (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show (length found), ":"], unwords (map fromAbsFile found)]))
 
 -- | Every cabal file and cabal file template of GHC's source, but for those of
 -- its tests, benchmarks, build system, linters and CI, without following
@@ -312,5 +341,5 @@ readUtf8File :: Path Abs File -> IO Text
 readUtf8File file = do
   contents <- SB.readFile (fromAbsFile file)
   case TE.decodeUtf8' contents of
-    Left _ -> die (unwords [fromAbsFile file, "is not UTF-8."])
+    Left _ -> throwIO (RecordsFailure (unwords [fromAbsFile file, "is not UTF-8."]))
     Right text -> pure text

@@ -80,7 +80,7 @@ sourceTopsIn workDir sourceRoot = do
   if top /= sourceRoot
     then pure Nothing
     else do
-      before <- filter (not . SB.null) . SB.split 0 <$> SB.readFile (fromAbsFile (workDir </> [relfile|build-top-entries|]))
+      before <- SB.split 0 <$> SB.readFile (fromAbsFile (workDir </> [relfile|build-top-entries|]))
       Just . filter (`notElem` before) <$> entriesOf sourceRoot
 
 -- | The fingerprints of every file under the given tops of a directory, by

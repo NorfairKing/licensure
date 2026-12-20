@@ -49,6 +49,7 @@ tests:
     - -rtsopts
     - -with-rtsopts=-N
     dependencies:
+    - aeson
     - autodocodec
     - bytestring
     - containers
@@ -60,4 +61,5 @@ tests:
     - path-io
     - sydtest
     - text
+    - typed-process
     - unix

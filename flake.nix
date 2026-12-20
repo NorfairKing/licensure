@@ -147,14 +147,14 @@
             LICENSURE_E2E_RESULTS = self.packages.${system}.e2e-programs;
             LICENSURE_E2E_GOLDEN = ./nix/e2e/programs/golden;
           } "licensure-e2e-golden && touch $out";
-        # Mutation testing over the one instrumented library.
-        # The test suite lives in licensure-gen, so that package supplies the
-        # coverage rather than being instrumented itself.
+        # Mutation testing over the two libraries.
+        # Their test suites live in the -gen packages, so those supply the
+        # coverage rather than being instrumented themselves.
         mutation = pkgs.haskellPackages.sydtest.mutationCheck {
           name = "licensure";
           configFile = ./mutation.yaml;
-          libraries = [ "licensure" ];
-          tests = [ "licensure-gen" ];
+          libraries = [ "licensure" "licensure-records" ];
+          tests = [ "licensure-gen" "licensure-records-gen" ];
         };
         weeder-check = pkgs.weeder-nix.makeWeederCheck {
           weederToml = ./weeder.toml;

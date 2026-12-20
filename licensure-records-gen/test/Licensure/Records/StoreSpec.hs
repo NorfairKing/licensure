@@ -28,5 +28,19 @@ spec = do
     it "replaces the hash of every store path in the store directory by e's, and nothing else" $
       withoutStoreHashes
         (StoreDir "/gnu/store")
-        "/gnu/store/0123456789abcdefghijklmnopqrstuv-a /gnu/store/short-b /nix/store/0123456789abcdefghijklmnopqrstuv-c /gnu/store/0123456789abcdefghijklmnopqrstuv"
-        `shouldBe` "/gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-a /gnu/store/short-b /nix/store/0123456789abcdefghijklmnopqrstuv-c /gnu/store/0123456789abcdefghijklmnopqrstuv"
+        "/gnu/store/0123456789abcdefghijklmnopqrstuv-a /gnu/store/short-b /nix/store/0123456789abcdefghijklmnopqrstuv-c /gnu/store/0123456789ABCDEFGHIJKLMNOPQRSTUV-d /gnu/store/0123456789abcdefghijklmnopqrstuv"
+        `shouldBe` "/gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-a /gnu/store/short-b /nix/store/0123456789abcdefghijklmnopqrstuv-c /gnu/store/0123456789ABCDEFGHIJKLMNOPQRSTUV-d /gnu/store/0123456789abcdefghijklmnopqrstuv"
+
+  describe "isStoreHash" $
+    it "takes 32 digits and lowercase letters for a hash, and nothing else" $
+      map
+        isStoreHash
+        [ "0123456789abcdefghijklmnopqrstuz",
+          "0123456789abcdefghijklmnopqrstu",
+          "0123456789abcdefghijklmnopqrstuvw",
+          "0123456789abcdefghijklmnopqrst+v",
+          "0123456789abcdefghijklmnopqrst:v",
+          "0123456789abcdefghijklmnopqrst`v",
+          "0123456789abcdefghijklmnopqrst{v"
+        ]
+        `shouldBe` [True, False, False, False, False, False, False]

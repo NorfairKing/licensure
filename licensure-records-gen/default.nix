@@ -1,7 +1,7 @@
-{ mkDerivation, autodocodec, base, bytestring, containers
+{ mkDerivation, aeson, autodocodec, base, bytestring, containers
 , genvalidity, genvalidity-sydtest, genvalidity-text, lib
 , licensure-records, opt-env-conf-test, path, path-io, sydtest
-, sydtest-discover, text, unix
+, sydtest-discover, text, typed-process, unix
 }:
 mkDerivation {
   pname = "licensure-records-gen";
@@ -11,8 +11,9 @@ mkDerivation {
     base genvalidity genvalidity-text licensure-records
   ];
   testHaskellDepends = [
-    autodocodec base bytestring containers genvalidity-sydtest
-    licensure-records opt-env-conf-test path path-io sydtest text unix
+    aeson autodocodec base bytestring containers genvalidity-sydtest
+    licensure-records opt-env-conf-test path path-io sydtest text
+    typed-process unix
   ];
   testToolDepends = [ sydtest-discover ];
   homepage = "https://github.com/NorfairKing/licensure#readme";

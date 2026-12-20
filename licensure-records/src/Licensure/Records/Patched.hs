@@ -75,12 +75,11 @@ patchedRecord patches fingerprinted =
                 let before = aroundPatchesBefore around
                     after = aroundPatchesAfter around
                  in not (Map.member path before)
-                      && Map.member path after
                       && Map.lookup path after == Map.lookup path patched
                       && Map.member original before
               Nothing -> Map.lookup original unpacked == Map.lookup path patched
-      changed :: Map Text Text -> Map Text Text -> [Text]
-      changed from to =
+      differingPaths :: Map Text Text -> Map Text Text -> [Text]
+      differingPaths from to =
         [ path
         | path <- Set.toAscList (Set.union (Map.keysSet from) (Map.keysSet to)),
           Map.lookup path from /= Map.lookup path to,
@@ -88,10 +87,10 @@ patchedRecord patches fingerprinted =
         ]
    in Record
         { recordPatches = Just patches,
-          recordFiles = changed unpacked patched,
+          recordFiles = differingPaths unpacked patched,
           recordSourceSubdir = Nothing,
           recordEditedFiles =
-            (\around -> Set.toAscList (Set.fromList (concat [changed unpacked (aroundPatchesBefore around), changed (aroundPatchesAfter around) patched])))
+            (\around -> Set.toAscList (Set.fromList (concat [differingPaths unpacked (aroundPatchesBefore around), differingPaths (aroundPatchesAfter around) patched])))
               <$> fingerprintedAroundPatches fingerprinted
         }
 

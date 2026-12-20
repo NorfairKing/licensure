@@ -9,6 +9,7 @@ module Licensure.Records.Store
     isInStore,
     stripHash,
     withoutStoreHashes,
+    isStoreHash,
   )
 where
 

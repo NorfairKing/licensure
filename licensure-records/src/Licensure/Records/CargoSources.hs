@@ -27,7 +27,9 @@ import Path.IO (canonicalizePath, doesDirExist)
 
 -- | Where a Rust package's build keeps the crates it vendors.
 data CargoLayout = CargoLayout
-  { -- | The top of the build.
+  { -- | The store the sources of crates are found in.
+    cargoLayoutStoreDir :: !StoreDir,
+    -- | The top of the build.
     cargoLayoutBuildTop :: !Text,
     -- | Its cargoDeps, which nixpkgs' buildRustPackage sets.
     cargoLayoutCargoDeps :: !(Maybe Text),
@@ -70,8 +72,8 @@ cargoFeatureFlags features =
    in concat
         [ [Text.concat ["--features=", Text.intercalate "," (Text.words buildFeatures)] | Just buildFeatures <- [set (cargoFeaturesBuildFeatures features)]],
           ["--no-default-features" | Just _ <- [set (cargoFeaturesNoDefaultFeatures features)]],
-          maybe [] (fromCargoArgs . Text.words) (set (cargoFeaturesExtraArgs features)),
-          maybe [] (fromCargoArgs . Text.words) (set (cargoFeaturesBuildFlags features))
+          maybe [] (fromCargoArgs . Text.words) (cargoFeaturesExtraArgs features),
+          maybe [] (fromCargoArgs . Text.words) (cargoFeaturesBuildFlags features)
         ]
 
 -- | What cargo metadata says, with the store path of the source of each crate
@@ -101,15 +103,19 @@ crateSource layout manifest = do
   let dir = Text.dropWhileEnd (/= '/') manifest
   let name = Text.takeWhileEnd (/= '/') (Text.dropWhileEnd (== '/') dir)
   let inStore :: Text -> Bool
-      inStore = isInStore defaultStoreDir
+      inStore = isInStore (cargoLayoutStoreDir layout)
   -- The canonical path of a directory, or the path unchanged when it is not
   -- absolute.
   let real :: Text -> IO Text
       real path = case parseAbsDir (Text.unpack path) of
         Nothing -> pure path
         Just found -> dirText <$> canonicalizePath found
+  -- The vendor directories, and what is in them, are in the store, so their
+  -- paths are absolute.
   let isDirectory :: Text -> IO Bool
-      isDirectory path = maybe (pure False) doesDirExist (parseAbsDir (Text.unpack path))
+      isDirectory path = case parseAbsDir (Text.unpack path) of
+        Nothing -> ioError (userError (unwords ["licensure-records: the vendored path", Text.unpack path, "is not absolute."]))
+        Just found -> doesDirExist found
   built <- real dir
   vendorCopy <- case cargoLayoutCargoDeps layout of
     Nothing -> pure Nothing
@@ -118,8 +124,7 @@ crateSource layout manifest = do
       pure (if isDeps then Just (Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]) else Nothing)
   copied <- case (vendorCopy, cargoLayoutCargoDeps layout) of
     (Just copy, Just deps)
-      | not (inStore built),
-        Just inCopy <- Text.stripPrefix (Text.concat [copy, "/"]) built ->
+      | Just inCopy <- Text.stripPrefix (Text.concat [copy, "/"]) built ->
           real (Text.intercalate "/" [deps, inCopy])
     _ -> pure built
   found <-

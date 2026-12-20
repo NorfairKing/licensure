@@ -53,6 +53,41 @@ spec = do
             recordSourceSubdir = Nothing
           }
 
+    it "lists a .orig file that unpacking left, though it ends up as the original was" $
+      patchedRecord
+        ["fix.patch"]
+        Fingerprinted
+          { fingerprintedUnpacked = Map.fromList [("a", "1"), ("a.orig", "0")],
+            fingerprintedPatched = Map.fromList [("a", "2"), ("a.orig", "1")],
+            fingerprintedAroundPatches = Nothing
+          }
+        `shouldBe` Record
+          { recordPatches = Just ["fix.patch"],
+            recordFiles = ["a", "a.orig"],
+            recordEditedFiles = Nothing,
+            recordSourceSubdir = Nothing
+          }
+
+    it "lists a .orig file that hooks made, that hooks changed after the patches, or whose original was not there before the patches" $
+      patchedRecord
+        ["fix.patch"]
+        Fingerprinted
+          { fingerprintedUnpacked = Map.fromList [("x", "1"), ("y", "1")],
+            fingerprintedPatched = Map.fromList [("x", "2"), ("y", "1"), ("y.orig", "1"), ("x.orig", "9"), ("z.orig", "1")],
+            fingerprintedAroundPatches =
+              Just
+                AroundPatches
+                  { aroundPatchesBefore = Map.fromList [("x", "1"), ("y", "1"), ("y.orig", "1")],
+                    aroundPatchesAfter = Map.fromList [("x", "2"), ("y", "1"), ("y.orig", "1"), ("x.orig", "1"), ("z.orig", "1")]
+                  }
+          }
+        `shouldBe` Record
+          { recordPatches = Just ["fix.patch"],
+            recordFiles = ["x", "x.orig", "y.orig", "z.orig"],
+            recordEditedFiles = Just ["x.orig", "y.orig"],
+            recordSourceSubdir = Nothing
+          }
+
   describe "replacedDiff" $
     it "diffs what is described of a path before and after, line by line, as one hunk" $
       [ replacedDiff

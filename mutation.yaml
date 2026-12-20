@@ -13,3 +13,8 @@ operators:
       # symmetric.
       - differIn
       - differ
+      # Which paths two fingerprints of a source differ in, which is
+      # symmetric.
+      - differingPaths
+      # The bits two file modes share, which is symmetric.
+      - intersectFileModes
