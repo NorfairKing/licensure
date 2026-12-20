@@ -77,7 +77,10 @@ data OwedPart = OwedPart
     owedPartChanges :: ![StorePath],
     -- | The code of other projects it compiles in.
     owedPartVendored :: ![OwedVendored],
-    owedPartOverridden :: ![Overridden]
+    owedPartOverridden :: ![Overridden],
+    -- | The acts that list it, by name, so that what an act's own entry of
+    -- it says of how its obligations are met applies to it.
+    owedPartActs :: ![ActName]
   }
   deriving (Show, Eq, Generic)
 
@@ -106,6 +109,7 @@ owedPartCodec =
       <*> optionalFieldWithOmittedDefault "changes" [] "The records of how its source was changed before it was built" .= owedPartChanges
       <*> optionalFieldWithOmittedDefault "vendored" [] "The code of other projects it compiles in" .= owedPartVendored
       <*> optionalFieldWithOmittedDefault "overridden" [] "What was decided by hand rather than derived" .= owedPartOverridden
+      <*> optionalFieldWithOmittedDefault "acts" [] "The acts that list it" .= owedPartActs
 
 data OwedVendored = OwedVendored
   { owedVendoredName :: !Text,

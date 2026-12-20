@@ -149,7 +149,8 @@ spec = do
                 OweProblemFormUnneeded "a" FormBoth,
                 OweProblemNotForExtraPart "a" ("use" :| []),
                 OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
-                OweProblemInAct "cache" (OweProblemUnlicensed "a")
+                OweProblemInAct "cache" (OweProblemUnlicensed "a"),
+                OweProblemInActParts "release" (OweProblemUseUnneeded "a" UseNone)
               ]
           ]
 
@@ -157,6 +158,7 @@ spec = do
     let part =
           OwedPart
             { owedPartName = "tool",
+              owedPartActs = [],
               owedPartVersion = "1",
               owedPartUse = SectionShipped,
               owedPartForm = FormObject,
@@ -170,7 +172,7 @@ spec = do
               owedPartLaterVersions = [],
               owedPartOverridden = []
             }
-    it "lists a part that acts find alike once, owing what each owes, whoever the code of others it holds is owed to" $
+    it "lists a part that acts find alike once, owing what each owes, whoever the code of others it holds is owed to, with the acts that list it" $
       mergeParts
         [ ("sold", part),
           ( "given",
@@ -183,7 +185,8 @@ spec = do
         `shouldBe` ( [],
                      [ part
                          { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
-                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] [] (Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])])]
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] [] (Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])])],
+                           owedPartActs = ["given", "sold"]
                          }
                      ]
                    )
@@ -201,18 +204,25 @@ spec = do
         `shouldBe` ( [],
                      [ part
                          { owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource],
-                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] [] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource])]
+                           owedPartVendored = [OwedVendored "vendored" [LicenseNameMIT] [] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedNetworkSource])],
+                           owedPartActs = ["served", "sold"]
                          }
                      ]
                    )
 
     it "lists a part that acts find in different forms once, in every form any of them finds it in, as a licenses page shows no form" $ do
+      let merged :: Form -> OwedPart
+          merged form =
+            part
+              { owedPartForm = form,
+                owedPartActs = ["served", "sold"]
+              }
       mergeParts [("sold", part), ("served", part {owedPartForm = FormBoth})]
-        `shouldBe` ([], [part {owedPartForm = FormBoth}])
+        `shouldBe` ([], [merged FormBoth])
       mergeParts [("sold", part), ("served", part {owedPartForm = FormSource})]
-        `shouldBe` ([], [part {owedPartForm = FormBoth}])
+        `shouldBe` ([], [merged FormBoth])
       mergeParts [("sold", part {owedPartForm = FormSource}), ("served", part {owedPartForm = FormSource})]
-        `shouldBe` ([], [part {owedPartForm = FormSource}])
+        `shouldBe` ([], [merged FormSource])
 
     it "refuses a part that acts find differently in its licenses where only the choice it is under differs" $
       mergeParts [("sold", part), ("given", part {owedPartChosenFrom = Just (ExpressionLeaf LicenseNameMIT)})]
@@ -686,7 +696,8 @@ spec = do
               OweProblemNotForExtraPart "a" ("onlyOutputs" :| ["licenses", "choice", "use"]),
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
               OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["what overrides it"]),
-              OweProblemInAct "cache" (OweProblemUnlicensed "a")
+              OweProblemInAct "cache" (OweProblemUnlicensed "a"),
+              OweProblemInActParts "release" (OweProblemUseUnneeded "a" UseNone)
             ]
 
   describe "namesExtraPart" $ do
@@ -774,6 +785,7 @@ spec = do
                 actTo = "visitors" :| [],
                 actFound = ["/drv/sourced"],
                 actExtraRoots = [],
+                actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
@@ -861,6 +873,7 @@ spec = do
                 actTo = "developers" :| [],
                 actFound = ["/drv/app", "/drv/lib", "/drv/mine"],
                 actExtraRoots = [],
+                actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
@@ -876,6 +889,7 @@ spec = do
       actView manifest inputs loads "release" act closure [StorePath "/nix/store/h-generated", StorePath "/nix/store/h-built-only"]
         `shouldBe` ActView
           { actViewName = "release",
+            actViewParts = Map.empty,
             actViewManifest =
               manifest
                 { manifestAudiences =
@@ -984,6 +998,7 @@ spec = do
             [ ActView
                 { actViewName = "act",
                   actViewManifest = manifest,
+                  actViewParts = Map.empty,
                   actViewInputs = inputs
                 }
             ]
@@ -996,6 +1011,7 @@ spec = do
         owed name version use licenses obligations =
           OwedPart
             { owedPartName = PartName name,
+              owedPartActs = ["act"],
               owedPartVersion = Version version,
               owedPartUse = use,
               owedPartForm = case use of
@@ -1073,6 +1089,7 @@ spec = do
                 (owed "s" "2" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" gplOwed},
                 OwedPart
                   { owedPartName = "e",
+                    owedPartActs = ["act"],
                     owedPartVersion = "3",
                     owedPartUse = SectionEmbedded,
                     owedPartForm = FormBoth,
@@ -1724,6 +1741,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "dual",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -1763,6 +1781,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "both",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormBoth,
@@ -1778,6 +1797,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "neither",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -1793,6 +1813,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "object",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -2861,6 +2882,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
+                actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
               }
       obligationsOf [viewOf "alone" (manifestWith []), viewOf "with-apache" (manifestWith [(static "apache") {packageLicenses = [ExpressionLeaf LicenseNameApache2]}])]
@@ -3507,6 +3529,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -3522,6 +3545,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -3561,6 +3585,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "libapache",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -3576,6 +3601,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -3619,6 +3645,7 @@ spec = do
                            ( Obligations
                                [ OwedPart
                                    { owedPartName = "util",
+                                     owedPartActs = ["act"],
                                      owedPartVersion = "1",
                                      owedPartUse = SectionShipped,
                                      owedPartForm = FormSource,
@@ -3662,6 +3689,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "docs",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormSource,
@@ -3706,6 +3734,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormSource,
@@ -3721,6 +3750,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormSource,
@@ -3765,6 +3795,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -3780,6 +3811,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormSource,
@@ -3823,6 +3855,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -4258,6 +4291,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "s",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -4273,6 +4307,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "d",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionDynamic,
                     owedPartForm = FormObject,
@@ -4288,6 +4323,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "sh",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormBoth,
@@ -4303,6 +4339,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "e",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionEmbedded,
                     owedPartForm = FormBoth,
@@ -4476,6 +4513,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "e",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormBoth,
@@ -5393,6 +5431,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "ours",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -5440,6 +5479,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "ours",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -5496,6 +5536,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "web",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormBoth,
@@ -5588,6 +5629,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "fonts",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormSource,
@@ -5603,6 +5645,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "known",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormBoth,
@@ -5665,6 +5708,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "e",
+                    owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
                     owedPartForm = FormObject,
@@ -5748,18 +5792,21 @@ spec = do
         [ ActView
             { actViewName = "sold",
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "given",
               actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients {audienceCommercial = CommercialNone}},
+              actViewParts = Map.empty,
               actViewInputs = inputs
             }
         ]
         `shouldBe` Right
           ( Obligations
               [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])]
+                  { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
+                    owedPartActs = ["given", "sold"]
                   }
               ]
           )
@@ -5772,6 +5819,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
+                    actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
                   }
       obligationsOf [view "first" [ExpressionLeaf LicenseNameMIT], view "second" []]
@@ -5791,6 +5839,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
+                    actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
                   }
       obligationsOf [view "gpl" LicenseNameGPL3Only, view "mit" LicenseNameMIT]
@@ -5809,6 +5858,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
+                actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
               }
       let shipping = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -5818,7 +5868,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartOverridden = [Overridden OverriddenWhatForm (Just "It is a program.")]
+                  { owedPartOverridden = [Overridden OverriddenWhatForm (Just "It is a program.")],
+                    owedPartActs = ["shipping", "with-scripts"]
                   }
               ]
           )
@@ -5833,11 +5884,13 @@ spec = do
         [ ActView
             { actViewName = "shipping",
               actViewManifest = manifest,
+              actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "without",
               actViewManifest = manifest {manifestPackages = []},
+              actViewParts = Map.empty,
               actViewInputs = noInputs
             }
         ]
@@ -5854,10 +5907,110 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
+                actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
               }
       obligationsOf [view "shipping" noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}, view "needing" noInputs]
-        `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is shipped.")]}])
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is shipped.")],
+                    owedPartActs = ["needing", "shipping"]
+                  }
+              ]
+          )
+
+    it "takes what an act's own entry says of a part for that act alone, so that a part one act is only built with can be in the runtime closure of another" $ do
+      let view :: Text -> Package -> Map.Map PartName PartOverride -> OweInputs -> ActView
+          view name found parts inputs =
+            let manifest = emptyManifest {manifestPackages = [found]}
+             in ActView
+                  { actViewName = ActName name,
+                    actViewManifest = manifest,
+                    actViewParts = parts,
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
+                  }
+      let tool = package "tool" "1" [ExpressionLeaf LicenseNameMIT]
+      obligationsOf
+        [ view "release" tool {packageDirect = DirectnessDirect} (Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Nothing of it is shipped.")}) noInputs,
+          view "machines" tool Map.empty noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+        ]
+        `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines"]}])
+
+    it "says an act's own entry of a part that the act does not hold can go, naming the act, though another act holds the part" $ do
+      let view :: Text -> [Package] -> Map.Map PartName PartOverride -> OweInputs -> ActView
+          view name found parts inputs =
+            let manifest = emptyManifest {manifestPackages = found}
+             in ActView
+                  { actViewName = ActName name,
+                    actViewManifest = manifest,
+                    actViewParts = parts,
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
+                  }
+      obligationsOf
+        [ view "release" [] (Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Nothing of it is shipped.")}) noInputs,
+          view "machines" [package "tool" "1" [ExpressionLeaf LicenseNameMIT]] Map.empty noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+        ]
+        `shouldBe` Left [OweProblemInActParts "release" (OweProblemStale "tool")]
+
+    it "says what an act's own entry says of a part can go where it changes nothing for the act, naming the act, though it is the only one" $ do
+      let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemInActParts "release" (OweProblemFormUnneeded "tool" FormObject)]
+
+    it "takes each thing an act's own entry of a part says over what the entry in parts says of it, and the rest of that entry" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts =
+                  Map.singleton
+                    "tool"
+                    emptyPartOverride
+                      { partOverrideLicenses = Just [LicenseNameISC],
+                        partOverrideReason = Just "Its authors say so."
+                      }
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "act",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameISC] [ObligationShown ShownNotice])
+                  { owedPartForm = FormSource,
+                    owedPartOverridden = [Overridden OverriddenWhatLicenses (Just "Its authors say so."), Overridden OverriddenWhatForm (Just "Only its scripts are shipped.")]
+                  }
+              ]
+          )
+
+    it "refuses a part that acts list differently because the entry of one of them says otherwise, which one entry of a licenses page could not show" $ do
+      let view :: Text -> Map.Map PartName PartOverride -> ActView
+          view name parts =
+            let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
+             in ActView
+                  { actViewName = ActName name,
+                    actViewManifest = manifest,
+                    actViewParts = parts,
+                    actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+                  }
+      let isc =
+            emptyPartOverride
+              { partOverrideLicenses = Just [LicenseNameISC],
+                partOverrideReason = Just "Its authors say so."
+              }
+      obligationsOf [view "release" (Map.singleton "tool" isc), view "machines" Map.empty]
+        `shouldBe` Left [OweProblemActsDiffer SectionShipped "tool" "1" ("its licenses" :| ["what overrides it"])]
 
     it "lists a part that two acts find with other sources once, with the sources and the records of the changes of both" $ do
       let manifest :: Text -> Text -> Manifest
@@ -5875,6 +6028,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest source changes,
+                actViewParts = Map.empty,
                 actViewInputs =
                   (withEveryPackageStaticAndHaskellOnly (manifest source changes) noInputs)
                     { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
@@ -5886,6 +6040,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "tool",
+                    owedPartActs = ["one", "other"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
                     owedPartForm = FormObject,
@@ -5909,6 +6064,7 @@ spec = do
              in ActView
                   { actViewName = ActName name,
                     actViewManifest = manifest,
+                    actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
                   }
       obligationsOf [view "first" LicenseNameMIT, view "second" LicenseNameISC]
@@ -5931,6 +6087,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest,
+                actViewParts = Map.empty,
                 actViewInputs =
                   noInputs
                     { oweInputsClosure = [StorePath "/nix/store/h-ours-1"],
@@ -5954,11 +6111,13 @@ spec = do
         [ ActView
             { actViewName = "sold",
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "hosted",
               actViewManifest = manifest {manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}},
+              actViewParts = Map.empty,
               actViewInputs = inputs
             }
         ]
@@ -5968,7 +6127,8 @@ spec = do
                   { owedPartChosenFrom = Just licenses,
                     owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
                     owedPartLaterVersions = [],
-                    owedPartOverridden = [Overridden OverriddenWhatChoice (Just "We take MIT.")]
+                    owedPartOverridden = [Overridden OverriddenWhatChoice (Just "We take MIT.")],
+                    owedPartActs = ["hosted", "sold"]
                   }
               ]
           )
@@ -5984,11 +6144,13 @@ spec = do
         [ ActView
             { actViewName = "shipping",
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
+              actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "with-scripts",
               actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients},
+              actViewParts = Map.empty,
               actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
             }
         ]
@@ -5997,7 +6159,8 @@ spec = do
               [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [])
                   { owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice]), ("donors", [ObligationShown ShownNotice])],
                     owedPartLaterVersions = [],
-                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "It is a program.")]
+                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "It is a program.")],
+                    owedPartActs = ["shipping", "with-scripts"]
                   }
               ]
           )
@@ -6013,6 +6176,7 @@ spec = do
             ActView
               { actViewName = ActName name,
                 actViewManifest = manifest {manifestAudiences = Map.singleton (AudienceName name) recipients},
+                actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
               }
       obligationsOf [view "all" ["c.c", "d.c"], view "some" ["c.c"], view "none" []]
@@ -6021,7 +6185,8 @@ spec = do
               [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [])
                   { owedPartOwedTo = Map.fromList [(name, [ObligationShown ShownNotice]) | name <- ["all", "none", "some"]],
                     owedPartLaterVersions = [],
-                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing],
+                    owedPartActs = ["all", "none", "some"]
                   }
               ]
           )
@@ -6104,6 +6269,7 @@ spec = do
               ( Obligations
                   [ OwedPart
                       { owedPartName = "bulma",
+                        owedPartActs = ["act"],
                         owedPartVersion = "1.0.4",
                         owedPartUse = SectionServed,
                         owedPartForm = FormBoth,

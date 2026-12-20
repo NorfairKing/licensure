@@ -120,6 +120,8 @@ data ForeignSource
 data ActView = ActView
   { actViewName :: !ActName,
     actViewManifest :: !Manifest,
+    -- | What the act's own entries say of parts, by their names.
+    actViewParts :: !(Map PartName PartOverride),
     actViewInputs :: !OweInputs
   }
   deriving (Show, Eq)
@@ -186,6 +188,7 @@ actView manifest inputs loads name act closure generated =
           )
    in ActView
         { actViewName = name,
+          actViewParts = actParts act,
           actViewManifest =
             manifest
               { manifestAudiences = Map.map (\audience -> audience {audienceDelivery = actDelivery act}) (Map.restrictKeys (manifestAudiences manifest) (Set.fromList (NE.toList (actTo act)))),
@@ -217,16 +220,24 @@ holdsAnyOf paths path =
 -- The exception is a problem saying something the user wrote changes
 -- nothing: that is reported once, without an act, and only if it changes
 -- nothing for every act.
+-- What an act's own entry of a part says changes nothing only for that act,
+-- so that is always reported under the name of the act, and what the entry
+-- in parts says of the part changes nothing for an act whose own entry says
+-- that instead.
 obligationsOf :: [ActView] -> Either [OweProblem] Obligations
 obligationsOf views =
   let owed :: [(ActName, ActOwed)]
-      owed = [(actViewName view, owedInAct (actViewManifest view) (actViewInputs view)) | view <- views]
+      owed = [(actViewName view, owedInAct (actViewManifest view) (actViewParts view) (actViewInputs view)) | view <- views]
+      saidInstead :: ActOwed -> OweProblem -> Bool
+      saidInstead act problem = case entryField problem of
+        Nothing -> False
+        Just (name, says) -> any says (Map.lookup name (actOwedOwnEntries act))
       holdsOfWhole :: OweProblem -> Bool
       holdsOfWhole problem = case problemScope problem of
         ScopeAct -> True
         ScopeEveryAct -> all ((problem `elem`) . actOwedProblems . snd) owed
-        ScopePart name -> all (\(_, other) -> problem `elem` actOwedProblems other || not (Set.member name (actOwedUsed other))) owed
-        ScopeOverride name -> all (\(_, other) -> problem `elem` actOwedProblems other || OweProblemStale name `elem` actOwedProblems other) owed
+        ScopePart name -> all (\(_, other) -> problem `elem` actOwedProblems other || not (Set.member name (actOwedUsed other)) || saidInstead other problem) owed
+        ScopeOverride name -> all (\(_, other) -> problem `elem` actOwedProblems other || OweProblemStale name `elem` actOwedProblems other || saidInstead other problem) owed
       named :: ActName -> OweProblem -> OweProblem
       named name problem =
         let inAct :: OweProblem
@@ -239,8 +250,9 @@ obligationsOf views =
               ScopePart _ -> problem
               ScopeOverride _ -> problem
       reported = [named name problem | (name, act) <- owed, problem <- actOwedProblems act, holdsOfWhole problem]
+      ownReported = [OweProblemInActParts name problem | (name, act) <- owed, problem <- actOwedOwnProblems act]
       (differ, parts) = mergeParts [(name, part) | (name, act) <- owed, part <- actOwedParts act]
-   in case nubOrdOn renderOweProblem (reported ++ differ) of
+   in case nubOrdOn renderOweProblem (reported ++ ownReported ++ differ) of
         [] -> Right (Obligations parts)
         unique -> Left unique
 
@@ -305,9 +317,59 @@ problemScope = \case
   OweProblemNotForExtraPart name _ -> ScopeOverride name
   OweProblemActsDiffer {} -> ScopeAct
   OweProblemInAct _ _ -> ScopeAct
+  OweProblemInActParts _ _ -> ScopeAct
+
+-- | Of a problem saying that something an entry of a part says changes
+-- nothing for an act, the name of the part, and whether an entry says that
+-- thing.
+entryField :: OweProblem -> Maybe (PartName, PartOverride -> Bool)
+entryField = \case
+  OweProblemCSourcesWithoutC name -> Just (name, isJust . partOverrideCSources)
+  OweProblemCSourcesUnmatched name _ -> Just (name, isJust . partOverrideCSources)
+  OweProblemStaleCSources name -> Just (name, isJust . partOverrideCSources)
+  OweProblemStaleVendored name -> Just (name, isJust . partOverrideVendored)
+  OweProblemUseUnneeded name _ -> Just (name, isJust . partOverrideUse)
+  OweProblemChoiceUnneeded name -> Just (name, isJust . partOverrideChoice)
+  OweProblemFormUnneeded name _ -> Just (name, isJust . partOverrideForm)
+  OweProblemOpaqueUnneeded name -> Just (name, isJust . partOverrideOpaque)
+  OweProblemStale _ -> Nothing
+  OweProblemNotForExtraPart _ _ -> Nothing
+  OweProblemOpaque _ -> Nothing
+  OweProblemUnmet {} -> Nothing
+  OweProblemForbidden {} -> Nothing
+  OweProblemUnlicensed _ -> Nothing
+  OweProblemUnknownPath _ -> Nothing
+  OweProblemToolOnlyInClosure _ _ -> Nothing
+  OweProblemUnparseableCabalFile _ -> Nothing
+  OweProblemUnclassifiedCSources _ _ -> Nothing
+  OweProblemDuplicateName {} -> Nothing
+  OweProblemUnused _ -> Nothing
+  OweProblemUseNoneInClosure _ -> Nothing
+  OweProblemUndecided _ _ -> Nothing
+  OweProblemBuildScriptUndecided _ -> Nothing
+  OweProblemMembersDiffer _ _ -> Nothing
+  OweProblemNoForeignSource _ -> Nothing
+  OweProblemNoCabalFile _ -> Nothing
+  OweProblemSeveralCabalFiles _ _ -> Nothing
+  OweProblemCSourcesOverlap _ _ -> Nothing
+  OweProblemVendoredUndeclared _ -> Nothing
+  OweProblemVendoredUnlicensed _ _ -> Nothing
+  OweProblemLicenseTermsUnneeded _ -> Nothing
+  OweProblemCombinationRefused {} -> Nothing
+  OweProblemDeclarationUnneeded _ -> Nothing
+  OweProblemNoChoiceAccepted {} -> Nothing
+  OweProblemNotAChoice {} -> Nothing
+  OweProblemOurPathUnneeded _ -> Nothing
+  OweProblemCopyrightHeldUnneeded _ -> Nothing
+  OweProblemCrateSourceUnresolved _ -> Nothing
+  OweProblemCratesUncompared _ -> Nothing
+  OweProblemActsDiffer {} -> Nothing
+  OweProblemInAct _ _ -> Nothing
+  OweProblemInActParts _ _ -> Nothing
 
 -- | The parts of every act, each listed once where acts find it alike, owing
--- what it owes to the audiences of each of them, and those that acts find
+-- what it owes to the audiences of each of them, with the names of those
+-- acts, which an act does not know its parts by, and those that acts find
 -- differently, which one entry of a licenses page could not show.
 mergeParts :: [(ActName, OwedPart)] -> ([OweProblem], [OwedPart])
 mergeParts named =
@@ -317,7 +379,9 @@ mergeParts named =
       mergeGroup ((use, name, version), group) =
         let differing = [aspect | (aspect, differ) <- partAspects, or [differ part other | (_, part) <- NE.toList group, (_, other) <- NE.toList group]]
          in case differing of
-              [] -> let first :| rest = NE.map snd group in Right (foldl' mergeOwed first rest)
+              [] ->
+                let first :| rest = NE.map snd group
+                 in Right (foldl' mergeOwed first rest) {owedPartActs = nubOrd (List.sort (map fst (NE.toList group)))}
               aspect : more -> Left (OweProblemActsDiffer use name version (aspect :| more))
    in partitionEithers (map mergeGroup (Map.toList groups))
 
@@ -361,14 +425,18 @@ eitherForm form other = if form == other then form else FormBoth
 -- | What one act owes: its problems, its parts, and the names of the parts
 -- it uses, listed or refused, but for its extra parts, which every act uses
 -- alike.
+-- Its problems with what its own entries say are kept apart, with those of
+-- its own entries that are about anything it holds.
 data ActOwed = ActOwed
   { actOwedProblems :: ![OweProblem],
+    actOwedOwnProblems :: ![OweProblem],
+    actOwedOwnEntries :: !(Map PartName PartOverride),
     actOwedParts :: ![OwedPart],
     actOwedUsed :: !(Set PartName)
   }
 
-owedInAct :: Manifest -> OweInputs -> ActOwed
-owedInAct manifest inputs =
+owedInAct :: Manifest -> Map PartName PartOverride -> OweInputs -> ActOwed
+owedInAct manifest own inputs =
   let -- The terms of licenses without built-in support: as the policy declares
       -- them, or else as licensure's known terms say.
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
@@ -377,7 +445,7 @@ owedInAct manifest inputs =
       partOutputs :: Package -> [Text]
       partOutputs = partClosureOutputs inClosure derived (manifestPackages manifest)
       overrideOf :: Package -> (PartOverride, PartOverride)
-      overrideOf package = overrideFor manifest (packageName package) (packageVersion package) (partOutputs package)
+      overrideOf package = overrideFor manifest own (packageName package) (packageVersion package) (partOutputs package)
       -- What an act only runs owes nothing but under a network clause.
       -- What it is built with, and puts nothing of its own into, is taken to
       -- be under no network clause, so nobody needs to say how such a package
@@ -457,7 +525,7 @@ owedInAct manifest inputs =
                   Right _ -> []
           ]
       extraOverride :: ExtraPart -> (PartOverride, PartOverride)
-      extraOverride part = overrideFor manifest (extraPartName part) (extraPartVersion part) []
+      extraOverride part = overrideFor manifest own (extraPartName part) (extraPartVersion part) []
       extraProblems = concatMap (\part -> extraPartProblems policy audiences ourWork wholeVersions (extraOverride part) part) (manifestExtraParts manifest)
       -- A package whose outputs link to its source, such as a script it
       -- installs as it is, ships that source as part of itself.
@@ -487,7 +555,7 @@ owedInAct manifest inputs =
               Set.member name usedNames || any (\package -> packageName package == name && packageOurs package == OwnershipOurs) packages,
               -- An opaque entry for the part silences this whatever versions
               -- the entry names.
-              all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [manifestParts manifest, manifestKnown manifest]
+              all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [own, manifestParts manifest, manifestKnown manifest]
             ],
             map OweProblemCratesUncompared $
               nubOrd
@@ -503,15 +571,35 @@ owedInAct manifest inputs =
             toolsInClosure,
             unneededOurPaths,
             unneededCopyrightHeld,
-            unneededTermsProblems manifest packages,
-            staleOverrideProblems manifest partOutputs packages grouped heldUsed,
-            unneededOverrideProblems manifest derived theirs,
+            unneededTermsProblems manifest own packages,
+            staleOverrideProblems manifest (manifestParts manifest) partOutputs packages grouped heldUsed,
+            unneededOverrideProblems manifest (manifestParts manifest) derived theirs,
             duplicateProblems parts,
             combinationProblems policy listed,
             unneededDeclarationProblems policy parts (concatMap refusedOwed refusedParts)
           ]
+      ownEntries = Map.filterWithKey (overrideApplies manifest partOutputs packages) own
+      -- What the act's own entry of a part says is in effect over what the
+      -- entry in parts says, so where a part found says something changes
+      -- nothing, and its own entry says that, the problem is with that entry.
+      -- The other problems about what an entry says come from going through
+      -- the entries in parts, and are about those.
+      fromOwnEntry :: OweProblem -> Bool
+      fromOwnEntry problem = case problemScope problem of
+        ScopePart _ -> maybe False (\(name, says) -> any says (Map.lookup name ownEntries)) (entryField problem)
+        ScopeAct -> False
+        ScopeEveryAct -> False
+        ScopeOverride _ -> False
+      (ownProblems, otherProblems) = List.partition fromOwnEntry problems
    in ActOwed
-        { actOwedProblems = problems,
+        { actOwedProblems = otherProblems,
+          actOwedOwnProblems =
+            concat
+              [ ownProblems,
+                staleOverrideProblems manifest own partOutputs packages grouped heldUsed,
+                unneededOverrideProblems manifest own derived theirs
+              ],
+          actOwedOwnEntries = ownEntries,
           actOwedParts = parts,
           actOwedUsed = Set.union usedNames (Set.fromList (map packageName heldUsed))
         }
@@ -596,16 +684,19 @@ partClosureOutputs inClosure foundUse packages package =
     (filter (\other -> nameAndVersion other == nameAndVersion package && foundUse other == foundUse package) packages)
 
 -- | The override of a part that applies to this version and these outputs,
--- paired with the user's entry alone.
+-- given the act's own entries, paired with what the user says alone.
 -- In the first, each thing the user says replaces what licensure knows of it,
 -- and the rest of what licensure knows stays.
-overrideFor :: Manifest -> PartName -> Version -> [Text] -> (PartOverride, PartOverride)
-overrideFor manifest name version outputs =
+-- What the user says is, in the same way, each thing the act's own entry
+-- says, and the rest of what the entry in parts says.
+-- Each entry applies by its own versions and outputs.
+overrideFor :: Manifest -> Map PartName PartOverride -> PartName -> Version -> [Text] -> (PartOverride, PartOverride)
+overrideFor manifest own name version outputs =
   let applicable :: PartOverride -> PartOverride
       applicable override = if appliesTo version outputs override then override else emptyPartOverride
       of_ :: Map PartName PartOverride -> PartOverride
       of_ overrides = maybe emptyPartOverride applicable (Map.lookup name overrides)
-      user = of_ (manifestParts manifest)
+      user = overriding (of_ own) (of_ (manifestParts manifest))
    in (overriding user (of_ (manifestKnown manifest)), user)
 
 -- | Each thing one override says, or else what the other says of it.
@@ -913,7 +1004,8 @@ partOf policy audiences ourWork inputs wholeVersions (override, user) use (first
                                       owedPartOwedTo = owed,
                                       owedPartChanges = changedRecords inputs package,
                                       owedPartVendored = [owedVendored versions (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
-                                      owedPartOverridden = overriddenBy override
+                                      owedPartOverridden = overriddenBy override,
+                                      owedPartActs = []
                                     },
                               listedWholeUnder =
                                 [ license
@@ -1160,7 +1252,8 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
                                     owedPartChanges = changedRecords inputs package,
                                     owedPartVendored = [owedVendored versions (heldCodeCode held) (obligationsTo (owingActivations (vendoredOwed held))) | held <- vendored],
                                     owedPartLaterVersions = [],
-                                    owedPartOverridden = overriddenBy override
+                                    owedPartOverridden = overriddenBy override,
+                                    owedPartActs = []
                                   },
                             -- We hold its whole copyright, so its own licenses
                             -- ask nothing of us.
@@ -1451,9 +1544,9 @@ forbiddenProblems name vendored owing =
 -- | The declarations of what licenses ask that change nothing: of one that
 -- licensure knows, or knows the terms of as they are declared, or that
 -- nothing is under.
-unneededTermsProblems :: Manifest -> [Package] -> [OweProblem]
-unneededTermsProblems manifest packages =
-  let overrides = Map.elems (manifestParts manifest) ++ Map.elems (manifestKnown manifest)
+unneededTermsProblems :: Manifest -> Map PartName PartOverride -> [Package] -> [OweProblem]
+unneededTermsProblems manifest own packages =
+  let overrides = Map.elems own ++ Map.elems (manifestParts manifest) ++ Map.elems (manifestKnown manifest)
       used =
         Set.fromList
           ( concat
@@ -1745,7 +1838,8 @@ extraPart policy audiences versions (override, _) part =
       owedPartChanges = [],
       owedPartVendored = [],
       owedPartLaterVersions = laterVersions (extraPartVersions versions part) (extraPartLicenses part),
-      owedPartOverridden = []
+      owedPartOverridden = [],
+      owedPartActs = []
     }
 
 -- | What licenses say of an extra part under how someone said it is used.
@@ -1839,53 +1933,58 @@ duplicateProblems parts =
   let counts = Map.fromListWith (+) [((owedPartUse part, owedPartName part, owedPartVersion part), 1 :: Int) | part <- parts]
    in [OweProblemDuplicateName use name version | ((use, name, version), count) <- Map.toList counts, count > 1]
 
--- | The user's overrides that change nothing licensure derives.
-unneededOverrideProblems :: Manifest -> (Package -> Derived) -> [Package] -> [OweProblem]
-unneededOverrideProblems manifest derived theirs =
+-- | The given entries of the user's that change nothing licensure derives.
+unneededOverrideProblems :: Manifest -> Map PartName PartOverride -> (Package -> Derived) -> [Package] -> [OweProblem]
+unneededOverrideProblems manifest entries derived theirs =
   concat
     [ [ OweProblemUseUnneeded name (useOverrideUse useOverride)
-      | (name, override) <- Map.toList (manifestParts manifest),
+      | (name, override) <- Map.toList entries,
         let named = [package | package <- theirs, packageName package == name, maybe True (packageVersion package `elem`) (partOverrideVersions override)],
         not (null named),
         Just useOverride <- [partOverrideUse override],
         all (\package -> derived package == DerivedUse (useOverrideUse useOverride) && not (useOverrideUse useOverride == UseNone && packageDirect package == DirectnessDirect)) named
       ],
       [ OweProblemOpaqueUnneeded name
-      | (name, override) <- Map.toList (manifestParts manifest),
+      | (name, override) <- Map.toList entries,
         isJust (partOverrideOpaque override),
         name `notElem` manifestOpaque manifest
       ]
     ]
 
--- | The user's overrides, or fields of them, that are about nothing found any
--- more, or about nothing an extra part has.
-staleOverrideProblems :: Manifest -> (Package -> [Text]) -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
-staleOverrideProblems manifest partOutputs packages grouped heldUsed =
+-- | Whether an entry of a part, by its name, is about any package or extra
+-- part found.
+overrideApplies :: Manifest -> (Package -> [Text]) -> [Package] -> PartName -> PartOverride -> Bool
+overrideApplies manifest partOutputs packages name override =
+  any (\package -> packageName package == name && appliesTo (packageVersion package) (partOutputs package) override) packages
+    || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
+
+-- | The given entries of the user's, or fields of them, that are about
+-- nothing found any more, or about nothing an extra part has.
+staleOverrideProblems :: Manifest -> Map PartName PartOverride -> (Package -> [Text]) -> [Package] -> [(Use, NonEmpty Package)] -> [Package] -> [OweProblem]
+staleOverrideProblems manifest entries partOutputs packages grouped heldUsed =
   let applies :: PartName -> PartOverride -> Bool
-      applies name override =
-        any (\package -> packageName package == name && appliesTo (packageVersion package) (partOutputs package) override) packages
-          || any (\part -> extraPartName part == name && appliesTo (extraPartVersion part) [] override) (manifestExtraParts manifest)
+      applies = overrideApplies manifest partOutputs packages
       usedAs :: PartName -> [Package]
       usedAs name = [package | (use, package :| _) <- grouped, packageName package == name, use /= UseNone] ++ [package | package <- heldUsed, packageName package == name]
       oursHaskell :: PartName -> Bool
       oursHaskell name = any (\package -> packageName package == name && packageKind package == PackageKindHaskell && packageOurs package == OwnershipOurs) packages
    in concat
-        [ [OweProblemStale name | (name, override) <- Map.toList (manifestParts manifest), not (applies name override)],
+        [ [OweProblemStale name | (name, override) <- Map.toList entries, not (applies name override)],
           [ OweProblemStaleCSources name
-          | (name, override) <- Map.toList (manifestParts manifest),
+          | (name, override) <- Map.toList entries,
             applies name override,
             isJust (partOverrideCSources override),
             not (oursHaskell name),
             not (any compilesForeign (usedAs name))
           ],
           [ OweProblemStaleVendored name
-          | (name, override) <- Map.toList (manifestParts manifest),
+          | (name, override) <- Map.toList entries,
             applies name override,
             isJust (partOverrideVendored override),
             all compilesForeign (usedAs name)
           ],
           [ OweProblemNotForExtraPart name keys
-          | (name, override) <- Map.toList (manifestParts manifest),
+          | (name, override) <- Map.toList entries,
             -- Where no package of its name is found, it applies only to an
             -- extra part.
             applies name override,
@@ -1965,6 +2064,9 @@ data OweProblem
     OweProblemActsDiffer !Section !PartName !Version !(NonEmpty Text)
   | -- | A problem found by one act, named, when there are several acts.
     OweProblemInAct !ActName !OweProblem
+  | -- | A problem with what an act's own entry of a part says, by the act's
+    -- name, whether there are several acts or not.
+    OweProblemInActParts !ActName !OweProblem
   deriving (Show, Eq)
 
 -- [check:ref GoldenOweProblems]
@@ -2094,6 +2196,8 @@ renderOweProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "acts find the", Text.unpack (renderSection use), "part of this name and version", Text.unpack (unVersion version), "differently, in", concat [Text.unpack (Text.intercalate ", " (NE.toList differing)), ","], "which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which."]
   OweProblemInAct act problem ->
     unwords [concat [Text.unpack (unActName act), ":"], renderOweProblem problem]
+  OweProblemInActParts act problem ->
+    unwords [concat ["acts.", Text.unpack (unActName act), ".parts:"], renderOweProblem problem]
 
 -- | Acts as a list in a sentence.
 renderActs :: NonEmpty License.Act -> String

@@ -19,6 +19,10 @@
   # distributed, its notice outright, its sources where they are not what
   # nixpkgs builds it from, and where the notices of the code it vendors are.
 , fulfilments ? { }
+  # The same, by the name of an act, of what holds in that act alone, which
+  # replaces what fulfilments says as what the user says replaces what
+  # licensure knows.
+, actFulfilments ? { }
   # How licensure knows the obligations of parts many users distribute are
   # fulfilled, for those that fulfilments does not name. [ref:Known]
 , knownFulfilments ? (import ./known.nix).fulfilments
@@ -48,6 +52,7 @@ let
   fulfilmentsJSON = builtins.toJSON {
     spdxDir = "${spdx-license-list-data.text}/text";
     parts = withTextPaths fulfilments;
+    acts = builtins.mapAttrs (_: withTextPaths) actFulfilments;
     known = withTextPaths knownFulfilments;
     modificationDate =
       let
@@ -78,7 +83,7 @@ let
           (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) named));
   # [check:ref ExtractionFormat]
-  extractions = extractionsOf knownFulfilments ++ extractionsOf fulfilments;
+  extractions = lib.concatMap extractionsOf ([ knownFulfilments fulfilments ] ++ builtins.attrValues actFulfilments);
   sources = runCommand "licensure-sources-with-named-files"
     {
       nativeBuildInputs = [ licensure zstd lzip unzip ];

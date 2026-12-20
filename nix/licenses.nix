@@ -5,7 +5,8 @@
 { obligations, fulfil, entries }:
 {
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing, as the acts of the first stage.
+  # choosing, as the acts of the first stage, but that the parts of each are
+  # its own entries, written as those in parts are.
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -34,9 +35,13 @@
 , modificationDate ? null
 }:
 let
-  split = entries { inherit ours parts extraParts; };
+  split = entries {
+    inherit ours parts extraParts;
+    actParts = builtins.mapAttrs (_: act: act.parts or { }) acts;
+  };
   firstStage = obligations {
-    inherit acts audiences policy systemLibraries;
+    acts = builtins.mapAttrs (name: act: act // { parts = split.actParts.${name}; }) acts;
+    inherit audiences policy systemLibraries;
     inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
@@ -46,7 +51,7 @@ in
 fulfil
   ({
     obligations = firstStage;
-    inherit (split) fulfilments;
+    inherit (split) fulfilments actFulfilments;
     knownFulfilments = known.fulfilments;
   } // (if modificationDate == null then { } else { inherit modificationDate; })) // {
   # What the builder returns keeps the first stage, for whoever reviews it.

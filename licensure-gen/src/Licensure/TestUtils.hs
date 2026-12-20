@@ -43,6 +43,7 @@ emptyManifest =
               actTo = "recipients" :| [],
               actFound = [],
               actExtraRoots = [],
+              actParts = Map.empty,
               actClosure = StorePath "/nix/store/h-closure",
               actGenerated = Nothing
             },
@@ -67,6 +68,7 @@ emptyFulfilments =
   Fulfilments
     { fulfilmentsSpdxDir = [absdir|/spdx|],
       fulfilmentsParts = Map.empty,
+      fulfilmentsActs = Map.empty,
       fulfilmentsKnown = Map.empty,
       fulfilmentsModificationDate = Nothing
     }

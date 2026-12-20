@@ -354,6 +354,14 @@ spec resultsDir modificationDate = do
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "libstatic"]
         `shouldBe` [[("customers", lgplCompiledIn), ("developers", lgplCompiledIn)]]
 
+    it "takes what an act's own entry says of a part for that act alone, both of how it is used and of how what it owes is met" $ do
+      parts <- obligationsAt [relfile|act-parts/obligations.json|]
+      licenses <- licensesAt [relfile|act-parts/licenses.json|]
+      ( [owedPartActs part | part <- parts, owedPartName part == "generator"],
+        [partText part | part <- licensesShipped licenses, partName part == "generator"]
+        )
+        `shouldBe` ([["tools"]], [Just "The notice of the generator, as the tools act gives it.\n"])
+
     it "owes those a NixOS system runs a changed program under the AGPL for, as a service, its source, and nothing for one unchanged" $ do
       parts <- obligationsAt [relfile|runs/obligations.json|]
       [(owedPartName part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part `elem` ["agpl-changed", "agpl-unchanged"]]
@@ -413,6 +421,7 @@ spec resultsDir modificationDate = do
             ]
           ),
           ("stale-extra-root", ["acts.release.extraRoots"]),
+          ("act-parts-stale", ["acts.library.parts: tool: it is overridden, but no package or extra part of that name is found any more, or not of the versions and outputs the override is about, so the override can go."]),
           ("use-none-in-closure", ["tool: its use is overridden as none, but its outputs are in the runtime closure of what is distributed"]),
           ( "cargo-deps-tarball",
             [ "ripgrep: it is a Rust package that vendors its crates in a form licensure cannot compare with their sources",

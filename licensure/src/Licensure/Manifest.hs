@@ -169,6 +169,10 @@ data Act = Act
     -- | The packages its extraRoots name, by key, each of which must have an
     -- output in its runtime closure, or it changes nothing for it.
     actExtraRoots :: ![PackageKey],
+    -- | What licensure cannot know, or knows wrong, about a part in this act
+    -- alone, by its name, each thing of which is taken over what the overrides
+    -- of every act say of it.
+    actParts :: !(Map PartName PartOverride),
     -- | A file listing the store paths of the runtime closure of what it hands
     -- on, one per line.
     actClosure :: !StorePath,
@@ -203,6 +207,7 @@ actCodec =
         .= actTo
       <*> requiredField "found" "Every package found from what it hands on, by key" .= actFound
       <*> optionalFieldWithOmittedDefault "extraRoots" [] "The packages its extraRoots name, by key" .= actExtraRoots
+      <*> optionalFieldWithOmittedDefaultWith "parts" (textKeysCodec PartName unPartName codec) mempty "Overrides in this act alone, by part name" .= actParts
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
       <*> optionalField "generated" "Where it runs NixOS, the store paths NixOS made of its modules, one per line" .= actGenerated
 

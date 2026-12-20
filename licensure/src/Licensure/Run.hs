@@ -634,8 +634,12 @@ isForeign file =
 -- the records of changes the parts list.
 gatherFulfilInputs :: Obligations -> Fulfilments -> Path Abs Dir -> IO FulfilInputs
 gatherFulfilInputs obligations fulfilments sourcesDir = do
+  -- A part whose acts say differently how what it owes is met is refused
+  -- before anything read for it is looked at.
   let fulfilmentOf :: OwedPart -> Fulfilment
-      fulfilmentOf part = fst (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part))
+      fulfilmentOf part = case fulfilmentFor fulfilments part of
+        Left _ -> emptyFulfilment
+        Right (fulfilment, _) -> fulfilment
   let inEffect = map fulfilmentOf (unObligations obligations)
   let namedFilesOf :: OwedPart -> [Path Rel File]
       namedFilesOf part =

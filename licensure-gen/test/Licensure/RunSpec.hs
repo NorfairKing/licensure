@@ -108,6 +108,7 @@ spec = do
                 actTo = "recipients" :| [],
                 actFound = [],
                 actExtraRoots = ["/nix/store/h-spliced.drv", "/nix/store/h-split.drv", "/nix/store/h-unused.drv", "/nix/store/h-unknown.drv"],
+                actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
@@ -529,6 +530,7 @@ spec = do
             part name src =
               OwedPart
                 { owedPartName = PartName name,
+                  owedPartActs = ["release"],
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
                   owedPartForm = FormObject,
@@ -556,6 +558,7 @@ spec = do
               Fulfilments
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsModificationDate = Nothing,
+                  fulfilmentsActs = Map.empty,
                   fulfilmentsParts =
                     Map.fromList
                       [ ("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", VendoredFulfilment [[relfile|v/LICENSE|], [relfile|v/missing|]] [[relfile|v/v.c|]] [LicenseNameMIT, LicenseNameApache2, LicenseNameOther "NOT-SPDX"] [storePath givenVendoredFile] VendoredNoticeSeparate)]}),
@@ -695,6 +698,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app", "loaded", "compiled", "shared", "tool"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Just (StorePath (Text.pack (fromAbsFile generatedFile)))
                         },
@@ -739,6 +743,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "compiled",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -754,6 +759,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "loaded",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionDynamic,
                       owedPartForm = FormObject,
@@ -769,6 +775,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "shared",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionDynamic,
                       owedPartForm = FormBoth,
@@ -784,6 +791,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "tool",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormObject,
@@ -849,6 +857,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -957,6 +966,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1048,6 +1058,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1151,6 +1162,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1212,6 +1224,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "lua-src",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1234,6 +1247,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1307,6 +1321,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app", "tool"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1391,6 +1406,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "lua-src",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormObject,
@@ -1413,6 +1429,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormObject,
@@ -1428,6 +1445,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "tool",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormSource,
@@ -1531,6 +1549,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["app", "lib", "notlib", "libffi", "ncurses"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
                           actGenerated = Nothing
                         },
@@ -1576,7 +1595,7 @@ spec = do
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] []
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
         let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
@@ -1585,6 +1604,7 @@ spec = do
                   bootPart "exeonly" [reldir|exeonly|],
                   OwedPart
                     { owedPartName = "lib",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1600,6 +1620,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "libffi",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1615,6 +1636,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "ncurses",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1630,6 +1652,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "notlib",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
                       owedPartForm = FormObject,
@@ -1669,6 +1692,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = ["program"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Nothing
                         },
@@ -1775,6 +1799,7 @@ spec = do
                   actTo = "recipients" :| [],
                   actFound = [],
                   actExtraRoots = [],
+                  actParts = Map.empty,
                   actClosure = StorePath (Text.pack (fromAbsFile closure)),
                   actGenerated = Nothing
                 }
@@ -1804,6 +1829,7 @@ spec = do
                           actTo = "recipients" :| [],
                           actFound = [],
                           actExtraRoots = ["/nix/store/h-unused.drv"],
+                          actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Nothing
                         }
@@ -1898,6 +1924,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "s",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormObject,
@@ -1933,6 +1960,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "s",
+                      owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
                       owedPartForm = FormObject,

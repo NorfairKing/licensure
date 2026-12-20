@@ -104,6 +104,7 @@ spec = do
               actTo = to,
               actFound = [],
               actExtraRoots = [],
+              actParts = Map.empty,
               actClosure = StorePath "/nix/store/h-closure",
               actGenerated = Nothing
             }
@@ -162,6 +163,7 @@ spec = do
                           actTo = "self-hosters" :| ["anyone"],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
                           actGenerated = Nothing
                         }
@@ -173,6 +175,7 @@ spec = do
                           actTo = "anyone" :| [],
                           actFound = ["/nix/store/h-app-server.drv"],
                           actExtraRoots = [],
+                          actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-hosted-closure/store-paths",
                           actGenerated = Just (StorePath "/nix/store/h-hosted-generated/store-paths")
                         }
@@ -184,6 +187,7 @@ spec = do
                           actTo = "self-hosters" :| [],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv"],
                           actExtraRoots = ["/nix/store/h-coreutils.drv"],
+                          actParts = Map.fromList [("which", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the build of postgresql runs it.")})],
                           actClosure = StorePath "/nix/store/h-release-closure/store-paths",
                           actGenerated = Nothing
                         }

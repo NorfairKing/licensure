@@ -107,7 +107,11 @@ emptySource =
 fulfil :: Obligations -> Fulfilments -> FulfilInputs -> Either [FulfilProblem] Licenses
 fulfil obligations fulfilments inputs =
   let owing = filter owesAnything (unObligations obligations)
-      results = [(owedPartUse part, fulfilPart inputs (fulfilmentsModificationDate fulfilments) (fulfilmentFor fulfilments (owedPartName part) (owedPartVersion part)) part) | part <- owing]
+      resultOf :: OwedPart -> Either [FulfilProblem] Part
+      resultOf part = case fulfilmentFor fulfilments part of
+        Left problem -> Left [problem]
+        Right found -> fulfilPart inputs (fulfilmentsModificationDate fulfilments) found part
+      results = [(owedPartUse part, resultOf part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
       inSection :: Section -> [Part]
       inSection section = sortOn (\part -> (partName part, partVersion part)) [part | (use, Right part) <- results, use == section]
@@ -128,25 +132,43 @@ fulfil obligations fulfilments inputs =
 -- by its name alone where that fulfilment covers this version, because parts
 -- of one name can need different fulfilments, such as a C library and a
 -- Haskell library of the same name.
--- Where the user says anything of the notice, their notice replaces
--- licensure's whole; their sources, and their vendored notices as a whole,
--- replace licensure's where they give any.
-fulfilmentFor :: Fulfilments -> PartName -> Version -> (Fulfilment, Fulfilment)
-fulfilmentFor fulfilments name version =
-  let lookupIn :: Map Text Fulfilment -> Fulfilment
-      lookupIn found = fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup (unPartName name) found))
-      user = lookupIn (fulfilmentsParts fulfilments)
-      known = lookupIn (fulfilmentsKnown fulfilments)
-      notice = case noticeOrigin user of
-        OriginUser -> user
-        OriginKnown -> known
-   in ( -- The notice of whichever says it, with its reason.
-        notice
-          { fulfilmentSources = fulfilmentSources user <|> fulfilmentSources known,
-            fulfilmentVendored = if Map.null (fulfilmentVendored user) then fulfilmentVendored known else fulfilmentVendored user
-          },
-        user
-      )
+-- The user's own is what the own entry of each act that lists the part
+-- says, over what the entry in parts says, which every one of those acts
+-- must say alike, as one entry of a licenses page shows the part.
+-- What the user says is over what licensure knows.
+fulfilmentFor :: Fulfilments -> OwedPart -> Either FulfilProblem (Fulfilment, Fulfilment)
+fulfilmentFor fulfilments part =
+  let name = owedPartName part
+      version = owedPartVersion part
+      -- Which versions an entry is about only decides whether it is found,
+      -- so acts whose entries say alike of this version say alike.
+      lookupIn :: Map Text Fulfilment -> Fulfilment
+      lookupIn found = (fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup (unPartName name) found))) {fulfilmentVersions = Nothing}
+      global = lookupIn (fulfilmentsParts fulfilments)
+      inAct :: ActName -> Fulfilment
+      inAct act = overridingFulfilment (lookupIn (Map.findWithDefault Map.empty act (fulfilmentsActs fulfilments))) global
+      inEffect :: Fulfilment -> (Fulfilment, Fulfilment)
+      inEffect user = (overridingFulfilment user (lookupIn (fulfilmentsKnown fulfilments)), user)
+   in case map inAct (owedPartActs part) of
+        [] -> Right (inEffect global)
+        user : others
+          | all (== user) others -> Right (inEffect user)
+          | otherwise -> Left (FulfilProblemActsDiffer name (owedPartActs part))
+
+-- | What one fulfilment says, or else what another says.
+-- Where the first says anything of the notice, its notice replaces the
+-- other's whole; its sources, and its vendored notices as a whole, replace
+-- the other's where it gives any.
+overridingFulfilment :: Fulfilment -> Fulfilment -> Fulfilment
+overridingFulfilment over under =
+  let notice = case noticeOrigin over of
+        OriginUser -> over
+        OriginKnown -> under
+   in -- The notice of whichever says it, with its reason.
+      notice
+        { fulfilmentSources = fulfilmentSources over <|> fulfilmentSources under,
+          fulfilmentVendored = if Map.null (fulfilmentVendored over) then fulfilmentVendored under else fulfilmentVendored over
+        }
 
 -- | Who said where the notice of a part is: the user, where what they wrote
 -- says anything of it, or else licensure.
@@ -626,17 +648,31 @@ owesSource part = any (any (any ((== SourceMeets) . metBySource))) (owedPartOwed
 
 -- | The user's fulfilments that match no part owing anything any more, and
 -- the vendored entries of the rest that match no code those parts vendor.
+-- Those of an act's own entries are about the parts that act lists alone,
+-- and are named with the act.
 staleFulfilmentProblems :: Obligations -> Fulfilments -> [FulfilProblem]
 staleFulfilmentProblems obligations fulfilments =
-  let user = fulfilmentsParts fulfilments
-      -- The user's fulfilment a part takes: that of its name and version,
-      -- or else that of its name, where that covers its version.
+  let owing = filter owesAnything (unObligations obligations)
+   in concat
+        [ staleEntryProblems (fulfilmentsParts fulfilments) owing,
+          [ FulfilProblemInActParts act problem
+          | (act, entries) <- Map.toList (fulfilmentsActs fulfilments),
+            problem <- staleEntryProblems entries [part | part <- owing, act `elem` owedPartActs part]
+          ]
+        ]
+
+-- | The given fulfilments that match none of the given parts, and the
+-- vendored entries of the rest that match no code those parts vendor.
+staleEntryProblems :: Map Text Fulfilment -> [OwedPart] -> [FulfilProblem]
+staleEntryProblems entries parts =
+  let -- The fulfilment a part takes: that of its name and version, or else
+      -- that of its name, where that covers its version.
       keyOf :: OwedPart -> Maybe Text
       keyOf part =
         let versioned = versionedKey (owedPartName part) (owedPartVersion part)
-         in if Map.member versioned user
+         in if Map.member versioned entries
               then Just versioned
-              else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) user)
+              else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) entries)
       -- Several parts can take one fulfilment, so a vendored entry is stale
       -- only where none of them vendors that code.
       vendoredByKey :: Map Text (Set.Set Text)
@@ -644,15 +680,14 @@ staleFulfilmentProblems obligations fulfilments =
         Map.fromListWith
           Set.union
           [ (key, Set.fromList (map owedVendoredName (owedPartVendored part)))
-          | part <- unObligations obligations,
-            owesAnything part,
+          | part <- parts,
             Just key <- [keyOf part]
           ]
    in concat
         [ case Map.lookup name vendoredByKey of
             Nothing -> [FulfilProblemStale name]
             Just vendoredNames -> [FulfilProblemStaleVendored name vendored | vendored <- Map.keys (fulfilmentVendored fulfilment), not (Set.member vendored vendoredNames)]
-        | (name, fulfilment) <- Map.toList user
+        | (name, fulfilment) <- Map.toList entries
         ]
 
 data FulfilProblem
@@ -679,6 +714,11 @@ data FulfilProblem
   | FulfilProblemNoChangesDate !PartName
   | FulfilProblemEditsUnshown !PartName
   | FulfilProblemDiffUnshown !PartName ![ChangedPath]
+  | -- | The acts that list a part, whose own entries say differently how
+    -- what it owes is met.
+    FulfilProblemActsDiffer !PartName ![ActName]
+  | -- | A problem with an act's own entry of a part, by the act's name.
+    FulfilProblemInActParts !ActName !FulfilProblem
   deriving (Show, Eq)
 
 -- [check:ref GoldenFulfilProblems]
@@ -731,3 +771,7 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
   FulfilProblemDiffUnshown name files ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map (Text.unpack . renderChangedPath) files)]
+  FulfilProblemActsDiffer name acts ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "the acts that list it,", concat [intercalate ", " (map (Text.unpack . unActName) acts), ","], "say differently in their own entries how what it owes is met, which one entry of a licenses page could not show; say it alike in each, or in its entry in parts."]
+  FulfilProblemInActParts act problem ->
+    unwords [concat ["acts.", Text.unpack (unActName act), ".parts:"], renderFulfilProblem problem]

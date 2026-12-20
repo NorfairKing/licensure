@@ -1,4 +1,13 @@
 {
+  "acts": {
+    "release": {
+      "zstd": {
+        "licenseFiles": [
+          "COPYING"
+        ]
+      }
+    }
+  },
   "known": {
     "glibc": {
       "licenseFiles": [

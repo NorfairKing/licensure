@@ -62,3 +62,4 @@ OweProblemFormUnneeded: ScopePart (PartName {unPartName = "a"})
 OweProblemNotForExtraPart: ScopeOverride (PartName {unPartName = "a"})
 OweProblemActsDiffer: ScopeAct
 OweProblemInAct: ScopeAct
+OweProblemInActParts: ScopeAct

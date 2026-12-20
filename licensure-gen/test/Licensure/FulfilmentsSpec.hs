@@ -52,6 +52,7 @@ spec = do
                     ("hashable", emptyFulfilment {fulfilmentVendored = Map.fromList [("xxHash", VendoredFulfilment [[relfile|LICENSE.xxhash|]] [[relfile|xxHash/xxhash.h|]] [LicenseNameBSD2Clause] [] VendoredNoticeSeparate)]}),
                     ("cmark", emptyFulfilment {fulfilmentVendored = Map.fromList [("libcmark", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles}), ("houdini", emptyVendoredFulfilment {vendoredFulfilmentTexts = [StorePath "/nix/store/h-houdini-COPYING"]})]})
                   ],
+              fulfilmentsActs = Map.singleton "release" (Map.singleton "zstd" emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]}),
               fulfilmentsKnown = Map.fromList [("glibc", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB", "LICENSES"]})],
               fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30))
             }

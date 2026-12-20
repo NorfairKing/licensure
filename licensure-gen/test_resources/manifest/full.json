@@ -40,6 +40,14 @@
         "/nix/store/h-app.drv",
         "/nix/store/h-glibc.drv"
       ],
+      "parts": {
+        "which": {
+          "use": {
+            "is": "none",
+            "reason": "Only the build of postgresql runs it."
+          }
+        }
+      },
       "roots": [
         "/nix/store/h-app.drv"
       ],

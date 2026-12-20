@@ -1,6 +1,10 @@
 {
   "parts": [
     {
+      "acts": [
+        "cache",
+        "release"
+      ],
       "form": "object",
       "licenses": [
         "BSD-3-Clause"
@@ -34,6 +38,9 @@
       "version": "1.5"
     },
     {
+      "acts": [
+        "release"
+      ],
       "changes": [
         "/nix/store/h-glibc-changes"
       ],

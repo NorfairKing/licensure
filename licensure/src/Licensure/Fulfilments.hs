@@ -27,7 +27,7 @@ import Data.Validity.Containers ()
 import Data.Validity.Path ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
-import Licensure (ChangesDate)
+import Licensure (ActName (..), ChangesDate, textKeysCodec)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath)
 import Licensure.Name (Version)
@@ -39,6 +39,9 @@ data Fulfilments = Fulfilments
     fulfilmentsSpdxDir :: !(Path Abs Dir),
     -- | By part name.
     fulfilmentsParts :: !(Map Text Fulfilment),
+    -- | By the name of an act, what its own entries say, by part name, over
+    -- what the entries in parts say, for the parts it lists.
+    fulfilmentsActs :: !(Map ActName (Map Text Fulfilment)),
     -- | How licensure knows the obligations of parts that many users
     -- distribute are fulfilled, by their name, for those the user gives no
     -- fulfilment of their own.
@@ -66,6 +69,7 @@ fulfilmentsCodec =
     Fulfilments
       <$> requiredFieldWith "spdxDir" absDirCodec "The standard license texts" .= fulfilmentsSpdxDir
       <*> optionalFieldWithOmittedDefault "parts" mempty "By part name" .= fulfilmentsParts
+      <*> optionalFieldWithOmittedDefaultWith "acts" (textKeysCodec ActName unActName codec) mempty "By act name, then by part name" .= fulfilmentsActs
       <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
       <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
 

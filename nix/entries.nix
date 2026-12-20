@@ -1,7 +1,7 @@
 # What the user writes, as the two stages read it: each part's entry split
 # into what a part is and owes, and how that is met, with every key checked,
 # so that a misspelt one fails rather than being silently ignored.
-{ ours ? { }, parts ? { }, extraParts ? { } }:
+{ ours ? { }, parts ? { }, extraParts ? { }, actParts ? { } }:
 let
   # What it takes of nixpkgs' lib, written out, so that this file can be
   # imported where no nixpkgs is available.
@@ -22,10 +22,10 @@ let
 
   noticeKeys = [ "noticeFiles" "licenseFiles" "spdxTexts" "texts" "inPartLicenseFiles" ];
 
-  # A part's entry, as each stage reads it.
-  entryOf = name: entry:
+  # A part's entry, as each stage reads it, by where it is written.
+  entryOf = within: name: entry:
     let
-      where = "parts.${name}";
+      where = "${within}.${name}";
       checked = only where [ "versions" "onlyOutputs" "licenses" "choice" "use" "form" "opaque" "obligations" "cSources" "vendored" "notice" "sources" ] entry;
       licenses = only "${where}.licenses" [ "are" "reason" ] (checked.licenses or { });
       choice = only "${where}.choice" [ "are" "reason" ] (checked.choice or { });
@@ -81,7 +81,7 @@ let
       fulfilment = optionalAttrs (fulfilment != { }) (fulfilment // optionalAttrs (checked ? versions) { inherit (checked) versions; });
     };
 
-  entries = builtins.mapAttrs entryOf parts;
+  entries = builtins.mapAttrs (entryOf "parts") parts;
 
   # A part no walk finds, with what its entry says of it besides.
   extraOf = name: extra:
@@ -95,7 +95,7 @@ let
         licenses = checked.licenses or (throw "licensure: extraParts.${name}: say its licenses");
         use = checked.use or (throw "licensure: extraParts.${name}: say in its use how it is used: static, dynamic, shipped, embedded or served");
       };
-      entry = entryOf name (filterAttrs (key: _: builtins.elem key [ "form" "obligations" "notice" "sources" ]) checked);
+      entry = entryOf "parts" name (filterAttrs (key: _: builtins.elem key [ "form" "obligations" "notice" "sources" ]) checked);
     };
 
   extras = builtins.mapAttrs
@@ -104,6 +104,19 @@ let
       then throw "licensure: ${name} is in both parts and extraParts; say all of it in extraParts.${name}"
       else extraOf name extra)
     extraParts;
+
+  # The own entries of each act, by its name, which say of a part what holds
+  # in that act alone.
+  # An extra part is held alike by every act, so all of it is said in its
+  # entry in extraParts.
+  actEntries = builtins.mapAttrs
+    (act: own: builtins.mapAttrs
+      (name: entry:
+        if extraParts ? ${name}
+        then throw "licensure: acts.${act}.parts.${name}: ${name} is an extra part, which every act holds alike; say all of it in extraParts.${name}"
+        else entryOf "acts.${act}.parts" name entry)
+      own)
+    actParts;
 in
 {
   inherit isOurs;
@@ -115,4 +128,7 @@ in
   extraParts = map (extra: extra.listed) (builtins.attrValues extras);
   parts = filterAttrs (_: part: part != { }) (builtins.mapAttrs (_: entry: entry.part) entries // builtins.mapAttrs (_: extra: extra.entry.part) extras);
   fulfilments = filterAttrs (_: fulfilment: fulfilment != { }) (builtins.mapAttrs (_: entry: entry.fulfilment) entries // builtins.mapAttrs (_: extra: extra.entry.fulfilment) extras);
+  # Each act's own entries, as parts and fulfilments are, by the act's name.
+  actParts = builtins.mapAttrs (_: own: filterAttrs (_: part: part != { }) (builtins.mapAttrs (_: entry: entry.part) own)) actEntries;
+  actFulfilments = builtins.mapAttrs (_: own: filterAttrs (_: fulfilment: fulfilment != { }) (builtins.mapAttrs (_: entry: entry.fulfilment) own)) actEntries;
 }

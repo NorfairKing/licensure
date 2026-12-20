@@ -74,6 +74,15 @@ let
     "a key it does not know fails in obligations" = fails (entries { parts.lib.obligations = { sources = false; reason = "It is beside it."; }; }).parts;
     "a key it does not know fails in a use" = fails (entries { parts.lib.use = { is = "static"; reason = "It is."; was = "none"; }; }).parts;
     "an extra part named in parts too fails" = fails (entries { parts.bulma.notice.text = ./entries.nix; extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).fulfilments;
+    "an act's own entries are split as those in parts are" =
+      let
+        entry = { use = { is = "none"; reason = "Only its build runs it."; }; notice.text = ./entries.nix; };
+        inParts = entries { parts.which = entry; };
+        inAct = entries { actParts.release.which = entry; };
+      in
+      inAct.actParts == { release = inParts.parts; } && inAct.actFulfilments == { release = inParts.fulfilments; };
+    "a key it does not know fails in an act's own entry" = fails (entries { actParts.release.lib.licence = [ "MIT" ]; }).actParts;
+    "an extra part named in an act's own entries fails" = fails (entries { actParts.release.bulma.notice.text = ./entries.nix; extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).actFulfilments;
   };
   failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
 in

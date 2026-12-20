@@ -622,6 +622,40 @@ let
       inherit modificationDate;
     };
 
+  # The builder over two acts, one of which only builds the app with the
+  # generator, as its own entry of the generator says, and the other of which
+  # ships the generator, spliced into another app, giving its notice outright
+  # in its own entry.
+  # An entry in parts saying the generator is used by none would be false of
+  # the act that ships it.
+  actPartsLicenses =
+    let
+      shipping = mkApp { name = "app-splicing"; spliced = generator; };
+    in
+    pkgs.licensure.licenses {
+      acts = {
+        release = {
+          gives = [ appBuiltWithGenerator ];
+          to = [ "recipients" ];
+          extraRoots = [ tool ];
+          parts.generator.use = { is = "none"; reason = "It generates nothing into the app."; };
+        };
+        tools = {
+          gives = [ shipping ];
+          to = [ "recipients" ];
+          extraRoots = [ generator ];
+          parts.generator.notice.text = pkgs.writeText "generator-notice" "The notice of the generator, as the tools act gives it.\n";
+        };
+      };
+      inherit audiences policy;
+      ours = {
+        packages = isOurs;
+        copyrightHeld = copyrightHeldOf [ appBuiltWithGenerator shipping ];
+      };
+      parts = fixtureParts // lib.genAttrs [ "app" "app-splicing" "generator" ] (_: fixturePart);
+      inherit modificationDate;
+    };
+
   # An act that runs a system serving a changed program under the AGPL, which
   # only the system's unit names, with the given programs beside the system.
   runsOf = programs: obligationsOf {
@@ -786,6 +820,15 @@ let
           }))
         ];
         extraRoots = [ ];
+      };
+    # The own entry of an act of a part it does not hold, though another act
+    # holds it.
+    act-parts-stale =
+      obligationsOf {
+        acts = {
+          release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; };
+          library = { gives = [ libdynamic ]; to = [ "recipients" ]; parts.tool.use = { is = "none"; reason = "Only the app runs it."; }; };
+        };
       };
     # The tool is in the runtime closure, which an override says is not used,
     # though a copy of it is handed on all the same.
@@ -1030,6 +1073,8 @@ let
     };
     # One part of two acts, which owes what each owes those it gives it to.
     "acts/obligations.json" = twoActsOf { relinkable = "We give customers the object files of the app to relink it with."; };
+    "act-parts/obligations.json" = actPartsLicenses.obligations;
+    "act-parts/licenses.json" = actPartsLicenses;
     "forms/obligations.json" = obligationsOf {
       packages = [ app scriptTool ];
       # Its shebang names bash, which no input leads to.

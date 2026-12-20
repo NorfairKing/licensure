@@ -71,3 +71,4 @@ a: its entry in parts gives onlyOutputs, licenses, choice and use, which an extr
 a: acts find the shipped part of this name and version 1 differently, in its licenses, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which.
 a: acts find the dynamic part of this name and version 1 differently, in its licenses, what overrides it, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which.
 cache: a: it is part of what is distributed, but states no license, so say in its licenses which it is under.
+acts.release.parts: a: its use is overridden as none, which is how licensure finds it used, so the override can go.

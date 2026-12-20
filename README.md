@@ -43,7 +43,8 @@ states no license or whose licenses do not permit what you do with it, and on
 any obligation that cannot be met for an audience, naming the act where there
 is more than one.
 Each of its two stages reports every problem it finds at once, including any
-declaration of yours that no longer changes anything for any act.
+declaration of yours that no longer changes anything for any act, or, of an
+act's own, for that act.
 What fulfils the obligations is checked only once the first stage passes.
 
 For example, to check what a flake gives its customers as a check, for a C
@@ -168,6 +169,24 @@ licenses = pkgs.licensure.licenses {
       # One with no output in its runtime closure changes nothing, so it
       # fails.
       extraRoots = [ pkgs.coreutils ];                      # default [ ]
+      # What holds of a part in this act alone, by its name, with every key
+      # that parts takes, but that an extra part's is all said in
+      # extraParts.
+      # Each key replaces what the entry in parts says of that, for this act,
+      # and leaves the rest of it, as that entry does what licensure knows;
+      # each applies by its own versions and onlyOutputs.
+      # Such as a use of none for a tool that only the build of what this act
+      # gives runs, where another act hands the tool on, for which none would
+      # be false.
+      # An entry, or a key of it, that changes nothing for this act fails,
+      # named with the act, whatever other acts hold.
+      # Where acts that hold a part say differently what one entry of a
+      # licenses page shows of it, such as its licenses, what overrides it or
+      # its notice, it fails, as that entry could not show both.
+      parts.which.use = {                                  # default { }
+        is = "none";
+        reason = "Only the build of postgresql runs it, and none of it is shipped.";
+      };
     };
     cache = {
       gives = [ pkgs.myapp pkgs.myapp-cli ];
@@ -538,7 +557,7 @@ builds, says why each part owes what it owes, for whoever reviews it:
 ```
 
 with `<owed>` being
-`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "laterVersions", "owedTo" }], "overridden": [{ "what", "reason" }] }`.
+`{ "name", "version", "use", "form", "licenses", "laterVersions", "chosenFrom", "source", "sources", "owedTo", "changes", "vendored": [{ "name", "licenses", "laterVersions", "owedTo" }], "overridden": [{ "what", "reason" }], "acts" }`.
 
 - `use`: how it ends up in what is distributed, as the keys of
   `licenses.json` name it.
@@ -562,6 +581,8 @@ with `<owed>` being
   what each owes.
 - `overridden`: what an entry decided rather than licensure derived, with the
   entry's reason where it gives one.
+- `acts`: the names of the acts that list it, whose own entries say how
+  what it owes is met.
 
 A part's `name`, `version`, `use`, `form` and `licenses`, the `name` and
 `licenses` of each code it vendors, and the `what` of each override are always

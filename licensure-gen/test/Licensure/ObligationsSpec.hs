@@ -59,6 +59,7 @@ spec = do
           Obligations
             [ OwedPart
                 { owedPartName = "hashable",
+                  owedPartActs = ["cache", "release"],
                   owedPartVersion = "1.5",
                   owedPartUse = SectionStatic,
                   owedPartForm = FormObject,
@@ -74,6 +75,7 @@ spec = do
                 },
               OwedPart
                 { owedPartName = "glibc",
+                  owedPartActs = ["release"],
                   owedPartVersion = "2.42",
                   owedPartUse = SectionDynamic,
                   owedPartForm = FormObject,
@@ -89,6 +91,7 @@ spec = do
                 },
               OwedPart
                 { owedPartName = "memchr",
+                  owedPartActs = [],
                   owedPartVersion = "2.8.1",
                   owedPartUse = SectionStatic,
                   owedPartForm = FormObject,

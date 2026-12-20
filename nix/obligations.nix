@@ -31,6 +31,8 @@
   # Its extraRoots name the packages whose store paths end up in that closure
   # without any walked package taking them as an input, such as one spliced
   # into a script. [ref:Walk]
+  # Its parts say what holds of a part in it alone, written as parts is, each
+  # key of which replaces that of the entry in parts for it.
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -94,7 +96,7 @@ let
   checkedActs = builtins.mapAttrs
     (name: act:
       let
-        checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" ] act;
+        checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" "parts" ] act;
         runs = only "acts.${name}.runs" [ "nixos" "packages" ] (checked.runs or { });
         systems = map (system: nixosOf { inherit system; nixosUses = knownNixos; }) (runs.nixos or [ ]);
         gives = checked ? gives;
@@ -109,6 +111,7 @@ let
         generated = if systems == [ ] then null else runCommand "licensure-generated" { } "cat ${lib.concatMapStringsSep " " (system: "${system.generated}") systems} > $out";
         to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
         extraRoots = checked.extraRoots or [ ];
+        parts = checked.parts or { };
         nixosUsable = lib.concatMap (system: system.usable) systems;
       })
     acts;
@@ -137,9 +140,15 @@ let
     closureRoots = [ libidn2 libunistring ];
   };
 
-  # licensure does not ask Cargo about a Rust package whose entry says the
-  # user accounts for its crates some other way.
-  accountedFor = pkg: (parts.${nameOf pkg} or { }) ? opaque;
+  # Every entry of a part, in parts and in the parts of each act.
+  everyEntry = [ parts ] ++ map (act: act.parts) (builtins.attrValues checkedActs);
+
+  # licensure does not ask Cargo about a Rust package whose entry, in any
+  # act, says the user accounts for its crates some other way, so that one it
+  # cannot ask Cargo about does not fail the build.
+  # An act whose own entry does not say so is then told the package is
+  # opaque, as though no entry said so.
+  accountedFor = pkg: builtins.any (entries: (entries.${nameOf pkg} or { }) ? opaque) everyEntry;
   rustPackages = builtins.filter (pkg: !(accountedFor pkg)) walk.rust;
   cargoMetadataOf = import ./cargo-metadata.nix { inherit lib licensure-records; };
 
@@ -199,7 +208,7 @@ let
     acts = builtins.mapAttrs
       (_: act: {
         roots = map keyOf act.roots;
-        inherit (act) to delivery;
+        inherit (act) to delivery parts;
         found = walk.foundKeysOf (act.roots ++ act.extraRoots);
         extraRoots = map keyOf act.extraRoots;
         closure = "${closureInfo { rootPaths = act.closureRoots; }}/store-paths";
@@ -221,14 +230,14 @@ let
 
   # The parts that an override says are used, which a tool can be, such as a
   # compiler whose runtime is compiled in.
-  # One counts where the user's entry for it or licensure's says so.
+  # One counts where any entry of the user's for it, or licensure's, says so.
   # licensure takes its use from licensure's entry wherever the user's entry
   # does not give one for its version, so neither entry alone decides.
   usedByOverride =
     let
       usedIn = entries: builtins.attrNames (lib.filterAttrs (_: part: (part.use.is or "none") != "none") entries);
     in
-    lib.unique (usedIn knownParts ++ usedIn parts);
+    lib.unique (lib.concatMap usedIn ([ knownParts ] ++ everyEntry));
 
   # The sources both stages read, unpacked once: that of every Haskell package
   # in whole, because what it compiles is found throughout, and only the

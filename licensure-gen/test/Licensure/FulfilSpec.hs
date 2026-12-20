@@ -32,6 +32,7 @@ spec = do
       owing name use licenses obligations =
         OwedPart
           { owedPartName = PartName name,
+            owedPartActs = [],
             owedPartVersion = "1",
             owedPartUse = use,
             owedPartForm = case use of
@@ -340,6 +341,33 @@ spec = do
 
     it "lists nothing for nothing owed" $
       fulfil (Obligations []) emptyFulfilments noInputs `shouldBe` Right noLicenses
+
+    it "takes what the own entry of the act that lists a part says of how what it owes is met, over what its entry in parts says" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]}])
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")},
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "b") [] [] Nothing]}
+
+    it "refuses a part whose acts say differently in their own entries how what it owes is met, which one entry of a licenses page could not show" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines", "release"]}])
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")},
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
+        `shouldBe` Left [FulfilProblemActsDiffer "a" ["machines", "release"]]
+
+    it "says an act's own entry of a part that the act does not list can go, naming the act, though another act lists the part" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines"]}])
+        emptyFulfilments {fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})}
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("LICENSE", "a")] [])}
+        `shouldBe` Left [FulfilProblemInActParts "release" (FulfilProblemStale "a")]
 
     it "takes a part to owe its source where only the code of others it holds asks for it, because that comes along with it" $
       fulfil
@@ -1334,5 +1362,7 @@ spec = do
               FulfilProblemChangesUnrecorded "a",
               FulfilProblemNoChangesDate "a",
               FulfilProblemEditsUnshown "a",
-              FulfilProblemDiffUnshown "a" ["b.cabal", "a.c"]
+              FulfilProblemDiffUnshown "a" ["b.cabal", "a.c"],
+              FulfilProblemActsDiffer "a" ["machines", "release"],
+              FulfilProblemInActParts "release" (FulfilProblemStale "a")
             ]
