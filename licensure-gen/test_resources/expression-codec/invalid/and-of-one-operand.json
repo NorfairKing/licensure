@@ -1,0 +1,1 @@
+{"parts": [{"name": "a", "version": "1", "use": "static", "form": "object", "licenses": ["MIT"], "chosenFrom": {"and": ["MIT"]}, "obligations": {"notice": true, "source": false}}]}

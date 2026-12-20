@@ -1,14 +1,17 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE TypeApplications #-}
 
 module Licensure.LicenseExpressionSpec (spec) where
 
 import Autodocodec
+import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import Licensure
 import Licensure.Gen ()
 import Licensure.Manifest (spdxPackageLicenses)
 import Licensure.Obligations
+import Path
 import Test.QuickCheck (forAll)
 import Test.Syd
 import Test.Syd.Validity
@@ -22,12 +25,17 @@ spec = do
   let mit = leaf LicenseNameMIT
   let apache = leaf LicenseNameApache2
 
-  describe "expressionCodec" $
-    it "refuses an AND of fewer than two operands" $
-      -- [allow:HsNoStringError] autodocodec reports why JSON does not decode as
-      -- a String.
-      (eitherDecodeJSONViaCodec "{\"parts\": [{\"name\": \"a\", \"version\": \"1\", \"use\": \"static\", \"form\": \"object\", \"licenses\": [\"MIT\"], \"chosenFrom\": {\"and\": [\"MIT\"]}, \"obligations\": {\"notice\": true, \"source\": false}}]}" :: Either String Obligations)
-        `shouldBe` Left "Error in $.parts[0].chosenFrom: \n  Previous branch failure: Error in $.and: An AND or an OR needs at least two operands.\n  Previous branch failure: Error in $: key \"or\" not found\nparsing Text failed, expected String, but encountered Object"
+  describe "expressionCodec" $ do
+    let invalidDir = [reldir|test_resources/expression-codec/invalid|]
+    let errorDir = [reldir|test_resources/expression-codec/invalid-error|]
+    scenarioDir invalidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (errorDir </> rf)
+      it (unwords ["refuses obligations whose expression is", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          contents <- LB.readFile (fromRelFile (invalidDir </> rf))
+          case eitherDecodeJSONViaCodec contents of
+            Left err -> pure err
+            Right parsed -> expectationFailure (unwords ["Expected a failure, but read:", show (parsed :: Obligations)])
 
   describe "alternatives" $ do
     it "leaves one choice of a license" $

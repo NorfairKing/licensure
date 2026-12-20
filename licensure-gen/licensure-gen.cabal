@@ -35,6 +35,8 @@ extra-source-files:
     test_resources/changes/record.json
     test_resources/documentation.txt
     test_resources/enum-codecs.txt
+    test_resources/expression-codec/invalid-error/and-of-one-operand.txt
+    test_resources/expression-codec/invalid/and-of-one-operand.json
     test_resources/fulfil-problems.txt
     test_resources/fulfil/notice-comment/found/block-comment/notice.txt
     test_resources/fulfil/notice-comment/found/block-comment/source.c
@@ -102,6 +104,9 @@ extra-source-files:
     test_resources/manifest-invalid/use-without-reason.json
     test_resources/manifest/full.json
     test_resources/obligation-table.txt
+    test_resources/obligation/invalid-error/unknown.txt
+    test_resources/obligation/invalid/unknown.json
+    test_resources/obligation/owed-combined-under.txt
     test_resources/obligations-override/invalid-error/notice-owed.txt
     test_resources/obligations-override/invalid/notice-owed.json
     test_resources/obligations/example.json

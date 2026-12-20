@@ -1,16 +1,19 @@
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE QuasiQuotes #-}
 {-# LANGUAGE TypeApplications #-}
 
 module Licensure.License.ObligationSpec (spec) where
 
 import Autodocodec
 import Control.Monad ((>=>))
+import qualified Data.ByteString.Lazy as LB
 import Data.Maybe (isJust, mapMaybe)
 import qualified Data.Text as Text
 import Licensure.Gen ()
 import Licensure.License.Obligation
 import Licensure.LicenseName
 import Licensure.TestUtils (everyObligation)
+import Path
 import Test.Syd
 import Test.Syd.Validity
 
@@ -29,10 +32,16 @@ spec = do
       forAllValid $ \obligation ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec obligation) `shouldBe` Right (obligation :: Obligation)
 
-    it "reads no obligation it does not know, naming it" $
-      case eitherDecodeJSONViaCodec "\"something-else\"" of
-        Left err -> err `shouldBe` "Error in $: Unknown obligation: something-else"
-        Right obligation -> expectationFailure (unwords ["Expected a failure, but read:", show (obligation :: Obligation)])
+    let invalidDir = [reldir|test_resources/obligation/invalid|]
+    let errorDir = [reldir|test_resources/obligation/invalid-error|]
+    scenarioDir invalidDir $ \rf -> do
+      errorFile <- liftIO $ replaceExtension ".txt" (errorDir </> rf)
+      it (unwords ["reads no obligation it does not know, naming it:", fromRelFile rf]) $
+        goldenStringFile (fromRelFile errorFile) $ do
+          contents <- LB.readFile (fromRelFile (invalidDir </> rf))
+          case eitherDecodeJSONViaCodec contents of
+            Left err -> pure err
+            Right obligation -> expectationFailure (unwords ["Expected a failure, but read:", show (obligation :: Obligation)])
 
     it "is, but for the license that asks a whole to be under it or for its source, among those the tables here are of" $
       forAllValid $ \obligation -> case obligation of
@@ -137,8 +146,8 @@ spec = do
 
   describe "renderOwedObligation" $
     it "names the license a whole is asked to be offered under" $
-      renderOwedObligation (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))
-        `shouldBe` "that the whole of what it is compiled or loaded into is offered under AGPL-3.0-only"
+      pureGoldenStringFile "test_resources/obligation/owed-combined-under.txt" $
+        renderOwedObligation (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))
 
   describe "declarationName" $ do
     it "names each obligation by its key under policy.declared in the README" $
