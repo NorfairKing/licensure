@@ -23,6 +23,7 @@ import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Policy (Delivery (..))
 import Licensure.Run
+import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
 import Path.IO (createFileLink, ensureDir)
@@ -137,7 +138,7 @@ spec =
               oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
               oweInputsForeignSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"])),
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (map SourcePath (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"]))),
                     (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),
@@ -215,7 +216,7 @@ spec =
               oweInputsStatic = Set.empty,
               oweInputsObject = Set.empty,
               oweInputsScripts = Set.empty,
-              oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (Text.append "csrc/" . Text.pack) names)),
+              oweInputsForeignSources = Map.singleton source (ForeignSourceFiles (map (SourcePath . Text.append "csrc/" . Text.pack) names)),
               oweInputsRootFiles = Map.singleton source [],
               oweInputsChanged = Map.empty
             }

@@ -61,6 +61,7 @@ library
       Licensure.Policy
       Licensure.Run
       Licensure.Scan
+      Licensure.SourcePath
       Licensure.Unpack
   other-modules:
       Paths_licensure

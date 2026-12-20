@@ -54,6 +54,7 @@ import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Scan
+import Licensure.SourcePath
 import Licensure.Unpack
 import Path
 import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
@@ -437,10 +438,10 @@ mayHoldForeignFiles sourcesDir crate = case metadataPackageSource crate of
   Just source -> sourceRoot sourcesDir source >>= maybe (pure True) (fmap (not . null) . allForeignFiles)
 
 -- | Every file under a root of a kind that is compiled or included.
-allForeignFiles :: Path Abs Dir -> IO [Text]
+allForeignFiles :: Path Abs Dir -> IO [SourcePath]
 allForeignFiles root = do
   (_, files) <- listDirRecur root
-  pure (Set.toAscList (Set.fromList [Text.pack (fromRelFile relFile) | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]))
+  pure (Set.toAscList (Set.fromList [SourcePath (Text.pack (fromRelFile relFile)) | file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]))
 
 -- | The foreign files of the Haskell package whose source is at the given
 -- root, from its one cabal file: what it compiles, every file of a kind C
@@ -460,7 +461,7 @@ readForeignSource components root = do
         Just foreignCode -> ForeignSourceFiles <$> foreignFiles root foreignCode
     several -> pure (ForeignSourceSeveralCabalFiles [Text.pack (toFilePath (filename file)) | file <- several])
 
-foreignFiles :: Path Abs Dir -> CabalForeign -> IO [Text]
+foreignFiles :: Path Abs Dir -> CabalForeign -> IO [SourcePath]
 foreignFiles root foreignCode = do
   let filesIn :: Bool -> Path Rel Dir -> IO [Path Rel File]
       filesIn recursive dir = do
@@ -476,7 +477,7 @@ foreignFiles root foreignCode = do
   underIncludeDirs <- concat <$> mapM (filesIn True) (cabalForeignIncludeDirs foreignCode)
   headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
   found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
-  pure (map (Text.pack . fromRelFile) (Set.toAscList found))
+  pure (map (SourcePath . Text.pack . fromRelFile) (Set.toAscList found))
 
 -- | The given files of a source and every file they include, transitively,
 -- by a quoted path relative to the including file, which is where a C
@@ -529,7 +530,7 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
       namedFilesOf part =
         let fulfilment = fulfilmentOf part
          in concat
-              [ [file | Just files <- [fulfilmentLicenseFiles fulfilment], path <- files, isBelowRoot path, Just file <- [parseRelFile (Text.unpack path)]],
+              [ [file | Just files <- [fulfilmentLicenseFiles fulfilment], path <- map unSourcePath files, isBelowRoot path, Just file <- [parseRelFile (Text.unpack path)]],
                 concat
                   [ vendoredFulfilmentLicenseFiles vendored ++ vendoredFulfilmentNoticeFiles vendored
                   | vendored <- Map.elems (fulfilmentVendored fulfilment)
@@ -540,7 +541,7 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
   let rootNamesOf :: OwedPart -> Set Text
       rootNamesOf part =
         let fulfilment = fulfilmentOf part
-         in Set.fromList (concat (maybeToList (fulfilmentLicenseFiles fulfilment)) ++ fulfilmentExcludedLicenseFiles fulfilment)
+         in Set.fromList (map unSourcePath (concat (maybeToList (fulfilmentLicenseFiles fulfilment)) ++ fulfilmentExcludedLicenseFiles fulfilment))
   let sourcesByPath = Map.fromListWith (<>) [(source, (namedFilesOf part, rootNamesOf part)) | part <- unObligations obligations, Just source <- [owedPartSource part]]
   sources <- fmap catMaybes $ forM (Map.toList sourcesByPath) $ \(source, (fulfilmentFiles, rootNames)) -> do
     mRoot <- sourceRoot sourcesDir source

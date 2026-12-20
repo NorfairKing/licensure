@@ -62,6 +62,7 @@ import Licensure.Manifest
 import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Policy
+import Licensure.SourcePath (ChangedFile, SourcePath (..), renderChangedFile)
 
 -- | What the first stage reads from the disk.
 data OweInputs = OweInputs
@@ -91,7 +92,7 @@ data OweInputs = OweInputs
     -- | The records of how stdenv changes the source of a package before
     -- building it that list a file it changes, with the files each lists.
     -- [ref:Changes]
-    oweInputsChanged :: !(Map StorePath [Text])
+    oweInputsChanged :: !(Map StorePath [ChangedFile])
   }
   deriving (Show, Eq)
 
@@ -102,7 +103,7 @@ data ForeignSource
     -- inside its source: what a Haskell package's cabal file names, and for a
     -- crate with a build script, which can compile anything, every file of a
     -- kind that is compiled or included.
-    ForeignSourceFiles ![Text]
+    ForeignSourceFiles ![SourcePath]
   | ForeignSourceNoCabalFile
   | ForeignSourceSeveralCabalFiles ![Text]
   | ForeignSourceUnparseableCabalFile
@@ -1181,21 +1182,21 @@ owedVendored code owed =
 -- part's source that it is in, where they are known.
 data HeldCode = HeldCode
   { heldCodeCode :: !VendoredCode,
-    heldCodePaths :: !(Maybe [Text])
+    heldCodePaths :: !(Maybe [SourcePath])
   }
   deriving (Show, Eq)
 
 -- | Whether the code of another project a part holds was changed from what
 -- its authors released: where the paths it is in are known, whether a file
 -- under them was changed, and otherwise whether the part was.
-heldModified :: [Text] -> Modified -> HeldCode -> Modified
+heldModified :: [ChangedFile] -> Modified -> HeldCode -> Modified
 heldModified changedFiles partModified held = case heldCodePaths held of
   Nothing -> partModified
-  Just paths -> if any (\file -> any (`matchesPath` file) paths) changedFiles then ModifiedChanged else ModifiedUnchanged
+  Just paths -> if any (\file -> any (`matchesPath` renderChangedFile file) paths) changedFiles then ModifiedChanged else ModifiedUnchanged
 
 -- | The files that the records of how stdenv changes the source of a package
 -- list.
-changedFilesOf :: OweInputs -> Package -> [Text]
+changedFilesOf :: OweInputs -> Package -> [ChangedFile]
 changedFilesOf inputs package = concat [files | record <- packageChanges package, Just files <- [Map.lookup record (oweInputsChanged inputs)]]
 
 -- | The code of other projects that a part holds: for a Haskell package, a
@@ -1256,7 +1257,7 @@ classifyForeign name (override, user) source =
           OriginKnown -> WithUnneeded [] (Right [])
         (ForeignSourceFiles files, Nothing) -> WithUnneeded [] (Left [OweProblemUnclassifiedCSources name files])
         (ForeignSourceFiles files, Just cSources) ->
-          let classes :: [(Int, Maybe HeldCode, [Text])]
+          let classes :: [(Int, Maybe HeldCode, [SourcePath])]
               classes =
                 zipWith
                   (\index (code, paths) -> (index, code, paths))
@@ -1264,9 +1265,9 @@ classifyForeign name (override, user) source =
                   ((Nothing, cSourcesOwn cSources) : (Nothing, cSourcesUnused cSources) : [(Just (heldOf classified), vendoredSourcesFiles classified) | classified <- cSourcesVendored cSources])
               -- The paths of the classes that classify a file most
               -- specifically, which may be inside what another classifies.
-              winnersOf :: Text -> [(Int, Text)]
+              winnersOf :: SourcePath -> [(Int, SourcePath)]
               winnersOf file =
-                let matching = [(index, path) | (index, _, paths) <- classes, path <- paths, path `matchesPath` file]
+                let matching = [(index, path) | (index, _, paths) <- classes, path <- paths, path `matchesPath` unSourcePath file]
                  in case sortOn (Down . pathSpecificity . snd) matching of
                       [] -> []
                       (_, best) : _ -> [(index, path) | (index, path) <- matching, pathSpecificity path == pathSpecificity best]
@@ -1307,8 +1308,8 @@ codeOf classified =
 -- | Whether a path in a classification stands for a file: ./ for every file of
 -- the source, a path ending in a slash for everything under it, and any other
 -- for itself.
-matchesPath :: Text -> Text -> Bool
-matchesPath path file
+matchesPath :: SourcePath -> Text -> Bool
+matchesPath (SourcePath path) file
   | path == "./" = True
   | "/" `Text.isSuffixOf` path = path `Text.isPrefixOf` file
   | otherwise = path == file
@@ -1316,8 +1317,8 @@ matchesPath path file
 -- | How specifically a path in a classification classifies the files it
 -- stands for: the longer, the more, and ./, which stands for every file, the
 -- least.
-pathSpecificity :: Text -> Int
-pathSpecificity path = if path == "./" then 0 else Text.length path
+pathSpecificity :: SourcePath -> Int
+pathSpecificity (SourcePath path) = if path == "./" then 0 else Text.length path
 
 -- | Whether licensure finds the foreign files it compiles in its source.
 compilesForeign :: Package -> Bool
@@ -1851,7 +1852,7 @@ data OweProblem
   | OweProblemUnlicensed !PartName
   | OweProblemUnknownPath !StorePath
   | OweProblemUnparseableCabalFile !PartName
-  | OweProblemUnclassifiedCSources !PartName ![Text]
+  | OweProblemUnclassifiedCSources !PartName ![SourcePath]
   | OweProblemCSourcesWithoutC !PartName
   | OweProblemStale !PartName
   | OweProblemStaleCSources !PartName
@@ -1865,8 +1866,8 @@ data OweProblem
   | OweProblemNoForeignSource !PartName
   | OweProblemNoCabalFile !PartName
   | OweProblemSeveralCabalFiles !PartName ![Text]
-  | OweProblemCSourcesOverlap !PartName !Text
-  | OweProblemCSourcesUnmatched !PartName !Text
+  | OweProblemCSourcesOverlap !PartName !SourcePath
+  | OweProblemCSourcesUnmatched !PartName !SourcePath
   | OweProblemVendoredUndeclared !PartName
   | OweProblemVendoredUnlicensed !PartName !Text
   | OweProblemLicenseTermsUnneeded !Text
@@ -1931,7 +1932,7 @@ renderOweProblem = \case
   OweProblemUnparseableCabalFile name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its cabal file could not be parsed, so what it compiles is unknown."]
   OweProblemUnclassifiedCSources name files ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "it compiles or includes foreign files, so say in its cSources which are its own and which are another project's:", unwords (map Text.unpack files)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "it compiles or includes foreign files, so say in its cSources which are its own and which are another project's:", unwords (map (Text.unpack . unSourcePath) files)]
   OweProblemCSourcesWithoutC name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its cSources are classified, but it compiles no foreign sources, so they can go."]
   OweProblemStale name ->
@@ -1966,9 +1967,9 @@ renderOweProblem = \case
   OweProblemSeveralCabalFiles name files ->
     unwords [concat [Text.unpack (unPartName name), ":"], "it is a Haskell package, but the directory of its source that its build builds holds several cabal files, so what it compiles besides Haskell is unknown:", unwords (map Text.unpack files)]
   OweProblemCSourcesOverlap name file ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "its cSources classify", Text.unpack file, "as specifically more than once, so whose it is is unclear."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its cSources classify", Text.unpack (unSourcePath file), "as specifically more than once, so whose it is is unclear."]
   OweProblemCSourcesUnmatched name path ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "its cSources classify", Text.unpack path, "but no file it compiles or includes falls to that path rather than a more specific one, so that can go."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its cSources classify", Text.unpack (unSourcePath path), "but no file it compiles or includes falls to that path rather than a more specific one, so that can go."]
   OweProblemVendoredUndeclared name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "licensure cannot see what code of other projects it holds, so say in its vendored what someone found looking through its source, saying how."]
   OweProblemCombinationRefused name target other refusal ->

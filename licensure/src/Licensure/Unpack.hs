@@ -27,7 +27,6 @@ import Control.Monad (filterM, forM, forM_, void, when)
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
-import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity (Validity)
 import Data.Validity.Text ()
@@ -35,6 +34,7 @@ import GHC.Generics (Generic)
 import Licensure.Cabal (resolveInclude)
 import Licensure.Manifest
 import Licensure.Name (PackageKey, PartName)
+import Licensure.SourcePath (SourcePath (..))
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, isSymlink, listDir, listDirRecur)
 import System.Exit (ExitCode (..))
@@ -163,7 +163,7 @@ linkSources sourcesDir outDir = do
 -- | Files inside a source that a fulfilment names, to unpack as well.
 data Extraction = Extraction
   { extractionSource :: !StorePath,
-    extractionFiles :: ![Text]
+    extractionFiles :: ![SourcePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -222,5 +222,5 @@ extractNamedFiles outDir extractions =
 
 -- | What a fulfilment names that is a file inside a source: not a directory,
 -- nor a path that leaves it.
-namedFiles :: [Text] -> [Path Rel File]
-namedFiles = mapMaybe (parseRelFile . Text.unpack)
+namedFiles :: [SourcePath] -> [Path Rel File]
+namedFiles = mapMaybe (parseRelFile . Text.unpack . unSourcePath)

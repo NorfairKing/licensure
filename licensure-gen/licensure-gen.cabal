@@ -177,6 +177,7 @@ test-suite licensure-test
       Licensure.RecordsSpec
       Licensure.RunSpec
       Licensure.ScanSpec
+      Licensure.SourcePathSpec
       Licensure.UnpackSpec
       LicensureSpec
       Paths_licensure_gen

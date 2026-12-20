@@ -31,6 +31,7 @@ import Licensure (ChangesDate)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath)
 import Licensure.Name (Version)
+import Licensure.SourcePath (SourcePath)
 import Path
 
 data Fulfilments = Fulfilments
@@ -84,11 +85,11 @@ data Fulfilment = Fulfilment
     -- file can be assumed to be the notice of all of them.
     -- Needed for files below its root when those at the root are not the
     -- whole notice.
-    fulfilmentLicenseFiles :: !(Maybe [Text]),
+    fulfilmentLicenseFiles :: !(Maybe [SourcePath]),
     -- | Which of the license files at the root of its source are not about
     -- what is distributed, such as those of its programs where only its
     -- library is, with why in its reason.
-    fulfilmentExcludedLicenseFiles :: ![Text],
+    fulfilmentExcludedLicenseFiles :: ![SourcePath],
     -- | Its notice, given outright, as a file.
     fulfilmentText :: !(Maybe StorePath),
     -- | Its source, where that must come along.

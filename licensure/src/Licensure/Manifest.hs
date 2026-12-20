@@ -59,6 +59,7 @@ import GHC.Generics (Generic)
 import Licensure
 import Licensure.License (Form)
 import Licensure.Policy (Audience, Delivery, LicenseTerms, Policy)
+import Licensure.SourcePath (SourcePath)
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -760,12 +761,12 @@ data Origin
 -- under it.
 data CSources = CSources
   { -- | Those that are the library's own, under its own licenses.
-    cSourcesOwn :: ![Text],
+    cSourcesOwn :: ![SourcePath],
     -- | Those that are the code of other projects.
     cSourcesVendored :: ![VendoredSources],
     -- | Those its build never compiles, such as those for another platform,
     -- whoever's code they are.
-    cSourcesUnused :: ![Text]
+    cSourcesUnused :: ![SourcePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -790,7 +791,7 @@ data VendoredSources = VendoredSources
   { vendoredSourcesName :: !Text,
     vendoredSourcesLicenses :: ![LicenseName],
     -- | Its foreign sources, by path, as in 'CSources'.
-    vendoredSourcesFiles :: ![Text]
+    vendoredSourcesFiles :: ![SourcePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -838,7 +839,7 @@ data VendoredCode = VendoredCode
     -- | The paths of its files inside the part's source, where someone found
     -- them, so that it counts as modified only when those files were changed
     -- rather than whenever any of the part was.
-    vendoredCodeFiles :: !(Maybe [Text])
+    vendoredCodeFiles :: !(Maybe [SourcePath])
   }
   deriving (Show, Eq, Generic)
 

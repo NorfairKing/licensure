@@ -17,6 +17,7 @@ import Licensure.License (Form (..))
 import Licensure.License.Obligation (Attested (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Manifest (StorePath (..))
 import Licensure.Obligations
+import Licensure.SourcePath (ChangedFile)
 import Licensure.TestUtils
 import Path (File, Path, Rel, relfile)
 import Test.Syd
@@ -805,7 +806,7 @@ spec = do
           ]
 
     it "lists what the licenses of each modified part ask of its changes, and only that, from the records of them" $ do
-      let record :: Text -> Maybe [Text] -> [Text] -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
+      let record :: Text -> Maybe [Text] -> [ChangedFile] -> Maybe [ChangedFile] -> [ByteString] -> (StorePath, RecordedChanges)
           record path patches files editedFiles diffs =
             ( StorePath path,
               RecordedChanges
@@ -975,7 +976,7 @@ spec = do
             }
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
-      let record :: Text -> Maybe [Text] -> [ByteString] -> (StorePath, RecordedChanges)
+      let record :: Text -> Maybe [ChangedFile] -> [ByteString] -> (StorePath, RecordedChanges)
           record path editedFiles diffs =
             ( StorePath path,
               RecordedChanges
@@ -1093,7 +1094,7 @@ spec = do
         `shouldBe` [OverriddenWhatLicenses]
 
   describe "summariseChanges" $ do
-    let record :: Maybe [Text] -> [Text] -> Maybe [Text] -> ChangesRecord
+    let record :: Maybe [Text] -> [ChangedFile] -> Maybe [ChangedFile] -> ChangesRecord
         record patches files editedFiles =
           ChangesRecord
             { changesRecordPatches = patches,

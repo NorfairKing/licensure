@@ -20,6 +20,7 @@ import qualified Licensure.License as License
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
+import Licensure.SourcePath (ChangedFile, SourcePath)
 import Licensure.Unpack (Extraction (..))
 import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
@@ -70,6 +71,14 @@ instance GenValid ActName where
 instance GenValid AudienceName where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+-- | Uses the default generator, which filters by validity, because a path
+-- that is absolute or goes up is invalid.
+instance GenValid SourcePath
+
+-- | Uses the default generator, which filters by validity, because the name
+-- of an output with a slash in it is invalid.
+instance GenValid ChangedFile
 
 -- | Uses the default generator, which filters by validity, because an other
 -- license spelled like a known one is invalid.

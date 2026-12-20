@@ -55,6 +55,7 @@ import Licensure.Fulfilments
 import Licensure.License.Obligation (Obligation (..), Shown (..), metBySource)
 import Licensure.Manifest (Origin (..), StorePath (..))
 import Licensure.Obligations
+import Licensure.SourcePath (ChangedFile, SourcePath (..), renderChangedFile)
 import Path
 
 -- | What the second stage reads from the disk.
@@ -196,7 +197,7 @@ fulfilPart inputs date (fulfilment, user) part =
               all (\license -> any ((license `elem`) . licensesNamedBy) files) (owedPartLicenses part) ->
                 Just files
           _ -> Nothing
-      excluded = fulfilmentExcludedLicenseFiles fulfilment ++ otherChoices
+      excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoices
       -- The files at its root, and those below it that its fulfilment, or that
       -- of the code of others it holds, names.
       sourceFiles = Map.toList (sourceRootFiles source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
@@ -207,7 +208,7 @@ fulfilPart inputs date (fulfilment, user) part =
             Left problem -> Left [problem]
             Right text -> Right (Just text)
         Nothing ->
-          let chosen = case (fulfilmentLicenseFiles fulfilment, namedForChosen) of
+          let chosen = case (map unSourcePath <$> fulfilmentLicenseFiles fulfilment, namedForChosen) of
                 (Nothing, Just files) -> licenseText name LicenseFilesChoiceAlways (Just files) excluded sourceFiles
                 (files, _) -> licenseText name choice files excluded sourceFiles
            in case noticeOrigin user of
@@ -318,7 +319,7 @@ changesFor inputs date part =
                     ( Just
                         Changes
                           { changesDate = if dated then date else Nothing,
-                            changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (concatMap changesRecordFiles records))) else Nothing,
+                            changesFiles = if owes (ObligationShown ShownChangedFiles) then Just (Set.toAscList (Set.fromList (map renderChangedFile (concatMap changesRecordFiles records)))) else Nothing,
                             changesDiff = if owesDiff then Just (Text.concat diffs) else Nothing,
                             changesSummary = if owes (ObligationShown ShownChangesSummary) then Just (Text.intercalate "\n" (map summariseChanges records)) else Nothing
                           }
@@ -343,7 +344,7 @@ showsHow contents = any (`SB.isPrefixOf` contents) ["--- ", "diff --git "]
 
 -- | The files a record says the build changed without a patch, or every file
 -- it lists where the record does not say which those are.
-editedFiles :: RecordedChanges -> [Text]
+editedFiles :: RecordedChanges -> [ChangedFile]
 editedFiles recorded =
   let record = recordedChangesRecord recorded
    in fromMaybe (changesRecordFiles record) (changesRecordEditedFiles record)
@@ -373,8 +374,8 @@ summariseChanges record =
         Nothing -> []
       edited = case changesRecordEditedFiles record of
         Just [] -> []
-        Just files -> [concat ["Edited without a patch: ", listed files, "."]]
-        Nothing -> [concat ["Changed: ", listed (changesRecordFiles record), "."]]
+        Just files -> [concat ["Edited without a patch: ", listed (map renderChangedFile files), "."]]
+        Nothing -> [concat ["Changed: ", listed (map renderChangedFile (changesRecordFiles record)), "."]]
    in Text.pack (unwords (patched ++ edited))
 
 -- | Whether a part has a notice of its own to hold that of code it vendors.
@@ -625,7 +626,7 @@ data FulfilProblem
   | FulfilProblemChangesUnrecorded !PartName
   | FulfilProblemNoChangesDate !PartName
   | FulfilProblemEditsUnshown !PartName
-  | FulfilProblemDiffUnshown !PartName ![Text]
+  | FulfilProblemDiffUnshown !PartName ![ChangedFile]
   deriving (Show, Eq)
 
 -- [check:ref GoldenFulfilProblems]
@@ -677,4 +678,4 @@ renderFulfilProblem = \case
   FulfilProblemEditsUnshown name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
   FulfilProblemDiffUnshown name files ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map Text.unpack files)]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map (Text.unpack . renderChangedFile) files)]

@@ -23,15 +23,15 @@ spec = do
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
-            { installedFilePath = "$out/bin/plain",
+            { installedFilePath = InstalledPath "out" (Just "bin/plain"),
               installedFileContents = "#!/bin/sh\necho plain\n"
             },
           InstalledFile
-            { installedFilePath = "$out/bin/binary",
+            { installedFilePath = InstalledPath "out" (Just "bin/binary"),
               installedFileContents = "\DELELF /nix/store/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa-glibc/lib\n"
             },
           InstalledFile
-            { installedFilePath = "$out/bin/listing",
+            { installedFilePath = InstalledPath "out" (Just "bin/listing"),
               installedFileContents = "#!/bin/sh\nls /nix/store\n"
             }
         ]
@@ -48,11 +48,11 @@ spec = do
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
-            { installedFilePath = "$out/bin/greet",
+            { installedFilePath = InstalledPath "out" (Just "bin/greet"),
               installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho greet\n"
             },
           InstalledFile
-            { installedFilePath = "$bin/bin/plain",
+            { installedFilePath = InstalledPath "bin" (Just "bin/plain"),
               installedFileContents = "#!/bin/sh\necho plain\n"
             }
         ]
@@ -70,7 +70,7 @@ spec = do
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
-            { installedFilePath = "$out/bin/run",
+            { installedFilePath = InstalledPath "out" (Just "bin/run"),
               installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-hello/bin/hello /nix/store/not-a-store-path\n"
             }
         ]
@@ -88,19 +88,19 @@ spec = do
       lateChanges
         (StoreDir "/gnu/store")
         [ InstalledFile
-            { installedFilePath = "$out/bin/b",
+            { installedFilePath = InstalledPath "out" (Just "bin/b"),
               installedFileContents = "#!/bin/sh\nexec /gnu/store/0123456789abcdefghijklmnopqrstuv-b/bin/b\n"
             },
           InstalledFile
-            { installedFilePath = "$out/bin/nix",
+            { installedFilePath = InstalledPath "out" (Just "bin/nix"),
               installedFileContents = "#!/bin/sh\nexec /nix/store/0123456789abcdefghijklmnopqrstuv-nix/bin/nix\n"
             },
           InstalledFile
-            { installedFilePath = "$out/lib/a.so",
+            { installedFilePath = InstalledPath "out" (Just "lib/a.so"),
               installedFileContents = "\DELELF /gnu/store/0123456789abcdefghijklmnopqrstuv-glibc/lib\n"
             },
           InstalledFile
-            { installedFilePath = "$lib/bin/a",
+            { installedFilePath = InstalledPath "lib" (Just "bin/a"),
               installedFileContents = "#!/gnu/store/0123456789abcdefghijklmnopqrstuv-bash/bin/sh\n"
             }
         ]
@@ -119,7 +119,7 @@ spec = do
       lateChanges
         (StoreDir "/nix/store")
         [ InstalledFile
-            { installedFilePath = "$out/bin/run",
+            { installedFilePath = InstalledPath "out" (Just "bin/run"),
               installedFileContents = "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\necho run"
             }
         ]
@@ -178,7 +178,7 @@ spec = do
         handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o755} >>= PosixIO.fdToHandle
         SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
         hClose handle
-        map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
+        map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` ["$bin/na\239ve"]
 
     it "reads past a file that is not a script, though its name is not valid UTF-8" $
@@ -188,7 +188,7 @@ spec = do
         handle <- PosixIO.openFd raw PosixIO.WriteOnly PosixIO.defaultFileFlags {PosixIO.creat = Just 0o644} >>= PosixIO.fdToHandle
         SB.hPut handle "#!/nix/store/0123456789abcdefghijklmnopqrstuv-bash-5.3/bin/sh\n"
         hClose handle
-        map installedFilePath <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
+        map (renderInstalledPath . installedFilePath) <$> readInstalledFiles "bin" (dir </> [relfile|bin|])
           `shouldReturn` []
 
     it "fails on the name of a script that is not valid UTF-8, rather than take it for another" $

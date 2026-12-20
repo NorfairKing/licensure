@@ -16,6 +16,7 @@ import Licensure.Obligation
 import Licensure.Obligations
 import Licensure.Owe
 import Licensure.Policy
+import Licensure.SourcePath (ChangedFile, SourcePath (..))
 import Licensure.TestUtils
 import Test.Syd
 
@@ -426,7 +427,7 @@ spec = do
                 partOverrideOnlyOutputs = Just [name],
                 partOverrideLicenses = Just [license],
                 partOverrideChoice = Just (ChoiceOverride [license] name),
-                partOverrideCSources = Just (CSources [name] [] []),
+                partOverrideCSources = Just (CSources [SourcePath name] [] []),
                 partOverrideVendored = Just (VendoredDeclaration [] name),
                 partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing name),
                 partOverrideUse = Just (UseOverride use name),
@@ -3551,7 +3552,7 @@ spec = do
           )
 
     it "takes the code of others a part holds to be modified only where the files it is in were changed, where its entry names them" $
-      let manifest :: Maybe [Text] -> Manifest
+      let manifest :: Maybe [SourcePath] -> Manifest
           manifest files =
             emptyManifest
               { manifestAudiences = Map.singleton "recipients" recipients,
@@ -3564,7 +3565,7 @@ spec = do
                   ],
                 manifestParts = Map.singleton "util" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "more" [LicenseNameBSD43Tahoe] files] "It holds more of BSD.")}
               }
-          inputs :: Text -> OweInputs
+          inputs :: ChangedFile -> OweInputs
           inputs changed =
             noInputs
               { oweInputsClosure = [StorePath "/nix/store/h-util-1"],
@@ -5806,7 +5807,7 @@ spec = do
                   ],
                 manifestParts = Map.singleton "ours" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])}
               }
-      let view :: Text -> [Text] -> ActView
+      let view :: Text -> [SourcePath] -> ActView
           view name files =
             ActView
               { actViewName = ActName name,
@@ -5888,7 +5889,7 @@ spec = do
               { manifestPackages = [static "lib"],
                 manifestParts = Map.singleton "lib" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c", "d.c"] [] [])}
               }
-      let view :: Text -> [Text] -> ActView
+      let view :: Text -> [SourcePath] -> ActView
           view name files =
             ActView
               { actViewName = ActName name,

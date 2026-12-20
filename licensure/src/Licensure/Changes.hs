@@ -13,6 +13,7 @@ import Data.Text (Text)
 import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure.SourcePath (ChangedFile)
 
 -- | What changes.json in a record holds.
 -- Beside it, the record holds the diff of each file it lists in diffs/<i>,
@@ -23,10 +24,10 @@ data ChangesRecord = ChangesRecord
     -- GHC, whose patches are GHC's.
     changesRecordPatches :: !(Maybe [Text]),
     -- | The files that differ, by their path inside its source.
-    changesRecordFiles :: ![Text],
+    changesRecordFiles :: ![ChangedFile],
     -- | The files that its hooks rather than its patches changed, or none
     -- where which did is not known.
-    changesRecordEditedFiles :: !(Maybe [Text]),
+    changesRecordEditedFiles :: !(Maybe [ChangedFile]),
     -- | The directory inside its source that its build builds, where that is
     -- not the root of the source, inside which the files are.
     changesRecordSourceSubdir :: !(Maybe Text)
