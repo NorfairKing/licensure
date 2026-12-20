@@ -17,6 +17,26 @@ import Test.Syd.Path
 
 spec :: Spec
 spec = do
+  describe "scanStore" $
+    tempDirSpec "licensure-scan" $
+      it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
+        let archive = tmp </> [reldir|store/h-archive|]
+        ensureDir (archive </> [reldir|lib|])
+        SB.writeFile (fromAbsFile (archive </> [relfile|lib/libx.a|])) "!<arch>\n/               0           0     0     0       4         `\n"
+        let rlib = tmp </> [reldir|store/h-rlib|]
+        ensureDir (rlib </> [reldir|lib|])
+        SB.writeFile (fromAbsFile (rlib </> [relfile|lib/libx.rlib|])) "!<arch>\n/               0           0     0     0       4         `\n"
+        let storePaths = map (StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archive, rlib]
+        scan <-
+          scanStore
+            ScanInputs
+              { scanInputsClosure = storePaths,
+                scanInputsTraced = Set.empty,
+                scanInputsPackageOutputs = [],
+                scanInputsSystemLibraries = Set.empty
+              }
+        closureScanObject scan `shouldBe` Set.fromList storePaths
+
   describe "kindOf" $ do
     it "tells a program or shared library, which the dynamic loader can load, from other ELF files, by the type in its header, whatever it is named" $
       map

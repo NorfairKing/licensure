@@ -1067,6 +1067,33 @@ spec = do
               ]
           )
 
+    it "owes those a service is to the notice of an extra part it embeds, such as a web asset it sends them, because every act gives every extra part to every audience in its to" $
+      run
+        emptyManifest
+          { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService},
+            manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionEmbedded]
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              [ OwedPart
+                  { owedPartName = "bulma",
+                    owedPartVersion = "1.0.4",
+                    owedPartUse = SectionEmbedded,
+                    owedPartForm = FormBoth,
+                    owedPartLicenses = [LicenseNameMIT],
+                    owedPartChosenFrom = Nothing,
+                    owedPartSource = Nothing,
+                    owedPartSources = [],
+                    owedPartOwedTo = Map.singleton "visitors" [ObligationShown ShownNotice],
+                    owedPartChanges = [],
+                    owedPartVendored = [],
+                    owedPartLaterVersions = [],
+                    owedPartOverridden = []
+                  }
+              ]
+          )
+
     it "ships a part in the closure that holds a shared library but that nothing distributed links against or loads" $
       alone
         emptyManifest
