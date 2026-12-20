@@ -13,6 +13,10 @@ module Licensure.Run
     writeObligations,
     runFulfil,
     LicensureFailure (..),
+    renderLicensureFailure,
+    ClosureProblem (..),
+    closureProblems,
+    renderClosureProblem,
     StoreScan (..),
     gatherOweInputs,
     withSourceSubdirs,
@@ -48,7 +52,7 @@ import Licensure.Derivation (Derivation (..), derivationFrom, generatedOutputs, 
 import Licensure.Fulfil
 import Licensure.Fulfilments
 import Licensure.Ghc
-import Licensure.Loader (renderLoadProblem)
+import Licensure.Loader (LoadProblem, renderLoadProblem)
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
@@ -76,7 +80,7 @@ runLicensure = do
   setLocaleEncoding utf8
   hSetEncoding stdout utf8
   hSetEncoding stderr utf8
-  handle (\(LicensureFailure message) -> die message) $
+  handle (die . renderLicensureFailure) $
     getInstructions >>= \case
       InstructionsObligations settings -> runObligations settings
       InstructionsFulfil settings -> runFulfil settings
@@ -84,12 +88,59 @@ runLicensure = do
       InstructionsExtract settings -> runExtract settings
       InstructionsGenerated settings -> runGenerated settings
 
--- | Why licensure stops, worded for the person who ran it.
--- It is printed as is, without a backtrace, and licensure exits with failure.
-newtype LicensureFailure = LicensureFailure String
-  deriving (Show, Eq)
+-- | Why licensure stops: the problems a stage found, or what it could not
+-- read.
+-- It is rendered for the person who ran it only when licensure stops, and
+-- printed as is, without a backtrace.
+data LicensureFailure
+  = LicensureFailureClosure ![ClosureProblem]
+  | LicensureFailureOwe ![OweProblem]
+  | LicensureFailureFulfil ![FulfilProblem]
+  | -- | What was to be read, the file, and what aeson said about it.
+    LicensureFailureUnparseable !String !(Path Abs File) !String
+  | LicensureFailureNotADirectory !StorePath
+  | LicensureFailureNotAFile !StorePath
+  | LicensureFailureNotADerivation !StorePath
+  | LicensureFailureUnreadableUnit !(Path Abs File) !UnitError
+  deriving (Show)
 
 instance Exception LicensureFailure
+
+renderLicensureFailure :: LicensureFailure -> String
+renderLicensureFailure = \case
+  LicensureFailureClosure problems -> unlines (map renderClosureProblem problems)
+  LicensureFailureOwe problems -> unlines (map renderOweProblem problems)
+  LicensureFailureFulfil problems -> unlines (map renderFulfilProblem problems)
+  LicensureFailureUnparseable what file err -> unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]
+  LicensureFailureNotADirectory path -> unwords ["Not a directory:", Text.unpack (unStorePath path)]
+  LicensureFailureNotAFile path -> unwords ["Not a file:", Text.unpack (unStorePath path)]
+  LicensureFailureNotADerivation path -> unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]
+  LicensureFailureUnreadableUnit file (UnitErrorUnparseable errors) -> unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]
+
+-- | What the first stage finds wrong with the runtime closure, as the dynamic
+-- loader sees it, before it works out what is owed.
+data ClosureProblem
+  = ClosureProblemLoad !LoadProblem
+  | -- | A library the system is said to provide, by soname, that nothing
+    -- needs from it.
+    ClosureProblemSystemLibraryUnneeded !Text
+  deriving (Show, Eq)
+
+-- | What is wrong with the runtime closure that a scan of it found: what the
+-- dynamic loader cannot load, and the libraries the manifest says the system
+-- provides that nothing needs.
+closureProblems :: Manifest -> ClosureScan -> [ClosureProblem]
+closureProblems manifest closureScan =
+  map ClosureProblemLoad (closureScanProblems closureScan)
+    ++ [ ClosureProblemSystemLibraryUnneeded name
+       | name <- Map.keys (manifestSystemLibraries manifest),
+         not (Set.member name (closureScanUsedSystemLibraries closureScan))
+       ]
+
+renderClosureProblem :: ClosureProblem -> String
+renderClosureProblem = \case
+  ClosureProblemLoad problem -> renderLoadProblem problem
+  ClosureProblemSystemLibraryUnneeded name -> concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
 
 -- It scans the store, which only the checks of nix/e2e have, and which they
 -- cover; what it writes is tested through writeObligations.
@@ -111,14 +162,9 @@ runObligations settings = do
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
-  let systemLibraryProblems =
-        [ concat ["systemLibraries.\"", Text.unpack name, "\": nothing needs it from outside the search path of the dynamic loader any more, so it can go."]
-        | name <- Map.keys (manifestSystemLibraries manifest),
-          not (Set.member name (closureScanUsedSystemLibraries closureScan))
-        ]
-  case map renderLoadProblem (closureScanProblems closureScan) ++ systemLibraryProblems of
+  case closureProblems manifest closureScan of
     [] -> pure ()
-    problems -> throwIO (LicensureFailure (unlines problems))
+    problems -> throwIO (LicensureFailureClosure problems)
   writeObligations
     manifest
     (obligationsSettingsSourcesDir settings)
@@ -168,7 +214,7 @@ writeObligations readManifest sourcesDir outFile closure scan = do
     generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
     pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated)
   case obligationsOf views of
-    Left problems -> throwIO (LicensureFailure (unlines (map renderOweProblem problems)))
+    Left problems -> throwIO (LicensureFailureOwe problems)
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
 -- | Unpacks the sources of the packages that can be parts.
@@ -204,7 +250,7 @@ runGenerated settings = do
   let readDerivation :: StorePath -> IO Derivation
       readDerivation path = do
         text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
-        maybe (throwIO (LicensureFailure (unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]))) pure (parseTerm text >>= derivationFrom)
+        maybe (throwIO (LicensureFailureNotADerivation path)) pure (parseTerm text >>= derivationFrom)
   -- Read each derivation given together with the derivations it is built
   -- with, because telling whether it is made of modules needs those.
   -- Walk on into the inputs only of those that are made of modules.
@@ -227,24 +273,24 @@ runFulfil settings = do
   fulfilments <- readJSONFile "fulfilments" (fulfilSettingsFulfilmentsFile settings)
   inputs <- gatherFulfilInputs obligations fulfilments (fulfilSettingsSourcesDir settings)
   case fulfil obligations fulfilments inputs of
-    Left problems -> throwIO (LicensureFailure (unlines (map renderFulfilProblem problems)))
+    Left problems -> throwIO (LicensureFailureFulfil problems)
     Right licenses -> LB.writeFile (fromAbsFile (fulfilSettingsOutFile settings)) (encodeJSONViaCodec licenses)
 
 readJSONFile :: (HasCodec a) => String -> Path Abs File -> IO a
 readJSONFile what file = do
   contents <- LB.readFile (fromAbsFile file)
   case eitherDecodeJSONViaCodec contents of
-    Left err -> throwIO (LicensureFailure (unwords ["Could not parse the", what, "in", concat [fromAbsFile file, ":"], err]))
+    Left err -> throwIO (LicensureFailureUnparseable what file err)
     Right value -> pure value
 
 storePathDir :: StorePath -> IO (Path Abs Dir)
 storePathDir path = case parseAbsDir (Text.unpack (unStorePath path)) of
-  Nothing -> throwIO (LicensureFailure (unwords ["Not a directory:", Text.unpack (unStorePath path)]))
+  Nothing -> throwIO (LicensureFailureNotADirectory path)
   Just dir -> pure dir
 
 storePathFile :: StorePath -> IO (Path Abs File)
 storePathFile path = case parseAbsFile (Text.unpack (unStorePath path)) of
-  Nothing -> throwIO (LicensureFailure (unwords ["Not a file:", Text.unpack (unStorePath path)]))
+  Nothing -> throwIO (LicensureFailureNotAFile path)
   Just file -> pure file
 
 readStorePaths :: Path Abs File -> IO [StorePath]
@@ -300,7 +346,7 @@ readUnits dir =
       forM [file | file <- files, fileExtension file == Just ".conf"] $ \file -> do
         contents <- SB.readFile (fromAbsFile file)
         case parseUnit contents of
-          Left (UnitErrorUnparseable errors) -> throwIO (LicensureFailure (unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]))
+          Left err -> throwIO (LicensureFailureUnreadableUnit file err)
           Right unit -> pure unit
 
 -- | The units each Haskell package depends on directly, as its libraries'
