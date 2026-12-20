@@ -32,6 +32,55 @@ extra-source-files:
     test_resources/diff/whole-diff.diff
     test_resources/documentation.txt
     test_resources/fingerprint/fingerprints.json
+    test_resources/patched/compared-file/binary/printed
+    test_resources/patched/compared-file/removed/printed
+    test_resources/patched/compared-file/removed/recorded.diff
+    test_resources/patched/compared-file/text/printed
+    test_resources/patched/describe-path/empty
+    test_resources/patched/describe-path/link.diff
+    test_resources/patched/describe-path/newline
+    test_resources/patched/describe-path/newline.diff
+    test_resources/patched/describe-path/unterminated
+    test_resources/patched/describe-path/unterminated.diff
+    test_resources/patched/diff-files/binary-edit-and-mode/patched
+    test_resources/patched/diff-files/binary-edit-and-mode/pristine
+    test_resources/patched/diff-files/binary-edit-and-mode/recorded.diff
+    test_resources/patched/diff-files/binary-edit/patched
+    test_resources/patched/diff-files/binary-edit/pristine
+    test_resources/patched/diff-files/binary-edit/recorded.diff
+    test_resources/patched/diff-files/created-binary/patched
+    test_resources/patched/diff-files/created-binary/recorded.diff
+    test_resources/patched/diff-files/created-empty/patched
+    test_resources/patched/diff-files/created-empty/recorded.diff
+    test_resources/patched/diff-files/created-executable/patched
+    test_resources/patched/diff-files/created-executable/recorded.diff
+    test_resources/patched/diff-files/mode-only/patched
+    test_resources/patched/diff-files/mode-only/pristine
+    test_resources/patched/diff-files/mode-only/recorded.diff
+    test_resources/patched/diff-files/no-difference/patched
+    test_resources/patched/diff-files/no-difference/pristine
+    test_resources/patched/diff-files/removed-empty/pristine
+    test_resources/patched/diff-files/removed-empty/recorded.diff
+    test_resources/patched/diff-files/removed/pristine
+    test_resources/patched/diff-files/removed/recorded.diff
+    test_resources/patched/diff-files/text-edit/patched
+    test_resources/patched/diff-files/text-edit/pristine
+    test_resources/patched/diff-files/text-edit/recorded.diff
+    test_resources/patched/diff-files/unreadable/patched
+    test_resources/patched/diff-files/unreadable/pristine
+    test_resources/patched/empty-file-diff/created.diff
+    test_resources/patched/empty-file-diff/removed.diff
+    test_resources/patched/mode-header/created-executable.diff
+    test_resources/patched/mode-header/created-not-executable.diff
+    test_resources/patched/mode-header/removed-executable.diff
+    test_resources/patched/mode-header/removed-not-executable.diff
+    test_resources/patched/mode-header/switched-to-executable.diff
+    test_resources/patched/mode-header/switched-to-not-executable.diff
+    test_resources/patched/mode-header/unchanged.diff
+    test_resources/patched/replaced-diff/created.diff
+    test_resources/patched/replaced-diff/emptied.diff
+    test_resources/patched/replaced-diff/removed.diff
+    test_resources/patched/replaced-diff/replaced.diff
 
 source-repository head
   type: git

@@ -4,6 +4,7 @@
 
 module Licensure.Records.PatchedSpec (spec) where
 
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
@@ -126,55 +127,62 @@ spec = do
             patchedFilesEdited = Just ["x.orig", "y.orig"]
           }
 
-  describe "replacedDiff" $
-    it "diffs what is described of a path before and after, line by line, as one hunk, naming a side where the path is not there as git does" $
-      [ replacedDiff
-          "ext/lib"
-          Nothing
-          ( Just
-              DiffLines
-                { diffLinesLines = ["symbolic link to ../lib"],
-                  diffLinesFinalNewline = FinalNewlinePresent
-                }
-          ),
-        replacedDiff
-          "ext/lib"
-          ( Just
-              DiffLines
-                { diffLinesLines = ["symbolic link to old", "second"],
-                  diffLinesFinalNewline = FinalNewlinePresent
-                }
-          )
-          ( Just
-              DiffLines
-                { diffLinesLines = ["symbolic link to new"],
-                  diffLinesFinalNewline = FinalNewlinePresent
-                }
-          ),
-        replacedDiff
-          "gone"
-          ( Just
-              DiffLines
-                { diffLinesLines = ["symbolic link to x"],
-                  diffLinesFinalNewline = FinalNewlinePresent
-                }
-          )
-          Nothing,
-        replacedDiff
-          "emptied"
-          ( Just
-              DiffLines
-                { diffLinesLines = ["symbolic link to x"],
-                  diffLinesFinalNewline = FinalNewlinePresent
-                }
-          )
-          (Just noLines)
+  describe "replacedDiff"
+    $ describe "diffs what is described of a path before and after, line by line, as one hunk, naming a side where the path is not there as git does"
+    $ forM_
+      [ ( "created",
+          replacedDiff
+            "ext/lib"
+            Nothing
+            ( Just
+                DiffLines
+                  { diffLinesLines = ["symbolic link to ../lib"],
+                    diffLinesFinalNewline = FinalNewlinePresent
+                  }
+            )
+        ),
+        ( "replaced",
+          replacedDiff
+            "ext/lib"
+            ( Just
+                DiffLines
+                  { diffLinesLines = ["symbolic link to old", "second"],
+                    diffLinesFinalNewline = FinalNewlinePresent
+                  }
+            )
+            ( Just
+                DiffLines
+                  { diffLinesLines = ["symbolic link to new"],
+                    diffLinesFinalNewline = FinalNewlinePresent
+                  }
+            )
+        ),
+        ( "removed",
+          replacedDiff
+            "gone"
+            ( Just
+                DiffLines
+                  { diffLinesLines = ["symbolic link to x"],
+                    diffLinesFinalNewline = FinalNewlinePresent
+                  }
+            )
+            Nothing
+        ),
+        ( "emptied",
+          replacedDiff
+            "emptied"
+            ( Just
+                DiffLines
+                  { diffLinesLines = ["symbolic link to x"],
+                    diffLinesFinalNewline = FinalNewlinePresent
+                  }
+            )
+            (Just noLines)
+        )
       ]
-        `shouldBe` [ "--- /dev/null\n+++ b/ext/lib\n@@ -0,0 +1 @@\n+symbolic link to ../lib\n",
-                     "--- a/ext/lib\n+++ b/ext/lib\n@@ -1,2 +1 @@\n-symbolic link to old\n-second\n+symbolic link to new\n",
-                     "--- a/gone\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to x\n",
-                     "--- a/emptied\n+++ b/emptied\n@@ -1 +0,0 @@\n-symbolic link to x\n"
-                   ]
+    $ \(name, diff) ->
+      it name $
+        pureGoldenByteStringFile (concat ["test_resources/patched/replaced-diff/", name, ".diff"]) diff
 
   describe "linkTarget" $ do
     it "reads where a symbolic link is to as the bytes it is, though they are not valid UTF-8" $
@@ -194,79 +202,71 @@ spec = do
     it "describes a symbolic link by where it is to, as one line that ends in a newline" $
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])
-        replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
-          `shouldReturn` "--- a/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-symbolic link to target\n"
+        diff <- replacedDiff "f" <$> describePath missing (Just "target") <*> describePath missing Nothing
+        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/link.diff" diff)
 
     it "describes a file with one empty line differently from a missing file" $
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])
-        let newline = fromAbsFile (dir </> [relfile|newline|])
-        SB.writeFile newline "\n"
-        replacedDiff "f" <$> describePath missing Nothing <*> describePath newline Nothing
-          `shouldReturn` "--- /dev/null\n+++ b/f\n@@ -0,0 +1 @@\n+\n"
+        diff <- replacedDiff "f" <$> describePath missing Nothing <*> describePath "test_resources/patched/describe-path/newline" Nothing
+        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/newline.diff" diff)
 
     it "describes an empty file as there, with no lines" $
-      withSystemTempDir "patched" $ \dir -> do
-        let empty = fromAbsFile (dir </> [relfile|empty|])
-        SB.writeFile empty ""
-        describePath empty Nothing `shouldReturn` Just noLines
+      describePath "test_resources/patched/describe-path/empty" Nothing `shouldReturn` Just noLines
 
     it "says where a file does not end in a newline" $
       withSystemTempDir "patched" $ \dir -> do
         let missing = fromAbsFile (dir </> [relfile|missing|])
-        let unterminated = fromAbsFile (dir </> [relfile|unterminated|])
-        SB.writeFile unterminated "a\nb"
-        replacedDiff "f" <$> describePath unterminated Nothing <*> describePath missing Nothing
-          `shouldReturn` "--- a/f\n+++ /dev/null\n@@ -1,2 +0,0 @@\n-a\n-b\n\\ No newline at end of file\n"
+        diff <- replacedDiff "f" <$> describePath "test_resources/patched/describe-path/unterminated" Nothing <*> describePath missing Nothing
+        pure (pureGoldenByteStringFile "test_resources/patched/describe-path/unterminated.diff" diff)
 
   describe "emptyFileDiff" $
-    it "names a file the build creates or removes empty, which diff shows nothing of" $
-      [emptyFileDiff "NEWS" EmptyFileChangeCreated, emptyFileDiff "NEWS" EmptyFileChangeRemoved]
-        `shouldBe` ["--- /dev/null\n+++ b/NEWS\n", "--- a/NEWS\n+++ /dev/null\n"]
+    describe "names a file the build creates or removes empty, which diff shows nothing of" $
+      forM_ [("created", EmptyFileChangeCreated), ("removed", EmptyFileChangeRemoved)] $ \(name, change) ->
+        it name $
+          pureGoldenByteStringFile (concat ["test_resources/patched/empty-file-diff/", name, ".diff"]) (emptyFileDiff "NEWS" change)
 
-  describe "modeHeader" $
-    it "says how the build changed the mode of a file as git does, and nothing where that is not recorded" $
-      [ modeHeader "run.sh" (ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
-        modeHeader "run.sh" (ModeChangeSwitched ExecutableAllowed ExecutableForbidden),
-        modeHeader "run.sh" (ModeChangeCreated ExecutableAllowed),
-        modeHeader "run.sh" (ModeChangeCreated ExecutableForbidden),
-        modeHeader "run.sh" (ModeChangeRemoved ExecutableForbidden),
-        modeHeader "run.sh" (ModeChangeRemoved ExecutableAllowed),
-        modeHeader "run.sh" ModeChangeNone
+  describe "modeHeader"
+    $ describe "says how the build changed the mode of a file as git does, and nothing where that is not recorded"
+    $ forM_
+      [ ("switched-to-executable", ModeChangeSwitched ExecutableForbidden ExecutableAllowed),
+        ("switched-to-not-executable", ModeChangeSwitched ExecutableAllowed ExecutableForbidden),
+        ("created-executable", ModeChangeCreated ExecutableAllowed),
+        ("created-not-executable", ModeChangeCreated ExecutableForbidden),
+        ("removed-not-executable", ModeChangeRemoved ExecutableForbidden),
+        ("removed-executable", ModeChangeRemoved ExecutableAllowed),
+        ("unchanged", ModeChangeNone)
       ]
-        `shouldBe` [ "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n",
-                     "diff --git a/run.sh b/run.sh\nold mode 100755\nnew mode 100644\n",
-                     "diff --git a/run.sh b/run.sh\nnew file mode 100755\n",
-                     "diff --git a/run.sh b/run.sh\nnew file mode 100644\n",
-                     "diff --git a/run.sh b/run.sh\ndeleted file mode 100644\n",
-                     "diff --git a/run.sh b/run.sh\ndeleted file mode 100755\n",
-                     ""
-                   ]
+    $ \(name, change) ->
+      it name $
+        pureGoldenByteStringFile (concat ["test_resources/patched/mode-header/", name, ".diff"]) (modeHeader "run.sh" change)
 
   describe "comparedFile" $ do
-    it "takes what diff prints to show how the contents changed only where it is a unified diff" $
+    it "takes what diff prints to show how the contents changed only where it is a unified diff" $ do
+      text <- SB.readFile "test_resources/patched/compared-file/text/printed"
+      binary <- SB.readFile "test_resources/patched/compared-file/binary/printed"
       [ comparedFile
           "a.c"
           Compared
             { comparedBefore = Just ExecutableForbidden,
               comparedAfter = Just ExecutableForbidden,
-              comparedDiff = "--- a/a.c\n+++ b/a.c\n"
+              comparedDiff = text
             },
         comparedFile
           "a.bin"
           Compared
             { comparedBefore = Just ExecutableForbidden,
               comparedAfter = Just ExecutableForbidden,
-              comparedDiff = "Binary files a/a.bin and b/a.bin differ\n"
+              comparedDiff = binary
             }
-      ]
+        ]
         `shouldBe` [ Just
                        ( ChangedFile
                            { changedFilePath = "a.c",
                              changedFileContents = ContentsChangeDiffed,
                              changedFileMode = ModeChangeNone
                            },
-                         "--- a/a.c\n+++ b/a.c\n"
+                         text
                        ),
                      Just
                        ( ChangedFile
@@ -274,7 +274,7 @@ spec = do
                              changedFileContents = ContentsChangeIncomparable,
                              changedFileMode = ModeChangeNone
                            },
-                         "Binary files a/a.bin and b/a.bin differ\n"
+                         binary
                        )
                    ]
 
@@ -288,13 +288,15 @@ spec = do
           }
         `shouldBe` Nothing
 
-    it "takes the mode of a removed file from before" $
+    it "takes the mode of a removed file from before" $ do
+      printed <- SB.readFile "test_resources/patched/compared-file/removed/printed"
+      recorded <- SB.readFile "test_resources/patched/compared-file/removed/recorded.diff"
       comparedFile
         "run.sh"
         Compared
           { comparedBefore = Just ExecutableAllowed,
             comparedAfter = Nothing,
-            comparedDiff = "--- a/run.sh\n+++ b/run.sh\n@@ -1 +0,0 @@\n-x\n"
+            comparedDiff = printed
           }
         `shouldBe` Just
           ( ChangedFile
@@ -302,129 +304,139 @@ spec = do
                 changedFileContents = ContentsChangeDiffed,
                 changedFileMode = ModeChangeRemoved ExecutableAllowed
               },
-            "diff --git a/run.sh b/run.sh\ndeleted file mode 100755\n--- a/run.sh\n+++ b/run.sh\n@@ -1 +0,0 @@\n-x\n"
+            recorded
           )
 
   describe "diffFiles" $ do
-    let diffIn :: Path Abs Dir -> Maybe (SB.ByteString, FileMode) -> Maybe (SB.ByteString, FileMode) -> IO (ChangedFile, SB.ByteString)
-        diffIn dir pristineFile patchedFile = do
+    let diffIn :: Path Abs Dir -> String -> Maybe FileMode -> Maybe FileMode -> IO (ChangedFile, SB.ByteString)
+        diffIn dir scenario pristineMode patchedMode = do
           let pristine = fromAbsFile (dir </> [relfile|pristine|])
           let patched = fromAbsFile (dir </> [relfile|patched|])
-          let write :: String -> Maybe (SB.ByteString, FileMode) -> IO ()
-              write path = \case
+          let write :: String -> String -> Maybe FileMode -> IO ()
+              write path name = \case
                 Nothing -> pure ()
-                Just (contents, mode) -> do
+                Just mode -> do
+                  contents <- SB.readFile (concat ["test_resources/patched/diff-files/", scenario, "/", name])
                   SB.writeFile path contents
                   Files.setFileMode (TE.encodeUtf8 (Text.pack path)) mode
-          write pristine pristineFile
-          write patched patchedFile
-          diffFiles "f" (pristine <$ pristineFile) (patched <$ patchedFile)
+          write pristine "pristine" pristineMode
+          write patched "patched" patchedMode
+          diffFiles "f" (pristine <$ pristineMode) (patched <$ patchedMode)
 
     it "records an edit of a text file as the unified diff of it" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\n", 0o644)) (Just ("b\n", 0o644))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/text-edit/recorded.diff"
+        diffIn dir "text-edit" (Just 0o644) (Just 0o644)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeNone
                              },
-                           "--- a/f\n+++ b/f\n@@ -1 +1 @@\n-a\n+b\n"
+                           recorded
                          )
 
     it "records an edit of a binary file as one it cannot show" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\0b", 0o644)) (Just ("a\0c", 0o644))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/binary-edit/recorded.diff"
+        diffIn dir "binary-edit" (Just 0o644) (Just 0o644)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeIncomparable,
                                changedFileMode = ModeChangeNone
                              },
-                           "Binary files a/f and b/f differ\n"
+                           recorded
                          )
 
     it "records a change of mode alone as git writes it" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o755))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/mode-only/recorded.diff"
+        diffIn dir "mode-only" (Just 0o644) (Just 0o755)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeNone,
                                changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
                              },
-                           "diff --git a/f b/f\nold mode 100644\nnew mode 100755\n"
+                           recorded
                          )
 
     it "records an edit of a binary file that also changes its mode as one it cannot show, though git's header comes first" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\0b", 0o755)) (Just ("a\0c", 0o644))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/binary-edit-and-mode/recorded.diff"
+        diffIn dir "binary-edit-and-mode" (Just 0o755) (Just 0o644)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeIncomparable,
                                changedFileMode = ModeChangeSwitched ExecutableAllowed ExecutableForbidden
                              },
-                           "diff --git a/f b/f\nold mode 100755\nnew mode 100644\nBinary files a/f and b/f differ\n"
+                           recorded
                          )
 
     it "records the mode of an executable file the build creates" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir Nothing (Just ("#!/bin/sh\n", 0o755))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/created-executable/recorded.diff"
+        diffIn dir "created-executable" Nothing (Just 0o755)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeCreated ExecutableAllowed
                              },
-                           "diff --git a/f b/f\nnew file mode 100755\n--- /dev/null\n+++ b/f\n@@ -0,0 +1 @@\n+#!/bin/sh\n"
+                           recorded
                          )
 
     it "records the mode of a file the build removes" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\n", 0o644)) Nothing
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/removed/recorded.diff"
+        diffIn dir "removed" (Just 0o644) Nothing
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeRemoved ExecutableForbidden
                              },
-                           "diff --git a/f b/f\ndeleted file mode 100644\n--- a/f\n+++ /dev/null\n@@ -1 +0,0 @@\n-a\n"
+                           recorded
                          )
 
     it "names the side of a binary file the build creates, which is not there, as git does" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir Nothing (Just ("a\0b", 0o644))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/created-binary/recorded.diff"
+        diffIn dir "created-binary" Nothing (Just 0o644)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeIncomparable,
                                changedFileMode = ModeChangeCreated ExecutableForbidden
                              },
-                           "diff --git a/f b/f\nnew file mode 100644\nBinary files /dev/null and b/f differ\n"
+                           recorded
                          )
 
     it "records an empty file the build creates, which diff shows nothing of" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir Nothing (Just ("", 0o644))
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/created-empty/recorded.diff"
+        diffIn dir "created-empty" Nothing (Just 0o644)
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeCreated ExecutableForbidden
                              },
-                           "diff --git a/f b/f\nnew file mode 100644\n--- /dev/null\n+++ b/f\n"
+                           recorded
                          )
 
     it "records an empty file the build removes, which diff shows nothing of" $
-      withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("", 0o755)) Nothing
+      withSystemTempDir "patched" $ \dir -> do
+        recorded <- SB.readFile "test_resources/patched/diff-files/removed-empty/recorded.diff"
+        diffIn dir "removed-empty" (Just 0o755) Nothing
           `shouldReturn` ( ChangedFile
                              { changedFilePath = "f",
                                changedFileContents = ContentsChangeDiffed,
                                changedFileMode = ModeChangeRemoved ExecutableAllowed
                              },
-                           "diff --git a/f b/f\ndeleted file mode 100755\n--- a/f\n+++ /dev/null\n"
+                           recorded
                          )
 
     it "fails where the files do not differ, rather than record a change that is not there" $
       withSystemTempDir "patched" $ \dir ->
-        diffIn dir (Just ("a\n", 0o644)) (Just ("a\n", 0o644)) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f as it was and as the build left it, though its fingerprints differ.")
+        diffIn dir "no-difference" (Just 0o644) (Just 0o644) `shouldThrow` (== RecordsFailure "licensure-records: diff found no difference in f as it was and as the build left it, though its fingerprints differ.")
 
     it "fails where diff cannot compare the files, saying what diff said" $
       withSystemTempDir "patched" $ \dir -> do
         let pristine = fromAbsFile (dir </> [relfile|pristine|])
-        diffIn dir (Just ("a\n", 0o000)) (Just ("b\n", 0o644))
+        diffIn dir "unreadable" (Just 0o000) (Just 0o644)
           `shouldThrow` (== RecordsFailure (unwords ["licensure-records: diff could not compare f as it was and as the build left it:", show (concat ["diff: ", pristine, ": Permission denied\n"])]))
