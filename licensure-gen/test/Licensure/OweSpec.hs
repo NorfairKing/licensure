@@ -5,7 +5,7 @@ module Licensure.OweSpec (spec) where
 import Autodocodec (eitherDecodeJSONViaCodec)
 import Control.Applicative ((<|>))
 import Control.Monad (void)
-import Data.Either (isLeft)
+import Data.Either (isLeft, isRight)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
@@ -1069,21 +1069,6 @@ spec = do
                   }
               ]
           )
-
-    it "owes those a service is to the notice of an extra part it serves them, such as a web asset their browsers receive, because a part it serves is given to them" $
-      case eitherDecodeJSONViaCodec "{\"name\":\"bulma\",\"version\":\"1.0.4\",\"licenses\":[\"MIT\"],\"use\":\"served\"}" of
-        Left err -> expectationFailure err
-        Right served ->
-          fmap
-            (map owedPartOwedTo . unObligations)
-            ( run
-                emptyManifest
-                  { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService},
-                    manifestExtraParts = [served]
-                  }
-                noInputs
-            )
-            `shouldBe` Right [Map.singleton "visitors" [ObligationShown ShownNotice]]
 
     it "ships a part in the closure that holds a shared library but that nothing distributed links against or loads" $
       alone
@@ -5983,28 +5968,34 @@ spec = do
               OweProblemUnmet "bsd4" Nothing "recipients" (Activation LicenseNameBSD4Clause "condition 4" (ObligationAttested AttestedNoEndorsement)) UnmetUndeclared
             ]
 
-      it "gives every extra part to every audience in the to of every act, so that one embedded, such as a web asset a service sends, owes its notice to those a service is run for as much as to those given copies" $
+      -- The part is read from the manifest as nix/obligations.nix writes
+      -- it, so that this compiles before licensure has a use called served.
+      it "gives every extra part to every audience in the to of every act, so that one served, such as a web asset a service sends its users' browsers, owes its notice to those a service is run for as much as to those given copies" $
         forAllValid $ \audience ->
-          run (withAudience audience emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]}) noInputs
-            `shouldBe` Right
-              ( Obligations
-                  [ OwedPart
-                      { owedPartName = "asset",
-                        owedPartVersion = "1",
-                        owedPartUse = SectionEmbedded,
-                        owedPartForm = FormBoth,
-                        owedPartLicenses = [LicenseNameMIT],
-                        owedPartChosenFrom = Nothing,
-                        owedPartSource = Nothing,
-                        owedPartSources = [],
-                        owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
-                        owedPartChanges = [],
-                        owedPartVendored = [],
-                        owedPartLaterVersions = [],
-                        owedPartOverridden = []
-                      }
-                  ]
-              )
+          case eitherDecodeJSONViaCodec "{\"name\":\"bulma\",\"version\":\"1.0.4\",\"licenses\":[\"MIT\"],\"use\":\"served\"}" of
+            Left err -> expectationFailure err
+            Right served ->
+              fmap
+                (map owedPartOwedTo . unObligations)
+                (run (withAudience audience emptyManifest {manifestExtraParts = [served]}) noInputs)
+                `shouldBe` Right [Map.singleton "recipients" [ObligationShown ShownNotice]]
+
+      it "gives those a service is run for no copy of an extra part embedded in what it runs, as it stays on the machines that run it" $
+        forAllValid $ \audience ->
+          fmap
+            (map owedPartOwedTo . unObligations)
+            (run (withAudience audience {audienceDelivery = DeliveryService} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]}) noInputs)
+            `shouldBe` Right [Map.empty]
+
+      -- No problem says this yet, so this asserts only that licensure
+      -- refuses the override, where it accepts the part without it.
+      it "refuses an override saying a part is not used where its outputs are in the runtime closure, as every copy handed on owes what its license asks" $ do
+        let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
+        let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+        ( isRight (run manifest inputs),
+          isLeft (run manifest {manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "It is never run.")}} inputs)
+          )
+          `shouldBe` (True, True)
 
       it "refuses a part under a license not declared, which permits nothing, however it is used and whoever it is for, whatever an override of its obligations waives, as an override waives only what it says" $
         forAllValid $ \audience ->

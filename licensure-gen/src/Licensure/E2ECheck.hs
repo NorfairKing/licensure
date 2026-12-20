@@ -113,24 +113,6 @@ spec resultsDir modificationDate = do
     [null (owedPartChanges part) | part <- parts, owedPartName part == "memchr"]
       `shouldBe` [False]
 
-  it "takes a build tool spliced into what is distributed, and so in its runtime closure, to be modified where its build edits its source, as every copy handed on owes what was changed in it" $ do
-    parts <- obligationsAt [relfile|spliced-tool/obligations.json|]
-    [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
-      `shouldBe` [ [ ( "recipients",
-                       [ ObligationShown ShownNotice,
-                         ObligationShown ShownChangesMarked,
-                         ObligationShown ShownChangesDated,
-                         ObligationSourced SourcedSource,
-                         ObligationOfProgram OfProgramRuntimeNotices,
-                         ObligationAttested AttestedNoFurtherRestrictions,
-                         ObligationAttested AttestedNoConflictingObligations,
-                         ObligationAttested AttestedChangesLicensed,
-                         ObligationAttested AttestedBuildScripts
-                       ]
-                     )
-                   ]
-                 ]
-
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
@@ -273,10 +255,6 @@ spec resultsDir modificationDate = do
                      }
                  ]
 
-  it "lists nothing that an override says is not used" $ do
-    parts <- obligationsAt [relfile|use/obligations.json|]
-    [owedPartName part | part <- parts, owedPartName part == "tool"] `shouldBe` []
-
   it "fetches no dependency of a package again for the derivations it makes of that package" $ do
     fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
     fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
@@ -386,7 +364,8 @@ spec resultsDir modificationDate = do
               "nothing-like-it: it is overridden, but no package or extra part of that name is found any more"
             ]
           ),
-          ("stale-extra-root", ["acts.release.extraRoots"])
+          ("stale-extra-root", ["acts.release.extraRoots"]),
+          ("use-none-in-closure", ["tool: its use is overridden as none"])
         ]
   describe "failures" $ do
     -- So that the outcome of a failure that nix keeps under another name, or
@@ -394,7 +373,15 @@ spec resultsDir modificationDate = do
     it "checks the outcome of every failure nix keeps, and of no other" $ do
       (kept, _) <- listDir (resultsDir </> [reldir|failures|])
       List.sort [Text.unpack (Text.dropWhileEnd (== '/') (Text.pack (fromRelDir (dirname dir)))) | dir <- kept]
-        `shouldBe` List.sort ("acts-relinkable" : map fst failures)
+        `shouldBe` List.sort ("acts-relinkable" : "spliced-tool" : map fst failures)
+    -- No problem says this yet, so this asserts only that the one problem
+    -- names the tool by its store path and asks for it in extraRoots.
+    it "refuses a build tool spliced into what is distributed, whose changes licensure does not record, asking to add it to the extraRoots of the act" $ do
+      logged <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/log|]))
+      exitCode <- Text.strip . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|failures/spliced-tool/exit|]))
+      let problems = filter (not . Text.null) (Text.lines logged)
+      (exitCode /= "0", [all (`Text.isInfixOf` problem) ["-tool-3.0", "extraRoots"] | problem <- problems])
+        `shouldBe` (True, [True])
     forM_ failures $ \(failure, messages) ->
       it (unwords ["refuses", failure, "saying why, and for nothing else"]) $ do
         outcomeDir <- parseRelDir (concat ["failures/", failure])

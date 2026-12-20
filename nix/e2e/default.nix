@@ -705,6 +705,26 @@ let
         packages = [ app ];
         extraRoots = [ tool libapache ];
       };
+    # The edited tool, spliced into the app and among what builds it, so that
+    # the walk finds it as a tool alone, though it is in the runtime closure,
+    # where licensure cannot tell whether it was changed without walking it
+    # as code.
+    spliced-tool =
+      obligationsOf {
+        packages = [
+          ((mkApp { spliced = editedTool; }).overrideAttrs (old: {
+            nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ editedTool ];
+          }))
+        ];
+        extraRoots = [ ];
+      };
+    # The tool is in the runtime closure, which an override says is not used,
+    # though a copy of it is handed on all the same.
+    use-none-in-closure =
+      obligationsOf {
+        packages = [ app ];
+        parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
+      };
   };
 
   # What licensure makes of the fixtures, each in a file named for the
@@ -740,16 +760,6 @@ let
         done
       '';
     }));
-    # The edited tool, spliced into the app and among what builds it, so that
-    # the walk finds it as a tool alone, though it is in the runtime closure.
-    "spliced-tool/obligations.json" = obligationsOf {
-      packages = [
-        ((mkApp { spliced = editedTool; }).overrideAttrs (old: {
-          nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ editedTool ];
-        }))
-      ];
-      extraRoots = [ ];
-    };
     "perl-terms/obligations.json" = obligationsOf {
       packages = [ (mkApp { spliced = perlTermsTool; }) ];
       extraRoots = [ perlTermsTool ];
@@ -819,11 +829,6 @@ let
     "edited-after-build/licenses.json" = fulfilOf {
       obligations = greetObligationsOf greetApache;
       fulfilments.greet = { };
-    };
-    # The tool is in the runtime closure, but say the app never runs it.
-    "use/obligations.json" = obligationsOf {
-      packages = [ app ];
-      parts.tool.use = { is = "none"; reason = "The app only names it in a message."; };
     };
     "haskell/obligations.json" = haskellObligations;
     "haskell-bin/obligations.json" = haskellBinObligations;
