@@ -27,6 +27,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Maybe (fromMaybe)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -110,18 +111,25 @@ patchedFiles fingerprinted =
 
 -- | A unified diff of a path, as one hunk that takes away every line of what
 -- it was and adds every line of what it is, for what diff cannot compare,
--- such as a symbolic link.
-replacedDiff :: Text -> DiffLines -> DiffLines -> SB.ByteString
+-- such as a symbolic link, given what it was and is where it was and is
+-- there.
+replacedDiff :: Text -> Maybe DiffLines -> Maybe DiffLines -> SB.ByteString
 replacedDiff path before after =
   wholeDiff
     DiffSide
-      { diffSideLabel = Text.concat ["a/", path],
-        diffSideLines = before
+      { diffSideLabel = sideLabel "a/" path before,
+        diffSideLines = fromMaybe noLines before
       }
     DiffSide
-      { diffSideLabel = Text.concat ["b/", path],
-        diffSideLines = after
+      { diffSideLabel = sideLabel "b/" path after,
+        diffSideLines = fromMaybe noLines after
       }
+
+-- | How the header of a diff names one side of a path, given the prefix of
+-- that side, a/ or b/, and what is on that side: as /dev/null where the path
+-- is not there, as git names it.
+sideLabel :: Text -> Text -> Maybe a -> Text
+sideLabel prefix path = maybe "/dev/null" (const (Text.concat [prefix, path]))
 
 -- | Where a path is a symbolic link to, if it is one.
 linkTarget :: String -> IO (Maybe SB.ByteString)
@@ -133,16 +141,18 @@ linkTarget path = do
     _ -> pure Nothing
 
 -- | The lines of a path, as a diff of it shows them: a symbolic link by where
--- it is to, a file by its lines, and a missing path as no lines.
-describePath :: String -> Maybe SB.ByteString -> IO DiffLines
+-- it is to, and a file by its lines, or Nothing where the path is not there.
+describePath :: String -> Maybe SB.ByteString -> IO (Maybe DiffLines)
 describePath path = \case
   Just target ->
     pure
-      DiffLines
-        { diffLinesLines = [SB.concat ["symbolic link to ", target]],
-          diffLinesFinalNewline = FinalNewlinePresent
-        }
-  Nothing -> maybe noLines diffLines <$> forgivingAbsence (SB.readFile path)
+      ( Just
+          DiffLines
+            { diffLinesLines = [SB.concat ["symbolic link to ", target]],
+              diffLinesFinalNewline = FinalNewlinePresent
+            }
+      )
+  Nothing -> fmap diffLines <$> forgivingAbsence (SB.readFile path)
 
 -- | Whether the build created a file that is empty, or removed one that was.
 data EmptyFileChange
@@ -178,6 +188,8 @@ modeHeader path change =
 -- which is a symbolic link.
 diffFiles :: Text -> String -> String -> IO (ChangedFile, SB.ByteString)
 diffFiles path pristinePath patchedPath = do
+  pristine <- forgivingAbsence (rawFilePath pristinePath >>= Files.getSymbolicLinkStatus)
+  patched <- forgivingAbsence (rawFilePath patchedPath >>= Files.getSymbolicLinkStatus)
   (exitCode, out, err) <-
     readProcess
       ( proc
@@ -185,9 +197,9 @@ diffFiles path pristinePath patchedPath = do
           [ "-uN",
             "--no-dereference",
             "--label",
-            concat ["a/", Text.unpack path],
+            Text.unpack (sideLabel "a/" path pristine),
             "--label",
-            concat ["b/", Text.unpack path],
+            Text.unpack (sideLabel "b/" path patched),
             pristinePath,
             patchedPath
           ]
@@ -195,8 +207,6 @@ diffFiles path pristinePath patchedPath = do
   case exitCode of
     ExitFailure status | status > 1 -> throwIO (RecordsFailure (unwords ["licensure-records: diff could not compare", Text.unpack path, "before and after the patch phase:", show err]))
     _ -> do
-      pristine <- forgivingAbsence (rawFilePath pristinePath >>= Files.getSymbolicLinkStatus)
-      patched <- forgivingAbsence (rawFilePath patchedPath >>= Files.getSymbolicLinkStatus)
       let compared =
             Compared
               { comparedBefore = executableOf <$> pristine,

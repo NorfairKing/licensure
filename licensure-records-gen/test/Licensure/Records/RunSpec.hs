@@ -165,8 +165,8 @@ spec = do
                                  recordSourceSubdir = Nothing
                                },
                              [ TE.encodeUtf8 (Text.concat ["--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two ", storeText, "/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-x\n"]),
-                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- a/c.c\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
-                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ b/d.c\n@@ -1 +0,0 @@\n-gone\n",
+                               "diff --git a/c.c b/c.c\nnew file mode 100644\n--- /dev/null\n+++ b/c.c\n@@ -0,0 +1 @@\n+new\n",
+                               "diff --git a/d.c b/d.c\ndeleted file mode 100644\n--- a/d.c\n+++ /dev/null\n@@ -1 +0,0 @@\n-gone\n",
                                "diff --git a/e.c b/e.c\nnew file mode 100644\n--- /dev/null\n+++ b/e.c\n",
                                "--- a/f2l\n+++ b/f2l\n@@ -1 +1 @@\n-file\n+symbolic link to a.c\n",
                                "--- a/l2f\n+++ b/l2f\n@@ -1 +1 @@\n-symbolic link to b.c\n+file\n",
@@ -237,7 +237,7 @@ spec = do
                                recordSourceSubdir = Just "sub"
                              },
                            [ "--- a/a.c\n+++ b/a.c\n@@ -1 +1 @@\n-one\n+two\n",
-                             "diff --git a/h.c b/h.c\nnew file mode 100644\n--- a/h.c\n+++ b/h.c\n@@ -0,0 +1 @@\n+hook\n"
+                             "diff --git a/h.c b/h.c\nnew file mode 100644\n--- /dev/null\n+++ b/h.c\n@@ -0,0 +1 @@\n+hook\n"
                            ]
                          )
 

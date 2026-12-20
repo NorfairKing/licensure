@@ -139,7 +139,7 @@ spec resultsDir modificationDate = do
 
     it "diffs a file whose name is not ASCII, though the build runs without a locale" $ do
       diff <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|modified-by-hooks/non-ascii/diffs/0|]))
-      diff `shouldBe` "diff --git a/na\239ve.c b/na\239ve.c\nnew file mode 100644\n--- a/na\239ve.c\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
+      diff `shouldBe` "diff --git a/na\239ve.c b/na\239ve.c\nnew file mode 100644\n--- /dev/null\n+++ b/na\239ve.c\n@@ -0,0 +1 @@\n+/* edited */\n"
 
     it "takes a part whose patch phase edits its source without a patch to be modified" $ do
       parts <- obligationsAt [relfile|modified-by-hooks/edited.json|]
