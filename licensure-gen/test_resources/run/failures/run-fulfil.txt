@@ -1,0 +1,1 @@
+s: it is a shipped part whose source must come along, but nixpkgs names none, so give its sources in its entry.

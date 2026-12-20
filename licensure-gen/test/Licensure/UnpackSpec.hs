@@ -6,6 +6,7 @@ module Licensure.UnpackSpec (spec) where
 
 import Autodocodec
 import qualified Data.ByteString as SB
+import qualified Data.ByteString.Lazy as LB
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -14,7 +15,7 @@ import Licensure.Manifest
 import Licensure.Name
 import Licensure.Unpack
 import Path
-import Path.IO (createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
+import Path.IO (copyDirRecur, createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 import Test.Syd.Path
@@ -75,17 +76,10 @@ spec = do
   describe "readArchive" $
     tempDirSpec "licensure-unpack" $
       it "unpacks a source that is a zip file with unzip, such as a wheel, whatever it is named, and any other with tar" $ \tmp -> do
+        -- The wheel is a zip file holding one empty a-1/COPYING, stored as it
+        -- is.
+        copyDirRecur [reldir|test_resources/unpack/read-archive|] tmp
         let wheel = tmp </> [relfile|store/h-a-1.whl|]
-        ensureDir (parent wheel)
-        -- A zip file holding one empty a-1/COPYING, stored as it is.
-        SB.writeFile
-          (fromAbsFile wheel)
-          ( SB.concat
-              [ "PK\3\4\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\11\0\0\0a-1/COPYING",
-                "PK\1\2\20\0\20\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\11\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0a-1/COPYING",
-                "PK\5\6\0\0\0\0\1\0\1\0\57\0\0\0\41\0\0\0\0\0"
-              ]
-          )
         let tarball = tmp </> [relfile|store/h-a-1.zip|]
         runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir tmp, "store/h-a-1.whl"])
         archives <- mapM (readArchive . StorePath . Text.pack . fromAbsFile) [wheel, tarball]
@@ -94,12 +88,8 @@ spec = do
   describe "unpackSources" $
     tempDirSpec "licensure-unpack" $ do
       it "unpacks from a tarball that names its members from the directory it was made in what a link at its top leads to below it, but nothing under a directory a link leads to, and leaves a link to what it does not hold as it is" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/unpack/top-links|] tmp
         let tree = tmp </> [reldir|tree|]
-        ensureDir (tree </> [reldir|doc/real|])
-        ensureDir (tree </> [reldir|doc/deep/manual|])
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/LICENSE|])) "license"
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/deep/manual/index.html|])) "manual"
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
         createFileLink [relfile|doc/real/LICENSE|] (tree </> [relfile|LICENSE|])
@@ -124,10 +114,8 @@ spec = do
         (copying, license, noticeLinked, noticeThere, manualThere) `shouldBe` ("copying", "license", True, False, False)
 
       it "unpacks from a tarball what a link at the top of it leads to below it, through links in turn, so that the link can be read" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/unpack/links-in-turn|] tmp
         let tree = tmp </> [reldir|tree/a-1|]
-        ensureDir (tree </> [reldir|doc/real|])
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYRIGHT|])) "copyright"
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/real/COPYING|])) "copying"
         createFileLink [relfile|doc/COPYRIGHT|] (tree </> [relfile|COPYRIGHT|])
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
@@ -147,9 +135,8 @@ spec = do
         (copyright, copying) `shouldBe` ("copyright", "copying")
 
       it "unpacks a file at the top of a tarball that is a hard link to one below it, and nothing else beside the directory the tarball holds" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/unpack/hard-link|] tmp
         let tree = tmp </> [reldir|tree/a-1|]
-        ensureDir (tree </> [reldir|doc|])
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYING|])) "copying"
         runProcess_ (proc "ln" [fromAbsFile (tree </> [relfile|doc/COPYING|]), fromAbsFile (tree </> [relfile|COPYING|])])
         let tarball = tmp </> [relfile|store/h-a-1.tar|]
         ensureDir (parent tarball)
@@ -171,10 +158,9 @@ spec = do
   describe "linkSources" $
     tempDirSpec "licensure-unpack" $
       it "recreates what was unpacked as links, in directories more can be unpacked into" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/unpack/link-sources|] tmp
         let sources = tmp </> [reldir|sources|]
         let doc = sources </> [reldir|h-a-1/doc|]
-        ensureDir doc
-        SB.writeFile (fromAbsFile (doc </> [relfile|COPYING|])) "copying"
         -- What the first stage unpacked is in the store, where nothing can be
         -- written.
         getPermissions doc >>= setPermissions doc . setOwnerWritable False
@@ -191,11 +177,8 @@ spec = do
   describe "extractNamedFiles" $
     tempDirSpec "licensure-unpack" $
       it "unpacks a file a fulfilment names from a tarball whose members are under one directory, and from one whose members are not" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/unpack/named-files|] tmp
         let tree = tmp </> [reldir|tree|]
-        ensureDir (tree </> [reldir|a-1/doc|])
-        ensureDir (tree </> [reldir|doc|])
-        SB.writeFile (fromAbsFile (tree </> [relfile|a-1/doc/COPYING|])) "under a directory"
-        SB.writeFile (fromAbsFile (tree </> [relfile|doc/COPYING|])) "at the top"
         let underDir = tmp </> [relfile|store/h-a-1.tar|]
         let atTop = tmp </> [relfile|store/h-b-1.tar|]
         ensureDir (parent underDir)
@@ -231,6 +214,7 @@ spec = do
     -- value with every field.
     -- Keep it covering every case when that code changes, or turn mutation
     -- back on there.
-    it "reads what nix/fulfil.nix writes" $
-      eitherDecodeJSONViaCodec "[{\"files\":[\"doc/COPYING\"],\"src\":\"/nix/store/h-a-1.tar.gz\"}]"
+    it "reads what nix/fulfil.nix writes" $ do
+      contents <- LB.readFile "test_resources/unpack/extractions.json"
+      eitherDecodeJSONViaCodec contents
         `shouldBe` Right [Extraction (StorePath "/nix/store/h-a-1.tar.gz") ["doc/COPYING"]]

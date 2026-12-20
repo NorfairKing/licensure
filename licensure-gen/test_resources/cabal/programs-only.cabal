@@ -1,0 +1,14 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  exposed-modules: A
+executable a
+  main-is: Main.hs
+  c-sources: exe.c
+  include-dirs: exe
+foreign-library f
+  type: native-shared
+  other-modules: F
+  c-sources: flib.c
+  include-dirs: flib

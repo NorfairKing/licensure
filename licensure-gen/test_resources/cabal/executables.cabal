@@ -1,0 +1,10 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  c-sources: cbits/lib.c
+executable a
+  main-is: Main.hs
+  c-sources: cbits/exe.c
+  include-dirs: exe
+  includes: exe.h

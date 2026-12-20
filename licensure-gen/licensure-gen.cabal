@@ -31,8 +31,20 @@ extra-source-files:
     test_resources/audience/leaves-out-what-it-does-not-receive.json
     test_resources/audience/receives-everything.json
     test_resources/audience/receives-nothing.json
+    test_resources/cabal/every-flag.cabal
+    test_resources/cabal/executables.cabal
+    test_resources/cabal/foreign-libraries.cabal
+    test_resources/cabal/includes.c
+    test_resources/cabal/no-foreign.cabal
+    test_resources/cabal/not-utf8.cabal
+    test_resources/cabal/outside.cabal
+    test_resources/cabal/programs-only.cabal
+    test_resources/cabal/shared.cabal
+    test_resources/cabal/tests-and-benchmarks.cabal
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
+    test_resources/derivation/fetchurl.drv
+    test_resources/derivation/greeting.drv
     test_resources/documentation.txt
     test_resources/enum-codecs.txt
     test_resources/expression-codec/invalid-error/and-of-one-operand.txt
@@ -65,8 +77,11 @@ extra-source-files:
     test_resources/fulfilments-invalid/notice-file-absolute.json
     test_resources/fulfilments-invalid/spdx-dir-relative.json
     test_resources/fulfilments/full.json
+    test_resources/ghc/gpl.conf
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
+    test_resources/ghc/unparseable-error.txt
+    test_resources/ghc/unparseable.conf
     test_resources/license-building-blocks.txt
     test_resources/license-combinations.txt
     test_resources/license-expressions.txt
@@ -86,6 +101,7 @@ extra-source-files:
     test_resources/licenses-not-valid/five-digit-year.json
     test_resources/licenses/empty.json
     test_resources/licenses/example.json
+    test_resources/loader/load-problems.txt
     test_resources/manifest-invalid-error/act-to-nobody.txt
     test_resources/manifest-invalid-error/act-to-unknown-audience.txt
     test_resources/manifest-invalid-error/no-acts.txt
@@ -121,6 +137,189 @@ extra-source-files:
     test_resources/read-licenses-error/invalid.txt
     test_resources/read-licenses-error/unparseable.txt
     test_resources/read-licenses-error/unreadable.txt
+    test_resources/run/act-problem/closure
+    test_resources/run/boot-libraries/sources/h-lib-src/lib.cabal
+    test_resources/run/boot-libraries/store/h-app-units
+    test_resources/run/boot-libraries/store/h-ghc-boot/changes/base/changes.json
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/base.conf
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/exeonly.conf
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/README
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/rts.conf
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/rts.conf.copy
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/terminfo.conf
+    test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/unused.conf
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/base/base.cabal
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/base/LICENSE
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/exeonly/exeonly.cabal
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/exeonly/LICENSE
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/rts/LICENSE
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/rts/rts.cabal
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/terminfo/LICENSE
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/terminfo/terminfo.cabal
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/unused/LICENSE
+    test_resources/run/boot-libraries/store/h-ghc-boot/sources/unused/unused.cabal
+    test_resources/run/boot-libraries/store/h-lib-1/lib/ghc-9.10.3/lib/package.conf.d/lib-1.conf
+    test_resources/run/boot-libraries/store/h-lib-units
+    test_resources/run/boot-libraries/store/h-libffi-1/lib/libffi.la
+    test_resources/run/boot-libraries/store/h-libffi-1/lib/libffi.so.8
+    test_resources/run/boot-libraries/store/h-ncurses-1/lib/libtinfo.a
+    test_resources/run/boot-libraries/store/h-notlib-1/lib/ghc-9.10.3/lib/package.conf.d/notlib-1.conf
+    test_resources/run/crates-build-script-entry/closure
+    test_resources/run/crates-build-script-entry/store/h-cc/LICENSE
+    test_resources/run/crates-build-script-entry/store/h-cc/src/detect_compiler_family.c
+    test_resources/run/crates-build-script-entry/store/h-lua-src/LICENSE
+    test_resources/run/crates-build-script-entry/store/h-lua-src/lua-5.4/lapi.c
+    test_resources/run/crates-build-script-entry/store/h-mlua-sys/build/main.rs
+    test_resources/run/crates-build-script-entry/store/h-mlua-sys/LICENSE
+    test_resources/run/crates-build-scripts/closure
+    test_resources/run/crates-build-scripts/store/h-cc/LICENSE
+    test_resources/run/crates-build-scripts/store/h-cc/src/detect_compiler_family.c
+    test_resources/run/crates-build-scripts/store/h-lua-src/LICENSE
+    test_resources/run/crates-build-scripts/store/h-lua-src/lua-5.4/lapi.c
+    test_resources/run/crates-build-scripts/store/h-mlua-sys/build/main.rs
+    test_resources/run/crates-build-scripts/store/h-mlua-sys/LICENSE
+    test_resources/run/crates-build-scripts/store/h-pkg-config/LICENSE
+    test_resources/run/crates-build-scripts/store/h-pkg-config/src/lib.rs
+    test_resources/run/crates-program-of-others/closure
+    test_resources/run/crates-program-of-others/store/h-cc/LICENSE
+    test_resources/run/crates-program-of-others/store/h-cc/src/detect_compiler_family.c
+    test_resources/run/crates-program-of-others/store/h-lua-src/LICENSE
+    test_resources/run/crates-program-of-others/store/h-lua-src/lua-5.4/lapi.c
+    test_resources/run/crates-program-of-others/store/h-mlua-sys/build/main.rs
+    test_resources/run/crates-program-of-others/store/h-mlua-sys/LICENSE
+    test_resources/run/crates-scripted/closure
+    test_resources/run/crates-scripted/store/h-plain/LICENSE-MIT
+    test_resources/run/crates-scripted/store/h-plain/x.c
+    test_resources/run/crates-scripted/store/h-scripted/c/x.c
+    test_resources/run/crates-scripted/store/h-scripted/LICENSE
+    test_resources/run/crates-uncompared/closure
+    test_resources/run/every-problem/closure
+    test_resources/run/failures/act-problem.txt
+    test_resources/run/failures/cargo-relative.txt
+    test_resources/run/failures/crates-build-scripts.txt
+    test_resources/run/failures/crates-scripted.txt
+    test_resources/run/failures/every-problem.txt
+    test_resources/run/failures/ghc-relative.txt
+    test_resources/run/failures/not-a-derivation.txt
+    test_resources/run/failures/obligations.txt
+    test_resources/run/failures/program-foreign.txt
+    test_resources/run/failures/run-fulfil.txt
+    test_resources/run/failures/unit-unreadable.txt
+    test_resources/run/gather-fulfil-inputs/bulma-LICENSE
+    test_resources/run/gather-fulfil-inputs/other-LICENSE
+    test_resources/run/gather-fulfil-inputs/sources/h-a-1.tar.gz/a-1/LICENSE
+    test_resources/run/gather-fulfil-inputs/sources/h-a-1.tar.gz/a-1/v/LICENSE
+    test_resources/run/gather-fulfil-inputs/sources/h-a-1.tar.gz/a-1/v/v.c
+    test_resources/run/gather-fulfil-inputs/sources/h-a-1.tar.gz/a-1/w.c
+    test_resources/run/gather-fulfil-inputs/sources/h-b-src/AUTHORS
+    test_resources/run/gather-fulfil-inputs/sources/h-b-src/COPYING
+    test_resources/run/gather-fulfil-inputs/sources/h-b-src/doc/COPYING.LGPL
+    test_resources/run/gather-fulfil-inputs/sources/h-b-src/README
+    test_resources/run/gather-fulfil-inputs/sources/h-c-src/c-1.deb
+    test_resources/run/gather-fulfil-inputs/sources/h-c-src/COPYING
+    test_resources/run/gather-fulfil-inputs/sources/h-c-src/HISTORY
+    test_resources/run/gather-fulfil-inputs/spdx/Apache-2.0.txt
+    test_resources/run/gather-fulfil-inputs/spdx/ISC.txt
+    test_resources/run/gather-fulfil-inputs/spdx/MIT.txt
+    test_resources/run/gather-fulfil-inputs/store/h-a-changes/changes.json
+    test_resources/run/gather-fulfil-inputs/store/h-a-changes/diffs/0
+    test_resources/run/gather-fulfil-inputs/store/h-a-changes/diffs/1
+    test_resources/run/gather-fulfil-inputs/v-NOTICE
+    test_resources/run/gather-owe-inputs-copied/sources/h-mono/mypkg/cbits/my.c
+    test_resources/run/gather-owe-inputs-copied/sources/h-mono/mypkg/mypkg.cabal
+    test_resources/run/gather-owe-inputs-copied/store/h-mono/mypkg/cbits/my.c
+    test_resources/run/gather-owe-inputs-copied/store/h-mono/mypkg/mypkg.cabal
+    test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/root.cabal
+    test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/sub/cbits/zlib.c
+    test_resources/run/gather-owe-inputs-subdir/sources/h-mono-src/sub/sub.cabal
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/a.cabal
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/a.c
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/a.h
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/odd.x
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/README
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/sub/deeper.txt
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/sub/rel.def
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/cbits/sub/z.c
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.asm
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.c
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.cc
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.cmm
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.cpp
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.cxx
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.def
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.hh
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.hpp
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.hxx
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.inc
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.S
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/kinds/a.s
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/LICENSE
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/notes.txt
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/include/x/y.h
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/other/w.inc
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/other/z.c
+    test_resources/run/gather-owe-inputs/sources/h-a-1.tar.gz/a-1/top.h
+    test_resources/run/gather-owe-inputs/sources/h-b-src/b.cabal
+    test_resources/run/gather-owe-inputs/sources/h-b-src/c.cabal
+    test_resources/run/gather-owe-inputs/sources/h-c-src/c.cabal
+    test_resources/run/gather-owe-inputs/sources/h-n-src/README
+    test_resources/run/gather-owe-inputs/sources/h-p-src/p.c
+    test_resources/run/gather-owe-inputs/sources/h-p-src/p.cabal
+    test_resources/run/gather-owe-inputs/sources/h-q-src/p.c
+    test_resources/run/gather-owe-inputs/sources/h-q-src/p.cabal
+    test_resources/run/gather-owe-inputs/sources/h-r-src/p.c
+    test_resources/run/gather-owe-inputs/sources/h-r-src/p.cabal
+    test_resources/run/gather-owe-inputs/sources/h-u-src/u.cabal
+    test_resources/run/gather-owe-inputs/store/h-a-changes/changes.json
+    test_resources/run/gather-owe-inputs/store/h-b-changes/changes.json
+    test_resources/run/gather-owe-inputs/store/h-k/Cargo.toml
+    test_resources/run/gather-owe-inputs/store/h-k/csrc/k.c
+    test_resources/run/gather-owe-inputs/store/h-k/LICENSE-MIT
+    test_resources/run/gather-owe-inputs/store/h-k/src/lib.rs
+    test_resources/run/gather-owe-inputs/store/h-k/vendor/v.h
+    test_resources/run/gather-owe-inputs/store/h-l/Cargo.toml
+    test_resources/run/gather-owe-inputs/store/h-l/l.c
+    test_resources/run/program-foreign/closure
+    test_resources/run/program-foreign/sources/h-program-src/program.c
+    test_resources/run/program-foreign/sources/h-program-src/program.cabal
+    test_resources/run/run-fulfil/sources/h-s-src/LICENSE
+    test_resources/run/unit-unreadable/store/h-ghc-boot/package.conf.d/broken.conf
+    test_resources/run/with-source-subdirs/store/h-sub-changes/changes.json
+    test_resources/run/with-source-subdirs/store/h-sub-late-changes/changes.json
+    test_resources/run/write-obligations/closure
+    test_resources/run/write-obligations/generated
+    test_resources/scan/archive-links/etc/libz.a
+    test_resources/scan/archive-links/store/h-y/liby.a
+    test_resources/scan/file-links/etc/z
+    test_resources/scan/file-links/store/h-x/bin/x
+    test_resources/scan/file-links/store/h-y/y
+    test_resources/scan/file-store-path/store/h-x
+    test_resources/scan/holds-static-archive/store/h-archives/lib/a/libx.so
+    test_resources/scan/holds-static-archive/store/h-archives/lib/b/deeper/libx.a
+    test_resources/scan/holds-static-archive/store/h-rlibs/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-0123.rlib
+    test_resources/scan/holds-static-archive/store/h-shared/lib/a.txt
+    test_resources/scan/holds-static-archive/store/h-shared/lib/libx.so
+    test_resources/scan/read-kind/not-executable
+    test_resources/scan/read-kind/program
+    test_resources/scan/read-kind/script
+    test_resources/scan/readelf/32-bit-headers.txt
+    test_resources/scan/readelf/archive-headers.txt
+    test_resources/scan/readelf/dynamic-section.txt
+    test_resources/scan/readelf/headers.txt
+    test_resources/scan/static-archives/store/h-archive/lib/libx.a
+    test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib
+    test_resources/scan/store-path-file/store/h-libx.a
+    test_resources/unpack/extractions.json
+    test_resources/unpack/hard-link/tree/a-1/doc/COPYING
+    test_resources/unpack/link-sources/sources/h-a-1/doc/COPYING
+    test_resources/unpack/links-in-turn/tree/a-1/doc/COPYRIGHT
+    test_resources/unpack/links-in-turn/tree/a-1/doc/real/COPYING
+    test_resources/unpack/named-files/tree/a-1/doc/COPYING
+    test_resources/unpack/named-files/tree/doc/COPYING
+    test_resources/unpack/read-archive/store/h-a-1.whl
+    test_resources/unpack/top-links/tree/doc/deep/manual/index.html
+    test_resources/unpack/top-links/tree/doc/real/COPYING
+    test_resources/unpack/top-links/tree/doc/real/LICENSE
     test_resources/whole-grants.txt
 
 source-repository head

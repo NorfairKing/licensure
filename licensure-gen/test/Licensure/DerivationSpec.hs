@@ -3,8 +3,10 @@
 module Licensure.DerivationSpec (spec) where
 
 import Control.Monad ((>=>))
+import qualified Data.ByteString as SB
 import qualified Data.Map.Strict as Map
 import Data.Text (Text)
+import qualified Data.Text.Encoding as TE
 import Licensure.Derivation
 import Licensure.Manifest (StorePath (..))
 import Test.Syd
@@ -24,8 +26,9 @@ spec = do
       parseTerm "[]\n" `shouldBe` Just (TermList [])
 
   describe "derivationFrom" $ do
-    it "reads the outputs, whether it is fixed-output, the inputs and the files of a derivation" $
-      (parseTerm "Derive([(\"out\",\"/nix/store/h-greeting\",\"\",\"\")],[(\"/nix/store/h-bash.drv\",[\"out\"])],[\"/nix/store/h-builder.sh\"],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"greeting\")])" >>= derivationFrom)
+    it "reads the outputs, whether it is fixed-output, the inputs and the files of a derivation" $ do
+      contents <- SB.readFile "test_resources/derivation/greeting.drv"
+      (parseTerm (TE.decodeUtf8Lenient contents) >>= derivationFrom)
         `shouldBe` Just
           Derivation
             { derivationOutputs = [StorePath "/nix/store/h-greeting"],
@@ -35,8 +38,9 @@ spec = do
               derivationUnpacking = UnpackingNone
             }
 
-    it "takes one with a hash of its output for fixed-output" $
-      (parseTerm "Derive([(\"out\",\"/nix/store/h-src.tar.gz\",\"sha256\",\"abc\")],[],[],\"builtin\",\"builtin:fetchurl\",[],[])" >>= derivationFrom)
+    it "takes one with a hash of its output for fixed-output" $ do
+      contents <- SB.readFile "test_resources/derivation/fetchurl.drv"
+      (parseTerm (TE.decodeUtf8Lenient contents) >>= derivationFrom)
         `shouldBe` Just
           Derivation
             { derivationOutputs = [StorePath "/nix/store/h-src.tar.gz"],

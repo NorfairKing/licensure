@@ -1,0 +1,11 @@
+cabal-version: 3.0
+name: a
+version: 1
+library
+  c-sources: cbits/shared.c
+  include-dirs: include
+  includes: a.h
+library internal
+  c-sources: cbits/shared.c
+  include-dirs: include
+  includes: a.h

@@ -7,11 +7,12 @@ import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.Set as Set
 import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
-import Path (absfile, fromAbsDir, fromAbsFile, parent, reldir, relfile, (</>))
-import Path.IO (createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
+import Path (absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
+import Path.IO (copyDirRecur, createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
 
@@ -20,12 +21,9 @@ spec = do
   describe "scanStore" $
     tempDirSpec "licensure-scan" $
       it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/static-archives|] tmp
         let archive = tmp </> [reldir|store/h-archive|]
-        ensureDir (archive </> [reldir|lib|])
-        SB.writeFile (fromAbsFile (archive </> [relfile|lib/libx.a|])) "!<arch>\n/               0           0     0     0       4         `\n"
         let rlib = tmp </> [reldir|store/h-rlib|]
-        ensureDir (rlib </> [reldir|lib|])
-        SB.writeFile (fromAbsFile (rlib </> [relfile|lib/libx.rlib|])) "!<arch>\n/               0           0     0     0       4         `\n"
         let storePaths = map (StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archive, rlib]
         scan <-
           scanStore
@@ -89,12 +87,10 @@ spec = do
   describe "readKind" $
     tempDirSpec "licensure-scan" $
       it "reads whether a file of the store, which cannot be written, is executable, and how it starts" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/read-kind|] tmp
         let script = tmp </> [relfile|script|]
         let notExecutable = tmp </> [relfile|not-executable|]
         let program = tmp </> [relfile|program|]
-        SB.writeFile (fromAbsFile script) "#!/bin/sh\necho hello\n"
-        SB.writeFile (fromAbsFile notExecutable) "#!/bin/sh\necho hello\n"
-        SB.writeFile (fromAbsFile program) "\DELELF\2\1\1\0\0\0\0\0\0\0\0\0\3\0\62\0\1\0\0\0 and the rest of it"
         getPermissions script >>= setPermissions script . setOwnerExecutable True
         forM_ [script, notExecutable, program] $ \file ->
           getPermissions file >>= setPermissions file . setOwnerWritable False
@@ -109,37 +105,25 @@ spec = do
   describe "holdsStaticArchive" $
     tempDirSpec "licensure-scan" $ do
       it "finds a static archive, C's or Rust's, anywhere under a store path, and nothing where there is none" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/holds-static-archive|] tmp
         let archives = tmp </> [reldir|store/h-archives|]
-        ensureDir (archives </> [reldir|lib/a|])
-        ensureDir (archives </> [reldir|lib/b/deeper|])
-        SB.writeFile (fromAbsFile (archives </> [relfile|lib/a/libx.so|])) "x"
-        SB.writeFile (fromAbsFile (archives </> [relfile|lib/b/deeper/libx.a|])) "!<arch>\n"
         let rlibs = tmp </> [reldir|store/h-rlibs|]
-        ensureDir (rlibs </> [reldir|lib/rustlib/x86_64-unknown-linux-gnu/lib|])
-        SB.writeFile (fromAbsFile (rlibs </> [relfile|lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-0123.rlib|])) "!<arch>\n"
         let shared = tmp </> [reldir|store/h-shared|]
-        ensureDir (shared </> [reldir|lib|])
-        SB.writeFile (fromAbsFile (shared </> [relfile|lib/libx.so|])) "x"
-        SB.writeFile (fromAbsFile (shared </> [relfile|lib/a.txt|])) "x"
         found <- mapM (holdsStaticArchive . StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archives, rlibs, shared]
         found `shouldBe` [True, True, False]
 
       it "finds none in a store path that is a file, or that is not one" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/store-path-file|] tmp
         let file = tmp </> [relfile|store/h-libx.a|]
-        ensureDir (parent file)
-        SB.writeFile (fromAbsFile file) "!<arch>\n"
         found <- mapM holdsStaticArchive [StorePath (Text.pack (fromAbsFile file)), StorePath "store/h-relative"]
         found `shouldBe` [False, False]
 
       it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/archive-links|] tmp
         let storePath = tmp </> [reldir|store/h-x|]
         ensureDir (storePath </> [reldir|lib|])
         let other = tmp </> [reldir|store/h-y|]
-        ensureDir other
-        SB.writeFile (fromAbsFile (other </> [relfile|liby.a|])) "!<arch>\n"
         let outside = tmp </> [reldir|etc|]
-        ensureDir outside
-        SB.writeFile (fromAbsFile (outside </> [relfile|libz.a|])) "!<arch>\n"
         createDirLink outside (storePath </> [reldir|lib/etc|])
         -- Two links back into it make a walk that follows them branch out
         -- without end.
@@ -170,15 +154,11 @@ spec = do
         `shouldBe` [True, True, False, False]
 
   describe "elfObjectFrom" $ do
-    it "takes a 32-bit file to be one" $
+    it "takes a 32-bit file to be one" $ do
+      headers <- TE.decodeUtf8Lenient <$> SB.readFile "test_resources/scan/readelf/32-bit-headers.txt"
       elfObjectFrom
         ""
-        ( Text.unlines
-            [ "ELF Header:",
-              "  Class:                             ELF32",
-              "  Machine:                           Intel 80386"
-            ]
-        )
+        headers
         `shouldBe` ElfObject
           { elfObjectTarget =
               ElfTarget
@@ -192,21 +172,11 @@ spec = do
             elfObjectInterpreter = Nothing
           }
 
-    it "takes the class and machine readelf says first, where it says them of each file of an archive" $
+    it "takes the class and machine readelf says first, where it says them of each file of an archive" $ do
+      headers <- TE.decodeUtf8Lenient <$> SB.readFile "test_resources/scan/readelf/archive-headers.txt"
       elfObjectFrom
         ""
-        ( Text.unlines
-            [ "File: libx.a(a.o)",
-              "ELF Header:",
-              "  Class:                             ELF64",
-              "  Machine:                           Advanced Micro Devices X86-64",
-              "",
-              "File: libx.a(b.o)",
-              "ELF Header:",
-              "  Class:                             ELF32",
-              "  Machine:                           Intel 80386"
-            ]
-        )
+        headers
         `shouldBe` ElfObject
           { elfObjectTarget =
               ElfTarget
@@ -220,31 +190,12 @@ spec = do
             elfObjectInterpreter = Nothing
           }
 
-    it "reads what readelf says of the dynamic section and the program headers" $
+    it "reads what readelf says of the dynamic section and the program headers" $ do
+      dynamic <- TE.decodeUtf8Lenient <$> SB.readFile "test_resources/scan/readelf/dynamic-section.txt"
+      headers <- TE.decodeUtf8Lenient <$> SB.readFile "test_resources/scan/readelf/headers.txt"
       elfObjectFrom
-        ( Text.unlines
-            [ "Dynamic section at offset 0x2d88 contains 28 entries:",
-              "  Tag        Type                         Name/Value",
-              " 0x0000000000000001 (NEEDED)             Shared library: [libz.so.1]",
-              " 0x0000000000000001 (NEEDED)             Shared library: [libc.so.6]",
-              " 0x0000000000000001 (NEEDED)             Shared library: unbracketed",
-              " 0x000000000000000e (SONAME)             Library soname: [libapp.so.1]",
-              " 0x000000000000000f (RPATH)              Library rpath: [/old]",
-              " 0x000000000000001d (RUNPATH)            Library runpath: [/nix/store/h-z/lib:$ORIGIN/../lib]"
-            ]
-        )
-        ( Text.unlines
-            [ "ELF Header:",
-              "  Magic:   7f 45 4c 46 02 01 01 00 00 00 00 00 00 00 00 00 ",
-              "  Class:                             ELF64",
-              "  Type:                              DYN (Position-Independent Executable file)",
-              "  Machine:                           Advanced Micro Devices X86-64",
-              "",
-              "Program Headers:",
-              "  INTERP         0x000318 0x0000000000000318 0x0000000000000318 0x00001c 0x00001c R   0x1",
-              "      [Requesting program interpreter: /nix/store/h-glibc/lib/ld-linux-x86-64.so.2]"
-            ]
-        )
+        dynamic
+        headers
         `shouldBe` ElfObject
           { elfObjectTarget =
               ElfTarget
@@ -261,24 +212,18 @@ spec = do
   describe "filesOfStorePath" $
     tempDirSpec "licensure-scan" $ do
       it "takes a store path that is a file, as reached and as the file it is" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/file-store-path|] tmp
         let target = tmp </> [relfile|store/h-x|]
-        ensureDir (tmp </> [reldir|store|])
-        SB.writeFile (fromAbsFile target) "x"
         let link = tmp </> [relfile|store/h-link|]
         createFileLink target link
         files <- filesOfStorePath (StorePath (Text.pack (fromAbsFile link)))
         files `shouldBe` [(link, target)]
 
       it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/file-links|] tmp
         let storePath = tmp </> [reldir|store/h-x|]
-        ensureDir (storePath </> [reldir|bin|])
-        SB.writeFile (fromAbsFile (storePath </> [relfile|bin/x|])) "x"
         let other = tmp </> [reldir|store/h-y|]
-        ensureDir other
-        SB.writeFile (fromAbsFile (other </> [relfile|y|])) "y"
         let outside = tmp </> [reldir|etc|]
-        ensureDir outside
-        SB.writeFile (fromAbsFile (outside </> [relfile|z|])) "z"
         createDirLink other (storePath </> [reldir|y|])
         createDirLink outside (storePath </> [reldir|etc|])
         createFileLink (outside </> [relfile|z|]) (storePath </> [relfile|z|])

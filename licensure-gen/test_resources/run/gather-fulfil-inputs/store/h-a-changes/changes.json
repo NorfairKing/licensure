@@ -1,0 +1,1 @@
+{"patches": ["a.patch"], "files": [{"path": "a.c", "contents": "diffed"}, {"path": "b.c", "contents": "incomparable", "mode": {"before": "100644", "after": "100755"}}], "editedFiles": ["b.c"]}

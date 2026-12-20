@@ -1,0 +1,6 @@
+cabal-version: 2.4
+name: sub
+version: 1
+library
+  exposed-modules: Sub
+  c-sources: cbits/zlib.c

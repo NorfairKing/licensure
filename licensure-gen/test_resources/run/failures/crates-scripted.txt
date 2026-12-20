@@ -1,0 +1,1 @@
+scripted: it compiles or includes foreign files, so say in its cSources which are its own and which are another project's: c/x.c

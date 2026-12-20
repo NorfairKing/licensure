@@ -1,0 +1,11 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  c-sources: cbits/lib.c
+foreign-library a
+  type: native-shared
+  other-modules: A
+  c-sources: cbits/vendored.c
+  include-dirs: flib
+  includes: flib.h

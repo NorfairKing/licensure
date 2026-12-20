@@ -212,6 +212,11 @@
               "^[^/]+/default.nix$"
             ];
             cabal2nix.enable = true;
+            # The cabal files there are what the tests read, some of them
+            # deliberately unparseable, not packages to build.
+            cabal2nix.excludes = [
+              "^licensure-gen/test_resources/"
+            ];
             tagref.enable = true;
             marginalia = {
               enable = true;
