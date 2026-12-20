@@ -1,0 +1,1 @@
+{"patches": ["a.patch"], "files": [{"path": "cbits/a.c", "contents": "diffed"}], "editedFiles": []}

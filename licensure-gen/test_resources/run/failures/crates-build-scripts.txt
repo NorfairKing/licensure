@@ -1,0 +1,3 @@
+lua-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.
+cc: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.
+missing-src: it is a crate that only build scripts depend on, whose source holds, or may hold, foreign files that a build script may compile into what it builds, so say in its use whether one does: static if so, none if it only runs while compiling, saying why.

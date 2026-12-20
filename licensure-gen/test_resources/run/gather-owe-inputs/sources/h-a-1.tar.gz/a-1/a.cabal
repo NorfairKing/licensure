@@ -1,0 +1,8 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  exposed-modules: A
+  c-sources: cbits/a.c cbits/odd.x
+  include-dirs: include missing
+  install-includes: top.h absent.h

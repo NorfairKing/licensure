@@ -1,0 +1,4 @@
+.:1:10: 
+unexpected "n"
+expecting white space, "\"" or version digit (integral without leading zeroes)
+

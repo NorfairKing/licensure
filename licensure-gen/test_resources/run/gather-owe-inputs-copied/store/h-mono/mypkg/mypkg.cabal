@@ -1,0 +1,6 @@
+cabal-version: 2.4
+name: mypkg
+version: 1
+library
+  exposed-modules: MyPkg
+  c-sources: cbits/my.c
