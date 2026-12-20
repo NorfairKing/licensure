@@ -1152,9 +1152,11 @@ oursPart policy audiences ourWork inputs versions (override, user) (first :| res
 -- | What licenses ask of code that makes one program with what is compiled
 -- or loaded into it: the code of other projects that a package whose
 -- copyright we hold holds, or what an act gives itself.
--- No clause tells what is compiled in apart by whether it is embedded or
--- loaded, so a mutant that takes it to be either is one no test can tell
--- apart.
+-- It is taken to be compiled in rather than loaded, which binds it to more,
+-- such as the LGPL's clause on relinking.
+-- What is embedded meets exactly the conditions of clauses that what is
+-- compiled in meets, so a mutant that takes it to be embedded is one no test
+-- can tell apart.
 {-# ANN combinedOwing ("DisableMutation: ConstConstructor" :: String) #-}
 combinedOwing :: Policy -> Map AudienceName Audience -> Form -> Modified -> [LicenseName] -> Owing
 combinedOwing policy audiences = owingTo policy audiences SectionStatic
