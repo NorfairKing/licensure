@@ -74,7 +74,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                          partLicenses = [LicenseNameGPL3Only],
                          partText = Just "tool is free software under the GPL 3.\n",
                          partVendored = [],
-                         partSources = [Source {sourceName = "tool", sourceOrigin = Nothing}],
+                         partSources = [Source "tool" Nothing],
                          partChanges = Nothing
                        }
                    ]
@@ -276,7 +276,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        partLicenses = [LicenseNameLGPL21Only],
                        partText = Just "libdynamic is free software under the LGPL 2.1.\n",
                        partVendored = [],
-                       partSources = [Source {sourceName = "libdynamic", sourceOrigin = Nothing}],
+                       partSources = [Source "libdynamic" Nothing],
                        partChanges = Nothing
                      }
                  ]

@@ -27,6 +27,7 @@ spec = do
   genValidSpec @Manifest
   genValidSpec @Act
   genValidSpec @HandsOn
+  genValidSpec @StoreSource
   genValidSpec @Package
   genValidSpec @Linkage
   genValidSpec @Ownership

@@ -249,6 +249,10 @@ spec = do
   genValidSpec @Fetched
   genValidSpec @GitCheckout
   genValidSpec @NixpkgsFile
+  genValidSpec @SourceName
+  genValidSpec @SourceUrl
+  genValidSpec @SourceHash
+  genValidSpec @Revision
 
   describe "Licenses" $ do
     it "reads back what it writes" $

@@ -1363,7 +1363,7 @@ spec = do
       [ sourcesPointedAt Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s-1.tar.gz") (Just fetched), StoreSource (StorePath "/nix/store/h-mine") Nothing]), emptyFulfilment) owingSource,
         sourcesPointedAt Map.empty (sources (Just []), sources (Just [])) owingSource
       ]
-        `shouldBe` [ Right [Source {sourceName = "s-1.tar.gz", sourceOrigin = Just fetched}, Source {sourceName = "mine", sourceOrigin = Nothing}],
+        `shouldBe` [ Right [Source "s-1.tar.gz" (Just fetched), Source "mine" Nothing],
                      Left [FulfilProblemNoSource SectionShipped "a"]
                    ]
 
@@ -1374,8 +1374,8 @@ spec = do
             sourcesPointedAt Map.empty (sources Nothing, sources Nothing) owingFetched,
             sourcesPointedAt Map.empty (sources Nothing, sources Nothing) owingSource {owedPartSources = []}
           ]
-            `shouldBe` [ Right [Source {sourceName = "a-1.tar.gz", sourceOrigin = Just fetched}],
-                         Right [Source {sourceName = "a-1.tar.gz", sourceOrigin = Just fetched}],
+            `shouldBe` [ Right [Source "a-1.tar.gz" (Just fetched)],
+                         Right [Source "a-1.tar.gz" (Just fetched)],
                          Left [FulfilProblemSourcesAssumed "a"],
                          Left [FulfilProblemNoSource SectionShipped "a"]
                        ]
@@ -1398,7 +1398,7 @@ spec = do
                 recordedChangesDiffs = ["diff"]
               }
        in sourcesPointedAt (Map.singleton (StorePath "/nix/store/h-a-changes") edited) (sources Nothing, emptyFulfilment) owingSource {owedPartChanges = [StorePath "/nix/store/h-a-changes"]}
-            `shouldBe` Right [Source {sourceName = "a", sourceOrigin = Nothing}, Source {sourceName = "a-changes", sourceOrigin = Just (SourceOriginEdits "diff")}]
+            `shouldBe` Right [Source "a" Nothing, Source "a-changes" (Just (SourceOriginEdits "diff"))]
 
   describe "builtFromSources" $ do
     let recorded :: ContentsChange -> Maybe [ChangedPath] -> RecordedChanges
@@ -1425,9 +1425,9 @@ spec = do
           (Map.fromList [(StorePath "/nix/store/h-edited", recorded ContentsChangeDiffed Nothing), (StorePath "/nix/store/h-patched", recorded ContentsChangeDiffed (Just []))])
           (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited", StorePath "/nix/store/h-patched", StorePath "/nix/store/h-unread"]}
       ]
-        `shouldBe` [ Right [Source {sourceName = "a", sourceOrigin = Nothing}],
+        `shouldBe` [ Right [Source "a" Nothing],
                      Left [FulfilProblemNoSource SectionDynamic "a"],
-                     Right [Source {sourceName = "a", sourceOrigin = Nothing}, Source {sourceName = "edited", sourceOrigin = Just (SourceOriginEdits "diff")}]
+                     Right [Source "a" Nothing, Source "edited" (Just (SourceOriginEdits "diff"))]
                    ]
 
     it "gives as the edits of a record the diffs of only the files the build edited, each in turn" $
@@ -1437,9 +1437,9 @@ spec = do
                   ChangesRecord
                     { changesRecordPatches = Just ["fix.patch"],
                       changesRecordFiles =
-                        [ ChangedFile {changedFilePath = "a.c", changedFileContents = ContentsChangeDiffed},
-                          ChangedFile {changedFilePath = "b.c", changedFileContents = ContentsChangeDiffed},
-                          ChangedFile {changedFilePath = "c.c", changedFileContents = ContentsChangeDiffed}
+                        [ ChangedFile "a.c" ContentsChangeDiffed,
+                          ChangedFile "b.c" ContentsChangeDiffed,
+                          ChangedFile "c.c" ContentsChangeDiffed
                         ],
                       changesRecordEditedFiles = Just ["a.c", "c.c"],
                       changesRecordSourceSubdir = Nothing
@@ -1447,7 +1447,7 @@ spec = do
                 recordedChangesDiffs = ["a diff\n", "b diff\n", "c diff\n"]
               }
        in builtFromSources (Map.singleton (StorePath "/nix/store/h-edited") record) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}
-            `shouldBe` Right [Source {sourceName = "a", sourceOrigin = Nothing}, Source {sourceName = "edited", sourceOrigin = Just (SourceOriginEdits "a diff\nc diff\n")}]
+            `shouldBe` Right [Source "a" Nothing, Source "edited" (Just (SourceOriginEdits "a diff\nc diff\n"))]
 
     it "refuses a part whose build made a change without a patch that its record cannot show" $
       builtFromSources (Map.singleton (StorePath "/nix/store/h-edited") (recorded ContentsChangeIncomparable (Just ["a.c"]))) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}

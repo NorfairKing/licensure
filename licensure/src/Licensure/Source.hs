@@ -55,7 +55,7 @@ sourceCodec =
 -- followed by the path inside it where the source is a directory of it.
 -- It is a name to recognise the source by, and not where to fetch it from.
 newtype SourceName = SourceName {unSourceName :: Text}
-  deriving (Show, Eq, Ord, Generic)
+  deriving (Show, Eq, Generic)
 
 instance Validity SourceName
 
