@@ -26,6 +26,125 @@ import Test.Syd.Validity
 
 spec :: Spec
 spec = do
+  -- Every problem, with every kind of thing each says.
+  let everyProblem :: [OweProblem]
+      everyProblem =
+        [ OweProblemOpaque "a",
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
+          OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
+          OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
+          OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
+          OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
+          OweProblemVendoredUnlicensed "a" "v",
+          OweProblemLicenseTermsUnneeded "LicenseRef-a",
+          OweProblemCombinationRefused
+            "a"
+            LicenseNameGPL2Only
+            "b"
+            Refusal
+              { refusalLicense = LicenseNameApache2,
+                refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+              },
+          OweProblemCombinationRefused
+            "a"
+            LicenseNameGPL2Only
+            "c"
+            Refusal
+              { refusalLicense = LicenseNameOpenSSL,
+                refusalGrants = []
+              },
+          OweProblemCombinationRefused
+            "a"
+            LicenseNameEUPL12
+            "d"
+            Refusal
+              { refusalLicense = LicenseNameLGPL21Only,
+                refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
+              },
+          OweProblemUnmet
+            "a"
+            Nothing
+            "users"
+            (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
+            ( UnmetOurWorkIncompatible
+                ( IncompatibilityRefused
+                    ( Refusal
+                        { refusalLicense = LicenseNameOpenSSL,
+                          refusalGrants = []
+                        }
+                        :| [ Refusal
+                               { refusalLicense = LicenseNameGPL2Only,
+                                 refusalGrants = []
+                               }
+                           ]
+                    )
+                )
+            ),
+          OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
+          OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
+          OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
+          OweProblemUnlicensed "a",
+          OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
+          OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
+          OweProblemUnparseableCabalFile "a",
+          OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
+          OweProblemCSourcesWithoutC "a",
+          OweProblemStale "a",
+          OweProblemStaleCSources "a",
+          OweProblemDuplicateName SectionStatic "a" "1",
+          OweProblemDuplicateName SectionDynamic "a" "1",
+          OweProblemDuplicateName SectionShipped "a" "1",
+          OweProblemDuplicateName SectionEmbedded "a" "1",
+          OweProblemDuplicateName SectionServed "a" "1",
+          OweProblemUseUnneeded "a" UseStatic,
+          OweProblemUseUnneeded "a" UseDynamic,
+          OweProblemUseUnneeded "a" UseShipped,
+          OweProblemUseUnneeded "a" UseNone,
+          OweProblemOpaqueUnneeded "a",
+          OweProblemUnused "a",
+          OweProblemUseNoneInClosure "a",
+          OweProblemUndecided "a" SharedLibrariesNone,
+          OweProblemUndecided "a" SharedLibrariesHeld,
+          OweProblemBuildScriptUndecided "a",
+          OweProblemCrateSourceUnresolved "a",
+          OweProblemCratesUncompared "a",
+          OweProblemMembersDiffer "a" "1",
+          OweProblemNoForeignSource "a",
+          OweProblemNoCabalFile "a",
+          OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
+          OweProblemCSourcesOverlap "a" "cbits/a.c",
+          OweProblemCSourcesUnmatched "a" "cbits/",
+          OweProblemVendoredUndeclared "a",
+          OweProblemStaleVendored "a",
+          OweProblemNoChoiceAccepted
+            "a"
+            SectionStatic
+            [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
+              ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
+            ],
+          OweProblemNoChoiceAccepted
+            "a"
+            SectionShipped
+            [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
+              ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
+            ],
+          OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
+          OweProblemChoiceUnneeded "a",
+          OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
+          OweProblemCopyrightHeldUnneeded "a",
+          OweProblemFormUnneeded "a" FormBoth,
+          OweProblemNotForExtraPart "a" ("use" :| []),
+          OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
+          OweProblemInAct "cache" (OweProblemUnlicensed "a"),
+          OweProblemInActParts "release" (OweProblemUseUnneeded "a" UseNone)
+        ]
+
   describe "problemScope" $
     -- [check:tag GoldenProblemScopes]
     -- Mutation is off for the code that refers to this, because this
@@ -34,125 +153,41 @@ spec = do
     -- back on there.
     it "says of what every problem one act finds holds" $
       pureGoldenStringFile "test_resources/problem-scopes.txt" $
-        unlines
-          [ concat [takeWhile (/= ' ') (show problem), ": ", show (problemScope problem)]
-          | problem <-
-              [ OweProblemOpaque "a",
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6(a)" (ObligationOfProgram OfProgramRelinkable)) UnmetWithoutRelinking,
-                OweProblemUnmet "a" (Just "v") "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary),
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameAGPL3Only "§13" (ObligationSourced SourcedNetworkSource)) UnmetWithoutOwnSource,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameBSD4Clause "condition 3" (ObligationAttested AttestedAdvertisingAcknowledgement)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§6" (ObligationAttested AttestedInstallationInformation)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
-                OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
-                OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
-                OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
-                OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
-                OweProblemVendoredUnlicensed "a" "v",
-                OweProblemLicenseTermsUnneeded "LicenseRef-a",
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameGPL2Only
-                  "b"
-                  Refusal
-                    { refusalLicense = LicenseNameApache2,
-                      refusalGrants = [WholeGrant LicenseNameApache2 "§4" (WholeLicensesOnly [LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                    },
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameGPL2Only
-                  "c"
-                  Refusal
-                    { refusalLicense = LicenseNameOpenSSL,
-                      refusalGrants = []
-                    },
-                OweProblemCombinationRefused
-                  "a"
-                  LicenseNameEUPL12
-                  "d"
-                  Refusal
-                    { refusalLicense = LicenseNameLGPL21Only,
-                      refusalGrants = [WholeGrant LicenseNameLGPL21Only "§3" (WholeLicensesOnly [LicenseNameGPL2Only, LicenseNameGPL2OrLater, LicenseNameGPL3Only, LicenseNameGPL3OrLater, LicenseNameAGPL3Only, LicenseNameAGPL3OrLater])]
-                    },
-                OweProblemUnmet
-                  "a"
-                  Nothing
-                  "users"
-                  (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only)))
-                  ( UnmetOurWorkIncompatible
-                      ( IncompatibilityRefused
-                          ( Refusal
-                              { refusalLicense = LicenseNameOpenSSL,
-                                refusalGrants = []
-                              }
-                              :| [ Refusal
-                                     { refusalLicense = LicenseNameGPL2Only,
-                                       refusalGrants = []
-                                     }
-                                 ]
-                          )
-                      )
-                  ),
-                OweProblemDeclarationUnneeded (ObligationAttested AttestedAdvertisingAcknowledgement),
-                OweProblemDeclarationUnneeded (ObligationAttested AttestedInstallationInformation),
-                OweProblemDeclarationUnneeded (ObligationOfProgram OfProgramModificationPermitted),
-                OweProblemUnlicensed "a",
-                OweProblemUnknownPath (StorePath "/nix/store/h-a-1"),
-                OweProblemToolOnlyInClosure "a" (StorePath "/nix/store/h-a-1"),
-                OweProblemUnparseableCabalFile "a",
-                OweProblemUnclassifiedCSources "a" ["cbits/a.c", "cbits/b.c"],
-                OweProblemCSourcesWithoutC "a",
-                OweProblemStale "a",
-                OweProblemStaleCSources "a",
-                OweProblemDuplicateName SectionStatic "a" "1",
-                OweProblemDuplicateName SectionDynamic "a" "1",
-                OweProblemDuplicateName SectionShipped "a" "1",
-                OweProblemDuplicateName SectionEmbedded "a" "1",
-                OweProblemDuplicateName SectionServed "a" "1",
-                OweProblemUseUnneeded "a" UseStatic,
-                OweProblemUseUnneeded "a" UseDynamic,
-                OweProblemUseUnneeded "a" UseShipped,
-                OweProblemUseUnneeded "a" UseNone,
-                OweProblemOpaqueUnneeded "a",
-                OweProblemUnused "a",
-                OweProblemUseNoneInClosure "a",
-                OweProblemUndecided "a" SharedLibrariesNone,
-                OweProblemUndecided "a" SharedLibrariesHeld,
-                OweProblemBuildScriptUndecided "a",
-                OweProblemCrateSourceUnresolved "a",
-                OweProblemCratesUncompared "a",
-                OweProblemMembersDiffer "a" "1",
-                OweProblemNoForeignSource "a",
-                OweProblemNoCabalFile "a",
-                OweProblemSeveralCabalFiles "a" ["a.cabal", "b.cabal"],
-                OweProblemCSourcesOverlap "a" "cbits/a.c",
-                OweProblemCSourcesUnmatched "a" "cbits/",
-                OweProblemVendoredUndeclared "a",
-                OweProblemStaleVendored "a",
-                OweProblemNoChoiceAccepted
-                  "a"
-                  SectionStatic
-                  [ ([LicenseNameGPL3Only], [OweProblemUnmet "a" Nothing "users" (Activation LicenseNameGPL3Only "§5(c)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]),
-                    ([LicenseNameMPL2, LicenseNameMIT], [OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey, ActCombine])])
-                  ],
-                OweProblemNoChoiceAccepted
-                  "a"
-                  SectionShipped
-                  [ ([LicenseNameOther "unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "unfree") (ActRun :| [ActConvey])]),
-                    ([LicenseNameOther "other-unfree"], [OweProblemForbidden "a" Nothing "users" (LicenseNameOther "other-unfree") (ActRun :| [ActConvey])])
-                  ],
-                OweProblemNotAChoice "a" [LicenseNameISC] [[LicenseNameMIT], [LicenseNameApache2]],
-                OweProblemChoiceUnneeded "a",
-                OweProblemOurPathUnneeded (StorePath "/nix/store/h-a.desktop"),
-                OweProblemCopyrightHeldUnneeded "a",
-                OweProblemFormUnneeded "a" FormBoth,
-                OweProblemNotForExtraPart "a" ("use" :| []),
-                OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
-                OweProblemInAct "cache" (OweProblemUnlicensed "a"),
-                OweProblemInActParts "release" (OweProblemUseUnneeded "a" UseNone)
+        unlines [concat [takeWhile (/= ' ') (show problem), ": ", show (problemScope problem)] | problem <- everyProblem]
+
+  describe "entryField" $
+    -- [check:tag GoldenEntryFields]
+    -- Mutation is off for the code that refers to this, because this
+    -- covers every case of it, against an entry saying each thing alone.
+    -- Keep it covering every case when that code changes, or turn mutation
+    -- back on there.
+    it "says of every problem with what an entry of a part says which part it is about, and which entries say that" $
+      let saying :: [(String, PartOverride)]
+          saying =
+            [ ("nothing", emptyPartOverride),
+              ("versions", emptyPartOverride {partOverrideVersions = Just ["1"]}),
+              ("onlyOutputs", emptyPartOverride {partOverrideOnlyOutputs = Just ["out"]}),
+              ("licenses", emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]}),
+              ("choice", emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")}),
+              ("cSources", emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])}),
+              ("vendored", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")}),
+              ("obligations", emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "We may.")}),
+              ("use", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}),
+              ("form", emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}),
+              ("opaque", emptyPartOverride {partOverrideOpaque = Just "Nobody can read it."}),
+              ("reason", emptyPartOverride {partOverrideReason = Just "Its authors say so."})
+            ]
+       in pureGoldenStringFile "test_resources/entry-fields.txt" $
+            unlines
+              [ concat
+                  [ takeWhile (/= ' ') (show problem),
+                    ": ",
+                    case entryField problem of
+                      Nothing -> "about no entry"
+                      Just (name, says) -> unwords ["about the entry of", show name, "where it says", unwords [what | (what, override) <- saying, says override]]
+                  ]
+              | problem <- everyProblem
               ]
-          ]
 
   describe "mergeParts" $ do
     let part =
@@ -824,6 +859,8 @@ spec = do
               { packageKind = PackageKindCrate,
                 packageOutputs = []
               }
+      let buildCrate :: Text -> Text -> Package
+          buildCrate key name = (crate key name) {packageKind = PackageKindBuildCrate}
       let boot :: Text -> Text -> [PackageKey] -> Package
           boot key name links =
             (package key name links)
@@ -848,12 +885,13 @@ spec = do
               { manifestAudiences = Map.fromList [("customers", recipients), ("developers", recipients {audienceOwnSource = OwnSourceReceived})],
                 manifestPackages =
                   [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
-                    package "/drv/lib" "lib" ["crate:/drv/lib:b", "/drv/haskell-other", "/drv/nix-other"],
+                    package "/drv/lib" "lib" ["crate:/drv/lib:b", "crate:/drv/lib:e", "/drv/haskell-other", "/drv/nix-other"],
                     (package "/drv/haskell-other" "haskell-other" []) {packageKind = PackageKindHaskell},
                     package "/drv/nix-other" "nix-other" [],
                     boot "boot:x" "x" ["boot:y"],
                     boot "boot:y" "y" ["boot:x"],
                     crate "crate:/drv/lib:b" "b",
+                    buildCrate "crate:/drv/lib:e" "e",
                     crate "crate:/drv/app:c" "c",
                     (package "/drv/other" "other" ["crate:/drv/other:d"]) {packageDistributed = DistributionGiven},
                     crate "crate:/drv/other:d" "d",
@@ -873,7 +911,7 @@ spec = do
                 actTo = "developers" :| [],
                 actFound = ["/drv/app", "/drv/lib", "/drv/mine"],
                 actExtraRoots = [],
-                actParts = Map.empty,
+                actParts = Map.singleton "lib" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")},
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = Nothing
               }
@@ -889,7 +927,7 @@ spec = do
       actView manifest inputs loads "release" act closure [StorePath "/nix/store/h-generated", StorePath "/nix/store/h-built-only"]
         `shouldBe` ActView
           { actViewName = "release",
-            actViewParts = Map.empty,
+            actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")},
             actViewManifest =
               manifest
                 { manifestAudiences =
@@ -902,7 +940,7 @@ spec = do
                   manifestOurPaths = [StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated"],
                   manifestPackages =
                     [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
-                      (package "/drv/lib" "lib" ["crate:/drv/lib:b", "/drv/haskell-other", "/drv/nix-other"])
+                      (package "/drv/lib" "lib" ["crate:/drv/lib:b", "crate:/drv/lib:e", "/drv/haskell-other", "/drv/nix-other"])
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
                         },
@@ -912,6 +950,7 @@ spec = do
                         },
                       boot "boot:y" "y" ["boot:x"],
                       (crate "crate:/drv/lib:b" "b") {packageCompiledInto = ["/drv/lib"]},
+                      (buildCrate "crate:/drv/lib:e" "e") {packageCompiledInto = ["/drv/lib"]},
                       (crate "crate:/drv/app:c" "c")
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
@@ -929,7 +968,7 @@ spec = do
       -- An act that gives copies holds only what its walk finds, so it
       -- takes up nothing else whose outputs are in its closure.
       map packageName (manifestPackages (actViewManifest (actView manifest inputs loads "release" act {actDelivery = DeliveryCopies} closure [])))
-        `shouldBe` ["app", "lib", "x", "y", "b", "c", "mine"]
+        `shouldBe` ["app", "lib", "x", "y", "b", "e", "c", "mine"]
 
   describe "obligationsOf" $ do
     let noInputs =
@@ -5161,6 +5200,32 @@ spec = do
         noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/plain", ForeignSourceFiles [])]}
         `shouldBe` Right (Obligations [owed "plain" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
 
+    it "compiles in a boot library that what is distributed links against, without any static archive, and asks how a crate that only build scripts depend on is used there" $
+      [ alone
+          emptyManifest
+            { manifestPackages =
+                [ (static "boot")
+                    { packageKind = PackageKindBoot,
+                      packageOutputs = []
+                    }
+                ]
+            }
+          noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/boot", ForeignSourceFiles [])]},
+        alone
+          emptyManifest
+            { manifestPackages =
+                [ (static "scripted")
+                    { packageKind = PackageKindBuildCrate,
+                      packageOutputs = []
+                    }
+                ]
+            }
+          noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/scripted", ForeignSourceFiles [])]}
+      ]
+        `shouldBe` [ Right (Obligations [owed "boot" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]]),
+                     Left [OweProblemBuildScriptUndecided "scripted"]
+                   ]
+
     it "refuses each part in the whole a part asks to be offered under its license, however it is in it, and the code of others a part holds, but not what is only shipped beside it" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
@@ -5974,6 +6039,7 @@ spec = do
                     "tool"
                     emptyPartOverride
                       { partOverrideLicenses = Just [LicenseNameISC],
+                        partOverrideForm = Just (FormOverride FormObject "It is a program."),
                         partOverrideReason = Just "Its authors say so."
                       }
               }
@@ -6188,6 +6254,342 @@ spec = do
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing],
                     owedPartActs = ["all", "none", "some"]
                   }
+              ]
+          )
+
+    it "says what the entry in parts says of a part can go where it changes nothing for one act and another act's own entry says that instead" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "As its maintainers say.")}
+              }
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest,
+              actViewParts = Map.empty,
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "with-scripts",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "As its maintainers say.")},
+              actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
+            }
+        ]
+        `shouldBe` Left [OweProblemFormUnneeded "tool" FormObject]
+
+    it "says how the entry in parts says a part is used can go where it changes nothing for one act and another act's own entry says that instead" $ do
+      let shipped = emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")}
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" shipped
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest,
+              actViewParts = Map.empty,
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "needing",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" shipped,
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
+            }
+        ]
+        `shouldBe` Left [OweProblemUseUnneeded "tool" UseShipped]
+
+    it "keeps what the entry in parts says of a part that one act needs, though another finds it changes nothing, where the own entries of both say only something else of the part" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
+              }
+      let own =
+            Map.singleton
+              "tool"
+              emptyPartOverride
+                { partOverrideLicenses = Just [LicenseNameMIT],
+                  partOverrideReason = Just "Its authors say so."
+                }
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "shipping",
+              actViewManifest = manifest,
+              actViewParts = own,
+              actViewInputs = inputs
+            },
+          ActView
+            { actViewName = "with-scripts",
+              actViewManifest = manifest,
+              actViewParts = own,
+              actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["shipping", "with-scripts"],
+                    owedPartOverridden = [Overridden OverriddenWhatLicenses (Just "Its authors say so."), Overridden OverriddenWhatForm (Just "It is a program.")]
+                  }
+              ]
+          )
+
+    it "takes an act's own entry of a part that is about other outputs of it to say nothing, so that what the entry in parts says is what changes nothing" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts =
+                Map.singleton
+                  "tool"
+                  emptyPartOverride
+                    { partOverrideOnlyOutputs = Just ["lib"],
+                      partOverrideForm = Just (FormOverride FormObject "It is a program.")
+                    },
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemFormUnneeded "tool" FormObject, OweProblemInActParts "release" (OweProblemStale "tool")]
+
+    it "says how an act's own entry says a part is used can go where that is how the act finds it used, naming the act" $ do
+      let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemInActParts "release" (OweProblemUseUnneeded "tool" UseShipped)]
+
+    it "keeps an act's own classification of the foreign files of a library the act compiles in" $ do
+      let manifest = emptyManifest {manifestPackages = [static "lib"]}
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles ["c.c"])}
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+                  }
+              ]
+          )
+
+    it "keeps an act's own declaration of the code of others held by what the act gives, whose copyright we hold, but that is not a Haskell library" $ do
+      let manifest =
+            emptyManifest
+              { manifestCopyrightHeld = Map.singleton "ours" "Its author wrote all of it.",
+                manifestPackages =
+                  [ (cLibrary "ours")
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      }
+                  ]
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "ours" declaredNone,
+              actViewInputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours-1"]}
+            }
+        ]
+        `shouldBe` Right (Obligations [])
+
+    it "takes what an act's own entry says of an extra part" $
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]},
+              actViewParts = Map.singleton "asset" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its source is embedded.")},
+              actViewInputs = noInputs
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "asset" "1" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartForm = FormSource,
+                    owedPartSource = Nothing,
+                    owedPartSources = []
+                  }
+              ]
+          )
+
+    it "takes an opaque dependency to be accounted for where an act's own entry of it says so, or licensure's" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [static "rusty"],
+                manifestOpaque = ["rusty"]
+              }
+      let accounted = emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}
+      let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
+      [ obligationsOf
+          [ ActView
+              { actViewName = "release",
+                actViewManifest = manifest,
+                actViewParts = Map.singleton "rusty" accounted,
+                actViewInputs = inputs
+              }
+          ],
+        alone manifest {manifestKnown = Map.singleton "rusty" accounted} inputs
+        ]
+        `shouldBe` [ Right
+                       ( Obligations
+                           [ (owed "rusty" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                               { owedPartActs = ["release"],
+                                 owedPartOverridden = [Overridden OverriddenWhatOpaque (Just "Its crates are extra parts.")]
+                               }
+                           ]
+                       ),
+                     Right (Obligations [(owed "rusty" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatOpaque (Just "Its crates are extra parts.")]}])
+                   ]
+
+    it "keeps a declaration of the terms of a license that only the code of others an act's own entry declares is under" $ do
+      let manifest =
+            emptyManifest
+              { manifestPolicy = (manifestPolicy emptyManifest) {policyLicenseTerms = Map.singleton "LicenseRef-Vendored" (LicenseTerms AsksNotice "It asks that its notice be kept.")},
+                manifestPackages = [(cLibrary "lib") {packageLinkedIn = LinkageLinkedIn}]
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameOther "LicenseRef-Vendored"] Nothing] "It holds v.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameOther "LicenseRef-Vendored"] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                    owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds v.")]
+                  }
+              ]
+          )
+
+    it "takes a crate compiled into a program of others to be shipped with it, and one that only build scripts depend on where its entry says a build script compiles it in" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages =
+              [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                (package "crate" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageKind = PackageKindCrate,
+                    packageCompiledInto = ["/drv/tool-1"]
+                  },
+                (package "scripted" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageKind = PackageKindBuildCrate,
+                    packageCompiledInto = ["/drv/tool-1"]
+                  }
+              ],
+            manifestParts = Map.singleton "scripted" emptyPartOverride {partOverrideUse = Just (UseOverride UseStatic "Its build script compiles it in.")}
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+            oweInputsForeignSources = Map.fromList [(StorePath "/src/crate", ForeignSourceFiles []), (StorePath "/src/scripted", ForeignSourceFiles [])]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ owed "crate" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice],
+                (owed "scripted" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]},
+                owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]
+              ]
+          )
+
+    it "takes a crate that only build scripts depend on, compiled into a program of others, to be used as licensure's entry of it says" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages =
+              [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                (package "scripted" "1" [ExpressionLeaf LicenseNameMIT])
+                  { packageKind = PackageKindBuildCrate,
+                    packageCompiledInto = ["/drv/tool-1"]
+                  }
+              ],
+            manifestKnown = Map.singleton "scripted" emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "It only runs while compiling.")}
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+            oweInputsForeignSources = Map.singleton (StorePath "/src/scripted") (ForeignSourceFiles [])
+          }
+        `shouldBe` Right (Obligations [owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]])
+
+    it "takes the code of others a package that is not a Haskell library holds to be modified where a change, named from the top of its source, is to its files, though its build builds a directory inside its source" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages =
+              [ (cLibrary "c")
+                  { packageLinkedIn = LinkageLinkedIn,
+                    packageChanges = [StorePath "/changes/c"],
+                    packageSourceSubdir = Just "sub"
+                  }
+              ],
+            manifestParts = Map.singleton "c" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameApache2] (Just ["v/"])] "It holds v.")}
+          }
+        noInputs {oweInputsChanged = Map.singleton (StorePath "/changes/c") ["v/v.c"]}
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "c" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartChanges = [StorePath "/changes/c"],
+                    owedPartVendored = [OwedVendored "v" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
+                    owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds v.")]
+                  }
+              ]
+          )
+
+    it "takes the code of others a crate or a boot library holds to be modified where a change is to its files" $ do
+      let classified = emptyPartOverride {partOverrideCSources = Just (CSources [] [VendoredSources "v" [LicenseNameApache2] ["v/"]] [])}
+      let changed :: Text -> PackageKind -> Package
+          changed name kind =
+            (static name)
+              { packageKind = kind,
+                packageChanges = [StorePath (Text.concat ["/changes/", name])]
+              }
+      let owedChanged :: Text -> OwedPart
+          owedChanged name =
+            (owed name "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+              { owedPartChanges = [StorePath (Text.concat ["/changes/", name])],
+                owedPartVendored = [OwedVendored "v" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
+                owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
+              }
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages = [changed "boot" PackageKindBoot, changed "crate" PackageKindCrate, changed "scripted" PackageKindBuildCrate],
+            manifestParts =
+              Map.fromList
+                [ ("boot", classified),
+                  ("crate", classified),
+                  ("scripted", classified {partOverrideUse = Just (UseOverride UseStatic "Its build script compiles it in.")})
+                ]
+          }
+        noInputs
+          { oweInputsForeignSources = Map.fromList [(StorePath (Text.concat ["/src/", name]), ForeignSourceFiles ["v/v.c"]) | name <- ["boot", "crate", "scripted"]],
+            oweInputsChanged = Map.fromList [(StorePath (Text.concat ["/changes/", name]), ["v/v.c"]) | name <- ["boot", "crate", "scripted"]]
+          }
+        `shouldBe` Right
+          ( Obligations
+              [ owedChanged "boot",
+                owedChanged "crate",
+                (owedChanged "scripted") {owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]}
               ]
           )
 

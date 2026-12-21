@@ -77,6 +77,8 @@ spec = do
                   ++ map (lineVia linkageCodec) [LinkageLinkedIn, LinkageNone]
                   ++ map (lineVia directnessCodec) [DirectnessDirect, DirectnessIndirect]
                   ++ map (lineVia vendoredNoticeCodec) [VendoredNoticeInPartLicenseFiles, VendoredNoticeSeparate]
+                  ++ map (lineVia ownSourceCodec) [OwnSourceReceived, OwnSourceWithheld]
+                  ++ map (lineVia commercialCodec) [CommercialUse, CommercialNone]
               )
 
     it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $ do
