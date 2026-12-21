@@ -469,7 +469,7 @@ owedInAct manifest own inputs =
       -- of it is not part of what is distributed offers nothing to anyone.
       inWhatIsDistributed :: Package -> Bool
       inWhatIsDistributed package = packageLinkedIn package == LinkageLinkedIn || packageDistributed package == DistributionGiven || not (null (closureOutputs inClosure package))
-      ourWork = ourWorkOf policy [package | package <- packages, packageDistributed package == DistributionGiven || (held package && inWhatIsDistributed package)]
+      ourWork = ourWorkOf policy [package | package <- packages, (packageDistributed package == DistributionGiven && packageOurs package == OwnershipOurs) || (held package && inWhatIsDistributed package)]
       -- How the walk and the dynamic loader find a package used, before any
       -- entry says otherwise, which also tells which packages make one part
       -- for what an entry about some outputs applies to.
@@ -1859,8 +1859,9 @@ vendoredCodeProblems policy audiences ourWork name code owing =
       unmetProblems policy audiences ourWork name (Just (vendoredCodeName code)) (owingActivations owing)
     ]
 
--- | The licenses what is ours is offered under: those of what is distributed
--- and of what we hold the whole copyright of.
+-- | The licenses what is ours is offered under: those of what of ours is
+-- distributed and of what we hold the whole copyright of, and not those of a
+-- program of others that is distributed, which is no part of what is ours.
 -- Where any of it is under no license, or under one that does not permit
 -- everything, such as one nobody read, it is offered under none, because
 -- only such a license lets others modify it and combine it as they choose.
@@ -2299,7 +2300,7 @@ renderUnmet audience obligation = \case
   UnmetWithoutOwnSource -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["audiences.", Text.unpack (unAudienceName audience), ".ourSource."]]
   UnmetWithoutRelinking -> unwords ["they do not receive the source of what is ours; if they do, say so in", concat ["audiences.", Text.unpack (unAudienceName audience), ".ourSource,"], "and if we give them what relinking needs otherwise, such as our object files, say how in", concat [renderDeclared (ObligationOfProgram OfProgramRelinkable), "."]]
   UnmetOurWorkIncompatible incompatibility ->
-    let ours = "what is ours, as the licenses of what is distributed and of what we hold the copyright of say, may not be offered under that license"
+    let ours = "what is ours, as the licenses of what of ours is distributed and of what we hold the copyright of say, may not be offered under that license"
      in case incompatibility of
           IncompatibilityProprietary -> concat [ours, "."]
           IncompatibilityRefused refusals -> unwords [concat [ours, ":"], concat [List.intercalate "; " (map renderRefusal (NE.toList refusals)), "."]]

@@ -1990,6 +1990,30 @@ spec = do
       owedWhereAppLoads (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared) [gpl]
         `shouldBe` Left [OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL2Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]
 
+    it "takes what is ours to be offered under the licenses of what of ours an act gives, whatever the licenses of a program of others it gives" $
+      fmap
+        (\obligations -> [(owedPartName part, owedPartUse part) | part <- unObligations obligations])
+        ( runWithEveryPackageStaticAndHaskellOnly
+            emptyManifest
+              { manifestAudiences = Map.singleton "recipients" recipients {audienceOwnSource = OwnSourceReceived},
+                manifestPolicy = declaring (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ (package "app" "1" [ExpressionLeaf LicenseNameMIT])
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven
+                      },
+                    (package "tool" "1" [ExpressionLeaf LicenseNameApache2]) {packageDistributed = DistributionGiven},
+                    package "gpl" "1" [ExpressionLeaf LicenseNameGPL2Only]
+                  ]
+              }
+            noInputs
+              { oweInputsClosure = map StorePath ["/nix/store/h-app-1", "/nix/store/h-tool-1", "/nix/store/h-gpl-1"],
+                oweInputsLinked = Set.fromList [StorePath "/nix/store/h-gpl-1"]
+              }
+        )
+        `shouldBe` Right [("gpl", SectionDynamic), ("tool", SectionShipped)]
+
     it "finds the code a Haskell library vendors, and records the overrides of its licenses" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
