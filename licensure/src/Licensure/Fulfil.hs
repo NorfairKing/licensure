@@ -26,6 +26,7 @@ module Licensure.Fulfil
     sourcesComingAlong,
     builtFromSources,
     overridesLicenses,
+    fulfilmentSaysInstead,
     FulfilProblem (..),
     renderFulfilProblem,
     summariseChanges,
@@ -44,7 +45,7 @@ import qualified Data.ByteString as SB
 import Data.Char (isDigit, isSpace, toUpper)
 import Data.Containers.ListUtils (nubOrdOn)
 import Data.Either (lefts, partitionEithers)
-import Data.List (intercalate, isInfixOf, isSuffixOf, sortOn)
+import Data.List (intercalate, isInfixOf, isSuffixOf, partition, sortOn)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
@@ -111,7 +112,7 @@ fulfil obligations fulfilments inputs =
       resultOf :: OwedPart -> Either [FulfilProblem] Part
       resultOf part = case fulfilmentFor fulfilments part of
         Left problem -> Left [problem]
-        Right found -> fulfilPart inputs (fulfilmentsModificationDate fulfilments) found part
+        Right found -> fulfilPart inputs (fulfilmentsModificationDate fulfilments) (inOwnEntries (ownEntriesOf fulfilments part)) found part
       results = [(owedPartUse part, resultOf part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
       inSection :: Section -> [Part]
@@ -139,22 +140,40 @@ fulfil obligations fulfilments inputs =
 -- What the user says is over what licensure knows.
 fulfilmentFor :: Fulfilments -> OwedPart -> Either FulfilProblem (Fulfilment, Fulfilment)
 fulfilmentFor fulfilments part =
-  let name = owedPartName part
-      version = owedPartVersion part
-      -- Which versions an entry is about only decides whether it is found,
-      -- so acts whose entries say alike of this version say alike.
-      lookupIn :: Map Text Fulfilment -> Fulfilment
-      lookupIn found = (fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup (unPartName name) found))) {fulfilmentVersions = Nothing}
-      global = lookupIn (fulfilmentsParts fulfilments)
-      inAct :: ActName -> Fulfilment
-      inAct act = overridingFulfilment (lookupIn (Map.findWithDefault Map.empty act (fulfilmentsActs fulfilments))) global
+  let global = entryOf part (fulfilmentsParts fulfilments)
       inEffect :: Fulfilment -> (Fulfilment, Fulfilment)
-      inEffect user = (overridingFulfilment user (lookupIn (fulfilmentsKnown fulfilments)), user)
-   in case map inAct (owedPartActs part) of
+      inEffect user = (overridingFulfilment user (entryOf part (fulfilmentsKnown fulfilments)), user)
+   in case [overridingFulfilment own global | (_, own) <- ownEntriesOf fulfilments part] of
         [] -> Right (inEffect global)
         user : others
           | all (== user) others -> Right (inEffect user)
-          | otherwise -> Left (FulfilProblemActsDiffer name (owedPartActs part))
+          | otherwise -> Left (FulfilProblemActsDiffer (owedPartName part) (owedPartActs part))
+
+-- | The entry of a part among the given ones, or one that says nothing.
+-- Which versions an entry is about only decides whether it is found, so acts
+-- whose entries say alike of this version say alike.
+entryOf :: OwedPart -> Map Text Fulfilment -> Fulfilment
+entryOf part found =
+  let name = owedPartName part
+      version = owedPartVersion part
+   in (fromMaybe emptyFulfilment (Map.lookup (versionedKey name version) found <|> mfilter (aboutVersion version) (Map.lookup (unPartName name) found))) {fulfilmentVersions = Nothing}
+
+-- | The own entry of each act that lists a part, by the act's name.
+ownEntriesOf :: Fulfilments -> OwedPart -> [(ActName, Fulfilment)]
+ownEntriesOf fulfilments part = [(act, entryOf part (Map.findWithDefault Map.empty act (fulfilmentsActs fulfilments))) | act <- owedPartActs part]
+
+-- | A problem with what is in effect of how what a part owes is met, given
+-- whether an entry says that, under the name of each act whose own entry
+-- says it, and as it is where the entry in parts or licensure's says it for
+-- any act.
+inOwnEntries :: [(ActName, Fulfilment)] -> (Fulfilment -> Bool) -> FulfilProblem -> [FulfilProblem]
+inOwnEntries owns says problem =
+  let (saying, others) = partition (says . snd) owns
+   in [FulfilProblemInActParts act problem | (act, _) <- saying] ++ [problem | null saying || not (null others)]
+
+-- [check:tag FulfilmentAspects] One fulfilment replaces another in parts,
+-- each as a whole, and whether an own entry says instead all that an entry
+-- in parts says is told by the same parts, so keep the two in step.
 
 -- | What one fulfilment says, or else what another says.
 -- Where the first says anything of the notice, its notice replaces the
@@ -178,6 +197,12 @@ noticeOrigin user
   | isJust (fulfilmentLicenseFiles user) || isJust (fulfilmentText user) || not (null (fulfilmentExcludedLicenseFiles user)) = OriginUser
   | otherwise = OriginKnown
 
+-- | Whether an entry says anything of where the notice of a part is.
+saysNotice :: Fulfilment -> Bool
+saysNotice entry = case noticeOrigin entry of
+  OriginUser -> True
+  OriginKnown -> False
+
 -- | Whether a fulfilment is about a version of its part: every version, or
 -- one of those it names.
 aboutVersion :: Version -> Fulfilment -> Bool
@@ -195,8 +220,8 @@ decodeFile name file contents =
     Left _ -> Left (FulfilProblemNotUtf8 name file)
     Right text -> Right text
 
-fulfilPart :: FulfilInputs -> Maybe ChangesDate -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] Part
-fulfilPart inputs date (fulfilment, user) part =
+fulfilPart :: FulfilInputs -> Maybe ChangesDate -> ((Fulfilment -> Bool) -> FulfilProblem -> [FulfilProblem]) -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] Part
+fulfilPart inputs date attribute (fulfilment, user) part =
   let name = owedPartName part
       source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
       -- [check:ref OverriddenLicenses]
@@ -258,7 +283,18 @@ fulfilPart inputs date (fulfilment, user) part =
                 partSources = sources,
                 partChanges = changes
               }
-        (text, sources, changes, others) -> Left (concat [concat (lefts [text]), concat (lefts [sources]), concat (lefts [changes]), others])
+        (text, sources, changes, _) ->
+          let attributed :: (Fulfilment -> Bool) -> [FulfilProblem] -> [FulfilProblem]
+              attributed says = concatMap (attribute says)
+           in Left
+                ( concat
+                    [ attributed saysNotice (concat (lefts [text])),
+                      attributed (isJust . fulfilmentSources) (concat (lefts [sources])),
+                      concat (lefts [changes]),
+                      concat vendoredProblems,
+                      attributed saysNotice excludedProblems
+                    ]
+                )
 
 -- | Where a part's licenses left a choice, the files at the root of its
 -- source named only for licenses it is not used under, which are the texts
@@ -661,25 +697,48 @@ staleFulfilmentProblems obligations fulfilments =
   let owing = filter owesAnything (unObligations obligations)
    in concat
         [ staleEntryProblems (fulfilmentsParts fulfilments) owing,
+          overriddenEntryProblems fulfilments owing,
           [ FulfilProblemInActParts act problem
           | (act, entries) <- Map.toList (fulfilmentsActs fulfilments),
             problem <- staleEntryProblems entries [part | part <- owing, act `elem` owedPartActs part]
           ]
         ]
 
+-- | The fulfilments in parts that some of the given parts take, where the
+-- own entry of every act that lists each of those parts says instead all
+-- that the fulfilment says.
+overriddenEntryProblems :: Fulfilments -> [OwedPart] -> [FulfilProblem]
+overriddenEntryProblems fulfilments parts =
+  let entries = fulfilmentsParts fulfilments
+   in [ FulfilProblemOverriddenInActs key
+      | (key, entry) <- Map.toList entries,
+        let taking = [part | part <- parts, keyOf entries part == Just key],
+        not (null taking),
+        not (fulfilmentSaysInstead emptyFulfilment entry),
+        all (\part -> not (null (owedPartActs part)) && all ((`fulfilmentSaysInstead` entry) . snd) (ownEntriesOf fulfilments part)) taking
+      ]
+
+-- [check:ref FulfilmentAspects]
+
+-- | Whether one fulfilment of a part says every thing another says of it, so
+-- that over it, nothing the other says is in effect.
+fulfilmentSaysInstead :: Fulfilment -> Fulfilment -> Bool
+fulfilmentSaysInstead over under = all (\says -> not (says under) || says over) [saysNotice, isJust . fulfilmentSources, not . Map.null . fulfilmentVendored]
+
+-- | The key of the given fulfilment a part takes: that of its name and
+-- version, or else that of its name, where that covers its version.
+keyOf :: Map Text Fulfilment -> OwedPart -> Maybe Text
+keyOf entries part =
+  let versioned = versionedKey (owedPartName part) (owedPartVersion part)
+   in if Map.member versioned entries
+        then Just versioned
+        else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) entries)
+
 -- | The given fulfilments that match none of the given parts, and the
 -- vendored entries of the rest that match no code those parts vendor.
 staleEntryProblems :: Map Text Fulfilment -> [OwedPart] -> [FulfilProblem]
 staleEntryProblems entries parts =
-  let -- The fulfilment a part takes: that of its name and version, or else
-      -- that of its name, where that covers its version.
-      keyOf :: OwedPart -> Maybe Text
-      keyOf part =
-        let versioned = versionedKey (owedPartName part) (owedPartVersion part)
-         in if Map.member versioned entries
-              then Just versioned
-              else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) entries)
-      -- Several parts can take one fulfilment, so a vendored entry is stale
+  let -- Several parts can take one fulfilment, so a vendored entry is stale
       -- only where none of them vendors that code.
       vendoredByKey :: Map Text (Set Text)
       vendoredByKey =
@@ -687,7 +746,7 @@ staleEntryProblems entries parts =
           Set.union
           [ (key, Set.fromList (map owedVendoredName (owedPartVendored part)))
           | part <- parts,
-            Just key <- [keyOf part]
+            Just key <- [keyOf entries part]
           ]
    in concat
         [ case Map.lookup name vendoredByKey of
@@ -706,6 +765,9 @@ data FulfilProblem
   | FulfilProblemChoiceUnneeded !PartName
   | FulfilProblemChoiceMissing !PartName !Text ![Text]
   | FulfilProblemStale !Text
+  | -- | The own entry of each act that lists every part a fulfilment in parts
+    -- matches says instead all that it says.
+    FulfilProblemOverriddenInActs !Text
   | FulfilProblemStaleVendored !Text !Text
   | FulfilProblemNoNotice !PartName
   | FulfilProblemNoVendoredNotice !PartName !Text
@@ -749,6 +811,8 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "the chosen license file", Text.unpack file, "is not in its source; the license files at its root are:", unwords (map Text.unpack candidates)]
   FulfilProblemStale name ->
     unwords [concat [Text.unpack name, ":"], "its entry says how what it owes is met, but it owes nothing any more, so that can go."]
+  FulfilProblemOverriddenInActs name ->
+    unwords [concat [Text.unpack name, ":"], "the own entry of each act that lists it says instead all that its entry in parts says of how what it owes is met, so its entry in parts can go."]
   FulfilProblemStaleVendored name part ->
     unwords [concat [Text.unpack name, ":"], "its entry says where the notice of", Text.unpack part, "is, but it vendors no such code any more, so that can go."]
   FulfilProblemNoNotice name ->

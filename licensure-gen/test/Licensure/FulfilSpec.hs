@@ -327,13 +327,105 @@ spec = do
 
     it "takes what the own entry of the act that lists a part says of how what it owes is met, over what its entry in parts says" $
       fulfil
+        ( Obligations
+            [ (owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]},
+              (owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                { owedPartVersion = "2",
+                  owedPartActs = ["machines"]
+                }
+            ]
+        )
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")},
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "b") [] [] Nothing, Part "a" "2" [LicenseNameMIT] (Just "a") [] [] Nothing]}
+
+    it "says the entry in parts of a part can go where the own entry of every act that lists the part says all it says instead" $
+      fulfil
         (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]}])
         emptyFulfilments
           { fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")},
             fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
+        `shouldBe` Left [FulfilProblemOverriddenInActs "a"]
+
+    it "keeps the entry in parts of a part where the own entry of an act that lists the part says only some of what it says instead" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartActs = ["release"]}])
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.singleton
+                "a"
+                emptyFulfilment
+                  { fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE"),
+                    fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/src/a-full"]) "Its src leaves out its tests.")
+                  },
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameGPL3Only] (Just "b") [] ["/src/a-full"] Nothing]}
+
+    it "says nothing of an entry in parts of a part that says nothing of how what it owes is met, where the own entry of every act that lists the part says that" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]}])
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentReason = Just "It is ours to say something of."},
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.singleton (StorePath "/nix/store/h-a-release-LICENSE") "b"}
         `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "b") [] [] Nothing]}
+
+    it "names the act whose own entry gives the sources of a part that does not owe them" $
+      fulfil
+        (Obligations [(owing "x" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["a"]}])
+        emptyFulfilments {fulfilmentsActs = Map.singleton "a" (Map.singleton "x" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/src/x"]) "Its src is all of it.")})}
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/x") (source [("LICENSE", "x")] [])}
+        `shouldBe` Left [FulfilProblemInActParts "a" (FulfilProblemSourcesUnneeded "x")]
+
+    it "names the act whose own entry chooses the license files of a part where none need be chosen, but not where the entry in parts does that for another act" $
+      fulfil
+        (Obligations [(owing "x" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["a", "b"]}])
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "x" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]},
+            fulfilmentsActs = Map.singleton "a" (Map.singleton "x" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE"]})
+          }
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/x") (source [("LICENSE", "x")] [])}
+        `shouldBe` Left [FulfilProblemInActParts "a" (FulfilProblemChoiceUnneeded "x"), FulfilProblemChoiceUnneeded "x"]
+
+    it "says the entry in parts of a part can go where the own entry of every act that lists the part says all it says instead, though the entry in parts of another part is in effect" $
+      fulfil
+        ( Obligations
+            [ (owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]},
+              (owing "b" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["release"]}
+            ]
+        )
+        emptyFulfilments
+          { fulfilmentsParts =
+              Map.fromList
+                [ ("a", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")}),
+                  ("b", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-b-LICENSE")})
+                ],
+            fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
+          }
+        noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b"), (StorePath "/nix/store/h-b-LICENSE", "c")]}
+        `shouldBe` Left [FulfilProblemOverriddenInActs "a"]
+
+    it "names the act whose own entry excludes a license file its source does not hold, but not where the entry in parts does" $
+      fulfil
+        ( Obligations
+            [ (owing "x" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["a"]},
+              (owing "y" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["a"]}
+            ]
+        )
+        emptyFulfilments
+          { fulfilmentsParts = Map.singleton "y" emptyFulfilment {fulfilmentExcludedLicenseFiles = ["COPYING"]},
+            fulfilmentsActs = Map.singleton "a" (Map.singleton "x" emptyFulfilment {fulfilmentExcludedLicenseFiles = ["COPYING"]})
+          }
+        noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/x", source [("LICENSE", "x")] []), (StorePath "/src/y", source [("LICENSE", "y")] [])]}
+        `shouldBe` Left [FulfilProblemInActParts "a" (FulfilProblemExcludedMissing "x" "COPYING"), FulfilProblemExcludedMissing "y" "COPYING"]
 
     it "refuses a part whose acts say differently in their own entries how what it owes is met, which one entry of a licenses page could not show" $
       fulfil
@@ -1378,6 +1470,17 @@ spec = do
       pureGoldenTextFile "test_resources/fulfil/summarise-changes/unknown-patches.txt" $
         summariseChanges (record Nothing ["a.c"] Nothing)
 
+  describe "fulfilmentSaysInstead" $
+    it "takes a fulfilment to say instead what another says only where it says that too" $
+      let saying :: [Fulfilment]
+          saying =
+            [ emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-LICENSE")},
+              emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")},
+              emptyFulfilment {fulfilmentVendored = Map.singleton "v" emptyVendoredFulfilment}
+            ]
+       in [fulfilmentSaysInstead over under | under <- saying, over <- [emptyFulfilment, under]]
+            `shouldBe` concat (replicate 3 [False, True])
+
   describe "renderFulfilProblem" $
     -- [check:tag GoldenFulfilProblems]
     -- Mutation is off for the code that refers to this, because this
@@ -1399,6 +1502,7 @@ spec = do
               FulfilProblemChoiceUnneeded "a",
               FulfilProblemChoiceMissing "a" "NOTICE" ["LICENSE", "COPYING"],
               FulfilProblemStale "a",
+              FulfilProblemOverriddenInActs "a",
               FulfilProblemStaleVendored "a" "v",
               FulfilProblemNoNotice "a",
               FulfilProblemNoVendoredNotice "a" "v",
