@@ -21,19 +21,19 @@ import qualified Data.Text.Encoding as TE
 import Data.Time.Calendar (fromGregorian)
 import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
+import Licensure.E2EEnvironment (requireEnv)
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Obligations
 import qualified Licensure.Records.Store as Store
 import Path
 import Path.IO (doesFileExist, resolveDir')
-import System.Environment (getEnv)
 import Test.Syd
 
 runE2ECheck :: IO ()
 runE2ECheck = do
-  resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
-  goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
-  modificationDate <- getEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
+  resultsDir <- requireEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
+  goldenDir <- requireEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
+  modificationDate <- requireEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
   sydTest (spec resultsDir goldenDir (ChangesDate modificationDate))
 
 spec :: Path Abs Dir -> Path Abs Dir -> ChangesDate -> Spec

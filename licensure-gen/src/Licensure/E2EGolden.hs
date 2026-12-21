@@ -13,15 +13,15 @@ import Data.Aeson (Value, decodeStrict)
 import Data.Aeson.Encode.Pretty (encodePretty)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Licensure.E2EEnvironment (requireEnv)
 import Path
 import Path.IO (resolveDir')
-import System.Environment (getEnv)
 import Test.Syd
 
 runE2EGolden :: IO ()
 runE2EGolden = do
-  resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
-  goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
+  resultsDir <- requireEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
+  goldenDir <- requireEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
   sydTest $ do
     scenarioDirRecur resultsDir $ \file ->
       it "is as its golden file holds it" $

@@ -14,14 +14,14 @@ module Licensure.E2EKnown (runE2EKnown) where
 import qualified Data.ByteString as SB
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Licensure.E2EEnvironment (requireEnv)
 import Path
 import Path.IO (listDirRecurRel, resolveDir')
-import System.Environment (getEnv)
 import Test.Syd
 
 runE2EKnown :: IO ()
 runE2EKnown = do
-  resultsDir <- getEnv "LICENSURE_E2E_KNOWN_RESULTS" >>= resolveDir'
+  resultsDir <- requireEnv "LICENSURE_E2E_KNOWN_RESULTS" >>= resolveDir'
   sydTest $ do
     it "has a refusal to check, as licensure refuses some of the programs" $ do
       (_, files) <- listDirRecurRel resultsDir
