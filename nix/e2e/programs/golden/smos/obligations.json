@@ -391,7 +391,11 @@
             "source": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka",
             "sources": [
                 {
-                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka"
+                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka",
+                    "within": {
+                        "derivation": "/nix/store/3gsb54w1b5x4jpyp2gxcxrh8ra1z5jlp-source.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -416,7 +420,11 @@
             "source": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka-core",
             "sources": [
                 {
-                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka-core"
+                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/amazonka-core",
+                    "within": {
+                        "derivation": "/nix/store/3gsb54w1b5x4jpyp2gxcxrh8ra1z5jlp-source.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -441,7 +449,11 @@
             "source": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-ses",
             "sources": [
                 {
-                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-ses"
+                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-ses",
+                    "within": {
+                        "derivation": "/nix/store/3gsb54w1b5x4jpyp2gxcxrh8ra1z5jlp-source.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -466,7 +478,11 @@
             "source": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sso",
             "sources": [
                 {
-                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sso"
+                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sso",
+                    "within": {
+                        "derivation": "/nix/store/3gsb54w1b5x4jpyp2gxcxrh8ra1z5jlp-source.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -491,7 +507,11 @@
             "source": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sts",
             "sources": [
                 {
-                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sts"
+                    "path": "/nix/store/kyixkifr6lqwas6168p6zhq41vc6ccpv-source/lib/services/amazonka-sts",
+                    "within": {
+                        "derivation": "/nix/store/3gsb54w1b5x4jpyp2gxcxrh8ra1z5jlp-source.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -872,7 +892,11 @@
             "source": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
+                    "path": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rsva3r0mya4fzsiqw9p5yh1wdvri85h1-autodocodec-source-0.7.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -895,7 +919,11 @@
             "source": "/nix/store/3jx3aa8p4wzzy3maxckx1wwl8c7f970p-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3jx3aa8p4wzzy3maxckx1wwl8c7f970p-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz"
+                    "path": "/nix/store/3jx3aa8p4wzzy3maxckx1wwl8c7f970p-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/0i3brg7c1xfzr3ab11knj2fdkc2c4r7h-autodocodec-nix-source-0.3.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -918,7 +946,11 @@
             "source": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
+                    "path": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/di5kvimwgckhlxy3csp8ca63s3jvklq0-autodocodec-schema-source-0.2.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -941,7 +973,11 @@
             "source": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
+                    "path": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/lgh9vbdhhzwx969bhcwh4xdbviazydvy-autodocodec-yaml-source-0.4.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -3257,7 +3293,11 @@
             "source": "/nix/store/i3lh1i2b6886bf4y5i8wlrd4d6mng38h-cursor-source-0.3.2.0/cursor-0.3.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/i3lh1i2b6886bf4y5i8wlrd4d6mng38h-cursor-source-0.3.2.0/cursor-0.3.2.0.tar.gz"
+                    "path": "/nix/store/i3lh1i2b6886bf4y5i8wlrd4d6mng38h-cursor-source-0.3.2.0/cursor-0.3.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rsq65hhwqal94f0rbv7a9jiyb4k9x877-cursor-source-0.3.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -3280,7 +3320,11 @@
             "source": "/nix/store/pc2ks13c5k4qyck6ra8d9p00r0jxvgn7-cursor-brick-source-0.1.0.1/cursor-brick-0.1.0.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/pc2ks13c5k4qyck6ra8d9p00r0jxvgn7-cursor-brick-source-0.1.0.1/cursor-brick-0.1.0.1.tar.gz"
+                    "path": "/nix/store/pc2ks13c5k4qyck6ra8d9p00r0jxvgn7-cursor-brick-source-0.1.0.1/cursor-brick-0.1.0.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/lmiz5cc0gaq1x8dzbn5pm6910vrk140m-cursor-brick-source-0.1.0.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -3303,7 +3347,11 @@
             "source": "/nix/store/z155mj6rnmjkxlsvz3frnl5x04376ph3-cursor-fuzzy-time-source-0.1.0.0/cursor-fuzzy-time-0.1.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/z155mj6rnmjkxlsvz3frnl5x04376ph3-cursor-fuzzy-time-source-0.1.0.0/cursor-fuzzy-time-0.1.0.0.tar.gz"
+                    "path": "/nix/store/z155mj6rnmjkxlsvz3frnl5x04376ph3-cursor-fuzzy-time-source-0.1.0.0/cursor-fuzzy-time-0.1.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/3z1jsky4mb00swm2d4m247ij8ywlfa6b-cursor-fuzzy-time-source-0.1.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4161,7 +4209,11 @@
             "source": "/nix/store/4s1lb45c7y9lnn4wyg88vmqbr59dh1dr-fuzzy-time-source-0.3.0.1/fuzzy-time-0.3.0.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/4s1lb45c7y9lnn4wyg88vmqbr59dh1dr-fuzzy-time-source-0.3.0.1/fuzzy-time-0.3.0.1.tar.gz"
+                    "path": "/nix/store/4s1lb45c7y9lnn4wyg88vmqbr59dh1dr-fuzzy-time-source-0.3.0.1/fuzzy-time-0.3.0.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/xb5p7442sfxk7fv48cig73k1b15bdslf-fuzzy-time-source-0.3.0.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -5659,7 +5711,11 @@
             "source": "/nix/store/hr82k8fd1n0bxz7ps8kakhsqqa5g706a-looper-source-0.4.0.0/looper-0.4.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/hr82k8fd1n0bxz7ps8kakhsqqa5g706a-looper-source-0.4.0.0/looper-0.4.0.0.tar.gz"
+                    "path": "/nix/store/hr82k8fd1n0bxz7ps8kakhsqqa5g706a-looper-source-0.4.0.0/looper-0.4.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/bvqffv4wczy6x35r3ma025j07cvibi39-looper-source-0.4.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -5761,7 +5817,11 @@
             "source": "/nix/store/16jk0iflkgaqb2rjhyr3394krj9wkxny-mergeful-source-0.3.0.0/mergeful-0.3.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/16jk0iflkgaqb2rjhyr3394krj9wkxny-mergeful-source-0.3.0.0/mergeful-0.3.0.0.tar.gz"
+                    "path": "/nix/store/16jk0iflkgaqb2rjhyr3394krj9wkxny-mergeful-source-0.3.0.0/mergeful-0.3.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/wj0rd1sqciyvn0x2jkzxkygqklcyghz9-mergeful-source-0.3.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -5784,7 +5844,11 @@
             "source": "/nix/store/1qaz6zm6bv2h50yvaf6m2yjylg8c6lnh-mergeful-persistent-source-0.3.0.1/mergeful-persistent-0.3.0.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/1qaz6zm6bv2h50yvaf6m2yjylg8c6lnh-mergeful-persistent-source-0.3.0.1/mergeful-persistent-0.3.0.1.tar.gz"
+                    "path": "/nix/store/1qaz6zm6bv2h50yvaf6m2yjylg8c6lnh-mergeful-persistent-source-0.3.0.1/mergeful-persistent-0.3.0.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/xdd5ihylamvk63lic0bidw67bw4fk3md-mergeful-persistent-source-0.3.0.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -6643,7 +6707,11 @@
             "source": "/nix/store/d3mymbc85bc27cjvz1d5hh7cvn0g0k0d-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/d3mymbc85bc27cjvz1d5hh7cvn0g0k0d-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz"
+                    "path": "/nix/store/d3mymbc85bc27cjvz1d5hh7cvn0g0k0d-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rn17xajy8dmyv4bwmqzk33sbr04yrwqy-opt-env-conf-source-0.17.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8000,7 +8068,11 @@
             "source": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
+                    "path": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/5b77vh0np8gd7bpyzzgarhfz7km0g7cq-safe-coloured-text-source-0.6.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8023,7 +8095,11 @@
             "source": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
+                    "path": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/g6d4z8jdy65x97kz8s9yr87bkkfiddbl-safe-coloured-text-layout-source-0.2.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8046,7 +8122,11 @@
             "source": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
+                    "path": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/iksxx7yj5cpdzqaxxy72c6swyhw1yj6y-safe-coloured-text-terminfo-source-0.3.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8789,7 +8869,11 @@
             "source": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz"
+                    "path": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jiwi2vvcynlgxlspn8v7pylyjxvhbljn-smos-source-0.10.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8812,7 +8896,11 @@
             "source": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz"
+                    "path": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/719wdadzg7ijjzrzwig3xy5hrgf5n5kg-smos-api-source-0.8.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8835,7 +8923,11 @@
             "source": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz"
+                    "path": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/q8j8w18f4wf70pwc6r1sq3yb7y35iypq-smos-archive-source-0.7.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8858,7 +8950,11 @@
             "source": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz"
+                    "path": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/f0nm30z9i7c86n3ial2g8yrjln76phpp-smos-calendar-import-source-0.11.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8881,7 +8977,11 @@
             "source": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz"
+                    "path": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/0zgriqy2ngbgs2159qz7wdih8khqqqfj-smos-cli-source-0.2.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8904,7 +9004,11 @@
             "source": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz"
+                    "path": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/yn0gfgv81b3yglicmsqsnadq7h9k9mz0-smos-client-source-0.6.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8933,7 +9037,11 @@
             "source": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz"
+                    "path": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jnblpfw3zi5g6r40d84rmv9pqdmbk9v5-smos-cursor-source-0.7.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8956,7 +9064,11 @@
             "source": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz"
+                    "path": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/55x47dks80d4incr2clppjzkzpzs896v-smos-data-source-0.7.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -8979,7 +9091,11 @@
             "source": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz"
+                    "path": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/gwkvk1bxcs77y5amn390ngb4dc3n4af6-smos-directory-source-0.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9002,7 +9118,11 @@
             "source": "/nix/store/k7h0243q64gb4a5n35b6aj2n7ygn2jmb-smos-e2e-source-0.8.3/smos-e2e-0.8.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/k7h0243q64gb4a5n35b6aj2n7ygn2jmb-smos-e2e-source-0.8.3/smos-e2e-0.8.3.tar.gz"
+                    "path": "/nix/store/k7h0243q64gb4a5n35b6aj2n7ygn2jmb-smos-e2e-source-0.8.3/smos-e2e-0.8.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rrfsb5vq707p35j5p7990m2r0mw061z3-smos-e2e-source-0.8.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9025,7 +9145,11 @@
             "source": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz"
+                    "path": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/nyq51s1iqaj4xpsnrf6g3v5kj82jrkpk-smos-github-source-0.9.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9048,7 +9172,11 @@
             "source": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz"
+                    "path": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/n2yj59r6i4g2hb4cikbrm1x21sff53q8-smos-jobhunt-source-0.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9071,7 +9199,11 @@
             "source": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz"
+                    "path": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/mh01jnx5v8zl084ggxn6c71pvpdap2cn-smos-notify-source-0.5.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9094,7 +9226,11 @@
             "source": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz"
+                    "path": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/ykmcxvwh1yb8q1i0izyc4zrq5xdjsri9-smos-query-source-0.12.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9117,7 +9253,11 @@
             "source": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz"
+                    "path": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/7sk3hc76xl58041yv6l4pgac3q9bswb5-smos-report-source-0.12.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9140,7 +9280,11 @@
             "source": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz"
+                    "path": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/xpff2ghr52d09fd7lzrbfx82wvwz2pg1-smos-report-cursor-source-0.6.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9163,7 +9307,11 @@
             "source": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz"
+                    "path": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/sc64ydcnpgi1ccsjrma8z5aw85l9fcxi-smos-scheduler-source-0.10.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9186,7 +9334,11 @@
             "source": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz"
+                    "path": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rcgksxkhh5wl642ngnnw7vpll67s094l-smos-server-source-0.15.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9209,7 +9361,11 @@
             "source": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz"
+                    "path": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/h3dpyry37659hl6wvdf6xv5v4ivid802-smos-single-source-0.4.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9232,7 +9388,11 @@
             "source": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz"
+                    "path": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/scas5ciacbvrllndllzic0mmcp888nlk-smos-sync-source-0.8.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9255,7 +9415,11 @@
             "source": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz"
+                    "path": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/v7ck7qba36mrqjzq69nxwapga279064k-smos-web-assets-source-0.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -9278,7 +9442,11 @@
             "source": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz"
+                    "path": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/b4yzrngw5awp8fvv4sc96g24n42mm63y-smos-web-server-source-0.14.4.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11118,7 +11286,11 @@
             "source": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz"
+                    "path": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/slrx0j44wa0m89q2ixxsdys5z36mbmlq-validity-source-0.12.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11141,7 +11313,11 @@
             "source": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz"
+                    "path": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/vf63vs94l7ljs88fwbw7cfjzidanjhix-validity-aeson-source-0.2.0.5.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11164,7 +11340,11 @@
             "source": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz"
+                    "path": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/fqxwa4x5jcm8za05p67pz33z5c14r6rd-validity-bytestring-source-0.4.1.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11187,7 +11367,11 @@
             "source": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz"
+                    "path": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/61vfdjxrxh3l3b30zp2jp8c4x5x3mw8r-validity-containers-source-0.5.0.5.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11210,7 +11394,11 @@
             "source": "/nix/store/qkvz0kw00z1mabxf5y25mb5r69md0b6z-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/qkvz0kw00z1mabxf5y25mb5r69md0b6z-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz"
+                    "path": "/nix/store/qkvz0kw00z1mabxf5y25mb5r69md0b6z-validity-path-source-0.4.0.1/validity-path-0.4.0.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/12w9ks49yf7zsmqjk0syqvvjz74krcri-validity-path-source-0.4.0.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11233,7 +11421,11 @@
             "source": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz"
+                    "path": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/idi47w9n0m6yr30ssf5b4rfsplqg2icl-validity-scientific-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11256,7 +11448,11 @@
             "source": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz"
+                    "path": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jgizf12sxflas3bcni0mzrwfq6bqwhvx-validity-text-source-0.3.1.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11279,7 +11475,11 @@
             "source": "/nix/store/jgi1qy42kidd128d7j77ws9ww6v4b0gg-validity-time-source-0.5.0.0/validity-time-0.5.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/jgi1qy42kidd128d7j77ws9ww6v4b0gg-validity-time-source-0.5.0.0/validity-time-0.5.0.0.tar.gz"
+                    "path": "/nix/store/jgi1qy42kidd128d7j77ws9ww6v4b0gg-validity-time-source-0.5.0.0/validity-time-0.5.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/dllq10n61592180jvpwz6ccadvdrs7g4-validity-time-source-0.5.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11302,7 +11502,11 @@
             "source": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz"
+                    "path": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/vhhbbnls31c7xv5mlzkvgyjsiyzz2a2j-validity-unordered-containers-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11325,7 +11529,11 @@
             "source": "/nix/store/7v0mmvp9pjb4kylxgyf2v9ykra7qwmx5-validity-uuid-source-0.1.0.3/validity-uuid-0.1.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/7v0mmvp9pjb4kylxgyf2v9ykra7qwmx5-validity-uuid-source-0.1.0.3/validity-uuid-0.1.0.3.tar.gz"
+                    "path": "/nix/store/7v0mmvp9pjb4kylxgyf2v9ykra7qwmx5-validity-uuid-source-0.1.0.3/validity-uuid-0.1.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/j79j6dcgqsza9cdbbws2819qzf0qsgfc-validity-uuid-source-0.1.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -11348,7 +11556,11 @@
             "source": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz"
+                    "path": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/dljmqiiiv69v0cc4i5qcl32x6636ad6x-validity-vector-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -12164,7 +12376,11 @@
             "source": "/nix/store/gr0sq0xj7f09n1w9fihc09s9j508s4rd-yesod-autoreload-source-0.0.0.0/yesod-autoreload-0.0.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/gr0sq0xj7f09n1w9fihc09s9j508s4rd-yesod-autoreload-source-0.0.0.0/yesod-autoreload-0.0.0.0.tar.gz"
+                    "path": "/nix/store/gr0sq0xj7f09n1w9fihc09s9j508s4rd-yesod-autoreload-source-0.0.0.0/yesod-autoreload-0.0.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/pdqjk0m16pi71nvcg2s9fjkvmndmgmpi-yesod-autoreload-source-0.0.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -12354,7 +12570,11 @@
             "source": "/nix/store/86as086vq7pvx9m9gi9fdrm1plpmy9zg-yesod-static-remote-source-0.0.0.1/yesod-static-remote-0.0.0.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/86as086vq7pvx9m9gi9fdrm1plpmy9zg-yesod-static-remote-source-0.0.0.1/yesod-static-remote-0.0.0.1.tar.gz"
+                    "path": "/nix/store/86as086vq7pvx9m9gi9fdrm1plpmy9zg-yesod-static-remote-source-0.0.0.1/yesod-static-remote-0.0.0.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/san5qfv7rhnz6s83lzrxal4n2346cc3b-yesod-static-remote-source-0.0.0.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -14563,7 +14783,11 @@
             "source": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz"
+                    "path": "/nix/store/g3baknfl5xs9lvlj9gz34hxz2vrjcc82-smos-source-0.10.2/smos-0.10.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jiwi2vvcynlgxlspn8v7pylyjxvhbljn-smos-source-0.10.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14586,7 +14810,11 @@
             "source": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz"
+                    "path": "/nix/store/3zs6yz24gspdqvzz291gkyridi21n7ik-smos-api-source-0.8.0/smos-api-0.8.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/719wdadzg7ijjzrzwig3xy5hrgf5n5kg-smos-api-source-0.8.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14609,7 +14837,11 @@
             "source": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz"
+                    "path": "/nix/store/lfbpiahabpld1akbh2jhshx8zfk0frdm-smos-archive-source-0.7.1/smos-archive-0.7.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/q8j8w18f4wf70pwc6r1sq3yb7y35iypq-smos-archive-source-0.7.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14632,7 +14864,11 @@
             "source": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz"
+                    "path": "/nix/store/n8iz84fy6w3nqir9l4nyrbbcj5q8x42v-smos-calendar-import-source-0.11.0/smos-calendar-import-0.11.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/f0nm30z9i7c86n3ial2g8yrjln76phpp-smos-calendar-import-source-0.11.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14655,7 +14891,11 @@
             "source": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz"
+                    "path": "/nix/store/j887dcilfl8hrnfqli4s39qmjl0ad21r-smos-cli-source-0.2.1/smos-cli-0.2.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/0zgriqy2ngbgs2159qz7wdih8khqqqfj-smos-cli-source-0.2.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14678,7 +14918,11 @@
             "source": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz"
+                    "path": "/nix/store/zyqk2dn34y46zpdjffbl3rak65cbyj90-smos-client-source-0.6.0/smos-client-0.6.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/yn0gfgv81b3yglicmsqsnadq7h9k9mz0-smos-client-source-0.6.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14707,7 +14951,11 @@
             "source": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz"
+                    "path": "/nix/store/b6wyzrc7x2k5yxi4m2rf7nklf008asgs-smos-cursor-source-0.7.0/smos-cursor-0.7.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jnblpfw3zi5g6r40d84rmv9pqdmbk9v5-smos-cursor-source-0.7.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14730,7 +14978,11 @@
             "source": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz"
+                    "path": "/nix/store/i31ap4pxn13a244669grslh3sf33czd0-smos-data-source-0.7.0/smos-data-0.7.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/55x47dks80d4incr2clppjzkzpzs896v-smos-data-source-0.7.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14753,7 +15005,11 @@
             "source": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz"
+                    "path": "/nix/store/g3r9sbgvnlqys3cibnvlcwd5kc6fyfdr-smos-directory-source-0.2.0/smos-directory-0.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/gwkvk1bxcs77y5amn390ngb4dc3n4af6-smos-directory-source-0.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14776,7 +15032,11 @@
             "source": "/nix/store/djd8fwrij741s35777cb4c59vrnngzkj-smos-docs-site-source-0.0.0/smos-docs-site-0.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/djd8fwrij741s35777cb4c59vrnngzkj-smos-docs-site-source-0.0.0/smos-docs-site-0.0.0.tar.gz"
+                    "path": "/nix/store/djd8fwrij741s35777cb4c59vrnngzkj-smos-docs-site-source-0.0.0/smos-docs-site-0.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/nqmczyzzkz2ajml188i46wn3qb7ggryg-smos-docs-site-source-0.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14799,7 +15059,11 @@
             "source": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz"
+                    "path": "/nix/store/8657kkav8cwgc0hw4ciw5nvz0w2p4w2a-smos-github-source-0.9.0/smos-github-0.9.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/nyq51s1iqaj4xpsnrf6g3v5kj82jrkpk-smos-github-source-0.9.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14822,7 +15086,11 @@
             "source": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz"
+                    "path": "/nix/store/gqps7q2r63ry98655wf2yspplq4hh5md-smos-jobhunt-source-0.2.0/smos-jobhunt-0.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/n2yj59r6i4g2hb4cikbrm1x21sff53q8-smos-jobhunt-source-0.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14845,7 +15113,11 @@
             "source": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz"
+                    "path": "/nix/store/gkhlsrjfrjs60ks2i8abr793wg92v4ha-smos-notify-source-0.5.0/smos-notify-0.5.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/mh01jnx5v8zl084ggxn6c71pvpdap2cn-smos-notify-source-0.5.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14868,7 +15140,11 @@
             "source": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz"
+                    "path": "/nix/store/a9qhbzs7x7hrkrcsj5v5g3b1bm1xaa3h-smos-query-source-0.12.0/smos-query-0.12.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/ykmcxvwh1yb8q1i0izyc4zrq5xdjsri9-smos-query-source-0.12.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14891,7 +15167,11 @@
             "source": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz"
+                    "path": "/nix/store/majflj514qqhspzl652kf40bniyqhjrb-smos-report-source-0.12.1/smos-report-0.12.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/7sk3hc76xl58041yv6l4pgac3q9bswb5-smos-report-source-0.12.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14914,7 +15194,11 @@
             "source": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz"
+                    "path": "/nix/store/405sdp989jg1pc8l3aj8chxv18x30qlv-smos-report-cursor-source-0.6.1/smos-report-cursor-0.6.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/xpff2ghr52d09fd7lzrbfx82wvwz2pg1-smos-report-cursor-source-0.6.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14937,7 +15221,11 @@
             "source": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz"
+                    "path": "/nix/store/lh3m8x69zrwglls3r3ga98y64ywz0p4j-smos-scheduler-source-0.10.1/smos-scheduler-0.10.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/sc64ydcnpgi1ccsjrma8z5aw85l9fcxi-smos-scheduler-source-0.10.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14960,7 +15248,11 @@
             "source": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz"
+                    "path": "/nix/store/7xfphhvjmbcpcbv1p3cy39y30l4xll1n-smos-server-source-0.15.0/smos-server-0.15.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rcgksxkhh5wl642ngnnw7vpll67s094l-smos-server-source-0.15.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -14983,7 +15275,11 @@
             "source": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz"
+                    "path": "/nix/store/60p5h2ki3zmgzxq11kmn8kkpcmqbkjk4-smos-single-source-0.4.0/smos-single-0.4.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/h3dpyry37659hl6wvdf6xv5v4ivid802-smos-single-source-0.4.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -15006,7 +15302,11 @@
             "source": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz"
+                    "path": "/nix/store/0w7w0k9m6ps1ywr89na1nrwcjh6sr0kr-smos-sync-source-0.8.0/smos-sync-0.8.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/scas5ciacbvrllndllzic0mmcp888nlk-smos-sync-source-0.8.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -15029,7 +15329,11 @@
             "source": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz"
+                    "path": "/nix/store/23asz1wjpjzh7am5xpa5q6456bzpf4ah-smos-web-assets-source-0.0.2/smos-web-assets-0.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/v7ck7qba36mrqjzq69nxwapga279064k-smos-web-assets-source-0.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
@@ -15052,7 +15356,11 @@
             "source": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz"
+                    "path": "/nix/store/16ahpsr2h54g1s60ly51nmzp0bzpnyag-smos-web-server-source-0.14.4/smos-web-server-0.14.4.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/b4yzrngw5awp8fvv4sc96g24n42mm63y-smos-web-server-source-0.14.4.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",

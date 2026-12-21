@@ -378,7 +378,11 @@
             "source": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
+                    "path": "/nix/store/vhpd7i83zxqp5b6346mr7gwscijx26i0-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/rsva3r0mya4fzsiqw9p5yh1wdvri85h1-autodocodec-source-0.7.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -402,7 +406,11 @@
             "source": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
+                    "path": "/nix/store/9dl6i9q9azllc690hs7xq4q37xb6qkk9-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/di5kvimwgckhlxy3csp8ca63s3jvklq0-autodocodec-schema-source-0.2.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -426,7 +434,11 @@
             "source": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
+                    "path": "/nix/store/7xa3v5c96jlsn4faksy98kh7jsi1kb2b-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/lgh9vbdhhzwx969bhcwh4xdbviazydvy-autodocodec-yaml-source-0.4.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -2650,7 +2662,11 @@
             "source": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
+                    "path": "/nix/store/hsn02yjpghz9rwrnv9rayky18gqg7x0q-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/5b77vh0np8gd7bpyzzgarhfz7km0g7cq-safe-coloured-text-source-0.6.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -2674,7 +2690,11 @@
             "source": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
+                    "path": "/nix/store/3xk26i457svbz5ibsn0lf745fm4bjwbj-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/g6d4z8jdy65x97kz8s9yr87bkkfiddbl-safe-coloured-text-layout-source-0.2.0.2.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -2698,7 +2718,11 @@
             "source": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
+                    "path": "/nix/store/d0vmla4g9ik7s8xqalgcc2rq2nngyf1z-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/iksxx7yj5cpdzqaxxy72c6swyhw1yj6y-safe-coloured-text-terminfo-source-0.3.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4170,7 +4194,11 @@
             "source": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz"
+                    "path": "/nix/store/g5c64lc4krkgzwbc3l0z387sb79qsr8p-validity-source-0.12.2.0/validity-0.12.2.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/slrx0j44wa0m89q2ixxsdys5z36mbmlq-validity-source-0.12.2.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4194,7 +4222,11 @@
             "source": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz"
+                    "path": "/nix/store/dc4kmlwlg0piy87bdjsvl44yps05aspw-validity-aeson-source-0.2.0.5/validity-aeson-0.2.0.5.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/vf63vs94l7ljs88fwbw7cfjzidanjhix-validity-aeson-source-0.2.0.5.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4218,7 +4250,11 @@
             "source": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz"
+                    "path": "/nix/store/8kpga1if89xfnhqw4zyrj07mv8zwcx68-validity-bytestring-source-0.4.1.1/validity-bytestring-0.4.1.1.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/fqxwa4x5jcm8za05p67pz33z5c14r6rd-validity-bytestring-source-0.4.1.1.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4242,7 +4278,11 @@
             "source": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz"
+                    "path": "/nix/store/l1m7j7f95x4n1qbaxia2q0b2iy78sg7q-validity-containers-source-0.5.0.5/validity-containers-0.5.0.5.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/61vfdjxrxh3l3b30zp2jp8c4x5x3mw8r-validity-containers-source-0.5.0.5.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4266,7 +4306,11 @@
             "source": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz"
+                    "path": "/nix/store/3jlp90hg0h1dn7rc5v02xg1jb9z8f87p-validity-scientific-source-0.2.0.3/validity-scientific-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/idi47w9n0m6yr30ssf5b4rfsplqg2icl-validity-scientific-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4290,7 +4334,11 @@
             "source": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz"
+                    "path": "/nix/store/prd5bmg50ilrvfzfw4yn7ggq58gxrl7d-validity-text-source-0.3.1.3/validity-text-0.3.1.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/jgizf12sxflas3bcni0mzrwfq6bqwhvx-validity-text-source-0.3.1.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4314,7 +4362,11 @@
             "source": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz"
+                    "path": "/nix/store/h3ny1f4pijybrg3d4rdv63g4nabj7683-validity-unordered-containers-source-0.2.0.3/validity-unordered-containers-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/vhhbbnls31c7xv5mlzkvgyjsiyzz2a2j-validity-unordered-containers-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -4338,7 +4390,11 @@
             "source": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz"
+                    "path": "/nix/store/i6mc3ljj12d8wdj9q5s9vspb6pha14nz-validity-vector-source-0.2.0.3/validity-vector-0.2.0.3.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/dljmqiiiv69v0cc4i5qcl32x6636ad6x-validity-vector-source-0.2.0.3.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "static",
@@ -5475,7 +5531,11 @@
             "source": "/nix/store/484zgbkcx5ma85sqj5kjfj7rmyyl09wh-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz",
             "sources": [
                 {
-                    "path": "/nix/store/484zgbkcx5ma85sqj5kjfj7rmyyl09wh-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz"
+                    "path": "/nix/store/484zgbkcx5ma85sqj5kjfj7rmyyl09wh-feedback-source-0.2.0.0/feedback-0.2.0.0.tar.gz",
+                    "within": {
+                        "derivation": "/nix/store/i0k8l5kfss3yrgfnh9hyfm3pbaw3kcyw-feedback-source-0.2.0.0.drv",
+                        "output": "out"
+                    }
                 }
             ],
             "use": "shipped",
