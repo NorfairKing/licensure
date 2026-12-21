@@ -170,9 +170,6 @@
                     "changes-dated",
                     "changed-files",
                     "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
                     "changes-licensed",
@@ -194,7 +191,7 @@
                 "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
                 "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -220,44 +217,6 @@
                 }
             ],
             "version": "2.44"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/9ldwdqrypmh4699j5w2vjgn2893k39ag-oniguruma-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "BSD-2-Clause"
-            ],
-            "name": "oniguruma",
-            "overridden": [
-                {
-                    "reason": "It compiles in st.c, which its author put in the public domain, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/9x37rszxljzra6h1myk1pbnc60lca2z8-onig-6.9.10.tar.gz",
-            "sources": [
-                "/nix/store/9x37rszxljzra6h1myk1pbnc60lca2z8-onig-6.9.10.tar.gz"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "publicDomain"
-                    ],
-                    "name": "The hash table of Peter Moore"
-                }
-            ],
-            "version": "6.9.10"
         },
         {
             "acts": [
@@ -409,6 +368,44 @@
             ],
             "use": "shipped",
             "version": "1.4.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/9ldwdqrypmh4699j5w2vjgn2893k39ag-oniguruma-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "BSD-2-Clause"
+            ],
+            "name": "oniguruma",
+            "overridden": [
+                {
+                    "reason": "It compiles in st.c, which its author put in the public domain, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/9x37rszxljzra6h1myk1pbnc60lca2z8-onig-6.9.10.tar.gz",
+            "sources": [
+                "/nix/store/9x37rszxljzra6h1myk1pbnc60lca2z8-onig-6.9.10.tar.gz"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The hash table of Peter Moore"
+                }
+            ],
+            "version": "6.9.10"
         },
         {
             "acts": [

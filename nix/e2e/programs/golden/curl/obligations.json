@@ -5,734 +5,6 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/wv8xbly1biljgbzmi0736mpyi6jnq8qw-brotli-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "brotli",
-            "overridden": [
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
-            "sources": [
-                "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
-                "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
-            ],
-            "use": "dynamic",
-            "version": "1.2.1"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes",
-                "/nix/store/4md7159snv2zsi9nb39cmgbblg900ph0-glibc-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-2.0-or-later"
-            ],
-            "name": "glibc",
-            "overridden": [
-                {
-                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "changes-dated",
-                    "changed-files",
-                    "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "changes-licensed",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-            "sources": [
-                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
-                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
-                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
-                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
-                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
-                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
-                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
-                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
-                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
-                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "The resolver of BIND",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "The binary64 math of CORE-MATH",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "2.44"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/l99lfn0r9n6nazymzjzq6j6vya50a836-keyutils-changes",
-                "/nix/store/p9dgf3hayl0qpkpxn4ny1wvd5db674n2-keyutils-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-2.1-or-later"
-            ],
-            "name": "keyutils",
-            "overridden": [
-                {
-                    "reason": "Its library, in its lib output, is LGPL; its programs, under the GPL, are in its out output.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "changes-dated",
-                    "changed-files",
-                    "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "changes-licensed",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
-            "sources": [
-                "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
-                "/nix/store/88a62ypvi5xpa3m8znhrl6l7jc307i8r-conf-symlink.patch",
-                "/nix/store/z0sjg5c7g1iqb4x5vyiqcm5n68mb5x5p-0001-Remove-unused-function-after_eq.patch",
-                "/nix/store/p3prlmdjdwlry48i4nmwkxp6qxdi28lm-pkg-config-static.patch",
-                "/nix/store/d1xybymfx4ad0hy6zv97walg9v1dyzn6-raw"
-            ],
-            "use": "dynamic",
-            "version": "1.6.3"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/ak5s8f5ql6x9h9jvxxq8ay3dn53byba8-krb5-changes",
-                "/nix/store/nbpmz2632ybkd7ymcgm94axprzkypc8j-krb5-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "krb5",
-            "overridden": [
-                {
-                    "reason": "Its NOTICE carries the notices of the code of others it holds, but for these, which nixpkgs' build, with its builtin crypto and its own com_err, compiles in.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz",
-            "sources": [
-                "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz",
-                "/nix/store/b534czxcvngzq01nj9vghil90b77nqkw-add-libkrb5support-to-gssrpc-library-dependencies.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "LicenseRef-MIT-SIPB"
-                    ],
-                    "name": "com_err of MIT's SIPB",
-                    "owedTo": {
-                        "users": [
-                            "notice",
-                            "changes-marked"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "Code of Cloudera",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "One-time passwords of NORDUnet and Red Hat",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "LicenseRef-RPI-RC4"
-                    ],
-                    "name": "RC4 of Rensselaer Polytechnic Institute",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "1.22.3"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-3.0-or-later"
-            ],
-            "name": "libidn2",
-            "overridden": [
-                {
-                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
-            "sources": [
-                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "LicenseRef-Costello-Punycode"
-                    ],
-                    "name": "Punycode by Adam M. Costello",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "LGPL-2.1-or-later"
-                    ],
-                    "name": "Gnulib",
-                    "owedTo": {
-                        "users": [
-                            "notice",
-                            "source",
-                            "modification-permitted",
-                            "runtime-notices",
-                            "replaceable",
-                            "no-further-restrictions",
-                            "no-conflicting-obligations",
-                            "build-scripts"
-                        ]
-                    }
-                }
-            ],
-            "version": "2.3.8"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "libpsl",
-            "overridden": [
-                {
-                    "reason": "It compiles in Chromium's lookup, and the Public Suffix List as nixpkgs' publicsuffix-list package holds it.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source",
-            "sources": [
-                "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "The DAFSA lookup of Chromium",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "MPL-2.0"
-                    ],
-                    "name": "The Public Suffix List",
-                    "owedTo": {
-                        "users": [
-                            "notice",
-                            "source",
-                            "no-further-restrictions"
-                        ]
-                    }
-                }
-            ],
-            "version": "0.23.3"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/55h7vw7yj1c1yyfwrs7phnxzzm2dlnaa-libssh2-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "BSD-3-Clause"
-            ],
-            "name": "libssh2",
-            "overridden": [
-                {
-                    "reason": "It compiles in these, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
-            "sources": [
-                "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
-                "/nix/store/m9171q7kn5bbp08hqmhfra41mmn6p5nk-CVE-2026-7598.patch",
-                "/nix/store/1aqykxv6k3r55r25gbgfvmmcc5qzwasi-CVE-2025-15661.patch",
-                "/nix/store/1pd10jmsqkyhsn0r4lcax7njjsbxzziv-CVE-2026-55199.patch",
-                "/nix/store/6rv2i7dl0bbxl3069p61896xi0948643-CVE-2026-55200.patch",
-                "/nix/store/msjfdz91y6lwp3pg1cy90jgyq16m5pig-libssh-unconst-backport.patch",
-                "/nix/store/7fi3q2kal2rljr2l5z701i6dgwr8q6wf-CVE-2026-58050.patch",
-                "/nix/store/6rm8ynmihq2crs4dfj2wy30l312675h2-CVE-2026-58051.patch",
-                "/nix/store/idhhjlhpjagam2r7x1y9kznwgz6wb87a-CVE-2026-66032.patch",
-                "/nix/store/41yjsa29ydagklnqfd17abjzy909facg-CVE-2026-66033.patch",
-                "/nix/store/kg03300p29j5si16b1wfg0lmrmdx5ckz-CVE-2026-66034.patch",
-                "/nix/store/xdffljjmrzdwam0gdn57dl1n7lyv55ik-CVE-2026-66035.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "bcrypt_pbkdf by Ted Unangst",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "BSD-3-Clause"
-                    ],
-                    "name": "Blowfish by Niels Provos",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "chacha20-poly1305 by Damien Miller",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "publicDomain"
-                    ],
-                    "name": "ChaCha by D. J. Bernstein"
-                },
-                {
-                    "licenses": [
-                        "publicDomain"
-                    ],
-                    "name": "Poly1305 by Andrew Moon"
-                }
-            ],
-            "version": "1.11.1"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-3.0-or-later"
-            ],
-            "name": "libunistring",
-            "overridden": [
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
-            "sources": [
-                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
-            ],
-            "use": "dynamic",
-            "version": "1.4.2"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/plrircr0ghklalp5wrbgmfziyvlhcax4-nghttp2-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "nghttp2",
-            "overridden": [
-                {
-                    "reason": "Its library compiles in sfparse, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2",
-            "sources": [
-                "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "1.70.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "nghttp3",
-            "overridden": [
-                {
-                    "reason": "It compiles in sfparse, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2",
-            "sources": [
-                "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "1.19.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "ngtcp2",
-            "overridden": [
-                {
-                    "reason": "It compiles in PCG, and nothing else of other projects: its windowed filter is its own.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2",
-            "sources": [
-                "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "PCG by Melissa O'Neill",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "1.26.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/w5cd56mv1vcr9g1s36zgpjylhp1vl4j6-openssl-changes",
-                "/nix/store/073v8wg52dj9g4m2bwpinq4rrchkchc0-openssl-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "Apache-2.0"
-            ],
-            "name": "openssl",
-            "overridden": [
-                {
-                    "reason": "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "changed-files"
-                ]
-            },
-            "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
-            "sources": [
-                "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
-                "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch",
-                "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
-                "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "SEED of KISA",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "3.5.9"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/qw13kvy34bn6jzyqpfmjhlcsqinad88h-zlib-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "Zlib"
-            ],
-            "name": "zlib",
-            "overridden": [
-                {
-                    "what": "cSources"
-                },
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-            "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
-            ],
-            "use": "dynamic",
-            "version": "1.4"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/r22f756gd369a78bwcncvsphwhsr2x3z-zstd-changes",
-                "/nix/store/pnclvh56blh4133i7kgnjrqbcz8aycav-zstd-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "BSD-3-Clause"
-            ],
-            "name": "zstd",
-            "overridden": [
-                {
-                    "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its dictionary builder compiles in libdivsufsort, and nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/7884f54a7x3xx6qa74w9hw7l7k6jgpnp-source",
-            "sources": [
-                "/nix/store/7884f54a7x3xx6qa74w9hw7l7k6jgpnp-source",
-                "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "libdivsufsort",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "1.6.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
                 "/nix/store/0m5h8dchnqhbgnp4ix902gm07xcp181y-bash-changes",
                 "/nix/store/kffa0b53m1pggqjhqz5ymfn39kyd2d2d-bash-late-changes"
             ],
@@ -787,6 +59,37 @@
             ],
             "use": "shipped",
             "version": "5.3p20"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/wv8xbly1biljgbzmi0736mpyi6jnq8qw-brotli-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "brotli",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
+            "sources": [
+                "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
+                "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
+            ],
+            "use": "shipped",
+            "version": "1.2.1"
         },
         {
             "acts": [
@@ -973,6 +276,610 @@
             "acts": [
                 "release"
             ],
+            "changes": [
+                "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes",
+                "/nix/store/4md7159snv2zsi9nb39cmgbblg900ph0-glibc-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-2.0-or-later"
+            ],
+            "name": "glibc",
+            "overridden": [
+                {
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-dated",
+                    "changed-files",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+            "sources": [
+                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
+                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
+                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
+                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
+                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
+                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
+                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
+                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
+                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The resolver of BIND",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The binary64 math of CORE-MATH",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.44"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/l99lfn0r9n6nazymzjzq6j6vya50a836-keyutils-changes",
+                "/nix/store/p9dgf3hayl0qpkpxn4ny1wvd5db674n2-keyutils-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-2.1-or-later"
+            ],
+            "name": "keyutils",
+            "overridden": [
+                {
+                    "reason": "Its library, in its lib output, is LGPL; its programs, under the GPL, are in its out output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-dated",
+                    "changed-files",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
+            "sources": [
+                "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
+                "/nix/store/88a62ypvi5xpa3m8znhrl6l7jc307i8r-conf-symlink.patch",
+                "/nix/store/z0sjg5c7g1iqb4x5vyiqcm5n68mb5x5p-0001-Remove-unused-function-after_eq.patch",
+                "/nix/store/p3prlmdjdwlry48i4nmwkxp6qxdi28lm-pkg-config-static.patch",
+                "/nix/store/d1xybymfx4ad0hy6zv97walg9v1dyzn6-raw"
+            ],
+            "use": "shipped",
+            "version": "1.6.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/ak5s8f5ql6x9h9jvxxq8ay3dn53byba8-krb5-changes",
+                "/nix/store/nbpmz2632ybkd7ymcgm94axprzkypc8j-krb5-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "krb5",
+            "overridden": [
+                {
+                    "reason": "Its NOTICE carries the notices of the code of others it holds, but for these, which nixpkgs' build, with its builtin crypto and its own com_err, compiles in.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz",
+            "sources": [
+                "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz",
+                "/nix/store/b534czxcvngzq01nj9vghil90b77nqkw-add-libkrb5support-to-gssrpc-library-dependencies.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-MIT-SIPB"
+                    ],
+                    "name": "com_err of MIT's SIPB",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-marked"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "Code of Cloudera",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "One-time passwords of NORDUnet and Red Hat",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-RPI-RC4"
+                    ],
+                    "name": "RC4 of Rensselaer Polytechnic Institute",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.22.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libidn2",
+            "overridden": [
+                {
+                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
+            "sources": [
+                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-Costello-Punycode"
+                    ],
+                    "name": "Punycode by Adam M. Costello",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "Gnulib",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.3.8"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "libpsl",
+            "overridden": [
+                {
+                    "reason": "It compiles in Chromium's lookup, and the Public Suffix List as nixpkgs' publicsuffix-list package holds it.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source",
+            "sources": [
+                "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "The DAFSA lookup of Chromium",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MPL-2.0"
+                    ],
+                    "name": "The Public Suffix List",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions"
+                        ]
+                    }
+                }
+            ],
+            "version": "0.23.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/55h7vw7yj1c1yyfwrs7phnxzzm2dlnaa-libssh2-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "libssh2",
+            "overridden": [
+                {
+                    "reason": "It compiles in these, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
+            "sources": [
+                "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
+                "/nix/store/m9171q7kn5bbp08hqmhfra41mmn6p5nk-CVE-2026-7598.patch",
+                "/nix/store/1aqykxv6k3r55r25gbgfvmmcc5qzwasi-CVE-2025-15661.patch",
+                "/nix/store/1pd10jmsqkyhsn0r4lcax7njjsbxzziv-CVE-2026-55199.patch",
+                "/nix/store/6rv2i7dl0bbxl3069p61896xi0948643-CVE-2026-55200.patch",
+                "/nix/store/msjfdz91y6lwp3pg1cy90jgyq16m5pig-libssh-unconst-backport.patch",
+                "/nix/store/7fi3q2kal2rljr2l5z701i6dgwr8q6wf-CVE-2026-58050.patch",
+                "/nix/store/6rm8ynmihq2crs4dfj2wy30l312675h2-CVE-2026-58051.patch",
+                "/nix/store/idhhjlhpjagam2r7x1y9kznwgz6wb87a-CVE-2026-66032.patch",
+                "/nix/store/41yjsa29ydagklnqfd17abjzy909facg-CVE-2026-66033.patch",
+                "/nix/store/kg03300p29j5si16b1wfg0lmrmdx5ckz-CVE-2026-66034.patch",
+                "/nix/store/xdffljjmrzdwam0gdn57dl1n7lyv55ik-CVE-2026-66035.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "bcrypt_pbkdf by Ted Unangst",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "Blowfish by Niels Provos",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "chacha20-poly1305 by Damien Miller",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "ChaCha by D. J. Bernstein"
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "Poly1305 by Andrew Moon"
+                }
+            ],
+            "version": "1.11.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libunistring",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
+            "sources": [
+                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+            ],
+            "use": "shipped",
+            "version": "1.4.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/plrircr0ghklalp5wrbgmfziyvlhcax4-nghttp2-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "nghttp2",
+            "overridden": [
+                {
+                    "reason": "Its library compiles in sfparse, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2",
+            "sources": [
+                "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.70.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "nghttp3",
+            "overridden": [
+                {
+                    "reason": "It compiles in sfparse, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2",
+            "sources": [
+                "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "sfparse, with the UTF-8 decoder of Björn Höhrmann",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.19.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "ngtcp2",
+            "overridden": [
+                {
+                    "reason": "It compiles in PCG, and nothing else of other projects: its windowed filter is its own.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2",
+            "sources": [
+                "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "PCG by Melissa O'Neill",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.26.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/w5cd56mv1vcr9g1s36zgpjylhp1vl4j6-openssl-changes",
+                "/nix/store/073v8wg52dj9g4m2bwpinq4rrchkchc0-openssl-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "openssl",
+            "overridden": [
+                {
+                    "reason": "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changed-files"
+                ]
+            },
+            "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
+            "sources": [
+                "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
+                "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch",
+                "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
+                "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "SEED of KISA",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "3.5.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
             "form": "source",
             "licenses": [
                 "MPL-2.0"
@@ -1136,6 +1043,7 @@
                 "release"
             ],
             "changes": [
+                "/nix/store/qw13kvy34bn6jzyqpfmjhlcsqinad88h-zlib-changes",
                 "/nix/store/kv7wr58aiq0ksf0zvi9na0fvkvrkqswx-zlib-changes"
             ],
             "form": "object",
@@ -1159,6 +1067,55 @@
             ],
             "use": "shipped",
             "version": "1.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/r22f756gd369a78bwcncvsphwhsr2x3z-zstd-changes",
+                "/nix/store/pnclvh56blh4133i7kgnjrqbcz8aycav-zstd-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "zstd",
+            "overridden": [
+                {
+                    "reason": "zstd is BSD-3-Clause or GPL-2.0-only, at the recipient's choice.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its dictionary builder compiles in libdivsufsort, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/7884f54a7x3xx6qa74w9hw7l7k6jgpnp-source",
+            "sources": [
+                "/nix/store/7884f54a7x3xx6qa74w9hw7l7k6jgpnp-source",
+                "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libdivsufsort",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.6.0"
         }
     ]
 }

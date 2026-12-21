@@ -132,9 +132,6 @@
                     "changes-dated",
                     "changed-files",
                     "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
                     "changes-licensed",
@@ -156,7 +153,7 @@
                 "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
                 "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -182,35 +179,6 @@
                 }
             ],
             "version": "2.44"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/qw13kvy34bn6jzyqpfmjhlcsqinad88h-zlib-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "Zlib"
-            ],
-            "name": "zlib",
-            "overridden": [
-                {
-                    "what": "cSources"
-                },
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-            "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
-            ],
-            "use": "dynamic",
-            "version": "1.4"
         },
         {
             "acts": [
@@ -472,6 +440,7 @@
                 "release"
             ],
             "changes": [
+                "/nix/store/qw13kvy34bn6jzyqpfmjhlcsqinad88h-zlib-changes",
                 "/nix/store/kv7wr58aiq0ksf0zvi9na0fvkvrkqswx-zlib-changes"
             ],
             "form": "object",

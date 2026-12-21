@@ -1,5 +1,8 @@
 {
-    "dynamic": [
+    "dynamic": [],
+    "embedded": [],
+    "served": [],
+    "shipped": [
         {
             "changes": {
                 "date": "2026-12-08",
@@ -267,11 +270,7 @@
                 }
             ],
             "version": "2.44"
-        }
-    ],
-    "embedded": [],
-    "served": [],
-    "shipped": [
+        },
         {
             "licenses": [
                 "LGPL-3.0-or-later"

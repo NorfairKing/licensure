@@ -132,9 +132,6 @@
                     "changes-dated",
                     "changed-files",
                     "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
                     "no-further-restrictions",
                     "no-conflicting-obligations",
                     "changes-licensed",
@@ -156,7 +153,7 @@
                 "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
                 "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
             ],
-            "use": "dynamic",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [

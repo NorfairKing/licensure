@@ -308,7 +308,6 @@ let
     };
     ripgrep = accepted {
       packages = [ pkgs.ripgrep ];
-      declared = { inherit eligibleCompilation; };
       parts = {
         bstr = {
           notice = {

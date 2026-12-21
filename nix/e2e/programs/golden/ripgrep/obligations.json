@@ -4,6 +4,200 @@
             "acts": [
                 "release"
             ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "rustc",
+            "overridden": [
+                {
+                    "reason": "Rust is MIT or Apache-2.0, at the recipient's choice, which nixpkgs lists as if both applied.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "cargo metadata over library/ of its source, for x86_64-unknown-linux-gnu with the backtrace feature its bootstrap builds std with, finds that std compiles in these crates beside its own; std also compiles in backtrace-rs, stdarch and portable-simd, and compiler_builtins the math of libm, by path. Of the licenses each leaves a choice of, the one listed is the one that asks least.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "Its standard library is compiled into every program it builds.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
+            "sources": [
+                "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "backtrace-rs",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "stdarch",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "portable-simd",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT",
+                        "Apache-2.0 WITH LLVM-exception"
+                    ],
+                    "name": "compiler-builtins",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libm",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "addr2line",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "0BSD"
+                    ],
+                    "name": "adler2"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "cfg-if",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "foldhash"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "gimli",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "hashbrown",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libc",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "Unlicense"
+                    ],
+                    "name": "memchr"
+                },
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "miniz_oxide"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "object",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "rustc-demangle",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.99.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
             "chosenFrom": {
                 "or": [
                     "Unlicense",
@@ -19,7 +213,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.1.4"
         },
         {
@@ -46,7 +240,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.103"
         },
         {
@@ -73,7 +267,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.13.0"
         },
         {
@@ -100,7 +294,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.4"
         },
         {
@@ -127,7 +321,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.8.7"
         },
         {
@@ -154,7 +348,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.9.20"
         },
         {
@@ -181,7 +375,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.8.22"
         },
         {
@@ -214,7 +408,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.8.35"
         },
         {
@@ -241,8 +435,207 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.1.7"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/bvvmjkdaw8wghc8mglhfm25zmr57fhg5-gcc-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "gcc",
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-marked",
+                    "changes-dated",
+                    "source",
+                    "runtime-notices",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+            "sources": [
+                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
+                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
+                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
+                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
+                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
+                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
+                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu"
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database"
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "runtime-notices",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "16.2.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes",
+                "/nix/store/4md7159snv2zsi9nb39cmgbblg900ph0-glibc-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-2.0-or-later"
+            ],
+            "name": "glibc",
+            "overridden": [
+                {
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-dated",
+                    "changed-files",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+            "sources": [
+                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
+                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
+                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
+                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
+                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
+                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
+                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
+                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
+                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The resolver of BIND",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The binary64 math of CORE-MATH",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.44"
         },
         {
             "acts": [
@@ -268,7 +661,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.18"
         },
         {
@@ -289,7 +682,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.3.2"
         },
         {
@@ -316,8 +709,102 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.2.186"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libidn2",
+            "overridden": [
+                {
+                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
+            "sources": [
+                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-Costello-Punycode"
+                    ],
+                    "name": "Punycode by Adam M. Costello",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "Gnulib",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.3.8"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libunistring",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
+            "sources": [
+                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+            ],
+            "use": "shipped",
+            "version": "1.4.2"
         },
         {
             "acts": [
@@ -343,7 +830,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.4.33"
         },
         {
@@ -365,7 +852,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "2.8.3"
         },
         {
@@ -392,7 +879,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.9.11"
         },
         {
@@ -414,8 +901,51 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.2.11"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/wm5h05f8r8p6j7h4ndnjb8vaa74ac702-pcre2-late-changes"
+            ],
+            "form": "object",
+            "licenses": [
+                "BSD-3-Clause"
+            ],
+            "name": "pcre2",
+            "overridden": [
+                {
+                    "reason": "nixpkgs builds it with its JIT, which compiles in sljit, and it holds nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2",
+            "sources": [
+                "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2"
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "sljit",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "10.49"
         },
         {
             "acts": [
@@ -442,7 +972,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.2.10"
         },
         {
@@ -469,7 +999,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.4.15"
         },
         {
@@ -496,8 +1026,34 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.8.11"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "Unlicense"
+            ],
+            "name": "ripgrep",
+            "overridden": [
+                {
+                    "reason": "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its workspace holds only crates of its own; those it depends on are crates of their own.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source",
+            "sources": [
+                "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source"
+            ],
+            "use": "shipped",
+            "version": "15.2.0"
         },
         {
             "acts": [
@@ -538,7 +1094,7 @@
                 "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
                 "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
             ],
-            "use": "static",
+            "use": "shipped",
             "vendored": [
                 {
                     "licenses": [
@@ -720,7 +1276,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.6"
         },
         {
@@ -747,7 +1303,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.228"
         },
         {
@@ -774,7 +1330,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.228"
         },
         {
@@ -801,7 +1357,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.0.150"
         },
         {
@@ -823,7 +1379,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "1.4.1"
         },
         {
@@ -844,7 +1400,7 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "0.16.2"
         },
         {
@@ -866,375 +1422,8 @@
             "sources": [
                 "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0"
             ],
-            "use": "static",
+            "use": "shipped",
             "version": "2.5.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "MIT"
-            ],
-            "name": "zmij",
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23",
-            "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23"
-            ],
-            "use": "static",
-            "version": "1.0.23"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/bvvmjkdaw8wghc8mglhfm25zmr57fhg5-gcc-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "GPL-3.0-or-later WITH GCC-exception-3.1"
-            ],
-            "name": "gcc",
-            "overridden": [
-                {
-                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
-                    "what": "vendored"
-                },
-                {
-                    "reason": "libgcc and its start files are compiled into every program it compiles.",
-                    "what": "use"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "eligible-compilation"
-                ]
-            },
-            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-            "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "fast_float",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "BSL-1.0"
-                    ],
-                    "name": "Ryu"
-                },
-                {
-                    "licenses": [
-                        "LicenseRef-HP-SGI-STL"
-                    ],
-                    "name": "The STL of HP and SGI",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "publicDomain"
-                    ],
-                    "name": "The tz database"
-                },
-                {
-                    "licenses": [
-                        "GPL-2.0-or-later WITH GCC-exception-2.0"
-                    ],
-                    "name": "cp-demangle from libiberty",
-                    "owedTo": {
-                        "users": [
-                            "changes-dated",
-                            "changed-files",
-                            "changes-licensed"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
-                    ],
-                    "name": "soft-fp from the GNU C Library",
-                    "owedTo": {
-                        "users": [
-                            "changes-dated",
-                            "changed-files",
-                            "changes-licensed"
-                        ]
-                    }
-                }
-            ],
-            "version": "16.2.0"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes",
-                "/nix/store/4md7159snv2zsi9nb39cmgbblg900ph0-glibc-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-2.0-or-later"
-            ],
-            "name": "glibc",
-            "overridden": [
-                {
-                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "changes-dated",
-                    "changed-files",
-                    "source",
-                    "modification-permitted",
-                    "runtime-notices",
-                    "replaceable",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "changes-licensed",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-            "sources": [
-                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
-                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
-                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
-                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
-                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
-                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
-                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
-                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
-                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
-                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "ISC"
-                    ],
-                    "name": "The resolver of BIND",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "MIT"
-                    ],
-                    "name": "The binary64 math of CORE-MATH",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "2.44"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "changes": [
-                "/nix/store/wm5h05f8r8p6j7h4ndnjb8vaa74ac702-pcre2-late-changes"
-            ],
-            "form": "object",
-            "licenses": [
-                "BSD-3-Clause"
-            ],
-            "name": "pcre2",
-            "overridden": [
-                {
-                    "reason": "nixpkgs builds it with its JIT, which compiles in sljit, and it holds nothing else of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice"
-                ]
-            },
-            "source": "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2",
-            "sources": [
-                "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2"
-            ],
-            "use": "dynamic",
-            "vendored": [
-                {
-                    "licenses": [
-                        "BSD-2-Clause"
-                    ],
-                    "name": "sljit",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                }
-            ],
-            "version": "10.49"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-3.0-or-later"
-            ],
-            "name": "libidn2",
-            "overridden": [
-                {
-                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "source",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
-            "sources": [
-                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
-            ],
-            "use": "shipped",
-            "vendored": [
-                {
-                    "licenses": [
-                        "LicenseRef-Costello-Punycode"
-                    ],
-                    "name": "Punycode by Adam M. Costello",
-                    "owedTo": {
-                        "users": [
-                            "notice"
-                        ]
-                    }
-                },
-                {
-                    "licenses": [
-                        "LGPL-2.1-or-later"
-                    ],
-                    "name": "Gnulib",
-                    "owedTo": {
-                        "users": [
-                            "notice",
-                            "source",
-                            "no-further-restrictions",
-                            "no-conflicting-obligations",
-                            "build-scripts"
-                        ]
-                    }
-                }
-            ],
-            "version": "2.3.8"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "LGPL-3.0-or-later"
-            ],
-            "name": "libunistring",
-            "overridden": [
-                {
-                    "reason": "Its source holds no code of other projects.",
-                    "what": "vendored"
-                }
-            ],
-            "owedTo": {
-                "users": [
-                    "notice",
-                    "source",
-                    "no-further-restrictions",
-                    "no-conflicting-obligations",
-                    "build-scripts"
-                ]
-            },
-            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
-            "sources": [
-                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
-            ],
-            "use": "shipped",
-            "version": "1.4.2"
-        },
-        {
-            "acts": [
-                "release"
-            ],
-            "form": "object",
-            "licenses": [
-                "Unlicense"
-            ],
-            "name": "ripgrep",
-            "overridden": [
-                {
-                    "reason": "It is under the Unlicense or MIT, at the recipient's choice, which nixpkgs lists as if both applied.",
-                    "what": "licenses"
-                },
-                {
-                    "reason": "Its workspace holds only crates of its own; those it depends on are crates of their own.",
-                    "what": "vendored"
-                }
-            ],
-            "source": "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source",
-            "sources": [
-                "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source"
-            ],
-            "use": "shipped",
-            "version": "15.2.0"
         },
         {
             "acts": [
@@ -1391,6 +1580,27 @@
             ],
             "use": "shipped",
             "version": "1.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "zmij",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23",
+            "sources": [
+                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23"
+            ],
+            "use": "shipped",
+            "version": "1.0.23"
         }
     ]
 }
