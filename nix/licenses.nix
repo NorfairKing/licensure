@@ -218,6 +218,8 @@
   #   nixpkgs = { revision; path; }, where hash is in SRI form, such as
   #   sha256-..., and it and subpath, the directory of what is fetched that
   #   is the source, may be left out.
+  #   pkgs.licensure.lib.originOfFlakeInput says it of a flake input, or a
+  #   directory of one, as nix/lib.nix documents.
   # - vendored: what code of other projects it holds, as code, and how that
   #   was found; each code says where its notice is, as noticeFiles,
   #   licenseFiles, spdxTexts, texts or inPartLicenseFiles, and may give its
@@ -260,6 +262,8 @@
   # An act that runs a service gives those it is for copies of what it serves
   # them, but not of what is embedded.
   # A store path named for one, by its name and version, is taken to be it.
+  # pkgs.licensure.lib.npmPart writes the entry of one that is a package of
+  # npm, as nix/lib.nix documents.
 , extraParts ? { }
   # Libraries that are needed from outside the search path of the dynamic
   # loader, because the system provides them, by soname, each with why.
