@@ -37,6 +37,8 @@ library:
   - Cabal-syntax
   - aeson
   - autodocodec
+  - base16-bytestring
+  - base64-bytestring
   - bytestring
   - containers
   - licensure-store

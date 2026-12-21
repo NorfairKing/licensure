@@ -73,6 +73,38 @@ let
   };
   fetchedLicenses = fulfilOf { obligations = fetchedObligations; };
 
+  # The tool, from a directory of a tree fetched as fetchzip fetches one, with
+  # its attributes structured as fetchurl's are, and from a directory of a
+  # revision of a git repository as fetchgit fetches one, as a package of a
+  # repository that holds several is built from its directory there.
+  # Each copies the source of the nested tool rather than fetching it, so
+  # that no check needs the network.
+  fetchedTreeOf = name: attrs: pkgs.runCommand name
+    ({
+      outputHashMode = "recursive";
+      outputHash = "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw=";
+    } // attrs) "cp -r ${./fixtures/nested-tool} $out";
+  subpathTools = [
+    (tool.overrideAttrs {
+      pname = "fetched-subpath-tool";
+      src = "${fetchedTreeOf "fetched-tree" { __structuredAttrs = true; urls = [ "https://example.org/fetched-tree-3.0.tar.gz" ]; }}/sub";
+    })
+    (tool.overrideAttrs {
+      pname = "git-subpath-tool";
+      src = "${fetchedTreeOf "git-tree" { url = "https://example.org/tree.git"; rev = "v3.0"; leaveDotGit = false; }}/sub";
+    })
+  ];
+  subpathOriginsLicenses = fulfilOf {
+    obligations = obligationsOf {
+      packages = subpathTools;
+      extraRoots = [ ];
+      without = [ "libstatic" "libdynamic" "tool" ];
+      # Nothing given loads a library under the LGPL.
+      policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+      parts = lib.genAttrs [ "fetched-subpath-tool" "git-subpath-tool" ] (_: fixturePart);
+    };
+  };
+
   # A program under the AGPL, changed by its build or not, for a NixOS system
   # to run as a network service.
   agplService = changed: tool.overrideAttrs (old: {
@@ -975,6 +1007,9 @@ let
     "pointed-sources/obligations.json" = fetchedObligations;
     "pointed-sources/licenses.json" = fetchedLicenses;
     "pointed-sources/closure" = "${pkgs.closureInfo { rootPaths = [ fetchedLicenses ]; }}/store-paths";
+    # A source that is a directory of what was fetched can be fetched where
+    # that was, from that directory.
+    "pointed-sources/subpaths.json" = subpathOriginsLicenses;
     # What the program a wrapper script runs loads and compiles in is found as
     # though that program were distributed, because it is shipped, and is
     # ours.

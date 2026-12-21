@@ -31,6 +31,7 @@ import Licensure (ActName (..), ChangesDate, textKeysCodec)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath, StoreSource)
 import Licensure.Name (Version)
+import Licensure.Source (SourceUrl)
 import Licensure.SourcePath (SourcePath)
 import Path
 
@@ -50,7 +51,10 @@ data Fulfilments = Fulfilments
     fulfilmentsKnown :: !(Map Text Fulfilment),
     -- | The date by which every change made to a part before it was built was
     -- made, which some licenses ask for, where it is known.
-    fulfilmentsModificationDate :: !(Maybe ChangesDate)
+    fulfilmentsModificationDate :: !(Maybe ChangesDate),
+    -- | The URLs of every mirror that a mirror:// URL can name, by the name
+    -- it names it by, as nixpkgs' fetchurl knows them.
+    fulfilmentsMirrors :: !(Map Text [SourceUrl])
   }
   deriving (Show, Eq, Generic)
 
@@ -72,6 +76,7 @@ fulfilmentsCodec =
       <*> optionalFieldWithOmittedDefaultWith "acts" (textKeysCodec ActName unActName codec) mempty "By act name, then by part name" .= fulfilmentsActs
       <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
       <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
+      <*> optionalFieldWithOmittedDefault "mirrors" mempty "The URLs of every mirror a mirror:// URL can name, by its name" .= fulfilmentsMirrors
 
 absDirCodec :: JSONCodec (Path Abs Dir)
 absDirCodec = bimapCodec (\s -> maybe (Left (unwords ["Not an absolute directory:", s])) Right (parseAbsDir s)) fromAbsDir stringCodec

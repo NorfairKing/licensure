@@ -133,6 +133,9 @@ extra-source-files:
     test_resources/obligations-override/invalid-error/notice-owed.txt
     test_resources/obligations-override/invalid/notice-owed.json
     test_resources/obligations/example.json
+    test_resources/origin/built.drv
+    test_resources/origin/fetchgit.drv
+    test_resources/origin/fetchzip.drv
     test_resources/overridden-what.txt
     test_resources/owe-problems.txt
     test_resources/package/nixpkgs-spdx-expression.json
@@ -397,6 +400,7 @@ test-suite licensure-test
       Licensure.ObligationSpec
       Licensure.ObligationsSpec
       Licensure.OptParseSpec
+      Licensure.OriginSpec
       Licensure.OweSpec
       Licensure.PolicySpec
       Licensure.RecordsSpec

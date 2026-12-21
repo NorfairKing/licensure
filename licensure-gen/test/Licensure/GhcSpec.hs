@@ -115,7 +115,7 @@ spec = do
                 packageLicenses = [ExpressionLeaf LicenseNameBSD3Clause],
                 packageSource = Just (StorePath (mconcat ["/nix/store/h-boot/sources/", uid])),
                 packageSourceSubdir = Nothing,
-                packageSources = [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing],
+                packageSources = [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing],
                 packageChanges = [],
                 packageOutputs = [],
                 packageLinksAgainst = links,
@@ -133,7 +133,7 @@ spec = do
       let boot =
             Boot
               { bootGhc = "/drv/ghc",
-                bootSources = [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing],
+                bootSources = [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing],
                 bootChanges = Map.singleton "base" (StorePath "/nix/store/h-boot/changes/base"),
                 bootUnits =
                   [ unit "ghc" ["base"] [] UnitCodeHaskell,

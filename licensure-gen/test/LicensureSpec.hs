@@ -10,6 +10,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
+import Licensure.SourcePath (SourcePath (..))
 import Path
 import Path.IO (makeAbsolute)
 import Test.Syd
@@ -32,6 +33,51 @@ spec = do
                     partVendored = [],
                     partChanges = Nothing,
                     partSources = []
+                  },
+                Part
+                  { partName = "amazonka-core",
+                    partVersion = "2.0",
+                    partLicenses = [LicenseNameMPL2],
+                    partText = Just "Copyright (c) 2013-2023 Brendan Hay",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources =
+                      [ Source
+                          { sourceName = "source/lib/amazonka-core",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginFetched
+                                    Fetched
+                                      { fetchedUrls = SourceUrl "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz" :| [],
+                                        fetchedHash = Just (SourceHash "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE="),
+                                        fetchedSubpath = Just (SourcePath "lib/amazonka-core")
+                                      }
+                                )
+                          }
+                      ]
+                  },
+                Part
+                  { partName = "amazonka-s3",
+                    partVersion = "2.0",
+                    partLicenses = [LicenseNameMPL2],
+                    partText = Just "Copyright (c) 2013-2023 Brendan Hay",
+                    partVendored = [],
+                    partChanges = Nothing,
+                    partSources =
+                      [ Source
+                          { sourceName = "source/lib/services/amazonka-s3",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginGit
+                                    GitCheckout
+                                      { gitCheckoutRepository = SourceUrl "https://github.com/brendanhay/amazonka.git",
+                                        gitCheckoutRevision = Revision "2.0",
+                                        gitCheckoutHash = Nothing,
+                                        gitCheckoutSubpath = Just (SourcePath "lib/services/amazonka-s3")
+                                      }
+                                )
+                          }
+                      ]
                   },
                 Part
                   { partName = "libyaml-clib",
@@ -72,7 +118,8 @@ spec = do
                                 ( SourceOriginFetched
                                     Fetched
                                       { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| [SourceUrl "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"],
-                                        fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")
+                                        fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ="),
+                                        fetchedSubpath = Nothing
                                       }
                                 )
                           },
@@ -117,7 +164,8 @@ spec = do
                                 ( SourceOriginFetched
                                     Fetched
                                       { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz" :| [],
-                                        fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo=")
+                                        fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo="),
+                                        fetchedSubpath = Nothing
                                       }
                                 )
                           },
@@ -128,7 +176,8 @@ spec = do
                                 ( SourceOriginFetched
                                     Fetched
                                       { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001" :| [],
-                                        fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8=")
+                                        fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8="),
+                                        fetchedSubpath = Nothing
                                       }
                                 )
                           }
@@ -157,7 +206,8 @@ spec = do
                                     GitCheckout
                                       { gitCheckoutRepository = SourceUrl "https://github.com/Perl/perl5.git",
                                         gitCheckoutRevision = Revision "v5.40.0",
-                                        gitCheckoutHash = Just (SourceHash "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU=")
+                                        gitCheckoutHash = Just (SourceHash "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU="),
+                                        gitCheckoutSubpath = Nothing
                                       }
                                 )
                           }
@@ -185,7 +235,8 @@ spec = do
                                 ( SourceOriginFetched
                                     Fetched
                                       { fetchedUrls = SourceUrl "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz" :| [],
-                                        fetchedHash = Nothing
+                                        fetchedHash = Nothing,
+                                        fetchedSubpath = Nothing
                                       }
                                 )
                           },

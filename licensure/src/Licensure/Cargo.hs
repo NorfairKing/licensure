@@ -228,7 +228,7 @@ crateOf rustKey kind crate =
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),
       packageSource = metadataPackageSource crate,
       packageSourceSubdir = Nothing,
-      packageSources = [StoreSource source (crateOrigin crate) | source <- maybeToList (metadataPackageSource crate)],
+      packageSources = [StoreSource source (crateOrigin crate) Nothing | source <- maybeToList (metadataPackageSource crate)],
       packageChanges = maybeToList (metadataPackageChanges crate),
       packageOutputs = [],
       packageLinksAgainst = [],
@@ -267,7 +267,8 @@ crateOrigin crate =
                             GitCheckout
                               { gitCheckoutRepository = SourceUrl (Text.takeWhile (/= '?') repository),
                                 gitCheckoutRevision = Revision commit,
-                                gitCheckoutHash = Nothing
+                                gitCheckoutHash = Nothing,
+                                gitCheckoutSubpath = Nothing
                               }
                         )
                 _ -> Nothing
@@ -277,7 +278,8 @@ crateOrigin crate =
                 ( SourceOriginFetched
                     Fetched
                       { fetchedUrls = SourceUrl (Text.concat ["https://static.crates.io/crates/", name, "/", name, "-", version, ".crate"]) :| [],
-                        fetchedHash = Nothing
+                        fetchedHash = Nothing,
+                        fetchedSubpath = Nothing
                       }
                 )
           | otherwise -> Nothing

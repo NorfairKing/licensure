@@ -14,6 +14,7 @@ module Licensure.Manifest
     actsProblems,
     StorePath (..),
     StoreSource (..),
+    Within (..),
     Package (..),
     packageBuiltSource,
     Linkage (..),
@@ -366,7 +367,10 @@ packageBuiltSource package = do
 -- licenses page points at.
 data StoreSource = StoreSource
   { storeSourcePath :: !StorePath,
-    storeSourceOrigin :: !(Maybe SourceOrigin)
+    storeSourceOrigin :: !(Maybe SourceOrigin),
+    -- | Where nothing says where it can be fetched from, the output of a
+    -- derivation it is, or is inside, which may.
+    storeSourceWithin :: !(Maybe Within)
   }
   deriving (Show, Eq, Ord, Generic)
 
@@ -384,6 +388,33 @@ storeSourceCodec =
     StoreSource
       <$> requiredField "path" "Its store path" .= storeSourcePath
       <*> optionalFieldOrNull "origin" "Where it can be fetched from, where that is known" .= storeSourceOrigin
+      <*> optionalFieldOrNull "within" "The output of a derivation it is, or is inside, where nothing else says where it can be fetched from" .= storeSourceWithin
+
+-- | The output of a derivation that a source is, or is a directory of, as the
+-- context of the string that names the source tells it.
+-- The second stage reads where that can be fetched from in its .drv file,
+-- which evaluation cannot, as a flake evaluates purely.
+data Within = Within
+  { -- | The path of its .drv file.
+    withinDerivation :: !StorePath,
+    withinOutput :: !Text
+  }
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity Within
+
+instance HasCodec Within where
+  codec = withinCodec
+
+-- [check:ref ManifestFormat]
+-- [check:ref GoldenManifestJson]
+{-# ANN withinCodec ("DisableMutations" :: String) #-}
+withinCodec :: JSONCodec Within
+withinCodec =
+  object "Within" $
+    Within
+      <$> requiredField "derivation" "The path of the .drv file of the derivation" .= withinDerivation
+      <*> requiredField "output" "The name of the output" .= withinOutput
 
 data Linkage = LinkageLinkedIn | LinkageNone
   deriving (Show, Eq, Generic)

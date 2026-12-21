@@ -544,6 +544,7 @@ spec = do
               Fulfilments
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsModificationDate = Nothing,
+                  fulfilmentsMirrors = Map.empty,
                   fulfilmentsActs = Map.empty,
                   fulfilmentsParts =
                     Map.fromList
@@ -613,7 +614,8 @@ spec = do
                             changesRecordSourceSubdir = Nothing
                           },
                       recordedChangesDiffs = ["a diff", "b diff"]
-                    }
+                    },
+              fulfilInputsOrigins = Map.empty
             }
 
       it "reads each source that is a directory inside a store path from an entry of its own, though another of the same name is inside another store path" $ \tmp -> do
@@ -649,6 +651,7 @@ spec = do
               Fulfilments
                 { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
                   fulfilmentsModificationDate = Nothing,
+                  fulfilmentsMirrors = Map.empty,
                   fulfilmentsActs = Map.empty,
                   fulfilmentsParts = Map.empty,
                   fulfilmentsKnown = Map.empty
@@ -670,8 +673,76 @@ spec = do
                   ],
               fulfilInputsSpdxTexts = Map.empty,
               fulfilInputsTexts = Map.empty,
-              fulfilInputsChanges = Map.empty
+              fulfilInputsChanges = Map.empty,
+              fulfilInputsOrigins = Map.empty
             }
+
+      it "reads where each source inside the output of a derivation, of a part or that a fulfilment gives, can be fetched from in the .drv file of that derivation, where nothing else says, with every mirror it names" $ \tmp -> do
+        let fetching = tmp </> [relfile|h-source.drv|]
+        let built = tmp </> [relfile|h-built.drv|]
+        SB.readFile "test_resources/origin/fetchzip.drv" >>= SB.writeFile (fromAbsFile fetching)
+        SB.readFile "test_resources/origin/built.drv" >>= SB.writeFile (fromAbsFile built)
+        let within :: Path Abs File -> Maybe Within
+            within drv = Just (Within (StorePath (Text.pack (fromAbsFile drv))) "out")
+        let known = SourceOriginFetched (Fetched (SourceUrl "https://example.org/known.tar.gz" :| []) Nothing Nothing)
+        let part :: Text -> [StoreSource] -> OwedPart
+            part name sources =
+              OwedPart
+                { owedPartName = PartName name,
+                  owedPartActs = ["release"],
+                  owedPartVersion = "1",
+                  owedPartUse = SectionStatic,
+                  owedPartForm = FormObject,
+                  owedPartLicenses = [LicenseNameGPL3Only],
+                  owedPartChosenFrom = Nothing,
+                  owedPartSource = Nothing,
+                  owedPartSources = sources,
+                  owedPartOwedTo = Map.singleton "recipients" [ObligationSourced SourcedSource],
+                  owedPartChanges = [],
+                  owedPartVendored = [],
+                  owedPartLaterVersions = [],
+                  owedPartOverridden = []
+                }
+        let fulfilments =
+              Fulfilments
+                { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
+                  fulfilmentsModificationDate = Nothing,
+                  fulfilmentsMirrors = Map.singleton "hackage" [SourceUrl "https://hackage.haskell.org/package/"],
+                  fulfilmentsActs = Map.singleton "release" (Map.singleton "given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/given") Nothing (within fetching)]) "It is built from this.")}),
+                  fulfilmentsParts = Map.empty,
+                  fulfilmentsKnown = Map.singleton "known-given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/known") Nothing (within fetching)]) "It is built from this.")}
+                }
+        inputs <-
+          gatherFulfilInputs
+            ( Obligations
+                [ part "inside" [StoreSource (StorePath "/nix/store/h-source/lib/inside") Nothing (within fetching)],
+                  part "known" [StoreSource (StorePath "/nix/store/h-source/lib/known") (Just known) (within fetching)],
+                  part "built" [StoreSource (StorePath "/nix/store/h-built/sub") Nothing (within built)]
+                ]
+            )
+            fulfilments
+            (tmp </> [reldir|sources|])
+        let fetchedFrom :: Text -> SourceOrigin
+            fetchedFrom subpath =
+              SourceOriginFetched
+                Fetched
+                  { fetchedUrls = SourceUrl "https://hackage.haskell.org/package/tree-1.0.tar.gz" :| [SourceUrl "https://example.org/tree-1.0.tar.gz"],
+                    fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
+                    fetchedSubpath = Just (SourcePath subpath)
+                  }
+        fulfilInputsOrigins inputs
+          `shouldBe` Map.fromList
+            [ (StorePath "/nix/store/h-source/given", fetchedFrom "given"),
+              (StorePath "/nix/store/h-source/known", fetchedFrom "known"),
+              (StorePath "/nix/store/h-source/lib/inside", fetchedFrom "lib/inside")
+            ]
+
+      it "refuses a source inside the output of a derivation whose .drv file it cannot read as one" $ \tmp -> do
+        let unreadable = tmp </> [relfile|h-unreadable.drv|]
+        SB.writeFile (fromAbsFile unreadable) "Derive(["
+        let source = StoreSource (StorePath "/nix/store/h-unreadable/sub") Nothing (Just (Within (StorePath (Text.pack (fromAbsFile unreadable))) "out"))
+        gatherFulfilInputs (Obligations []) emptyFulfilments {fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [source]) "It is built from this.")}} (tmp </> [reldir|sources|])
+          `shouldThrow` (== LicensureFailureNotADerivation (StorePath (Text.pack (fromAbsFile unreadable))))
 
     describe "tracedStorePaths" $
       it "traces our files and the outputs of what is ours and of what an act gives, and of nothing else" $ \_ ->
@@ -1337,7 +1408,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing)))],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1360,7 +1431,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing)))],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
@@ -1510,7 +1581,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing)))],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1533,7 +1604,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing)))],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
@@ -1632,7 +1703,7 @@ spec = do
                     [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
                       HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
                     ],
-                  manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing]]
+                  manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing]]
                 }
         let closureFile = tmp </> [relfile|closure|]
         SB.writeFile (fromAbsFile closureFile) (TE.encodeUtf8 (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
@@ -1653,7 +1724,7 @@ spec = do
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
         let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right

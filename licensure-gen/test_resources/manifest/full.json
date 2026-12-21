@@ -270,7 +270,11 @@
       ],
       "sources": [
         {
-          "path": "/nix/store/h-app-src"
+          "path": "/nix/store/h-app-src",
+          "within": {
+            "derivation": "/nix/store/h-app-src.drv",
+            "output": "out"
+          }
         }
       ],
       "src": "/nix/store/h-app-src",

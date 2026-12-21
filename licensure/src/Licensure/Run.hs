@@ -44,7 +44,7 @@ import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe, maybeToList)
+import Data.Maybe (catMaybes, fromMaybe, isNothing, listToMaybe, mapMaybe, maybeToList)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -64,6 +64,7 @@ import Licensure.Loader (LoadProblem, renderLoadProblem)
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.OptParse
+import Licensure.Origin (originWithin)
 import Licensure.Owe
 import Licensure.Scan
 import Licensure.SourcePath
@@ -678,13 +679,30 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
       Nothing -> pure Nothing
       Just path -> fmap ((,) file) <$> readFileIfExists path
   changes <- forM (Set.toList (Set.fromList (concatMap owedPartChanges (unObligations obligations)))) $ \record -> (,) record <$> readRecordedChanges record
+  let everyFulfilment = concatMap Map.elems (fulfilmentsParts fulfilments : fulfilmentsKnown fulfilments : Map.elems (fulfilmentsActs fulfilments))
+  let givenSources = [source | fulfilment <- everyFulfilment, Just given <- [fulfilmentSources fulfilment], source <- concat (sourcesFulfilmentPaths given)]
+  origins <- originsWithin (fulfilmentsMirrors fulfilments) (concatMap owedPartSources (unObligations obligations) ++ givenSources)
   pure
     FulfilInputs
       { fulfilInputsSources = Map.fromList sources,
         fulfilInputsSpdxTexts = Map.fromList (catMaybes spdxTexts),
         fulfilInputsTexts = Map.fromList (catMaybes texts),
-        fulfilInputsChanges = Map.fromList changes
+        fulfilInputsChanges = Map.fromList changes,
+        fulfilInputsOrigins = origins
       }
+
+-- | Where each of the sources given that is the output of a derivation, or a
+-- directory of one, and that nothing else says where to fetch from, can be
+-- fetched from, given the URLs of every mirror by its name, by what the .drv
+-- file of that derivation says, by the store path of the source.
+originsWithin :: Map Text [SourceUrl] -> [StoreSource] -> IO (Map StorePath SourceOrigin)
+originsWithin mirrors sources = do
+  let withins = Map.fromList [(storeSourcePath source, within) | source <- sources, isNothing (storeSourceOrigin source), Just within <- [storeSourceWithin source]]
+  terms <- forM (Set.toList (Set.fromList (map withinDerivation (Map.elems withins)))) $ \path -> do
+    text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
+    maybe (throwIO (LicensureFailureNotADerivation path)) (pure . (,) path) (parseTerm text)
+  let termsByPath = Map.fromList terms
+  pure (Map.mapMaybeWithKey (\source within -> Map.lookup (withinDerivation within) termsByPath >>= originWithin mirrors source within) withins)
 
 -- | Where a source was unpacked, if it was: what the entry named for its store
 -- path leads to, or, for a source unpacked from an archive, the one directory

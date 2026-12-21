@@ -84,8 +84,9 @@
 #   another's copy of the source does not do;
 # - that a source can be fetched where a licenses page names it without
 #   saying where, as it does where licensure knows of no place it comes from,
-#   such as a file of our own, a directory inside what was fetched, or a file
-#   of nixpkgs where the revision of nixpkgs is not known.
+#   such as a file of our own, a directory of what a derivation built rather
+#   than fetched, or a file of nixpkgs where the revision of nixpkgs is not
+#   known.
 # It takes the licenses nixpkgs or an entry gives a part to be all of them,
 # so code that carries a notice its license names nowhere, such as MPL 2.0's
 # Exhibit B, is held to that license only once an entry says so.
@@ -201,9 +202,10 @@
   #   from, which is needed where its build edits its source in a way no diff
   #   can show, such as a binary file, and for an extra part whose source is
   #   owed; a licenses page points at where each can be fetched, by the URLs
-  #   and hash of a derivation that fetches it, or by the revision of nixpkgs
-  #   and the path in it of a file of nixpkgs, and names any other by name
-  #   alone.
+  #   and hash of a derivation that fetches it, or by its repository and
+  #   revision, with the directory of what it fetches that a source is, where
+  #   it is one, or by the revision of nixpkgs and the path in it of a file of
+  #   nixpkgs, and names any other by name alone.
   # - vendored: what code of other projects it holds, as code, and how that
   #   was found; each code says where its notice is, as noticeFiles,
   #   licenseFiles, spdxTexts, texts or inPartLicenseFiles, and may give its

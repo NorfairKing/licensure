@@ -27,6 +27,7 @@ import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
+import Licensure.Store.SourcePath (SourcePath)
 
 -- | A source a part is built from, or a patch applied to it.
 data Source = Source
@@ -121,7 +122,13 @@ data Fetched = Fetched
     -- the source: the hash of the file as fetched, or, where nixpkgs unpacks
     -- or normalises what it fetches, as fetchzip and fetchpatch do, that of
     -- what that makes of it.
-    fetchedHash :: !(Maybe SourceHash)
+    fetchedHash :: !(Maybe SourceHash),
+    -- | The directory inside what is fetched, as nixpkgs unpacks it, that is
+    -- the source, where the source is not all of it, as a package of a
+    -- repository that holds several is built from its directory there.
+    -- fetchzip, and fetchFromGitHub with it, unpack an archive without the
+    -- one directory that holds everything in it.
+    fetchedSubpath :: !(Maybe SourcePath)
   }
   deriving (Show, Eq, Ord, Generic)
 
@@ -139,13 +146,17 @@ fetchedCodec =
     Fetched
       <$> requiredField "urls" "Every URL it can be fetched from" .= fetchedUrls
       <*> optionalFieldOrNull "hash" "What it hashes to once fetched" .= fetchedHash
+      <*> optionalFieldOrNull "subpath" "The directory inside it, as nixpkgs unpacks it, that is the source, where that is not all of it" .= fetchedSubpath
 
 data GitCheckout = GitCheckout
   { gitCheckoutRepository :: !SourceUrl,
     -- | A commit, or a tag or other ref that names one.
     gitCheckoutRevision :: !Revision,
     -- | What the files of that revision hash to, as nixpkgs fetched them.
-    gitCheckoutHash :: !(Maybe SourceHash)
+    gitCheckoutHash :: !(Maybe SourceHash),
+    -- | The directory inside the files of that revision that is the source,
+    -- where the source is not all of them.
+    gitCheckoutSubpath :: !(Maybe SourcePath)
   }
   deriving (Show, Eq, Ord, Generic)
 
@@ -164,6 +175,7 @@ gitCheckoutCodec =
       <$> requiredField "repository" "The URL of the repository" .= gitCheckoutRepository
       <*> requiredField "revision" "The revision" .= gitCheckoutRevision
       <*> optionalFieldOrNull "hash" "What the files of that revision hash to" .= gitCheckoutHash
+      <*> optionalFieldOrNull "subpath" "The directory inside them that is the source, where that is not all of them" .= gitCheckoutSubpath
 
 data NixpkgsFile = NixpkgsFile
   { -- | The revision of nixpkgs that holds it.

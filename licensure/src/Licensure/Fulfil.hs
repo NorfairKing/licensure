@@ -77,7 +77,11 @@ data FulfilInputs = FulfilInputs
     fulfilInputsTexts :: !(Map StorePath SB.ByteString),
     -- | The records of how stdenv changed the source of each part that was
     -- modified, by their store path.
-    fulfilInputsChanges :: !(Map StorePath RecordedChanges)
+    fulfilInputsChanges :: !(Map StorePath RecordedChanges),
+    -- | Where each source that is the output of a derivation, or a directory
+    -- of one, can be fetched from, by what the .drv file of that derivation
+    -- says, by the store path of the source.
+    fulfilInputsOrigins :: !(Map StorePath SourceOrigin)
   }
   deriving (Show, Eq)
 
@@ -265,7 +269,7 @@ fulfilPart inputs date attribute (fulfilment, user) part =
         Left _ -> PartNoticeFound
         Right Nothing -> PartNoticeNone
         Right (Just _) -> PartNoticeFound
-      sourcesResult = sourcesPointedAt (fulfilInputsChanges inputs) (fulfilment, user) part
+      sourcesResult = sourcesPointedAt (fulfilInputsOrigins inputs) (fulfilInputsChanges inputs) (fulfilment, user) part
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -329,52 +333,56 @@ filesNamedForChosen part excluded rootFiles =
           Just files
       | otherwise -> Nothing
 
--- | What a licenses page points at for the source of a part, given the
--- records of changes by their store paths, the fulfilment in effect for it
--- and the user's own: none where it owes none, the sources a fulfilment
--- gives, or else what nixpkgs builds it from.
+-- | What a licenses page points at for the source of a part, given where
+-- sources that are outputs of derivations, or inside them, can be fetched
+-- from and the records of changes, each by their store paths, the
+-- fulfilment in effect for it and the user's own: none where it owes none,
+-- the sources a fulfilment gives, or else what nixpkgs builds it from.
 -- An entry of the user's that gives sources a part does not owe, or that
 -- only says why what nixpkgs builds it from is all of it, is stale.
-sourcesPointedAt :: Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Source]
-sourcesPointedAt changes (fulfilment, user) part =
+sourcesPointedAt :: Map StorePath SourceOrigin -> Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Source]
+sourcesPointedAt origins changes (fulfilment, user) part =
   let name = owedPartName part
    in case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
         (False, Just _) -> case fulfilmentSources user of
           Just _ -> Left [FulfilProblemSourcesUnneeded name]
           Nothing -> Right []
-        (True, Nothing) -> builtFromSources changes part
+        (True, Nothing) -> builtFromSources origins changes part
         (True, Just sources) -> case sourcesFulfilmentPaths sources of
-          Just given@(_ : _) -> Right (map pointedAt given)
+          Just given@(_ : _) -> Right (map (pointedAt origins) given)
           Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
           Nothing -> case (fulfilmentSources user, owedPartSources part) of
             (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
             (Just _, []) -> Left [FulfilProblemNoSource (owedPartUse part) name]
-            (Nothing, _) -> builtFromSources changes part
+            (Nothing, _) -> builtFromSources origins changes part
 
 -- | What nixpkgs builds a part from, which is all of its source, because
 -- nixpkgs bootstraps itself from source, with the edits its build made
--- without a patch, given the records of those by their store paths.
+-- without a patch, given where sources that are outputs of derivations, or
+-- inside them, can be fetched from and the records of those edits, each by
+-- their store paths.
 -- Where a record cannot show how such an edit was made, those are not all
 -- of its source.
-builtFromSources :: Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Source]
-builtFromSources changes part =
+builtFromSources :: Map StorePath SourceOrigin -> Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Source]
+builtFromSources origins changes part =
   case owedPartSources part of
     [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
     sources ->
       let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
        in if all (editsShown . snd) edited
-            then Right (map pointedAt sources ++ map (uncurry editsSource) edited)
+            then Right (map (pointedAt origins) sources ++ map (uncurry editsSource) edited)
             else Left [FulfilProblemEditsUnshown (owedPartName part)]
 
 -- | A source as a licenses page names it, by the name of its store path
 -- rather than the path, so that whatever holds the page does not hold the
--- source too.
-pointedAt :: StoreSource -> Source
-pointedAt source =
+-- source too, with where it can be fetched from, given where sources that
+-- are outputs of derivations, or inside them, can be, by their store paths.
+pointedAt :: Map StorePath SourceOrigin -> StoreSource -> Source
+pointedAt origins source =
   Source
     { sourceName = storePathSourceName (storeSourcePath source),
-      sourceOrigin = storeSourceOrigin source
+      sourceOrigin = storeSourceOrigin source <|> Map.lookup (storeSourcePath source) origins
     }
 
 -- | The name of a store path, after its hash, with the path inside it, or

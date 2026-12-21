@@ -230,7 +230,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/nix/store/h-", crateId])),
               packageSourceSubdir = Nothing,
-              packageSources = [StoreSource (StorePath (Text.concat ["/nix/store/h-", crateId])) Nothing],
+              packageSources = [StoreSource (StorePath (Text.concat ["/nix/store/h-", crateId])) Nothing Nothing],
               packageChanges = [],
               packageOutputs = [],
               packageLinksAgainst = [],
@@ -318,7 +318,8 @@ spec = do
                              packageSources =
                                [ StoreSource
                                    (StorePath "/nix/store/h-memchr-1")
-                                   (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/memchr/memchr-1.crate" :| []) Nothing)))
+                                   (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/memchr/memchr-1.crate" :| []) Nothing Nothing)))
+                                   Nothing
                                ]
                            }
                        ]
@@ -335,9 +336,9 @@ spec = do
           Just "registry+https://example.com/index",
           Nothing
         ]
-        `shouldBe` [ Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing)),
-                     Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing)),
-                     Just (SourceOriginGit (GitCheckout (SourceUrl "https://example.com/c.git") (Revision "0123abcd") Nothing)),
+        `shouldBe` [ Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing Nothing)),
+                     Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing Nothing)),
+                     Just (SourceOriginGit (GitCheckout (SourceUrl "https://example.com/c.git") (Revision "0123abcd") Nothing Nothing)),
                      Nothing,
                      Nothing,
                      Nothing,

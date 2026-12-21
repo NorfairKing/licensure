@@ -10,7 +10,11 @@
 , nixpkgsRevision
 }:
 let
-  mirrors = import (path + "/pkgs/build-support/fetchurl/mirrors.nix");
+  # The URLs of every mirror a mirror:// URL can name, by its name, but for
+  # what fails to evaluate, as hashedMirrors does, which nixpkgs takes from
+  # its config instead.
+  mirrors = lib.filterAttrs (_: urls: (builtins.tryEval (builtins.deepSeq urls urls)).success)
+    (import (path + "/pkgs/build-support/fetchurl/mirrors.nix"));
   # The URLs fetchurl tries for one it is given, with a mirror:// URL as every
   # mirror it names, or as it is where licensure does not know that mirror.
   resolved = url:
@@ -28,6 +32,7 @@ let
         // lib.optionalAttrs ((src.outputHashAlgo or "") != "" && src.outputHashAlgo != null) { hashAlgo = src.outputHashAlgo; });
   nixpkgsRoot = "${toString path}/";
   # [check:ref ManifestFormat]
+  # [check:ref FetchOrigin]
   originOf = src:
     if lib.isDerivation src
     then
@@ -44,9 +49,35 @@ let
     else if builtins.isPath src && nixpkgsRevision != null && lib.hasPrefix nixpkgsRoot (toString src)
     then { nixpkgs = { revision = nixpkgsRevision; path = lib.removePrefix nixpkgsRoot (toString src); }; }
     else null;
+  # The output of a derivation that a source given as a string is, or is a
+  # directory of, as a package of a repository that holds several is built
+  # from its directory there, where the string's context names that output
+  # alone, or null.
+  # Where that can be fetched from only the derivation's .drv file says,
+  # which a flake's pure evaluation cannot read, so the second stage reads
+  # it, which this makes its build depend on.
+  # [check:ref ManifestFormat]
+  withinOf = src:
+    let
+      context = builtins.getContext src;
+      drvPath = builtins.head (builtins.attrNames context);
+      outputs = context.${drvPath}.outputs or [ ];
+    in
+    if !(builtins.isString src) || builtins.length (builtins.attrNames context) != 1 || builtins.length outputs != 1 then null
+    else {
+      derivation = builtins.appendContext drvPath { ${drvPath} = { path = true; }; };
+      output = builtins.head outputs;
+    };
 in
 {
+  inherit mirrors;
   # A source as the stages read it: its store path, which only they read,
-  # and where it can be fetched, where that is known.
-  sourceOf = src: { path = "${src}"; origin = originOf src; };
+  # and where it can be fetched, where that is known, or else the output of
+  # a derivation it is, or is inside, which may say.
+  sourceOf = src:
+    let
+      origin = originOf src;
+      within = withinOf src;
+    in
+    { path = "${src}"; inherit origin; } // lib.optionalAttrs (origin == null && within != null) { inherit within; };
 }

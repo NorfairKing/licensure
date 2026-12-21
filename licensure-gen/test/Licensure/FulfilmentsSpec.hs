@@ -45,7 +45,7 @@ spec = do
                     ("bulma", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-bulma-LICENSE")}),
                     ( "libfoo",
                       emptyFulfilment
-                        { fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-libfoo-src") Nothing, StoreSource (StorePath "/nix/store/h-libfoo-1.tar.gz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libfoo-1.tar.gz" :| []) Nothing)))]) "nixpkgs names none."),
+                        { fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-libfoo-src") Nothing Nothing, StoreSource (StorePath "/nix/store/h-libfoo-1.tar.gz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libfoo-1.tar.gz" :| []) Nothing Nothing))) Nothing]) "nixpkgs names none."),
                           fulfilmentExcludedLicenseFiles = ["COPYING"],
                           fulfilmentReason = Just "nixpkgs names none."
                         }
@@ -55,7 +55,8 @@ spec = do
                   ],
               fulfilmentsActs = Map.singleton "release" (Map.singleton "zstd" emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING"]}),
               fulfilmentsKnown = Map.fromList [("glibc", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING.LIB", "LICENSES"]})],
-              fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30))
+              fulfilmentsModificationDate = Just (ChangesDate (fromGregorian 2026 11 30)),
+              fulfilmentsMirrors = Map.singleton "gnu" [SourceUrl "https://ftpmirror.gnu.org/", SourceUrl "https://ftp.gnu.org/pub/gnu/"]
             }
     -- [check:ref FulfilmentsFormat]
     -- [check:tag GoldenFulfilmentsJson]

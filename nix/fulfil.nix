@@ -44,7 +44,7 @@
 , nixpkgsRevision ? lib.trivial.revisionWithDefault null
 }:
 let
-  inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf;
+  inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf mirrors;
   # A notice given outright as a file, by its store path, of a part or of the
   # code of others it holds, and the sources a fulfilment gives, with where
   # each can be fetched.
@@ -63,6 +63,7 @@ let
     parts = withPaths fulfilments;
     acts = builtins.mapAttrs (_: withPaths) actFulfilments;
     known = withPaths knownFulfilments;
+    inherit mirrors;
     modificationDate =
       let
         # A flake's lastModifiedDate, as YYYYMMDDhhmmss.

@@ -854,7 +854,7 @@ spec = do
                 packageLicenses = [ExpressionLeaf LicenseNameLGPL3Only],
                 packageSource = Just (StorePath "/nix/store/h-sourced-sdist/sourced-1.tar.gz"),
                 packageSourceSubdir = Nothing,
-                packageSources = [StoreSource (StorePath "/nix/store/h-sourced-sdist/sourced-1.tar.gz") Nothing],
+                packageSources = [StoreSource (StorePath "/nix/store/h-sourced-sdist/sourced-1.tar.gz") Nothing Nothing],
                 packageChanges = [],
                 packageOutputs = [Output "out" (StorePath "/nix/store/h-sourced-1")],
                 packageLinkedIn = LinkageNone,
@@ -954,7 +954,7 @@ spec = do
                     (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
                     package "/drv/elsewhere" "elsewhere" [],
                     (package "/drv/sourced" "sourced" [])
-                      { packageSources = [StoreSource (StorePath "/nix/store/h-sourced-src") Nothing, StoreSource (StorePath "/nix/store/h-elsewhere") Nothing],
+                      { packageSources = [StoreSource (StorePath "/nix/store/h-sourced-src") Nothing Nothing, StoreSource (StorePath "/nix/store/h-elsewhere") Nothing Nothing],
                         packageChanges = [StorePath "/nix/store/h-sourced-changes"]
                       }
                   ],
@@ -1060,7 +1060,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/src/", name])),
               packageSourceSubdir = Nothing,
-              packageSources = [StoreSource (StorePath (Text.concat ["/src/", name])) Nothing],
+              packageSources = [StoreSource (StorePath (Text.concat ["/src/", name])) Nothing Nothing],
               packageChanges = [],
               packageOutputs = [Output "out" (StorePath (Text.concat ["/nix/store/h-", name, "-", version]))],
               packageLinkedIn = LinkageNone,
@@ -1124,7 +1124,7 @@ spec = do
               owedPartLicenses = licenses,
               owedPartChosenFrom = Nothing,
               owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
-              owedPartSources = [StoreSource (StorePath (Text.concat ["/src/", name])) Nothing],
+              owedPartSources = [StoreSource (StorePath (Text.concat ["/src/", name])) Nothing Nothing],
               owedPartOwedTo = case obligations of
                 [] -> Map.empty
                 _ : _ -> Map.singleton "recipients" obligations,
@@ -1849,7 +1849,7 @@ spec = do
                     owedPartLicenses = [LicenseNameGPL3Only],
                     owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameGPL3Only :| [])),
                     owedPartSource = Just (StorePath "/src/dual"),
-                    owedPartSources = [StoreSource (StorePath "/src/dual") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/dual") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -1889,7 +1889,7 @@ spec = do
                     owedPartLicenses = [],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/both"),
-                    owedPartSources = [StoreSource (StorePath "/src/both") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/both") Nothing Nothing],
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "m" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
@@ -1905,7 +1905,7 @@ spec = do
                     owedPartLicenses = [],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/neither"),
-                    owedPartSources = [StoreSource (StorePath "/src/neither") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/neither") Nothing Nothing],
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "m" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
@@ -1921,7 +1921,7 @@ spec = do
                     owedPartLicenses = [],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/object"),
-                    owedPartSources = [StoreSource (StorePath "/src/object") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/object") Nothing Nothing],
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "m" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
@@ -2447,7 +2447,7 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring gplDeclared,
             manifestPackages =
-              [ (package "s" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageSources = [StoreSource (StorePath "/src/s") Nothing, StoreSource (StorePath "/patch/s") Nothing]},
+              [ (package "s" "1" [ExpressionLeaf LicenseNameGPL3Only]) {packageSources = [StoreSource (StorePath "/src/s") Nothing Nothing, StoreSource (StorePath "/patch/s") Nothing Nothing]},
                 (package "s" "1" [ExpressionLeaf LicenseNameGPL3Only])
                   { packageSource = Nothing,
                     packageSources = [],
@@ -2461,7 +2461,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "s" "1" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource])
-                  { owedPartSources = [StoreSource (StorePath "/src/s") Nothing, StoreSource (StorePath "/patch/s") Nothing],
+                  { owedPartSources = [StoreSource (StorePath "/src/s") Nothing Nothing, StoreSource (StorePath "/patch/s") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" gplOwed
                   }
               ]
@@ -2472,10 +2472,10 @@ spec = do
         emptyManifest
           { manifestPolicy = declaring lgplLoadedDeclared,
             manifestPackages =
-              [ (package "l" "1" [ExpressionLeaf LicenseNameLGPL21Only]) {packageSources = [StoreSource (StorePath "/src/l") Nothing]},
+              [ (package "l" "1" [ExpressionLeaf LicenseNameLGPL21Only]) {packageSources = [StoreSource (StorePath "/src/l") Nothing Nothing]},
                 (package "l" "1" [ExpressionLeaf LicenseNameLGPL21Only])
                   { packageSource = Nothing,
-                    packageSources = [StoreSource (StorePath "/patch/l") Nothing],
+                    packageSources = [StoreSource (StorePath "/patch/l") Nothing Nothing],
                     packageChanges = [],
                     packageOutputs = [Output "lib" (StorePath "/nix/store/h-l-1-lib")]
                   }
@@ -2488,7 +2488,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "l" "1" SectionDynamic [LicenseNameLGPL21Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource])
-                  { owedPartSources = [StoreSource (StorePath "/src/l") Nothing, StoreSource (StorePath "/patch/l") Nothing],
+                  { owedPartSources = [StoreSource (StorePath "/src/l") Nothing Nothing, StoreSource (StorePath "/patch/l") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts]
                   }
               ]
@@ -2501,14 +2501,14 @@ spec = do
               [ static "a",
                 (static "a")
                   { packageSource = Nothing,
-                    packageSources = [StoreSource (StorePath "/patch/a") Nothing],
+                    packageSources = [StoreSource (StorePath "/patch/a") Nothing Nothing],
                     packageChanges = [],
                     packageOutputs = [Output "static" (StorePath "/nix/store/h-a-1-static")]
                   }
               ]
           }
         noInputs
-        `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartSources = [StoreSource (StorePath "/src/a") Nothing, StoreSource (StorePath "/patch/a") Nothing]}])
+        `shouldBe` Right (Obligations [(owed "a" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartSources = [StoreSource (StorePath "/src/a") Nothing Nothing, StoreSource (StorePath "/patch/a") Nothing Nothing]}])
 
     it "reports packages of the same name and version under different licenses" $
       runWithEveryPackageStaticAndHaskellOnly
@@ -2592,7 +2592,7 @@ spec = do
               [ (cLibrary "scripts")
                   { packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven,
-                    packageSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing]
+                    packageSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing Nothing]
                   }
               ],
             manifestParts = Map.fromList [("scripts", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "We wrote all of it.")})]
@@ -2601,7 +2601,7 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "scripts" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing],
+                  { owedPartSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing Nothing],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "We wrote all of it.")]
                   }
@@ -2615,7 +2615,7 @@ spec = do
               [ (cLibrary "scripts")
                   { packageOurs = OwnershipOurs,
                     packageDistributed = DistributionGiven,
-                    packageSources = [StoreSource (StorePath "/nix/store/h-scripts-sdist/scripts-1.tar.gz") Nothing]
+                    packageSources = [StoreSource (StorePath "/nix/store/h-scripts-sdist/scripts-1.tar.gz") Nothing Nothing]
                   }
               ],
             manifestParts = Map.fromList [("scripts", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "We wrote all of it.")})]
@@ -3841,7 +3841,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/slib"),
-                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -3857,7 +3857,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -3897,7 +3897,7 @@ spec = do
                     owedPartLicenses = [LicenseNameApache2],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/libapache"),
-                    owedPartSources = [StoreSource (StorePath "/src/libapache") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/libapache") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -3913,7 +3913,7 @@ spec = do
                     owedPartLicenses = [LicenseNameGPL2Only],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -3957,7 +3957,7 @@ spec = do
                                      owedPartLicenses = [LicenseNameMIT],
                                      owedPartChosenFrom = Nothing,
                                      owedPartSource = Just (StorePath "/src/util"),
-                                     owedPartSources = [StoreSource (StorePath "/src/util") Nothing],
+                                     owedPartSources = [StoreSource (StorePath "/src/util") Nothing Nothing],
                                      owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                                      owedPartChanges = [StorePath "/changes/util"],
                                      owedPartVendored = [OwedVendored "more" [LicenseNameBSD43Tahoe] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedMaterialsAcknowledgement])],
@@ -4001,7 +4001,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/docs"),
-                    owedPartSources = [StoreSource (StorePath "/src/docs") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/docs") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -4046,7 +4046,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/slib"),
-                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -4062,7 +4062,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -4107,7 +4107,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/slib"),
-                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/slib") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -4123,7 +4123,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -4167,7 +4167,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/tool") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [],
                     owedPartVendored = [],
@@ -5769,7 +5769,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/ours"),
-                    owedPartSources = [StoreSource (StorePath "/src/ours") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/ours") Nothing Nothing],
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] [] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])],
@@ -5817,7 +5817,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/ours"),
-                    owedPartSources = [StoreSource (StorePath "/src/ours") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/ours") Nothing Nothing],
                     owedPartOwedTo = Map.empty,
                     owedPartChanges = [],
                     owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] [] (Map.singleton "customers" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
@@ -6363,7 +6363,7 @@ spec = do
             emptyManifest
               { manifestPackages =
                   [ (package "tool" "1" [ExpressionLeaf LicenseNameMIT])
-                      { packageSources = [StoreSource (StorePath source) Nothing],
+                      { packageSources = [StoreSource (StorePath source) Nothing Nothing],
                         packageChanges = [StorePath changes]
                       }
                   ]
@@ -6393,7 +6393,7 @@ spec = do
                     owedPartLicenses = [LicenseNameMIT],
                     owedPartChosenFrom = Nothing,
                     owedPartSource = Just (StorePath "/src/tool"),
-                    owedPartSources = [StoreSource (StorePath "/src/one") Nothing, StoreSource (StorePath "/src/other") Nothing],
+                    owedPartSources = [StoreSource (StorePath "/src/one") Nothing Nothing, StoreSource (StorePath "/src/other") Nothing Nothing],
                     owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartChanges = [StorePath "/changes/one", StorePath "/changes/other"],
                     owedPartVendored = [],

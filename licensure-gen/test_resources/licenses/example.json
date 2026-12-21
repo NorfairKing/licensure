@@ -189,6 +189,50 @@
     },
     {
       "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "amazonka-core",
+      "sources": [
+        {
+          "name": "source/lib/amazonka-core",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE=",
+              "subpath": "lib/amazonka-core",
+              "urls": [
+                "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz"
+              ]
+            }
+          }
+        }
+      ],
+      "text": "Copyright (c) 2013-2023 Brendan Hay",
+      "vendored": [],
+      "version": "2.0"
+    },
+    {
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "amazonka-s3",
+      "sources": [
+        {
+          "name": "source/lib/services/amazonka-s3",
+          "origin": {
+            "git": {
+              "repository": "https://github.com/brendanhay/amazonka.git",
+              "revision": "2.0",
+              "subpath": "lib/services/amazonka-s3"
+            }
+          }
+        }
+      ],
+      "text": "Copyright (c) 2013-2023 Brendan Hay",
+      "vendored": [],
+      "version": "2.0"
+    },
+    {
+      "licenses": [
         "MIT"
       ],
       "name": "libyaml-clib",

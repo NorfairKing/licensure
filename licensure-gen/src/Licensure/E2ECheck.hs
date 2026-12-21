@@ -31,6 +31,7 @@ import Licensure.Manifest (StorePath (..), StoreSource (..))
 import Licensure.Obligations
 import Licensure.Records (ChangedFile (..), ContentsChange (..), Executable (..), ModeChange (..), Record (..), readRecord)
 import qualified Licensure.Records.Store as Store
+import Licensure.SourcePath (SourcePath (..))
 import Path
 import Path.IO (doesFileExist, getSymlinkTarget, listDirRecurRel, resolveDir')
 import Test.Syd
@@ -124,7 +125,8 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                            :| [ SourceUrl "https://hackage.haskell.org/package/fetched-tool-3.0/fetched-tool-3.0.tar.gz",
                                                 SourceUrl "mirror://nowhere/fetched-tool-3.0.tar.gz"
                                               ],
-                                       fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=")
+                                       fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0="),
+                                       fetchedSubpath = Nothing
                                      }
                                )
                          },
@@ -140,6 +142,42 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                )
                          }
                      ]
+                   ]
+
+    it "points at a source that is a directory of what was fetched as where that was fetched from, with that directory" $ do
+      licenses <- licensesAt [relfile|pointed-sources/subpaths.json|]
+      [(partName part, partSources part) | part <- licensesShipped licenses, partName part `elem` ["fetched-subpath-tool", "git-subpath-tool"]]
+        `shouldBe` [ ( "fetched-subpath-tool",
+                       [ Source
+                           { sourceName = "fetched-tree/sub",
+                             sourceOrigin =
+                               Just
+                                 ( SourceOriginFetched
+                                     Fetched
+                                       { fetchedUrls = SourceUrl "https://example.org/fetched-tree-3.0.tar.gz" :| [],
+                                         fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
+                                         fetchedSubpath = Just (SourcePath "sub")
+                                       }
+                                 )
+                           }
+                       ]
+                     ),
+                     ( "git-subpath-tool",
+                       [ Source
+                           { sourceName = "git-tree/sub",
+                             sourceOrigin =
+                               Just
+                                 ( SourceOriginGit
+                                     GitCheckout
+                                       { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                                         gitCheckoutRevision = Revision "v3.0",
+                                         gitCheckoutHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
+                                         gitCheckoutSubpath = Just (SourcePath "sub")
+                                       }
+                                 )
+                           }
+                       ]
+                     )
                    ]
 
   it "finds what the program a wrapper script runs loads and compiles in, as though that program were distributed" $ do

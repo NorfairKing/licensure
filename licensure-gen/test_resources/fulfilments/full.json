@@ -16,6 +16,12 @@
       ]
     }
   },
+  "mirrors": {
+    "gnu": [
+      "https://ftpmirror.gnu.org/",
+      "https://ftp.gnu.org/pub/gnu/"
+    ]
+  },
   "modificationDate": "2026-11-30",
   "parts": {
     "bulma": {
