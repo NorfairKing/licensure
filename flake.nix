@@ -20,6 +20,12 @@
     hopinion.flake = false;
     release-to-hackage.url = "github:NorfairKing/release-to-hackage";
     marginalia.url = "github:NorfairKing/marginalia";
+    # Until a release has these, which the rules about 'show' and about module
+    # qualifiers in .hlint.yaml need:
+    # https://github.com/ndmitchell/hlint/pull/1637
+    # https://github.com/ndmitchell/hlint/pull/1701
+    hlint.url = "github:ndmitchell/hlint/15d11e90f48c87232368fa97aed4a3efba85fe45";
+    hlint.flake = false;
   };
 
   outputs =
@@ -35,6 +41,7 @@
     , hopinion
     , marginalia
     , release-to-hackage
+    , hlint
     }:
     let
       system = "x86_64-linux";
@@ -175,7 +182,9 @@
             mkHlintCheck = name:
               pkgs.runCommand "hlint-check-${name}"
                 {
-                  nativeBuildInputs = [ pkgs.haskellPackages.hlint ];
+                  nativeBuildInputs = [
+                    (pkgs.haskell.lib.dontCheck (pkgs.haskell.lib.overrideCabal pkgs.haskellPackages.hlint (_: { src = hlint; })))
+                  ];
                 } ''
                 hlint --hint=${./.hlint.yaml} ${haskellSources name}
                 touch $out
@@ -186,7 +195,9 @@
               name = "hlint-${name}";
               value = mkHlintCheck name;
             })
-            (builtins.attrNames pkgs.haskellPackages.licensurePackages)));
+            # nix holds Haskell too: what the builders compile, and the
+            # programs that the e2e checks build.
+            ([ "nix" ] ++ builtins.attrNames pkgs.haskellPackages.licensurePackages)));
         statix-check = pkgs.runCommand "statix-check"
           {
             nativeBuildInputs = [ pkgs.statix ];

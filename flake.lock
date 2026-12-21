@@ -79,6 +79,23 @@
         "type": "github"
       }
     },
+    "hlint": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1789584958,
+        "narHash": "sha256-mfQVjnGDpQJPWMNMJs0ISILD+H7R9wp6QtnC821EIxs=",
+        "owner": "ndmitchell",
+        "repo": "hlint",
+        "rev": "15d11e90f48c87232368fa97aed4a3efba85fe45",
+        "type": "github"
+      },
+      "original": {
+        "owner": "ndmitchell",
+        "repo": "hlint",
+        "rev": "15d11e90f48c87232368fa97aed4a3efba85fe45",
+        "type": "github"
+      }
+    },
     "hopinion": {
       "flake": false,
       "locked": {
@@ -307,6 +324,7 @@
     "root": {
       "inputs": {
         "autodocodec": "autodocodec",
+        "hlint": "hlint",
         "hopinion": "hopinion",
         "marginalia": "marginalia",
         "nixpkgs": "nixpkgs_3",
