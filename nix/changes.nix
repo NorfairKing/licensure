@@ -82,7 +82,11 @@ in
       # hooks would take tell nothing of which did what, and are not taken.
       ownPatchPhase = isSet (pkg.patchPhase or null);
       work = ''--work-dir "$NIX_BUILD_TOP/.licensure"'';
-      outputDirs = lib.concatMapStringsSep " " (name: "--output-dir \"\$${name}\"") (pkg.outputs or [ "out" ]);
+      outputNames = pkg.outputs or [ "out" ];
+      outputDirs = lib.concatMapStringsSep " " (name: "--output-dir \"\$${name}\"") outputNames;
+      # Where unpacking alone runs, and what it takes for each output.
+      pristineTop = ''"$licensureWork/pristine"'';
+      pristineOutputDirOf = name: ''"$licensureWork/outputs/${name}"'';
       record = pkg.overrideAttrs (old: {
         name = "${nameOf pkg}-changes";
         nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ licensure-records ];
@@ -99,16 +103,13 @@ in
         # which would leave the source there for unpacking it again.
         licensurePristinePhase = ''
           licensureWork="$NIX_BUILD_TOP/.licensure"
-          mkdir -p "$licensureWork/pristine"
+          licensure-records prepare --pristine-top ${pristineTop} ${lib.concatMapStringsSep " " (name: "--output-dir ${pristineOutputDirOf name}") outputNames}
           (
             licensureBuildTop="$NIX_BUILD_TOP"
-            NIX_BUILD_TOP="$licensureWork/pristine"
+            NIX_BUILD_TOP=${pristineTop}
             noDumpEnvVars=1
             cd "$NIX_BUILD_TOP"
-            for licensureOutput in $(getAllOutputNames); do
-              declare "$licensureOutput=$licensureWork/outputs/$licensureOutput"
-              mkdir -p "''${!licensureOutput}"
-            done
+            ${lib.concatMapStringsSep " " (name: "${name}=${pristineOutputDirOf name}") outputNames}
             postUnpack=
             postUnpackHooks=()
             runPhase unpackPhase

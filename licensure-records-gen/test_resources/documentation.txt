@@ -163,6 +163,19 @@
     option: [37m--name[m [33mNAME[m
     
   
+  [34mMake the directories that unpacking alone runs in and unpacks into, in place of the top of the build and its outputs.[m
+  command: [35mprepare[m
+    [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+    option: [37m--pristine-top[m [33mDIRECTORY_PATH[m
+    env: [37mPRISTINE_TOP[m [33mDIRECTORY_PATH[m
+    config:
+      [37mpristine-top[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mA directory that unpacking alone takes for an output of the build[m
+    option: [37m--output-dir[m [33mDIR[m
+    
+  
   [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
   command: [35mpristine[m
     [34mWhere to keep what is found of the build as it goes[m
@@ -227,6 +240,9 @@
       [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
       [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
       [37m--name[m             [34mWhat to call these fingerprints, by when they are taken[m                
+  [35mprepare[m [34mMake the directories that unpacking alone runs in and unpacks into, in place of the top of the build and its outputs.[m
+      [37m--pristine-top[m [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+      [37m--output-dir[m   [34mA directory that unpacking alone takes for an output of the build[m           
   [35mpristine[m [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
       [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                    
       [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
@@ -234,23 +250,24 @@
       [37m--build-top[m        [34mThe top of the build, before it unpacks anything there[m                 
 
 [36mEnvironment Variables[m:
-  [37mOUTPUTS_FILE[m [33mFILE_PATH[m       [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m                                
-  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m     [34mThe directory of the Nix store[m                                                                                       
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to write the record[m                                                                                            
-  [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                                                  
-  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                                                 
-  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m     [34mThe directory of the Nix store[m                                                                                       
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to write the record[m                                                                                            
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
-  [37mGHC_DIR[m [33mDIRECTORY_PATH[m       [34mThe GHC, whose package database lists its boot libraries[m                                                             
-  [37mRECORDS_FILE[m [33mFILE_PATH[m       [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m                
-  [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to unpack the source, if it is a tarball[m                                                                       
-  [37mOUT_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to lay out the boot libraries[m                                                                                  
-  [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                                                  
-  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                                                 
-  [37mWORK_DIR[m [33mDIRECTORY_PATH[m      [34mWhere to keep what is found of the build as it goes[m                                                                  
-  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m   [34mThe source root, which the build unpacked its src to[m                                                                 
-  [37mBUILD_TOP[m [33mDIRECTORY_PATH[m     [34mThe top of the build, before it unpacks anything there[m                                                               
+  [37mOUTPUTS_FILE[m [33mFILE_PATH[m        [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m                                
+  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m      [34mThe directory of the Nix store[m                                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write the record[m                                                                                            
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m      [34mThe directory of the Nix store[m                                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write the record[m                                                                                            
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
+  [37mGHC_DIR[m [33mDIRECTORY_PATH[m        [34mThe GHC, whose package database lists its boot libraries[m                                                             
+  [37mRECORDS_FILE[m [33mFILE_PATH[m        [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m                
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to unpack the source, if it is a tarball[m                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to lay out the boot libraries[m                                                                                  
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mPRISTINE_TOP[m [33mDIRECTORY_PATH[m   [34mThe directory that unpacking alone runs in, in place of the top of the build[m                                         
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mBUILD_TOP[m [33mDIRECTORY_PATH[m      [34mThe top of the build, before it unpacks anything there[m                                                               
 
 [36mConfiguration Values[m:
   [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
@@ -307,6 +324,10 @@
     [33m<string>[m
   [34mThe source root, which the build unpacked its src to[m
   [37msource-root[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+  [37mpristine-top[m:
     # [32mor null[m
     [33m<string>[m
   [34mWhere to keep what is found of the build as it goes[m

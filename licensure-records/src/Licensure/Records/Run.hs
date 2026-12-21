@@ -7,6 +7,7 @@ module Licensure.Records.Run
   ( runLicensureRecords,
     RecordsFailure (..),
     runLate,
+    runPrepare,
     runPristine,
     runFingerprint,
     runPatched,
@@ -61,6 +62,7 @@ runLicensureRecords = do
       InstructionsCargoSources settings -> runCargoSources settings
       InstructionsBoot settings -> runBoot settings
       InstructionsFingerprint settings -> runFingerprint settings
+      InstructionsPrepare settings -> runPrepare settings
       InstructionsPristine settings -> runPristine settings
 
 -- | Writes the record of what nixpkgs edited after building a package in what
@@ -76,6 +78,14 @@ runLate settings = do
       _ -> throwIO (RecordsFailure (unwords ["Not an output name, a tab and a store path:", outputLine]))
   (record, diffs) <- lateChanges (storeDirOf (lateSettingsStoreDir settings)) files
   writeRecord (lateSettingsOutDir settings) record diffs
+
+-- | Makes the directories that unpacking alone runs in, in place of the top of
+-- the build, and takes for the outputs of the build, so that it leaves the
+-- source in none of the build's own, as a hook before unpacking may unpack
+-- it into an output.
+runPrepare :: PrepareSettings -> IO ()
+runPrepare settings =
+  mapM_ ensureDir (prepareSettingsPristineTop settings : prepareSettingsOutputDirs settings)
 
 -- | Notes the top of the build, as it is before the build unpacks anything,
 -- and the top of the source that unpacking alone leaves in a build directory

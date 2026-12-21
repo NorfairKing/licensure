@@ -76,6 +76,23 @@ spec = do
             }
           `shouldThrow` (== RecordsFailure (unwords [fromAbsFile outputsFile, "is not UTF-8."]))
 
+  describe "runPrepare" $
+    it "makes the top of the build that unpacking alone runs in and a directory for each output, beside what is already there" $
+      withSystemTempDir "run" $ \tmp -> do
+        let work = tmp </> [reldir|work|]
+        ensureDir (work </> [reldir|outputs/out|])
+        SB.writeFile (fromAbsFile (work </> [relfile|outputs/out/kept|])) "kept"
+        runPrepare
+          PrepareSettings
+            { prepareSettingsPristineTop = work </> [reldir|pristine|],
+              prepareSettingsOutputDirs = [work </> [reldir|outputs/out|], work </> [reldir|outputs/dev|]]
+            }
+        (dirs, files) <- listDirRecurRel work
+        (sort dirs, files)
+          `shouldBe` ( [[reldir|outputs/|], [reldir|outputs/dev/|], [reldir|outputs/out/|], [reldir|pristine/|]],
+                       [[relfile|outputs/out/kept|]]
+                     )
+
   describe "runPatched" $ do
     -- nixpkgs unpacks the Linux kernel into its dev output, so a record that
     -- kept that output would hold the whole of its source.

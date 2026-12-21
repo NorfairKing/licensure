@@ -9,6 +9,7 @@ module Licensure.Records.OptParse
     BootSettings (..),
     FingerprintSettings (..),
     PristineSettings (..),
+    PrepareSettings (..),
   )
 where
 
@@ -32,6 +33,7 @@ data Instructions
   | InstructionsBoot !BootSettings
   | InstructionsFingerprint !FingerprintSettings
   | InstructionsPristine !PristineSettings
+  | InstructionsPrepare !PrepareSettings
 
 instance HasParser Instructions where
   settingsParser =
@@ -47,6 +49,8 @@ instance HasParser Instructions where
             InstructionsBoot <$> parseBootSettings,
           command "fingerprint" "Fingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it." $
             InstructionsFingerprint <$> parseFingerprintSettings,
+          command "prepare" "Make the directories that unpacking alone runs in and unpacks into, in place of the top of the build and its outputs." $
+            InstructionsPrepare <$> parsePrepareSettings,
           command "pristine" "Note the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created." $
             InstructionsPristine <$> parsePristineSettings
         ]
@@ -106,6 +110,32 @@ sourceRootNameSetting =
       long "source-root-name",
       metavar "PATH"
     ]
+
+data PrepareSettings = PrepareSettings
+  { prepareSettingsPristineTop :: !(Path Abs Dir),
+    prepareSettingsOutputDirs :: ![Path Abs Dir]
+  }
+
+parsePrepareSettings :: Parser PrepareSettings
+parsePrepareSettings = do
+  pristineTop <-
+    directoryPathSetting
+      [ help "The directory that unpacking alone runs in, in place of the top of the build",
+        name "pristine-top"
+      ]
+  outputDirs <-
+    many $
+      directoryPathSetting
+        [ help "A directory that unpacking alone takes for an output of the build",
+          option,
+          long "output-dir",
+          metavar "DIR"
+        ]
+  pure
+    PrepareSettings
+      { prepareSettingsPristineTop = pristineTop,
+        prepareSettingsOutputDirs = outputDirs
+      }
 
 data PristineSettings = PristineSettings
   { pristineSettingsWorkDir :: !(Path Abs Dir),
