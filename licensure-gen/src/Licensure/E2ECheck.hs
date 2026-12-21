@@ -109,6 +109,24 @@ spec resultsDir goldenDir modificationDate = do
     [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["libdynamic", "libstatic"]]
       `shouldBe` [("libstatic", SectionStatic), ("libdynamic", SectionDynamic)]
 
+  it "ships beside a program of others that an act gives a library under the GPL that only that program loads, owing what a copy of it owes, rather than combining it with what is ours" $ do
+    parts <- obligationsAt [relfile|given-program-of-others/obligations.json|]
+    [(owedPartName part, owedPartUse part, owedPartForm part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "libgpl"]
+      `shouldBe` [ ( "libgpl",
+                     SectionShipped,
+                     FormObject,
+                     [ ( "recipients",
+                         [ ObligationShown ShownNotice,
+                           ObligationSourced SourcedSource,
+                           ObligationAttested AttestedNoFurtherRestrictions,
+                           ObligationAttested AttestedNoConflictingObligations,
+                           ObligationAttested AttestedBuildScripts
+                         ]
+                       )
+                     ]
+                   )
+                 ]
+
   it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
     records <- readResult (resultsDir </> [relfile|walk/records.json|])
     records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map Text Int)

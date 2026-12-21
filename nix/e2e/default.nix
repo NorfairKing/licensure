@@ -583,6 +583,21 @@ let
     parts.libapache = fixturePart;
   };
 
+  # A program of others that loads libgpl, which nothing of ours loads.
+  gplTool = stdenv.mkDerivation {
+    pname = "gpl-tool";
+    version = "9.0";
+    src = ./fixtures/gpltool;
+    buildInputs = [ libgpl ];
+    buildPhase = ''
+      $CC gpltool.c -o gpl-tool -L${libgpl}/lib -lgpl -Wl,-rpath,${libgpl}/lib
+    '';
+    installPhase = ''
+      install -D gpl-tool $out/bin/gpl-tool
+    '';
+    meta.license = lib.licenses.gpl3Only;
+  };
+
 
   # The app with a library under the LGPL compiled in, which only our source,
   # or what else relinking needs, lets those we give it to relink.
@@ -903,6 +918,13 @@ let
     # though that program were distributed, because it is shipped, and is
     # ours.
     "wrapper/obligations.json" = wrapped;
+    # The app given beside a program of others that loads a library under
+    # the GPL, which recipients without our source may receive, because the
+    # program's authors combined that library with it, not us.
+    "given-program-of-others/obligations.json" = obligationsOf {
+      packages = [ app gplTool ];
+      parts = lib.genAttrs [ "gpl-tool" "libgpl" ] (_: fixturePart);
+    };
     # How many records of changes there are of the app, a library compiled
     # into it and a tool that only builds it, which can be no part.
     "walk/records.json" = pkgs.writeText "records.json" (builtins.toJSON (builtins.listToAttrs (map
