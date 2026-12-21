@@ -42,6 +42,7 @@
         "/nix/store/h-app.drv",
         "/nix/store/h-glibc.drv"
       ],
+      "handsOn": "given",
       "parts": {
         "which": {
           "use": {

@@ -127,6 +127,36 @@ spec resultsDir goldenDir modificationDate = do
                    )
                  ]
 
+  it "owes nothing for what an act that hands on only what it gives leaves its recipients to fetch from elsewhere, but combines with what is ours what that loads" $ do
+    parts <- obligationsAt [relfile|fetched-elsewhere/obligations.json|]
+    ( [name | part <- parts, let name = owedPartName part, name `elem` ["gpl-tool", "libgpl"]],
+      [(owedPartUse part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "libdynamic"]
+      )
+      `shouldBe` ( [],
+                   [ ( SectionDynamic,
+                       [ ( "recipients",
+                           [ ObligationOfProgram OfProgramModificationPermitted,
+                             ObligationOfProgram OfProgramRuntimeNotices,
+                             ObligationOfProgram OfProgramReplaceable,
+                             ObligationAttested AttestedNoFurtherRestrictions,
+                             ObligationAttested AttestedNoConflictingObligations
+                           ]
+                         )
+                       ]
+                     )
+                   ]
+                 )
+
+  it "lists on the licenses page of an act that hands on only what it gives only what is compiled into what it gives" $ do
+    licenses <- licensesAt [relfile|fetched-elsewhere/licenses.json|]
+    ( map partName (licensesStatic licenses),
+      map partName (licensesDynamic licenses),
+      map partName (licensesShipped licenses),
+      map partName (licensesEmbedded licenses),
+      map partName (licensesServed licenses)
+      )
+      `shouldBe` (["gcc", "libstatic"], [], [], [], [])
+
   it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
     records <- readResult (resultsDir </> [relfile|walk/records.json|])
     records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map Text Int)
@@ -522,7 +552,7 @@ spec resultsDir goldenDir modificationDate = do
 
     it "refuses a key it does not read of an audience or an act, an audience that leaves out a key it must say, and an act that says both what it gives and what it runs" $ do
       evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
-      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("ours-name", False), ("policy-key", False)] :: Map Text Bool)
+      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("hands-on-runs", False), ("hands-on-unknown", False), ("ours-name", False), ("policy-key", False)] :: Map Text Bool)
 
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]

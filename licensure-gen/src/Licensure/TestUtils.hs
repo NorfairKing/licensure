@@ -46,7 +46,8 @@ emptyManifest =
               actExtraRoots = [],
               actParts = Map.empty,
               actClosure = StorePath "/nix/store/h-closure",
-              actGenerated = []
+              actGenerated = [],
+              actHandsOn = HandsOnClosure
             },
       manifestPackages = [],
       manifestToolsOnly = [],

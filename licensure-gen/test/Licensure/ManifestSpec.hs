@@ -26,6 +26,7 @@ spec :: Spec
 spec = do
   genValidSpec @Manifest
   genValidSpec @Act
+  genValidSpec @HandsOn
   genValidSpec @Package
   genValidSpec @Linkage
   genValidSpec @Ownership
@@ -78,6 +79,7 @@ spec = do
                   ++ map (lineVia vendoredNoticeCodec) [VendoredNoticeInPartLicenseFiles, VendoredNoticeSeparate]
                   ++ map (lineVia ownSourceCodec) [OwnSourceReceived, OwnSourceWithheld]
                   ++ map (lineVia commercialCodec) [CommercialUse, CommercialNone]
+                  ++ map line [HandsOnClosure, HandsOnGiven]
               )
 
     it "reads a license nixpkgs gives as an SPDX expression in a string as that expression" $ do
@@ -113,7 +115,8 @@ spec = do
               actExtraRoots = [],
               actParts = Map.empty,
               actClosure = StorePath "/nix/store/h-closure",
-              actGenerated = []
+              actGenerated = [],
+              actHandsOn = HandsOnClosure
             }
     it "finds nothing wrong with acts that give to audiences there are, and to each of them" $
       actsProblems
@@ -174,7 +177,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         }
                     ),
                     ( "hosted",
@@ -186,7 +190,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-hosted-closure/store-paths",
-                          actGenerated = [StorePath "/nix/store/h-hosted-generated/store-paths"]
+                          actGenerated = [StorePath "/nix/store/h-hosted-generated/store-paths"],
+                          actHandsOn = HandsOnClosure
                         }
                     ),
                     ( "release",
@@ -198,7 +203,8 @@ spec = do
                           actExtraRoots = ["/nix/store/h-coreutils.drv"],
                           actParts = Map.fromList [("which", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the build of postgresql runs it.")})],
                           actClosure = StorePath "/nix/store/h-release-closure/store-paths",
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnGiven
                         }
                     )
                   ],

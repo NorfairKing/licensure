@@ -239,7 +239,7 @@ let
   # compilation process compiles.
   eligibleCompilation = "nixpkgs' GCC compiles every fixture, without any plugin.";
 
-  ours = [ "app" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "rg-wrapper" "plugin-app" ];
+  ours = [ "app" "app-fetching" "app-splicing" "app-with-system-library" "app-also-built-with-library" "wrapper" "rg-wrapper" "plugin-app" ];
   isOurs = name: builtins.elem name ours;
   # Of the packages given, those that are ours are fixtures written for these
   # checks alone, so their whole copyright is held.
@@ -598,6 +598,26 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
+  # The app given alone, by an act that leaves the rest of its runtime
+  # closure for its recipients to fetch from elsewhere, where it runs what it
+  # splices in, and loads libdynamic, which is under the LGPL.
+  fetchingObligationsOf = { spliced, parts ? { } }: obligationsOf {
+    acts.release = {
+      gives = [ (mkApp { name = "app-fetching"; inherit spliced; }) ];
+      to = [ "recipients" ];
+      extraRoots = [ spliced ];
+      handsOn = "given";
+    };
+    without = [ "tool" ];
+    inherit parts;
+    # Only a copy of what the recipients fetch would ask for the scripts that
+    # build it.
+    policy = policy // { declared = removeAttrs policy.declared [ "buildScripts" ]; };
+  };
+
+  # The program of others that loads libgpl beside the app, which needs no
+  # entry, as nothing of it is handed on.
+  fetchingObligations = fetchingObligationsOf { spliced = gplTool; };
 
   # The app with a library under the LGPL compiled in, which only our source,
   # or what else relinking needs, lets those we give it to relink.
@@ -770,6 +790,16 @@ let
         without = [ "tool" ];
         parts.libgpl = fixturePart // { use = { is = "dynamic"; reason = "The app loads it with dlopen."; }; };
       };
+    # The same, by an act that hands on only the app, whose recipients fetch
+    # the library from elsewhere, which is still combined with what is ours.
+    fetched-dlopen-under-gpl =
+      let
+        libgpl = libdynamic.overrideAttrs (old: { pname = "libgpl"; meta = old.meta // { license = lib.licenses.gpl3Only; }; });
+      in
+      fetchingObligationsOf {
+        spliced = libgpl;
+        parts.libgpl = fixturePart // { use = { is = "dynamic"; reason = "The app loads it with dlopen."; }; };
+      };
     # A library under the LGPL compiled into what is ours, for recipients who
     # do not receive our source to relink it with.
     relinkable = obligationsOf { packages = [ lgplApp ]; };
@@ -921,6 +951,11 @@ let
     # The app given beside a program of others that loads a library under
     # the GPL, which recipients without our source may receive, because the
     # program's authors combined that library with it, not us.
+    # The app given alone, beside a program of others under the GPL that
+    # loads a library under the GPL, by an act whose recipients fetch both,
+    # and what the app loads, from elsewhere.
+    "fetched-elsewhere/obligations.json" = fetchingObligations;
+    "fetched-elsewhere/licenses.json" = fulfilOf { obligations = fetchingObligations; };
     "given-program-of-others/obligations.json" = obligationsOf {
       packages = [ app gplTool ];
       parts = lib.genAttrs [ "gpl-tool" "libgpl" ] (_: fixturePart);
@@ -1071,6 +1106,8 @@ let
       ours-name = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; ourPackageNames = [ "no-such-package" ]; };
       policy-key = obligationsOf { acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; policy.licenceTerms = { }; };
       gives-and-runs = obligationsOf { acts.release = { gives = [ app ]; runs.packages = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
+      hands-on-runs = obligationsOf { acts.release = { runs.packages = [ app ]; handsOn = "given"; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
+      hands-on-unknown = obligationsOf { acts.release = { gives = [ app ]; handsOn = "ours"; to = [ "recipients" ]; extraRoots = [ tool ]; }; };
     }));
     # Whether the derivations licensure makes of a package, which are named
     # after it, depend on the very dependencies its builder fetches under the

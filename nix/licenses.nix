@@ -44,6 +44,10 @@
 #   rebuild replaces, though not for a setuid program, which ignores
 #   LD_LIBRARY_PATH, and the LGPL 2.0, unlike 2.1 and 3, names no shared
 #   library mechanism;
+# - what an act whose handsOn is given leaves its audiences to fetch from
+#   elsewhere is there for them as nixpkgs builds it, and its gives and ours
+#   name everything else of its runtime closure, including every package we
+#   build or change, because licensure takes the rest to be fetched so;
 # - every declaration is true of what it is about.
 #
 # licensure does not check:
@@ -66,6 +70,9 @@
 #   unless a part's entry says they never interact with it;
 # - that a package an act only runs holds no code of others under a network
 #   clause, including what a build tool puts into it unseen;
+# - what code of others a part holds that an act whose handsOn is given
+#   leaves its audiences to fetch from elsewhere, where no entry says, though
+#   what is ours loads it, and so combines with it;
 # - that what NixOS makes of its modules holds no code of others: licensure
 #   takes what fetches nothing and says no license to be NixOS's own.
 # It takes the licenses nixpkgs or an entry gives a part to be all of them,
@@ -96,6 +103,23 @@
   # A library spliced in for a program to load with dlopen is taken to be
   # shipped alone, as nothing that links names it, so its entry is to say its
   # use is dynamic, for its license to be combined with ours.
+  # Its handsOn says what of that runtime closure it hands on itself: all of
+  # it, as closure, which it says unless it says otherwise, or, as given, only
+  # the outputs of what it gives and of what is ours, with what is compiled
+  # into them, where its audiences fetch the rest from elsewhere, such as from
+  # the binary cache of nixpkgs, which a binary cache of ours that takes that
+  # one as its upstream does not hold.
+  # Such an act owes nothing for handing on what its audiences fetch so, so
+  # licensure asks nothing of it, and takes a store path that no package
+  # outputs to be fetched so too, so what is spliced in needs to be in its
+  # extraRoots only where it is ours or what is ours loads it.
+  # What is ours loads or links against is still combined with what is ours,
+  # and owes what its licenses ask of that and of the whole it is part of, such
+  # as that whole being offered under them, with its source.
+  # What its audiences fetch and nothing of ours loads is in neither stage's
+  # output, and what something of ours loads is in obligations.json, for
+  # whoever reviews it, but on a licenses page only where it owes its source
+  # as part of such a whole, as nothing else of it is owed to be shown.
   # Its parts says what holds of a part in this act alone, as the parts
   # argument does, each key replacing that key of the entry there.
   # That is for what is true of one act and false of another, such as a use

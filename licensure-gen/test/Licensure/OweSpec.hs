@@ -799,22 +799,30 @@ spec = do
         ]
         `shouldBe` [True, True, True, False, False, False]
 
-  describe "unseenWhereRun" $ do
+  describe "unseenWhereNotHandedOn" $ do
     let undeclared = OweProblemVendoredUndeclared "tool"
     let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
     let run = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}
     it "takes what no one has looked into to hold no code of others where an act only runs it" $
       map
-        (unseenWhereRun run . Left)
+        (unseenWhereNotHandedOn run ConveyanceHandedOn . Left)
+        [[undeclared], [unclassified, undeclared]]
+        `shouldBe` [Right [], Right []]
+
+    it "takes what no one has looked into to hold no code of others where an act gives copies of what holds it but its audiences fetch it from elsewhere" $
+      map
+        (unseenWhereNotHandedOn (Map.singleton "customers" recipients) ConveyanceFetched . Left)
         [[undeclared], [unclassified, undeclared]]
         `shouldBe` [Right [], Right []]
 
     it "keeps every problem where any other is among them, or an act gives it to anyone, or to no one" $
-      [ unseenWhereRun run (Left [undeclared, OweProblemUnlicensed "tool"]),
-        unseenWhereRun (Map.insert "customers" recipients run) (Left [undeclared]),
-        unseenWhereRun Map.empty (Left [undeclared])
+      [ unseenWhereNotHandedOn run ConveyanceHandedOn (Left [undeclared, OweProblemUnlicensed "tool"]),
+        unseenWhereNotHandedOn Map.empty ConveyanceFetched (Left [undeclared, OweProblemUnlicensed "tool"]),
+        unseenWhereNotHandedOn (Map.insert "customers" recipients run) ConveyanceHandedOn (Left [undeclared]),
+        unseenWhereNotHandedOn Map.empty ConveyanceHandedOn (Left [undeclared])
       ]
         `shouldBe` [ Left [undeclared, OweProblemUnlicensed "tool"],
+                     Left [undeclared, OweProblemUnlicensed "tool"],
                      Left [undeclared],
                      Left [undeclared]
                    ]
@@ -866,7 +874,8 @@ spec = do
                 actExtraRoots = [],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = []
+                actGenerated = [],
+                actHandsOn = HandsOnClosure
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist", StorePath "/nix/store/h-sourced-sdist-other"]}
       actViewInputs (actView emptyManifest {manifestPackages = [sourced]} inputs Map.empty "hosting" act (oweInputsClosure inputs) [])
@@ -960,7 +969,8 @@ spec = do
                 actExtraRoots = [],
                 actParts = Map.singleton "lib" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")},
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = []
+                actGenerated = [],
+                actHandsOn = HandsOnClosure
               }
       let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-mine", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
       let loads =
@@ -974,6 +984,7 @@ spec = do
       actView manifest inputs loads "release" act closure [StorePath "/nix/store/h-generated", StorePath "/nix/store/h-built-only"]
         `shouldBe` ActView
           { actViewName = "release",
+            actViewHandsOn = HandsOnClosure,
             actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")},
             actViewManifest =
               manifest
@@ -1086,6 +1097,7 @@ spec = do
           obligationsOf
             [ ActView
                 { actViewName = "act",
+                  actViewHandsOn = HandsOnClosure,
                   actViewManifest = manifest,
                   actViewParts = Map.empty,
                   actViewInputs = inputs
@@ -1973,7 +1985,8 @@ spec = do
                       actExtraRoots = [],
                       actParts = Map.empty,
                       actClosure = StorePath "/nix/store/h-closure",
-                      actGenerated = []
+                      actGenerated = [],
+                      actHandsOn = HandsOnClosure
                     }
                 loads = Map.fromList [(outputOf app, Set.fromList (map outputOf appLoads)), (outputOf tool, Set.singleton (outputOf gpl))]
                 view = actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []
@@ -1989,6 +2002,130 @@ spec = do
           )
       owedWhereAppLoads (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared) [gpl]
         `shouldBe` Left [OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL2Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]
+
+    it "owes nothing for handing on what an act that hands on only what it gives leaves its audiences to fetch from elsewhere, but still combines with what is ours what that loads, and hands on what is compiled into what it gives" $ do
+      let app = package "app" "1" []
+      let compiled = package "compiled" "1" [ExpressionLeaf LicenseNameMIT]
+      let lgpl = package "lgpl" "1" [ExpressionLeaf LicenseNameLGPL21Only]
+      let gpl = package "gpl" "1" [ExpressionLeaf LicenseNameGPL2Only]
+      let program = (cLibrary "program") {packageLicenses = [ExpressionLeaf LicenseNameGPL3Only]}
+      let outputOf :: Package -> StorePath
+          outputOf part = StorePath (Text.concat ["/nix/store/h-", unPartName (packageName part), "-1"])
+      let unknown = StorePath "/nix/store/h-unknown-1"
+      let owedWhereAppLoads :: [Obligation] -> [Package] -> Either [OweProblem] Obligations
+          owedWhereAppLoads declared appLoads =
+            let closure = unknown : map outputOf ([app, program] ++ appLoads)
+                manifest =
+                  emptyManifest
+                    { manifestPolicy = declaring declared,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        [ app
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven,
+                              packageLinksAgainst = map packageKey (compiled : appLoads)
+                            },
+                          compiled,
+                          program
+                        ]
+                          ++ appLoads
+                    }
+                act =
+                  Act
+                    { actRoots = [packageKey app],
+                      actDelivery = DeliveryCopies,
+                      actTo = "recipients" :| [],
+                      actFound = map packageKey ([app, compiled, program] ++ appLoads),
+                      actExtraRoots = [],
+                      actParts = Map.empty,
+                      actClosure = StorePath "/nix/store/h-closure",
+                      actGenerated = [],
+                      actHandsOn = HandsOnGiven
+                    }
+                loads = Map.singleton (outputOf app) (Set.fromList (map outputOf appLoads))
+                view = actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []
+             in obligationsOf [view]
+      let lgplCombined = [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]
+      owedWhereAppLoads lgplCombined [lgpl]
+        `shouldBe` Right
+          ( Obligations
+              [ owed "compiled" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
+                (owed "lgpl" "1" SectionDynamic [LicenseNameLGPL21Only] []) {owedPartOwedTo = Map.singleton "recipients" [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]}
+              ]
+          )
+      owedWhereAppLoads lgplCombined [lgpl, gpl]
+        `shouldBe` Left [OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL2Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]
+
+    it "hands on what is compiled into a program of others that an act that hands on only what it gives gives, and what of ours what is ours loads, but not what is compiled into one its audiences fetch, nor a tool they fetch, nor what it is built with that is shipped elsewhere, and owes for the code of others what it loads holds only what combines with what is ours, taking what holds code no one looked for to hold none" $ do
+      let app = package "app" "1" []
+      let given = package "given" "1" [ExpressionLeaf LicenseNameGPL3Only]
+      let givenStatic = package "given-static" "1" [ExpressionLeaf LicenseNameMIT]
+      let fetched = package "fetched" "1" [ExpressionLeaf LicenseNameGPL3Only]
+      let fetchedStatic = package "fetched-static" "1" [ExpressionLeaf LicenseNameMIT]
+      let tool = package "tool" "1" [ExpressionLeaf LicenseNameMIT]
+      let loaded = cLibrary "loaded"
+      let undeclared = cLibrary "undeclared"
+      let ourLibrary = (package "our-library" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = OwnershipOurs}
+      let interpreter = package "interpreter" "1" [ExpressionLeaf LicenseNameGPL3Only]
+      let outputOf :: Package -> StorePath
+          outputOf part = StorePath (Text.concat ["/nix/store/h-", unPartName (packageName part), "-1"])
+      let closure = map outputOf [app, given, fetched, tool, loaded, undeclared, ourLibrary]
+      let manifest =
+            emptyManifest
+              { manifestPolicy = declaring (ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
+                manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ app
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven,
+                        packageLinksAgainst = [packageKey loaded, packageKey undeclared, packageKey ourLibrary],
+                        packageBuiltWith = [packageKey interpreter]
+                      },
+                    given
+                      { packageDistributed = DistributionGiven,
+                        packageLinksAgainst = [packageKey givenStatic]
+                      },
+                    givenStatic,
+                    fetched {packageLinksAgainst = [packageKey fetchedStatic]},
+                    fetchedStatic,
+                    tool,
+                    loaded,
+                    undeclared,
+                    ourLibrary,
+                    interpreter
+                  ],
+                manifestToolsOnly = [packageKey tool],
+                manifestKnown = Map.fromList [("interpreter", emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It runs what links against it.")})],
+                manifestParts =
+                  Map.fromList
+                    [("loaded", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "l" [LicenseNameLGPL21Only] Nothing] "Its lib holds l.")})]
+              }
+      let act =
+            Act
+              { actRoots = [packageKey app, packageKey given],
+                actDelivery = DeliveryCopies,
+                actTo = "recipients" :| [],
+                actFound = map packageKey [app, given, givenStatic, fetched, fetchedStatic, tool, loaded, undeclared, ourLibrary, interpreter],
+                actExtraRoots = [],
+                actParts = Map.empty,
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = [],
+                actHandsOn = HandsOnGiven
+              }
+      let loads = Map.singleton (outputOf app) (Set.fromList [outputOf loaded, outputOf undeclared, outputOf ourLibrary])
+      obligationsOf [actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "loaded" "1" SectionDynamic [LicenseNameMIT] [])
+                  { owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] [] (Map.singleton "recipients" [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
+                    owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its lib holds l.")]
+                  },
+                owed "our-library" "1" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice],
+                owed "undeclared" "1" SectionDynamic [LicenseNameMIT] [],
+                (owed "given" "1" SectionShipped [LicenseNameGPL3Only] []) {owedPartOwedTo = Map.singleton "recipients" gplOwed},
+                owed "given-static" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]
+              ]
+          )
 
     it "takes what is ours to be offered under the licenses of what of ours an act gives, whatever the licenses of a program of others it gives" $
       fmap
@@ -3048,6 +3185,7 @@ spec = do
           viewOf name manifest =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest,
                 actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-app-1"]}
@@ -5984,12 +6122,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "sold",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
               actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "given",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients {audienceCommercial = CommercialNone}},
               actViewParts = Map.empty,
               actViewInputs = inputs
@@ -6011,6 +6151,7 @@ spec = do
             let manifest = emptyManifest {manifestPackages = [package "tool" "1" licenses]}
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6031,6 +6172,7 @@ spec = do
                     }
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6050,6 +6192,7 @@ spec = do
           view name inputs =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest,
                 actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6076,12 +6219,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "shipping",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "without",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestPackages = []},
               actViewParts = Map.empty,
               actViewInputs = noInputs
@@ -6099,6 +6244,7 @@ spec = do
           view name inputs =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest,
                 actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6119,6 +6265,7 @@ spec = do
             let manifest = emptyManifest {manifestPackages = [found]}
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = parts,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6136,6 +6283,7 @@ spec = do
             let manifest = emptyManifest {manifestPackages = found}
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = parts,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest inputs
@@ -6151,6 +6299,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -6174,6 +6323,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "act",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -6194,6 +6344,7 @@ spec = do
             let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = parts,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -6221,6 +6372,7 @@ spec = do
           view name source changes =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest source changes,
                 actViewParts = Map.empty,
                 actViewInputs =
@@ -6257,6 +6409,7 @@ spec = do
             let manifest = emptyManifest {manifestPackages = [(static "lib") {packageLicenses = [ExpressionLeaf license]}]}
              in ActView
                   { actViewName = ActName name,
+                    actViewHandsOn = HandsOnClosure,
                     actViewManifest = manifest,
                     actViewParts = Map.empty,
                     actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
@@ -6280,6 +6433,7 @@ spec = do
           view name files =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest,
                 actViewParts = Map.empty,
                 actViewInputs =
@@ -6304,12 +6458,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "sold",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
               actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "hosted",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}},
               actViewParts = Map.empty,
               actViewInputs = inputs
@@ -6337,12 +6493,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "shipping",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "customers" recipients},
               actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "with-scripts",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestAudiences = Map.singleton "donors" recipients},
               actViewParts = Map.empty,
               actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
@@ -6369,6 +6527,7 @@ spec = do
           view name files =
             ActView
               { actViewName = ActName name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest {manifestAudiences = Map.singleton (AudienceName name) recipients},
                 actViewParts = Map.empty,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles files)}
@@ -6395,12 +6554,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "shipping",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.empty,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "with-scripts",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "As its maintainers say.")},
               actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
@@ -6418,12 +6579,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "shipping",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "needing",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" shipped,
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
@@ -6448,12 +6611,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "shipping",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = own,
               actViewInputs = inputs
             },
           ActView
             { actViewName = "with-scripts",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = own,
               actViewInputs = inputs {oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-1")}
@@ -6477,6 +6642,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts =
                 Map.singleton
@@ -6495,6 +6661,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -6512,12 +6679,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "dev",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest "1",
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest "1") noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest "2",
               actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest "2") noInputs
@@ -6547,6 +6716,7 @@ spec = do
           view name version parts =
             ActView
               { actViewName = name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest version,
                 actViewParts = parts,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest version) noInputs {oweInputsClosure = [StorePath (Text.concat ["/nix/store/h-tool-", version])]}
@@ -6581,6 +6751,7 @@ spec = do
           view name version parts =
             ActView
               { actViewName = name,
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest version,
                 actViewParts = parts,
                 actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest version) noInputs {oweInputsClosure = [StorePath (Text.concat ["/nix/store/h-dual-", version])]}
@@ -6613,6 +6784,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "dev",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts =
                 Map.singleton
@@ -6636,12 +6808,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "a",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest ["1"],
               actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest ["1"]) noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "b",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest ["1", "2"],
               actViewParts =
                 Map.singleton
@@ -6682,12 +6856,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "dev",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It has scripts too.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "without",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestPackages = []},
               actViewParts = Map.empty,
               actViewInputs = noInputs
@@ -6708,12 +6884,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "dev",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It has scripts too.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"]}
             },
           ActView
             { actViewName = "without",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest {manifestPackages = []},
               actViewParts = Map.empty,
               actViewInputs = noInputs
@@ -6725,6 +6903,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest =
                 emptyManifest
                   { manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded],
@@ -6747,6 +6926,7 @@ spec = do
           view use inputs =
             ActView
               { actViewName = "dev",
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest use,
                 actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride use "As its maintainers say.")},
                 actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest use) inputs
@@ -6780,12 +6960,14 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "a",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest [tool "1"],
               actViewParts = Map.empty,
               actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest [tool "1"]) noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
             },
           ActView
             { actViewName = "b",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest everything,
               actViewParts =
                 Map.singleton
@@ -6805,6 +6987,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "dev",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameApache2] "We take Apache.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
@@ -6817,6 +7000,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideCSources = Just (CSources ["c.c"] [] [])},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsForeignSources = Map.singleton (StorePath "/src/lib") (ForeignSourceFiles ["c.c"])}
@@ -6845,6 +7029,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "ours" declaredNone,
               actViewInputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-ours-1"]}
@@ -6856,6 +7041,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded]},
               actViewParts = Map.singleton "asset" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its source is embedded.")},
               actViewInputs = noInputs
@@ -6883,6 +7069,7 @@ spec = do
       [ obligationsOf
           [ ActView
               { actViewName = "release",
+                actViewHandsOn = HandsOnClosure,
                 actViewManifest = manifest,
                 actViewParts = Map.singleton "rusty" accounted,
                 actViewInputs = inputs
@@ -6910,6 +7097,7 @@ spec = do
       obligationsOf
         [ ActView
             { actViewName = "release",
+              actViewHandsOn = HandsOnClosure,
               actViewManifest = manifest,
               actViewParts = Map.singleton "lib" emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [VendoredCode "v" [LicenseNameOther "LicenseRef-Vendored"] Nothing] "It holds v.")},
               actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs

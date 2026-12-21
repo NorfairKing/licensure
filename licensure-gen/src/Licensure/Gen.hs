@@ -115,6 +115,10 @@ instance GenValid Act where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
+instance GenValid HandsOn where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
 -- | Declarations only of what a declaration can meet.
 instance GenValid Policy where
   genValid = Policy <$> (Map.filterWithKey (\obligation _ -> isJust (declarationName obligation)) <$> genValid) <*> genValid

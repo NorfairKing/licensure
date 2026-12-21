@@ -36,6 +36,9 @@
   # into a script. [ref:Walk]
   # Its parts say what holds of a part in it alone, written as parts is, each
   # key of which replaces that of the entry in parts for it.
+  # Its handsOn, closure unless it gives given, says whether it hands on all
+  # of the runtime closure of what it gives, or only what it gives and what is
+  # ours, leaving the rest to be fetched from elsewhere.
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
   # what else it receives and how it uses what it is given.
@@ -103,18 +106,23 @@ let
   checkedActs = builtins.mapAttrs
     (name: act:
       let
-        checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" "parts" ] act;
+        checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" "parts" "handsOn" ] act;
         runs = only "acts.${name}.runs" [ "nixos" "packages" ] (checked.runs or { });
         systems = map (system: nixosOf { inherit system; nixosUses = knownNixos; }) (runs.nixos or [ ]);
         gives = checked ? gives;
       in
       if gives == checked ? runs
       then throw "licensure: acts.${name}: say in its gives what it hands on, or in its runs what it runs as a service, but not both"
+      else if checked ? handsOn && !gives
+      then throw "licensure: acts.${name}: its handsOn says what of what it gives it hands on itself, but it gives nothing; leave it out"
+      else if !(builtins.elem (checked.handsOn or "closure") [ "closure" "given" ])
+      then throw "licensure: acts.${name}: say in its handsOn what of the runtime closure of what it gives it hands on itself: closure, for all of it, or given, for only what it gives and what is ours"
       else {
         # What is walked from, and what is handed on or run.
         roots = if gives then checked.gives else uniquePackages ((runs.packages or [ ]) ++ lib.concatMap (system: system.packages) systems);
         closureRoots = if gives then checked.gives else map (system: system.toplevel) systems ++ (runs.packages or [ ]);
         delivery = if gives then "copies" else "service";
+        handsOn = checked.handsOn or "closure";
         generated = map (system: "${system.generated}") systems;
         to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
         extraRoots = checked.extraRoots or [ ];
@@ -219,7 +227,7 @@ let
     acts = builtins.mapAttrs
       (_: act: {
         roots = map keyOf act.roots;
-        inherit (act) to delivery parts;
+        inherit (act) to delivery parts handsOn;
         found = walk.foundKeysOf (act.roots ++ act.extraRoots);
         extraRoots = map keyOf act.extraRoots;
         closure = "${closureInfo { rootPaths = act.closureRoots; }}/store-paths";

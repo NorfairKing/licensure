@@ -108,7 +108,8 @@ spec = do
                 actExtraRoots = ["/nix/store/h-spliced.drv", "/nix/store/h-split.drv", "/nix/store/h-unused.drv", "/nix/store/h-unknown.drv"],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = []
+                actGenerated = [],
+                actHandsOn = HandsOnClosure
               }
        in unneededExtraRoots
             [package "spliced" ["out"], package "split" ["dev", "lib"], package "unused" ["out"]]
@@ -742,7 +743,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = [StorePath (Text.pack (fromAbsFile generatedFile)), StorePath (Text.pack (fromAbsFile otherGeneratedFile))]
+                          actGenerated = [StorePath (Text.pack (fromAbsFile generatedFile)), StorePath (Text.pack (fromAbsFile otherGeneratedFile))],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -894,7 +896,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -995,7 +998,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1083,7 +1087,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1170,7 +1175,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1264,7 +1270,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1413,7 +1420,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1600,7 +1608,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1737,7 +1746,8 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestPackages =
                     [ Package
@@ -1864,7 +1874,8 @@ spec = do
                   actExtraRoots = [],
                   actParts = Map.empty,
                   actClosure = StorePath (Text.pack (fromAbsFile closure)),
-                  actGenerated = []
+                  actGenerated = [],
+                  actHandsOn = HandsOnClosure
                 }
         let manifest = emptyManifest {manifestActs = Map.fromList [("unknown", act closureFile), ("empty", act emptyFile)]}
         scan <- readStoreScan closureFile closureFile closureFile closureFile
@@ -1898,7 +1909,8 @@ spec = do
                           actExtraRoots = ["/nix/store/h-unused.drv", "/nix/store/h-used.drv"],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = []
+                          actGenerated = [],
+                          actHandsOn = HandsOnClosure
                         },
                   manifestPackages =
                     [ Package

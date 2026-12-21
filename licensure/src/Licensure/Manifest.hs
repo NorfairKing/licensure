@@ -10,6 +10,7 @@
 module Licensure.Manifest
   ( Manifest (..),
     Act (..),
+    HandsOn (..),
     actsProblems,
     StorePath (..),
     Package (..),
@@ -181,7 +182,9 @@ data Act = Act
     -- paths NixOS generated from its modules rather than built from a source,
     -- one per line.
     -- licensure takes these to be ours.
-    actGenerated :: ![StorePath]
+    actGenerated :: ![StorePath],
+    -- | What of its runtime closure it hands on itself.
+    actHandsOn :: !HandsOn
   }
   deriving (Show, Eq, Generic)
 
@@ -212,6 +215,27 @@ actCodec =
       <*> optionalFieldWithOmittedDefaultWith "parts" (textKeysCodec PartName unPartName codec) mempty "Overrides in this act alone, by part name" .= actParts
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
       <*> optionalFieldWithOmittedDefault "generated" [] "Where it runs NixOS, a file for each system it runs listing the store paths NixOS made of its modules, one per line" .= actGenerated
+      <*> optionalFieldWithOmittedDefault "handsOn" HandsOnClosure "What of its runtime closure it hands on itself" .= actHandsOn
+
+-- | What of the runtime closure of what an act gives it hands on itself.
+data HandsOn
+  = -- | All of it.
+    HandsOnClosure
+  | -- | Only the outputs of what it gives and of what is ours, with what is
+    -- compiled into them, because those it gives to fetch the rest from
+    -- elsewhere, such as from the binary cache of nixpkgs.
+    HandsOnGiven
+  deriving (Show, Eq, Generic)
+
+instance Validity HandsOn
+
+instance HasCodec HandsOn where
+  codec = handsOnCodec
+
+-- [check:ref GoldenEnumCodecs]
+{-# ANN handsOnCodec ("DisableMutations" :: String) #-}
+handsOnCodec :: JSONCodec HandsOn
+handsOnCodec = stringConstCodec ((HandsOnClosure, "closure") :| [(HandsOnGiven, "given")])
 
 -- | What is wrong with how acts and audiences refer to each other: there is
 -- no act, an act names an audience that does not exist, or an audience no act

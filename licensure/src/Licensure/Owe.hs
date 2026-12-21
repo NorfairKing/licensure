@@ -19,7 +19,8 @@ module Licensure.Owe
     obligationsOf,
     mergeParts,
     namesExtraPart,
-    unseenWhereRun,
+    unseenWhereNotHandedOn,
+    Conveyance (..),
     OutputsHold (..),
     ObjectCode (..),
     Scripts (..),
@@ -120,6 +121,8 @@ data ForeignSource
 -- from disk, narrowed to what the act gives and the audiences it gives to.
 data ActView = ActView
   { actViewName :: !ActName,
+    -- | What of its runtime closure it hands on itself.
+    actViewHandsOn :: !HandsOn,
     actViewManifest :: !Manifest,
     -- | What the act's own entries say of parts, by their names.
     actViewParts :: !(Map PartName PartOverride),
@@ -191,6 +194,7 @@ actView manifest inputs loads name act closure generated =
           )
    in ActView
         { actViewName = name,
+          actViewHandsOn = actHandsOn act,
           actViewParts = actParts act,
           actViewManifest =
             manifest
@@ -231,7 +235,7 @@ holdsAnyOf paths path =
 obligationsOf :: [ActView] -> Either [OweProblem] Obligations
 obligationsOf views =
   let owed :: [(ActName, ActOwed)]
-      owed = [(actViewName view, owedInAct (actViewManifest view) (actViewParts view) (actViewInputs view)) | view <- views]
+      owed = [(actViewName view, owedInAct (actViewHandsOn view) (actViewManifest view) (actViewParts view) (actViewInputs view)) | view <- views]
       saidInstead :: ActOwed -> OweProblem -> Bool
       saidInstead act problem =
         any
@@ -445,8 +449,8 @@ data ActOwed = ActOwed
     actOwedUsed :: !(Set PartName)
   }
 
-owedInAct :: Manifest -> Map PartName PartOverride -> OweInputs -> ActOwed
-owedInAct manifest own inputs =
+owedInAct :: HandsOn -> Manifest -> Map PartName PartOverride -> OweInputs -> ActOwed
+owedInAct handsOn manifest own inputs =
   let -- The terms of licenses without built-in support: as the policy declares
       -- them, or else as licensure's known terms say.
       policy = (manifestPolicy manifest) {policyLicenseTerms = Map.union (policyLicenseTerms (manifestPolicy manifest)) (manifestKnownLicenseTerms manifest)}
@@ -481,6 +485,24 @@ owedInAct manifest own inputs =
       derived = derivedUse inClosure (oweInputsLinked inputs) (oweInputsShared inputs) (oweInputsStatic inputs) (manifestPackages manifest)
       decided :: [(Package, Either OweProblem Use)]
       decided = [(package, decideUse (overrideOf package) package (derived package) >>= usedWhereHeld inClosure package) | package <- theirs]
+      -- What an act that hands on only what it gives hands on itself: what it
+      -- gives, and what is ours.
+      handedOnItself :: Package -> Bool
+      handedOnItself package = packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs
+      handedOnItselfKeys :: Set PackageKey
+      handedOnItselfKeys = Set.fromList [packageKey package | package <- packages, handedOnItself package]
+      -- Where an act hands on only what it gives, its audiences fetch from
+      -- elsewhere every other package, unless it is compiled into a program
+      -- of others the act gives, or, as a part used statically, into what is
+      -- ours.
+      conveyanceOf :: Package -> Conveyance
+      conveyanceOf package
+        | handsOn == HandsOnClosure || handedOnItself package || any (`Set.member` handedOnItselfKeys) (packageCompiledInto package) = ConveyanceHandedOn
+        | otherwise = ConveyanceFetched
+      -- What its audiences fetch from elsewhere and nothing of ours combines
+      -- with is no part of what an act hands on.
+      fetchedOnly :: (Package, Either OweProblem Use) -> Bool
+      fetchedOnly (package, decision) = decision == Right UseShipped && conveyanceOf package == ConveyanceFetched
       -- Packages of the same name and version, used the same way, are one
       -- part, because one of them may only copy the other's outputs.
       grouped :: [(Use, NonEmpty Package)]
@@ -492,11 +514,11 @@ owedInAct manifest own inputs =
                 -- Map.fromListWith passes the later value first, so flipping
                 -- keeps packages in the order they were found.
                 (flip (<>))
-                [((nameAndVersion package, use), package :| []) | (package, Right use) <- decided]
+                [((nameAndVersion package, use), package :| []) | (package, Right use) <- filter (not . fetchedOnly) decided]
         ]
       resultsUnder :: Map LicenseName LicenseName -> [(Said, WithUnneeded (Either Refused (Maybe Listed)))]
       resultsUnder versions =
-        [(overrideOf package, partOf policy audiences ourWork inputs versions (overrideOf package) use members) | (use, members@(package :| _)) <- grouped]
+        [(overrideOf package, partOf policy audiences ourWork inputs versions (overrideOf package) (if use /= UseStatic && all ((== ConveyanceFetched) . conveyanceOf) members then ConveyanceFetched else ConveyanceHandedOn) use members) | (use, members@(package :| _)) <- grouped]
           ++ [(overrideOf package, oursPart policy audiences ourWork inputs versions (overrideOf package) members) | members@(package :| _) <- heldGrouped]
       -- A package whose whole copyright we hold binds us only through the code
       -- of other projects it holds.
@@ -549,7 +571,9 @@ owedInAct manifest own inputs =
       -- installs as it is, ships that source as part of itself.
       sourcePaths = Set.fromList (concatMap packageSources packages)
       ourPaths = Set.fromList (manifestOurPaths manifest)
-      unknownPaths = [OweProblemUnknownPath path | path <- oweInputsClosure inputs, not (Map.member path byOutput), not (holdsAnyOf sourcePaths path), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
+      -- An act that hands on only what it gives leaves its audiences to fetch
+      -- from elsewhere what no package outputs.
+      unknownPaths = [OweProblemUnknownPath path | HandsOnClosure <- [handsOn], path <- oweInputsClosure inputs, not (Map.member path byOutput), not (holdsAnyOf sourcePaths path), not (Set.member path ourPaths), not (any (`namesExtraPart` path) (manifestExtraParts manifest))]
       toolsOnly = Set.fromList (manifestToolsOnly manifest)
       -- One output of each such package is enough to name it.
       toolsInClosure =
@@ -559,7 +583,8 @@ owedInAct manifest own inputs =
             [ (packageName package, path)
             | path <- oweInputsClosure inputs,
               Just package <- [Map.lookup path byOutput],
-              Set.member (packageKey package) toolsOnly
+              Set.member (packageKey package) toolsOnly,
+              conveyanceOf package == ConveyanceHandedOn
             ]
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
@@ -858,6 +883,23 @@ data Derived
     DerivedOfBuildScripts !Use
   deriving (Eq)
 
+-- | Whether an act hands on a copy of a part itself, or its audiences fetch
+-- that from elsewhere.
+data Conveyance
+  = ConveyanceHandedOn
+  | ConveyanceFetched
+  deriving (Eq)
+
+-- | What licenses say of a part, but, where its audiences fetch it from
+-- elsewhere, for what they ask of handing a copy of it on, which the act does
+-- not do.
+-- What they ask of what is ours that combines with it, or of the whole that
+-- is, is still owed, because that is ours that the act hands on.
+conveyedOnly :: Conveyance -> Owing -> Owing
+conveyedOnly conveyance owing = case conveyance of
+  ConveyanceHandedOn -> owing
+  ConveyanceFetched -> owing {owingActivations = without ((== ReachPart) . obligationReach . activationObligation) (owingActivations owing)}
+
 -- | Whether a package holds a shared library, which a program can load with
 -- dlopen.
 data SharedLibraries
@@ -986,15 +1028,15 @@ changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (p
 -- held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
-partOf :: Policy -> Map AudienceName Audience -> OurWork -> OweInputs -> Map LicenseName LicenseName -> Said -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe Listed))
-partOf policy audiences ourWork inputs wholeVersions said use (first :| rest) =
+partOf :: Policy -> Map AudienceName Audience -> OurWork -> OweInputs -> Map LicenseName LicenseName -> Said -> Conveyance -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe Listed))
+partOf policy audiences ourWork inputs wholeVersions said conveyance use (first :| rest) =
   let override = saidInEffect said
       package = foldl' mergePackages first rest
       givenOurs = any (\member -> packageDistributed member == DistributionGiven && packageOurs member == OwnershipOurs) (first : rest)
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
       vendoredFound = vendoredOf (oweInputsForeignSources inputs) said package
-      vendoredResult = unseenWhereRun audiences (withUnneededValue vendoredFound)
+      vendoredResult = unseenWhereNotHandedOn audiences conveyance (withUnneededValue vendoredFound)
       rootFiles = maybe [] (\source -> Map.findWithDefault [] source (oweInputsRootFiles inputs)) (packageSource package)
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
@@ -1009,7 +1051,7 @@ partOf policy audiences ourWork inputs wholeVersions said use (first :| rest) =
             versions = if sectionInWhole partSection || givenOurs then wholeVersions else Map.empty
             formProblems = formUnneededProblems said name derived
             owingUnder :: [LicenseName] -> Owing
-            owingUnder = owingOnlyTo override audiences . owingTo policy audiences partSection form modified . underVersions versions
+            owingUnder = conveyedOnly conveyance . owingOnlyTo override audiences . owingTo policy audiences partSection form modified . underVersions versions
             owedUnder :: [LicenseName] -> Map AudienceName [Activation]
             owedUnder = waiveOverridden override activationObligation . owingActivations . owingUnder
             -- A choice is accepted where it names a license, its licenses
@@ -1027,7 +1069,7 @@ partOf policy audiences ourWork inputs wholeVersions said use (first :| rest) =
             -- of each audience under how the part is used, as the part's own
             -- is.
             vendoredOwed :: HeldCode -> Owing
-            vendoredOwed held = waiveVendoredSource override (owingOnlyTo override audiences (owingTo policy audiences partSection form (heldModified (changedFilesOf inputs package) modified held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held)))))
+            vendoredOwed held = conveyedOnly conveyance (waiveVendoredSource override (owingOnlyTo override audiences (owingTo policy audiences partSection form (heldModified (changedFilesOf inputs package) modified held) (underVersions versions (vendoredCodeLicenses (heldCodeCode held))))))
             vendoredProblems = case vendoredResult of
               Left problems -> problems
               Right vendored ->
@@ -2378,11 +2420,14 @@ namesExtraPart part path =
    in name == named || Text.isPrefixOf (Text.concat [named, "-"]) name
 
 -- | What code of others a part holds, except that where the act only runs it
--- as a service and no one has looked, it holds none.
+-- as a service, or its audiences fetch it from elsewhere, and no one has
+-- looked, it holds none.
 -- Only a network clause would ask anything of a part that is only run, and
 -- the code of others a package holds is taken to be under no network clause.
-unseenWhereRun :: Map AudienceName Audience -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
-unseenWhereRun audiences found =
+-- Whoever hands on a part its audiences fetch owes them what the code of
+-- others in it asks of that, and its authors combined that code with it.
+unseenWhereNotHandedOn :: Map AudienceName Audience -> Conveyance -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
+unseenWhereNotHandedOn audiences conveyance found =
   let unseen :: OweProblem -> Bool
       unseen = \case
         OweProblemVendoredUndeclared _ -> True
@@ -2392,7 +2437,7 @@ unseenWhereRun audiences found =
         _ -> False
    in case found of
         Left problems
-          | onlyRun audiences,
+          | onlyRun audiences || conveyance == ConveyanceFetched,
             all unseen problems ->
               Right []
         _ -> found
