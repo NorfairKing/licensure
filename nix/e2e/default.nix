@@ -1154,4 +1154,28 @@ in
     else pkgs.writeText "store-independent.json" (builtins.toJSON (builtins.mapAttrs (_: builtins.attrNames) before.ofStore));
 
   splices = import ./splices.nix { inherit pkgs; };
+
+  # What the first stage depends on and unpacks, checked as it evaluates,
+  # without building anything.
+  inputs =
+    let
+      # Links against zlib, whose headers are in a dev output that no runtime
+      # closure holds.
+      appWithZlib = mkApp { name = "app-with-zlib"; extraBuildInputs = [ pkgs.zlib ]; };
+      zlibObligations = obligationsOf {
+        packages = [ appWithZlib ];
+        copyrightHeld = copyrightHeldOf [ appWithZlib ];
+      };
+      # The outputs the derivation depends on directly, by the .drv of each.
+      dependedOn = drv: lib.mapAttrs (_: context: context.outputs or [ ]) (builtins.getContext (builtins.toJSON drv.drvAttrs));
+      cases = {
+        "the first stage takes no list of the outputs of the parts" =
+          !(zlibObligations.drvAttrs ? packageOutputs);
+        "the first stage does not depend on the dev output of a library that is only linked against" =
+          !(builtins.elem "dev" (dependedOn zlibObligations).${builtins.unsafeDiscardStringContext pkgs.zlib.drvPath} or [ ]);
+      };
+      failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
+    in
+    assert lib.assertMsg (failed == [ ]) "e2e: inputs: these cases failed: ${lib.concatStringsSep "; " failed}";
+    pkgs.runCommand "e2e-inputs" { } "touch $out";
 }

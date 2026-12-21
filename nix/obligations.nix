@@ -292,13 +292,12 @@ runCommand "obligations.json"
 {
   nativeBuildInputs = [ licensure binutils ];
   # Each is passed as a file, because an environment variable holds at most
-  # 128 KiB, which the manifest and the outputs of a closure as large as a
-  # web service's outgrow.
-  passAsFile = [ "manifest" "packageOutputs" "scanFiles" ];
+  # 128 KiB, which the manifest and the scans of the parts of a closure as
+  # large as a web service's outgrow.
+  passAsFile = [ "manifest" "scanFiles" ];
   inherit manifest;
   scanFiles = lib.concatMapStrings (scan: "${scan}\n") (builtins.attrValues scans);
   passthru = { inherit sources unpackedSources scans closure; inherit (walk) packages; };
-  inherit (walk) packageOutputs;
 } ''
   licensure obligations \
     --manifest-file "$manifestPath" \
