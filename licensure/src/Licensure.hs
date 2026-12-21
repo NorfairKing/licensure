@@ -20,6 +20,7 @@ module Licensure
     module Licensure.LicenseName,
     module Licensure.Name,
     module Licensure.LicenseExpression,
+    module Licensure.Source,
     ReadLicensesError (..),
     renderReadLicensesError,
     readLicenses,
@@ -41,6 +42,7 @@ import GHC.Generics (Generic)
 import Licensure.LicenseExpression
 import Licensure.LicenseName
 import Licensure.Name
+import Licensure.Source
 import Path
 
 -- | The parts of each section, sorted by name and then version.
@@ -136,10 +138,11 @@ data Part = Part
     partText :: !(Maybe Text),
     -- | The code of other projects it compiles in.
     partVendored :: ![VendoredPart],
-    -- | The store paths of its source and of the patches it is built with.
-    -- They ship with what is distributed whenever that points to the
-    -- licenses file.
-    partSources :: ![Text],
+    -- | Where its source, the patches it is built with and the edits its
+    -- build made can be had, where it owes its source.
+    -- A licenses page points at them rather than carrying them, so that what
+    -- carries the page does not carry them too.
+    partSources :: ![Source],
     -- | Only what its licenses ask about its changes; absent if it was not
     -- modified, or if they ask nothing.
     partChanges :: !(Maybe Changes)
@@ -162,7 +165,7 @@ partCodec =
       <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
       <*> optionalFieldOrNull "text" "Its license files" .= partText
       <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
-      <*> optionalFieldWithOmittedDefault "sources" [] "The store paths of its source and patches" .= partSources
+      <*> optionalFieldWithOmittedDefault "sources" [] "Where its source and patches can be fetched from" .= partSources
       <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
 
 -- | What the licenses of a part ask about the changes made to it before it

@@ -108,7 +108,7 @@ spec = do
         map (\ourWork -> unmetBy policy (Map.singleton obligation "We do.") ourWork audience obligation) [OurWorkProprietary, mit]
           `shouldBe` [Nothing, Nothing]
 
-    it "meets what a licenses page shows and what the sources that come along give, whatever is ours and whatever its audience receives" $
+    it "meets what a licenses page shows and what the sources it points at give, whatever is ours and whatever its audience receives" $
       forAllValid $ \(shown, sourced, audience) ->
         [unmetBy policy (policyDeclared policy) ourWork audience obligation | ourWork <- [OurWorkProprietary, mit], obligation <- [ObligationShown shown, ObligationSourced sourced]]
           `shouldBe` [Nothing, Nothing, Nothing, Nothing]

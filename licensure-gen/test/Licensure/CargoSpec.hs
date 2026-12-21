@@ -230,7 +230,7 @@ spec = do
               packageLicenses = licenses,
               packageSource = Just (StorePath (Text.concat ["/nix/store/h-", crateId])),
               packageSourceSubdir = Nothing,
-              packageSources = [StorePath (Text.concat ["/nix/store/h-", crateId])],
+              packageSources = [StoreSource (StorePath (Text.concat ["/nix/store/h-", crateId])) Nothing],
               packageChanges = [],
               packageOutputs = [],
               packageLinksAgainst = [],
@@ -307,4 +307,39 @@ spec = do
         `shouldBe` [ rust {packageLinksAgainst = ["/drv/other", "crate:/drv/rust:dual", "crate:/drv/rust:lua-src"]},
                      crateOf "dual" [ExpressionOr (ExpressionLeaf LicenseNameMIT) (ExpressionLeaf LicenseNameApache2 :| [])],
                      (crateOf "lua-src" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindBuildCrate}
+                   ]
+
+    it "points a crate's source at where Cargo fetched it from" $
+      let fromCratesIo = (crate "r" "memchr" Nothing [["lib"]] (Just (StorePath "/nix/store/h-memchr-1"))) {metadataPackageOrigin = registry}
+       in withCrates [("/drv/rust", Crates [fromCratesIo] [])] []
+            `shouldBe` [ (crateOf "memchr" [])
+                           { packageKey = "crate:/drv/rust:r",
+                             packageSource = Just (StorePath "/nix/store/h-memchr-1"),
+                             packageSources =
+                               [ StoreSource
+                                   (StorePath "/nix/store/h-memchr-1")
+                                   (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/memchr/memchr-1.crate" :| []) Nothing)))
+                               ]
+                           }
+                       ]
+
+  describe "crateOrigin" $
+    it "takes a crate of crates.io to be fetched from its download there, and one of git from the commit it names, and knows of no other" $
+      map
+        (\origin -> crateOrigin (crate "c" "c" Nothing [["lib"]] Nothing) {metadataPackageOrigin = origin})
+        [ registry,
+          Just "sparse+https://index.crates.io/",
+          Just "git+https://example.com/c.git?branch=main#0123abcd",
+          Just "git+https://example.com/c.git?branch=main",
+          Just "git+https://example.com/c.git#",
+          Just "registry+https://example.com/index",
+          Nothing
+        ]
+        `shouldBe` [ Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing)),
+                     Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/c/c-1.crate" :| []) Nothing)),
+                     Just (SourceOriginGit (GitCheckout (SourceUrl "https://example.com/c.git") (Revision "0123abcd") Nothing)),
+                     Nothing,
+                     Nothing,
+                     Nothing,
+                     Nothing
                    ]

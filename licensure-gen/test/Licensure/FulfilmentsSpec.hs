@@ -7,12 +7,13 @@ module Licensure.FulfilmentsSpec (spec) where
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
 import qualified Data.ByteString.Lazy as LB
+import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Fulfilments
 import Licensure.Gen ()
-import Licensure.Manifest (StorePath (..))
+import Licensure.Manifest (StorePath (..), StoreSource (..))
 import Licensure.TestUtils
 import Path
 import Test.Syd
@@ -44,7 +45,7 @@ spec = do
                     ("bulma", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-bulma-LICENSE")}),
                     ( "libfoo",
                       emptyFulfilment
-                        { fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/nix/store/h-libfoo-src"]) "nixpkgs names none."),
+                        { fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-libfoo-src") Nothing, StoreSource (StorePath "/nix/store/h-libfoo-1.tar.gz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libfoo-1.tar.gz" :| []) Nothing)))]) "nixpkgs names none."),
                           fulfilmentExcludedLicenseFiles = ["COPYING"],
                           fulfilmentReason = Just "nixpkgs names none."
                         }

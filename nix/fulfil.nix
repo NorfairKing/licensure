@@ -9,6 +9,7 @@
 , lzip
 , unzip
 , spdx-license-list-data
+, path
 , licensure
 , licensure-store
 }:
@@ -38,13 +39,19 @@
     (builtins.match "\\.([0-9]{4})([0-9]{2})([0-9]{2})\\..*")
     (date: if date == null then null else lib.concatStringsSep "-" date)
   ]
+  # The revision of nixpkgs, by which a licenses page points at a file of
+  # nixpkgs that a fulfilment gives as a source.
+, nixpkgsRevision ? lib.trivial.revisionWithDefault null
 }:
 let
+  inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf;
   # A notice given outright as a file, by its store path, of a part or of the
-  # code of others it holds.
-  withTextPaths = builtins.mapAttrs
+  # code of others it holds, and the sources a fulfilment gives, with where
+  # each can be fetched.
+  withPaths = builtins.mapAttrs
     (_: fulfilment: fulfilment
       // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { })
+      // (if fulfilment.sources.paths or null != null then { sources = fulfilment.sources // { paths = map sourceOf fulfilment.sources.paths; }; } else { })
       // (if fulfilment ? vendored then {
       vendored = builtins.mapAttrs
         (_: vendored: vendored // (if vendored ? texts then { texts = map (text: "${text}") vendored.texts; } else { }))
@@ -53,9 +60,9 @@ let
   # [check:ref FulfilmentsFormat]
   fulfilmentsJSON = builtins.toJSON {
     spdxDir = "${spdx-license-list-data.text}/text";
-    parts = withTextPaths fulfilments;
-    acts = builtins.mapAttrs (_: withTextPaths) actFulfilments;
-    known = withTextPaths knownFulfilments;
+    parts = withPaths fulfilments;
+    acts = builtins.mapAttrs (_: withPaths) actFulfilments;
+    known = withPaths knownFulfilments;
     modificationDate =
       let
         # A flake's lastModifiedDate, as YYYYMMDDhhmmss.

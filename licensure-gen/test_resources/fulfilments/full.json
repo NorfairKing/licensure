@@ -55,7 +55,19 @@
       "reason": "nixpkgs names none.",
       "sources": {
         "paths": [
-          "/nix/store/h-libfoo-src"
+          {
+            "path": "/nix/store/h-libfoo-src"
+          },
+          {
+            "origin": {
+              "fetched": {
+                "urls": [
+                  "https://example.org/libfoo-1.tar.gz"
+                ]
+              }
+            },
+            "path": "/nix/store/h-libfoo-1.tar.gz"
+          }
         ],
         "reason": "nixpkgs names none."
       }

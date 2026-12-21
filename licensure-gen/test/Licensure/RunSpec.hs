@@ -567,9 +567,9 @@ spec = do
             { fulfilInputsSources =
                 Map.fromList
                   [ ( StorePath "/nix/store/h-a-1.tar.gz",
-                      Source
-                        { sourceRootFiles = Map.singleton "LICENSE" "a license",
-                          sourceNamedFiles =
+                      SourceFiles
+                        { sourceFilesAtRoot = Map.singleton "LICENSE" "a license",
+                          sourceFilesNamed =
                             Map.fromList
                               [ ([relfile|v/LICENSE|], "v license"),
                                 ([relfile|v/v.c|], "/* Copyright v */"),
@@ -578,15 +578,15 @@ spec = do
                         }
                     ),
                     ( StorePath "/nix/store/h-c-src",
-                      Source
-                        { sourceRootFiles = Map.fromList [("COPYING", "c license"), ("HISTORY", "history")],
-                          sourceNamedFiles = Map.empty
+                      SourceFiles
+                        { sourceFilesAtRoot = Map.fromList [("COPYING", "c license"), ("HISTORY", "history")],
+                          sourceFilesNamed = Map.empty
                         }
                     ),
                     ( StorePath "/nix/store/h-b-src",
-                      Source
-                        { sourceRootFiles = Map.fromList [("AUTHORS", "authors"), ("COPYING", "b license")],
-                          sourceNamedFiles = Map.singleton [relfile|doc/COPYING.LGPL|] "b lgpl"
+                      SourceFiles
+                        { sourceFilesAtRoot = Map.fromList [("AUTHORS", "authors"), ("COPYING", "b license")],
+                          sourceFilesNamed = Map.singleton [relfile|doc/COPYING.LGPL|] "b lgpl"
                         }
                     )
                   ],
@@ -654,11 +654,11 @@ spec = do
                   fulfilmentsKnown = Map.empty
                 }
         inputs <- gatherFulfilInputs (Obligations [part "a" "/nix/store/h-a/sub", part "b" "/nix/store/h-b/sub", part "c" "/nix/store/h-c/x%2Fy"]) fulfilments sourcesDir
-        let sourceOf :: SB.ByteString -> Source
+        let sourceOf :: SB.ByteString -> SourceFiles
             sourceOf license =
-              Source
-                { sourceRootFiles = Map.singleton "COPYING" license,
-                  sourceNamedFiles = Map.empty
+              SourceFiles
+                { sourceFilesAtRoot = Map.singleton "COPYING" license,
+                  sourceFilesNamed = Map.empty
                 }
         inputs
           `shouldBe` FulfilInputs
@@ -1337,7 +1337,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [storePathOf luaSrc],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing)))],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1360,7 +1360,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [storePathOf sys],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing)))],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
@@ -1510,7 +1510,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [storePathOf luaSrc],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing)))],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1533,7 +1533,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [storePathOf sys],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing)))],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
@@ -1632,7 +1632,7 @@ spec = do
                     [ HaskellUnits "app" (StorePath (Text.pack (fromAbsFile unitsFile))),
                       HaskellUnits "lib" (StorePath (Text.pack (fromAbsFile libUnitsFile)))
                     ],
-                  manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StorePath "/nix/store/h-ghc-src"]]
+                  manifestGhcs = [Ghc "ghc" (storePathOf boot) ["libffi", "ncurses", "absent"] [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing]]
                 }
         let closureFile = tmp </> [relfile|closure|]
         SB.writeFile (fromAbsFile closureFile) (TE.encodeUtf8 (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
@@ -1653,7 +1653,7 @@ spec = do
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StorePath "/nix/store/h-ghc-src"] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
+              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
         let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right

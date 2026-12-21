@@ -660,9 +660,9 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
       namedContents <- forM fulfilmentFiles $ \file -> fmap ((,) file) <$> readFileIfExists (root </> file)
       pure
         ( source,
-          Source
-            { sourceRootFiles = rootFiles,
-              sourceNamedFiles = Map.fromList (catMaybes namedContents)
+          SourceFiles
+            { sourceFilesAtRoot = rootFiles,
+              sourceFilesNamed = Map.fromList (catMaybes namedContents)
             }
         )
   let spdxLicenses = Set.fromList [license | fulfilment <- inEffect, vendored <- Map.elems (fulfilmentVendored fulfilment), license <- vendoredFulfilmentSpdxTexts vendored]

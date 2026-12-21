@@ -220,7 +220,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf LicenseNameLGPL21OrLater],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSourceSubdir = Nothing,
-                      packageSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz", StorePath "/nix/store/h-patch"],
+                      packageSources = [StoreSource (StorePath "/nix/store/h-glibc-2.42.tar.xz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| []) (Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ="))))), StoreSource (StorePath "/nix/store/h-patch") (Just (SourceOriginNixpkgs (NixpkgsFile (Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af") "pkgs/development/libraries/glibc/nix-locale-archive.patch")))],
                       packageChanges = [StorePath "/nix/store/h-glibc-changes"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = LinkageNone,
@@ -264,7 +264,7 @@ spec = do
                       packageLicenses = [ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])],
                       packageSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
                       packageSourceSubdir = Nothing,
-                      packageSources = [StorePath "/nix/store/h-memchr-2.8.1"],
+                      packageSources = [StoreSource (StorePath "/nix/store/h-memchr-2.8.1") Nothing],
                       packageChanges = [],
                       packageOutputs = [],
                       packageLinkedIn = LinkageNone,
@@ -286,7 +286,7 @@ spec = do
                       packageLicenses = [],
                       packageSource = Just (StorePath "/nix/store/h-app-src"),
                       packageSourceSubdir = Nothing,
-                      packageSources = [StorePath "/nix/store/h-app-src"],
+                      packageSources = [StoreSource (StorePath "/nix/store/h-app-src") Nothing],
                       packageChanges = [],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1.0")],
                       packageLinkedIn = LinkageNone,
@@ -337,7 +337,7 @@ spec = do
                     "/nix/store/h-ghc.drv"
                     (StorePath "/nix/store/h-ghc-boot")
                     ["/nix/store/h-libffi.drv"]
-                    [StorePath "/nix/store/h-ghc-9.10.3-source"]
+                    [StoreSource (StorePath "/nix/store/h-ghc-9.10.3-source") (Just (SourceOriginGit (GitCheckout (SourceUrl "https://gitlab.haskell.org/ghc/ghc.git") (Revision "ghc-9.10.3-release") (Just (SourceHash "sha256-AAAA")))))]
                 ],
               manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
               manifestSystemLibraries = Map.fromList [("libGL.so.1", "The graphics driver of the system it runs on provides it.")]

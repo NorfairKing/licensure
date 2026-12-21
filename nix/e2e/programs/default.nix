@@ -15,10 +15,14 @@
   # The date of licensure's nixpkgs revision, which dates the changes nixpkgs
   # makes to its programs here.
 , modificationDate
+  # The revision of licensure's nixpkgs, by which licenses pages point at its
+  # files.
+, nixpkgsRevision
 }:
 let
   sources = import ./sources.nix;
   nixpkgsDate = modificationDate;
+  licensureNixpkgsRevision = nixpkgsRevision;
 
   # The nixpkgs of a flake, as a check of it that uses licensure would have it.
   pkgsOf = flake: import flake.inputs.nixpkgs {
@@ -29,10 +33,11 @@ let
   };
 
   # What a check of a flake that uses licensure runs it with: the flake's
-  # nixpkgs, and the date of its revision.
+  # nixpkgs, the date of its revision, and the revision.
   flakeOf = flake: {
     checkPkgs = pkgsOf flake;
     modificationDate = dateOf flake.inputs.nixpkgs;
+    nixpkgsRevision = flake.inputs.nixpkgs.rev;
   };
 
   default = flake: flake.packages.x86_64-linux.default;
@@ -55,7 +60,7 @@ let
   # and the check that every entry of its known file still applies, with them
   # as its own.
   # [ref:Known]
-  run = { checkPkgs ? pkgs, modificationDate ? nixpkgsDate, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
+  run = { checkPkgs ? pkgs, modificationDate ? nixpkgsDate, nixpkgsRevision ? licensureNixpkgsRevision, packages, ours ? { }, extraRoots ? [ ], parts ? { }, known ? noKnown, licenseTerms ? { }, declared ? { } }: rec {
     # One act, which gives the program to whom a distributor of it would.
     acts.release = {
       gives = packages;
@@ -66,7 +71,7 @@ let
     licenses = checkPkgs.licensure.licenses {
       inherit acts ours parts policy;
       inherit (shared) audiences;
-      inherit modificationDate;
+      inherit modificationDate nixpkgsRevision;
       known = {
         parts = mainKnown.parts // known.parts;
         fulfilments = mainKnown.fulfilments // known.fulfilments;
@@ -81,7 +86,7 @@ let
     # compilation must be declared.
     knownPolicy = policy // { declared = pkgs.lib.optionalAttrs (known.parts ? gcc) { inherit eligibleCompilation; } // policy.declared; };
     knownObligations = checkPkgs.licensure.stages.obligations {
-      inherit acts;
+      inherit acts nixpkgsRevision;
       inherit (shared) audiences;
       policy = knownPolicy;
       inherit (split) isOurs copyrightHeld ourPaths;
@@ -89,7 +94,7 @@ let
       knownParts = mainKnown.parts;
     };
     knownLicenses = checkPkgs.licensure.stages.fulfil {
-      inherit modificationDate;
+      inherit modificationDate nixpkgsRevision;
       obligations = knownObligations;
       fulfilments = split.fulfilments // known.fulfilments;
       knownFulfilments = mainKnown.fulfilments;
@@ -166,7 +171,7 @@ let
       declared = { inherit eligibleCompilation; };
     };
     feedback = accepted {
-      inherit (flakeOf sources.feedback) checkPkgs modificationDate;
+      inherit (flakeOf sources.feedback) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       ours.packages = name: name == "feedback";
@@ -182,7 +187,7 @@ let
       };
     };
     hopinion = accepted {
-      inherit (flakeOf sources.hopinion) checkPkgs modificationDate;
+      inherit (flakeOf sources.hopinion) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/hopinion.nix;
       packages = [ (default sources.hopinion) ];
       ours.packages = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
@@ -190,7 +195,7 @@ let
       ours.copyrightHeld = soleAuthor [ "hopinion" "hopinion-rules" "hopinion-hie" ];
     };
     smos = accepted {
-      inherit (flakeOf sources.smos) checkPkgs modificationDate;
+      inherit (flakeOf sources.smos) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/smos.nix;
       # What it releases, but for the test libraries its packages also build,
       # which hold sydtest, and its end-to-end tests.
@@ -224,7 +229,7 @@ let
         });
     };
     intray = accepted {
-      inherit (flakeOf sources.intray) checkPkgs modificationDate;
+      inherit (flakeOf sources.intray) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/intray.nix;
       # What it releases, but for the test libraries its packages also build.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.intray);
@@ -238,7 +243,7 @@ let
     # holds alone.
     # The GPL asks that the whole be offered under it, and that code is not.
     centjes = rejected {
-      inherit (flakeOf sources.centjes) checkPkgs modificationDate;
+      inherit (flakeOf sources.centjes) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/centjes.nix;
       packages = released sources.centjes;
       ours.packages = ofAuthor "centjes";
@@ -250,7 +255,7 @@ let
       parts.centjes-vim.vendored = { code = [ ]; reason = "Its source is the vim syntax and filetype files of its own."; };
     };
     autorecorder = accepted {
-      inherit (flakeOf sources.autorecorder) checkPkgs modificationDate;
+      inherit (flakeOf sources.autorecorder) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/autorecorder.nix;
       packages = [ (default sources.autorecorder) ];
       # Its wrapper puts a copy of util-linux's setsid on its PATH.
@@ -260,7 +265,7 @@ let
       ours.copyrightHeld = soleAuthor [ "autorecorder" "dirforest" ];
     };
     dnscheck = accepted {
-      inherit (flakeOf sources.dnscheck) checkPkgs modificationDate;
+      inherit (flakeOf sources.dnscheck) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/dnscheck.nix;
       packages = [ (default sources.dnscheck) ];
       ours.packages = ofAuthor "dnscheck";
@@ -270,7 +275,7 @@ let
       declared.modificationPermitted = sydtestModificationPermitted;
     };
     linkcheck = accepted {
-      inherit (flakeOf sources.linkcheck) checkPkgs modificationDate;
+      inherit (flakeOf sources.linkcheck) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/linkcheck.nix;
       packages = [ (default sources.linkcheck) ];
       ours.packages = ofAuthor "linkcheck";
@@ -279,7 +284,7 @@ let
       ours.copyrightHeld = soleAuthor [ "validity-network-uri" ];
     };
     upcheck = accepted {
-      inherit (flakeOf sources.upcheck) checkPkgs modificationDate;
+      inherit (flakeOf sources.upcheck) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/upcheck.nix;
       packages = [ (default sources.upcheck) ];
       ours.packages = ofAuthor "upcheck";
@@ -289,7 +294,7 @@ let
       declared.modificationPermitted = sydtestModificationPermitted;
     };
     bevel = accepted {
-      inherit (flakeOf sources.bevel) checkPkgs modificationDate;
+      inherit (flakeOf sources.bevel) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/bevel.nix;
       # What it releases, but for the test libraries its packages also build.
       packages = builtins.filter (pkg: !(pkgs.lib.hasSuffix "-gen" (pkgs.lib.getName pkg))) (released sources.bevel);
@@ -347,7 +352,7 @@ let
       };
     };
     marginalia = accepted {
-      inherit (flakeOf sources.marginalia) checkPkgs modificationDate;
+      inherit (flakeOf sources.marginalia) checkPkgs modificationDate nixpkgsRevision;
       known = import ./known/marginalia.nix;
       packages = [ (default sources.marginalia) ];
       declared = {

@@ -96,7 +96,7 @@ spec = do
       parseObligation "something-else" `shouldBe` Nothing
 
   describe "metBySource" $
-    it "takes only a source, the source offered over a network, and the source owed as part of a whole, to be met by the source of a part coming along" $
+    it "takes only a source, the source offered over a network, and the source owed as part of a whole, to be met by pointing at where the source of a part can be fetched" $
       [obligation | obligation <- obligations, SourceMeets <- [metBySource obligation]] `shouldBe` [ObligationSourced SourcedSource, ObligationSourced SourcedNetworkSource, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]
 
   describe "partOfSource" $

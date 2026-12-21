@@ -29,16 +29,19 @@
 # A pass depends on what licensure cannot see:
 # - the to of each act names everyone it gives to, because licensure cannot
 #   see who downloads what we push or publish;
-# - what we distribute carries licenses.json and the sources it names, which
-#   come along with the Nix closure that refers to it, and not with a binary,
-#   download or image copied out of it, so a license that asks for its source
-#   to come along, as the GPL 2's §3(a) does, is not met by such a copy;
+# - what we distribute carries licenses.json, or a licenses page made from it,
+#   which points at where the source of each part that owes it can be
+#   fetched, rather than carrying that source, so that what carries the page
+#   does not carry the sources too;
+# - every place a licenses page points at for a source offers it for as long
+#   as the part's licenses ask, as the GPL 3's §6(d) asks of a server another
+#   runs, which licensure takes to make the source available;
 # - what nixpkgs builds a part from, its src, its patches and any other file
 #   its derivation names as a path, is all of its source, because nixpkgs
 #   bootstraps itself from source;
 # - what an act runs offers everyone who uses it over a network its licenses
-#   page and the sources it names, such as through a link the service shows,
-#   without which the AGPL's §13 is not met;
+#   page, and through it the sources it points at, such as through a link the
+#   service shows, without which the AGPL's §13 is not met;
 # - a library a program loads can be replaced, as the LGPL asks, because
 #   nixpkgs installs it as a file of its own, which LD_LIBRARY_PATH or a
 #   rebuild replaces, though not for a setuid program, which ignores
@@ -74,7 +77,15 @@
 #   leaves its audiences to fetch from elsewhere, where no entry says, though
 #   what is ours loads it, and so combines with it;
 # - that what NixOS makes of its modules holds no code of others: licensure
-#   takes what fetches nothing and says no license to be NixOS's own.
+#   takes what fetches nothing and says no license to be NixOS's own;
+# - that what we hand on under a license that asks for its source to come
+#   along with it, or for a written offer of that source from us, as the GPL
+#   2's §3(a) and §3(b) do, comes so, which a licenses page that points at
+#   another's copy of the source does not do;
+# - that a source can be fetched where a licenses page names it without
+#   saying where, as it does where licensure knows of no place it comes from,
+#   such as a file of our own, a directory inside what was fetched, or a file
+#   of nixpkgs where the revision of nixpkgs is not known.
 # It takes the licenses nixpkgs or an entry gives a part to be all of them,
 # so code that carries a notice its license names nowhere, such as MPL 2.0's
 # Exhibit B, is held to that license only once an entry says so.
@@ -189,7 +200,10 @@
   # - sources: its source as paths, where that is not what nixpkgs builds it
   #   from, which is needed where its build edits its source in a way no diff
   #   can show, such as a binary file, and for an extra part whose source is
-  #   owed.
+  #   owed; a licenses page points at where each can be fetched, by the URLs
+  #   and hash of a derivation that fetches it, or by the revision of nixpkgs
+  #   and the path in it of a file of nixpkgs, and names any other by name
+  #   alone.
   # - vendored: what code of other projects it holds, as code, and how that
   #   was found; each code says where its notice is, as noticeFiles,
   #   licenseFiles, spdxTexts, texts or inPartLicenseFiles, and may give its
@@ -248,13 +262,22 @@
   # parts ourselves.
   # It is never the time of the build, which would make it irreproducible.
 , modificationDate ? null
+  # The revision of nixpkgs, as a flake's rev, by which a licenses page points
+  # at the files of nixpkgs a part is built with, such as the patches nixpkgs
+  # keeps beside its expressions; by default that of nixpkgs, where its flake
+  # records it.
+  # Give it where nixpkgs is imported some other way, or a licenses page names
+  # those files without saying where they can be fetched.
+, nixpkgsRevision ? null
 }:
 let
+  # Each stage finds the revision of nixpkgs itself where it is not given.
+  revision = if nixpkgsRevision == null then { } else { inherit nixpkgsRevision; };
   split = entries {
     inherit ours parts extraParts;
     actParts = builtins.mapAttrs (_: act: act.parts or { }) acts;
   };
-  firstStage = obligations {
+  firstStage = obligations ({
     acts = builtins.mapAttrs (name: act: act // { parts = split.actParts.${name}; }) acts;
     inherit audiences policy systemLibraries;
     inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
@@ -262,14 +285,14 @@ let
     knownLicenseTerms = known.licenseTerms or { };
     knownNixos = known.nixos or [ ];
     knownSplices = known.splices or (_: { });
-  };
+  } // revision);
 in
 fulfil
   ({
     obligations = firstStage;
     inherit (split) fulfilments actFulfilments;
     knownFulfilments = known.fulfilments;
-  } // (if modificationDate == null then { } else { inherit modificationDate; })) // {
+  } // revision // (if modificationDate == null then { } else { inherit modificationDate; })) // {
   # What the builder returns keeps the first stage, for whoever reviews it.
   obligations = firstStage;
 }

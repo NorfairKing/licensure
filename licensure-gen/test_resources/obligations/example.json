@@ -73,7 +73,17 @@
       },
       "source": "/nix/store/h-glibc-2.42.tar.xz",
       "sources": [
-        "/nix/store/h-glibc-2.42.tar.xz"
+        {
+          "origin": {
+            "fetched": {
+              "hash": "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=",
+              "urls": [
+                "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz"
+              ]
+            }
+          },
+          "path": "/nix/store/h-glibc-2.42.tar.xz"
+        }
       ],
       "use": "dynamic",
       "vendored": [
@@ -108,7 +118,9 @@
       "name": "memchr",
       "source": "/nix/store/h-memchr-2.8.1",
       "sources": [
-        "/nix/store/h-memchr-2.8.1"
+        {
+          "path": "/nix/store/h-memchr-2.8.1"
+        }
       ],
       "use": "static",
       "version": "2.8.1"

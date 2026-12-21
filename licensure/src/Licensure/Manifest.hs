@@ -13,6 +13,7 @@ module Licensure.Manifest
     HandsOn (..),
     actsProblems,
     StorePath (..),
+    StoreSource (..),
     Package (..),
     packageBuiltSource,
     Linkage (..),
@@ -275,7 +276,7 @@ data Package = Package
     packageSourceSubdir :: !(Maybe Text),
     -- | Everything it is built from: its sources and the patches nixpkgs
     -- applies to them.
-    packageSources :: ![StorePath],
+    packageSources :: ![StoreSource],
     -- | The records of how its source is changed before and during its build,
     -- which some licenses ask to be made known; none for a package without a
     -- source of its own. [ref:Changes]
@@ -359,6 +360,30 @@ packageBuiltSource package = do
   pure $ case packageSourceSubdir package of
     Nothing -> source
     Just subdir -> StorePath (Text.intercalate "/" [unStorePath source, subdir])
+
+-- | A source a package is built from, or a patch applied to it, by the store
+-- path licensure reads it at, with where it can be fetched, which is what a
+-- licenses page points at.
+data StoreSource = StoreSource
+  { storeSourcePath :: !StorePath,
+    storeSourceOrigin :: !(Maybe SourceOrigin)
+  }
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity StoreSource
+
+instance HasCodec StoreSource where
+  codec = storeSourceCodec
+
+-- [check:ref ManifestFormat]
+-- [check:ref GoldenManifestJson]
+{-# ANN storeSourceCodec ("DisableMutations" :: String) #-}
+storeSourceCodec :: JSONCodec StoreSource
+storeSourceCodec =
+  object "StoreSource" $
+    StoreSource
+      <$> requiredField "path" "Its store path" .= storeSourcePath
+      <*> optionalFieldOrNull "origin" "Where it can be fetched from, where that is known" .= storeSourceOrigin
 
 data Linkage = LinkageLinkedIn | LinkageNone
   deriving (Show, Eq, Generic)
@@ -538,7 +563,7 @@ data Ghc = Ghc
     -- libraries link against.
     ghcHandsOn :: ![PackageKey],
     -- | What it is built from, which its boot libraries are too.
-    ghcSources :: ![StorePath]
+    ghcSources :: ![StoreSource]
   }
   deriving (Show, Eq, Generic)
 

@@ -39,7 +39,8 @@ import Licensure.LicenseName
 data Obligation
   = -- | What a licenses page shows.
     ObligationShown !Shown
-  | -- | What the sources that come along with what is distributed give.
+  | -- | What the source of a part gives, which a licenses page points at
+    -- where it can be fetched.
     ObligationSourced !Sourced
   | -- | What a license asks of the program its code is compiled or loaded
     -- into, which is ours: only its source, its terms, or a declaration
@@ -230,7 +231,8 @@ parseObligation = \case
     (ObligationOfProgram . OfProgramCombinedUnder . parseLicenseName <$> Text.stripPrefix "combined-under " name)
       <|> (ObligationSourced . SourcedInWhole . parseLicenseName <$> Text.stripPrefix "source-in-whole " name)
 
--- | Whether a part's own source coming along meets an obligation.
+-- | Whether pointing at where a part's own source can be fetched meets an
+-- obligation.
 data SourceMeets = SourceMeets | SourceMeetsNot
   deriving (Eq)
 
@@ -240,11 +242,13 @@ data PartOfSource = PartOfSource | PartOfSourceNot
 -- | Whether an obligation asks for the source of the whole a part is in.
 data WholeSource = WholeSourceAsked | WholeSourceNotAsked
 
--- | Whether the part's own source, with its patches, coming along meets an
--- obligation; that source is also what is offered to those who use it over a
--- network.
--- It does not meet what asks about the changes made, because its patches are
--- not all its changes; a licenses page lists what of them is owed instead.
+-- | Whether a licenses page pointing at where the part's own source can be
+-- fetched, with its patches and the edits its build made without one, meets
+-- an obligation; that page is also what is offered to those who use it over
+-- a network.
+-- It does not meet what asks about the changes made, such as their date or
+-- which files they changed, which its source does not say; a licenses page
+-- lists what of them is owed instead.
 metBySource :: Obligation -> SourceMeets
 metBySource = \case
   ObligationShown _ -> SourceMeetsNot

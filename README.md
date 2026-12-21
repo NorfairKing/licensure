@@ -58,8 +58,9 @@ yours that holds no code of others:
           buildScripts = "We publish the flake every part is built from.";
           eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
         };
-        # import nixpkgs keeps no date of its revision.
+        # import nixpkgs keeps neither the date of its revision nor the revision.
         modificationDate = nixpkgs.lastModifiedDate;
+        nixpkgsRevision = nixpkgs.rev;
       };
     };
 }

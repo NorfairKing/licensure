@@ -175,12 +175,12 @@ actView manifest inputs loads name act closure generated =
       adopted = case actDelivery act of
         DeliveryCopies -> []
         DeliveryService -> [packageKey package | package <- manifestPackages manifest, any ((`Set.member` inClosure) . outputPath) (packageOutputs package)]
-      -- The sources of parts and the records of the changes made to them,
-      -- which a licenses page that comes along refers to, are what is said of
-      -- parts, rather than parts.
+      -- The sources of parts and the records of the changes made to them are
+      -- what is said of parts, rather than parts, wherever a runtime closure
+      -- holds them.
       referred =
         Set.difference
-          (Set.fromList (filter (holdsAnyOf (Set.fromList (concat [packageSources package ++ packageChanges package | package <- manifestPackages manifest]))) closure))
+          (Set.fromList (filter (holdsAnyOf (Set.fromList (concat [map storeSourcePath (packageSources package) ++ packageChanges package | package <- manifestPackages manifest]))) closure))
           (Set.fromList [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package])
       packages =
         [ package {packageDistributed = if Set.member (packageKey package) given then DistributionGiven else DistributionNotGiven}
@@ -569,7 +569,7 @@ owedInAct handsOn manifest own inputs =
       saidOfEach = [(packageName package, overrideOf package) | package <- packages] ++ [(extraPartName part, extraOverride part) | part <- manifestExtraParts manifest]
       -- A package whose outputs link to its source, such as a script it
       -- installs as it is, ships that source as part of itself.
-      sourcePaths = Set.fromList (concatMap packageSources packages)
+      sourcePaths = Set.fromList (concatMap (map storeSourcePath . packageSources) packages)
       ourPaths = Set.fromList (manifestOurPaths manifest)
       -- An act that hands on only what it gives leaves its audiences to fetch
       -- from elsewhere what no package outputs.

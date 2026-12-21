@@ -30,7 +30,17 @@
             },
             "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
             "sources": [
-                "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-21a7xk20kc7aa3iigRptEhxjkziQb9lE9yAonL0CJFw=",
+                            "urls": [
+                                "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -211,7 +221,16 @@
             "name": "aho-corasick",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/aho-corasick-1.1.4"
+                }
             ],
             "use": "shipped",
             "version": "1.1.4"
@@ -238,7 +257,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anyhow/anyhow-1.0.103.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/anyhow-1.0.103"
+                }
             ],
             "use": "shipped",
             "version": "1.0.103"
@@ -265,7 +293,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/bstr/bstr-1.13.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/bstr-1.13.0"
+                }
             ],
             "use": "shipped",
             "version": "1.13.0"
@@ -292,7 +329,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/cfg-if/cfg-if-1.0.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/cfg-if-1.0.4"
+                }
             ],
             "use": "shipped",
             "version": "1.0.4"
@@ -319,7 +365,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/crossbeam-deque/crossbeam-deque-0.8.7.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-deque-0.8.7"
+                }
             ],
             "use": "shipped",
             "version": "0.8.7"
@@ -346,7 +401,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/crossbeam-epoch/crossbeam-epoch-0.9.20.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-epoch-0.9.20"
+                }
             ],
             "use": "shipped",
             "version": "0.9.20"
@@ -373,7 +437,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/crossbeam-utils/crossbeam-utils-0.8.22.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/crossbeam-utils-0.8.22"
+                }
             ],
             "use": "shipped",
             "version": "0.8.22"
@@ -406,7 +479,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/encoding_rs/encoding_rs-0.8.35.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs-0.8.35"
+                }
             ],
             "use": "shipped",
             "version": "0.8.35"
@@ -433,7 +515,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/encoding_rs_io/encoding_rs_io-0.1.7.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/encoding_rs_io-0.1.7"
+                }
             ],
             "use": "shipped",
             "version": "0.1.7"
@@ -479,14 +570,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -597,18 +754,116 @@
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
-                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-                "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch",
-                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
-                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
-                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
-                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
-                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
-                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
-                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
-                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
-                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/2.44-master.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix-x64-abi.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -659,7 +914,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/itoa/itoa-1.0.18.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/itoa-1.0.18"
+                }
             ],
             "use": "shipped",
             "version": "1.0.18"
@@ -680,7 +944,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/lexopt/lexopt-0.3.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/lexopt-0.3.2"
+                }
             ],
             "use": "shipped",
             "version": "0.3.2"
@@ -707,7 +980,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libc/libc-0.2.186.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/libc-0.2.186"
+                }
             ],
             "use": "shipped",
             "version": "0.2.186"
@@ -742,7 +1024,17 @@
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
             "sources": [
-                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9VeRG/YXFiHh9y/zX1sYJbs1tS7UUyXc3ukx5dPAeHo=",
+                            "urls": [
+                                "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -801,7 +1093,17 @@
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
             "sources": [
-                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6CZksXAGTmIzGWISayWdRS1Tsie7SpOrIAQNhG/sAdg=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                }
             ],
             "use": "shipped",
             "version": "1.4.2"
@@ -828,7 +1130,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/log/log-0.4.33.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/log-0.4.33"
+                }
             ],
             "use": "shipped",
             "version": "0.4.33"
@@ -850,7 +1161,16 @@
             "name": "memchr",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/memchr/memchr-2.8.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memchr-2.8.3"
+                }
             ],
             "use": "shipped",
             "version": "2.8.3"
@@ -877,7 +1197,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/memmap2/memmap2-0.9.11.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/memmap2-0.9.11"
+                }
             ],
             "use": "shipped",
             "version": "0.9.11"
@@ -899,7 +1228,16 @@
             "name": "pcre2",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/pcre2/pcre2-0.2.11.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-0.2.11"
+                }
             ],
             "use": "shipped",
             "version": "0.2.11"
@@ -929,7 +1267,17 @@
             },
             "source": "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2",
             "sources": [
-                "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-U8FW4bpBaiDajmU5XaoTLaDYDnaRBCTKyj/Nrngx04Q=",
+                            "urls": [
+                                "https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.49/pcre2-10.49.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wy8fnl0iyibxq8cv7wsn275ya47kzc7y-pcre2-10.49.tar.bz2"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -970,7 +1318,16 @@
             ],
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/pcre2-sys/pcre2-sys-0.2.10.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/pcre2-sys-0.2.10"
+                }
             ],
             "use": "shipped",
             "version": "0.2.10"
@@ -997,7 +1354,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-automata/regex-automata-0.4.15.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-automata-0.4.15"
+                }
             ],
             "use": "shipped",
             "version": "0.4.15"
@@ -1024,7 +1390,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.11.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/regex-syntax-0.8.11"
+                }
             ],
             "use": "shipped",
             "version": "0.8.11"
@@ -1050,7 +1425,16 @@
             ],
             "source": "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source",
             "sources": [
-                "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-BsSIbZwB6s8i3dDTRYJ1EdVbJmiO0oxcLu6qiYlPkOI=",
+                            "repository": "https://github.com/BurntSushi/ripgrep.git",
+                            "revision": "refs/tags/15.2.0"
+                        }
+                    },
+                    "path": "/nix/store/6f03ydv6vci49nszivlrwhsd55qpp8lx-source"
+                }
             ],
             "use": "shipped",
             "version": "15.2.0"
@@ -1089,10 +1473,46 @@
             },
             "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
             "sources": [
-                "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
-                "/nix/store/dayhx9jg015c33wpk8kxvymka8691jc4-0001-rustc-DEFAULT_STACK_SIZE-17MiB.patch",
-                "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
-                "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-21a7xk20kc7aa3iigRptEhxjkziQb9lE9yAonL0CJFw=",
+                            "urls": [
+                                "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YpA5RPSHZ0x5Jfa3Ev0VFdnqxtzmvcfJwOtv9nVNOJg=",
+                            "urls": [
+                                "https://github.com/rust-lang/rust/commit/d3a3f135a353104f5e413c1cdced76e06f73d999.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dayhx9jg015c33wpk8kxvymka8691jc4-0001-rustc-DEFAULT_STACK_SIZE-17MiB.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/setup-hook.sh",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -1274,7 +1694,16 @@
             "name": "same-file",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/same-file/same-file-1.0.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/same-file-1.0.6"
+                }
             ],
             "use": "shipped",
             "version": "1.0.6"
@@ -1301,7 +1730,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde/serde-1.0.228.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde-1.0.228"
+                }
             ],
             "use": "shipped",
             "version": "1.0.228"
@@ -1328,7 +1766,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_core/serde_core-1.0.228.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_core-1.0.228"
+                }
             ],
             "use": "shipped",
             "version": "1.0.228"
@@ -1355,7 +1802,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_json/serde_json-1.0.150.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/serde_json-1.0.150"
+                }
             ],
             "use": "shipped",
             "version": "1.0.150"
@@ -1377,7 +1833,16 @@
             "name": "termcolor",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/termcolor/termcolor-1.4.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/termcolor-1.4.1"
+                }
             ],
             "use": "shipped",
             "version": "1.4.1"
@@ -1398,7 +1863,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/textwrap/textwrap-0.16.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/textwrap-0.16.2"
+                }
             ],
             "use": "shipped",
             "version": "0.16.2"
@@ -1420,7 +1894,16 @@
             "name": "walkdir",
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/walkdir/walkdir-2.5.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/walkdir-2.5.0"
+                }
             ],
             "use": "shipped",
             "version": "2.5.0"
@@ -1466,14 +1949,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -1575,8 +2124,26 @@
             ],
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
             ],
             "use": "shipped",
             "version": "1.4"
@@ -1597,7 +2164,16 @@
             },
             "source": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23",
             "sources": [
-                "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zmij/zmij-1.0.23.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ri2n81amg0vakfisil7i6jfrhpnhvpwd-ripgrep-15.2.0-vendor/source-registry-0/zmij-1.0.23"
+                }
             ],
             "use": "shipped",
             "version": "1.0.23"

@@ -95,7 +95,7 @@ data Boot = Boot
   { -- | The key of GHC.
     bootGhc :: !PackageKey,
     -- | What GHC is built from, which its boot libraries are too.
-    bootSources :: ![StorePath],
+    bootSources :: ![StoreSource],
     -- | The record of how GHC's build changes the source of each boot
     -- library, by its name, where it can change any.
     bootChanges :: !(Map PartName StorePath),

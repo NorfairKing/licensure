@@ -6,6 +6,7 @@ module LicensureSpec (spec) where
 
 import Autodocodec
 import qualified Data.Aeson.Encode.Pretty as JSON
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Time.Calendar (fromGregorian)
 import Licensure
 import Licensure.Gen ()
@@ -63,7 +64,34 @@ spec = do
                             changesDiff = Nothing,
                             changesSummary = Nothing
                           },
-                    partSources = ["/nix/store/6zxixmszg0vbhpaa8rxwfr05by9axj68-glibc-2.42.tar.xz"]
+                    partSources =
+                      [ Source
+                          { sourceName = "glibc-2.42.tar.xz",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginFetched
+                                    Fetched
+                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| [SourceUrl "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"],
+                                        fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")
+                                      }
+                                )
+                          },
+                        Source
+                          { sourceName = "nix-locale-archive.patch",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginNixpkgs
+                                    NixpkgsFile
+                                      { nixpkgsFileRevision = Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+                                        nixpkgsFilePath = "pkgs/development/libraries/glibc/nix-locale-archive.patch"
+                                      }
+                                )
+                          },
+                        Source
+                          { sourceName = "glibc-changes",
+                            sourceOrigin = Just (SourceOriginEdits "--- a/nscd/nscd.h\n+++ b/nscd/nscd.h\n@@ -1 +1 @@\n-#define _PATH_NSCDPID \"/var/run/nscd/nscd.pid\"\n+#define _PATH_NSCDPID \"/run/nscd/nscd.pid\"\n")
+                          }
+                      ]
                   }
               ],
             licensesShipped =
@@ -82,8 +110,28 @@ spec = do
                             changesSummary = Nothing
                           },
                     partSources =
-                      [ "/nix/store/kwm524zjlnnq4yfhhmb5r14f2wxf8a2j-bash-5.3.tar.gz",
-                        "/nix/store/2dq4hzsxkjycb5rw0hhn0ri9a6b0v1yp-bash53-001"
+                      [ Source
+                          { sourceName = "bash-5.3.tar.gz",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginFetched
+                                    Fetched
+                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz" :| [],
+                                        fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo=")
+                                      }
+                                )
+                          },
+                        Source
+                          { sourceName = "bash53-001",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginFetched
+                                    Fetched
+                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001" :| [],
+                                        fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8=")
+                                      }
+                                )
+                          }
                       ]
                   },
                 Part
@@ -100,7 +148,20 @@ spec = do
                             changesDiff = Just "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n",
                             changesSummary = Nothing
                           },
-                    partSources = ["/nix/store/q2zqlbqb0a9pj2lb3vhgdk3dvqv0b6ic-perl-5.40.0.tar.gz"]
+                    partSources =
+                      [ Source
+                          { sourceName = "source",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginGit
+                                    GitCheckout
+                                      { gitCheckoutRepository = SourceUrl "https://github.com/Perl/perl5.git",
+                                        gitCheckoutRevision = Revision "v5.40.0",
+                                        gitCheckoutHash = Just (SourceHash "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU=")
+                                      }
+                                )
+                          }
+                      ]
                   },
                 Part
                   { partName = "python3",
@@ -116,7 +177,23 @@ spec = do
                             changesDiff = Nothing,
                             changesSummary = Just "Applied no-ldconfig.patch."
                           },
-                    partSources = ["/nix/store/3m8b4kfbdl5w6pzrnjv0cq6phq4m5zr1-Python-3.13.9.tar.xz"]
+                    partSources =
+                      [ Source
+                          { sourceName = "Python-3.13.9.tar.xz",
+                            sourceOrigin =
+                              Just
+                                ( SourceOriginFetched
+                                    Fetched
+                                      { fetchedUrls = SourceUrl "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz" :| [],
+                                        fetchedHash = Nothing
+                                      }
+                                )
+                          },
+                        Source
+                          { sourceName = "no-ldconfig.patch",
+                            sourceOrigin = Nothing
+                          }
+                      ]
                   },
                 Part
                   { partName = "zlib",
@@ -167,6 +244,11 @@ spec = do
   genValidSpec @ChangesDate
   genValidSpec @VendoredPart
   genValidSpec @Section
+  genValidSpec @Source
+  genValidSpec @SourceOrigin
+  genValidSpec @Fetched
+  genValidSpec @GitCheckout
+  genValidSpec @NixpkgsFile
 
   describe "Licenses" $ do
     it "reads back what it writes" $
@@ -189,6 +271,16 @@ spec = do
               JSON.confTrailingNewline = True
             }
           (toJSONViaCodec exampleLicenses)
+
+  describe "Source" $
+    it "reads back what it writes" $
+      forAllValid $ \source ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec source) `shouldBe` Right (source :: Source)
+
+  describe "SourceOrigin" $
+    it "reads back what it writes" $
+      forAllValid $ \origin ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec origin) `shouldBe` Right (origin :: SourceOrigin)
 
   describe "ChangesDate" $
     it "is valid only in a year of four digits" $

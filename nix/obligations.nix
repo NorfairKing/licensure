@@ -86,9 +86,15 @@
   # inputs leads to, by part name, as a function from a list of nixpkgs to what
   # nix/walk.nix takes. [ref:Known]
 , knownSplices ? (import ./known.nix).splices
+  # The revision of nixpkgs, by which a licenses page points at the files of
+  # nixpkgs a part is built with, such as its patches; by default that of
+  # lib.trivial.revisionWithDefault, which nixpkgs' flake records.
+, nixpkgsRevision ? lib.trivial.revisionWithDefault null
 }:
 let
   only = import ./only.nix;
+
+  origins = import ./origins.nix { inherit lib nixpkgsRevision; inherit (pkgs) path; };
 
   # [check:ref ManifestFormat] The keys licensure reads of an audience.
   # Whether we advertise to an audience, and whether it receives a consumer
@@ -145,7 +151,7 @@ let
 
   changes = import ./changes.nix { inherit lib runCommand licensure-records; };
 
-  walk = import ./walk.nix { inherit lib changes; } {
+  walk = import ./walk.nix { inherit lib changes; inherit (origins) sourceOf; } {
     packages = given;
     inherit isOurs usedByOverride;
     splices = knownSplices ([ pkgs ] ++ lib.concatMap (act: act.nixpkgses) (builtins.attrValues checkedActs));

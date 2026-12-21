@@ -25,7 +25,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure
 import Licensure.License (Form, Obligation)
-import Licensure.Manifest (StorePath)
+import Licensure.Manifest (StorePath, StoreSource)
 
 newtype Obligations = Obligations
   { unObligations :: [OwedPart]
@@ -70,7 +70,7 @@ data OwedPart = OwedPart
     owedPartSource :: !(Maybe StorePath),
     -- | Everything it is built from: its sources and the patches applied to
     -- them.
-    owedPartSources :: ![StorePath],
+    owedPartSources :: ![StoreSource],
     -- | What it obliges us to towards each audience that is owed anything, by
     -- the audience's name.
     owedPartOwedTo :: !(Map AudienceName [Obligation]),

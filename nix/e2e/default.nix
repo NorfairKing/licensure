@@ -3,7 +3,7 @@
 # library loaded at run time and a program shipped alongside, all used by one
 # app, and besides them a Haskell program and a NixOS system that runs a
 # service.
-{ pkgs, modificationDate }:
+{ pkgs, modificationDate, nixpkgsRevision }:
 let
   inherit (pkgs) lib stdenv;
 
@@ -46,6 +46,32 @@ let
     '';
     meta.license = lib.licenses.gpl3Only;
   };
+
+  # The tool, from a source fetched as fetchurl fetches one, by a URL and by
+  # mirrors, one of which nixpkgs knows, and built with a file of nixpkgs, so
+  # that what a licenses page says of where each can be fetched can be
+  # compared with what is known.
+  # It copies the tool's own source rather than fetching it, so that no check
+  # needs the network.
+  fetchedTool = tool.overrideAttrs {
+    pname = "fetched-tool";
+    src = pkgs.runCommand "fetched-tool-source"
+      {
+        outputHashMode = "recursive";
+        outputHash = "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
+        urls = [ "https://example.org/fetched-tool-3.0.tar.gz" "mirror://hackage/fetched-tool-3.0/fetched-tool-3.0.tar.gz" "mirror://nowhere/fetched-tool-3.0.tar.gz" ];
+      } "cp -r ${./fixtures/tool} $out";
+    nixpkgsFile = pkgs.path + "/COPYING";
+  };
+  fetchedObligations = obligationsOf {
+    packages = [ fetchedTool ];
+    extraRoots = [ ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    # Nothing given loads a library under the LGPL.
+    policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+    parts.fetched-tool = fixturePart;
+  };
+  fetchedLicenses = fulfilOf { obligations = fetchedObligations; };
 
   # A program under the AGPL, changed by its build or not, for a NixOS system
   # to run as a network service.
@@ -275,7 +301,7 @@ let
       given = lib.concatMap (act: act.gives or [ ]) (builtins.attrValues acts);
       copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
-    stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
+    stages.obligations ({ inherit isOurs audiences policy nixpkgsRevision; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
       inherit acts copyrightHeld;
       parts = removeAttrs (fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { })) (args.without or [ ]);
     });
@@ -291,7 +317,7 @@ let
   };
 
   fulfilOf = fulfilWith pkgs.licensure.stages;
-  fulfilWith = stages: args: stages.fulfil ({ inherit modificationDate; } // args);
+  fulfilWith = stages: args: stages.fulfil ({ inherit modificationDate nixpkgsRevision; } // args);
 
   # What fulfils the obligations given, with the license file of doc-licensed
   # below the root of its source.
@@ -674,7 +700,7 @@ let
         buildScripts = "We publish the flake every part is built from.";
         eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
       };
-      inherit modificationDate;
+      inherit modificationDate nixpkgsRevision;
     };
 
   # The builder over two acts, one of which only builds the app with the
@@ -944,6 +970,11 @@ let
   results = pkgs.linkFarm "licensure-e2e-results" ({
     "sections/obligations.json" = obligations;
     "sections/licenses.json" = licenses;
+    # A licenses page points at where the sources it names can be fetched,
+    # so the runtime closure of the page holds none of them.
+    "pointed-sources/obligations.json" = fetchedObligations;
+    "pointed-sources/licenses.json" = fetchedLicenses;
+    "pointed-sources/closure" = "${pkgs.closureInfo { rootPaths = [ fetchedLicenses ]; }}/store-paths";
     # What the program a wrapper script runs loads and compiles in is found as
     # though that program were distributed, because it is shipped, and is
     # ours.
@@ -1193,6 +1224,7 @@ in
       LICENSURE_E2E_RESULTS = results;
       LICENSURE_E2E_GOLDEN = ./golden;
       LICENSURE_E2E_MODIFICATION_DATE = modificationDate;
+      LICENSURE_E2E_NIXPKGS_REVISION = nixpkgsRevision;
     } "licensure-e2e-check && touch $out";
 
   system-library = obligationsOf {

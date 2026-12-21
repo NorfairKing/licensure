@@ -16,7 +16,17 @@
             },
             "source": "/nix/store/7j1rqsnzfr0z6d9ylfys6yxcm1gllwhr-OneTuple-0.4.3.tar.gz",
             "sources": [
-                "/nix/store/7j1rqsnzfr0z6d9ylfys6yxcm1gllwhr-OneTuple-0.4.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZD0fSOY0gKxtA6jwq1l21mUnybQrH8qB0b83PRAJnGs=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/OneTuple-0.4.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7j1rqsnzfr0z6d9ylfys6yxcm1gllwhr-OneTuple-0.4.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.3"
@@ -37,7 +47,17 @@
             },
             "source": "/nix/store/jq6svs8z59xkf2j9nrhg4y5xscl0sgkj-QuickCheck-2.16.0.0.tar.gz",
             "sources": [
-                "/nix/store/jq6svs8z59xkf2j9nrhg4y5xscl0sgkj-QuickCheck-2.16.0.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-C1Y/puoRZT121X6WYl9KR24Cuf2uupwF0szBDY2oAsA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/QuickCheck-2.16.0.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq6svs8z59xkf2j9nrhg4y5xscl0sgkj-QuickCheck-2.16.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.16.0.0"
@@ -58,7 +78,17 @@
             },
             "source": "/nix/store/kj904k7rbnqqmsddmjhkaz4qna2hjqvx-StateVar-1.2.2.tar.gz",
             "sources": [
-                "/nix/store/kj904k7rbnqqmsddmjhkaz4qna2hjqvx-StateVar-1.2.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Xks52jlWVqWYJ7AoBQiq/ccDNXmLUOXW/VJZYCYlGCU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/StateVar-1.2.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kj904k7rbnqqmsddmjhkaz4qna2hjqvx-StateVar-1.2.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.2"
@@ -79,7 +109,17 @@
             },
             "source": "/nix/store/bm36p67lhrhzah67dnnw8ddsqadpkg51-aeson-2.2.5.1.tar.gz",
             "sources": [
-                "/nix/store/bm36p67lhrhzah67dnnw8ddsqadpkg51-aeson-2.2.5.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6oLWUMC72Id9vxOgO5uq475+1KZfToz+W06stPW+rnU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/aeson-2.2.5.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bm36p67lhrhzah67dnnw8ddsqadpkg51-aeson-2.2.5.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.2.5.1"
@@ -108,7 +148,17 @@
             },
             "source": "/nix/store/w0wivpkhsp6vywmhajzanxrippxkvg46-ansi-terminal-1.1.5.tar.gz",
             "sources": [
-                "/nix/store/w0wivpkhsp6vywmhajzanxrippxkvg46-ansi-terminal-1.1.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-nPCDzvLiuoikJfEyyKgr+pMetLDDgjKyAX+PzqLiMHM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/ansi-terminal-1.1.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w0wivpkhsp6vywmhajzanxrippxkvg46-ansi-terminal-1.1.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.1.5"
@@ -132,7 +182,17 @@
             },
             "source": "/nix/store/li9zwpcmwvki0hdkzh3r41cvp1dak9hv-ansi-terminal-types-1.1.3.tar.gz",
             "sources": [
-                "/nix/store/li9zwpcmwvki0hdkzh3r41cvp1dak9hv-ansi-terminal-types-1.1.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-n8nOIVfxiJvZmk0iyfHGRYlZC+D3l8Pv5xyPoXoRpok=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/ansi-terminal-types-1.1.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/li9zwpcmwvki0hdkzh3r41cvp1dak9hv-ansi-terminal-types-1.1.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.1.3"
@@ -153,7 +213,17 @@
             },
             "source": "/nix/store/1f6l44n15c8b25gszanl3pmw43b9q64j-appar-0.1.8.tar.gz",
             "sources": [
-                "/nix/store/1f6l44n15c8b25gszanl3pmw43b9q64j-appar-0.1.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-xM7t3CZSW1jYLEG20+MhQTcaIApnlKrhhbYmbMyBYx8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/appar-0.1.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1f6l44n15c8b25gszanl3pmw43b9q64j-appar-0.1.8.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.8"
@@ -174,7 +244,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/array",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.5.8.0"
@@ -198,7 +270,17 @@
             },
             "source": "/nix/store/jbx722qcl51c6lj8vn9kvwcr41dzsdy7-assoc-1.1.1.tar.gz",
             "sources": [
-                "/nix/store/jbx722qcl51c6lj8vn9kvwcr41dzsdy7-assoc-1.1.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-IxFJt/7wn13ZWvUSKGFeOyltvQ+q3soFPgZEpLE7D/Y=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/assoc-1.1.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jbx722qcl51c6lj8vn9kvwcr41dzsdy7-assoc-1.1.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.1.1"
@@ -219,7 +301,17 @@
             },
             "source": "/nix/store/x0scyh667h7dfxzj5p7z8z5mshfndjak-async-2.2.6.tar.gz",
             "sources": [
-                "/nix/store/x0scyh667h7dfxzj5p7z8z5mshfndjak-async-2.2.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-FIVxvBiAAxASQdpsSRMdBzJOY6iO0oOoTe8ulpRZlhk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/async-2.2.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/x0scyh667h7dfxzj5p7z8z5mshfndjak-async-2.2.6.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.2.6"
@@ -243,7 +335,17 @@
             },
             "source": "/nix/store/7xizd63623bzgyny21lfm7krwk9kr0qf-attoparsec-0.14.4.tar.gz",
             "sources": [
-                "/nix/store/7xizd63623bzgyny21lfm7krwk9kr0qf-attoparsec-0.14.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-PzN/5YYkVl3hJCb2B8I+YMewnIa04638gnyhiMmXnmw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/attoparsec-0.14.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7xizd63623bzgyny21lfm7krwk9kr0qf-attoparsec-0.14.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.14.4"
@@ -264,7 +366,17 @@
             },
             "source": "/nix/store/w02b2vc3p8f10wpsyl9ijqpni73h110s-auto-update-0.2.7.tar.gz",
             "sources": [
-                "/nix/store/w02b2vc3p8f10wpsyl9ijqpni73h110s-auto-update-0.2.7.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-vcHOw0AOh4AdLZyWGoV/vqGTLR90zDNY2648yfrx8P4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/auto-update-0.2.7.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w02b2vc3p8f10wpsyl9ijqpni73h110s-auto-update-0.2.7.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.7"
@@ -285,7 +397,9 @@
             },
             "source": "/nix/store/57yrs9b99vhx0zaz8f0zm3jmvqf8s4ma-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz",
             "sources": [
-                "/nix/store/57yrs9b99vhx0zaz8f0zm3jmvqf8s4ma-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
+                {
+                    "path": "/nix/store/57yrs9b99vhx0zaz8f0zm3jmvqf8s4ma-autodocodec-source-0.7.0.0/autodocodec-0.7.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.0.0"
@@ -306,7 +420,9 @@
             },
             "source": "/nix/store/4q0bsr0mvycvspqjzsl19phkahwmgc0s-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz",
             "sources": [
-                "/nix/store/4q0bsr0mvycvspqjzsl19phkahwmgc0s-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz"
+                {
+                    "path": "/nix/store/4q0bsr0mvycvspqjzsl19phkahwmgc0s-autodocodec-nix-source-0.3.0.0/autodocodec-nix-0.3.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.0.0"
@@ -327,7 +443,9 @@
             },
             "source": "/nix/store/2vsg9dlz6zs444a6x2lxxam974kcjfpk-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz",
             "sources": [
-                "/nix/store/2vsg9dlz6zs444a6x2lxxam974kcjfpk-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
+                {
+                    "path": "/nix/store/2vsg9dlz6zs444a6x2lxxam974kcjfpk-autodocodec-schema-source-0.2.0.2/autodocodec-schema-0.2.0.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.2"
@@ -348,7 +466,9 @@
             },
             "source": "/nix/store/12vnzlrh4xf9zs7z9jl5fzd31n0fgaam-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz",
             "sources": [
-                "/nix/store/12vnzlrh4xf9zs7z9jl5fzd31n0fgaam-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
+                {
+                    "path": "/nix/store/12vnzlrh4xf9zs7z9jl5fzd31n0fgaam-autodocodec-yaml-source-0.4.0.3/autodocodec-yaml-0.4.0.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.0.3"
@@ -372,7 +492,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/base",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "4.21.3.0"
@@ -393,7 +515,17 @@
             },
             "source": "/nix/store/7z8p85wrd4pyajqf0k7ka6v14amsakpw-base-orphans-0.9.4.tar.gz",
             "sources": [
-                "/nix/store/7z8p85wrd4pyajqf0k7ka6v14amsakpw-base-orphans-0.9.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-CMwoOjE1D3vSiypdMa9pPuM38lk9PnIimZty3UlUxys=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/base-orphans-0.9.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7z8p85wrd4pyajqf0k7ka6v14amsakpw-base-orphans-0.9.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.4"
@@ -417,7 +549,17 @@
             },
             "source": "/nix/store/sa3cv1svmm4m8i51yi09jb35108yb44g-base16-1.0.tar.gz",
             "sources": [
-                "/nix/store/sa3cv1svmm4m8i51yi09jb35108yb44g-base16-1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-hjZjZJELeGCWd4F88/mHvxaQ4fdbugS8kaXtmT1hnN4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/base16-1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/sa3cv1svmm4m8i51yi09jb35108yb44g-base16-1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0"
@@ -441,7 +583,17 @@
             },
             "source": "/nix/store/8b8f6aiqazxwgrdznnzii2zjvjmzldnz-base16-bytestring-1.0.2.0.tar.gz",
             "sources": [
-                "/nix/store/8b8f6aiqazxwgrdznnzii2zjvjmzldnz-base16-bytestring-1.0.2.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-HVqRFD7w4iFXU2CT7I5Z0iamgiDsiTeNXcruqGRyx4Q=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/base16-bytestring-1.0.2.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8b8f6aiqazxwgrdznnzii2zjvjmzldnz-base16-bytestring-1.0.2.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.2.0"
@@ -465,7 +617,17 @@
             },
             "source": "/nix/store/4igl91srki0cn31vaxs2228bbg5n1sv2-base64-1.0.tar.gz",
             "sources": [
-                "/nix/store/4igl91srki0cn31vaxs2228bbg5n1sv2-base64-1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-eUIjnxgElF/W0xmpU/JsU7ZFGAds0pQUH9qYPy/xsrY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/base64-1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4igl91srki0cn31vaxs2228bbg5n1sv2-base64-1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0"
@@ -489,7 +651,17 @@
             },
             "source": "/nix/store/p25sjqfj80pzghradzg5ix4mq4d5rr52-base64-bytestring-1.2.1.0.tar.gz",
             "sources": [
-                "/nix/store/p25sjqfj80pzghradzg5ix4mq4d5rr52-base64-bytestring-1.2.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-+/jtMO3eJx62BTUgIUMdjxsFX5WlavMf4urPa9/cSck=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/base64-bytestring-1.2.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/p25sjqfj80pzghradzg5ix4mq4d5rr52-base64-bytestring-1.2.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.1.0"
@@ -513,7 +685,17 @@
             },
             "source": "/nix/store/97zm03vk7vyc0g9h60nkzm6psx5f7gg4-bifunctors-5.6.3.tar.gz",
             "sources": [
-                "/nix/store/97zm03vk7vyc0g9h60nkzm6psx5f7gg4-bifunctors-5.6.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-rXo1fwIvTHgMUFBA1z8cBqT9aXtKC6thI7vXO1XYEVw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/bifunctors-5.6.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/97zm03vk7vyc0g9h60nkzm6psx5f7gg4-bifunctors-5.6.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "5.6.3"
@@ -534,7 +716,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/binary",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.8.9.3"
@@ -560,7 +744,17 @@
             },
             "source": "/nix/store/nn7hkgfgy8vp78wngrj7250cwa4nf4sz-bitvec-1.1.6.0.tar.gz",
             "sources": [
-                "/nix/store/nn7hkgfgy8vp78wngrj7250cwa4nf4sz-bitvec-1.1.6.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-GkLTPONBlz9OTz8OENAHYAVqCsoOKlcYCZS/KsJsTis=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/bitvec-1.1.6.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/nn7hkgfgy8vp78wngrj7250cwa4nf4sz-bitvec-1.1.6.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.1.6.0"
@@ -581,7 +775,17 @@
             },
             "source": "/nix/store/znsvc7wx519f53ciya9c3pvbgzr3n9vy-blaze-builder-0.4.4.1.tar.gz",
             "sources": [
-                "/nix/store/znsvc7wx519f53ciya9c3pvbgzr3n9vy-blaze-builder-0.4.4.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-lx02BCisl6+aTlXk8sI2SfbO3Azl1ulNUg5mPzPqURM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/blaze-builder-0.4.4.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/znsvc7wx519f53ciya9c3pvbgzr3n9vy-blaze-builder-0.4.4.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.4.1"
@@ -602,7 +806,17 @@
             },
             "source": "/nix/store/wws4j0djw9piyh6jrgg5j7si7dwwzijz-byteorder-1.0.4.tar.gz",
             "sources": [
-                "/nix/store/wws4j0djw9piyh6jrgg5j7si7dwwzijz-byteorder-1.0.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-vSC7tYaUf5nDikyT2dAmb0n2/FgXZ7UbpWj21dUtKRk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/byteorder-1.0.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wws4j0djw9piyh6jrgg5j7si7dwwzijz-byteorder-1.0.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.4"
@@ -628,7 +842,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/bytestring",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.12.2.0"
@@ -649,7 +865,17 @@
             },
             "source": "/nix/store/j5ii6jyxahhhmc58d6wd31055hk6a12s-case-insensitive-1.2.1.0.tar.gz",
             "sources": [
-                "/nix/store/j5ii6jyxahhhmc58d6wd31055hk6a12s-case-insensitive-1.2.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-KW3BfgxfPfs9gs7YPkycRMM47N50myeLbq5RLx0E5AY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/case-insensitive-1.2.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/j5ii6jyxahhhmc58d6wd31055hk6a12s-case-insensitive-1.2.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.1.0"
@@ -678,9 +904,39 @@
             },
             "source": "/nix/store/spp3954b0hx9jx5p74p9kvb2y9rp4w58-cborg-0.2.10.0.tar.gz",
             "sources": [
-                "/nix/store/spp3954b0hx9jx5p74p9kvb2y9rp4w58-cborg-0.2.10.0.tar.gz",
-                "/nix/store/i4546w0macvkqpvxs13phw808w5v6fs2-cborg-no-gate-on-ghc-prim-version.patch",
-                "/nix/store/4cxga18pa0hiz88cg5xsrn0zzxx7xzzd-cborg-i686-support-upstream.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-F/4HDDj8SYyrSby51iFbd0fVO+35ZQLpvM6crXO5x5c=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/cborg-0.2.10.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/spp3954b0hx9jx5p74p9kvb2y9rp4w58-cborg-0.2.10.0.tar.gz"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-30j4Dksh2nnLKAcUF5XJw3Z/UjfV3F+JFnHeXSUs9Rk=",
+                            "urls": [
+                                "https://github.com/well-typed/cborg/commit/a33f94f616f5047e45608a34ca16bfb1304ceaa1.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/i4546w0macvkqpvxs13phw808w5v6fs2-cborg-no-gate-on-ghc-prim-version.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9m2FlG6ziRxA1Dy22mErBaIjiZHa1dqtkbmFnMMFrTI=",
+                            "urls": [
+                                "https://github.com/well-typed/cborg/commit/ecc1360dcf9e9ee27d08de5206b844e075c88ca4.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4cxga18pa0hiz88cg5xsrn0zzxx7xzzd-cborg-i686-support-upstream.patch"
+                }
             ],
             "use": "static",
             "version": "0.2.10.0"
@@ -701,7 +957,17 @@
             },
             "source": "/nix/store/2813bwndy9xcj6f8ir8jgmgi7zsxp59n-cereal-0.5.8.3.tar.gz",
             "sources": [
-                "/nix/store/2813bwndy9xcj6f8ir8jgmgi7zsxp59n-cereal-0.5.8.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-mZBSIGYbJuW9kRML2XclVJOGCKWx1xckCm6zMRIeD2o=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/cereal-0.5.8.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2813bwndy9xcj6f8ir8jgmgi7zsxp59n-cereal-0.5.8.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.5.8.3"
@@ -722,7 +988,17 @@
             },
             "source": "/nix/store/4wpvyn5zxj66x95gdwvgxkq9avkby118-character-ps-0.1.tar.gz",
             "sources": [
-                "/nix/store/4wpvyn5zxj66x95gdwvgxkq9avkby118-character-ps-0.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-It5x/eOLI20+kWioMrXh510ftPQChme990eztMjBUpw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/character-ps-0.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4wpvyn5zxj66x95gdwvgxkq9avkby118-character-ps-0.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1"
@@ -743,7 +1019,17 @@
             },
             "source": "/nix/store/2jh02cd1i9b6bkjd75ldg39bg0dwp2jx-colour-2.3.7.tar.gz",
             "sources": [
-                "/nix/store/2jh02cd1i9b6bkjd75ldg39bg0dwp2jx-colour-2.3.7.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-HzsQVWdavk4zYoAMyb96ubkt/fIaH2yCslJhEnC+loA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/colour-2.3.7.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2jh02cd1i9b6bkjd75ldg39bg0dwp2jx-colour-2.3.7.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.3.7"
@@ -764,7 +1050,17 @@
             },
             "source": "/nix/store/nq24137y7zn2flj4512nqhs3lscrqpdp-comonad-5.0.10.tar.gz",
             "sources": [
-                "/nix/store/nq24137y7zn2flj4512nqhs3lscrqpdp-comonad-5.0.10.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6XOd8r9ZRJWAYqTqc73jvzXAh5zuCUTt9/Bb6/mT+cE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/comonad-5.0.10.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/nq24137y7zn2flj4512nqhs3lscrqpdp-comonad-5.0.10.tar.gz"
+                }
             ],
             "use": "static",
             "version": "5.0.10"
@@ -790,7 +1086,17 @@
             },
             "source": "/nix/store/8sp5k4g5r92npk40bv2qg6bwndx645hy-conduit-1.3.6.1.tar.gz",
             "sources": [
-                "/nix/store/8sp5k4g5r92npk40bv2qg6bwndx645hy-conduit-1.3.6.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-aZAq8D6n5MuYL6g9pCr+Npc7YtClLqFArlNi5ShUuj8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/conduit-1.3.6.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8sp5k4g5r92npk40bv2qg6bwndx645hy-conduit-1.3.6.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3.6.1"
@@ -814,7 +1120,17 @@
             },
             "source": "/nix/store/02b3jg0dbb72fl6hjw0im62s1wqqh4s6-conduit-extra-1.3.8.tar.gz",
             "sources": [
-                "/nix/store/02b3jg0dbb72fl6hjw0im62s1wqqh4s6-conduit-extra-1.3.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-SR8+jpQI9dEP+NAr9NDtsRgh4lN+fCLtvW1kv5E4giI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/conduit-extra-1.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/02b3jg0dbb72fl6hjw0im62s1wqqh4s6-conduit-extra-1.3.8.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3.8"
@@ -840,7 +1156,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/containers",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.7"
@@ -861,7 +1179,17 @@
             },
             "source": "/nix/store/2xgzp74lg1kw61ni0n3mbkhp73lsgkcd-contravariant-1.5.6.tar.gz",
             "sources": [
-                "/nix/store/2xgzp74lg1kw61ni0n3mbkhp73lsgkcd-contravariant-1.5.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZfMmA1TuX9Hyx//FTP+Z0it5TCVPBTc0l5rTeCDm7+M=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/contravariant-1.5.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2xgzp74lg1kw61ni0n3mbkhp73lsgkcd-contravariant-1.5.6.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.5.6"
@@ -882,7 +1210,17 @@
             },
             "source": "/nix/store/z7grqqxf8pvpw5p3s8rsc42g3q519vxf-cookie-0.5.1.tar.gz",
             "sources": [
-                "/nix/store/z7grqqxf8pvpw5p3s8rsc42g3q519vxf-cookie-0.5.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Gt3mJybjo7vhR8AlFP4MT18sWi/2OELerBDEUaKm96A=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/cookie-0.5.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/z7grqqxf8pvpw5p3s8rsc42g3q519vxf-cookie-0.5.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.5.1"
@@ -911,7 +1249,17 @@
             },
             "source": "/nix/store/68j6lzla2zj48vcib22apnr56xa2ba2a-cryptohash-md5-0.11.101.0.tar.gz",
             "sources": [
-                "/nix/store/68j6lzla2zj48vcib22apnr56xa2ba2a-cryptohash-md5-0.11.101.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-OwjbCuOd8rROgwU60w11RqTGIAqFLCKiQKfgOuEIDwU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/cryptohash-md5-0.11.101.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/68j6lzla2zj48vcib22apnr56xa2ba2a-cryptohash-md5-0.11.101.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.11.101.0"
@@ -937,7 +1285,17 @@
             },
             "source": "/nix/store/8rd83krh9fip2c3qrn3pjyqh12mwj00p-crypton-1.1.5.tar.gz",
             "sources": [
-                "/nix/store/8rd83krh9fip2c3qrn3pjyqh12mwj00p-crypton-1.1.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-vP+EalN0Keqj1kweqIjC37JIBcs62c5sV7GuDzlGI5Q=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-1.1.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8rd83krh9fip2c3qrn3pjyqh12mwj00p-crypton-1.1.5.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1059,7 +1417,17 @@
             },
             "source": "/nix/store/75a07v52hrl2a4z846k29x12dz3dxnwd-crypton-asn1-encoding-0.10.0.tar.gz",
             "sources": [
-                "/nix/store/75a07v52hrl2a4z846k29x12dz3dxnwd-crypton-asn1-encoding-0.10.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-SYE6DuJT9ijLgQLdaFeQVgm1LkkMc8VU183wy84pJtI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-asn1-encoding-0.10.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/75a07v52hrl2a4z846k29x12dz3dxnwd-crypton-asn1-encoding-0.10.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.10.0"
@@ -1083,7 +1451,17 @@
             },
             "source": "/nix/store/20q2w5rdf448hbzm2kh87d9z2qgkhsig-crypton-asn1-parse-0.10.0.tar.gz",
             "sources": [
-                "/nix/store/20q2w5rdf448hbzm2kh87d9z2qgkhsig-crypton-asn1-parse-0.10.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-NcDyeNj8tyC0rYnCp/JW9/sJi59xoK60k6TDwP53KNk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-asn1-parse-0.10.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/20q2w5rdf448hbzm2kh87d9z2qgkhsig-crypton-asn1-parse-0.10.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.10.0"
@@ -1107,7 +1485,17 @@
             },
             "source": "/nix/store/336yl0h7q85sli9n13m8rjw1gvpyy79k-crypton-asn1-types-0.4.1.tar.gz",
             "sources": [
-                "/nix/store/336yl0h7q85sli9n13m8rjw1gvpyy79k-crypton-asn1-types-0.4.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Ye/GOHeg0925kqeTg52UJ8FZfglabh9jwE4F/T5OMC0=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-asn1-types-0.4.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/336yl0h7q85sli9n13m8rjw1gvpyy79k-crypton-asn1-types-0.4.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.1"
@@ -1131,7 +1519,17 @@
             },
             "source": "/nix/store/12wxiq0q896fcws30v4kyy3sh7rkb3nk-crypton-connection-0.4.6.tar.gz",
             "sources": [
-                "/nix/store/12wxiq0q896fcws30v4kyy3sh7rkb3nk-crypton-connection-0.4.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-1oa3hVgX6oxLyN73m3i8JK73JZc+gqiv0QnVKMnFQDQ=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-connection-0.4.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/12wxiq0q896fcws30v4kyy3sh7rkb3nk-crypton-connection-0.4.6.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.6"
@@ -1155,7 +1553,17 @@
             },
             "source": "/nix/store/2w7yks3ac24g52df2v8dcssf8bkf83lq-crypton-pem-0.3.0.tar.gz",
             "sources": [
-                "/nix/store/2w7yks3ac24g52df2v8dcssf8bkf83lq-crypton-pem-0.3.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-H62rjLp0xqzXSHPwZBW0oqfISxa0NCUhenvrDsWDBUA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-pem-0.3.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2w7yks3ac24g52df2v8dcssf8bkf83lq-crypton-pem-0.3.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.0"
@@ -1179,7 +1587,17 @@
             },
             "source": "/nix/store/ckydl34zmjqphqm83v4bsjxypav84hbd-crypton-socks-0.6.2.tar.gz",
             "sources": [
-                "/nix/store/ckydl34zmjqphqm83v4bsjxypav84hbd-crypton-socks-0.6.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-qDYIflwndBPHnm2Up780a/th6v+y9VVVh1x23+ymnzs=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-socks-0.6.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ckydl34zmjqphqm83v4bsjxypav84hbd-crypton-socks-0.6.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.6.2"
@@ -1200,7 +1618,17 @@
             },
             "source": "/nix/store/dr6bnz23gnrn63w34yz2zv7p30nfwv4q-crypton-x509-1.9.1.tar.gz",
             "sources": [
-                "/nix/store/dr6bnz23gnrn63w34yz2zv7p30nfwv4q-crypton-x509-1.9.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-VSYCkDOCclYrexRSAC4a0Nm2uS+zHcJfYRX10to8vA4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-x509-1.9.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dr6bnz23gnrn63w34yz2zv7p30nfwv4q-crypton-x509-1.9.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.9.1"
@@ -1221,7 +1649,17 @@
             },
             "source": "/nix/store/d2zpnlk3kj1636qki4445ca6js7f6wa1-crypton-x509-store-1.9.0.tar.gz",
             "sources": [
-                "/nix/store/d2zpnlk3kj1636qki4445ca6js7f6wa1-crypton-x509-store-1.9.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-3pGTQDwR0fsJAIM4Jka+b2z2jtmE9HXRoOFC9377h2Y=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-x509-store-1.9.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d2zpnlk3kj1636qki4445ca6js7f6wa1-crypton-x509-store-1.9.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.9.0"
@@ -1245,7 +1683,17 @@
             },
             "source": "/nix/store/imlrh0yj2hwba9wdmsxyqy916b12plkz-crypton-x509-system-1.9.0.tar.gz",
             "sources": [
-                "/nix/store/imlrh0yj2hwba9wdmsxyqy916b12plkz-crypton-x509-system-1.9.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ie6Bm3iWOlySX9qtgOLmS+bA/t9PJPwrle3bZJuGzv4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-x509-system-1.9.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/imlrh0yj2hwba9wdmsxyqy916b12plkz-crypton-x509-system-1.9.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.9.0"
@@ -1269,7 +1717,17 @@
             },
             "source": "/nix/store/v7aciqhymwrxrwyxksgh22znk38c36xh-crypton-x509-validation-1.9.1.tar.gz",
             "sources": [
-                "/nix/store/v7aciqhymwrxrwyxksgh22znk38c36xh-crypton-x509-validation-1.9.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-j8uDQBEUx/aU2ExUPo9/ls6mDFQ6MKdwkDdB0zbuzj0=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/crypton-x509-validation-1.9.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/v7aciqhymwrxrwyxksgh22znk38c36xh-crypton-x509-validation-1.9.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.9.1"
@@ -1290,7 +1748,17 @@
             },
             "source": "/nix/store/4msc24y6slgx0gcgi4xmvfpkjzkjkwjk-data-default-0.8.0.2.tar.gz",
             "sources": [
-                "/nix/store/4msc24y6slgx0gcgi4xmvfpkjzkjkwjk-data-default-0.8.0.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-+n1d5wzO9zgafxfNZJSN4cJLYg3hPhzVXDbCaUmHB5k=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/data-default-0.8.0.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4msc24y6slgx0gcgi4xmvfpkjzkjkwjk-data-default-0.8.0.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.8.0.2"
@@ -1311,7 +1779,17 @@
             },
             "source": "/nix/store/6wkj8rz16jj3idajjjmsfjf4jarb4744-data-default-class-0.2.0.0.tar.gz",
             "sources": [
-                "/nix/store/6wkj8rz16jj3idajjjmsfjf4jarb4744-data-default-class-0.2.0.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-CuUwxPsL1sioujmUKczZx1+cdpYEkRcXj0zusr0I1bQ=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/data-default-class-0.2.0.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6wkj8rz16jj3idajjjmsfjf4jarb4744-data-default-class-0.2.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.0"
@@ -1335,7 +1813,17 @@
             },
             "source": "/nix/store/8d6jv94g6pjxgcr1il58v4zdq79dm1qd-data-fix-0.3.4.tar.gz",
             "sources": [
-                "/nix/store/8d6jv94g6pjxgcr1il58v4zdq79dm1qd-data-fix-0.3.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-jfBS0YwEernpIAU2qHmbWvOZfr7Luwkac4S2voQWqzc=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/data-fix-0.3.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8d6jv94g6pjxgcr1il58v4zdq79dm1qd-data-fix-0.3.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.4"
@@ -1356,7 +1844,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/deepseq",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.5.1.0"
@@ -1377,7 +1867,17 @@
             },
             "source": "/nix/store/zmjynrfdnm2z0nx1yjxry8nmjgc8c3v0-deferred-folds-0.9.18.10.tar.gz",
             "sources": [
-                "/nix/store/zmjynrfdnm2z0nx1yjxry8nmjgc8c3v0-deferred-folds-0.9.18.10.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-S1AHfn1ZoSAUhcxvbQ8sqxG7HkYvT8XhfZtfIQEm4aM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/deferred-folds-0.9.18.10.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/zmjynrfdnm2z0nx1yjxry8nmjgc8c3v0-deferred-folds-0.9.18.10.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.18.10"
@@ -1406,7 +1906,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/directory",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.3.10.1"
@@ -1427,7 +1929,17 @@
             },
             "source": "/nix/store/n3n7r64kn7jk923pb109asz5l4hj80fk-distributive-0.6.3.tar.gz",
             "sources": [
-                "/nix/store/n3n7r64kn7jk923pb109asz5l4hj80fk-distributive-0.6.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-rusCiiPbn5sHPiSmvXZrebnVjCtAewa/MylsJ+kmS6o=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/distributive-0.6.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/n3n7r64kn7jk923pb109asz5l4hj80fk-distributive-0.6.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.6.3"
@@ -1451,7 +1963,17 @@
             },
             "source": "/nix/store/lrsybzgxpwfpfwjy5yq0rk7g3xcdb4js-dlist-1.0.tar.gz",
             "sources": [
-                "/nix/store/lrsybzgxpwfpfwjy5yq0rk7g3xcdb4js-dlist-1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Fz1jcyi7Fz/MNl8w0p/0qUKSoeDlVYrrPfwR3oFRARU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/dlist-1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/lrsybzgxpwfpfwjy5yq0rk7g3xcdb4js-dlist-1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0"
@@ -1472,7 +1994,17 @@
             },
             "source": "/nix/store/vap305lyw6fn5b6pfn7w8bl8b4v4a1gp-easy-file-0.2.5.tar.gz",
             "sources": [
-                "/nix/store/vap305lyw6fn5b6pfn7w8bl8b4v4a1gp-easy-file-0.2.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-7g+gkUs7s2YoOKaJ180jonhcy8Kd7zZmZPmUvFJP8rs=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/easy-file-0.2.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vap305lyw6fn5b6pfn7w8bl8b4v4a1gp-easy-file-0.2.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.5"
@@ -1496,7 +2028,17 @@
             },
             "source": "/nix/store/d1y55l36slwp1p3k439szx2wdn2jclsh-ech-config-0.0.1.tar.gz",
             "sources": [
-                "/nix/store/d1y55l36slwp1p3k439szx2wdn2jclsh-ech-config-0.0.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-sja21+oThcKAt2BR7cfY9tsxyct7Nd9cBvWgvXW0/ro=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/ech-config-0.0.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d1y55l36slwp1p3k439szx2wdn2jclsh-ech-config-0.0.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.0.1"
@@ -1517,7 +2059,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/exceptions",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.10.12"
@@ -1538,7 +2082,17 @@
             },
             "source": "/nix/store/nhp3xbsh54j4yjk016hsjmbwga70dwpi-fast-logger-3.2.7.tar.gz",
             "sources": [
-                "/nix/store/nhp3xbsh54j4yjk016hsjmbwga70dwpi-fast-logger-3.2.7.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-KjRNmng8kJGaccbAifmIAJBOZR/e9uLDtXr4MPKva/I=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/fast-logger-3.2.7.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/nhp3xbsh54j4yjk016hsjmbwga70dwpi-fast-logger-3.2.7.tar.gz"
+                }
             ],
             "use": "static",
             "version": "3.2.7"
@@ -1559,7 +2113,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/file-io",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.1.6"
@@ -1580,7 +2136,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/filepath",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.5.5.0"
@@ -1601,7 +2159,17 @@
             },
             "source": "/nix/store/8vmyx2waxg58w93migb73jmp3xjfdyqb-focus-1.0.3.2.tar.gz",
             "sources": [
-                "/nix/store/8vmyx2waxg58w93migb73jmp3xjfdyqb-focus-1.0.3.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-4ks/BDiBAwJHJperECgNHsU7vJjB72gSxFAwGgFswoY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/focus-1.0.3.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8vmyx2waxg58w93migb73jmp3xjfdyqb-focus-1.0.3.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.3.2"
@@ -1625,7 +2193,17 @@
             },
             "source": "/nix/store/9a7d6qdjvwpsnv1w5zlzagnizdddqi51-foldl-1.4.18.tar.gz",
             "sources": [
-                "/nix/store/9a7d6qdjvwpsnv1w5zlzagnizdddqi51-foldl-1.4.18.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ytj0UYD303UmL3KIe+X0j07FXjSzgbXLcSafAG6RUA4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/foldl-1.4.18.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9a7d6qdjvwpsnv1w5zlzagnizdddqi51-foldl-1.4.18.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.4.18"
@@ -1654,7 +2232,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/ghc-bignum",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.3"
@@ -1675,7 +2255,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/ghc-boot-th",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "9.12.4.20261102"
@@ -1704,7 +2286,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/ghc-internal",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1738,7 +2322,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/ghc-prim",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.13.0"
@@ -1767,7 +2353,17 @@
             },
             "source": "/nix/store/mpk9wz732aqcg13wd59cyhp8h7flcw9l-half-0.3.3.tar.gz",
             "sources": [
-                "/nix/store/mpk9wz732aqcg13wd59cyhp8h7flcw9l-half-0.3.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9HYElijW/3lyL7BzwB6F8qEbLvODX9w/whph8F0XqwI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/half-0.3.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/mpk9wz732aqcg13wd59cyhp8h7flcw9l-half-0.3.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.3"
@@ -1793,7 +2389,17 @@
             },
             "source": "/nix/store/j3gj9ha3ilkf7ldiq3xp0gaj59d4cyys-hashable-1.5.1.0.tar.gz",
             "sources": [
-                "/nix/store/j3gj9ha3ilkf7ldiq3xp0gaj59d4cyys-hashable-1.5.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-7Qt8EM6Syf/kVCDa3DjG0520hv82M/8TVnzJ9195sRI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/hashable-1.5.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/j3gj9ha3ilkf7ldiq3xp0gaj59d4cyys-hashable-1.5.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1827,7 +2433,17 @@
             },
             "source": "/nix/store/ncj2h3zlrd1hlqkgmipi36svg653ixnj-hpke-0.1.0.tar.gz",
             "sources": [
-                "/nix/store/ncj2h3zlrd1hlqkgmipi36svg653ixnj-hpke-0.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-GgDgXDRLF/fSsorhlXbCrsNI1xyZVYP4WIJkpZ3If6I=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/hpke-0.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ncj2h3zlrd1hlqkgmipi36svg653ixnj-hpke-0.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.0"
@@ -1848,7 +2464,17 @@
             },
             "source": "/nix/store/025pxmmycwcympj7ppdhbn5zdb60nb76-http-client-0.7.19.tar.gz",
             "sources": [
-                "/nix/store/025pxmmycwcympj7ppdhbn5zdb60nb76-http-client-0.7.19.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-oCwb4ILo9IyVmscVCkikBfjUOD4JQmOUgehLIg8prWE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/http-client-0.7.19.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/025pxmmycwcympj7ppdhbn5zdb60nb76-http-client-0.7.19.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.19"
@@ -1869,7 +2495,17 @@
             },
             "source": "/nix/store/qfzgn6d8z87wxfl8znk6d8f1m6kjbi0d-http-client-tls-0.4.0.tar.gz",
             "sources": [
-                "/nix/store/qfzgn6d8z87wxfl8znk6d8f1m6kjbi0d-http-client-tls-0.4.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YRzxTPBGZXuxeIpNrAlxC0sQTAN9QrGJFIwC5t2Erjw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/http-client-tls-0.4.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/qfzgn6d8z87wxfl8znk6d8f1m6kjbi0d-http-client-tls-0.4.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.0"
@@ -1890,7 +2526,17 @@
             },
             "source": "/nix/store/vlvsa07iaafsg078jz2ppwsym9pxad93-http-types-0.12.6.tar.gz",
             "sources": [
-                "/nix/store/vlvsa07iaafsg078jz2ppwsym9pxad93-http-types-0.12.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-togEKstOU/H17+0mBWzx/cOuXca4XPvjIe3/wwecEGw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/http-types-0.12.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vlvsa07iaafsg078jz2ppwsym9pxad93-http-types-0.12.6.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.12.6"
@@ -1911,7 +2557,17 @@
             },
             "source": "/nix/store/iphz0x5lzi9ccp8c3xk08xvkjzpkxh5y-indexed-traversable-0.1.5.tar.gz",
             "sources": [
-                "/nix/store/iphz0x5lzi9ccp8c3xk08xvkjzpkxh5y-indexed-traversable-0.1.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZCNZfTUorGbFS+qrn1QIQpwKKbjLmMRaFkXyVa73/vA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/indexed-traversable-0.1.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/iphz0x5lzi9ccp8c3xk08xvkjzpkxh5y-indexed-traversable-0.1.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.5"
@@ -1932,7 +2588,17 @@
             },
             "source": "/nix/store/yh5hk3i3h694cdpp91w6g8lhfha7c62d-indexed-traversable-instances-0.1.2.1.tar.gz",
             "sources": [
-                "/nix/store/yh5hk3i3h694cdpp91w6g8lhfha7c62d-indexed-traversable-instances-0.1.2.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5p1B8jqVRjwuA67gM3Sk9InHL3vyNb4lFJnEzKlBH+w=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/indexed-traversable-instances-0.1.2.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yh5hk3i3h694cdpp91w6g8lhfha7c62d-indexed-traversable-instances-0.1.2.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.2.1"
@@ -1956,7 +2622,17 @@
             },
             "source": "/nix/store/wq5j4z9jkm5p3y00wgv9i2w35bmmilva-integer-conversion-0.1.1.tar.gz",
             "sources": [
-                "/nix/store/wq5j4z9jkm5p3y00wgv9i2w35bmmilva-integer-conversion-0.1.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-wYFkoEgHMxD2NT68ZMkDe1KkuCmZY84F4Ce89g4iFVo=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/integer-conversion-0.1.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wq5j4z9jkm5p3y00wgv9i2w35bmmilva-integer-conversion-0.1.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.1"
@@ -1977,7 +2653,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/integer-gmp",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.1"
@@ -1998,7 +2676,17 @@
             },
             "source": "/nix/store/zmvhl3linbbvmdypxh82jkkwzcarj464-integer-logarithms-1.0.5.tar.gz",
             "sources": [
-                "/nix/store/zmvhl3linbbvmdypxh82jkkwzcarj464-integer-logarithms-1.0.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Zt/28fd4/h7GiROf4SXNTmqVZDc0xlHIker6LFBmlFk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/integer-logarithms-1.0.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/zmvhl3linbbvmdypxh82jkkwzcarj464-integer-logarithms-1.0.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.5"
@@ -2019,7 +2707,17 @@
             },
             "source": "/nix/store/z9ld7cyjs77cik4fi2yrgshpnicyl7k2-iproute-1.7.15.tar.gz",
             "sources": [
-                "/nix/store/z9ld7cyjs77cik4fi2yrgshpnicyl7k2-iproute-1.7.15.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-GKMxp+Dm+dyJotqVV3sNdr0mkLj4MrcrRtbMm2Z7S6U=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/iproute-1.7.15.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/z9ld7cyjs77cik4fi2yrgshpnicyl7k2-iproute-1.7.15.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.7.15"
@@ -2045,7 +2743,17 @@
             },
             "source": "/nix/store/z9q7w51ysg8cdvgpx6d6zlcz4ghkhp0h-libyaml-0.1.4.tar.gz",
             "sources": [
-                "/nix/store/z9q7w51ysg8cdvgpx6d6zlcz4ghkhp0h-libyaml-0.1.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-1il+ybHrtOS1gKQ1fYQNCKb1PhOhDAxT7nS5c7um+hM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/libyaml-0.1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/z9q7w51ysg8cdvgpx6d6zlcz4ghkhp0h-libyaml-0.1.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.4"
@@ -2070,7 +2778,17 @@
             ],
             "source": "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz",
             "sources": [
-                "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-BFJrxU5fz0ccK9IoVOa1GeFipuPWVOhmzYhiEDxyUUk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/libyaml-clib-0.2.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g41rpwxm9dywkqyxcnzpz7a7laxh5isf-libyaml-clib-0.2.5.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -2112,8 +2830,28 @@
             },
             "source": "/nix/store/w69j2sj76rm1fkacbv4ikkk7k9f0q603-lifted-base-0.2.3.12.tar.gz",
             "sources": [
-                "/nix/store/w69j2sj76rm1fkacbv4ikkk7k9f0q603-lifted-base-0.2.3.12.tar.gz",
-                "/nix/store/wjvpd3257lnn4zxpn7711nmjb4ilsfaj-6b61483ec7fd0d5d5d56ccb967860d42740781e8.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-wTSpX1Z1Cq6AbjiVe7A8WWJ82hYDSvngCgK2mUdDF8U=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/lifted-base-0.2.3.12.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w69j2sj76rm1fkacbv4ikkk7k9f0q603-lifted-base-0.2.3.12.tar.gz"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-b29AVDiEMcShceRJyKEauK/411UkOh3ME9AnKEYvcEs=",
+                            "urls": [
+                                "https://github.com/basvandijk/lifted-base/commit/6b61483ec7fd0d5d5d56ccb967860d42740781e8.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wjvpd3257lnn4zxpn7711nmjb4ilsfaj-6b61483ec7fd0d5d5d56ccb967860d42740781e8.patch"
+                }
             ],
             "use": "static",
             "version": "0.2.3.12"
@@ -2134,7 +2872,17 @@
             },
             "source": "/nix/store/iiy9l1841qbj8z8ylqpw53dq5ngh4cl4-list-t-1.0.5.7.tar.gz",
             "sources": [
-                "/nix/store/iiy9l1841qbj8z8ylqpw53dq5ngh4cl4-list-t-1.0.5.7.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-QJKJZ3KMfJY2MwmzcvQVyhcp3glRx46h+jf4OWh9a0Y=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/list-t-1.0.5.7.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/iiy9l1841qbj8z8ylqpw53dq5ngh4cl4-list-t-1.0.5.7.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.5.7"
@@ -2155,7 +2903,17 @@
             },
             "source": "/nix/store/8bm3ahkqr8f35z3yrz2jbmxmmv77hvk5-logict-0.8.2.0.tar.gz",
             "sources": [
-                "/nix/store/8bm3ahkqr8f35z3yrz2jbmxmmv77hvk5-logict-0.8.2.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-GJrm+ByOaNlOz4zmRAlU48fKPyN5c+9mAIlu6PxGq+8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/logict-0.8.2.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8bm3ahkqr8f35z3yrz2jbmxmmv77hvk5-logict-0.8.2.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.8.2.0"
@@ -2179,7 +2937,17 @@
             },
             "source": "/nix/store/8jav818l67ln5snvxzlvjm87c5a1wiqf-lrucache-1.2.0.1.tar.gz",
             "sources": [
-                "/nix/store/8jav818l67ln5snvxzlvjm87c5a1wiqf-lrucache-1.2.0.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-/BqyN17qrhgdg4CVNU0+931AcoFQBqKF3TmhZaWFW4U=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/lrucache-1.2.0.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8jav818l67ln5snvxzlvjm87c5a1wiqf-lrucache-1.2.0.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.0.1"
@@ -2200,7 +2968,17 @@
             },
             "source": "/nix/store/wpv8lwk6wx2qa2y1grgmhrwx0rhb1dv7-mime-types-0.1.2.2.tar.gz",
             "sources": [
-                "/nix/store/wpv8lwk6wx2qa2y1grgmhrwx0rhb1dv7-mime-types-0.1.2.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5W5HR3jXLDhwOdNRS1KprzSF9KvjHmIJbzgUha9JSUA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/mime-types-0.1.2.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wpv8lwk6wx2qa2y1grgmhrwx0rhb1dv7-mime-types-0.1.2.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.2.2"
@@ -2221,7 +2999,17 @@
             },
             "source": "/nix/store/d97w200cq4j02j703s1700ckmp5sqd9s-mlkem-0.2.3.0.tar.gz",
             "sources": [
-                "/nix/store/d97w200cq4j02j703s1700ckmp5sqd9s-mlkem-0.2.3.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-u2sk/PM30EgKZMi1FS2X7PKCCHKCTXkqtGqftFrLCCk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/mlkem-0.2.3.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d97w200cq4j02j703s1700ckmp5sqd9s-mlkem-0.2.3.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.3.0"
@@ -2245,7 +3033,17 @@
             },
             "source": "/nix/store/3cna2lzdnwp1h5xzsxa1grnqbkjfq3c6-mmorph-1.2.2.tar.gz",
             "sources": [
-                "/nix/store/3cna2lzdnwp1h5xzsxa1grnqbkjfq3c6-mmorph-1.2.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-3W8tKztndlRPxv7+kUybpAFsqRF1U4PsY51u3kF7n68=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/mmorph-1.2.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3cna2lzdnwp1h5xzsxa1grnqbkjfq3c6-mmorph-1.2.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.2"
@@ -2266,7 +3064,17 @@
             },
             "source": "/nix/store/396b43ags6h9xxjjcz1ykx39qy5hxywi-monad-control-1.0.3.1.tar.gz",
             "sources": [
-                "/nix/store/396b43ags6h9xxjjcz1ykx39qy5hxywi-monad-control-1.0.3.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-rguuoE2ZN173iBQDZxeZlKcXjUAKjODZAmhGVGdycTw=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/monad-control-1.0.3.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/396b43ags6h9xxjjcz1ykx39qy5hxywi-monad-control-1.0.3.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.3.1"
@@ -2287,7 +3095,17 @@
             },
             "source": "/nix/store/azdc4afrgm2ni41sgs8cij9mbcdfnmj9-monad-logger-0.3.42.tar.gz",
             "sources": [
-                "/nix/store/azdc4afrgm2ni41sgs8cij9mbcdfnmj9-monad-logger-0.3.42.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZiNEbNQqofWKniH0q8GM//E7iZHWrIUtk1LQ/+oSUBA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/monad-logger-0.3.42.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/azdc4afrgm2ni41sgs8cij9mbcdfnmj9-monad-logger-0.3.42.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.42"
@@ -2303,7 +3121,17 @@
             "name": "monad-loops",
             "source": "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz",
             "sources": [
-                "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-fqqva8Q2YenobjEP+MVvvqFutr8TwxouKBAxOKwWTBg=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/monad-loops-0.4.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7lbh8ar40d98z18if7pp1smi88gqciqi-monad-loops-0.4.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.3"
@@ -2324,7 +3152,17 @@
             },
             "source": "/nix/store/gjm15zbw4yz7g9yq23wcbchav9pn45id-mono-traversable-1.0.21.0.tar.gz",
             "sources": [
-                "/nix/store/gjm15zbw4yz7g9yq23wcbchav9pn45id-mono-traversable-1.0.21.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Tdk+ozTAFpUAQC8HqjnJjbt7/+Vdxj/fIo2izCLHxc0=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/mono-traversable-1.0.21.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gjm15zbw4yz7g9yq23wcbchav9pn45id-mono-traversable-1.0.21.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.21.0"
@@ -2345,7 +3183,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/mtl",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "2.3.2"
@@ -2371,7 +3211,17 @@
             },
             "source": "/nix/store/g3pwixdwr7ssn7qqi49zdgglwj3sk3vh-network-3.2.9.0.tar.gz",
             "sources": [
-                "/nix/store/g3pwixdwr7ssn7qqi49zdgglwj3sk3vh-network-3.2.9.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-o+HYvdWMZ/5L8h8v60G1BBuJJvPVd5+AYUlEt8MHW7U=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/network-3.2.9.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g3pwixdwr7ssn7qqi49zdgglwj3sk3vh-network-3.2.9.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "3.2.9.0"
@@ -2392,7 +3242,17 @@
             },
             "source": "/nix/store/gyikz31v1gjqkycp38z8pcaczhf5vw4b-network-byte-order-0.1.8.tar.gz",
             "sources": [
-                "/nix/store/gyikz31v1gjqkycp38z8pcaczhf5vw4b-network-byte-order-0.1.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-UpdmgW6eP9uC/hsUf4SZ70gsMNFTMNcgiNghbvZA50E=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/network-byte-order-0.1.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gyikz31v1gjqkycp38z8pcaczhf5vw4b-network-byte-order-0.1.8.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.8"
@@ -2416,7 +3276,17 @@
             },
             "source": "/nix/store/jzwm4kwkhsdkpk8w44mr6kpcq5ja62x6-network-uri-2.6.4.2.tar.gz",
             "sources": [
-                "/nix/store/jzwm4kwkhsdkpk8w44mr6kpcq5ja62x6-network-uri-2.6.4.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-nBiJcxJuiTJQuIHyDogR3KBsIjwjQCsG96Hy6ZV5cig=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/network-uri-2.6.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jzwm4kwkhsdkpk8w44mr6kpcq5ja62x6-network-uri-2.6.4.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.6.4.2"
@@ -2444,7 +3314,9 @@
             },
             "source": "/nix/store/za1d1rx6cs8widg35whlyja92d7hda88-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz",
             "sources": [
-                "/nix/store/za1d1rx6cs8widg35whlyja92d7hda88-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz"
+                {
+                    "path": "/nix/store/za1d1rx6cs8widg35whlyja92d7hda88-opt-env-conf-source-0.17.0.0/opt-env-conf-0.17.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.17.0.0"
@@ -2468,7 +3340,17 @@
             },
             "source": "/nix/store/z158405kp43vphfcns8mdlh17z7r3qzx-optparse-applicative-0.19.0.0.tar.gz",
             "sources": [
-                "/nix/store/z158405kp43vphfcns8mdlh17z7r3qzx-optparse-applicative-0.19.0.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-zxau79ghcwx3OER/p8a3rafKHJzCVADWTvKDKU00WHE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/optparse-applicative-0.19.0.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/z158405kp43vphfcns8mdlh17z7r3qzx-optparse-applicative-0.19.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.19.0.0"
@@ -2489,7 +3371,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/os-string",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "2.0.10"
@@ -2510,7 +3394,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/parsec",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "3.1.18.0"
@@ -2534,7 +3420,17 @@
             },
             "source": "/nix/store/1j79dfcfaqdz7gdj2yklgzims74q4dq3-path-0.9.6.tar.gz",
             "sources": [
-                "/nix/store/1j79dfcfaqdz7gdj2yklgzims74q4dq3-path-0.9.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-WFAFl1JYkCcupwRuB5v8HnjAZDatx77pxcEmSbfnmf8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/path-0.9.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1j79dfcfaqdz7gdj2yklgzims74q4dq3-path-0.9.6.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.6"
@@ -2558,7 +3454,17 @@
             },
             "source": "/nix/store/hxbsb4h9g0l9c74h5nmsizp0kry6lc6p-path-io-1.8.2.tar.gz",
             "sources": [
-                "/nix/store/hxbsb4h9g0l9c74h5nmsizp0kry6lc6p-path-io-1.8.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-za1/azeQNCLFw7vqcpJ4ZRKxQaX/HbFYiPmvLJgjmqg=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/path-io-1.8.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hxbsb4h9g0l9c74h5nmsizp0kry6lc6p-path-io-1.8.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.8.2"
@@ -2579,7 +3485,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/pretty",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.1.3.6"
@@ -2605,7 +3513,17 @@
             },
             "source": "/nix/store/qxgv59k4nxvhzjq2g9gxf3np28gx377j-prettyprinter-1.7.2.tar.gz",
             "sources": [
-                "/nix/store/qxgv59k4nxvhzjq2g9gxf3np28gx377j-prettyprinter-1.7.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-8E62/YZVEq2Gctoei/zqHDhFCfwvZixBt6w514mHBu4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/prettyprinter-1.7.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/qxgv59k4nxvhzjq2g9gxf3np28gx377j-prettyprinter-1.7.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.7.2"
@@ -2631,7 +3549,17 @@
             },
             "source": "/nix/store/8jk2jcgyz37b2x0sq4czvr8hdpq3jibx-prettyprinter-ansi-terminal-1.1.4.tar.gz",
             "sources": [
-                "/nix/store/8jk2jcgyz37b2x0sq4czvr8hdpq3jibx-prettyprinter-ansi-terminal-1.1.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-kSzTQNXCWDER4urrmqA7h1UcouPdeLv9NGdWufHmyf4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/prettyprinter-ansi-terminal-1.1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8jk2jcgyz37b2x0sq4czvr8hdpq3jibx-prettyprinter-ansi-terminal-1.1.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.1.4"
@@ -2660,7 +3588,17 @@
             },
             "source": "/nix/store/00anj7sw0x6yqyk3d4s27nbb49fh52lr-primitive-0.9.1.0.tar.gz",
             "sources": [
-                "/nix/store/00anj7sw0x6yqyk3d4s27nbb49fh52lr-primitive-0.9.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-RLTeQYE8e8Xbilf4fDYSoGm2UIaUYmi6FlCXJS69PXY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/primitive-0.9.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/00anj7sw0x6yqyk3d4s27nbb49fh52lr-primitive-0.9.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.1.0"
@@ -2681,7 +3619,17 @@
             },
             "source": "/nix/store/njvs9d83v7dsl54w62m9nsw28r20ghzq-primitive-extras-0.10.2.2.tar.gz",
             "sources": [
-                "/nix/store/njvs9d83v7dsl54w62m9nsw28r20ghzq-primitive-extras-0.10.2.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-xK3YJdggvGgNzyiVwYGqDZc9qtHngn/SuRvHOJMtOCU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/primitive-extras-0.10.2.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/njvs9d83v7dsl54w62m9nsw28r20ghzq-primitive-extras-0.10.2.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.10.2.2"
@@ -2702,7 +3650,17 @@
             },
             "source": "/nix/store/bxirschwbqkyxxc7jil1kpsagsdifcqf-primitive-unlifted-2.2.0.0.tar.gz",
             "sources": [
-                "/nix/store/bxirschwbqkyxxc7jil1kpsagsdifcqf-primitive-unlifted-2.2.0.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-yexGMFocKt4FyDmePusrVsuFlpLVObT3/USF28oGIRs=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/primitive-unlifted-2.2.0.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bxirschwbqkyxxc7jil1kpsagsdifcqf-primitive-unlifted-2.2.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.2.0.0"
@@ -2731,7 +3689,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/process",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.6.30.0"
@@ -2752,7 +3712,17 @@
             },
             "source": "/nix/store/30vkmlypp9zwc9c03w3ndk5zx16m92f6-profunctors-5.6.3.tar.gz",
             "sources": [
-                "/nix/store/30vkmlypp9zwc9c03w3ndk5zx16m92f6-profunctors-5.6.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ucb0JzaNLoEeTEi1kAUhhnJFj9LwCgLL77i+nHUcDvM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/profunctors-5.6.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/30vkmlypp9zwc9c03w3ndk5zx16m92f6-profunctors-5.6.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "5.6.3"
@@ -2773,7 +3743,17 @@
             },
             "source": "/nix/store/yl0q3ph69ppiwq48s5553zqnfafd6qqm-ram-0.22.1.tar.gz",
             "sources": [
-                "/nix/store/yl0q3ph69ppiwq48s5553zqnfafd6qqm-ram-0.22.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ckdJYjSd0QG5cMxGvMBseZ9zEdIo57WfGkT4FCcVn3A=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/ram-0.22.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yl0q3ph69ppiwq48s5553zqnfafd6qqm-ram-0.22.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.22.1"
@@ -2794,7 +3774,17 @@
             },
             "source": "/nix/store/qimwadq3hh6ichmh2gzij0rj6bn77lay-random-1.3.1.tar.gz",
             "sources": [
-                "/nix/store/qimwadq3hh6ichmh2gzij0rj6bn77lay-random-1.3.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-2ECsg/JlsM+ipnj47HhifrUM+b4vBnxSyKQjnCm3GjU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/random-1.3.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/qimwadq3hh6ichmh2gzij0rj6bn77lay-random-1.3.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3.1"
@@ -2815,7 +3805,17 @@
             },
             "source": "/nix/store/nlvh5lwsmyaxl60v5f30gh850hgr0mij-resourcet-1.3.0.tar.gz",
             "sources": [
-                "/nix/store/nlvh5lwsmyaxl60v5f30gh850hgr0mij-resourcet-1.3.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-7GAXhe5CogHzKtsgW4aFyYPxh1exvTPS6AbVceD5mWs=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/resourcet-1.3.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/nlvh5lwsmyaxl60v5f30gh850hgr0mij-resourcet-1.3.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3.0"
@@ -2836,7 +3836,17 @@
             },
             "source": "/nix/store/dj5cmy9x263zlkjg63d3japgypsm0bn1-retry-0.9.3.1.tar.gz",
             "sources": [
-                "/nix/store/dj5cmy9x263zlkjg63d3japgypsm0bn1-retry-0.9.3.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Yi41EUuSD3b6LhrmUVV1uZc/rBnGefVCbqZXSl0LftY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/retry-0.9.3.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dj5cmy9x263zlkjg63d3japgypsm0bn1-retry-0.9.3.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.3.1"
@@ -2865,7 +3875,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/rts",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -2910,7 +3922,9 @@
             },
             "source": "/nix/store/xsnqpfa5lw25gbabf0hj0664vimd60wq-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz",
             "sources": [
-                "/nix/store/xsnqpfa5lw25gbabf0hj0664vimd60wq-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
+                {
+                    "path": "/nix/store/xsnqpfa5lw25gbabf0hj0664vimd60wq-safe-coloured-text-source-0.6.0.0/safe-coloured-text-0.6.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.6.0.0"
@@ -2931,7 +3945,9 @@
             },
             "source": "/nix/store/m35zx0vww63fqcl8zmsnavmlvcsjv6w8-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz",
             "sources": [
-                "/nix/store/m35zx0vww63fqcl8zmsnavmlvcsjv6w8-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
+                {
+                    "path": "/nix/store/m35zx0vww63fqcl8zmsnavmlvcsjv6w8-safe-coloured-text-layout-source-0.2.0.2/safe-coloured-text-layout-0.2.0.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.2"
@@ -2952,7 +3968,9 @@
             },
             "source": "/nix/store/wqah14dajy1s0lk8cf23lrj2fqh7wyp3-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz",
             "sources": [
-                "/nix/store/wqah14dajy1s0lk8cf23lrj2fqh7wyp3-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
+                {
+                    "path": "/nix/store/wqah14dajy1s0lk8cf23lrj2fqh7wyp3-safe-coloured-text-terminfo-source-0.3.0.0/safe-coloured-text-terminfo-0.3.0.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.0.0"
@@ -2976,7 +3994,17 @@
             },
             "source": "/nix/store/5zaq4mnyvy4jl3gk25lj9wh4436n7sr9-safe-exceptions-0.1.7.4.tar.gz",
             "sources": [
-                "/nix/store/5zaq4mnyvy4jl3gk25lj9wh4436n7sr9-safe-exceptions-0.1.7.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-PFHY1QybYP+L+U+UL9kuO+qeYsWvp3jfyfcHt52kHvY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/safe-exceptions-0.1.7.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/5zaq4mnyvy4jl3gk25lj9wh4436n7sr9-safe-exceptions-0.1.7.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.7.4"
@@ -2997,7 +4025,17 @@
             },
             "source": "/nix/store/wvdj403yga0jgrgl1wzcnixi8pdnjdzk-scientific-0.3.8.1.tar.gz",
             "sources": [
-                "/nix/store/wvdj403yga0jgrgl1wzcnixi8pdnjdzk-scientific-0.3.8.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-rTeBvhSd/Hk25i65w6143tDpmFtNrhbS9i2bqVfM3P4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/scientific-0.3.8.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wvdj403yga0jgrgl1wzcnixi8pdnjdzk-scientific-0.3.8.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.8.1"
@@ -3021,7 +4059,17 @@
             },
             "source": "/nix/store/hd4izhsbnmh7gnbd0l5b4mj281aybca3-selective-0.7.0.1.tar.gz",
             "sources": [
-                "/nix/store/hd4izhsbnmh7gnbd0l5b4mj281aybca3-selective-0.7.0.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-2/tL5xx5VvVOCZw0/+U436qZ7TkRII31goVj2iK2ruM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/selective-0.7.0.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hd4izhsbnmh7gnbd0l5b4mj281aybca3-selective-0.7.0.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.0.1"
@@ -3042,7 +4090,17 @@
             },
             "source": "/nix/store/ijkz5kbf5pbjwki2r04d0fd3k58vg4i2-semialign-1.3.1.1.tar.gz",
             "sources": [
-                "/nix/store/ijkz5kbf5pbjwki2r04d0fd3k58vg4i2-semialign-1.3.1.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-jOH3Ln8llCLDr3KZbiZWykpdaYKMrZAFulcblEdgegg=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/semialign-1.3.1.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ijkz5kbf5pbjwki2r04d0fd3k58vg4i2-semialign-1.3.1.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3.1.1"
@@ -3066,7 +4124,17 @@
             },
             "source": "/nix/store/fdw2fd0jhdfawvzlbyfjf6dsm3zmw03a-semigroupoids-6.0.2.tar.gz",
             "sources": [
-                "/nix/store/fdw2fd0jhdfawvzlbyfjf6dsm3zmw03a-semigroupoids-6.0.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5IJY5JVCJF72xY1/QZqD0dGrkbAT2Sw7XIx8BI2qoS4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/semigroupoids-6.0.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fdw2fd0jhdfawvzlbyfjf6dsm3zmw03a-semigroupoids-6.0.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "6.0.2"
@@ -3090,7 +4158,17 @@
             },
             "source": "/nix/store/grr8y9nhhy2ij3kil6l45vffsapyvadd-serialise-0.2.6.1.tar.gz",
             "sources": [
-                "/nix/store/grr8y9nhhy2ij3kil6l45vffsapyvadd-serialise-0.2.6.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Y5SXmf/RBnXvcOpwHB62PmGGKbOy97JfB8WpZuJOd/Q=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/serialise-0.2.6.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/grr8y9nhhy2ij3kil6l45vffsapyvadd-serialise-0.2.6.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.6.1"
@@ -3111,7 +4189,17 @@
             },
             "source": "/nix/store/jg48klsrs178mjga7d0c76hs61jic7dn-split-0.2.5.1.tar.gz",
             "sources": [
-                "/nix/store/jg48klsrs178mjga7d0c76hs61jic7dn-split-0.2.5.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-GK22D38S0IYBw4LUfCusu9TeS5Iz8JaDiJ0VtktkINY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/split-0.2.5.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jg48klsrs178mjga7d0c76hs61jic7dn-split-0.2.5.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.5.1"
@@ -3137,7 +4225,17 @@
             },
             "source": "/nix/store/1ij5xcr25khr40jrb35rms45p3r7pn04-splitmix-0.1.3.2.tar.gz",
             "sources": [
-                "/nix/store/1ij5xcr25khr40jrb35rms45p3r7pn04-splitmix-0.1.3.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ph1OizD1oWUm19MRcbZ0rnkk0iB/N4Bg0TNjvYeU3ow=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/splitmix-0.1.3.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1ij5xcr25khr40jrb35rms45p3r7pn04-splitmix-0.1.3.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.3.2"
@@ -3161,7 +4259,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/stm",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "2.5.3.1"
@@ -3182,7 +4282,17 @@
             },
             "source": "/nix/store/wdssydbj8nvvl7rqfyghaifhirg0gdqn-stm-chans-3.0.0.11.tar.gz",
             "sources": [
-                "/nix/store/wdssydbj8nvvl7rqfyghaifhirg0gdqn-stm-chans-3.0.0.11.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-spPvhH48eqCADSCxiRKgabppUefS41FxrOzW/5N5dfI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/stm-chans-3.0.0.11.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wdssydbj8nvvl7rqfyghaifhirg0gdqn-stm-chans-3.0.0.11.tar.gz"
+                }
             ],
             "use": "static",
             "version": "3.0.0.11"
@@ -3203,7 +4313,17 @@
             },
             "source": "/nix/store/fhkq185adcfp61py51qwjk3h7s6liana-stm-containers-1.2.2.tar.gz",
             "sources": [
-                "/nix/store/fhkq185adcfp61py51qwjk3h7s6liana-stm-containers-1.2.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZCG3OTsLUJsWY3dHpWahorGg9JL4hRa7BMOBEkUuBZY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/stm-containers-1.2.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fhkq185adcfp61py51qwjk3h7s6liana-stm-containers-1.2.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.2"
@@ -3224,7 +4344,17 @@
             },
             "source": "/nix/store/gl920s3npw3y4i1qbvn8v8nd1hgviq40-stm-hamt-1.2.2.1.tar.gz",
             "sources": [
-                "/nix/store/gl920s3npw3y4i1qbvn8v8nd1hgviq40-stm-hamt-1.2.2.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-PrSKApVIQ+09NPE7ZqQ10r2V+hjFkJ07k27EgewyzI8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/stm-hamt-1.2.2.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gl920s3npw3y4i1qbvn8v8nd1hgviq40-stm-hamt-1.2.2.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.2.1"
@@ -3250,7 +4380,17 @@
             },
             "source": "/nix/store/xr9q0ia34p5cvcz23fwzr7lzcfsnjbya-streaming-commons-0.2.3.1.tar.gz",
             "sources": [
-                "/nix/store/xr9q0ia34p5cvcz23fwzr7lzcfsnjbya-streaming-commons-0.2.3.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-M9FsDGCAeVgA2fDkkCA+o+UL1QNOXQd6DdwE0z6k3G4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/streaming-commons-0.2.3.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/xr9q0ia34p5cvcz23fwzr7lzcfsnjbya-streaming-commons-0.2.3.1.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -3288,7 +4428,17 @@
             },
             "source": "/nix/store/fsrb31ha52zg847j45yqvbbss2qhks1b-strict-0.5.1.tar.gz",
             "sources": [
-                "/nix/store/fsrb31ha52zg847j45yqvbbss2qhks1b-strict-0.5.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-d3GSgMKoYxLnSCJ7+nMu6q4OffSNV6zDwuW3sHr+L4s=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/strict-0.5.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fsrb31ha52zg847j45yqvbbss2qhks1b-strict-0.5.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.5.1"
@@ -3312,7 +4462,17 @@
             },
             "source": "/nix/store/lznri30pm2irqg9flsglq8rr10y24r6h-tagged-0.8.10.tar.gz",
             "sources": [
-                "/nix/store/lznri30pm2irqg9flsglq8rr10y24r6h-tagged-0.8.10.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-F+95HrTK8xSjtLFYgnoPH0tpXCokrwh18J49jBD1bF0=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/tagged-0.8.10.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/lznri30pm2irqg9flsglq8rr10y24r6h-tagged-0.8.10.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.8.10"
@@ -3333,7 +4493,17 @@
             },
             "source": "/nix/store/pb8sqm6lzayaqr991ry43wmw907ppi0j-tagsoup-0.14.8.tar.gz",
             "sources": [
-                "/nix/store/pb8sqm6lzayaqr991ry43wmw907ppi0j-tagsoup-0.14.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-un5VANhT0p8GdbkGVbf90DKkp+7oKlbn7j75lJ/pOtU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/tagsoup-0.14.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pb8sqm6lzayaqr991ry43wmw907ppi0j-tagsoup-0.14.8.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.14.8"
@@ -3354,7 +4524,17 @@
             },
             "source": "/nix/store/cfc0zjcsdk8iq8nanwwvv7l2pzwary5a-tasty-1.5.4.tar.gz",
             "sources": [
-                "/nix/store/cfc0zjcsdk8iq8nanwwvv7l2pzwary5a-tasty-1.5.4.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-x2EgFBvWHEQYs+1e/F/jCUGG1Hz+Ete+VSMgE59Sxsc=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/tasty-1.5.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/cfc0zjcsdk8iq8nanwwvv7l2pzwary5a-tasty-1.5.4.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.5.4"
@@ -3375,7 +4555,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/template-haskell",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "2.23.0.0"
@@ -3396,7 +4578,17 @@
             },
             "source": "/nix/store/mbdqxrlm1fbj5d7m9fqm3v0zl74ar2jg-temporary-1.3.tar.gz",
             "sources": [
-                "/nix/store/mbdqxrlm1fbj5d7m9fqm3v0zl74ar2jg-temporary-1.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-jEQpk2lLX/yoI86GSvlb0oQftSZO5RHGHPSMxx2HmJA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/temporary-1.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/mbdqxrlm1fbj5d7m9fqm3v0zl74ar2jg-temporary-1.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.3"
@@ -3420,7 +4612,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/terminfo",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.4.1.7"
@@ -3449,7 +4643,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/text",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -3484,7 +4680,17 @@
             },
             "source": "/nix/store/w3f209fiq1vdqjw9jy5zydpzcss499cp-text-iso8601-0.1.1.2.tar.gz",
             "sources": [
-                "/nix/store/w3f209fiq1vdqjw9jy5zydpzcss499cp-text-iso8601-0.1.1.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-3bsTrscKL9VMeiW/heOKRn0NVZmYDSH0kls8cG+Pc5g=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/text-iso8601-0.1.1.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w3f209fiq1vdqjw9jy5zydpzcss499cp-text-iso8601-0.1.1.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.1.2"
@@ -3510,7 +4716,17 @@
             },
             "source": "/nix/store/r6k2x7aj4y1wgwqhkd82bw7kpcqnjiix-text-short-0.1.6.1.tar.gz",
             "sources": [
-                "/nix/store/r6k2x7aj4y1wgwqhkd82bw7kpcqnjiix-text-short-0.1.6.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-g2afQCNUJ0+83HUSZEOvczJnuVXkUfcsDG2Gro2odBY=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/text-short-0.1.6.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/r6k2x7aj4y1wgwqhkd82bw7kpcqnjiix-text-short-0.1.6.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.6.1"
@@ -3531,7 +4747,17 @@
             },
             "source": "/nix/store/19h4q0jnh7zhbf11k8j800h0nrpba0vh-th-abstraction-0.7.2.0.tar.gz",
             "sources": [
-                "/nix/store/19h4q0jnh7zhbf11k8j800h0nrpba0vh-th-abstraction-0.7.2.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-lGZUvNjqLf99AFgGGGGoyJi+mt3yDJLTz6U7Z55zdiI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/th-abstraction-0.7.2.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/19h4q0jnh7zhbf11k8j800h0nrpba0vh-th-abstraction-0.7.2.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.2.0"
@@ -3552,7 +4778,17 @@
             },
             "source": "/nix/store/nm2s3kl8i9bzc09q3g4q8wa69nvxab0h-th-compat-0.1.7.tar.gz",
             "sources": [
-                "/nix/store/nm2s3kl8i9bzc09q3g4q8wa69nvxab0h-th-compat-0.1.7.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-nibxIjDTiuVtz5T4wTl5ncO3N280NNNc50hHoKJP1f8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/th-compat-0.1.7.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/nm2s3kl8i9bzc09q3g4q8wa69nvxab0h-th-compat-0.1.7.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.7"
@@ -3576,7 +4812,17 @@
             },
             "source": "/nix/store/68jyhraz9gap8cmxlsfy9nwk6cm77blq-these-1.2.1.tar.gz",
             "sources": [
-                "/nix/store/68jyhraz9gap8cmxlsfy9nwk6cm77blq-these-1.2.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-F9bZMzZe2r+AGhaELBQDvdN8xTAPqi/MqYDezasi5N4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/these-1.2.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/68jyhraz9gap8cmxlsfy9nwk6cm77blq-these-1.2.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.2.1"
@@ -3605,7 +4851,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/time",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "1.14"
@@ -3629,7 +4877,17 @@
             },
             "source": "/nix/store/davdxl0rxk97bam5nrgq2b61za870amw-time-compat-1.9.9.tar.gz",
             "sources": [
-                "/nix/store/davdxl0rxk97bam5nrgq2b61za870amw-time-compat-1.9.9.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-kPrd7VPPnBWFXuv4CelTavj4XQDjK4L3yLUG0vrffCU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/time-compat-1.9.9.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/davdxl0rxk97bam5nrgq2b61za870amw-time-compat-1.9.9.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.9.9"
@@ -3659,7 +4917,17 @@
             },
             "source": "/nix/store/vkr6jdrjxjh3nx1jl4afbziv3l9cry9w-time-hourglass-0.3.0.tar.gz",
             "sources": [
-                "/nix/store/vkr6jdrjxjh3nx1jl4afbziv3l9cry9w-time-hourglass-0.3.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-nHx8dN2lAzFgMoYGyz6HJCAaut+aFAJxxzyJomErnSI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/time-hourglass-0.3.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vkr6jdrjxjh3nx1jl4afbziv3l9cry9w-time-hourglass-0.3.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.0"
@@ -3680,7 +4948,17 @@
             },
             "source": "/nix/store/048qg9b2n1imfn13zz543j39i5fjx29m-tls-2.4.3.tar.gz",
             "sources": [
-                "/nix/store/048qg9b2n1imfn13zz543j39i5fjx29m-tls-2.4.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ot0PhRMa+Z0rfe8McShpkJLcBP5nkm/7j8UsYsGpxVE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/tls-2.4.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/048qg9b2n1imfn13zz543j39i5fjx29m-tls-2.4.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "2.4.3"
@@ -3701,7 +4979,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/transformers",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "0.6.3.0"
@@ -3722,7 +5002,17 @@
             },
             "source": "/nix/store/g1x0yihdzbmf29i0xkc3ld75hvkbqz82-transformers-base-0.4.6.1.tar.gz",
             "sources": [
-                "/nix/store/g1x0yihdzbmf29i0xkc3ld75hvkbqz82-transformers-base-0.4.6.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-tD3js7nWWNUE6KAwk1ZgLdxTyNrT/bvDNZq8tUObQdg=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/transformers-base-0.4.6.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g1x0yihdzbmf29i0xkc3ld75hvkbqz82-transformers-base-0.4.6.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.6.1"
@@ -3743,7 +5033,17 @@
             },
             "source": "/nix/store/fl2whdlsnac2h279bxn9w6xrcladjnvp-transformers-compat-0.7.2.tar.gz",
             "sources": [
-                "/nix/store/fl2whdlsnac2h279bxn9w6xrcladjnvp-transformers-compat-0.7.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-tixzBMnzy8lGPQc5qoXLlInyF+oJK51iXUF1FPvMnWo=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/transformers-compat-0.7.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fl2whdlsnac2h279bxn9w6xrcladjnvp-transformers-compat-0.7.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.2"
@@ -3764,7 +5064,17 @@
             },
             "source": "/nix/store/9ab4y9vgw7nqd2k99pcsb2wmqd2sfg0a-typed-process-0.2.13.0.tar.gz",
             "sources": [
-                "/nix/store/9ab4y9vgw7nqd2k99pcsb2wmqd2sfg0a-typed-process-0.2.13.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-lACWYBO1Qd8uVKyNV8OmcPwoveK+h3Z86Y8Tu+KqQ6A=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/typed-process-0.2.13.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9ab4y9vgw7nqd2k99pcsb2wmqd2sfg0a-typed-process-0.2.13.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.13.0"
@@ -3794,7 +5104,9 @@
             },
             "source": "/nix/store/dsdfksyi85qn120hmx6ijcby76pf43h2-ghc-9.12.4.20261102-boot/sources/unix",
             "sources": [
-                "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                {
+                    "path": "/nix/store/59q9vl45b1lhg6rh2vibyaz5j6ysny6b-ghc-9.12.4.20261102-source"
+                }
             ],
             "use": "static",
             "version": "2.8.8.0"
@@ -3820,7 +5132,17 @@
             },
             "source": "/nix/store/dbrhg1gdmi9nwl3wkm838wclkx0gflmn-unix-compat-0.7.4.1.tar.gz",
             "sources": [
-                "/nix/store/dbrhg1gdmi9nwl3wkm838wclkx0gflmn-unix-compat-0.7.4.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-P5YRYkoQDHXmctkA5j/noOWVYVo05mBWYu2v8VHkQFQ=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/unix-compat-0.7.4.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dbrhg1gdmi9nwl3wkm838wclkx0gflmn-unix-compat-0.7.4.1.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -3859,7 +5181,17 @@
             },
             "source": "/nix/store/2mv49z3rhc07sqb29kfj7x25sfdbiy3j-unix-time-0.5.0.tar.gz",
             "sources": [
-                "/nix/store/2mv49z3rhc07sqb29kfj7x25sfdbiy3j-unix-time-0.5.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-FWNgm2YjCfiTn8nGGmcsVWauUzhpmeUPnYXnBROPqF8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/unix-time-0.5.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2mv49z3rhc07sqb29kfj7x25sfdbiy3j-unix-time-0.5.0.tar.gz"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -3920,7 +5252,17 @@
             },
             "source": "/nix/store/ra56w6cr98ycqhi8wggwgnq9apwzd4i7-unliftio-0.2.25.1.tar.gz",
             "sources": [
-                "/nix/store/ra56w6cr98ycqhi8wggwgnq9apwzd4i7-unliftio-0.2.25.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-O/xvjeppZsLAbfg+bT9IG713Ux9YuAScRnOKrZJoM24=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/unliftio-0.2.25.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ra56w6cr98ycqhi8wggwgnq9apwzd4i7-unliftio-0.2.25.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.25.1"
@@ -3944,7 +5286,17 @@
             },
             "source": "/nix/store/brv9hnkk5pij8zcwafaw2n4n69b3b7xl-unliftio-core-0.2.1.0.tar.gz",
             "sources": [
-                "/nix/store/brv9hnkk5pij8zcwafaw2n4n69b3b7xl-unliftio-core-0.2.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-mThMuo1W2dYbheOKMTqT6823i+ZWY2fwkw71gFl/4+M=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/unliftio-core-0.2.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/brv9hnkk5pij8zcwafaw2n4n69b3b7xl-unliftio-core-0.2.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.1.0"
@@ -3968,7 +5320,17 @@
             },
             "source": "/nix/store/rnc2hvks6l75kilpm7zyk4b7j0lkla5c-unordered-containers-0.2.21.tar.gz",
             "sources": [
-                "/nix/store/rnc2hvks6l75kilpm7zyk4b7j0lkla5c-unordered-containers-0.2.21.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-OyrRUitUbmGWAVMlfR5dI57uxeg9qEfVy02Jalu3+cA=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/unordered-containers-0.2.21.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/rnc2hvks6l75kilpm7zyk4b7j0lkla5c-unordered-containers-0.2.21.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.21"
@@ -3989,7 +5351,17 @@
             },
             "source": "/nix/store/mahfyqdvznin5z4aglpgya432mz8vzjc-uuid-types-1.0.6.1.tar.gz",
             "sources": [
-                "/nix/store/mahfyqdvznin5z4aglpgya432mz8vzjc-uuid-types-1.0.6.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-nwDyeLlxEQS2rMFATZ8NRcEYO0mHz5wHQDvrwFwMMCQ=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/uuid-types-1.0.6.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/mahfyqdvznin5z4aglpgya432mz8vzjc-uuid-types-1.0.6.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "1.0.6.1"
@@ -4010,7 +5382,17 @@
             },
             "source": "/nix/store/xds4clp9q64z2k3lbp3d0xj22dzjky2m-validity-0.12.1.0.tar.gz",
             "sources": [
-                "/nix/store/xds4clp9q64z2k3lbp3d0xj22dzjky2m-validity-0.12.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-4opWCTlSOuZJuUFAo0Eq0lPOLZabUJ3612GGvJTCpt8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-0.12.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/xds4clp9q64z2k3lbp3d0xj22dzjky2m-validity-0.12.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.12.1.0"
@@ -4031,7 +5413,17 @@
             },
             "source": "/nix/store/2rj57pcby9wnby3dr8qhlc10l2v5kv65-validity-aeson-0.2.0.5.tar.gz",
             "sources": [
-                "/nix/store/2rj57pcby9wnby3dr8qhlc10l2v5kv65-validity-aeson-0.2.0.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-sjLDuwo6GuNC9BxC65DokxQh5AntSTDCuJJGpSGuYj4=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-aeson-0.2.0.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/2rj57pcby9wnby3dr8qhlc10l2v5kv65-validity-aeson-0.2.0.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.5"
@@ -4052,7 +5444,17 @@
             },
             "source": "/nix/store/c7fn7394445kbd52vvsfhwaanf43k3yr-validity-bytestring-0.4.1.1.tar.gz",
             "sources": [
-                "/nix/store/c7fn7394445kbd52vvsfhwaanf43k3yr-validity-bytestring-0.4.1.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-fbiRLCnO/z/YlDphhF+cBzjXI4ykm84ubzxrxJC9ZzI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-bytestring-0.4.1.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/c7fn7394445kbd52vvsfhwaanf43k3yr-validity-bytestring-0.4.1.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.4.1.1"
@@ -4073,7 +5475,17 @@
             },
             "source": "/nix/store/kby5vkcd3vrzlgsqyjdnj14mdwx0fnbh-validity-containers-0.5.0.5.tar.gz",
             "sources": [
-                "/nix/store/kby5vkcd3vrzlgsqyjdnj14mdwx0fnbh-validity-containers-0.5.0.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-V7z0/K6SpdCciTbjhvkcedzrcVrb+dqTNeGiFNd2ey8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-containers-0.5.0.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kby5vkcd3vrzlgsqyjdnj14mdwx0fnbh-validity-containers-0.5.0.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.5.0.5"
@@ -4094,7 +5506,17 @@
             },
             "source": "/nix/store/8pp9wznlm6l70j68prcddf0338f6r627-validity-scientific-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/8pp9wznlm6l70j68prcddf0338f6r627-validity-scientific-0.2.0.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-dzpKNZM2N9C63oWd0OisrceB2czTsFfWDn/6qiDlGG8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-scientific-0.2.0.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8pp9wznlm6l70j68prcddf0338f6r627-validity-scientific-0.2.0.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.3"
@@ -4115,7 +5537,17 @@
             },
             "source": "/nix/store/5nqm133c2ljwlq0k31qf7kjwpnh72scb-validity-text-0.3.1.3.tar.gz",
             "sources": [
-                "/nix/store/5nqm133c2ljwlq0k31qf7kjwpnh72scb-validity-text-0.3.1.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-eu6DtQcYGIbYJKDEW4NYiElIdNfSLxqlhZBiNUqT/UU=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-text-0.3.1.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/5nqm133c2ljwlq0k31qf7kjwpnh72scb-validity-text-0.3.1.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.3.1.3"
@@ -4136,7 +5568,17 @@
             },
             "source": "/nix/store/9l3y63wl11c9kn7470lkrrgkc39nwa8j-validity-unordered-containers-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/9l3y63wl11c9kn7470lkrrgkc39nwa8j-validity-unordered-containers-0.2.0.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-8g1rILlpU3nzR4s1fNfAlow3Ju9DNusMZSuEo04zKoc=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-unordered-containers-0.2.0.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9l3y63wl11c9kn7470lkrrgkc39nwa8j-validity-unordered-containers-0.2.0.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.3"
@@ -4157,7 +5599,17 @@
             },
             "source": "/nix/store/4fjm4rp165h6n63dyb3p53q260pi1acs-validity-vector-0.2.0.3.tar.gz",
             "sources": [
-                "/nix/store/4fjm4rp165h6n63dyb3p53q260pi1acs-validity-vector-0.2.0.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-PmxmwQIg2mOp0C9332OUoUKDMilZYayUi2SBmeBobkk=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/validity-vector-0.2.0.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4fjm4rp165h6n63dyb3p53q260pi1acs-validity-vector-0.2.0.3.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.2.0.3"
@@ -4186,7 +5638,17 @@
             },
             "source": "/nix/store/ysi2m95adzhn3nmggwppnxvmps3a93x3-vector-0.13.2.0.tar.gz",
             "sources": [
-                "/nix/store/ysi2m95adzhn3nmggwppnxvmps3a93x3-vector-0.13.2.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-KPIDx4bL+Kxtw/6jN47DbzQXPVBftKHdYPyEGK2RxCM=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/vector-0.13.2.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ysi2m95adzhn3nmggwppnxvmps3a93x3-vector-0.13.2.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.13.2.0"
@@ -4215,7 +5677,17 @@
             },
             "source": "/nix/store/w9xzrbhbc5fiimrhfcm7v50mi11vg2wi-vector-algorithms-0.9.1.0.tar.gz",
             "sources": [
-                "/nix/store/w9xzrbhbc5fiimrhfcm7v50mi11vg2wi-vector-algorithms-0.9.1.0.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-0rZ0Z2gCZw2KaCs1faa2tXQbSjOxkfD/5fKyvEBVjrI=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/vector-algorithms-0.9.1.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w9xzrbhbc5fiimrhfcm7v50mi11vg2wi-vector-algorithms-0.9.1.0.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.9.1.0"
@@ -4239,7 +5711,17 @@
             },
             "source": "/nix/store/8mayi8g2lj582m7alrhwmw1n11n40shd-vector-stream-0.1.0.1.tar.gz",
             "sources": [
-                "/nix/store/8mayi8g2lj582m7alrhwmw1n11n40shd-vector-stream-0.1.0.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-0PUHM0vepUMaLwf1Jal/KedlIsMiEPXebVorTx1Cv3w=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/vector-stream-0.1.0.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8mayi8g2lj582m7alrhwmw1n11n40shd-vector-stream-0.1.0.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.1.0.1"
@@ -4263,7 +5745,17 @@
             },
             "source": "/nix/store/ai652bi646pyr3gc4wn98pbxjdmrrhas-witherable-0.5.tar.gz",
             "sources": [
-                "/nix/store/ai652bi646pyr3gc4wn98pbxjdmrrhas-witherable-0.5.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-SENMweRlsTy8ATOpDD7A2CfJO3fOlYB/4KOLZfSRjNE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/witherable-0.5.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ai652bi646pyr3gc4wn98pbxjdmrrhas-witherable-0.5.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.5"
@@ -4287,7 +5779,17 @@
             },
             "source": "/nix/store/1i4qpms3prjxhdqwxcidf0isp8prw52b-yaml-0.11.11.2.tar.gz",
             "sources": [
-                "/nix/store/1i4qpms3prjxhdqwxcidf0isp8prw52b-yaml-0.11.11.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-7nSSPuWw/vdEE8WKqiDqWbr10p0lamL7R8wnlXDZ3C8=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/yaml-0.11.11.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1i4qpms3prjxhdqwxcidf0isp8prw52b-yaml-0.11.11.2.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.11.11.2"
@@ -4317,7 +5819,17 @@
             },
             "source": "/nix/store/vwmzkb4ahs8lgw9b4016kdpaxz2y1pxl-zlib-0.7.1.1.tar.gz",
             "sources": [
-                "/nix/store/vwmzkb4ahs8lgw9b4016kdpaxz2y1pxl-zlib-0.7.1.1.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-v5WrAe2SS+gArd6hlfulypfsafN4No9v9Ga9wpZmwcE=",
+                            "urls": [
+                                "https://hackage.haskell.org/package/zlib-0.7.1.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vwmzkb4ahs8lgw9b4016kdpaxz2y1pxl-zlib-0.7.1.1.tar.gz"
+                }
             ],
             "use": "static",
             "version": "0.7.1.1"
@@ -4347,9 +5859,35 @@
             },
             "source": "/nix/store/slpdqm3wlhwbkzyijjz3xpifa219ac0x-bzip2-1.0.8.tar.gz",
             "sources": [
-                "/nix/store/slpdqm3wlhwbkzyijjz3xpifa219ac0x-bzip2-1.0.8.tar.gz",
-                "/nix/store/xv9nsfdcadbj9965lkwf4b2cqyv2j4hp-CVE-2026-42250.patch",
-                "/nix/store/lpw1q2ska8qrwyc4fnwfb0iliklcygrv-bzip2-1.0.6.2-autoconfiscated.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-q1oDF27hBtPw+pDjgdpHjdrkBZGBU8yiSOaCzQxKImk=",
+                            "urls": [
+                                "https://sourceware.org/pub/bzip2/bzip2-1.0.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/slpdqm3wlhwbkzyijjz3xpifa219ac0x-bzip2-1.0.8.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/bz/bzip2/patches/CVE-2026-42250.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xv9nsfdcadbj9965lkwf4b2cqyv2j4hp-CVE-2026-42250.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/bz/bzip2/patches/bzip2-1.0.6.2-autoconfiscated.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/lpw1q2ska8qrwyc4fnwfb0iliklcygrv-bzip2-1.0.6.2-autoconfiscated.patch"
+                }
             ],
             "use": "dynamic",
             "version": "1.0.8"
@@ -4394,13 +5932,81 @@
             },
             "source": "/nix/store/yymvpb44s8106hlrbm9jmrk688a224aj-elfutils-0.195.tar.bz2",
             "sources": [
-                "/nix/store/yymvpb44s8106hlrbm9jmrk688a224aj-elfutils-0.195.tar.bz2",
-                "/nix/store/wq91spyrsd6c1aqfvm453w9qn9mga79c-debug-info-from-env.patch",
-                "/nix/store/9lfh9b2b5x2wxscq0kw4k1m61p8yqn9w-fix-aarch64_fregs.patch",
-                "/nix/store/vg5dsxxj9ayfgn35x0d04sdih8035rr4-musl-asm-ptrace-h.patch",
-                "/nix/store/hi3j97v910lh9rfr44j9bckj56rm03gd-musl-macros.patch",
-                "/nix/store/n0q1n3zcig79inm4jbl175pnpsm5axgf-musl-strndupa.patch",
-                "/nix/store/3b44sh7fb46vzyvd53w3i49hdnbi8aaj-fix-i386_tlsdesc_relocation.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N2Kf338fPcKBjhOPyiuAlBd9bC0PcB07tlClYSGNwCY=",
+                            "urls": [
+                                "https://sourceware.org/elfutils/ftp/0.195/elfutils-0.195.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yymvpb44s8106hlrbm9jmrk688a224aj-elfutils-0.195.tar.bz2"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/el/elfutils/debug-info-from-env.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/wq91spyrsd6c1aqfvm453w9qn9mga79c-debug-info-from-env.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-zvncoRkQx3AwPx52ehjA2vcFroF+yDC2MQR5uS6DATs=",
+                            "urls": [
+                                "https://git.alpinelinux.org/aports/plain/main/elfutils/fix-aarch64_fregs.patch?id=2e3d4976eeffb4704cf83e2cc3306293b7c7b2e9"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9lfh9b2b5x2wxscq0kw4k1m61p8yqn9w-fix-aarch64_fregs.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-8D1wPcdgAkE/TNBOgsHaeTZYhd9l+9TrZg8d5C7kG6k=",
+                            "urls": [
+                                "https://git.alpinelinux.org/aports/plain/main/elfutils/musl-asm-ptrace-h.patch?id=2e3d4976eeffb4704cf83e2cc3306293b7c7b2e9"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vg5dsxxj9ayfgn35x0d04sdih8035rr4-musl-asm-ptrace-h.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-tp6O1TRsTAMsFe8vw3LMENT/vAu6OmyA8+pzgThHeA8=",
+                            "urls": [
+                                "https://git.alpinelinux.org/aports/plain/main/elfutils/musl-macros.patch?id=2e3d4976eeffb4704cf83e2cc3306293b7c7b2e9"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hi3j97v910lh9rfr44j9bckj56rm03gd-musl-macros.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-7daehJj1t0wPtQzTv+/Rpuqqs5Ng/EYnZzrcf2o/Lb0=",
+                            "urls": [
+                                "https://git.alpinelinux.org/aports/plain/main/elfutils/musl-strndupa.patch?id=2e3d4976eeffb4704cf83e2cc3306293b7c7b2e9"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/n0q1n3zcig79inm4jbl175pnpsm5axgf-musl-strndupa.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N7DL2FG1AWLc+hcnxGMbUl5TuieoAc9OD6gc0sbsiGI=",
+                            "urls": [
+                                "https://sourceware.org/git/?p=elfutils.git;a=patch;h=bfd519cc58e190544a6785d3f0a27fcfaf7d8da3"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3b44sh7fb46vzyvd53w3i49hdnbi8aaj-fix-i386_tlsdesc_relocation.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -4464,18 +6070,116 @@
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
-                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-                "/nix/store/q04sk7l470q1l77mdd5l6j8h63rk5k69-2.44-master.patch",
-                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
-                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
-                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
-                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
-                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
-                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
-                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
-                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
-                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/2.44-master.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/q04sk7l470q1l77mdd5l6j8h63rk5k69-2.44-master.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix-x64-abi.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -4537,7 +6241,25 @@
             },
             "source": "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2",
             "sources": [
-                "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-rCghGnz7YJuuLiyNYFjWbI/pZDT3QM9v4uR7AA0cIMs=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/gmp/gmp-6.3.0.tar.bz2",
+                                "https://ftp.nluug.nl/pub/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "https://mirrors.kernel.org/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "https://mirror.ibcp.fr/pub/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "https://mirror.dogado.de/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "https://mirror.tochlab.net/pub/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "https://ftp.gnu.org/pub/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "ftp://ftp.funet.fi/pub/mirrors/ftp.gnu.org/gnu/gmp/gmp-6.3.0.tar.bz2",
+                                "ftp://ftp.gmplib.org/pub/gmp-6.3.0/gmp-6.3.0.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/n1djrrflvxnwdd735304l23r2qdnjrm6-gmp-6.3.0.tar.bz2"
+                }
             ],
             "use": "dynamic",
             "version": "6.3.0"
@@ -4567,8 +6289,26 @@
             },
             "source": "/nix/store/dqf00wji22has9zizagfqxmcknvv64wr-libffi-3.8.0.tar.gz",
             "sources": [
-                "/nix/store/dqf00wji22has9zizagfqxmcknvv64wr-libffi-3.8.0.tar.gz",
-                "/nix/store/8dsrka2c5kz5ziz9cq94ybzrvhjw5rdq-freebsd-tsan-pthread.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-faPi2aFx6woDj1kuytP/K7JVDzSW2Hs7Ka0M9EMMDbQ=",
+                            "urls": [
+                                "https://github.com/libffi/libffi/releases/download/v3.8.0/libffi-3.8.0.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dqf00wji22has9zizagfqxmcknvv64wr-libffi-3.8.0.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/li/libffiReal/freebsd-tsan-pthread.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/8dsrka2c5kz5ziz9cq94ybzrvhjw5rdq-freebsd-tsan-pthread.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -4607,7 +6347,18 @@
             },
             "source": "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz",
             "sources": [
-                "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-NVtMu+2ICwOBoExGYXt2VuNiWF1S6c+Epn4gCbdJ/xE=",
+                            "urls": [
+                                "https://invisible-island.net/archives/ncurses/ncurses-6.6.tar.gz",
+                                "https://invisible-mirror.net/archives/ncurses/ncurses-6.6.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1hkx09zxzwwhqwnr5rdi7r2v7jbiki00-ncurses-6.6.tar.gz"
+                }
             ],
             "use": "dynamic",
             "version": "6.6"
@@ -4651,8 +6402,27 @@
             },
             "source": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
             "sources": [
-                "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source",
-                "/nix/store/0k8xl9bz4s1a47vn3gl1hhmdchzg55k6-f9deba0c8404529772468d6dd01389f7dbfa5ba9.patch"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-ry29RUNa0Hv5gIhy2RTVT94mHhgfdIwb5aqjBycxxj0=",
+                            "repository": "https://github.com/numactl/numactl.git",
+                            "revision": "v2.0.18"
+                        }
+                    },
+                    "path": "/nix/store/0hvw28b0b4r8j495q6iqghg77i2y8j5g-source"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-TmWfD99YaSIHA5PSsWHE91GSsdsVgVU+qIow7LOwOGw=",
+                            "urls": [
+                                "https://github.com/numactl/numactl/commit/f9deba0c8404529772468d6dd01389f7dbfa5ba9.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0k8xl9bz4s1a47vn3gl1hhmdchzg55k6-f9deba0c8404529772468d6dd01389f7dbfa5ba9.patch"
+                }
             ],
             "use": "dynamic",
             "version": "2.0.18"
@@ -4681,7 +6451,17 @@
             ],
             "source": "/nix/store/g24yxxv6fqp51f2g1fy1li7dpvz4g2r2-xz-5.8.4.tar.xz",
             "sources": [
-                "/nix/store/g24yxxv6fqp51f2g1fy1li7dpvz4g2r2-xz-5.8.4.tar.xz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-TOJAOP1CIeDRO8Gi3npNtW6QuSs791Mh9sFL5z9l3ks=",
+                            "urls": [
+                                "https://github.com/tukaani-project/xz/releases/download/v5.8.4/xz-5.8.4.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g24yxxv6fqp51f2g1fy1li7dpvz4g2r2-xz-5.8.4.tar.xz"
+                }
             ],
             "use": "dynamic",
             "version": "5.8.4"
@@ -4709,8 +6489,26 @@
             ],
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
             ],
             "use": "dynamic",
             "version": "1.4"
@@ -4745,9 +6543,34 @@
             },
             "source": "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
             "sources": [
-                "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source",
-                "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch",
-                "/nix/store/523yafizsf8lqys764vm26v14ms011c9-man-fix.patch"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-tNFWIT9ydfozB8dWcmTMuZLCQmQudTFJIkSr0aG7S44=",
+                            "repository": "https://github.com/meta/zstd.git",
+                            "revision": "refs/tags/v1.5.7"
+                        }
+                    },
+                    "path": "/nix/store/w0fyq7vdpja3yawg943an3zr644cqx1v-source"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/zs/zstd/playtests-darwin.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/6k4n3g5jahyxqn6m7bdviydxibzp7xx1-playtests-darwin.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/zs/zstd/man-fix.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/523yafizsf8lqys764vm26v14ms011c9-man-fix.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -4790,8 +6613,27 @@
             },
             "source": "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
             "sources": [
-                "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source",
-                "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-llY72cYffDv0ugsH0p89xIPEbElV4L8u7U/Fe8hT3gI=",
+                            "repository": "https://github.com/google/brotli.git",
+                            "revision": "refs/tags/v1.2.1"
+                        }
+                    },
+                    "path": "/nix/store/rp62ql6da4yvaxyga9x0z5a7rj6xk88x-source"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-QERl8RHJz7tFr++hZIYwdj1/ogPpjArC+ia8S/bWxKk=",
+                            "urls": [
+                                "https://github.com/google/brotli/commit/e230f474b87134e8c6c85b630084c612057f253e.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/f32aydndzrxx1id1qxvp1dq29cl739wf-e230f474b87134e8c6c85b630084c612057f253e.patch"
+                }
             ],
             "use": "shipped",
             "version": "1.2.1"
@@ -4822,7 +6664,18 @@
             },
             "source": "/nix/store/02v7dhqdpsyx2gal7vvx3qgpk1lvx230-curl-8.23.0.tar.xz",
             "sources": [
-                "/nix/store/02v7dhqdpsyx2gal7vvx3qgpk1lvx230-curl-8.23.0.tar.xz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ja3X0lNqMU+YKtBaZRtxP0Jr99Aswsds/7l5byIY5sU=",
+                            "urls": [
+                                "https://curl.haxx.se/download/curl-8.23.0.tar.xz",
+                                "https://github.com/curl/curl/releases/download/curl-8_23_0/curl-8.23.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/02v7dhqdpsyx2gal7vvx3qgpk1lvx230-curl-8.23.0.tar.xz"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -4892,14 +6745,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5002,8 +6921,27 @@
             },
             "source": "/nix/store/bp99bkjf7glj6hs43j1ba8gnb28f9dm6-source",
             "sources": [
-                "/nix/store/bp99bkjf7glj6hs43j1ba8gnb28f9dm6-source",
-                "/nix/store/qxqpqfkyfnh8h6w0bq2632l0c81y9ydv-f291fa81c6f21d925ea771a8cca597f5886309cc.patch"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-ZfwVOU6PJKHSj7XVZh5BUb3VJ+lHXZVMPdHh5fgrock=",
+                            "repository": "https://github.com/json-c/json-c.git",
+                            "revision": "refs/tags/json-c-0.19-20260627"
+                        }
+                    },
+                    "path": "/nix/store/bp99bkjf7glj6hs43j1ba8gnb28f9dm6-source"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ZffSw1pfEfOH2ylRpJShdx7sTQR2nmPM/JIj/26UrDM=",
+                            "urls": [
+                                "https://github.com/json-c/json-c/commit/f291fa81c6f21d925ea771a8cca597f5886309cc.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/qxqpqfkyfnh8h6w0bq2632l0c81y9ydv-f291fa81c6f21d925ea771a8cca597f5886309cc.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5053,11 +6991,55 @@
             },
             "source": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
             "sources": [
-                "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz",
-                "/nix/store/88a62ypvi5xpa3m8znhrl6l7jc307i8r-conf-symlink.patch",
-                "/nix/store/z0sjg5c7g1iqb4x5vyiqcm5n68mb5x5p-0001-Remove-unused-function-after_eq.patch",
-                "/nix/store/p3prlmdjdwlry48i4nmwkxp6qxdi28lm-pkg-config-static.patch",
-                "/nix/store/d1xybymfx4ad0hy6zv97walg9v1dyzn6-raw"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-ph1XBhNq5MBb1I+GGGvP29iN2L1RB+Phlckkz8Gzm7Q=",
+                            "urls": [
+                                "https://git.kernel.org/pub/scm/linux/kernel/git/dhowells/keyutils.git/snapshot/keyutils-1.6.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9n3d2g1pplp7bacghxkqb73z0fipgn2h-keyutils-1.6.3.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/ke/keyutils/conf-symlink.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/88a62ypvi5xpa3m8znhrl6l7jc307i8r-conf-symlink.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/ke/keyutils/0001-Remove-unused-function-after_eq.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/z0sjg5c7g1iqb4x5vyiqcm5n68mb5x5p-0001-Remove-unused-function-after_eq.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/ke/keyutils/pkg-config-static.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/p3prlmdjdwlry48i4nmwkxp6qxdi28lm-pkg-config-static.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-OrC81ewNhgUX/D9xCHiu9m4c+9HsWTRgo4U7JHDnb7E=",
+                            "urls": [
+                                "https://lore.kernel.org/keyrings/20230301134250.301819-1-hi@alyssa.is/raw"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d1xybymfx4ad0hy6zv97walg9v1dyzn6-raw"
+                }
             ],
             "use": "shipped",
             "version": "1.6.3"
@@ -5088,7 +7070,17 @@
             },
             "source": "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz",
             "sources": [
-                "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-/pCvhEGtn6mwZLjlMHfO+3gqlvimgnawMdxUrxeJ/ws=",
+                            "urls": [
+                                "https://kerberos.org/dist/krb5/1.22/krb5-1.22.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/zisad18gw0g45sdn3nwnzwv55h9l8lbf-krb5-1.22.3.tar.gz"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5170,7 +7162,17 @@
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
             "sources": [
-                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9VeRG/YXFiHh9y/zX1sYJbs1tS7UUyXc3ukx5dPAeHo=",
+                            "urls": [
+                                "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5225,7 +7227,16 @@
             },
             "source": "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source",
             "sources": [
-                "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-Me22tepjCn1IvILw/Q286QemXs+B5q/h8xxtUs6bLss=",
+                            "repository": "https://github.com/rockdaboot/libpsl.git",
+                            "revision": "refs/tags/0.23.3"
+                        }
+                    },
+                    "path": "/nix/store/ynry3l15g2fp4vbwajr8c62d5l0r4fki-source"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5281,18 +7292,136 @@
             },
             "source": "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
             "sources": [
-                "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz",
-                "/nix/store/m9171q7kn5bbp08hqmhfra41mmn6p5nk-CVE-2026-7598.patch",
-                "/nix/store/1aqykxv6k3r55r25gbgfvmmcc5qzwasi-CVE-2025-15661.patch",
-                "/nix/store/1pd10jmsqkyhsn0r4lcax7njjsbxzziv-CVE-2026-55199.patch",
-                "/nix/store/6rv2i7dl0bbxl3069p61896xi0948643-CVE-2026-55200.patch",
-                "/nix/store/msjfdz91y6lwp3pg1cy90jgyq16m5pig-libssh-unconst-backport.patch",
-                "/nix/store/7fi3q2kal2rljr2l5z701i6dgwr8q6wf-CVE-2026-58050.patch",
-                "/nix/store/6rm8ynmihq2crs4dfj2wy30l312675h2-CVE-2026-58051.patch",
-                "/nix/store/idhhjlhpjagam2r7x1y9kznwgz6wb87a-CVE-2026-66032.patch",
-                "/nix/store/41yjsa29ydagklnqfd17abjzy909facg-CVE-2026-66033.patch",
-                "/nix/store/kg03300p29j5si16b1wfg0lmrmdx5ckz-CVE-2026-66034.patch",
-                "/nix/store/xdffljjmrzdwam0gdn57dl1n7lyv55ik-CVE-2026-66035.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-2ex2y+NNuY7sNTn+LImdJrDIN8s+tGalaw8QnKv2WPc=",
+                            "urls": [
+                                "https://www.libssh2.org/download/libssh2-1.11.1.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/j04yfblg6sk5abb4n067xv0x0dfraf73-libssh2-1.11.1.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/by-name/li/libssh2/CVE-2026-7598.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/m9171q7kn5bbp08hqmhfra41mmn6p5nk-CVE-2026-7598.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-Rz6i/881CbObUDcZbcPlgVPaKizSp6ZRTdmJNJ9HLHE=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/1d4906e6ebe85a9da2931ba33677ead96a61f07f/debian/patches/CVE-2025-15661.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1aqykxv6k3r55r25gbgfvmmcc5qzwasi-CVE-2025-15661.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-AFZa5kohha62aE0if5ckmAdJ0TZNcjfP32yDznoEhNo=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/1d4906e6ebe85a9da2931ba33677ead96a61f07f/debian/patches/CVE-2026-55199.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1pd10jmsqkyhsn0r4lcax7njjsbxzziv-CVE-2026-55199.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-wCAglr8BsBWIhnh3SiFeyKzZmIp8rC5MVfFgoEzp/hE=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/1d4906e6ebe85a9da2931ba33677ead96a61f07f/debian/patches/CVE-2026-55200.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6rv2i7dl0bbxl3069p61896xi0948643-CVE-2026-55200.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-jc01Fb70GbaD9+RYeSjRaLFBtKLiMPTMuXas21aC0Ag=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/1d4906e6ebe85a9da2931ba33677ead96a61f07f/debian/patches/libssh-unconst-backport.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/msjfdz91y6lwp3pg1cy90jgyq16m5pig-libssh-unconst-backport.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-BZ1ewZgrroev2gkJwdoHCMFJK4wiRmA/Y4tzwaQqBd8=",
+                            "urls": [
+                                "https://raw.githubusercontent.com/JuliaPackaging/Yggdrasil/9404aa5dd96c945a790c425a5f49af19ed2a93b0/L/LibSSH2/LibSSH2%401.11/bundled/patches/CVE-2026-58050-3449752.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7fi3q2kal2rljr2l5z701i6dgwr8q6wf-CVE-2026-58050.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-fduXIH02uwzqWV2RDidZmaDBy51V8yuC4XKlGYacjxg=",
+                            "urls": [
+                                "https://github.com/JuliaPackaging/Yggdrasil/raw/9404aa5dd96c945a790c425a5f49af19ed2a93b0/L/LibSSH2/LibSSH2%401.11/bundled/patches/CVE-2026-58051-a9758da.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6rm8ynmihq2crs4dfj2wy30l312675h2-CVE-2026-58051.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-H6VXhVc7uCFxj/k3Xouyg+8GYpsn/9IecXZrPkzsgks=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/fe2e3c0848f8501bf729d61790360761a20c75f2/debian/patches/CVE-2026-66032.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/idhhjlhpjagam2r7x1y9kznwgz6wb87a-CVE-2026-66032.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-To2ul9ibaAkn0BWNu7fUbpaqHqEX+juUsBbjA0BGF6s=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/fe2e3c0848f8501bf729d61790360761a20c75f2/debian/patches/CVE-2026-66033.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/41yjsa29ydagklnqfd17abjzy909facg-CVE-2026-66033.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-xYg9qh87KlExI38snAq5E5hF51mIoaJ1wOX9e1uEdmk=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/fe2e3c0848f8501bf729d61790360761a20c75f2/debian/patches/CVE-2026-66034.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kg03300p29j5si16b1wfg0lmrmdx5ckz-CVE-2026-66034.patch"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-+Wr9dp+g347pgKaJYRNRx+EXHA3iOKgOO4tjxi7zkD8=",
+                            "urls": [
+                                "https://salsa.debian.org/debian/libssh2/-/raw/fe2e3c0848f8501bf729d61790360761a20c75f2/debian/patches/CVE-2026-66035.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/xdffljjmrzdwam0gdn57dl1n7lyv55ik-CVE-2026-66035.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5370,7 +7499,17 @@
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
             "sources": [
-                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6CZksXAGTmIzGWISayWdRS1Tsie7SpOrIAQNhG/sAdg=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                }
             ],
             "use": "shipped",
             "version": "1.4.2"
@@ -5391,7 +7530,9 @@
             },
             "source": "/nix/store/1r1312584sciq2q0xrh0wpkwl589a5r5-linkcheck-source-0.3.0.1/linkcheck-0.3.0.1.tar.gz",
             "sources": [
-                "/nix/store/1r1312584sciq2q0xrh0wpkwl589a5r5-linkcheck-source-0.3.0.1/linkcheck-0.3.0.1.tar.gz"
+                {
+                    "path": "/nix/store/1r1312584sciq2q0xrh0wpkwl589a5r5-linkcheck-source-0.3.0.1/linkcheck-0.3.0.1.tar.gz"
+                }
             ],
             "use": "shipped",
             "version": "0.3.0.1"
@@ -5421,7 +7562,17 @@
             },
             "source": "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2",
             "sources": [
-                "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-j6yh94qpmsO8F2ina34PazbY5qYsE4GHUbHSBfAvlAU=",
+                            "urls": [
+                                "https://github.com/nghttp2/nghttp2/releases/download/v1.70.0/nghttp2-1.70.0.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/p2ll1dnghhlljhl8x927md5v0nz8wz15-nghttp2-1.70.0.tar.bz2"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5461,7 +7612,17 @@
             },
             "source": "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2",
             "sources": [
-                "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-4RVyQwioub5Ooe7kmoZH9vJicbZh+r9Y2BQ78UII4LI=",
+                            "urls": [
+                                "https://github.com/ngtcp2/nghttp3/releases/download/v1.19.0/nghttp3-1.19.0.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/niga0yjinccyzw7znxzhr4a6bpabl3r0-nghttp3-1.19.0.tar.bz2"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5501,7 +7662,17 @@
             },
             "source": "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2",
             "sources": [
-                "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-991AnizQ8a9Lx5C+Xjf2BsDoa19pkp0S4hUiCuFPINk=",
+                            "urls": [
+                                "https://github.com/ngtcp2/ngtcp2/releases/download/v1.26.0/ngtcp2-1.26.0.tar.bz2"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gn3g81dmbk3xi7zin51y0h4hwxsh3bi9-ngtcp2-1.26.0.tar.bz2"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5546,10 +7717,44 @@
             },
             "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
             "sources": [
-                "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
-                "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch",
-                "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
-                "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YD9WAuLu8A13+9Qp003NWCK7MBdXobyc2yTGcPHrhZo=",
+                            "urls": [
+                                "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/nix-ssl-cert-file.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/openssl-disable-kernel-detection.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/use-etc-ssl-certs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5590,7 +7795,16 @@
             },
             "source": "/nix/store/ny5464x81i5d1ii0fxk411cpsar716dy-source",
             "sources": [
-                "/nix/store/ny5464x81i5d1ii0fxk411cpsar716dy-source"
+                {
+                    "origin": {
+                        "git": {
+                            "hash": "sha256-b8r5D3whhAF+TjFLw22J6TqgSHaSjfWOBgg+PB5vdAk=",
+                            "repository": "https://github.com/publicsuffix/list.git",
+                            "revision": "8437e5262f13305f94087abe699b4fe2be1d1de8"
+                        }
+                    },
+                    "path": "/nix/store/ny5464x81i5d1ii0fxk411cpsar716dy-source"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5628,8 +7842,28 @@
             ],
             "source": "/nix/store/83nb5swnryanlvb4igqi21zna0ya0jax-sqlite-src-3540000.zip",
             "sources": [
-                "/nix/store/83nb5swnryanlvb4igqi21zna0ya0jax-sqlite-src-3540000.zip",
-                "/nix/store/6lsgg84b6hxpka0v7hds98si52cfb5j6-sqlite-3.53.3-fix-fts3corrupt4-test.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-iEdlmCHgxRFr0UqUZEyCupMrLZoFrIGvLjSvgUqtfFg=",
+                            "urls": [
+                                "https://sqlite.org/2026/sqlite-src-3540000.zip"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/83nb5swnryanlvb4igqi21zna0ya0jax-sqlite-src-3540000.zip"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-cfwBOomIjm8szInOqKZfg2lmRM9K663ujKR3wVmAtrE=",
+                            "urls": [
+                                "https://src.fedoraproject.org/rpms/sqlite/raw/faea37529752d0134154f3678443e2822a105834/f/sqlite-3.53.3-fix-fts3corrupt4-test.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6lsgg84b6hxpka0v7hds98si52cfb5j6-sqlite-3.53.3-fix-fts3corrupt4-test.patch"
+                }
             ],
             "use": "shipped",
             "version": "3.54.0"
@@ -5675,14 +7909,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -5783,8 +8083,26 @@
             ],
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
             ],
             "use": "shipped",
             "version": "1.4"

@@ -17,7 +17,16 @@
             "name": "aho-corasick",
             "source": "/nix/store/i0hyri17h4zs3pxwchxdpplha5p75c6z-cargo-package-aho-corasick-1.1.5",
             "sources": [
-                "/nix/store/i0hyri17h4zs3pxwchxdpplha5p75c6z-cargo-package-aho-corasick-1.1.5"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/i0hyri17h4zs3pxwchxdpplha5p75c6z-cargo-package-aho-corasick-1.1.5"
+                }
             ],
             "use": "static",
             "version": "1.1.5"
@@ -44,7 +53,16 @@
             },
             "source": "/nix/store/4ad1g66f1h5s1nmcfmakbwnaf9zw9m13-cargo-package-anstream-1.0.1",
             "sources": [
-                "/nix/store/4ad1g66f1h5s1nmcfmakbwnaf9zw9m13-cargo-package-anstream-1.0.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstream/anstream-1.0.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4ad1g66f1h5s1nmcfmakbwnaf9zw9m13-cargo-package-anstream-1.0.1"
+                }
             ],
             "use": "static",
             "version": "1.0.1"
@@ -71,7 +89,16 @@
             },
             "source": "/nix/store/6yxkbw6gyi0vr5b1mkfp6h3ag0k57vk4-cargo-package-anstyle-1.0.15",
             "sources": [
-                "/nix/store/6yxkbw6gyi0vr5b1mkfp6h3ag0k57vk4-cargo-package-anstyle-1.0.15"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle/anstyle-1.0.15.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6yxkbw6gyi0vr5b1mkfp6h3ag0k57vk4-cargo-package-anstyle-1.0.15"
+                }
             ],
             "use": "static",
             "version": "1.0.15"
@@ -98,7 +125,16 @@
             },
             "source": "/nix/store/6qzc7irl4d4cxpr6kqsydmcghawwaik1-cargo-package-anstyle-parse-1.0.1",
             "sources": [
-                "/nix/store/6qzc7irl4d4cxpr6kqsydmcghawwaik1-cargo-package-anstyle-parse-1.0.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle-parse/anstyle-parse-1.0.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6qzc7irl4d4cxpr6kqsydmcghawwaik1-cargo-package-anstyle-parse-1.0.1"
+                }
             ],
             "use": "static",
             "version": "1.0.1"
@@ -125,7 +161,16 @@
             },
             "source": "/nix/store/gbks2r0j97mgg5jildgrdczp8p87p7vp-cargo-package-anstyle-query-1.1.6",
             "sources": [
-                "/nix/store/gbks2r0j97mgg5jildgrdczp8p87p7vp-cargo-package-anstyle-query-1.1.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle-query/anstyle-query-1.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gbks2r0j97mgg5jildgrdczp8p87p7vp-cargo-package-anstyle-query-1.1.6"
+                }
             ],
             "use": "static",
             "version": "1.1.6"
@@ -152,7 +197,16 @@
             },
             "source": "/nix/store/6xw4yxqwlrh555xzbyi7zh3kvb96l0vn-cargo-package-bitflags-2.13.2",
             "sources": [
-                "/nix/store/6xw4yxqwlrh555xzbyi7zh3kvb96l0vn-cargo-package-bitflags-2.13.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6xw4yxqwlrh555xzbyi7zh3kvb96l0vn-cargo-package-bitflags-2.13.2"
+                }
             ],
             "use": "static",
             "version": "2.13.2"
@@ -179,7 +233,16 @@
             },
             "source": "/nix/store/x5k72qlnc716300hjn9gpdyc6n9yx1nw-cargo-package-clap-4.6.10",
             "sources": [
-                "/nix/store/x5k72qlnc716300hjn9gpdyc6n9yx1nw-cargo-package-clap-4.6.10"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap/clap-4.6.10.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/x5k72qlnc716300hjn9gpdyc6n9yx1nw-cargo-package-clap-4.6.10"
+                }
             ],
             "use": "static",
             "version": "4.6.10"
@@ -206,7 +269,16 @@
             },
             "source": "/nix/store/gw67y144rnvccdzk3855dmc5b8f4sk9h-cargo-package-clap_builder-4.6.10",
             "sources": [
-                "/nix/store/gw67y144rnvccdzk3855dmc5b8f4sk9h-cargo-package-clap_builder-4.6.10"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap_builder/clap_builder-4.6.10.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gw67y144rnvccdzk3855dmc5b8f4sk9h-cargo-package-clap_builder-4.6.10"
+                }
             ],
             "use": "static",
             "version": "4.6.10"
@@ -233,7 +305,16 @@
             },
             "source": "/nix/store/yx9if4136yh462fcjhyychsmmpsz7d57-cargo-package-clap_lex-1.1.2",
             "sources": [
-                "/nix/store/yx9if4136yh462fcjhyychsmmpsz7d57-cargo-package-clap_lex-1.1.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap_lex/clap_lex-1.1.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yx9if4136yh462fcjhyychsmmpsz7d57-cargo-package-clap_lex-1.1.2"
+                }
             ],
             "use": "static",
             "version": "1.1.2"
@@ -260,7 +341,16 @@
             },
             "source": "/nix/store/pm5izidl5vq1wp97i1b2n7c84rjhmici-cargo-package-colorchoice-1.0.6",
             "sources": [
-                "/nix/store/pm5izidl5vq1wp97i1b2n7c84rjhmici-cargo-package-colorchoice-1.0.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/colorchoice/colorchoice-1.0.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pm5izidl5vq1wp97i1b2n7c84rjhmici-cargo-package-colorchoice-1.0.6"
+                }
             ],
             "use": "static",
             "version": "1.0.6"
@@ -287,7 +377,16 @@
             },
             "source": "/nix/store/wvxvbmv2y1hc0k8qymwz04dawp6vkfz7-cargo-package-form_urlencoded-1.2.3",
             "sources": [
-                "/nix/store/wvxvbmv2y1hc0k8qymwz04dawp6vkfz7-cargo-package-form_urlencoded-1.2.3"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/form_urlencoded/form_urlencoded-1.2.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wvxvbmv2y1hc0k8qymwz04dawp6vkfz7-cargo-package-form_urlencoded-1.2.3"
+                }
             ],
             "use": "static",
             "version": "1.2.3"
@@ -314,7 +413,16 @@
             },
             "source": "/nix/store/5xyd6ndgphiq3j9j30w422xxrjns4c3i-cargo-package-git2-0.19.0",
             "sources": [
-                "/nix/store/5xyd6ndgphiq3j9j30w422xxrjns4c3i-cargo-package-git2-0.19.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/git2/git2-0.19.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/5xyd6ndgphiq3j9j30w422xxrjns4c3i-cargo-package-git2-0.19.0"
+                }
             ],
             "use": "static",
             "version": "0.19.0"
@@ -341,7 +449,16 @@
             },
             "source": "/nix/store/vl9kqz4bq6w2zcyfbmp0y59ym2lzbrrg-cargo-package-glob-0.3.4",
             "sources": [
-                "/nix/store/vl9kqz4bq6w2zcyfbmp0y59ym2lzbrrg-cargo-package-glob-0.3.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/glob/glob-0.3.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vl9kqz4bq6w2zcyfbmp0y59ym2lzbrrg-cargo-package-glob-0.3.4"
+                }
             ],
             "use": "static",
             "version": "0.3.4"
@@ -362,7 +479,16 @@
             },
             "source": "/nix/store/cxf887509h9ww870vwif5i90xqswwyc2-cargo-package-icu_collections-2.4.0",
             "sources": [
-                "/nix/store/cxf887509h9ww870vwif5i90xqswwyc2-cargo-package-icu_collections-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_collections/icu_collections-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/cxf887509h9ww870vwif5i90xqswwyc2-cargo-package-icu_collections-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -383,7 +509,16 @@
             },
             "source": "/nix/store/9kvabh2jdwb57alk72icyq48vdr5pd22-cargo-package-icu_locale_core-2.4.0",
             "sources": [
-                "/nix/store/9kvabh2jdwb57alk72icyq48vdr5pd22-cargo-package-icu_locale_core-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_locale_core/icu_locale_core-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9kvabh2jdwb57alk72icyq48vdr5pd22-cargo-package-icu_locale_core-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -404,7 +539,16 @@
             },
             "source": "/nix/store/8fckp1mp7ynz5l0vhvxaig2bq62n3i1f-cargo-package-icu_normalizer-2.4.0",
             "sources": [
-                "/nix/store/8fckp1mp7ynz5l0vhvxaig2bq62n3i1f-cargo-package-icu_normalizer-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_normalizer/icu_normalizer-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8fckp1mp7ynz5l0vhvxaig2bq62n3i1f-cargo-package-icu_normalizer-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -425,7 +569,16 @@
             },
             "source": "/nix/store/bapa196g740jpy0s5zaix1qj1wvsr7m7-cargo-package-icu_normalizer_data-2.4.0",
             "sources": [
-                "/nix/store/bapa196g740jpy0s5zaix1qj1wvsr7m7-cargo-package-icu_normalizer_data-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_normalizer_data/icu_normalizer_data-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bapa196g740jpy0s5zaix1qj1wvsr7m7-cargo-package-icu_normalizer_data-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -446,7 +599,16 @@
             },
             "source": "/nix/store/zbsc1xlns999mi9yck989hg0cmq62dg7-cargo-package-icu_properties-2.4.0",
             "sources": [
-                "/nix/store/zbsc1xlns999mi9yck989hg0cmq62dg7-cargo-package-icu_properties-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_properties/icu_properties-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/zbsc1xlns999mi9yck989hg0cmq62dg7-cargo-package-icu_properties-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -467,7 +629,16 @@
             },
             "source": "/nix/store/wza62f648ixffn0gw37pn9nmfh0vafsz-cargo-package-icu_properties_data-2.4.0",
             "sources": [
-                "/nix/store/wza62f648ixffn0gw37pn9nmfh0vafsz-cargo-package-icu_properties_data-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_properties_data/icu_properties_data-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wza62f648ixffn0gw37pn9nmfh0vafsz-cargo-package-icu_properties_data-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -488,7 +659,16 @@
             },
             "source": "/nix/store/k515ayqhbyla64jvv9mxbkbn0d5c37n1-cargo-package-icu_provider-2.4.0",
             "sources": [
-                "/nix/store/k515ayqhbyla64jvv9mxbkbn0d5c37n1-cargo-package-icu_provider-2.4.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_provider/icu_provider-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/k515ayqhbyla64jvv9mxbkbn0d5c37n1-cargo-package-icu_provider-2.4.0"
+                }
             ],
             "use": "static",
             "version": "2.4.0"
@@ -515,7 +695,16 @@
             },
             "source": "/nix/store/yvlfyh4504jj3vyi4d15sg49zxin6ahi-cargo-package-idna-1.1.0",
             "sources": [
-                "/nix/store/yvlfyh4504jj3vyi4d15sg49zxin6ahi-cargo-package-idna-1.1.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/idna/idna-1.1.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yvlfyh4504jj3vyi4d15sg49zxin6ahi-cargo-package-idna-1.1.0"
+                }
             ],
             "use": "static",
             "version": "1.1.0"
@@ -542,7 +731,16 @@
             },
             "source": "/nix/store/gl674q7m8lqzrw6gd0hdx3ljkvghv81d-cargo-package-idna_adapter-1.2.2",
             "sources": [
-                "/nix/store/gl674q7m8lqzrw6gd0hdx3ljkvghv81d-cargo-package-idna_adapter-1.2.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/idna_adapter/idna_adapter-1.2.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gl674q7m8lqzrw6gd0hdx3ljkvghv81d-cargo-package-idna_adapter-1.2.2"
+                }
             ],
             "use": "static",
             "version": "1.2.2"
@@ -569,7 +767,16 @@
             },
             "source": "/nix/store/w8am8y2ypfydv9idpnsbnj5zcks5ryp4-cargo-package-is_terminal_polyfill-1.70.2",
             "sources": [
-                "/nix/store/w8am8y2ypfydv9idpnsbnj5zcks5ryp4-cargo-package-is_terminal_polyfill-1.70.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/is_terminal_polyfill/is_terminal_polyfill-1.70.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w8am8y2ypfydv9idpnsbnj5zcks5ryp4-cargo-package-is_terminal_polyfill-1.70.2"
+                }
             ],
             "use": "static",
             "version": "1.70.2"
@@ -596,7 +803,16 @@
             },
             "source": "/nix/store/ac6hdp8mm65cdk3qp7mkkzzgylbh8q56-cargo-package-itoa-1.0.19",
             "sources": [
-                "/nix/store/ac6hdp8mm65cdk3qp7mkkzzgylbh8q56-cargo-package-itoa-1.0.19"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/itoa/itoa-1.0.19.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ac6hdp8mm65cdk3qp7mkkzzgylbh8q56-cargo-package-itoa-1.0.19"
+                }
             ],
             "use": "static",
             "version": "1.0.19"
@@ -623,7 +839,16 @@
             },
             "source": "/nix/store/7qpgg5xr1vh2gmgc131cjp2qjw2qbds1-cargo-package-libc-0.2.191",
             "sources": [
-                "/nix/store/7qpgg5xr1vh2gmgc131cjp2qjw2qbds1-cargo-package-libc-0.2.191"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libc/libc-0.2.191.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7qpgg5xr1vh2gmgc131cjp2qjw2qbds1-cargo-package-libc-0.2.191"
+                }
             ],
             "use": "static",
             "version": "0.2.191"
@@ -656,7 +881,16 @@
             },
             "source": "/nix/store/0mcxyk8dsa9ad1z4yv3rfr5d3xbwan5y-cargo-package-libgit2-sys-0.17.0+1.8.1",
             "sources": [
-                "/nix/store/0mcxyk8dsa9ad1z4yv3rfr5d3xbwan5y-cargo-package-libgit2-sys-0.17.0+1.8.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.17.0+1.8.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0mcxyk8dsa9ad1z4yv3rfr5d3xbwan5y-cargo-package-libgit2-sys-0.17.0+1.8.1"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -834,7 +1068,16 @@
             },
             "source": "/nix/store/b96p625491afyf8hg1bxgcvahwkrnnwb-cargo-package-libssh2-sys-0.3.4",
             "sources": [
-                "/nix/store/b96p625491afyf8hg1bxgcvahwkrnnwb-cargo-package-libssh2-sys-0.3.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libssh2-sys/libssh2-sys-0.3.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/b96p625491afyf8hg1bxgcvahwkrnnwb-cargo-package-libssh2-sys-0.3.4"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -925,7 +1168,16 @@
             },
             "source": "/nix/store/rk6i7bhlvij3cr8k8xmi34c2rkflsk5s-cargo-package-libz-sys-1.1.33",
             "sources": [
-                "/nix/store/rk6i7bhlvij3cr8k8xmi34c2rkflsk5s-cargo-package-libz-sys-1.1.33"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libz-sys/libz-sys-1.1.33.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/rk6i7bhlvij3cr8k8xmi34c2rkflsk5s-cargo-package-libz-sys-1.1.33"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -960,7 +1212,16 @@
             },
             "source": "/nix/store/sb62r6qhjhk7c1566pmslw1bnp9vj9fn-cargo-package-litemap-0.8.3",
             "sources": [
-                "/nix/store/sb62r6qhjhk7c1566pmslw1bnp9vj9fn-cargo-package-litemap-0.8.3"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/litemap/litemap-0.8.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/sb62r6qhjhk7c1566pmslw1bnp9vj9fn-cargo-package-litemap-0.8.3"
+                }
             ],
             "use": "static",
             "version": "0.8.3"
@@ -987,7 +1248,16 @@
             },
             "source": "/nix/store/gk28rvmy4vb360w5sll88wx849lwvg3s-cargo-package-log-0.4.35",
             "sources": [
-                "/nix/store/gk28rvmy4vb360w5sll88wx849lwvg3s-cargo-package-log-0.4.35"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/log/log-0.4.35.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gk28rvmy4vb360w5sll88wx849lwvg3s-cargo-package-log-0.4.35"
+                }
             ],
             "use": "static",
             "version": "0.4.35"
@@ -1009,7 +1279,9 @@
             ],
             "source": "/nix/store/3psr8s0r6nc2xanilrabyr7ggfjh858w-1d6swqxdsryybbgiy8bdsjbjak38c68c-source",
             "sources": [
-                "/nix/store/3psr8s0r6nc2xanilrabyr7ggfjh858w-1d6swqxdsryybbgiy8bdsjbjak38c68c-source"
+                {
+                    "path": "/nix/store/3psr8s0r6nc2xanilrabyr7ggfjh858w-1d6swqxdsryybbgiy8bdsjbjak38c68c-source"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1044,7 +1316,16 @@
             "name": "memchr",
             "source": "/nix/store/fph6w9qnnwcjgnkl5jf750yy4hnsh294-cargo-package-memchr-2.8.3",
             "sources": [
-                "/nix/store/fph6w9qnnwcjgnkl5jf750yy4hnsh294-cargo-package-memchr-2.8.3"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/memchr/memchr-2.8.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fph6w9qnnwcjgnkl5jf750yy4hnsh294-cargo-package-memchr-2.8.3"
+                }
             ],
             "use": "static",
             "version": "2.8.3"
@@ -1071,7 +1352,16 @@
             },
             "source": "/nix/store/bgzs5s1hblfcmwav4329i1z7hn00frbm-cargo-package-openssl-probe-0.1.6",
             "sources": [
-                "/nix/store/bgzs5s1hblfcmwav4329i1z7hn00frbm-cargo-package-openssl-probe-0.1.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/openssl-probe/openssl-probe-0.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bgzs5s1hblfcmwav4329i1z7hn00frbm-cargo-package-openssl-probe-0.1.6"
+                }
             ],
             "use": "static",
             "version": "0.1.6"
@@ -1098,7 +1388,16 @@
             },
             "source": "/nix/store/p1x1li0ywgsgmdj0v53bckcbjm3rb991-cargo-package-openssl-sys-0.9.118",
             "sources": [
-                "/nix/store/p1x1li0ywgsgmdj0v53bckcbjm3rb991-cargo-package-openssl-sys-0.9.118"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/openssl-sys/openssl-sys-0.9.118.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/p1x1li0ywgsgmdj0v53bckcbjm3rb991-cargo-package-openssl-sys-0.9.118"
+                }
             ],
             "use": "static",
             "version": "0.9.118"
@@ -1125,7 +1424,16 @@
             },
             "source": "/nix/store/vhlicq4wkj99xkw7l64phdfjbpxf8ayx-cargo-package-percent-encoding-2.3.2",
             "sources": [
-                "/nix/store/vhlicq4wkj99xkw7l64phdfjbpxf8ayx-cargo-package-percent-encoding-2.3.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/percent-encoding/percent-encoding-2.3.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vhlicq4wkj99xkw7l64phdfjbpxf8ayx-cargo-package-percent-encoding-2.3.2"
+                }
             ],
             "use": "static",
             "version": "2.3.2"
@@ -1146,7 +1454,16 @@
             },
             "source": "/nix/store/shib1may8gqs60ybk2x40i5wnsqbgmym-cargo-package-potential_utf-0.1.6",
             "sources": [
-                "/nix/store/shib1may8gqs60ybk2x40i5wnsqbgmym-cargo-package-potential_utf-0.1.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/potential_utf/potential_utf-0.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/shib1may8gqs60ybk2x40i5wnsqbgmym-cargo-package-potential_utf-0.1.6"
+                }
             ],
             "use": "static",
             "version": "0.1.6"
@@ -1173,7 +1490,16 @@
             },
             "source": "/nix/store/g056kzqqbnvwi56ap4sp922jncaihky7-cargo-package-regex-1.13.2",
             "sources": [
-                "/nix/store/g056kzqqbnvwi56ap4sp922jncaihky7-cargo-package-regex-1.13.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex/regex-1.13.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g056kzqqbnvwi56ap4sp922jncaihky7-cargo-package-regex-1.13.2"
+                }
             ],
             "use": "static",
             "version": "1.13.2"
@@ -1200,7 +1526,16 @@
             },
             "source": "/nix/store/hgs39w4yp1qq25v6zw9z20s7nkgcy498-cargo-package-regex-automata-0.4.19",
             "sources": [
-                "/nix/store/hgs39w4yp1qq25v6zw9z20s7nkgcy498-cargo-package-regex-automata-0.4.19"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-automata/regex-automata-0.4.19.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hgs39w4yp1qq25v6zw9z20s7nkgcy498-cargo-package-regex-automata-0.4.19"
+                }
             ],
             "use": "static",
             "version": "0.4.19"
@@ -1227,7 +1562,16 @@
             },
             "source": "/nix/store/51swj7w8sgbwvlk9ihs59fb9nr2ic6wy-cargo-package-regex-syntax-0.8.12",
             "sources": [
-                "/nix/store/51swj7w8sgbwvlk9ihs59fb9nr2ic6wy-cargo-package-regex-syntax-0.8.12"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.12.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/51swj7w8sgbwvlk9ihs59fb9nr2ic6wy-cargo-package-regex-syntax-0.8.12"
+                }
             ],
             "use": "static",
             "version": "0.8.12"
@@ -1266,10 +1610,46 @@
             },
             "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
             "sources": [
-                "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
-                "/nix/store/dayhx9jg015c33wpk8kxvymka8691jc4-0001-rustc-DEFAULT_STACK_SIZE-17MiB.patch",
-                "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
-                "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-21a7xk20kc7aa3iigRptEhxjkziQb9lE9yAonL0CJFw=",
+                            "urls": [
+                                "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YpA5RPSHZ0x5Jfa3Ev0VFdnqxtzmvcfJwOtv9nVNOJg=",
+                            "urls": [
+                                "https://github.com/rust-lang/rust/commit/d3a3f135a353104f5e413c1cdced76e06f73d999.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dayhx9jg015c33wpk8kxvymka8691jc4-0001-rustc-DEFAULT_STACK_SIZE-17MiB.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/setup-hook.sh",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1456,7 +1836,16 @@
             },
             "source": "/nix/store/lzlkb52i9j5wycbjlxzj4n6md425wzhd-cargo-package-serde-1.0.229",
             "sources": [
-                "/nix/store/lzlkb52i9j5wycbjlxzj4n6md425wzhd-cargo-package-serde-1.0.229"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde/serde-1.0.229.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/lzlkb52i9j5wycbjlxzj4n6md425wzhd-cargo-package-serde-1.0.229"
+                }
             ],
             "use": "static",
             "version": "1.0.229"
@@ -1483,7 +1872,16 @@
             },
             "source": "/nix/store/3lmfrazxbnzfpf9l36g2pii4pw3lz0bb-cargo-package-serde_core-1.0.229",
             "sources": [
-                "/nix/store/3lmfrazxbnzfpf9l36g2pii4pw3lz0bb-cargo-package-serde_core-1.0.229"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3lmfrazxbnzfpf9l36g2pii4pw3lz0bb-cargo-package-serde_core-1.0.229"
+                }
             ],
             "use": "static",
             "version": "1.0.229"
@@ -1510,7 +1908,16 @@
             },
             "source": "/nix/store/3syigzs0swasxn9q2rxry1andlmy74rv-cargo-package-serde_json-1.0.154",
             "sources": [
-                "/nix/store/3syigzs0swasxn9q2rxry1andlmy74rv-cargo-package-serde_json-1.0.154"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_json/serde_json-1.0.154.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3syigzs0swasxn9q2rxry1andlmy74rv-cargo-package-serde_json-1.0.154"
+                }
             ],
             "use": "static",
             "version": "1.0.154"
@@ -1537,7 +1944,16 @@
             },
             "source": "/nix/store/a8hwvikrqbf5xl268056446ipiw7ksda-cargo-package-smallvec-1.16.6",
             "sources": [
-                "/nix/store/a8hwvikrqbf5xl268056446ipiw7ksda-cargo-package-smallvec-1.16.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/smallvec/smallvec-1.16.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a8hwvikrqbf5xl268056446ipiw7ksda-cargo-package-smallvec-1.16.6"
+                }
             ],
             "use": "static",
             "version": "1.16.6"
@@ -1564,7 +1980,16 @@
             },
             "source": "/nix/store/57ihaf5mplxla8mmn1hsphm5yd0vqn4b-cargo-package-stable_deref_trait-1.2.1",
             "sources": [
-                "/nix/store/57ihaf5mplxla8mmn1hsphm5yd0vqn4b-cargo-package-stable_deref_trait-1.2.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/stable_deref_trait/stable_deref_trait-1.2.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/57ihaf5mplxla8mmn1hsphm5yd0vqn4b-cargo-package-stable_deref_trait-1.2.1"
+                }
             ],
             "use": "static",
             "version": "1.2.1"
@@ -1591,7 +2016,16 @@
             },
             "source": "/nix/store/d351r5sggjsds2x8873yhj40i7ci6z9a-cargo-package-streaming-iterator-0.1.9",
             "sources": [
-                "/nix/store/d351r5sggjsds2x8873yhj40i7ci6z9a-cargo-package-streaming-iterator-0.1.9"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/streaming-iterator/streaming-iterator-0.1.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d351r5sggjsds2x8873yhj40i7ci6z9a-cargo-package-streaming-iterator-0.1.9"
+                }
             ],
             "use": "static",
             "version": "0.1.9"
@@ -1612,7 +2046,16 @@
             },
             "source": "/nix/store/rla7h04z6jwnrahzqd2fqinihszs69c2-cargo-package-strsim-0.11.1",
             "sources": [
-                "/nix/store/rla7h04z6jwnrahzqd2fqinihszs69c2-cargo-package-strsim-0.11.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/strsim/strsim-0.11.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/rla7h04z6jwnrahzqd2fqinihszs69c2-cargo-package-strsim-0.11.1"
+                }
             ],
             "use": "static",
             "version": "0.11.1"
@@ -1633,7 +2076,16 @@
             },
             "source": "/nix/store/89iqwx2w4p28dkbz79dj3vanyxqbrd84-cargo-package-tinystr-0.8.5",
             "sources": [
-                "/nix/store/89iqwx2w4p28dkbz79dj3vanyxqbrd84-cargo-package-tinystr-0.8.5"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tinystr/tinystr-0.8.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/89iqwx2w4p28dkbz79dj3vanyxqbrd84-cargo-package-tinystr-0.8.5"
+                }
             ],
             "use": "static",
             "version": "0.8.5"
@@ -1660,7 +2112,16 @@
             },
             "source": "/nix/store/8v55w0k3dqnw8gr0k2nq7k7bryvp06i1-cargo-package-tree-sitter-0.24.7",
             "sources": [
-                "/nix/store/8v55w0k3dqnw8gr0k2nq7k7bryvp06i1-cargo-package-tree-sitter-0.24.7"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter/tree-sitter-0.24.7.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8v55w0k3dqnw8gr0k2nq7k7bryvp06i1-cargo-package-tree-sitter-0.24.7"
+                }
             ],
             "use": "static",
             "vendored": [
@@ -1700,7 +2161,16 @@
             },
             "source": "/nix/store/a5w1f8hyl3a6s5i2j8vxqfxzxij5ll2i-cargo-package-tree-sitter-c-0.23.4",
             "sources": [
-                "/nix/store/a5w1f8hyl3a6s5i2j8vxqfxzxij5ll2i-cargo-package-tree-sitter-c-0.23.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-c/tree-sitter-c-0.23.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a5w1f8hyl3a6s5i2j8vxqfxzxij5ll2i-cargo-package-tree-sitter-c-0.23.4"
+                }
             ],
             "use": "static",
             "version": "0.23.4"
@@ -1727,7 +2197,16 @@
             },
             "source": "/nix/store/013xs3ha17ik141h1gcpnc243dx1sf5x-cargo-package-tree-sitter-go-0.23.4",
             "sources": [
-                "/nix/store/013xs3ha17ik141h1gcpnc243dx1sf5x-cargo-package-tree-sitter-go-0.23.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-go/tree-sitter-go-0.23.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/013xs3ha17ik141h1gcpnc243dx1sf5x-cargo-package-tree-sitter-go-0.23.4"
+                }
             ],
             "use": "static",
             "version": "0.23.4"
@@ -1754,7 +2233,16 @@
             },
             "source": "/nix/store/3m3jh71cppf6pxdc48p1ns8krakgivx2-cargo-package-tree-sitter-haskell-0.23.1",
             "sources": [
-                "/nix/store/3m3jh71cppf6pxdc48p1ns8krakgivx2-cargo-package-tree-sitter-haskell-0.23.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-haskell/tree-sitter-haskell-0.23.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3m3jh71cppf6pxdc48p1ns8krakgivx2-cargo-package-tree-sitter-haskell-0.23.1"
+                }
             ],
             "use": "static",
             "version": "0.23.1"
@@ -1781,7 +2269,16 @@
             },
             "source": "/nix/store/crv7cygqzv6mgccqhh4yfmqqn9rb8ji2-cargo-package-tree-sitter-javascript-0.23.1",
             "sources": [
-                "/nix/store/crv7cygqzv6mgccqhh4yfmqqn9rb8ji2-cargo-package-tree-sitter-javascript-0.23.1"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-javascript/tree-sitter-javascript-0.23.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/crv7cygqzv6mgccqhh4yfmqqn9rb8ji2-cargo-package-tree-sitter-javascript-0.23.1"
+                }
             ],
             "use": "static",
             "version": "0.23.1"
@@ -1808,7 +2305,16 @@
             },
             "source": "/nix/store/9mq8874wss1lrjkxjkhywx6kg4iq6a9j-cargo-package-tree-sitter-language-0.1.9",
             "sources": [
-                "/nix/store/9mq8874wss1lrjkxjkhywx6kg4iq6a9j-cargo-package-tree-sitter-language-0.1.9"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-language/tree-sitter-language-0.1.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9mq8874wss1lrjkxjkhywx6kg4iq6a9j-cargo-package-tree-sitter-language-0.1.9"
+                }
             ],
             "use": "static",
             "version": "0.1.9"
@@ -1835,7 +2341,16 @@
             },
             "source": "/nix/store/pia7m0qznabykabiacvi46f84jf41gdl-cargo-package-tree-sitter-nix-0.0.2",
             "sources": [
-                "/nix/store/pia7m0qznabykabiacvi46f84jf41gdl-cargo-package-tree-sitter-nix-0.0.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-nix/tree-sitter-nix-0.0.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pia7m0qznabykabiacvi46f84jf41gdl-cargo-package-tree-sitter-nix-0.0.2"
+                }
             ],
             "use": "static",
             "version": "0.0.2"
@@ -1862,7 +2377,16 @@
             },
             "source": "/nix/store/1i9hkq836hy10w5ilvrb2cfxxgkg4j2z-cargo-package-tree-sitter-python-0.23.6",
             "sources": [
-                "/nix/store/1i9hkq836hy10w5ilvrb2cfxxgkg4j2z-cargo-package-tree-sitter-python-0.23.6"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-python/tree-sitter-python-0.23.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1i9hkq836hy10w5ilvrb2cfxxgkg4j2z-cargo-package-tree-sitter-python-0.23.6"
+                }
             ],
             "use": "static",
             "version": "0.23.6"
@@ -1889,7 +2413,16 @@
             },
             "source": "/nix/store/hg95zkg1f8ipz35wq8zrhib2bb67yypw-cargo-package-tree-sitter-rust-0.23.3",
             "sources": [
-                "/nix/store/hg95zkg1f8ipz35wq8zrhib2bb67yypw-cargo-package-tree-sitter-rust-0.23.3"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-rust/tree-sitter-rust-0.23.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hg95zkg1f8ipz35wq8zrhib2bb67yypw-cargo-package-tree-sitter-rust-0.23.3"
+                }
             ],
             "use": "static",
             "version": "0.23.3"
@@ -1916,7 +2449,16 @@
             },
             "source": "/nix/store/vlmz9xyl9gih4fsn7lmm0q35m579a2f8-cargo-package-tree-sitter-typescript-0.23.2",
             "sources": [
-                "/nix/store/vlmz9xyl9gih4fsn7lmm0q35m579a2f8-cargo-package-tree-sitter-typescript-0.23.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-typescript/tree-sitter-typescript-0.23.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vlmz9xyl9gih4fsn7lmm0q35m579a2f8-cargo-package-tree-sitter-typescript-0.23.2"
+                }
             ],
             "use": "static",
             "version": "0.23.2"
@@ -1943,7 +2485,16 @@
             },
             "source": "/nix/store/1z53r8q9y1nys8k8i6sw02i4rwis8wnx-cargo-package-url-2.5.9",
             "sources": [
-                "/nix/store/1z53r8q9y1nys8k8i6sw02i4rwis8wnx-cargo-package-url-2.5.9"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/url/url-2.5.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1z53r8q9y1nys8k8i6sw02i4rwis8wnx-cargo-package-url-2.5.9"
+                }
             ],
             "use": "static",
             "version": "2.5.9"
@@ -1970,7 +2521,16 @@
             },
             "source": "/nix/store/i310ydrxx7f018xn4shlvgsxvsx87x9j-cargo-package-utf8_iter-1.1.0",
             "sources": [
-                "/nix/store/i310ydrxx7f018xn4shlvgsxvsx87x9j-cargo-package-utf8_iter-1.1.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf8_iter/utf8_iter-1.1.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/i310ydrxx7f018xn4shlvgsxvsx87x9j-cargo-package-utf8_iter-1.1.0"
+                }
             ],
             "use": "static",
             "version": "1.1.0"
@@ -1997,7 +2557,16 @@
             },
             "source": "/nix/store/3mmx7xwkv4yva054464sr4h2mb5dggj2-cargo-package-utf8parse-0.2.2",
             "sources": [
-                "/nix/store/3mmx7xwkv4yva054464sr4h2mb5dggj2-cargo-package-utf8parse-0.2.2"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf8parse/utf8parse-0.2.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3mmx7xwkv4yva054464sr4h2mb5dggj2-cargo-package-utf8parse-0.2.2"
+                }
             ],
             "use": "static",
             "version": "0.2.2"
@@ -2024,7 +2593,16 @@
             },
             "source": "/nix/store/d0zl22bjxvm8rf1xi0nbyv95ngpd1llf-cargo-package-utf_types-1.0.0",
             "sources": [
-                "/nix/store/d0zl22bjxvm8rf1xi0nbyv95ngpd1llf-cargo-package-utf_types-1.0.0"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf_types/utf_types-1.0.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d0zl22bjxvm8rf1xi0nbyv95ngpd1llf-cargo-package-utf_types-1.0.0"
+                }
             ],
             "use": "static",
             "version": "1.0.0"
@@ -2045,7 +2623,16 @@
             },
             "source": "/nix/store/ng6xagp5bn6d2995fakpjw941j9b2gp9-cargo-package-writeable-0.6.4",
             "sources": [
-                "/nix/store/ng6xagp5bn6d2995fakpjw941j9b2gp9-cargo-package-writeable-0.6.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/writeable/writeable-0.6.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ng6xagp5bn6d2995fakpjw941j9b2gp9-cargo-package-writeable-0.6.4"
+                }
             ],
             "use": "static",
             "version": "0.6.4"
@@ -2066,7 +2653,16 @@
             },
             "source": "/nix/store/m04kymy0ix448ai4n2f01884rxw244jv-cargo-package-yoke-0.8.4",
             "sources": [
-                "/nix/store/m04kymy0ix448ai4n2f01884rxw244jv-cargo-package-yoke-0.8.4"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/yoke/yoke-0.8.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/m04kymy0ix448ai4n2f01884rxw244jv-cargo-package-yoke-0.8.4"
+                }
             ],
             "use": "static",
             "version": "0.8.4"
@@ -2087,7 +2683,16 @@
             },
             "source": "/nix/store/a559v7sqc5v3nk14j603pp9si6s2zwvv-cargo-package-zerofrom-0.1.8",
             "sources": [
-                "/nix/store/a559v7sqc5v3nk14j603pp9si6s2zwvv-cargo-package-zerofrom-0.1.8"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerofrom/zerofrom-0.1.8.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a559v7sqc5v3nk14j603pp9si6s2zwvv-cargo-package-zerofrom-0.1.8"
+                }
             ],
             "use": "static",
             "version": "0.1.8"
@@ -2108,7 +2713,16 @@
             },
             "source": "/nix/store/6dk5ym40a2idapb1740hssa2pr170bp9-cargo-package-zerotrie-0.2.5",
             "sources": [
-                "/nix/store/6dk5ym40a2idapb1740hssa2pr170bp9-cargo-package-zerotrie-0.2.5"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerotrie/zerotrie-0.2.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6dk5ym40a2idapb1740hssa2pr170bp9-cargo-package-zerotrie-0.2.5"
+                }
             ],
             "use": "static",
             "version": "0.2.5"
@@ -2129,7 +2743,16 @@
             },
             "source": "/nix/store/c8iylymc2wwqkqymg07xlzh4fjac3jnx-cargo-package-zerovec-0.11.9",
             "sources": [
-                "/nix/store/c8iylymc2wwqkqymg07xlzh4fjac3jnx-cargo-package-zerovec-0.11.9"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerovec/zerovec-0.11.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/c8iylymc2wwqkqymg07xlzh4fjac3jnx-cargo-package-zerovec-0.11.9"
+                }
             ],
             "use": "static",
             "version": "0.11.9"
@@ -2150,7 +2773,16 @@
             },
             "source": "/nix/store/3dzy92irn8pqb5c2gchd4q6qb9991bqs-cargo-package-zmij-1.0.23",
             "sources": [
-                "/nix/store/3dzy92irn8pqb5c2gchd4q6qb9991bqs-cargo-package-zmij-1.0.23"
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zmij/zmij-1.0.23.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3dzy92irn8pqb5c2gchd4q6qb9991bqs-cargo-package-zmij-1.0.23"
+                }
             ],
             "use": "static",
             "version": "1.0.23"
@@ -2188,14 +2820,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -2298,18 +2996,116 @@
             },
             "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
             "sources": [
-                "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
-                "/nix/store/q04sk7l470q1l77mdd5l6j8h63rk5k69-2.44-master.patch",
-                "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch",
-                "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch",
-                "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch",
-                "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch",
-                "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch",
-                "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch",
-                "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
-                "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch",
-                "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
-                "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/2.44-master.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/q04sk7l470q1l77mdd5l6j8h63rk5k69-2.44-master.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix-x64-abi.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -2365,10 +3161,44 @@
             },
             "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
             "sources": [
-                "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
-                "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch",
-                "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch",
-                "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YD9WAuLu8A13+9Qp003NWCK7MBdXobyc2yTGcPHrhZo=",
+                            "urls": [
+                                "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/nix-ssl-cert-file.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/openssl-disable-kernel-detection.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/use-etc-ssl-certs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+                }
             ],
             "use": "dynamic",
             "vendored": [
@@ -2406,8 +3236,26 @@
             ],
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
             ],
             "use": "dynamic",
             "version": "1.4"
@@ -2442,7 +3290,17 @@
             },
             "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
             "sources": [
-                "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9VeRG/YXFiHh9y/zX1sYJbs1tS7UUyXc3ukx5dPAeHo=",
+                            "urls": [
+                                "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -2501,7 +3359,17 @@
             },
             "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
             "sources": [
-                "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6CZksXAGTmIzGWISayWdRS1Tsie7SpOrIAQNhG/sAdg=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                }
             ],
             "use": "shipped",
             "version": "1.4.2"
@@ -2547,14 +3415,80 @@
             },
             "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
             "sources": [
-                "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
-                "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch",
-                "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch",
-                "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch",
-                "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch",
-                "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff",
-                "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch",
-                "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
             ],
             "use": "shipped",
             "vendored": [
@@ -2652,8 +3586,26 @@
             ],
             "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
             "sources": [
-                "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
-                "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
             ],
             "use": "shipped",
             "version": "1.4"

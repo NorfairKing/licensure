@@ -93,10 +93,16 @@ extra-source-files:
     test_resources/licenses-invalid-error/no-embedded.txt
     test_resources/licenses-invalid-error/part-without-name.txt
     test_resources/licenses-invalid-error/sections-as-maps.txt
+    test_resources/licenses-invalid-error/source-origin-unknown.txt
+    test_resources/licenses-invalid-error/source-store-path.txt
+    test_resources/licenses-invalid-error/source-urls-none.txt
     test_resources/licenses-invalid-error/text-not-a-string.txt
     test_resources/licenses-invalid/no-embedded.json
     test_resources/licenses-invalid/part-without-name.json
     test_resources/licenses-invalid/sections-as-maps.json
+    test_resources/licenses-invalid/source-origin-unknown.json
+    test_resources/licenses-invalid/source-store-path.json
+    test_resources/licenses-invalid/source-urls-none.json
     test_resources/licenses-invalid/text-not-a-string.json
     test_resources/licenses-not-valid-error/five-digit-year.txt
     test_resources/licenses-not-valid/five-digit-year.json

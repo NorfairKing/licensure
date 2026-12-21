@@ -29,7 +29,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure (ActName (..), ChangesDate, textKeysCodec)
 import Licensure.LicenseName (LicenseName)
-import Licensure.Manifest (StorePath)
+import Licensure.Manifest (StorePath, StoreSource)
 import Licensure.Name (Version)
 import Licensure.SourcePath (SourcePath)
 import Path
@@ -96,7 +96,7 @@ data Fulfilment = Fulfilment
     fulfilmentExcludedLicenseFiles :: ![SourcePath],
     -- | Its notice, given outright, as a file.
     fulfilmentText :: !(Maybe StorePath),
-    -- | Its source, where that must come along.
+    -- | Its source, where that is owed.
     fulfilmentSources :: !(Maybe SourcesFulfilment),
     -- | Where the notices of the code it vendors are, by the name of each.
     fulfilmentVendored :: !(Map Text VendoredFulfilment),
@@ -143,7 +143,7 @@ data SourcesFulfilment = SourcesFulfilment
   { -- | Its source.
     -- An entry without it is still read, so that it is reported as one that
     -- can go rather than refused as unreadable.
-    sourcesFulfilmentPaths :: !(Maybe [StorePath]),
+    sourcesFulfilmentPaths :: !(Maybe [StoreSource]),
     sourcesFulfilmentReason :: !Text
   }
   deriving (Show, Eq, Generic)

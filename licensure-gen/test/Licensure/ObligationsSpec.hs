@@ -10,7 +10,7 @@ import qualified Data.Map.Strict as Map
 import Licensure
 import Licensure.Gen ()
 import Licensure.License (Form (..), Obligation (..), Shown (..), Sourced (..))
-import Licensure.Manifest (StorePath (..))
+import Licensure.Manifest (StorePath (..), StoreSource (..))
 import Licensure.Obligations
 import Test.Syd
 import Test.Syd.Validity
@@ -82,7 +82,7 @@ spec = do
                   owedPartLicenses = [LicenseNameLGPL21OrLater],
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
-                  owedPartSources = [StorePath "/nix/store/h-glibc-2.42.tar.xz"],
+                  owedPartSources = [StoreSource (StorePath "/nix/store/h-glibc-2.42.tar.xz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| []) (Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")))))],
                   owedPartOwedTo = Map.fromList [("self-hosters", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [OwedVendored "gnulib" [LicenseNameLGPL21OrLater] [LicenseNameLGPL3Only] (Map.singleton "users" [ObligationShown ShownNotice])],
@@ -98,7 +98,7 @@ spec = do
                   owedPartLicenses = [LicenseNameUnlicense],
                   owedPartChosenFrom = Just (ExpressionOr (ExpressionLeaf LicenseNameUnlicense) (ExpressionLeaf LicenseNameMIT :| [])),
                   owedPartSource = Just (StorePath "/nix/store/h-memchr-2.8.1"),
-                  owedPartSources = [StorePath "/nix/store/h-memchr-2.8.1"],
+                  owedPartSources = [StoreSource (StorePath "/nix/store/h-memchr-2.8.1") Nothing],
                   owedPartOwedTo = Map.empty,
                   owedPartChanges = [],
                   owedPartVendored = [],

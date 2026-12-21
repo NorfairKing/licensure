@@ -86,6 +86,9 @@
       # licensure's checks pass it explicitly, because nixpkgs imported with
       # `import` does not record it in lib.trivial.versionSuffix.
       modificationDate = dateOf nixpkgs;
+      # The revision of nixpkgs, which `import` does not record in its lib
+      # either, by which licenses pages point at its files.
+      nixpkgsRevision = nixpkgs.rev;
       # licensure's packages built strictly, for its own checks alone: from an
       # sdist, so a file the cabal file forgot to list fails here rather than
       # on Hackage, and with warnings as errors, which stays out of the cabal
@@ -99,10 +102,10 @@
         libraries = [ library ];
         tests = [ "${library}-gen" ];
       };
-      e2e = import ./nix/e2e { inherit pkgs modificationDate; };
+      e2e = import ./nix/e2e { inherit pkgs modificationDate nixpkgsRevision; };
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
-        inherit dateOf modificationDate;
+        inherit dateOf modificationDate nixpkgsRevision;
         overlay = self.overlays.default;
       };
     in
@@ -153,8 +156,8 @@
           pkgs.runCommand "overlay-not-strict" { }
             (if strict == [ ] then "touch $out" else "echo 'The overlay builds these with warnings as errors: ${toString strict}'; exit 1");
         e2e = pkgs.linkFarm "e2e" e2e;
-        self = import ./nix/self.nix { inherit pkgs modificationDate; };
-        known = import ./nix/known-check { inherit pkgs modificationDate; };
+        self = import ./nix/self.nix { inherit pkgs modificationDate nixpkgsRevision; };
+        known = import ./nix/known-check { inherit pkgs modificationDate nixpkgsRevision; };
         e2e-programs-known = pkgs.runCommand "e2e-programs-known"
           {
             nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];

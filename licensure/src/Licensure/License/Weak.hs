@@ -64,7 +64,7 @@ mpl2NoCopyleftException =
 
 -- | Version 1 of the Artistic License.
 -- Of the ways §4 offers to distribute it in object form, licensure takes the
--- one where its source comes along with it.
+-- one where its source is made available with it.
 -- §5 forbids charging a fee for it itself, but lets it be distributed in a
 -- commercial aggregate that does not advertise it as a product of our own;
 -- licensure takes what is distributed to be such an aggregate, and any

@@ -27,6 +27,7 @@ import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
 import Licensure.E2EEnvironment (requireEnv)
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
+import Licensure.Manifest (StorePath (..), StoreSource (..))
 import Licensure.Obligations
 import Licensure.Records (ChangedFile (..), ContentsChange (..), Executable (..), ModeChange (..), Record (..), readRecord)
 import qualified Licensure.Records.Store as Store
@@ -39,10 +40,11 @@ runE2ECheck = do
   resultsDir <- requireEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
   goldenDir <- requireEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
   modificationDate <- requireEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
-  sydTest (spec resultsDir goldenDir (ChangesDate modificationDate))
+  nixpkgsRevision <- Revision . Text.pack <$> requireEnv "LICENSURE_E2E_NIXPKGS_REVISION"
+  sydTest (spec resultsDir goldenDir (ChangesDate modificationDate) nixpkgsRevision)
 
-spec :: Path Abs Dir -> Path Abs Dir -> ChangesDate -> Spec
-spec resultsDir goldenDir modificationDate = do
+spec :: Path Abs Dir -> Path Abs Dir -> ChangesDate -> Revision -> Spec
+spec resultsDir goldenDir modificationDate nixpkgsRevision = do
   let obligationsAt :: Path Rel File -> IO [OwedPart]
       obligationsAt file = unObligations <$> readResult (resultsDir </> file)
   let licensesAt :: Path Rel File -> IO Licenses
@@ -51,11 +53,6 @@ spec resultsDir goldenDir modificationDate = do
         case result of
           Left err -> expectationFailure (renderReadLicensesError err)
           Right licenses -> pure licenses
-
-  -- The hash of a store path changes with anything that goes into building
-  -- it, so only the name after it is compared.
-  let withoutStoreHashes :: Part -> Part
-      withoutStoreHashes part = part {partSources = map (Text.drop 1 . snd . Text.breakOn "-") (partSources part)}
 
   describe "sections" $ do
     it "lists each part in the section of how it is used" $ do
@@ -70,14 +67,14 @@ spec resultsDir goldenDir modificationDate = do
 
     it "lists the sources of a part shipped under the GPL" $ do
       licenses <- licensesAt [relfile|sections/licenses.json|]
-      [withoutStoreHashes part | part <- licensesShipped licenses, partName part == "tool"]
+      [part | part <- licensesShipped licenses, partName part == "tool"]
         `shouldBe` [ Part
                        { partName = "tool",
                          partVersion = "3.0",
                          partLicenses = [LicenseNameGPL3Only],
                          partText = Just "tool is free software under the GPL 3.\n",
                          partVendored = [],
-                         partSources = ["tool"],
+                         partSources = [Source {sourceName = "tool", sourceOrigin = Nothing}],
                          partChanges = Nothing
                        }
                    ]
@@ -103,6 +100,47 @@ spec resultsDir goldenDir modificationDate = do
     it "says where licensure knows better than nixpkgs" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]
       [map overriddenWhat (owedPartOverridden part) | part <- parts, owedPartName part == "xgcc"] `shouldBe` [[OverriddenWhatLicenses, OverriddenWhatVendored, OverriddenWhatUse]]
+
+  describe "pointed-sources" $ do
+    it "holds none of the sources its parts owe in the runtime closure of the licenses page" $ do
+      parts <- obligationsAt [relfile|pointed-sources/obligations.json|]
+      closure <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|pointed-sources/closure|]))
+      let sources = [unStorePath path | part <- parts, path <- map storeSourcePath (owedPartSources part) ++ owedPartChanges part]
+      let holdsSource :: Text -> Bool
+          holdsSource path = any (\source -> source == path || Text.isPrefixOf (Text.concat [path, "/"]) source) sources
+      (null sources, filter holdsSource closure) `shouldBe` (False, [])
+
+    it "points at where a part that owes its source fetched it from, with its hash, and at the file of nixpkgs it is built with" $ do
+      licenses <- licensesAt [relfile|pointed-sources/licenses.json|]
+      [partSources part | part <- licensesShipped licenses, partName part == "fetched-tool"]
+        `shouldBe` [ [ Source
+                         { sourceName = "fetched-tool-source",
+                           sourceOrigin =
+                             Just
+                               ( SourceOriginFetched
+                                   Fetched
+                                     { fetchedUrls =
+                                         SourceUrl "https://example.org/fetched-tool-3.0.tar.gz"
+                                           :| [ SourceUrl "https://hackage.haskell.org/package/fetched-tool-3.0/fetched-tool-3.0.tar.gz",
+                                                SourceUrl "mirror://nowhere/fetched-tool-3.0.tar.gz"
+                                              ],
+                                       fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=")
+                                     }
+                               )
+                         },
+                       Source
+                         { sourceName = "COPYING",
+                           sourceOrigin =
+                             Just
+                               ( SourceOriginNixpkgs
+                                   NixpkgsFile
+                                     { nixpkgsFileRevision = nixpkgsRevision,
+                                       nixpkgsFilePath = "COPYING"
+                                     }
+                               )
+                         }
+                     ]
+                   ]
 
   it "finds what the program a wrapper script runs loads and compiles in, as though that program were distributed" $ do
     parts <- obligationsAt [relfile|wrapper/obligations.json|]
@@ -231,14 +269,14 @@ spec resultsDir goldenDir modificationDate = do
 
   it "looks for the license files of a package found both as what is linked against and as a tool" $ do
     licenses <- licensesAt [relfile|linked-and-tool/licenses.json|]
-    [withoutStoreHashes part | part <- licensesDynamic licenses, partName part == "libdynamic"]
+    [part | part <- licensesDynamic licenses, partName part == "libdynamic"]
       `shouldBe` [ Part
                      { partName = "libdynamic",
                        partVersion = "2.0",
                        partLicenses = [LicenseNameLGPL21Only],
                        partText = Just "libdynamic is free software under the LGPL 2.1.\n",
                        partVendored = [],
-                       partSources = ["libdynamic"],
+                       partSources = [Source {sourceName = "libdynamic", sourceOrigin = Nothing}],
                        partChanges = Nothing
                      }
                  ]

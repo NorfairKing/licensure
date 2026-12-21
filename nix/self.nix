@@ -1,6 +1,6 @@
 # licensure run over its own release, as a user would build a licenses page,
 # so that it must pass without repeating any entry of nix/known.nix.
-{ pkgs, modificationDate }:
+{ pkgs, modificationDate, nixpkgsRevision }:
 let
   self = import ./self-policy.nix;
 in
@@ -10,5 +10,5 @@ pkgs.licensure.licenses {
     to = [ "users" ];
   };
   inherit (self) ours audiences policy;
-  inherit modificationDate;
+  inherit modificationDate nixpkgsRevision;
 }

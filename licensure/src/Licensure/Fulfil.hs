@@ -17,13 +17,14 @@
 -- are its notice without a choice.
 module Licensure.Fulfil
   ( FulfilInputs (..),
-    Source (..),
+    SourceFiles (..),
     RecordedChanges (..),
     fulfil,
     fulfilmentFor,
     otherChoiceFiles,
     filesNamedForChosen,
-    sourcesComingAlong,
+    sourcesPointedAt,
+    storePathSourceName,
     builtFromSources,
     overridesLicenses,
     fulfilmentSaysInstead,
@@ -60,7 +61,7 @@ import Licensure
 import Licensure.Changes
 import Licensure.Fulfilments
 import Licensure.License.Obligation (Obligation (..), Shown (..), SourceMeets (..), metBySource)
-import Licensure.Manifest (Origin (..), StorePath (..))
+import Licensure.Manifest (Origin (..), StorePath (..), StoreSource (..))
 import Licensure.Obligations
 import Licensure.SourcePath (ChangedPath, SourcePath (..), renderChangedPath)
 import Path
@@ -68,7 +69,7 @@ import Path
 -- | What the second stage reads from the disk.
 data FulfilInputs = FulfilInputs
   { -- | By the store path of each source.
-    fulfilInputsSources :: !(Map StorePath Source),
+    fulfilInputsSources :: !(Map StorePath SourceFiles),
     -- | The standard license texts that fulfilments of vendored code name, of
     -- those that exist.
     fulfilInputsSpdxTexts :: !(Map LicenseName SB.ByteString),
@@ -80,14 +81,14 @@ data FulfilInputs = FulfilInputs
   }
   deriving (Show, Eq)
 
-data Source = Source
+data SourceFiles = SourceFiles
   { -- | The license files at its root, and the files there that the
     -- part's fulfilment names or excludes, by their names.
-    sourceRootFiles :: !(Map Text SB.ByteString),
+    sourceFilesAtRoot :: !(Map Text SB.ByteString),
     -- | The files that the part's fulfilment, or that of code it vendors,
     -- names, by their path inside the source.
     -- A named file that does not exist is absent.
-    sourceNamedFiles :: !(Map (Path Rel File) SB.ByteString)
+    sourceFilesNamed :: !(Map (Path Rel File) SB.ByteString)
   }
   deriving (Show, Eq)
 
@@ -99,11 +100,11 @@ data RecordedChanges = RecordedChanges
   }
   deriving (Show, Eq)
 
-emptySource :: Source
-emptySource =
-  Source
-    { sourceRootFiles = Map.empty,
-      sourceNamedFiles = Map.empty
+emptySourceFiles :: SourceFiles
+emptySourceFiles =
+  SourceFiles
+    { sourceFilesAtRoot = Map.empty,
+      sourceFilesNamed = Map.empty
     }
 
 fulfil :: Obligations -> Fulfilments -> FulfilInputs -> Either [FulfilProblem] Licenses
@@ -223,18 +224,18 @@ decodeFile name file contents =
 fulfilPart :: FulfilInputs -> Maybe ChangesDate -> ((Fulfilment -> Bool) -> FulfilProblem -> [FulfilProblem]) -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] Part
 fulfilPart inputs date attribute (fulfilment, user) part =
   let name = owedPartName part
-      source = maybe emptySource (\path -> Map.findWithDefault emptySource path (fulfilInputsSources inputs)) (owedPartSource part)
+      source = maybe emptySourceFiles (\path -> Map.findWithDefault emptySourceFiles path (fulfilInputsSources inputs)) (owedPartSource part)
       -- [check:ref OverriddenLicenses]
       choice =
         if length (owedPartLicenses part) > 1 || any (overridesLicenses . overriddenWhat) (owedPartOverridden part)
           then LicenseFilesChoiceAlways
           else LicenseFilesChoiceIfSeveral
-      rootFiles = Map.keys (sourceRootFiles source)
+      rootFiles = Map.keys (sourceFilesAtRoot source)
       excluded = map unSourcePath (fulfilmentExcludedLicenseFiles fulfilment) ++ otherChoiceFiles part rootFiles
       namedForChosen = filesNamedForChosen part excluded rootFiles
       -- The files at its root, and those below it that its fulfilment, or that
       -- of the code of others it holds, names.
-      sourceFiles = Map.toList (sourceRootFiles source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceNamedFiles source), let path = Text.pack (fromRelFile file), isBelowRoot path]
+      sourceFiles = Map.toList (sourceFilesAtRoot source) ++ [(path, contents) | (file, contents) <- Map.toList (sourceFilesNamed source), let path = Text.pack (fromRelFile file), isBelowRoot path]
       foundText = case fulfilmentText fulfilment of
         Just file -> case Map.lookup file (fulfilInputsTexts inputs) of
           Nothing -> Left [FulfilProblemTextMissing name file]
@@ -255,7 +256,7 @@ fulfilPart inputs date attribute (fulfilment, user) part =
         [ FulfilProblemExcludedMissing name file
         | OriginUser <- [noticeOrigin user],
           file <- excluded,
-          Map.notMember file (sourceRootFiles source)
+          Map.notMember file (sourceFilesAtRoot source)
         ]
       textResult = case foundText of
         Right Nothing | owesNotice (owedPartOwedTo part) -> Left [FulfilProblemNoNotice name]
@@ -264,7 +265,7 @@ fulfilPart inputs date attribute (fulfilment, user) part =
         Left _ -> PartNoticeFound
         Right Nothing -> PartNoticeNone
         Right (Just _) -> PartNoticeFound
-      sourcesResult = sourcesComingAlong (fulfilInputsChanges inputs) (fulfilment, user) part
+      sourcesResult = sourcesPointedAt (fulfilInputsChanges inputs) (fulfilment, user) part
       (vendoredProblems, vendored) =
         partitionEithers
           [ vendoredPart inputs name source partNotice (Map.findWithDefault emptyVendoredFulfilment (owedVendoredName code) (fulfilmentVendored fulfilment)) code
@@ -328,14 +329,14 @@ filesNamedForChosen part excluded rootFiles =
           Just files
       | otherwise -> Nothing
 
--- | The sources that come along with a part, given the records of changes by
--- their store paths, the fulfilment in effect for it and the user's own:
--- none where it owes none, the paths a fulfilment gives, or else what
--- nixpkgs builds it from.
+-- | What a licenses page points at for the source of a part, given the
+-- records of changes by their store paths, the fulfilment in effect for it
+-- and the user's own: none where it owes none, the sources a fulfilment
+-- gives, or else what nixpkgs builds it from.
 -- An entry of the user's that gives sources a part does not owe, or that
 -- only says why what nixpkgs builds it from is all of it, is stale.
-sourcesComingAlong :: Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Text]
-sourcesComingAlong changes (fulfilment, user) part =
+sourcesPointedAt :: Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Source]
+sourcesPointedAt changes (fulfilment, user) part =
   let name = owedPartName part
    in case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
@@ -344,7 +345,7 @@ sourcesComingAlong changes (fulfilment, user) part =
           Nothing -> Right []
         (True, Nothing) -> builtFromSources changes part
         (True, Just sources) -> case sourcesFulfilmentPaths sources of
-          Just paths@(_ : _) -> Right (map unStorePath paths)
+          Just given@(_ : _) -> Right (map pointedAt given)
           Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
           Nothing -> case (fulfilmentSources user, owedPartSources part) of
             (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
@@ -352,19 +353,57 @@ sourcesComingAlong changes (fulfilment, user) part =
             (Nothing, _) -> builtFromSources changes part
 
 -- | What nixpkgs builds a part from, which is all of its source, because
--- nixpkgs bootstraps itself from source, with each record of the changes its
--- build made without a patch, given the records by their store paths.
--- Where a record cannot show how such a change was made, those are not all
+-- nixpkgs bootstraps itself from source, with the edits its build made
+-- without a patch, given the records of those by their store paths.
+-- Where a record cannot show how such an edit was made, those are not all
 -- of its source.
-builtFromSources :: Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Text]
+builtFromSources :: Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Source]
 builtFromSources changes part =
   case owedPartSources part of
     [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
-    paths ->
+    sources ->
       let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
        in if all (editsShown . snd) edited
-            then Right (map unStorePath (paths ++ map fst edited))
+            then Right (map pointedAt sources ++ map (uncurry editsSource) edited)
             else Left [FulfilProblemEditsUnshown (owedPartName part)]
+
+-- | A source as a licenses page names it, by the name of its store path
+-- rather than the path, so that whatever holds the page does not hold the
+-- source too.
+pointedAt :: StoreSource -> Source
+pointedAt source =
+  Source
+    { sourceName = storePathSourceName (storeSourcePath source),
+      sourceOrigin = storeSourceOrigin source
+    }
+
+-- | The name of a store path, after its hash, with the path inside it, or
+-- the whole path of one outside the store.
+storePathSourceName :: StorePath -> SourceName
+storePathSourceName (StorePath path) =
+  SourceName $ case Text.stripPrefix "/nix/store/" path of
+    Just inStore -> Text.drop 1 (Text.dropWhile (/= '-') inStore)
+    Nothing -> path
+
+-- | The edits a build made without a patch, by the store path of their
+-- record, as the diff of each file it edited, which the licenses page gives
+-- outright, because no one else has them.
+editsSource :: StorePath -> RecordedChanges -> Source
+editsSource record recorded =
+  Source
+    { sourceName = storePathSourceName record,
+      sourceOrigin =
+        Just
+          ( SourceOriginEdits
+              ( Text.concat
+                  [ diff
+                  | (file, contents) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
+                    changedFilePath file `elem` editedFiles recorded,
+                    Just diff <- [shownDiff file contents]
+                  ]
+              )
+          )
+    }
 
 -- | Whether what an override decided replaced the licenses of a part, so that
 -- no one license file of its source can be assumed to be their notice.
@@ -488,11 +527,11 @@ data PartNotice
 -- fulfilment names, a blank line apart as a part's license files are.
 -- Where that says the notice is among the part's own license files, the part
 -- must have a notice.
-vendoredPart :: FulfilInputs -> PartName -> Source -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
+vendoredPart :: FulfilInputs -> PartName -> SourceFiles -> PartNotice -> VendoredFulfilment -> OwedVendored -> Either [FulfilProblem] VendoredPart
 vendoredPart inputs name source partNotice vendoredFulfilment code =
   let part = owedVendoredName code
       fileContents :: Path Rel File -> Either FulfilProblem Text
-      fileContents file = case Map.lookup file (sourceNamedFiles source) of
+      fileContents file = case Map.lookup file (sourceFilesNamed source) of
         Nothing -> Left (FulfilProblemVendoredFileMissing name part file)
         Just contents -> decodeFile name (Text.pack (fromRelFile file)) contents
       licenseTexts = map fileContents (vendoredFulfilmentLicenseFiles vendoredFulfilment)
@@ -796,7 +835,7 @@ renderFulfilProblem = \case
   FulfilProblemTextMissing name file ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its notice is given as", Text.unpack (unStorePath file), "which could not be read."]
   FulfilProblemNoSource use name ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "it is a", Text.unpack (renderSection use), "part whose source must come along, but nixpkgs names none, so give its sources in its entry."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "it is a", Text.unpack (renderSection use), "part whose source is owed, but nixpkgs names none for a licenses page to point at, so give its sources in its entry."]
   FulfilProblemVendoredFileMissing name part file ->
     unwords [concat [Text.unpack (unPartName name), ":"], "the notice of", Text.unpack part, "is said to be in", fromRelFile file, "which its source does not hold."]
   FulfilProblemNoNoticeComment name part file ->
@@ -838,7 +877,7 @@ renderFulfilProblem = \case
   FulfilProblemNoChangesDate name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
   FulfilProblemEditsUnshown name ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "its source must come along, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and that record are not all of it; give its sources in its entry's sources.paths."]
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source is owed, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and those edits are not all of it; give its sources in its entry's sources.paths."]
   FulfilProblemDiffUnshown name files ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map (Text.unpack . renderChangedPath) files)]
   FulfilProblemActsDiffer name acts ->

@@ -1,0 +1,1 @@
+{"static": [], "dynamic": [], "shipped": [{"name": "a", "version": "1", "licenses": ["GPL-3.0-only"], "vendored": [], "sources": [{"name": "a-1.tar.gz", "origin": {"fetched": {"urls": []}}}]}], "embedded": [], "served": []}

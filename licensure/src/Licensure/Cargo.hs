@@ -14,10 +14,12 @@ module Licensure.Cargo
     Crates (..),
     comparedCrates,
     withCrates,
+    crateOrigin,
   )
 where
 
 import Autodocodec
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust, maybeToList)
@@ -30,6 +32,7 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.Manifest
 import Licensure.Name
+import Licensure.Source
 
 -- | What licensure reads of what cargo metadata writes.
 -- [tag:CargoMetadata] licensure's build adds to it what cargo metadata cannot
@@ -225,7 +228,7 @@ crateOf rustKey kind crate =
       packageLicenses = maybe [] (pure . spdxPackageLicenses) (metadataPackageLicense crate),
       packageSource = metadataPackageSource crate,
       packageSourceSubdir = Nothing,
-      packageSources = maybe [] pure (metadataPackageSource crate),
+      packageSources = [StoreSource source (crateOrigin crate) | source <- maybeToList (metadataPackageSource crate)],
       packageChanges = maybeToList (metadataPackageChanges crate),
       packageOutputs = [],
       packageLinksAgainst = [],
@@ -240,3 +243,41 @@ crateOf rustKey kind crate =
       packageCompiler = Nothing,
       packageDirect = DirectnessIndirect
     }
+
+-- | Where Cargo fetched a crate from, by where cargo metadata says it takes it
+-- from: crates.io's download of it, or the commit of the git repository it
+-- names.
+-- cargo metadata does not say what a crate hashes to, so none is known.
+-- A crate of another registry, whose downloads Cargo finds through its index,
+-- has none that licensure knows.
+crateOrigin :: MetadataPackage -> Maybe SourceOrigin
+crateOrigin crate =
+  let name = unPartName (metadataPackageName crate)
+      version = unVersion (metadataPackageVersion crate)
+      fromCratesIo :: Bool
+      fromCratesIo = metadataPackageOrigin crate `elem` map Just ["registry+https://github.com/rust-lang/crates.io-index", "sparse+https://index.crates.io/"]
+   in case Text.stripPrefix "git+" =<< metadataPackageOrigin crate of
+        Just git ->
+          let (repository, revision) = Text.breakOn "#" git
+           in case Text.stripPrefix "#" revision of
+                Just commit
+                  | not (Text.null commit) ->
+                      Just
+                        ( SourceOriginGit
+                            GitCheckout
+                              { gitCheckoutRepository = SourceUrl (Text.takeWhile (/= '?') repository),
+                                gitCheckoutRevision = Revision commit,
+                                gitCheckoutHash = Nothing
+                              }
+                        )
+                _ -> Nothing
+        Nothing
+          | fromCratesIo ->
+              Just
+                ( SourceOriginFetched
+                    Fetched
+                      { fetchedUrls = SourceUrl (Text.concat ["https://static.crates.io/crates/", name, "/", name, "-", version, ".crate"]) :| [],
+                        fetchedHash = Nothing
+                      }
+                )
+          | otherwise -> Nothing

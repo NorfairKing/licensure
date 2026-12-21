@@ -30,7 +30,7 @@
 # spliced into a script, is not found here, so the check fails on it until
 # the user accounts for it, such as by adding its package to the extraRoots
 # of the act that gives it.
-{ lib, changes }:
+{ lib, changes, sourceOf }:
 { packages, extraRoots, closureRoots, isOurs, usedByOverride, splices }:
 let
   derivationsIn = list: builtins.filter lib.isDerivation (lib.flatten list);
@@ -239,7 +239,7 @@ let
       src = if srcs == [ ] then null else builtins.head srcs;
       # Its corresponding source, as the GPL calls it: everything it is built
       # from, with the patches nixpkgs applies.
-      sources = srcs ++ map (patch: "${patch}") (lib.toList (pkg.patches or [ ])) ++ map (file: "${file}") (filesOf pkg);
+      sources = map sourceOf (srcsOf pkg ++ lib.toList (pkg.patches or [ ]) ++ filesOf pkg);
       # How stdenv changes its source before building it, which some licenses
       # ask to be made known. [ref:Changes]
       changes = lib.optionals (canBePart it) (changesRecordsOf pkg);
@@ -285,7 +285,7 @@ in
     (compiler: {
       pkg = compiler;
       handsOn = map keyOf (handedOn compiler);
-      sources = map (src: "${src}") (srcsOf compiler) ++ map (patch: "${patch}") (lib.toList (compiler.patches or [ ]));
+      sources = map sourceOf (srcsOf compiler ++ lib.toList (compiler.patches or [ ]));
       changes = changesRecordsOf compiler;
     })
     (builtins.attrValues (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf (compilerOf it.pkg)) (compilerOf it.pkg)) (builtins.filter (it: isHaskell it.pkg) code))));
