@@ -1168,11 +1168,21 @@ in
       };
       # The outputs the derivation depends on directly, by the .drv of each.
       dependedOn = drv: lib.mapAttrs (_: context: context.outputs or [ ]) (builtins.getContext (builtins.toJSON drv.drvAttrs));
+      # Built with a Haskell program as a tool alone, as many are with
+      # hspec-discover, which puts no code of its own into what it builds.
+      haskellAppWithTool = pkgs.haskell.lib.addBuildTool haskellApp pkgs.haskellPackages.hspec-discover;
+      haskellToolObligations = pkgs.licensure.stages.obligations {
+        acts.release = { gives = [ haskellAppWithTool ]; to = [ "users" ]; };
+        inherit (import ../self-policy.nix) audiences policy;
+        isOurs = name: name == "haskell-app";
+      };
       cases = {
         "the first stage takes no list of the outputs of the parts" =
           !(zlibObligations.drvAttrs ? packageOutputs);
         "the first stage does not depend on the dev output of a library that is only linked against" =
           !(builtins.elem "dev" (dependedOn zlibObligations).${builtins.unsafeDiscardStringContext pkgs.zlib.drvPath} or [ ]);
+        "the first stage unpacks nothing of a Haskell package that is only a tool" =
+          !(haskellToolObligations.unpackedSources ? ${builtins.unsafeDiscardStringContext pkgs.haskellPackages.hspec-discover.src});
       };
       failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
     in

@@ -276,13 +276,13 @@ let
   unpackedSources =
     let
       toolOnly = builtins.listToAttrs (map (key: lib.nameValuePair key null) walk.toolsOnly);
-      withSource = builtins.filter (package: package.src != null) walk.packages;
+      withSource = builtins.filter (package: package.src != null && !(toolOnly ? ${package.key})) walk.packages;
       depthsOf = whole: packages: builtins.listToAttrs (map
         (package: lib.nameValuePair (builtins.unsafeDiscardStringContext package.src) { inherit (package) src; inherit whole; })
         packages);
     in
     builtins.mapAttrs (_: unpack.unpackedOf)
-      (depthsOf false (builtins.filter (package: !(toolOnly ? ${package.key})) withSource)
+      (depthsOf false withSource
         // depthsOf true (builtins.filter (package: package.kind == "haskell") withSource));
   unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
   # [check:ref SourcesLayout]
