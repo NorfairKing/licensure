@@ -35,7 +35,7 @@ newtype Obligations = Obligations
 instance Validity Obligations
 
 -- [check:tag ObligationsFormat] People read this file to see why something is
--- owed, so keep the example obligations and the README in step with it.
+-- owed, so keep the example obligations in step with it.
 instance HasCodec Obligations where
   codec = obligationsCodec
 
@@ -59,7 +59,9 @@ data OwedPart = OwedPart
     owedPartLicenses :: ![LicenseName],
     -- | The later versions of its licenses whose obligations it owes, because
     -- the whole it is compiled, loaded or embedded into may be offered only
-    -- under them, not under the versions it is under.
+    -- under them, not under the versions it is under, such as the GPL 3 for
+    -- code under the GPL 2 or later combined with code under Apache 2.0,
+    -- which the GPL 2 does not permit.
     owedPartLaterVersions :: ![LicenseName],
     -- | The license expression it is under, when that leaves a choice.
     -- The licenses it is used under are the choice made from it.
@@ -77,6 +79,8 @@ data OwedPart = OwedPart
     owedPartChanges :: ![StorePath],
     -- | The code of other projects it compiles in.
     owedPartVendored :: ![OwedVendored],
+    -- | What an entry decided rather than licensure derived, so that a
+    -- reviewer can argue with it.
     owedPartOverridden :: ![Overridden],
     -- | The acts that list it, by name, so that what an act's own entry of
     -- it says of how its obligations are met applies to it.

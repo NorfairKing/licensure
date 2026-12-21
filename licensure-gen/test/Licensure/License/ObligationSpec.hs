@@ -150,7 +150,7 @@ spec = do
         renderOwedObligation (ObligationOfProgram (OfProgramCombinedUnder LicenseNameAGPL3Only))
 
   describe "declarationName" $ do
-    it "names each obligation by its key under policy.declared in the README" $
+    it "names each obligation by its key under policy.declared" $
       mapMaybe declarationName obligations
         `shouldBe` [ "relinkable",
                      "wholeSourceRedistributable",

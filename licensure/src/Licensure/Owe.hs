@@ -1088,6 +1088,10 @@ holdsScripts inputs outputs =
 -- outputs being in the runtime closure.
 data CompiledInto = CompiledIntoOthersOnly | CompiledIntoOthersNotOnly
 
+-- | How a part ends up in what is distributed, and in which form.
+-- The form matters because some clauses bind copies in one form only, such as
+-- the GPL's asking for the source of object code, or zlib's asking for its
+-- notice in copies of its source.
 sectionAndFormOf :: OutputsHold -> Use -> Maybe (Section, Form)
 sectionAndFormOf held = \case
   UseNone -> Nothing

@@ -6593,10 +6593,10 @@ spec = do
               ]
           )
 
-    -- What the README promises, each written from the README and the texts
-    -- of the licenses rather than from how licensure derives it, with the
-    -- side a false pass would hide.
-    describe "as the README promises" $ do
+    -- What the documentation of pkgs.licensure.licenses promises, each
+    -- written from it and the texts of the licenses rather than from how
+    -- licensure derives it, with the side a false pass would hide.
+    describe "as the documentation of pkgs.licensure.licenses promises" $ do
       -- A part under MIT, used each way a package found can be.
       let usedEach :: [(Section, Manifest, OweInputs)]
           usedEach =

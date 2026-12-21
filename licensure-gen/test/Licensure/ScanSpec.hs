@@ -18,7 +18,7 @@ spec :: Spec
 spec = do
   describe "scanStore" $
     tempDirSpec "licensure-scan" $ do
-      it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
+      it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/scan/static-archives|] tmp
         let archive = tmp </> [reldir|store/h-archive|]
         let rlib = tmp </> [reldir|store/h-rlib|]

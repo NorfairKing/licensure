@@ -745,7 +745,7 @@ let
         ];
       };
     # A library under the GPL that what is ours loads with dlopen, from a path
-    # spliced into it, which its entry says, as the README asks.
+    # spliced into it, which its entry says, as the documentation of acts asks.
     dlopen-under-gpl =
       let
         libgpl = libdynamic.overrideAttrs (old: { pname = "libgpl"; meta = old.meta // { license = lib.licenses.gpl3Only; }; });

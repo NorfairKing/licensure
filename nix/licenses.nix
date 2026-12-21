@@ -1,37 +1,226 @@
 # The one builder to call: what we do with what is distributed and for whom,
 # what is ours, and what licensure cannot know about each part, in one place.
-# It builds licenses.json, fulfilling the obligations.json that its first
-# stage writes.
+# It builds licenses.json, for a licenses page to read, fulfilling the
+# obligations.json that its first stage writes, which it keeps as its
+# obligations for whoever reviews why each part owes what it owes.
+#
+# licensure is a tool, not legal advice, so have what it finds reviewed by
+# someone who can give legal advice.
+# It holds us to what we do, and not to what others did:
+# - what we make or give, with everything compiled or loaded into it, must be
+#   allowed by the licenses of all of it;
+# - every copy we hand on, of our own or of others, must come with what its
+#   license asks of whoever hands it on, such as its notice, its source or
+#   what was changed in it;
+# - what others made and we do not give ourselves, such as a PostgreSQL that
+#   our program runs, they combined as they did, so whether they may is
+#   theirs to answer.
+#
+# Each act is checked as though it were all we distribute.
+# The build fails on anything licensure cannot tell, saying what to declare,
+# on any part that states no license or whose licenses do not permit what we
+# do with it, and on any obligation that cannot be met for an audience.
+# Each stage reports every problem it finds at once, including any
+# declaration that no longer changes anything, and the second stage checks
+# what fulfils the obligations only once the first passes.
+#
+# A pass depends on what licensure cannot see:
+# - the to of each act names everyone it gives to, because licensure cannot
+#   see who downloads what we push or publish;
+# - what we distribute carries licenses.json and the sources it names, which
+#   come along with the Nix closure that refers to it, and not with a binary,
+#   download or image copied out of it, so a license that asks for its source
+#   to come along, as the GPL 2's §3(a) does, is not met by such a copy;
+# - what nixpkgs builds a part from, its src, its patches and any other file
+#   its derivation names as a path, is all of its source, because nixpkgs
+#   bootstraps itself from source;
+# - what an act runs offers everyone who uses it over a network its licenses
+#   page and the sources it names, such as through a link the service shows,
+#   without which the AGPL's §13 is not met;
+# - a library a program loads can be replaced, as the LGPL asks, because
+#   nixpkgs installs it as a file of its own, which LD_LIBRARY_PATH or a
+#   rebuild replaces, though not for a setuid program, which ignores
+#   LD_LIBRARY_PATH, and the LGPL 2.0, unlike 2.1 and 3, names no shared
+#   library mechanism;
+# - every declaration is true of what it is about.
+#
+# licensure does not check:
+# - what licenses say of patents beyond what they ask of a distributor, such
+#   as the patent termination of Apache 2.0's §3, MPL 2.0's §5.2 or Artistic
+#   2.0's §14;
+# - that a license grants no trademark, as Apache 2.0's §6 or MPL 2.0's §2.3
+#   say, which leaves trademark law to apply;
+# - what a licensor may ask later, such as CC-BY 4.0's §3(a)(3), which asks
+#   that an attribution be removed where the licensor asks;
+# - terms a notice adds to its license, such as additional terms under §7 of
+#   the GPL 3, beyond showing that notice;
+# - what the build of a program of others compiles into it besides what it
+#   links against, such as GHC's boot libraries or its compiler's runtime,
+#   which it does check of what is ours and of what an act gives;
+# - whether the authors of a program of others may combine it with what it
+#   compiles in or loads, nor, where its license asks for the source of all
+#   of it, the source of what it compiles in under a license that does not;
+# - that those an act runs something for use all of it over a network,
+#   unless a part's entry says they never interact with it;
+# - that a package an act only runs holds no code of others under a network
+#   clause, including what a build tool puts into it unseen;
+# - that what NixOS makes of its modules holds no code of others: licensure
+#   takes what fetches nothing and says no license to be NixOS's own.
+# It takes the licenses nixpkgs or an entry gives a part to be all of them,
+# so code that carries a notice its license names nowhere, such as MPL 2.0's
+# Exhibit B, is held to that license only once an entry says so.
 { obligations, fulfil, entries }:
 {
   # What we do with what is distributed, and for whom, by a name of our
-  # choosing, as the acts of the first stage, but that the parts of each are
-  # its own entries, written as those in parts are.
+  # choosing.
+  # An act hands on the runtime closure of the packages in its gives, or runs
+  # what its runs names as a service, to every audience in its to, of which
+  # there must be at least one.
+  # Its runs takes nixos, NixOS systems as nixpkgs.lib.nixosSystem returns
+  # them, walked from what their configuration runs and from what NixOS makes
+  # of its modules, and packages, which run besides them or which licensure
+  # cannot find in them.
+  # A service owes those it is run for only what licenses ask of use over a
+  # network, as the AGPL's §13 and the EUPL do.
+  # Each act is walked from what it gives or runs and its own extraRoots
+  # alone.
+  # Its extraRoots names packages whose store paths end up in its runtime
+  # closure only by being spliced in, such as into a script, which no
+  # metadata leads to, and one with no output in that closure fails, because
+  # it changes nothing.
+  # A tool spliced in that way has no record of its changes, so licensure
+  # fails on it until it is in the extraRoots of the act that gives it, or in
+  # the runs.packages of the act that runs it.
+  # A library spliced in for a program to load with dlopen is taken to be
+  # shipped alone, as nothing that links names it, so its entry is to say its
+  # use is dynamic, for its license to be combined with ours.
+  # Its parts says what holds of a part in this act alone, as the parts
+  # argument does, each key replacing that key of the entry there.
+  # That is for what is true of one act and false of another, such as a use
+  # of none for a tool that only the build of what this act gives runs, where
+  # another act hands the tool on.
+  # An entry, or a key of it, that changes nothing for its act fails.
+  # Where acts say differently what one entry of a licenses page shows of a
+  # part, such as its licenses or its notice, the build fails, because that
+  # entry could not show both.
   acts
   # Those an act gives what it gives to, by a name of our choosing, each with
-  # what else it receives and how it uses what it is given.
+  # what else it receives and how it uses what it is given:
+  # - ourSource: whether it receives the source of what is ours, which lets
+  #   what is compiled in with it be relinked and the whole be offered under a
+  #   license that asks for that;
+  # - advertising: whether we advertise what is distributed to it;
+  # - userProduct: whether it receives what is distributed in a consumer
+  #   device, as the GPL 3 calls a User Product;
+  # - commercial: whether we charge it for what is distributed, or use that in
+  #   commerce towards it, which some licenses, such as the Artistic licenses,
+  #   permit only under conditions.
+  # Each must say advertising and userProduct, because they change what
+  # licenses ask and nothing can tell them.
+  # Every audience must be in the to of some act.
 , audiences
-  # What is ours: packages we build, as a list of names or a predicate on
-  # them, packages whose whole copyright we hold, each with how we know, and
-  # store paths in the runtime closure that are files of our own.
+  # What is ours:
+  # - packages: the packages we build, as a list of names or a predicate on
+  #   them, so that what they are built with and compile in is ours to account
+  #   for;
+  # - copyrightHeld: packages whose whole copyright we hold, each with how we
+  #   know, so that their own licenses do not bind us;
+  # - paths: files of our own in the runtime closure that no package outputs.
 , ours ? { }
-  # How we meet what no licenses page can, and what licenses licensure does
-  # not know ask.
+  # How we meet what licenses ask that no licenses page can, and what licenses
+  # licensure does not know ask.
+  # Its declared says how we meet each such obligation, by a name the build
+  # gives as policy.declared.<name> where it needs it, and which
+  # declarationName in Licensure.License.Obligation documents.
+  # Relinking is met by an audience receiving our source too, and permitting
+  # modification, reverse engineering and redistribution of our source by our
+  # own licenses permitting everything.
+  # Its licenseTerms says, by name, what a license licensure does not know
+  # asks, as asks, a notice or nothing, with a reason, which also says that
+  # license restricts nothing further.
+  # A license that neither knows permits nothing, such as one nixpkgs calls
+  # unfree, so a part under it is refused, and what is ours under it is
+  # offered under no license.
+  # A license with an exception that the exception's text is not about, such
+  # as "MIT WITH GCC-exception-3.1", is one licensure does not know.
 , policy ? { }
   # What licensure cannot know, or knows wrong, about each part, by its name.
+  # Each key replaces what licensure knows of that, and leaves the rest.
+  # Every declaration but a notice says why in its reason, for whoever reads
+  # obligations.json.
+  # - versions and onlyOutputs: the versions and outputs the entry is about,
+  #   where not all; it applies only where no other output of the part is in
+  #   the runtime closure.
+  # - licenses: the licenses it is used under, where nixpkgs is wrong, as
+  #   are.
+  # - choice: which choice its licenses leave it is used under, where
+  #   licensure would take another, as are.
+  # - notice: which license files at the root of its source make its notice,
+  #   as files, where there is a choice, and which are about nothing
+  #   distributed, as excludedFiles; a file below the root counts only where
+  #   files names it; or its notice outright, as text, where its source holds
+  #   none.
+  # - sources: its source as paths, where that is not what nixpkgs builds it
+  #   from, which is needed where its build edits its source in a way no diff
+  #   can show, such as a binary file, and for an extra part whose source is
+  #   owed.
+  # - vendored: what code of other projects it holds, as code, and how that
+  #   was found; each code says where its notice is, as noticeFiles,
+  #   licenseFiles, spdxTexts, texts or inPartLicenseFiles, and may give its
+  #   files, by path, so that it counts as modified only where they were
+  #   changed rather than wherever the part was.
+  # - cSources: whose each foreign file is that a Haskell package or a crate
+  #   compiles or includes, by path: own, vendored, with the keys of the code
+  #   of vendored, or unused; licensure finds those files from the cabal file
+  #   of the directory a Haskell package's build builds, and takes these to be
+  #   all it compiles where that holds none it can parse.
+  # - obligations: that a notice, source or networkSource it is taken to owe
+  #   is not owed, as false; networkSource says those an act runs it for never
+  #   interact with it over a network, though its licenses must still permit
+  #   running it.
+  # - use: how it is used, as is, where the walk and the dynamic loader cannot
+  #   tell: static, dynamic, shipped or none.
+  #   none is refused for a part whose outputs are in the runtime closure, as
+  #   a copy of it is handed on or run all the same.
+  #   A crate that only build scripts depend on and whose source holds
+  #   foreign files needs one, because only the build script knows whether it
+  #   compiles them in.
+  # - form: in which form it is in what is distributed, as is, where what its
+  #   outputs hold does not tell: source, object or both.
+  # - opaque: how the dependencies it vendors where no walk can see are
+  #   accounted for, such as those of a Rust package that does not vendor its
+  #   crates in a directory.
+  # A path inside a source may be neither absolute nor go up with .., and
+  # among the files of vendored code or of cSources, one ending in a slash
+  # covers everything under it.
 , parts ? { }
-  # Parts no walk finds, such as a web asset fetched with fetchurl, by name.
+  # Parts no walk finds, such as a web asset fetched with fetchurl, by name,
+  # each with its version, licenses and use, and its form, obligations,
+  # notice and sources as parts takes them, because no entry in parts or in
+  # an act may say anything of it.
+  # Every act holds every extra part, used as its use says: static, dynamic,
+  # shipped, embedded, for what is compiled in, or served, for what is
+  # compiled in and sent to those an act runs it for, such as a web asset
+  # their browsers run.
+  # One that is shipped, embedded or served is taken to be in both forms.
+  # An act that runs a service gives those it is for copies of what it serves
+  # them, but not of what is embedded.
+  # A store path named for one, by its name and version, is taken to be it.
 , extraParts ? { }
   # Libraries that are needed from outside the search path of the dynamic
   # loader, because the system provides them, by soname, each with why.
 , systemLibraries ? { }
   # What licensure knows about parts many users distribute, in the form of
-  # the two stages. [ref:Known]
+  # the two stages, which only a check of licensure itself replaces.
+  # [ref:Known]
 , known ? import ./known.nix
   # The date by which every change made to a part before it was built was
   # made, as YYYY-MM-DD or as a flake's lastModifiedDate, where some of their
   # licenses ask for it; by default that of the revision of nixpkgs, where its
   # flake records it.
+  # Give it where nixpkgs is imported some other way, or where we change
+  # parts ourselves.
+  # It is never the time of the build, which would make it irreproducible.
 , modificationDate ? null
 }:
 let

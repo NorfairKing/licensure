@@ -59,7 +59,7 @@ instance Validity Licenses
 
 -- [check:tag LicensesFormat] This is the format other programs read, so a
 -- change to it is a breaking change for them: keep the golden files under
--- test_resources/licenses and the README in step.
+-- test_resources/licenses in step.
 instance HasCodec Licenses where
   codec = licensesCodec
 
@@ -168,16 +168,28 @@ partCodec =
 -- | What the licenses of a part ask about the changes made to it before it
 -- was built.
 -- Each field is present only where one of them asks for it.
--- That this is present at all is the notice that the part was modified.
+-- That this is present at all is the notice that the part was modified, so it
+-- is empty where its licenses ask only that a modified copy be marked as such,
+-- as the licenses of zlib, libpng 2.0, bzip2, Info-ZIP and CC-BY 4.0 do.
 data Changes = Changes
-  { changesDate :: !(Maybe ChangesDate),
-    -- | The files that were changed, by their path inside its source.
+  { -- | Asked for by licenses such as the GPL, the LGPL, the EUPL and the
+    -- Artistic License 1.0.
+    changesDate :: !(Maybe ChangesDate),
+    -- | The files that were changed, by their path inside its source, or, for
+    -- a script edited after it was built, inside the output that holds it.
+    -- Asked for by licenses such as version 2 of the GPL and the LGPL, and
+    -- Apache 2.0.
     changesFiles :: !(Maybe [Text]),
     -- | How they were changed, as a unified diff of each of them, with the
     -- hashes of the store paths in it replaced by e's.
+    -- Asked for by licenses such as the Artistic licenses.
     changesDiff :: !(Maybe Text),
     -- | A brief summary of the changes, from the names of the patches applied
-    -- and the files that were edited without a patch.
+    -- and the files that were edited without a patch, or every file changed
+    -- where its own patch phase replaces stdenv's, which can edit files
+    -- between applying patches.
+    -- Asked for by licenses such as the PSF license and Henry Spencer's later
+    -- one.
     changesSummary :: !(Maybe Text)
   }
   deriving (Show, Eq, Generic)
