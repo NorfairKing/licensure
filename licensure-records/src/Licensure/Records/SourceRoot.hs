@@ -36,7 +36,7 @@ sourceSubdir unpacked built = do
 -- source.
 sourceTop :: Text -> Text -> Path Abs Dir -> Path Abs Dir
 sourceTop unpacked built root = case innerComponents unpacked built of
-  Just inner | ".." `notElem` inner -> foldr (const parent) root inner
+  Just inner | ".." `notElem` inner -> foldl' (\dir _ -> parent dir) root inner
   _ -> root
 
 -- | The components of the build's sourceRoot below the directory unpacking

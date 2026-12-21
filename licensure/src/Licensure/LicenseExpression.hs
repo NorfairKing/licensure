@@ -90,7 +90,7 @@ alternatives = \case
 -- An empty list of expressions leaves a single choice: that of no leaves at
 -- all.
 alternativesOfAll :: [Expression a] -> NonEmpty [a]
-alternativesOfAll = foldr (combine . alternatives) ([] :| [])
+alternativesOfAll = foldl' (\choices expression -> combine choices (alternatives expression)) ([] :| [])
 
 combine :: NonEmpty [a] -> NonEmpty [a] -> NonEmpty [a]
 combine lefts rights = do

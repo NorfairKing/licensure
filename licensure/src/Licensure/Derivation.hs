@@ -21,8 +21,10 @@ import qualified Data.Aeson.Key as Key
 import qualified Data.Aeson.KeyMap as KeyMap
 import Data.Bifunctor (first)
 import Data.Char (isAlpha, isAlphaNum)
+import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -46,7 +48,7 @@ parseTerm text = case term text of
 -- | A term at the start of a text, and what follows it.
 term :: Text -> Maybe (Term, Text)
 term text = case Text.uncons text of
-  Just ('"', rest) -> stringFrom [] rest
+  Just ('"', rest) -> stringFrom rest
   Just ('[', rest) -> first TermList <$> itemsUntil ']' rest
   Just ('(', rest) -> first TermTuple <$> itemsUntil ')' rest
   Just (initial, _)
@@ -72,13 +74,17 @@ itemsUntil close text =
         Just (character, rest) | character == close -> Just ([], rest)
         _ -> more text
 
--- | The rest of a string after its opening quote, with its escapes undone,
--- given the pieces of it read so far, last first.
-stringFrom :: [Text] -> Text -> Maybe (Term, Text)
-stringFrom pieces text =
+-- | The rest of a string after its opening quote, with its escapes undone.
+stringFrom :: Text -> Maybe (Term, Text)
+stringFrom text = first (TermString . Text.concat) <$> stringPieces text
+
+-- | The pieces of the rest of a string after its opening quote, with its
+-- escapes undone, in order.
+stringPieces :: Text -> Maybe ([Text], Text)
+stringPieces text =
   let (chunk, rest) = Text.break (\character -> character == '"' || character == '\\') text
    in case Text.uncons rest of
-        Just ('"', after) -> Just (TermString (Text.concat (reverse (chunk : pieces))), after)
+        Just ('"', after) -> Just ([chunk], after)
         Just ('\\', escaped) -> case Text.uncons escaped of
           Just (character, after) ->
             let unescaped = case character of
@@ -86,7 +92,7 @@ stringFrom pieces text =
                   't' -> "\t"
                   'r' -> "\r"
                   _ -> Text.singleton character
-             in stringFrom (unescaped : chunk : pieces) after
+             in first ([chunk, unescaped] ++) <$> stringPieces after
           Nothing -> Nothing
         _ -> Nothing
 
@@ -124,9 +130,9 @@ data Derivation = Derivation
 unpackingOf :: [Text] -> [(Text, Text)] -> Unpacking
 unpackingOf arguments environment =
   let variables = Map.fromList environment
-      genericBuilder = case reverse arguments of
-        script : _ -> "-default-builder.sh" `Text.isSuffixOf` script
-        [] -> False
+      genericBuilder = case NE.nonEmpty arguments of
+        Just nonEmptyArguments -> "-default-builder.sh" `Text.isSuffixOf` NE.last nonEmptyArguments
+        Nothing -> False
       structured :: Maybe JSON.Object
       structured = Map.lookup "__json" variables >>= JSON.decodeStrict . TE.encodeUtf8
       valueIsSet :: JSON.Value -> Bool
@@ -198,7 +204,7 @@ derivationFrom =
 -- such derivations, but not through a package.
 generatedOutputs :: Map StorePath Derivation -> [StorePath] -> [StorePath]
 generatedOutputs derivations roots =
-  let go :: Set.Set StorePath -> [StorePath] -> [StorePath]
+  let go :: Set StorePath -> [StorePath] -> [StorePath]
       go seen = \case
         [] -> []
         path : rest

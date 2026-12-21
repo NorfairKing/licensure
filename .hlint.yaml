@@ -1,7 +1,14 @@
 # Includes every rule from
 # https://github.com/NorfairKing/haskell-dangerous-functions/
+# and every rule of NixCI's .hlint.yaml that is not about NixCI's own modules
+# or about libraries that licensure does not use, such as persistent.
 - group: { name: future, enabled: true }
 - group: { name: use-th-quotes, enabled: true }
+# Prefer 'Map' over 'Map.Map', by importing the module a second time as
+# 'import Data.Map.Strict (Map)' alongside the qualified import.
+# The patched hlint of flake.nix makes this a suggestion, so it is stated here
+# as a warning rather than left to its default.
+- warn: { name: "Redundant module qualifier" }
 
 - ignore:
     name: "Use newtype instead of data"
@@ -53,6 +60,24 @@
     name: "Avoid lambda"
 - ignore:
     name: "Avoid lambda using `infix`"
+- ignore:
+    name: "Use on once"
+- ignore:
+    name: "Fuse on/on"
+- ignore:
+    name: "Avoid NonEmpty.unzip"
+# A law test has to write the law out, so these fire on exactly the assertion
+# they are meant to catch elsewhere.
+# Scoped to test modules, so that a redundant mempty in library code is still
+# reported.
+- ignore:
+    name: "Monoid law, left identity"
+    within:
+      - '**.*Spec'
+- ignore:
+    name: "Monoid law, right identity"
+    within:
+      - '**.*Spec'
 
 - modules:
     - name: Data.ByteString.Char8
@@ -64,18 +89,56 @@
     - name: Control.Lens
       within: []
       message: "Avoid lenses; they aren't used in this codebase."
+    - name: Data.Map
+      within: []
+      message: "Use Data.Map.Strict, or Data.Map.Lazy where the laziness is the point."
+    - name: Control.Monad.Logger
+      within: []
+      message: "Use Control.Monad.Logger.CallStack instead."
+    - name: Control.Monad.Logger.CallStack
+      importStyle: unqualified
+    - name: Data.Int
+      importStyle: unqualified
+    - name: Data.Word
+      importStyle: unqualified
     - name: Data.Text
       as:
+        - Text
+        - Strict
+      importStyle: explicitOrQualified
+    - name: Data.Text.Lazy
+      as:
+        - LT
+        - Lazy
+      importStyle: explicitOrQualified
+    - name: Data.Text.Lazy.Builder
+      as:
+        - LTB
+        - Builder
         - Text
       importStyle: explicitOrQualified
     - name: Data.ByteString
       as:
         - SB
         - ByteString
+        - Strict
       importStyle: explicitOrQualified
     - name: Data.ByteString.Lazy
       as:
         - LB
+        - Lazy
+      importStyle: explicitOrQualified
+    - name: Data.ByteString.Builder
+      as:
+        - BB
+        - Builder
+        - ByteString
+      importStyle: explicitOrQualified
+    - name: Data.Binary.Builder
+      as:
+        - BB
+        - Builder
+        - Binary
       importStyle: explicitOrQualified
     - name: Data.Map.Strict
       as: [Map]
@@ -83,11 +146,37 @@
     - name: Data.Set
       as: [Set]
       importStyle: explicitOrQualified
+    - name: Data.Vector
+      as: [Vector]
+      importStyle: explicitOrQualified
     - name: Data.List.NonEmpty
       as: [NE, NonEmpty]
       importStyle: explicitOrQualified
+    - name: Data.UUID
+      as: [UUID, Untyped]
+      importStyle: explicitOrQualified
+    - name: Data.UUID.V4
+      as: [UUID]
+      importStyle: qualified
+    - name: Data.UUID.Typed
+      as: [Typed]
+      importStyle: explicitOrQualified
+    - name: Data.Conduit.Combinators
+      as: [C]
+      importStyle: qualified
     - name: Data.Aeson
       as: [JSON]
+    - name: Data.Aeson.Types
+      as: [JSON]
+    - name: Data.Aeson.Encode.Pretty
+      as: [JSON]
+    - name: Network.HTTP.Client
+      as: [HTTP]
+    - name: Network.HTTP.Types
+      as: [HTTP]
+    - name: Network.Wai.Handler.Warp
+      as: [Warp]
+      importStyle: explicitOrQualified
 
 # Note: every entry here needs a 'within', otherwise it does nothing.
 # hlint takes a name that comes in with the implicit Prelude import to be
@@ -141,23 +230,62 @@
     - name: Data.Text.last
       message: "Partial function. Use 'Text.unsnoc' instead."
       within: []
-    - name: Prelude.minimum
-      message: "Partial function. Use 'Foldable1.minimum' with 'NonEmpty' instead."
-      within: []
-    - name: Prelude.maximum
-      message: "Partial function. Use 'Foldable1.maximum' with 'NonEmpty' instead."
-      within: []
-    - name: minimumBy
-      message: "Partial function. Use pattern matching instead."
-      within: []
-    - name: maximumBy
-      message: "Partial function. Use pattern matching instead."
-      within: []
-    - name: foldl1
+    # Partial on empty input.
+    # Banned per module because a bare name would also ban the total functions
+    # of the same name in Data.Foldable1, which are what to use on a NonEmpty.
+    - name: [Prelude.maximum, Prelude.minimum, Prelude.foldr1, Prelude.foldl1]
       message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
       within: []
-    - name: foldr1
+    - name: [Data.Foldable.maximum, Data.Foldable.minimum, Data.Foldable.maximumBy, Data.Foldable.minimumBy, Data.Foldable.foldr1, Data.Foldable.foldl1]
       message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [Data.List.maximum, Data.List.minimum, Data.List.maximumBy, Data.List.minimumBy, Data.List.foldr1, Data.List.foldl1, "Data.List.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [GHC.List.maximum, GHC.List.minimum, GHC.List.foldr1, GHC.List.foldl1, "GHC.List.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [GHC.OldList.maximum, GHC.OldList.minimum, GHC.OldList.maximumBy, GHC.OldList.minimumBy, GHC.OldList.foldr1, GHC.OldList.foldl1, "GHC.OldList.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [Data.Text.maximum, Data.Text.minimum, Data.Text.foldr1, Data.Text.foldl1, "Data.Text.foldl1'"]
+      message: "Partial function. Fails on empty text."
+      within: []
+    - name: [Data.Text.Lazy.maximum, Data.Text.Lazy.minimum, Data.Text.Lazy.foldr1, Data.Text.Lazy.foldl1, "Data.Text.Lazy.foldl1'"]
+      message: "Partial function. Fails on empty text."
+      within: []
+    - name: [Data.ByteString.maximum, Data.ByteString.minimum, Data.ByteString.foldr1, "Data.ByteString.foldr1'", Data.ByteString.foldl1, "Data.ByteString.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Char8.maximum, Data.ByteString.Char8.minimum, Data.ByteString.Char8.foldr1, "Data.ByteString.Char8.foldr1'", Data.ByteString.Char8.foldl1, "Data.ByteString.Char8.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Lazy.maximum, Data.ByteString.Lazy.minimum, Data.ByteString.Lazy.foldr1, "Data.ByteString.Lazy.foldr1'", Data.ByteString.Lazy.foldl1, "Data.ByteString.Lazy.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Lazy.Char8.maximum, Data.ByteString.Lazy.Char8.minimum, Data.ByteString.Lazy.Char8.foldr1, "Data.ByteString.Lazy.Char8.foldr1'", Data.ByteString.Lazy.Char8.foldl1, "Data.ByteString.Lazy.Char8.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Short.foldr1, "Data.ByteString.Short.foldr1'", Data.ByteString.Short.foldl1, "Data.ByteString.Short.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.Vector.maximum, Data.Vector.minimum, Data.Vector.maximumBy, Data.Vector.minimumBy, Data.Vector.maximumOn, Data.Vector.minimumOn, Data.Vector.maxIndex, Data.Vector.minIndex, Data.Vector.maxIndexBy, Data.Vector.minIndexBy, Data.Vector.foldr1, "Data.Vector.foldr1'", Data.Vector.foldl1, "Data.Vector.foldl1'", Data.Vector.fold1M, "Data.Vector.fold1M'", Data.Vector.fold1M_, "Data.Vector.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Unboxed.maximum, Data.Vector.Unboxed.minimum, Data.Vector.Unboxed.maximumBy, Data.Vector.Unboxed.minimumBy, Data.Vector.Unboxed.maximumOn, Data.Vector.Unboxed.minimumOn, Data.Vector.Unboxed.maxIndex, Data.Vector.Unboxed.minIndex, Data.Vector.Unboxed.maxIndexBy, Data.Vector.Unboxed.minIndexBy, Data.Vector.Unboxed.foldr1, "Data.Vector.Unboxed.foldr1'", Data.Vector.Unboxed.foldl1, "Data.Vector.Unboxed.foldl1'", Data.Vector.Unboxed.fold1M, "Data.Vector.Unboxed.fold1M'", Data.Vector.Unboxed.fold1M_, "Data.Vector.Unboxed.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Storable.maximum, Data.Vector.Storable.minimum, Data.Vector.Storable.maximumBy, Data.Vector.Storable.minimumBy, Data.Vector.Storable.maximumOn, Data.Vector.Storable.minimumOn, Data.Vector.Storable.maxIndex, Data.Vector.Storable.minIndex, Data.Vector.Storable.maxIndexBy, Data.Vector.Storable.minIndexBy, Data.Vector.Storable.foldr1, "Data.Vector.Storable.foldr1'", Data.Vector.Storable.foldl1, "Data.Vector.Storable.foldl1'", Data.Vector.Storable.fold1M, "Data.Vector.Storable.fold1M'", Data.Vector.Storable.fold1M_, "Data.Vector.Storable.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Generic.maximum, Data.Vector.Generic.minimum, Data.Vector.Generic.maximumBy, Data.Vector.Generic.minimumBy, Data.Vector.Generic.maximumOn, Data.Vector.Generic.minimumOn, Data.Vector.Generic.maxIndex, Data.Vector.Generic.minIndex, Data.Vector.Generic.maxIndexBy, Data.Vector.Generic.minIndexBy, Data.Vector.Generic.foldr1, "Data.Vector.Generic.foldr1'", Data.Vector.Generic.foldl1, "Data.Vector.Generic.foldl1'", Data.Vector.Generic.fold1M, "Data.Vector.Generic.fold1M'", Data.Vector.Generic.fold1M_, "Data.Vector.Generic.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Strict.maximum, Data.Vector.Strict.minimum, Data.Vector.Strict.maximumBy, Data.Vector.Strict.minimumBy, Data.Vector.Strict.maximumOn, Data.Vector.Strict.minimumOn, Data.Vector.Strict.maxIndex, Data.Vector.Strict.minIndex, Data.Vector.Strict.maxIndexBy, Data.Vector.Strict.minIndexBy, Data.Vector.Strict.foldr1, "Data.Vector.Strict.foldr1'", Data.Vector.Strict.foldl1, "Data.Vector.Strict.foldl1'", Data.Vector.Strict.fold1M, "Data.Vector.Strict.fold1M'", Data.Vector.Strict.fold1M_, "Data.Vector.Strict.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Primitive.maximum, Data.Vector.Primitive.minimum, Data.Vector.Primitive.maximumBy, Data.Vector.Primitive.minimumBy, Data.Vector.Primitive.maximumOn, Data.Vector.Primitive.minimumOn, Data.Vector.Primitive.maxIndex, Data.Vector.Primitive.minIndex, Data.Vector.Primitive.maxIndexBy, Data.Vector.Primitive.minIndexBy, Data.Vector.Primitive.foldr1, "Data.Vector.Primitive.foldr1'", Data.Vector.Primitive.foldl1, "Data.Vector.Primitive.foldl1'", Data.Vector.Primitive.fold1M, "Data.Vector.Primitive.fold1M'", Data.Vector.Primitive.fold1M_, "Data.Vector.Primitive.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
       within: []
     - name: scanl1
       message: "Partial function. Use pattern matching instead."
@@ -281,7 +409,7 @@
       message: "Confusing. Use an explicit case-match on the 'Either' instead."
       within: []
     - name: nub
-      message: "O(n^2). Use a 'Set' instead."
+      message: "O(n^2). Use 'nubOrd' from Data.Containers.ListUtils or a 'Set' instead."
       within: []
     - name: "return"
       message: "Deprecated. Use 'pure' instead."
@@ -333,12 +461,6 @@
       within: []
     - name: Data.List.genericLength
       message: "Polymorphic result type that can silently overflow."
-      within: []
-    - name: Data.Text.maximum
-      message: "Partial function. Fails on empty text."
-      within: []
-    - name: Data.Text.minimum
-      message: "Partial function. Fails on empty text."
       within: []
     - name: GHC.Enum.fromEnum
       message: "Does not do what you think it does."
@@ -475,6 +597,78 @@
     - name: fromInteger
       message: "Polymorphic conversion can silently overflow or truncate. Use a monomorphic conversion."
       within: []
+
+    # The rest of NixCI's.
+    - name: foldr
+      message: "foldr is rarely what you want; use foldl' (or Data.List.find / maximum). For a genuine right-to-left fold, use the strict Data.Foldable.foldr'."
+      within: []
+    - name: reverse
+      message: "Reversing to reach the end of a list means 'last'; say that instead. Reversing an accumulator is fine when nothing reads it before it is finished, and wants a 'Seq' when something does. If reverse is the right function here after all, add an exception to this rule and say why."
+      within: []
+    - name: async
+      message: "Unsupervised: the spawned thread can outlive its parent and leak, and its exceptions are silently dropped unless waited on. Use 'concurrently', 'race', or 'withAsync' instead."
+      within: []
+    - name: atomicModifyIORef
+      message: "Lazy; causes space leaks. Use 'atomicModifyIORef'' instead."
+      within: []
+    - name: [logDebugN, logInfoN, logWarnN, logErrorN]
+      message: "Use the functions of Control.Monad.Logger.CallStack instead."
+      within: []
+    - name: [traceId, traceWith, traceShowWith, traceStack, traceIO, putTraceMsg]
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: "Data.IntMap.!"
+      message: "Partial. Use 'IntMap.lookup' or 'IntMap.findWithDefault' instead."
+      within: []
+    - name: "Data.IntMap.Strict.!"
+      message: "Partial. Use 'IntMap.lookup' or 'IntMap.findWithDefault' instead."
+      within: []
+    - name: [Data.Map.findMin, Data.Map.Strict.findMin]
+      message: "Partial. Use 'Map.lookupMin' instead."
+      within: []
+    - name: [Data.Map.findMax, Data.Map.Strict.findMax]
+      message: "Partial. Use 'Map.lookupMax' instead."
+      within: []
+    - name: Data.Set.findMin
+      message: "Partial. Use 'Set.lookupMin' instead."
+      within: []
+    - name: Data.Set.findMax
+      message: "Partial. Use 'Set.lookupMax' instead."
+      within: []
+    - name: ["Data.Vector.!", Data.Vector.head, Data.Vector.last]
+      message: "Partial. Use 'Vector.!?' or pattern matching instead."
+      within: []
+    - name: [Data.Vector.unsafeIndex, unsafeShiftL, unsafeShiftR]
+      message: "Unsafe; no bounds check."
+      within: []
+    - name: Data.Text.Lazy.IO.hGetContents
+      message: "Lazy IO. Use strict 'Data.Text.IO.hGetContents' instead."
+      within: []
+    - name: System.Environment.getEnv
+      message: "Throws if the variable is unset. Use 'lookupEnv' instead."
+      within: []
+    - name: System.Exit.exitSuccess
+      message: "Abrupt termination. Restrict to executable entry points."
+      within: []
+    - name: "Prelude.^"
+      message: "Partial on a negative exponent."
+      within: []
+
+# Ad-hoc polymorphic functions that must carry a visible type application, so a
+# silent change to the inferred type cannot change behaviour unnoticed.
+# 'typeApplications' needs the patched hlint of flake.nix.
+- functions:
+    - name: show
+      typeApplications: required
+- functions:
+    - name: ppShow
+      typeApplications: required
+# Only require the type application in library code; tests may use bare 'show'.
+- ignore:
+    name: "Use visible type application"
+    within:
+      - '**.*Spec'
+      - '**.*TestUtils'
 
 - extensions:
     - name: DeriveAnyClass

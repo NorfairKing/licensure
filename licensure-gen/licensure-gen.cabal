@@ -305,6 +305,7 @@ source-repository head
 library
   exposed-modules:
       Licensure.E2ECheck
+      Licensure.E2EEnvironment
       Licensure.E2EGolden
       Licensure.E2EKnown
       Licensure.Gen
@@ -375,6 +376,7 @@ test-suite licensure-test
       Licensure.CargoSpec
       Licensure.ChangesSpec
       Licensure.DerivationSpec
+      Licensure.E2EEnvironmentSpec
       Licensure.FulfilmentsSpec
       Licensure.FulfilSpec
       Licensure.GhcSpec

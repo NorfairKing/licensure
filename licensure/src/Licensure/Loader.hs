@@ -22,10 +22,10 @@ where
 
 import Control.Applicative ((<|>))
 import Data.Containers.ListUtils (nubOrd)
-import Data.Foldable (toList)
+import Data.Foldable (asum, toList)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Sequence (Seq)
+import Data.Sequence (Seq (..))
 import qualified Data.Sequence as Seq
 import Data.Set (Set)
 import qualified Data.Set as Set
@@ -209,7 +209,7 @@ traceObject inputs current object state =
         | "/" `Text.isInfixOf` needed = resolve needed
         | otherwise =
             ((\loaded -> (loaded, loaded)) <$> Map.lookup needed names)
-              <|> foldr (\dir later -> loadable (Text.intercalate "/" [dir, needed]) <|> later) Nothing (Text.splitOn ":" search)
+              <|> asum (map (\dir -> loadable (Text.intercalate "/" [dir, needed])) (Text.splitOn ":" search))
       missing :: Text -> LoadProblem -> TraceState -> TraceState
       missing name problem =
         if Set.member name (loaderInputsSystemLibraries inputs)
@@ -249,10 +249,12 @@ fileNameOf = snd . Text.breakOnEnd "/"
 -- empty and . parts that writing it can leave.
 withoutDotDots :: Text -> Text
 withoutDotDots path =
-  let collapse :: [Text] -> Text -> [Text]
+  let collapse :: Seq Text -> Text -> Seq Text
       collapse kept = \case
-        ".." -> drop 1 kept
+        ".." -> case kept of
+          Empty -> kept
+          rest :|> _ -> rest
         "." -> kept
         "" -> kept
-        part -> part : kept
-   in Text.concat ["/", Text.intercalate "/" (reverse (foldl' collapse [] (Text.splitOn "/" path)))]
+        part -> kept :|> part
+   in Text.concat ["/", Text.intercalate "/" (toList (foldl' collapse Seq.empty (Text.splitOn "/" path)))]

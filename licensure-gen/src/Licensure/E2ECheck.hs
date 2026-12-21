@@ -16,27 +16,29 @@ import qualified Data.Aeson.Types as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust)
+import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Data.Time.Calendar (fromGregorian)
 import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
+import Licensure.E2EEnvironment (requireEnv)
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Obligations
 import Licensure.Records (ChangedFile (..), ContentsChange (..), Executable (..), ModeChange (..), Record (..), readRecord)
 import qualified Licensure.Records.Store as Store
 import Path
 import Path.IO (doesFileExist, getSymlinkTarget, listDirRecurRel, resolveDir')
-import System.Environment (getEnv)
 import Test.Syd
 
 runE2ECheck :: IO ()
 runE2ECheck = do
-  resultsDir <- getEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
-  goldenDir <- getEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
-  modificationDate <- getEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
+  resultsDir <- requireEnv "LICENSURE_E2E_RESULTS" >>= resolveDir'
+  goldenDir <- requireEnv "LICENSURE_E2E_GOLDEN" >>= resolveDir'
+  modificationDate <- requireEnv "LICENSURE_E2E_MODIFICATION_DATE" >>= iso8601ParseM
   sydTest (spec resultsDir goldenDir (ChangesDate modificationDate))
 
 spec :: Path Abs Dir -> Path Abs Dir -> ChangesDate -> Spec
@@ -109,7 +111,7 @@ spec resultsDir goldenDir modificationDate = do
 
   it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
     records <- readResult (resultsDir </> [relfile|walk/records.json|])
-    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map.Map Text.Text Int)
+    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map Text Int)
 
   it "lists the crates compiled into a Rust program of others that a wrapper script runs" $ do
     parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
@@ -429,7 +431,7 @@ spec resultsDir goldenDir modificationDate = do
 
   it "fetches no dependency of a package again for the derivations it makes of that package" $ do
     fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
-    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
+    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map Text Bool)
 
   it "links each source, in both stages, to an unpacking of it that every call over it shares" $ do
     -- Each result links to the entry of the source in the sources of a call,
@@ -442,10 +444,10 @@ spec resultsDir goldenDir modificationDate = do
 
   it "has every call over an output depend on the one scan of it that every call shares" $ do
     shared <- readResult (resultsDir </> [relfile|shared-scans/shared.json|])
-    shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map.Map Text.Text Bool)
+    shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map Text Bool)
 
   it "scans only those store paths of the runtime closure itself that no package outputs" $ do
-    let unscannedIn :: Path Rel Dir -> IO [Text.Text]
+    let unscannedIn :: Path Rel Dir -> IO [Text]
         unscannedIn dir = do
           closure <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> dir </> [relfile|closure|]))
           scanned <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> dir </> [relfile|scanned|]))
@@ -495,7 +497,7 @@ spec resultsDir goldenDir modificationDate = do
 
     it "refuses a key it does not read of an audience or an act, an audience that leaves out a key it must say, and an act that says both what it gives and what it runs" $ do
       evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
-      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("ours-name", False), ("policy-key", False)] :: Map.Map Text.Text Bool)
+      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("ours-name", False), ("policy-key", False)] :: Map Text Bool)
 
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]

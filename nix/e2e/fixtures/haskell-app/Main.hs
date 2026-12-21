@@ -1,6 +1,6 @@
 module Main (main) where
 
-import qualified Data.Map as Map
+import qualified Data.Set as Set
 
 main :: IO ()
-main = print (Map.fromList [(1 :: Int, "one")])
+main = Set.size (Set.fromList [1 :: Int]) `seq` pure ()
