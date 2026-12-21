@@ -69,10 +69,24 @@ spec = do
         ensureDir (dir </> [reldir|sub|])
         SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
         Files.createSymbolicLink "sub/hello" (SB.concat [root, "/link"])
+        Files.createSymbolicLink "hello" (SB.concat [root, "/sub/inner"])
         fingerprintTree LinksKept root Nothing
           `shouldReturn` Map.fromList
             [ ("sub/hello", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
-              ("link", FingerprintLink (Sha256 "95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390"))
+              ("link", FingerprintLink (Sha256 "95a2d14eb90615fbcea8b775ed67c01ce1d418dc9398eadc19571489eafde390")),
+              ("sub/inner", FingerprintLink (Sha256 "2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824"))
+            ]
+
+    it "fingerprints a symbolic link under a directory as what it is to, where it follows links" $
+      withSystemTempDir "fingerprint" $ \dir -> do
+        let root = TE.encodeUtf8 (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))
+        ensureDir (dir </> [reldir|sub|])
+        SB.writeFile (fromAbsFile (dir </> [relfile|sub/hello|])) "hello\n"
+        Files.createSymbolicLink "hello" (SB.concat [root, "/sub/link"])
+        fingerprintTree LinksFollowed root Nothing
+          `shouldReturn` Map.fromList
+            [ ("sub/hello", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03")),
+              ("sub/link", FingerprintFile ExecutableForbidden (Sha256 "5891b5b522d5df086d0ff0b110fbd9d21bb4fc7163af34d08286a2e846f6be03"))
             ]
 
     it "tells an executable file from one that is not, though their contents are the same" $
