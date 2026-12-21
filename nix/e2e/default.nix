@@ -259,7 +259,8 @@ let
   # A test can drop the fixture entries that would be stale because it gives
   # no such fixture.
   # The tool is spliced into the app, which runs it, so no input leads to it.
-  obligationsOf = args:
+  obligationsOf = obligationsWith pkgs.licensure.stages;
+  obligationsWith = stages: args:
     let
       acts = args.acts or {
         release = {
@@ -271,7 +272,7 @@ let
       given = lib.concatMap (act: act.gives or [ ]) (builtins.attrValues acts);
       copyrightHeld = copyrightHeldOf given // (args.copyrightHeld or { });
     in
-    pkgs.licensure.stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
+    stages.obligations ({ inherit isOurs audiences policy; } // removeAttrs args [ "packages" "extraRoots" "without" ] // {
       inherit acts copyrightHeld;
       parts = removeAttrs (fixtureParts // builtins.mapAttrs (_: _: fixturePart) copyrightHeld // (args.parts or { })) (args.without or [ ]);
     });
@@ -286,7 +287,8 @@ let
     parts = lib.genAttrs [ "plugin-app" "libchained" "libgpl" ] (_: fixturePart);
   };
 
-  fulfilOf = args: pkgs.licensure.stages.fulfil ({ inherit modificationDate; } // args);
+  fulfilOf = fulfilWith pkgs.licensure.stages;
+  fulfilWith = stages: args: stages.fulfil ({ inherit modificationDate; } // args);
 
   # What fulfils the obligations given, with the license file of doc-licensed
   # below the root of its source.
@@ -1173,6 +1175,54 @@ in
   program-of-others = toolObligationsOf gpl2Tool;
 
   entries = import ./entries.nix { inherit pkgs; };
+
+  # A change to licensure's checking changes none of the derivations that
+  # unpack a source or scan an output, of which a large build has thousands,
+  # so that none of them is built again.
+  # It fails as it is evaluated, naming each derivation that the change would
+  # build again.
+  store-independent =
+    let
+      changed = pkgs.extend (_: prev: {
+        haskellPackages = prev.haskellPackages.override (old: {
+          overrides = lib.composeExtensions (old.overrides or (_: _: { })) (_: super: {
+            licensure = super.licensure.overrideAttrs (_: { licensureChanged = true; });
+          });
+        });
+      });
+      derivationsOf = stages:
+        let
+          obligations = obligationsWith stages {
+            packages = [ app docLicensed ];
+            parts.doc-licensed = fixturePart;
+          };
+          licenses = fulfilWith stages {
+            inherit obligations;
+            fulfilments.doc-licensed.licenseFiles = [ "doc/COPYING" ];
+          };
+          drvPathOf = drv: builtins.unsafeDiscardStringContext drv.drvPath;
+        in
+        {
+          stages = map drvPathOf [ obligations licenses ];
+          ofStore = {
+            unpacked = builtins.mapAttrs (_: drvPathOf) obligations.unpackedSources;
+            scans = builtins.mapAttrs (_: drvPathOf) obligations.scans;
+            extracted = builtins.mapAttrs (_: drvPathOf) licenses.extracted;
+          };
+        };
+      before = derivationsOf pkgs.licensure.stages;
+      after = derivationsOf changed.licensure.stages;
+      rebuilt = lib.concatLists (lib.mapAttrsToList
+        (kind: drvs: map (path: "${kind} ${path}") (builtins.attrNames (lib.filterAttrs (path: drv: after.ofStore.${kind}.${path} or null != drv) drvs)))
+        before.ofStore);
+    in
+    if lib.any (drvs: drvs == { }) (builtins.attrValues before.ofStore)
+    then throw "e2e: store-independent: there is no derivation of some kind, so this tells nothing of that kind"
+    else if lib.any (stage: builtins.elem stage after.stages) before.stages
+    then throw "e2e: store-independent: the change to licensure changes some stage not at all, so this tells nothing"
+    else if rebuilt != [ ]
+    then throw "e2e: store-independent: a change to licensure changes these derivations: ${lib.concatStringsSep ", " rebuilt}"
+    else pkgs.writeText "store-independent.json" (builtins.toJSON (builtins.mapAttrs (_: builtins.attrNames) before.ofStore));
 
   splices = import ./splices.nix { inherit pkgs; };
 }

@@ -101,7 +101,7 @@ runCommand "licenses.json"
 {
   nativeBuildInputs = [ licensure ];
   passAsFile = [ "fulfilments" ];
-  passthru = { inherit sources; };
+  passthru = { inherit sources extracted; };
   fulfilments = fulfilmentsJSON;
 } ''
   licensure fulfil \
