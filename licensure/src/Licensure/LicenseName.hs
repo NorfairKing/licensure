@@ -19,7 +19,6 @@ where
 import Autodocodec
 import Control.Applicative ((<|>))
 import Data.Char (isAlphaNum, toUpper)
-import Data.List (stripPrefix)
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe)
@@ -389,22 +388,24 @@ parseExceptionName = \case
 -- A name like LICENSE or COPYING says none.
 licensesNamedBy :: Text -> [LicenseName]
 licensesNamedBy file =
-  let normalise :: String -> String
-      normalise = map (\c -> if isAlphaNum c then toUpper c else '-')
+  let normalise :: Text -> Text
+      normalise = Text.map (\c -> if isAlphaNum c then toUpper c else '-')
       -- Only after a dot, which normalise does not keep, because a license's
       -- name can end in what an extension can be, as RSA-MD does.
-      withoutExtension :: String -> String
-      withoutExtension name = foldr (\extension rest -> maybe rest reverse (stripPrefix (reverse extension) (reverse (map toUpper name)))) name [".MD", ".TXT"]
-      withoutWord :: String -> String
+      withoutExtension :: Text -> Text
+      withoutExtension name =
+        let upper = Text.map toUpper name
+         in fromMaybe name (Text.stripSuffix ".MD" upper <|> Text.stripSuffix ".TXT" upper)
+      withoutWord :: Text -> Text
       withoutWord name =
         let stripped =
-              [rest | word <- ["LICENSE-", "LICENCE-", "COPYING-"], Just rest <- [stripPrefix word name]]
-                ++ [reverse rest | word <- ["ESNECIL-", "ECNECIL-"], Just rest <- [stripPrefix word (reverse name)]]
+              [rest | word <- ["LICENSE-", "LICENCE-", "COPYING-"], Just rest <- [Text.stripPrefix word name]]
+                ++ [rest | word <- ["-LICENSE", "-LICENCE"], Just rest <- [Text.stripSuffix word name]]
          in case stripped of
               rest : _ -> rest
               [] -> name
-      spelled = withoutWord (normalise (withoutExtension (Text.unpack file)))
-      aliases :: [(String, [LicenseName])]
+      spelled = withoutWord (normalise (withoutExtension file))
+      aliases :: [(Text, [LicenseName])]
       aliases =
         [ ("APACHE", [LicenseNameApache2]),
           ("APACHE2", [LicenseNameApache2]),
@@ -416,4 +417,4 @@ licensesNamedBy file =
         ]
    in case lookup spelled aliases of
         Just licenses -> licenses
-        Nothing -> [license | license <- knownLicenseNames, normalise (Text.unpack (renderLicenseName license)) == spelled]
+        Nothing -> [license | license <- knownLicenseNames, normalise (renderLicenseName license) == spelled]

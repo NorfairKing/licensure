@@ -14,7 +14,10 @@ where
 import Autodocodec
 import Control.Monad (foldM)
 import Data.Either (isRight)
+import Data.Foldable (toList)
 import qualified Data.List as List
+import Data.Sequence (Seq (..))
+import qualified Data.Sequence as Seq
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
@@ -65,21 +68,21 @@ parseSourcePath text
 -- and a symbolic link name another file.
 resolveInclude :: Path Rel Dir -> String -> Maybe (Path Rel File)
 resolveInclude dir included =
-  let step :: [String] -> String -> Maybe [String]
-      step reversed = \case
-        "." -> Just reversed
-        "" -> Just reversed
-        ".." -> case reversed of
-          [] -> Nothing
-          _ : rest -> Just rest
-        component -> Just (component : reversed)
+  let step :: Seq String -> String -> Maybe (Seq String)
+      step kept = \case
+        "." -> Just kept
+        "" -> Just kept
+        ".." -> case kept of
+          Empty -> Nothing
+          rest :|> _ -> Just rest
+        component -> Just (kept :|> component)
       components = splitOn '/' (toFilePath dir) ++ splitOn '/' included
    in case included of
         '/' : _ -> Nothing
         _ ->
-          foldM step [] components >>= \case
-            [] -> Nothing
-            reversed -> parseRelFile (List.intercalate "/" (reverse reversed))
+          foldM step Seq.empty components >>= \case
+            Empty -> Nothing
+            kept -> parseRelFile (List.intercalate "/" (toList kept))
 
 splitOn :: Char -> String -> [String]
 splitOn separator string = case break (== separator) string of

@@ -269,7 +269,7 @@ spec = do
         let names = map (: []) ['a' .. 'z']
         interpreterLine <- SB.readFile "test_resources/late-changes/interpreter-line"
         ensureDir (dir </> [reldir|bin|])
-        forM_ (reverse names) $ \name -> do
+        forM_ (map (: []) ['z', 'y' .. 'a']) $ \name -> do
           file <- parseRelFile name
           let script = dir </> [reldir|bin|] </> file
           SB.writeFile (fromAbsFile script) interpreterLine

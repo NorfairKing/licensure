@@ -349,9 +349,13 @@ anyArchiveUnder store ancestors dir = do
       (dirs, files) <- listDir dir
       if any ((`elem` [Just ".a", Just ".rlib"]) . fileExtension) files
         then pure True
-        else
+        else do
           -- Looked for one directory at a time, so that it stops at the first.
-          foldr (\under rest -> anyArchiveUnder store (Set.insert real ancestors) under >>= \found -> if found then pure True else rest) (pure False) dirs
+          let anyUnder :: [Path Abs Dir] -> IO Bool
+              anyUnder = \case
+                [] -> pure False
+                under : rest -> anyArchiveUnder store (Set.insert real ancestors) under >>= \found -> if found then pure True else anyUnder rest
+          anyUnder dirs
 
 -- It runs readelf on real ELF files, which only the checks of nix/e2e give
 -- it; what it makes of what readelf says is elfObjectFrom.
