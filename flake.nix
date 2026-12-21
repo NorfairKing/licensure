@@ -93,6 +93,12 @@
       # fails these checks and not the builds of whoever uses licensure.
       strictHaskellPackages = pkgs.haskellPackages.extend (_: super:
         builtins.mapAttrs (name: _: pkgs.haskell.lib.buildStrictly super.${name}) super.licensurePackages);
+      mutationCheck = library: pkgs.haskellPackages.sydtest.mutationCheck {
+        name = library;
+        configFile = ./mutation.yaml;
+        libraries = [ library ];
+        tests = [ "${library}-gen" ];
+      };
       e2e = import ./nix/e2e { inherit pkgs modificationDate; };
       e2ePrograms = import ./nix/e2e/programs {
         inherit pkgs;
@@ -160,15 +166,14 @@
             LICENSURE_E2E_RESULTS = self.packages.${system}.e2e-programs;
             LICENSURE_E2E_GOLDEN = ./nix/e2e/programs/golden;
           } "licensure-e2e-golden && touch $out";
-        # Mutation testing over the three libraries.
-        # Their test suites live in the -gen packages, so those supply the
+        # Mutation testing, one check per library, each against only the test
+        # suite of its own -gen package, so that the checks run in parallel
+        # and each library's own tests kill every mutant of it.
+        # The test suites live in the -gen packages, so those supply the
         # coverage rather than being instrumented themselves.
-        mutation = pkgs.haskellPackages.sydtest.mutationCheck {
-          name = "licensure";
-          configFile = ./mutation.yaml;
-          libraries = [ "licensure" "licensure-records" "licensure-store" ];
-          tests = [ "licensure-gen" "licensure-records-gen" "licensure-store-gen" ];
-        };
+        mutation-licensure = mutationCheck "licensure";
+        mutation-licensure-records = mutationCheck "licensure-records";
+        mutation-licensure-store = mutationCheck "licensure-store";
         weeder-check = pkgs.weeder-nix.makeWeederCheck {
           weederToml = ./weeder.toml;
           packages = builtins.attrNames pkgs.haskellPackages.licensurePackages;
