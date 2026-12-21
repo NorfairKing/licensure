@@ -116,9 +116,7 @@ let
       ran = run args;
     in
     {
-      files."problems.txt" = pkgs.runCommand "problems.txt"
-        { failed = pkgs.testers.testBuildFailure ran.obligations; }
-        "cp $failed/testBuildFailure.log $out";
+      files."problems.txt" = "${pkgs.testers.testBuildFailure ran.obligations}/testBuildFailure.log";
       # With its known file as its own, what licensure says is wrong, so that it
       # can be asserted that no entry of the known file has gone stale.
       knownResult = { name = "refused.log"; path = "${pkgs.testers.testBuildFailure ran.knownObligations}/testBuildFailure.log"; };

@@ -109,12 +109,7 @@ let
 
   # A source tarball whose members are named from ./, as tar names them when
   # it archives the directory it is run in.
-  dottedSrc = pkgs.runCommand "dotted-1.0.tar.gz" { } ''
-    mkdir -p dotted-1.0/sub
-    cp ${./fixtures/libstatic/LICENSE} dotted-1.0/LICENSE
-    echo deeper > dotted-1.0/sub/deeper
-    tar -czf $out ./dotted-1.0
-  '';
+  dottedSrc = ./fixtures/dotted-1.0.tar.gz;
   dotted = stdenv.mkDerivation {
     pname = "dotted";
     version = "1.0";
@@ -126,10 +121,7 @@ let
 
   # A source tarball whose license file is below its root, as acl keeps its
   # own in doc/.
-  docLicensedSrc = pkgs.runCommand "doc-licensed-1.0.tar.gz" { } ''
-    cp -r ${./fixtures/doc-licensed} doc-licensed-1.0
-    tar -czf $out doc-licensed-1.0
-  '';
+  docLicensedSrc = ./fixtures/doc-licensed-1.0.tar.gz;
   docLicensed = stdenv.mkDerivation {
     pname = "doc-licensed";
     version = "1.0";
@@ -201,10 +193,7 @@ let
   # A build tool that puts code of its own into what it builds, as a parser
   # generator does, from a tarball, which is unpacked only where it is used,
   # and the app built with it.
-  generatorSrc = pkgs.runCommand "generator-1.0.tar.gz" { } ''
-    cp -r ${./fixtures/libstatic} generator-1.0
-    tar -czf $out generator-1.0
-  '';
+  generatorSrc = ./fixtures/generator-1.0.tar.gz;
   generator = libstatic.overrideAttrs { pname = "generator"; src = generatorSrc; };
   appBuiltWithGenerator = app.overrideAttrs (old: {
     nativeBuildInputs = (old.nativeBuildInputs or [ ]) ++ [ generator ];
@@ -417,22 +406,14 @@ let
   # The tool, in a directory below the root of its source, which its build
   # changes into after unpacking it, as cabal2nix's --subpath does.
   nestedTool = editedTool.overrideAttrs {
-    src = pkgs.runCommand "nested-tool" { } ''
-      mkdir -p $out/sub
-      cp ${./fixtures/tool}/* $out/sub/
-      echo 'Not built.' > $out/README
-    '';
+    src = ./fixtures/nested-tool;
     postUnpack = "sourceRoot+=/sub";
   };
   # The tool, in a directory below the root of its source that its sourceRoot
   # names, with a file of its source outside that directory edited after it
   # is unpacked.
   outsideEditedTool = tool.overrideAttrs {
-    src = pkgs.runCommand "outside-tool" { } ''
-      mkdir -p $out/sub
-      cp ${./fixtures/tool}/* $out/sub/
-      echo 'Not built.' > $out/README
-    '';
+    src = ./fixtures/outside-tool;
     sourceRoot = "outside-tool/sub";
     # stdenv makes only the source root writable.
     postPatch = "chmod u+w ../README && echo 'Edited.' >> ../README";
@@ -875,7 +856,15 @@ let
     cargo-deps-moved = rustObligationsOf movedVendoring;
   };
 
-  # What licensure makes of the fixtures, each in a file named for the
+  # The entry of a source in the sources a call reads.
+  sourcesEntryOf = stage: src: "${stage.sources}/${baseNameOf "${src}"}";
+  # The store paths that the scans the first stage depends on cover, one per
+  # line.
+  scannedOf = stage: pkgs.writeText "scanned" (lib.concatMapStrings (path: "${path}\n") (builtins.attrNames stage.scans));
+  # The system of runs/obligations.json.
+  unrunSystem = servingSystem (agplService true);
+
+  # What licensure makes of the fixtures, each at a path named for the
   # property asserted of it.
   results = pkgs.linkFarm "licensure-e2e-results" ({
     "sections/obligations.json" = obligations;
@@ -936,47 +925,20 @@ let
     "modified-by-hooks/edited.json" = editedObligations;
     "modified-by-hooks/non-ascii" = changes.changesOf nonAsciiTool;
     "modified-by-hooks/empty-file" = changes.changesOf emptyFileTool;
-    "modified-by-hooks/output-unpacked" = pkgs.runCommand "output-unpacked" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "tool.c" ]' ${changes.changesOf outputUnpackedTool}/changes.json
-      # The record keeps nothing of the source in the output it was unpacked
-      # into, which for the Linux kernel would be all of its source.
-      [ -z "$(ls -A ${(changes.changesOf outputUnpackedTool).dev})" ]
-      touch $out
-    '';
-    "modified-by-hooks/flat" = pkgs.runCommand "flat" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "Makefile", "tool.c" ]' ${changes.changesOf flatTool}/changes.json
-      touch $out
-    '';
-    "modified-by-hooks/nested" = pkgs.runCommand "nested" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "sub/tool.c" ] and .sourceSubdir == "sub"' ${changes.changesOf nestedTool}/changes.json
-      touch $out
-    '';
-    "modified-by-hooks/outside" = pkgs.runCommand "outside" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "README" ] and .sourceSubdir == "sub"' ${changes.changesOf outsideEditedTool}/changes.json
-      touch $out
-    '';
-    "modified-by-hooks/own-patch-phase" = pkgs.runCommand "own-patch-phase" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[ .files[].path ] == [ "tool.c" ] and .editedFiles == null' ${changes.changesOf ownPatchPhaseTool}/changes.json
-      touch $out
-    '';
-    "modified-by-hooks/executable" = pkgs.runCommand "executable" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '.files == [ { path: "tool.c", contents: "none", mode: { before: "100644", after: "100755" } } ]' ${changes.changesOf executableTool}/changes.json
-      touch $out
-    '';
-    "modified-by-hooks/executable-edited" = pkgs.runCommand "executable-edited" { } ''
-      diff=${changes.changesOf executableEditedTool}/diffs/0
-      grep -Fqx 'new mode 100755' "$diff"
-      grep -Fqx '+/* edited */' "$diff"
-      touch $out
-    '';
+    "modified-by-hooks/output-unpacked" = changes.changesOf outputUnpackedTool;
+    # The output the record's build unpacked the source into.
+    "modified-by-hooks/output-unpacked-dev" = (changes.changesOf outputUnpackedTool).dev;
+    "modified-by-hooks/flat" = changes.changesOf flatTool;
+    "modified-by-hooks/nested" = changes.changesOf nestedTool;
+    "modified-by-hooks/outside" = changes.changesOf outsideEditedTool;
+    "modified-by-hooks/own-patch-phase" = changes.changesOf ownPatchPhaseTool;
+    "modified-by-hooks/executable" = changes.changesOf executableTool;
+    "modified-by-hooks/executable-edited" = changes.changesOf executableEditedTool;
     "modified-by-hooks/setup-hook.json" = obligationsOf {
       packages = [ (mkApp { spliced = hookedTool; }) ];
       extraRoots = [ hookedTool ];
     };
-    "cargo-features/build-flags" = pkgs.runCommand "build-flags" { nativeBuildInputs = [ pkgs.jq ]; } ''
-      jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}/metadata.json
-      touch $out
-    '';
+    "cargo-features/build-flags" = cargoMetadataOf featured;
     "source-file/obligations.json" = sourceFileObligations;
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
@@ -1008,26 +970,16 @@ let
     # Whether two calls over packages that share a source link, in each
     # stage, to the very same unpacking of it, rather than each holding a copy
     # of its own.
-    "shared-sources/linked.json" =
-      let
-        entryOf = stage: src: "${stage.sources}/${baseNameOf "${src}"}";
-        docLicensedAlone = deeperNoticeOf (obligationsOf {
-          packages = [ docLicensed ];
-          parts.doc-licensed = fixturePart;
-        });
-      in
-      pkgs.runCommand "linked.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
-        sameLink() {
-          if [ -L "$1" ] && [ -L "$2" ] && [ "$(readlink "$1")" = "$(readlink "$2")" ]
-          then echo true
-          else echo false
-          fi
-        }
-        jq -n \
-          --argjson firstStage "$(sameLink ${entryOf obligations tool.src} ${entryOf wrapped tool.src})" \
-          --argjson secondStage "$(sameLink ${entryOf deeperNotice docLicensedSrc} ${entryOf docLicensedAlone docLicensedSrc})" \
-          '{ $firstStage, $secondStage }' > $out
-      '';
+    # Each links to the entry of the source in the sources of a call.
+    "shared-sources/first-stage/obligations" = sourcesEntryOf obligations tool.src;
+    "shared-sources/first-stage/wrapped" = sourcesEntryOf wrapped tool.src;
+    "shared-sources/second-stage/deeper-notice" = sourcesEntryOf deeperNotice docLicensedSrc;
+    "shared-sources/second-stage/doc-licensed-alone" = sourcesEntryOf
+      (deeperNoticeOf (obligationsOf {
+        packages = [ docLicensed ];
+        parts.doc-licensed = fixturePart;
+      }))
+      docLicensedSrc;
     # Whether two calls over packages that share an output depend on the very
     # same scan of that output, rather than each scanning it again.
     "shared-scans/shared.json" =
@@ -1037,24 +989,13 @@ let
       pkgs.writeText "shared.json" (builtins.toJSON {
         libdynamic = (scanOf obligations libdynamic).drvPath == (scanOf wrapped libdynamic).drvPath;
       });
-    # The store paths of each runtime closure that no scan made beforehand
-    # covers, which the first stage scans itself, by name.
-    "shared-scans/unscanned.json" =
-      let
-        unscannedOf = stage: pkgs.runCommand "unscanned"
-          {
-            scanned = lib.concatMapStrings (path: "${path}\n") (builtins.attrNames stage.scans);
-            passAsFile = [ "scanned" ];
-          } ''
-          { grep -vxFf "$scannedPath" ${stage.closure}/store-paths || true; } | sed 's|^.*/[0-9a-z]\{32\}-||' > $out
-        '';
-      in
-      pkgs.runCommand "unscanned.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
-        jq -n \
-          --rawfile app ${unscannedOf obligations} \
-          --rawfile sourceFile ${unscannedOf sourceFileObligations} \
-          '{ app: ($app | split("\n") | map(select(. != ""))), "source-file": ($sourceFile | split("\n") | map(select(. != ""))) }' > $out
-      '';
+    # The store paths of the runtime closure of each call, and those of them
+    # that a scan made beforehand covers, by which the first stage scans the
+    # rest itself.
+    "shared-scans/unscanned/app/closure" = "${obligations.closure}/store-paths";
+    "shared-scans/unscanned/app/scanned" = scannedOf obligations;
+    "shared-scans/unscanned/source-file/closure" = "${sourceFileObligations.closure}/store-paths";
+    "shared-scans/unscanned/source-file/scanned" = scannedOf sourceFileObligations;
     # Whether each of these evaluates, which none should: licensure reads no
     # key it does not know of an audience or an act, as a misspelling makes,
     # and an audience must say whether it is advertised to and receives a
@@ -1080,33 +1021,21 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
-    # The packages licensure knows a NixOS system can hold that the system of
-    # runs/obligations.json does not hold, by name.
-    "runs/unrun.json" =
+    # The runtime closure of the system of runs/obligations.json, and the
+    # packages licensure knows a NixOS system can hold, each on a line of its
+    # own as its name and the store paths of its outputs, by which the system
+    # holds some of them and not others.
+    "runs/unrun/closure" = "${pkgs.closureInfo { rootPaths = [ unrunSystem.config.system.build.toplevel ]; }}/store-paths";
+    "runs/unrun/usable" =
       let
-        system = servingSystem (agplService true);
         inherit (import ../derivations.nix) nameOf;
         inherit (import ../nixos.nix { inherit lib; inherit (pkgs) runCommand licensure; } {
-          inherit system;
+          system = unrunSystem;
           nixosUses = (import ../known.nix).nixos;
         }) usable;
       in
-      pkgs.runCommand "unrun.json"
-        {
-          nativeBuildInputs = [ pkgs.jq ];
-          closure = "${pkgs.closureInfo { rootPaths = [ system.config.system.build.toplevel ]; }}/store-paths";
-          # By their store paths alone, so that none of them is built.
-          known = lib.concatMapStrings (pkg: "${nameOf pkg} ${lib.concatMapStringsSep " " (output: builtins.unsafeDiscardStringContext pkg.${output}.outPath) (pkg.outputs or [ "out" ])}\n") usable;
-          passAsFile = [ "known" ];
-        } ''
-        while read -r name paths; do
-          held=
-          for path in $paths; do
-            if grep -qxF "$path" "$closure"; then held=1; fi
-          done
-          if [ -z "$held" ]; then echo "$name"; fi
-        done < "$knownPath" | jq -R -s 'split("\n") | map(select(. != ""))' > "$out"
-      '';
+      # By their store paths alone, so that none of them is built.
+      pkgs.writeText "usable" (lib.concatMapStrings (pkg: "${nameOf pkg} ${lib.concatMapStringsSep " " (output: builtins.unsafeDiscardStringContext pkg.${output}.outPath) (pkg.outputs or [ "out" ])}\n") usable);
     # The tool is spliced into the app, which the release act gives, and is
     # in no part of what the library act gives, though its entry says it is
     # compiled in.

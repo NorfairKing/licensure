@@ -11,6 +11,8 @@
 module Licensure.E2ECheck (runE2ECheck) where
 
 import Autodocodec (HasCodec, eitherDecodeJSONViaCodec)
+import qualified Data.Aeson as JSON
+import qualified Data.Aeson.Types as JSON
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
@@ -23,9 +25,10 @@ import Data.Time.Format.ISO8601 (iso8601ParseM)
 import Licensure
 import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (..), Shown (..), Sourced (..))
 import Licensure.Obligations
+import Licensure.Records (ChangedFile (..), ContentsChange (..), Executable (..), ModeChange (..), Record (..), readRecord)
 import qualified Licensure.Records.Store as Store
 import Path
-import Path.IO (doesFileExist, resolveDir')
+import Path.IO (doesFileExist, getSymlinkTarget, listDirRecurRel, resolveDir')
 import System.Environment (getEnv)
 import Test.Syd
 
@@ -164,6 +167,13 @@ spec resultsDir goldenDir modificationDate = do
     [owedPartName part | part <- parts, owedPartName part == "featured"]
       `shouldBe` ["featured"]
 
+  it "asks cargo about the crates of a Rust program with the features that the flags it passes to cargo build alone turn on" $ do
+    metadata <- LB.readFile (fromAbsFile (resultsDir </> [relfile|cargo-features/build-flags/metadata.json|]))
+    let packageNames :: JSON.Value -> JSON.Parser [Text.Text]
+        packageNames = JSON.withObject "metadata" $ \object -> object JSON..: "packages" >>= mapM (JSON.withObject "package" (JSON..: "name"))
+    (JSON.eitherDecode metadata >>= JSON.parseEither packageNames)
+      `shouldBe` Right ["extra", "featured"]
+
   it "takes Perl's own terms to let the recipient choose either license" $ do
     parts <- obligationsAt [relfile|perl-terms/obligations.json|]
     [(owedPartLicenses part, owedPartChosenFrom part) | part <- parts, owedPartName part == "tool"]
@@ -232,6 +242,79 @@ spec resultsDir goldenDir modificationDate = do
       parts <- obligationsAt [relfile|modified-by-hooks/idle.json|]
       [Map.toList (owedPartOwedTo part) | part <- parts, owedPartName part == "tool"]
         `shouldBe` [[("recipients", [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])]]
+
+    -- nixpkgs unpacks the Linux kernel into its dev output, so a record that
+    -- kept that output would hold the whole of its source.
+    it "records the edit of a source unpacked into an output and renamed, and keeps nothing in that output" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/output-unpacked|])
+      (_, kept) <- listDirRecurRel (resultsDir </> [reldir|modified-by-hooks/output-unpacked-dev|])
+      (record, kept)
+        `shouldBe` ( Record
+                       { recordPatches = Just [],
+                         recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+                         recordEditedFiles = Just ["tool.c"],
+                         recordSourceSubdir = Nothing
+                       },
+                     []
+                   )
+
+    it "records the files of a source unpacked into the top of the build itself, and nothing else there" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/flat|])
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles =
+              [ ChangedFile {changedFilePath = "Makefile", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeCreated ExecutableForbidden},
+                ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}
+              ],
+            recordEditedFiles = Just ["Makefile", "tool.c"],
+            recordSourceSubdir = Nothing
+          }
+
+    it "records the files of a source by their paths from its top, and the directory below it that a hook after unpacking has the build build" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/nested|])
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles = [ChangedFile {changedFilePath = "sub/tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordEditedFiles = Just ["sub/tool.c"],
+            recordSourceSubdir = Just "sub"
+          }
+
+    it "records the edit of a file of a source outside the directory below its top that its sourceRoot names" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/outside|])
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles = [ChangedFile {changedFilePath = "README", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordEditedFiles = Just ["README"],
+            recordSourceSubdir = Just "sub"
+          }
+
+    it "tells nothing of which edits hooks made where a package has a patch phase of its own" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/own-patch-phase|])
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordEditedFiles = Nothing,
+            recordSourceSubdir = Nothing
+          }
+
+    it "records a file made executable, and nothing else of it" $ do
+      (record, _) <- readRecord (resultsDir </> [reldir|modified-by-hooks/executable|])
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeNone, changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed}],
+            recordEditedFiles = Just ["tool.c"],
+            recordSourceSubdir = Nothing
+          }
+
+    it "diffs a file made executable and edited with both changes" $ do
+      (_, diffs) <- readRecord (resultsDir </> [reldir|modified-by-hooks/executable-edited|])
+      map TE.decodeUtf8Lenient diffs
+        `shouldBe` ["diff --git a/tool.c b/tool.c\nold mode 100644\nnew mode 100755\nindex eeeeeee..eeeeeee\n--- a/tool.c\n+++ b/tool.c\n@@ -1,2 +1,3 @@\n #include <stdio.h>\n int main(void) { puts(\"tool\"); return 0; }\n+/* edited */\n"]
 
   describe "changes-listed" $ do
     it "takes a flake's lastModifiedDate for the date of the changes" $ do
@@ -311,16 +394,29 @@ spec resultsDir goldenDir modificationDate = do
     fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
 
   it "links each source, in both stages, to an unpacking of it that every call over it shares" $ do
-    linked <- readResult (resultsDir </> [relfile|shared-sources/linked.json|])
-    linked `shouldBe` (Map.fromList [("firstStage", True), ("secondStage", True)] :: Map.Map Text.Text Bool)
+    -- Each result links to the entry of the source in the sources of a call,
+    -- which must itself be a link, rather than a copy of what was unpacked.
+    let unpackingOf :: Path Rel File -> IO FilePath
+        unpackingOf entry = getSymlinkTarget (resultsDir </> entry) >>= parseAbsFile >>= getSymlinkTarget
+    firstStage <- mapM unpackingOf [[relfile|shared-sources/first-stage/obligations|], [relfile|shared-sources/first-stage/wrapped|]]
+    secondStage <- mapM unpackingOf [[relfile|shared-sources/second-stage/deeper-notice|], [relfile|shared-sources/second-stage/doc-licensed-alone|]]
+    (take 1 firstStage, take 1 secondStage) `shouldBe` (drop 1 firstStage, drop 1 secondStage)
 
   it "has every call over an output depend on the one scan of it that every call shares" $ do
     shared <- readResult (resultsDir </> [relfile|shared-scans/shared.json|])
     shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map.Map Text.Text Bool)
 
   it "scans only those store paths of the runtime closure itself that no package outputs" $ do
-    unscanned <- readResult (resultsDir </> [relfile|shared-scans/unscanned.json|])
-    unscanned `shouldBe` (Map.fromList [("app", []), ("source-file", ["tool-data.txt"])] :: Map.Map Text.Text [Text.Text])
+    let unscannedIn :: Path Rel Dir -> IO [Text.Text]
+        unscannedIn dir = do
+          closure <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> dir </> [relfile|closure|]))
+          scanned <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> dir </> [relfile|scanned|]))
+          -- By name, as the hash of a store path changes with anything that
+          -- goes into building it.
+          pure [Text.drop 1 (snd (Text.breakOn "-" path)) | path <- closure, path `notElem` scanned]
+    app <- unscannedIn [reldir|shared-scans/unscanned/app|]
+    sourceFile <- unscannedIn [reldir|shared-scans/unscanned/source-file|]
+    (app, sourceFile) `shouldBe` ([], ["tool-data.txt"])
 
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
@@ -386,9 +482,11 @@ spec resultsDir goldenDir modificationDate = do
 
     it "takes what a NixOS system runs from what it holds, and lists no package it does not hold, though licensure knows NixOS can run it" $ do
       parts <- obligationsAt [relfile|runs/obligations.json|]
-      unrun <- readResult (resultsDir </> [relfile|runs/unrun.json|])
+      closure <- Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|runs/unrun/closure|]))
+      usable <- map Text.words . Text.lines . TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|runs/unrun/usable|]))
+      let unrun = [name | name : outputs <- usable, all (`notElem` closure) outputs]
       -- The system must leave some of them out, or this asserts nothing.
-      (null unrun, [unPartName (owedPartName part) | part <- parts, unPartName (owedPartName part) `elem` (unrun :: [Text.Text])])
+      (null unrun, [unPartName (owedPartName part) | part <- parts, unPartName (owedPartName part) `elem` unrun])
         `shouldBe` (False, [])
 
   describe "failures" $ do
