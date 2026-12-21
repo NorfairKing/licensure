@@ -120,10 +120,7 @@ changedFileOf storeDir file pristinePath patchedPath = do
         pure
           ( ChangedFile
               { changedFilePath = file,
-                changedFileContents = case shownIn diff of
-                  ShownBinary -> ContentsChangeIncomparable
-                  ShownLines -> ContentsChangeDiffed
-                  ShownNothing -> ContentsChangeDiffed,
+                changedFileContents = contentsChangeOf (shownIn diff),
                 changedFileMode = ModeChangeNone
               },
             diff
@@ -162,18 +159,14 @@ data Compared = Compared
 -- Of a binary file, git says only that its contents differ.
 -- Of an empty file created or removed, it shows no lines, but that is a
 -- change of its contents all the same.
+-- Swapping the sides in what tells how its contents changed is an equivalent
+-- mutant, as that is the same either way round, so that mutation is off here.
+{-# ANN comparedFile ("DisableMutation: TupleSwap" :: String) #-}
 comparedFile :: Text -> Compared -> Maybe (ChangedFile, SB.ByteString)
 comparedFile path compared =
   let diff = comparedDiff compared
       before = comparedBefore compared
       after = comparedAfter compared
-      mode = case (before, after) of
-        (Just beforeMode, Just afterMode)
-          | beforeMode /= afterMode -> ModeChangeSwitched beforeMode afterMode
-          | otherwise -> ModeChangeNone
-        (Nothing, Just afterMode) -> ModeChangeCreated afterMode
-        (Just beforeMode, Nothing) -> ModeChangeRemoved beforeMode
-        (Nothing, Nothing) -> ModeChangeNone
       contents = case (shownIn diff, before, after) of
         (ShownBinary, _, _) -> ContentsChangeIncomparable
         (ShownLines, _, _) -> ContentsChangeDiffed
@@ -186,7 +179,18 @@ comparedFile path compared =
             ( ChangedFile
                 { changedFilePath = path,
                   changedFileContents = contents,
-                  changedFileMode = mode
+                  changedFileMode = modeChangeOf before after
                 },
               diff
             )
+
+-- | How the mode of a file changed, given it on each side where the file is
+-- there.
+modeChangeOf :: Maybe Executable -> Maybe Executable -> ModeChange
+modeChangeOf before after = case (before, after) of
+  (Just beforeMode, Just afterMode)
+    | beforeMode /= afterMode -> ModeChangeSwitched beforeMode afterMode
+    | otherwise -> ModeChangeNone
+  (Nothing, Just afterMode) -> ModeChangeCreated afterMode
+  (Just beforeMode, Nothing) -> ModeChangeRemoved beforeMode
+  (Nothing, Nothing) -> ModeChangeNone

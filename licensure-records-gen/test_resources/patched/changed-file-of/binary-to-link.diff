@@ -1,0 +1,12 @@
+diff --git a/lib.so b/lib.so
+deleted file mode 100644
+index eeeeeee..0000000
+Binary files a/lib.so and /dev/null differ
+diff --git a/lib.so b/lib.so
+new file mode 120000
+index 0000000..eeeeeee
+--- /dev/null
++++ b/lib.so
+@@ -0,0 +1 @@
++new
+\ No newline at end of file

@@ -5,8 +5,10 @@
 -- | Diffs of what a file was and is, as git writes them.
 module Licensure.Records.Diff
   ( gitDiff,
+    printedDiff,
     Shown (..),
     shownIn,
+    contentsChangeOf,
     namedOnBothSides,
     withoutBlobNames,
     linkTarget,
@@ -21,13 +23,14 @@ import qualified Data.ByteString.Lazy as LB
 import Data.Foldable (asum)
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Licensure.Records (ContentsChange (..))
 import Licensure.Records.Failure
 import Licensure.Records.FileName
 import Path
 import Path.IO (copyFile, ensureDir, forgivingAbsence, withSystemTempDir)
 import System.Exit (ExitCode (..))
 import qualified System.Posix.Files.ByteString as Files
-import System.Process.Typed (proc, readProcess, setEnv, setWorkingDir)
+import System.Process.Typed (ProcessConfig, proc, readProcess, setEnv, setWorkingDir)
 
 -- | The diff git writes of a path, named a/ and b/ and its path or
 -- /dev/null, given what lays out what it was and what it is at a path, on
@@ -56,37 +59,53 @@ gitDiff path before after =
 
 -- | What git diff --no-index prints, run in a directory with the given
 -- arguments after its options.
--- git runs with no environment but what it is given, and reads no
--- configuration, attributes or repository of the machine it runs on, which
--- could change what it prints, such as a .gitattributes of a repository the
--- directory is in that makes every file binary.
 runGitDiff :: Text -> Path Abs Dir -> [String] -> IO SB.ByteString
 runGitDiff path dir arguments = do
-  let environment =
-        [ ("GIT_CONFIG_NOSYSTEM", "1"),
-          ("GIT_CONFIG_GLOBAL", "/dev/null"),
-          ("GIT_ATTR_NOSYSTEM", "1"),
-          -- A repository that is not there, so that git looks for none.
-          ("GIT_DIR", "/dev/null")
-        ]
   (exitCode, out, err) <-
     readProcess
       ( setWorkingDir (fromAbsDir dir) $
-          setEnv environment $
-            proc
-              "git"
-              ( concat
-                  [ ["-c", "core.quotePath=false", "diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames"],
-                    arguments
-                  ]
-              )
+          inGitEnvironment $
+            proc "git" (concat [gitDiffOptions, arguments])
       )
-  -- git also exits with 1 where it cannot read a file, saying so only on
-  -- stderr.
-  case (exitCode, LB.null err) of
-    (ExitSuccess, True) -> pure SB.empty
-    (ExitFailure 1, True) -> pure (LB.toStrict out)
-    _ -> throwIO (RecordsFailure (unwords ["licensure-records: git diff could not compare", Text.unpack path, "as it was and as it is:", show err]))
+  case printedDiff exitCode out err of
+    Left complaint -> throwIO (RecordsFailure (unwords ["licensure-records: git diff could not compare", Text.unpack path, "as it was and as it is:", show complaint]))
+    Right diff -> pure diff
+
+-- | Runs git with no environment but one in which it reads no configuration,
+-- attributes or repository of the machine it runs on, which could change what
+-- it prints, such as a .gitattributes of a repository the directory is in
+-- that makes every file binary.
+-- Mutation is off here because the test suite runs where there is no such
+-- configuration, attributes or repository, so it cannot tell any mutant of
+-- this from it.
+{-# ANN inGitEnvironment ("DisableMutations" :: String) #-}
+inGitEnvironment :: ProcessConfig stdin stdout stderr -> ProcessConfig stdin stdout stderr
+inGitEnvironment =
+  setEnv
+    [ ("GIT_CONFIG_NOSYSTEM", "1"),
+      ("GIT_CONFIG_GLOBAL", "/dev/null"),
+      ("GIT_ATTR_NOSYSTEM", "1"),
+      -- A repository that is not there, so that git looks for none.
+      ("GIT_DIR", "/dev/null")
+    ]
+
+-- | The options git diff runs with, before its arguments.
+-- Leaving out --no-index is an equivalent mutant: git compares paths as
+-- --no-index does where it finds no repository, which the environment it runs
+-- with makes sure of, so mutation that leaves out an element is off here.
+{-# ANN gitDiffOptions ("DisableMutation: ListLit" :: String) #-}
+gitDiffOptions :: [String]
+gitDiffOptions = ["-c", "core.quotePath=false", "diff", "--no-index", "--no-color", "--no-ext-diff", "--no-textconv", "--no-renames"]
+
+-- | The diff git diff printed, given how it exited, its stdout and its
+-- stderr, or what it complained of on stderr where it could not compare.
+-- git also exits with 1 where it cannot read a file, saying so only on
+-- stderr.
+printedDiff :: ExitCode -> LB.ByteString -> LB.ByteString -> Either LB.ByteString SB.ByteString
+printedDiff exitCode out err = case (exitCode, LB.null err) of
+  (ExitSuccess, True) -> Right SB.empty
+  (ExitFailure 1, True) -> Right (LB.toStrict out)
+  _ -> Left err
 
 -- | What a diff shows of how the contents of a file changed.
 data Shown
@@ -113,6 +132,15 @@ shownIn diff =
         (False, True) -> ShownLines
         (False, False) -> ShownNothing
 
+-- | How the contents of a file changed, by what its diff shows, where it did
+-- not merely change its mode: a diff that shows nothing then shows an empty
+-- file created or removed.
+contentsChangeOf :: Shown -> ContentsChange
+contentsChangeOf = \case
+  ShownLines -> ContentsChangeDiffed
+  ShownBinary -> ContentsChangeIncomparable
+  ShownNothing -> ContentsChangeDiffed
+
 -- | A diff that git wrote of two directories, a and b, with each file
 -- named a/ and its path on the diff --git line of its own, and b/ and its
 -- path on the other, as git names them in a repository.
@@ -129,21 +157,15 @@ namedOnBothSides diff =
               (Just bName, _) -> Just (name, bName)
               (Nothing, Just aName) -> Just (aName, name)
               (Nothing, Nothing) -> Nothing
+      -- git names the same path on both sides, so the two names on the line
+      -- are as long as each other, though either can hold a space.
       nameLine :: SB.ByteString -> SB.ByteString
       nameLine line = case SB.stripPrefix "diff --git " line of
         Nothing -> line
-        Just names ->
-          let (name, rest) = SB.splitAt (shiftR (SB.length names - 1) 1) names
-           in case (rest == SB.cons 32 name, otherSide name) of
-                (True, Just (aName, bName)) -> SB.concat ["diff --git ", aName, " ", bName]
-                _ -> line
+        Just names -> case otherSide (SB.take (shiftR (SB.length names) 1) names) of
+          Just (aName, bName) -> SB.concat ["diff --git ", aName, " ", bName]
+          Nothing -> line
    in SB.intercalate "\n" (map nameLine (SB.split 10 diff))
-
--- | Where a diff is in the lines git writes of a file.
-data Section
-  = -- | From the diff --git line up to what shows the contents.
-    SectionHeader
-  | SectionContents
 
 -- | A diff that git wrote, with the names of the blobs on its index lines
 -- replaced by as many e's, but for the zeros that name a side that is not
@@ -153,28 +175,20 @@ data Section
 -- on the store paths the build used.
 -- The mode on an index line stays, as it alone tells a symbolic link whose
 -- target changed from a file.
+-- A line of a hunk starts with a space, a + or a -, or a backslash, so none
+-- starts like an index line.
 withoutBlobNames :: SB.ByteString -> SB.ByteString
 withoutBlobNames diff =
   let hideBlob :: SB.ByteString -> SB.ByteString
       hideBlob name = if SB.all (== 48) name then name else SB.replicate (SB.length name) 101
       hideIndex :: SB.ByteString -> SB.ByteString
-      hideIndex index =
-        let (names, mode) = SB.break (== 32) index
-            (from, rest) = SB.breakSubstring ".." names
-         in SB.concat ["index ", hideBlob from, "..", hideBlob (SB.drop 2 rest), mode]
-      go :: Section -> [SB.ByteString] -> [SB.ByteString]
-      go section = \case
-        [] -> []
-        line : rest
-          | "diff --git " `SB.isPrefixOf` line -> line : go SectionHeader rest
-          | otherwise -> case section of
-              SectionContents -> line : go SectionContents rest
-              SectionHeader -> case SB.stripPrefix "index " line of
-                Just index -> hideIndex index : go SectionHeader rest
-                Nothing
-                  | "--- " `SB.isPrefixOf` line || "Binary files " `SB.isPrefixOf` line -> line : go SectionContents rest
-                  | otherwise -> line : go SectionHeader rest
-   in SB.intercalate "\n" (go SectionContents (SB.split 10 diff))
+      hideIndex line = case SB.stripPrefix "index " line of
+        Nothing -> line
+        Just index ->
+          let (names, mode) = SB.break (== 32) index
+              (from, rest) = SB.breakSubstring ".." names
+           in SB.concat ["index ", hideBlob from, "..", hideBlob (SB.drop 2 rest), mode]
+   in SB.intercalate "\n" (map hideIndex (SB.split 10 diff))
 
 -- | Where a path is a symbolic link to, if it is one.
 linkTarget :: String -> IO (Maybe SB.ByteString)

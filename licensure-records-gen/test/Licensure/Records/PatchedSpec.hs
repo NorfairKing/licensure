@@ -127,7 +127,7 @@ spec = do
             patchedFilesEdited = Just ["x.orig", "y.orig"]
           }
 
-  describe "changedFileOf" $
+  describe "changedFileOf" $ do
     it "records a symbolic link the build points elsewhere as git does" $
       withSystemTempDir "patched" $ \dir -> do
         let pristine = fromAbsFile (dir </> [relfile|pristine|])
@@ -142,6 +142,21 @@ spec = do
               changedFileMode = ModeChangeNone
             }
         pure (pureGoldenByteStringFile "test_resources/patched/changed-file-of/link-retargeted.diff" recorded)
+
+    it "records a binary file the build replaces with a symbolic link as one it cannot show" $
+      withSystemTempDir "patched" $ \dir -> do
+        let pristine = fromAbsFile (dir </> [relfile|pristine|])
+        let patched = fromAbsFile (dir </> [relfile|patched|])
+        SB.writeFile pristine "\0binary\n"
+        Files.createSymbolicLink "new" (TE.encodeUtf8 (Text.pack patched))
+        (changed, recorded) <- changedFileOf (StoreDir "/nix/store") "lib.so" (Just pristine) (Just patched)
+        changed
+          `shouldBe` ChangedFile
+            { changedFilePath = "lib.so",
+              changedFileContents = ContentsChangeIncomparable,
+              changedFileMode = ModeChangeNone
+            }
+        pure (pureGoldenByteStringFile "test_resources/patched/changed-file-of/binary-to-link.diff" recorded)
 
   describe "comparedFile" $ do
     it "takes what git diff prints to show how the contents changed only where it has a hunk, not where it says a binary file differs" $ do

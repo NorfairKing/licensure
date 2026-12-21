@@ -3,12 +3,16 @@
 
 module Licensure.Records.DiffSpec (spec) where
 
+import Control.Exception (try)
 import qualified Data.ByteString as SB
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import Licensure.Records (ContentsChange (..))
 import Licensure.Records.Diff
+import Licensure.Records.Failure
 import Path
 import Path.IO (withSystemTempDir)
+import System.Exit (ExitCode (..))
 import qualified System.Posix.Files.ByteString as Files
 import Test.Syd
 
@@ -39,6 +43,31 @@ spec = do
       diff <- gitDiff "zoneinfo" (Just (writeLink "/")) (Just (writeLink "."))
       pure (pureGoldenByteStringFile "test_resources/diff/git-diff/links-to-directories.diff" diff)
 
+    it "fails where git cannot read a side, saying what git said" $ do
+      let writeUnreadable :: Path Abs File -> IO ()
+          writeUnreadable destination = do
+            SB.writeFile (fromAbsFile destination) "secret\n"
+            Files.setFileMode (TE.encodeUtf8 (Text.pack (fromAbsFile destination))) 0
+      result <- try (gitDiff "unreadable" Nothing (Just writeUnreadable))
+      case result of
+        Left (RecordsFailure message) -> pure (pureGoldenStringFile "test_resources/diff/git-diff/unreadable.txt" message)
+        Right diff -> expectationFailure (show diff)
+
+  describe "printedDiff" $
+    it "takes no output for no difference, the output for a difference, and anything else, or anything git says on stderr, for a failure" $
+      [ printedDiff ExitSuccess "" "",
+        printedDiff (ExitFailure 1) "diff\n" "",
+        printedDiff (ExitFailure 1) "" "error: Could not open directory b/d\n",
+        printedDiff ExitSuccess "" "warning\n",
+        printedDiff (ExitFailure 128) "" ""
+      ]
+        `shouldBe` [ Right "",
+                     Right "diff\n",
+                     Left "error: Could not open directory b/d\n",
+                     Left "warning\n",
+                     Left ""
+                   ]
+
   describe "shownIn" $ do
     it "finds lines where the diff has a hunk, though a line of it starts like what git writes of a binary file" $ do
       diff <- SB.readFile "test_resources/diff/shown-in/lines"
@@ -52,8 +81,13 @@ spec = do
       diff <- SB.readFile "test_resources/diff/shown-in/nothing"
       shownIn diff `shouldBe` ShownNothing
 
+  describe "contentsChangeOf" $
+    it "takes lines and nothing shown to be a diff of the contents, and a binary file to be incomparable" $
+      map contentsChangeOf [ShownLines, ShownBinary, ShownNothing]
+        `shouldBe` [ContentsChangeDiffed, ContentsChangeIncomparable, ContentsChangeDiffed]
+
   describe "namedOnBothSides" $
-    it "names a file on one side alone a/ and its path and b/ and its path, quoted or not, and leaves the names of a file on both sides as they are" $ do
+    it "names a file on one side alone a/ and its path and b/ and its path, quoted or not, on either side, and leaves the names of a file on both sides as they are" $ do
       diff <- SB.readFile "test_resources/diff/named-on-both-sides/printed"
       pure (pureGoldenByteStringFile "test_resources/diff/named-on-both-sides/named.diff" (namedOnBothSides diff))
 

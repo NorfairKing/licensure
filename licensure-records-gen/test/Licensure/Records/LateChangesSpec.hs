@@ -80,6 +80,30 @@ spec = do
                    )
       forM_ (zip goldens diffs) $ \(file, diff) -> golden (pureGoldenByteStringFile file diff)
 
+    it "records a script that names a path in the store but holds a byte that makes git take it for binary as one it cannot show" $ do
+      (record, diffs) <-
+        lateChanges
+          (StoreDir "/nix/store")
+          [ InstalledFile
+              { installedFilePath = InstalledPath "out" (Just "bin/run"),
+                installedFileContents = "#!/nix/store/0123456789abcdfghijklmnpqrsvwxyz-bash/bin/sh\n\0\n"
+              }
+          ]
+      record
+        `shouldBe` Record
+          { recordPatches = Just [],
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = "$out/bin/run",
+                    changedFileContents = ContentsChangeIncomparable,
+                    changedFileMode = ModeChangeNone
+                  }
+              ],
+            recordEditedFiles = Just ["$out/bin/run"],
+            recordSourceSubdir = Nothing
+          }
+      pure (pureGoldenByteStringFile "test_resources/late-changes/binary/diffs.diff" (SB.concat diffs))
+
     it "records a script that names a path in the store only past its interpreter line" $ stagedGolden $ \golden -> do
       run <- SB.readFile "test_resources/late-changes/store-path-past-interpreter/installed/out/bin/run"
       let goldens = ["test_resources/late-changes/store-path-past-interpreter/diffs/out/bin/run.diff"]

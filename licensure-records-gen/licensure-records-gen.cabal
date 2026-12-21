@@ -52,6 +52,7 @@ extra-source-files:
     test_resources/diff/git-diff/link-to-directory-removed.diff
     test_resources/diff/git-diff/links-to-directories.diff
     test_resources/diff/git-diff/type-change.diff
+    test_resources/diff/git-diff/unreadable.txt
     test_resources/diff/named-on-both-sides/named.diff
     test_resources/diff/named-on-both-sides/printed
     test_resources/diff/shown-in/binary
@@ -61,6 +62,7 @@ extra-source-files:
     test_resources/diff/without-blob-names/recorded.diff
     test_resources/documentation.txt
     test_resources/fingerprint/fingerprints.json
+    test_resources/late-changes/binary/diffs.diff
     test_resources/late-changes/directory/diffs/bin/bin/greet.diff
     test_resources/late-changes/directory/installed/bin/bin/greet
     test_resources/late-changes/directory/installed/bin/share/greet.sh
@@ -83,6 +85,7 @@ extra-source-files:
     test_resources/late-changes/store-path/installed/out/bin/greet
     test_resources/late-changes/unterminated/diffs/out/bin/run.diff
     test_resources/late-changes/unterminated/installed/out/bin/run
+    test_resources/patched/changed-file-of/binary-to-link.diff
     test_resources/patched/changed-file-of/link-retargeted.diff
     test_resources/patched/compared-file/binary/printed
     test_resources/patched/compared-file/removed/printed

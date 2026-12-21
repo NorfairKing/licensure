@@ -16,5 +16,8 @@ operators:
       # Which paths two fingerprints of a source differ in, which is
       # symmetric.
       - differingPaths
+      # Which paths two fingerprints of a source differ in, but for backups,
+      # which is symmetric too.
+      - changedPaths
       # The bits two file modes share, which is symmetric.
       - intersectFileModes

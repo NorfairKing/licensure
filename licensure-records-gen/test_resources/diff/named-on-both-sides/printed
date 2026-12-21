@@ -19,3 +19,10 @@ index 286c5f5..0000000
 +++ /dev/null
 @@ -1 +0,0 @@
 -gone
+diff --git "a/q\"uote" "a/q\"uote"
+deleted file mode 100644
+index 3367afd..0000000
+--- "a/q\"uote"
++++ /dev/null
+@@ -1 +0,0 @@
+-old

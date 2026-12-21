@@ -66,10 +66,7 @@ lateChanges storeDir files = do
     pure
       ( ChangedFile
           { changedFilePath = path,
-            changedFileContents = case shownIn diff of
-              ShownBinary -> ContentsChangeIncomparable
-              ShownLines -> ContentsChangeDiffed
-              ShownNothing -> ContentsChangeDiffed,
+            changedFileContents = contentsChangeOf (shownIn diff),
             changedFileMode = ModeChangeNone
           },
         withoutStoreHashes storeDir diff
