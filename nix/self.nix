@@ -15,6 +15,6 @@ pkgs.licensure.licenses {
     to = [ "users" ];
   };
   inherit (self) ours audiences policy;
-  parts.opt-env-conf.sources = import ./self-sources.nix { inherit (pkgs) haskellPackages; inherit opt-env-conf; };
+  parts.opt-env-conf.sources = import ./self-sources.nix { inherit (pkgs) haskellPackages licensure; inherit opt-env-conf; };
   inherit modificationDate nixpkgsRevision;
 }

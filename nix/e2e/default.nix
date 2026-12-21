@@ -1352,6 +1352,8 @@ in
 
   entries = import ./entries.nix { inherit pkgs; };
 
+  helpers = import ./lib.nix { inherit pkgs; };
+
   # A change to licensure's checking changes none of the derivations that
   # unpack a source or scan an output, of which a large build has thousands,
   # so that none of them is built again.

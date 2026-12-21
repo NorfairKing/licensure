@@ -139,32 +139,26 @@ let
     let
       inherit (pkgs) lib;
       lock = builtins.fromJSON (builtins.readFile "${flake}/flake.lock");
-      githubOf = locked:
-        if locked.type or null != "github"
-        then throw "licensure's e2e programs: ${builtins.toJSON locked} is not a GitHub repository"
-        else { repository = "https://github.com/${locked.owner}/${locked.repo}"; revision = locked.rev; hash = locked.narHash; };
       # The flake itself, by its reference, and each of its inputs that is a
       # node of its own, by its lock file.
-      ownRef = builtins.match "github:([^/]+)/([^/]+)/([0-9a-f]+)\\?narHash=.*" flake.ref;
       repositories =
-        [{ path = flake.outPath; git = { repository = "https://github.com/${builtins.elemAt ownRef 0}/${builtins.elemAt ownRef 1}"; revision = builtins.elemAt ownRef 2; hash = flake.narHash; }; }]
-        ++ lib.mapAttrsToList (name: node: { path = flake.inputs.${name}.outPath; git = githubOf lock.nodes.${node}.locked; })
+        [{ input = flake; locked = builtins.parseFlakeRef flake.ref; }]
+        ++ lib.mapAttrsToList (name: node: { input = flake.inputs.${name}; inherit (lock.nodes.${node}) locked; })
           (lib.filterAttrs (_: node: builtins.isString node) lock.nodes.root.inputs);
       # Where a package's directory is in a repository: its root or the
       # directory of its name, whichever holds its cabal file.
       directoriesOf = name: repository:
-        builtins.filter (subpath: builtins.pathExists "${repository.path}/${if subpath == null then "" else "${subpath}/"}${name}.cabal") [ null name ];
+        builtins.filter (subpath: builtins.pathExists "${repository.input.outPath}/${if subpath == null then "" else "${subpath}/"}${name}.cabal") [ null name ];
       originOf = pkg:
         let
           name = pkg.pname;
-          found = lib.concatMap (repository: map (subpath: { inherit repository subpath; }) (directoriesOf name repository)) repositories;
-          only = builtins.head found;
+          found = lib.concatMap (repository: map (subpath: repository // { inherit subpath; }) (directoriesOf name repository)) repositories;
         in
         if builtins.length found != 1
         then throw "licensure's e2e programs: ${toString (builtins.length found)} repositories of ${flake.ref} hold ${name}"
         else {
           sources = {
-            origins.${(import ../../derivations.nix).sourceNameOf pkg.src}.git = only.repository.git // lib.optionalAttrs (only.subpath != null) { inherit (only) subpath; };
+            origins.${(import ../../derivations.nix).sourceNameOf pkg.src} = pkgs.licensure.lib.originOfFlakeInput (builtins.head found);
             reason = "Its tarball is made of its directory of this repository, at the revision the flake of the program locks it to.";
           };
         };

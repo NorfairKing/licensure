@@ -28,6 +28,7 @@ in
         entries = import ./entries.nix;
       };
       licenses = import ./licenses.nix { inherit (stages) obligations fulfil entries; };
+      lib = final.callPackage ./lib.nix { };
     };
   });
 }
