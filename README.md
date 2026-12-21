@@ -3,7 +3,7 @@
 Check that you may distribute, or run as a service, what a set of Nix packages
 builds, and write what a licenses page needs to list.
 
-Status: in use by NixCI, not released.
+Status: not released yet; NixCI is adopting it.
 
 ## How to use
 
