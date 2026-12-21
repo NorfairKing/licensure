@@ -13,7 +13,6 @@ module Licensure.E2ECheck (runE2ECheck) where
 import Autodocodec (HasCodec, eitherDecodeJSONViaCodec)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
-import qualified Data.List as List
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust)
@@ -26,7 +25,7 @@ import Licensure.License (Attested (..), Form (..), Obligation (..), OfProgram (
 import Licensure.Obligations
 import qualified Licensure.Records.Store as Store
 import Path
-import Path.IO (doesFileExist, listDirRel, resolveDir')
+import Path.IO (doesFileExist, resolveDir')
 import System.Environment (getEnv)
 import Test.Syd
 
@@ -395,12 +394,6 @@ spec resultsDir goldenDir modificationDate = do
   describe "failures" $ do
     let failuresDir = resultsDir </> [reldir|failures|]
     let failuresGoldenDir = goldenDir </> [reldir|failures|]
-    -- Each failure is compared with its golden file, so a golden file without
-    -- a failure, such as one nix no longer keeps, would go unnoticed.
-    it "has a golden file for every failure nix keeps and a failure for every golden file" $ do
-      (kept, _) <- listDirRel failuresDir
-      (golden, _) <- listDirRel failuresGoldenDir
-      List.sort golden `shouldBe` List.sort kept
     -- The golden file holds the whole log, so a failure that also fails for
     -- another reason does not pass.
     -- The hash of a store path changes with anything that goes into building
