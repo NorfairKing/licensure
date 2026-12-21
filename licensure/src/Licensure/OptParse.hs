@@ -6,9 +6,11 @@ module Licensure.OptParse
     ObligationsSettings (..),
     FulfilSettings (..),
     GeneratedSettings (..),
+    NoticeSettings (..),
   )
 where
 
+import Data.Text (Text)
 import OptEnvConf
 import Path
 import Paths_licensure (version)
@@ -20,6 +22,7 @@ data Instructions
   = InstructionsObligations !ObligationsSettings
   | InstructionsFulfil !FulfilSettings
   | InstructionsGenerated !GeneratedSettings
+  | InstructionsNotice !NoticeSettings
 
 instance HasParser Instructions where
   settingsParser = parseInstructions
@@ -35,7 +38,9 @@ parseInstructions =
         command "fulfil" "Find what fulfils every obligation, and write what a licenses page lists." $
           InstructionsFulfil <$> parseFulfilSettings,
         command "generated" "Find the store paths NixOS made of its modules, rather than built of a source, among what a system is built from." $
-          InstructionsGenerated <$> parseGeneratedSettings
+          InstructionsGenerated <$> parseGeneratedSettings,
+        command "notice" "Make the notice of a part whose source holds none of a license whose SPDX text begins with a copyright, of that text with the part's copyright." $
+          InstructionsNotice <$> parseNoticeSettings
       ]
 
 data ObligationsSettings = ObligationsSettings
@@ -148,4 +153,50 @@ parseGeneratedSettings = do
       { generatedSettingsDerivationsFile = derivationsFile,
         generatedSettingsMadeFile = madeFile,
         generatedSettingsOutFile = outFile
+      }
+
+data NoticeSettings = NoticeSettings
+  { noticeSettingsLicense :: !Text,
+    noticeSettingsTextDir :: !(Path Abs Dir),
+    noticeSettingsTemplateDir :: !(Path Abs Dir),
+    noticeSettingsCopyrightFile :: !(Path Abs File),
+    noticeSettingsOutFile :: !(Path Abs File)
+  }
+
+parseNoticeSettings :: Parser NoticeSettings
+parseNoticeSettings = do
+  license <-
+    setting
+      [ help "The SPDX identifier of the license",
+        reader str,
+        name "license",
+        metavar "IDENTIFIER"
+      ]
+  textDir <-
+    directoryPathSetting
+      [ help "The license texts as SPDX lists them, each named for its identifier",
+        name "text-dir"
+      ]
+  templateDir <-
+    directoryPathSetting
+      [ help "The templates SPDX matches license texts with, each named for the identifier of its license",
+        name "template-dir"
+      ]
+  copyrightFile <-
+    filePathSetting
+      [ help "The copyright the notice begins with",
+        name "copyright-file"
+      ]
+  outFile <-
+    filePathSetting
+      [ help "Where to write the notice",
+        name "out-file"
+      ]
+  pure
+    NoticeSettings
+      { noticeSettingsLicense = license,
+        noticeSettingsTextDir = textDir,
+        noticeSettingsTemplateDir = templateDir,
+        noticeSettingsCopyrightFile = copyrightFile,
+        noticeSettingsOutFile = outFile
       }

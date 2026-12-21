@@ -19,7 +19,8 @@
   # How an obligation is fulfilled where licensure cannot tell, by part name,
   # or by name@version for one version of it:
   # which licence files make its notice and which are about nothing
-  # distributed, its notice outright, its sources where they are not what
+  # distributed, its notice outright, or of the SPDX text of its license with
+  # its copyright, its sources where they are not what
   # nixpkgs builds it from, and where the notices of the code it vendors are.
 , fulfilments ? { }
   # The same, by the name of an act, of what holds in that act alone, which
@@ -45,18 +46,37 @@
 }:
 let
   inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf mirrors;
+  # The notice of each part whose fulfilment says to make it of the SPDX text
+  # of its license, with its copyright, by the name of the part.
+  noticesOf = fulfilments: builtins.mapAttrs
+    (name: fulfilment: runCommand (lib.strings.sanitizeDerivationName "${name}-notice")
+      {
+        nativeBuildInputs = [ licensure ];
+        inherit (fulfilment.spdxNotice) copyright;
+        passAsFile = [ "copyright" ];
+      } ''
+      licensure notice \
+        --license ${lib.escapeShellArg fulfilment.spdxNotice.license} \
+        --text-dir ${spdx-license-list-data.text}/text \
+        --template-dir ${spdx-license-list-data.template}/template \
+        --copyright-file "$copyrightPath" \
+        --out-file "$out"
+    '')
+    (lib.filterAttrs (_: fulfilment: fulfilment ? spdxNotice) fulfilments);
   # A notice given outright as a file, by its store path, of a part or of the
   # code of others it holds, and the sources a fulfilment gives, with where
   # each can be fetched.
-  withPaths = builtins.mapAttrs
-    (_: fulfilment: fulfilment
+  withPaths = fulfilments: builtins.mapAttrs
+    (name: fulfilment: removeAttrs fulfilment [ "spdxNotice" ]
       // (if fulfilment ? text then { text = "${fulfilment.text}"; } else { })
+      // (if fulfilment ? spdxNotice then { text = "${(noticesOf fulfilments).${name}}"; } else { })
       // (if fulfilment.sources.paths or null != null then { sources = fulfilment.sources // { paths = map sourceOf fulfilment.sources.paths; }; } else { })
       // (if fulfilment ? vendored then {
       vendored = builtins.mapAttrs
         (_: vendored: vendored // (if vendored ? texts then { texts = map (text: "${text}") vendored.texts; } else { }))
         fulfilment.vendored;
-    } else { }));
+    } else { }))
+    fulfilments;
   # [check:ref FulfilmentsFormat]
   fulfilmentsJSON = builtins.toJSON {
     spdxDir = "${spdx-license-list-data.text}/text";
@@ -111,7 +131,9 @@ runCommand "licenses.json"
 {
   nativeBuildInputs = [ licensure ];
   passAsFile = [ "fulfilments" ];
-  passthru = { inherit sources extracted; };
+  # The notices made of the SPDX texts of licenses, so that a check can build
+  # one alone, as a failure to make one fails this before it runs.
+  passthru = { inherit sources extracted; notices = noticesOf fulfilments; };
   fulfilments = fulfilmentsJSON;
 } ''
   licensure fulfil \

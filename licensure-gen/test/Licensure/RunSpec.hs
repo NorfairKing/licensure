@@ -35,7 +35,7 @@ import Licensure.Scan (ClosureScan (..))
 import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
-import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir, renameDir)
+import Path.IO (copyDirRecur', copyFile, createDirLink, createFileLink, ensureDir, renameDir)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -2089,6 +2089,56 @@ spec = do
               generatedSettingsOutFile = tmp </> [relfile|generated|]
             }
           `shouldThrow` ((== unwords [fromAbsFile unreadable, "is not a derivation licensure can read."]) . renderLicensureFailure)
+
+    describe "runNotice" $ do
+      let noticeSettingsIn :: Path Abs Dir -> Text -> NoticeSettings
+          noticeSettingsIn tmp license =
+            NoticeSettings
+              { noticeSettingsLicense = license,
+                noticeSettingsTextDir = tmp </> [reldir|text|],
+                noticeSettingsTemplateDir = tmp </> [reldir|template|],
+                noticeSettingsCopyrightFile = tmp </> [relfile|copyright|],
+                noticeSettingsOutFile = tmp </> [relfile|notice|]
+              }
+      let spdxIn :: Path Abs Dir -> IO ()
+          spdxIn tmp = do
+            copyDirRecur' [reldir|test_resources/notice/text|] (tmp </> [reldir|text|])
+            copyDirRecur' [reldir|test_resources/notice/template|] (tmp </> [reldir|template|])
+            SB.writeFile (fromAbsFile (tmp </> [relfile|copyright|])) "Copyright (c) 2025 Jane Doe"
+      it "writes the SPDX text of the license with the copyright in the file given in it" $ \tmp -> do
+        spdxIn tmp
+        runNotice (noticeSettingsIn tmp "MIT")
+        notice <- SB.readFile (fromAbsFile (tmp </> [relfile|notice|]))
+        SB.readFile "test_resources/notice/MIT.notice" `shouldReturn` notice
+
+      it "fails on a license SPDX has no text of" $ \tmp -> do
+        spdxIn tmp
+        SB.writeFile (fromAbsFile (tmp </> [relfile|template/Untexted.template.txt|])) ""
+        runNotice (noticeSettingsIn tmp "Untexted")
+          `shouldThrow` ((== "SPDX lists no text and template of the license Untexted, so no notice can be made of them; give the part's notice as notice.text instead.") . renderLicensureFailure)
+
+      it "fails on a license SPDX has no template of" $ \tmp -> do
+        spdxIn tmp
+        SB.writeFile (fromAbsFile (tmp </> [relfile|text/Untemplated.txt|])) ""
+        runNotice (noticeSettingsIn tmp "Untemplated")
+          `shouldThrow` ((== "SPDX lists no text and template of the license Untemplated, so no notice can be made of them; give the part's notice as notice.text instead.") . renderLicensureFailure)
+
+      it "fails on a license whose name goes up from where SPDX lists them" $ \tmp -> do
+        spdxIn tmp
+        copyFile [relfile|test_resources/notice/text/MIT.txt|] (tmp </> [relfile|MIT.txt|])
+        copyFile [relfile|test_resources/notice/template/MIT.template.txt|] (tmp </> [relfile|MIT.template.txt|])
+        runNotice (noticeSettingsIn tmp "../MIT")
+          `shouldThrow` ((== "SPDX lists no text and template of the license ../MIT, so no notice can be made of them; give the part's notice as notice.text instead.") . renderLicensureFailure)
+
+      it "fails on a license whose SPDX text cannot be made a notice" $ \tmp -> do
+        spdxIn tmp
+        runNotice (noticeSettingsIn tmp "Apache-2.0")
+          `shouldThrow` ((== "No notice can be made of the SPDX text of Apache-2.0: its SPDX template has text before its copyright, so that copyright is not the one its notice begins with. Give the part's notice as notice.text instead.") . renderLicensureFailure)
+
+      it "fails on a license whose SPDX text is one licensor's, saying so" $ \tmp -> do
+        spdxIn tmp
+        runNotice (noticeSettingsIn tmp "ISC")
+          `shouldThrow` ((== "No notice can be made of the SPDX text of ISC: its SPDX text words what its template leaves to each licensor as one licensor of it does, so a notice made of it would be that licensor's. Give the part's notice as notice.text instead.") . renderLicensureFailure)
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do

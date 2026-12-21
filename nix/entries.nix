@@ -65,7 +65,16 @@ let
       form = only "${where}.form" [ "is" "reason" ] (checked.form or { });
       cSources = only "${where}.cSources" [ "own" "vendored" "unused" "reason" ] (checked.cSources or { });
       vendored = only "${where}.vendored" [ "code" "reason" ] (checked.vendored or { });
-      notice = only "${where}.notice" [ "files" "excludedFiles" "text" "reason" ] (checked.notice or { });
+      notice = only "${where}.notice" [ "files" "excludedFiles" "text" "license" "copyright" "reason" ] (checked.notice or { });
+      # A notice made of the SPDX text of its license, with its copyright,
+      # which is the whole of its notice.
+      spdxNotice =
+        if !(notice ? license || notice ? copyright) then { }
+        else if notice ? text || notice ? files || notice ? excludedFiles
+        then throw "licensure: ${where}.notice: give either its license and copyright, or its text or files, as only one of them can be its notice"
+        else if !(notice ? license && notice ? copyright)
+        then throw "licensure: ${where}.notice: say both its license and its copyright, of which its notice is made"
+        else { spdxNotice = { inherit (notice) license copyright; }; };
       obligations = only "${where}.obligations" [ "notice" "source" "networkSource" "reason" ] (checked.obligations or { });
       use = only "${where}.use" [ "is" "reason" ] (checked.use or { });
       cSourcesCode = map (code: only "${where}.cSources.vendored.${code.name or "?"}" ([ "name" "licenses" "files" ] ++ noticeKeys) code) (cSources.vendored or [ ]);
@@ -105,6 +114,7 @@ let
         optionalAttrs (notice ? files) { licenseFiles = notice.files; }
         // optionalAttrs (notice ? excludedFiles) { excludedLicenseFiles = notice.excludedFiles; }
         // optionalAttrs (notice ? text) { inherit (notice) text; }
+        // spdxNotice
         // optionalAttrs (notice ? reason) { inherit (notice) reason; }
         // optionalAttrs (checked ? sources) { sources = sourcesOf "${where}.sources" checked.sources; }
         // optionalAttrs (notices != { }) { vendored = notices; };

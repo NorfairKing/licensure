@@ -33,6 +33,7 @@ let
       crate.choice = { are = [ "MIT" ]; reason = "It is taken under MIT."; };
       scripts.form = { is = "object"; reason = "Its scripts are compiled to bytecode as they are installed."; };
       only-notice.notice.text = ./entries.nix;
+      spdx-notice.notice = { license = "MIT"; copyright = "Copyright (c) 2025 Jane Doe"; reason = "Its cabal file says it is MIT, but it holds no license file."; };
     };
     extraParts.bulma = { version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; form = { is = "source"; reason = "It is served as it is."; }; notice.text = ./entries.nix; };
   };
@@ -68,6 +69,7 @@ let
       };
       binding.vendored.xxHash.inPartLicenseFiles = true;
       only-notice.text = ./entries.nix;
+      spdx-notice = { spdxNotice = { license = "MIT"; copyright = "Copyright (c) 2025 Jane Doe"; }; reason = "Its cabal file says it is MIT, but it holds no license file."; };
       bulma.text = ./entries.nix;
     };
     "a part no walk finds is listed as one" = full.extraParts == [{ name = "bulma"; version = "1.0.4"; licenses = [ "MIT" ]; use = "embedded"; }];
@@ -75,6 +77,11 @@ let
     "what is ours can be a predicate" = (entries { ours.packages = lib.hasPrefix "app-"; }).isOurs "app-cli";
     "a key it does not know fails" = fails (entries { parts.lib.licence = [ "MIT" ]; }).parts;
     "a key it does not know fails in a nested declaration" = fails (entries { parts.lib.notice.file = [ "LICENSE" ]; }).fulfilments;
+    "a notice of a license without its copyright fails" = fails (entries { parts.lib.notice.license = "MIT"; }).fulfilments;
+    "a notice of a copyright without its license fails" = fails (entries { parts.lib.notice.copyright = "Copyright (c) 2025 Jane Doe"; }).fulfilments;
+    "a notice of a license with its text too fails" = fails (entries { parts.lib.notice = { license = "MIT"; copyright = "Copyright (c) 2025 Jane Doe"; text = ./entries.nix; }; }).fulfilments;
+    "a notice of a license with license files too fails" = fails (entries { parts.lib.notice = { license = "MIT"; copyright = "Copyright (c) 2025 Jane Doe"; files = [ "LICENSE" ]; }; }).fulfilments;
+    "a notice of a license with excluded license files too fails" = fails (entries { parts.lib.notice = { license = "MIT"; copyright = "Copyright (c) 2025 Jane Doe"; excludedFiles = [ "COPYING" ]; }; }).fulfilments;
     "a key it does not know fails in ours" = fails (entries { ours.copyright = { }; }).copyrightHeld;
     "licenses without why fail" = fails (entries { parts.lib.licenses.are = [ "MIT" ]; }).parts;
     "a form without why fails" = fails (entries { parts.lib.form.is = "source"; }).parts;

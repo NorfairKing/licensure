@@ -1,0 +1,2 @@
+exit 1
+No notice can be made of the SPDX text of Apache-2.0: its SPDX template has text before its copyright, so that copyright is not the one its notice begins with. Give the part's notice as notice.text instead.

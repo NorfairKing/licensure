@@ -14,6 +14,7 @@ module Licensure.Run
     tracedStorePaths,
     writeObligations,
     runGenerated,
+    runNotice,
     runFulfil,
     LicensureFailure (..),
     renderLicensureFailure,
@@ -62,6 +63,7 @@ import Licensure.Fulfilments
 import Licensure.Ghc
 import Licensure.Loader (LoadProblem, renderLoadProblem)
 import Licensure.Manifest
+import Licensure.Notice (NoticeProblem, noticeOf, renderNoticeProblem)
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Origin (originWithin)
@@ -95,6 +97,7 @@ runLicensure = do
       InstructionsObligations settings -> runObligations settings
       InstructionsFulfil settings -> runFulfil settings
       InstructionsGenerated settings -> runGenerated settings
+      InstructionsNotice settings -> runNotice settings
 
 -- | Why licensure stops: the problems a stage found, or what it could not
 -- read.
@@ -112,6 +115,9 @@ data LicensureFailure
   | LicensureFailureNotADerivation !StorePath
   | LicensureFailureNotUtf8 !(Path Abs File)
   | LicensureFailureUnreadableUnit !(Path Abs File) !UnitError
+  | -- | A license of which SPDX lists no text or no template.
+    LicensureFailureNoSpdxLicense !Text
+  | LicensureFailureNotice !Text !NoticeProblem
   deriving (Show, Eq)
 
 instance Exception LicensureFailure
@@ -126,6 +132,8 @@ renderLicensureFailure = \case
   LicensureFailureNotADerivation path -> unwords [Text.unpack (unStorePath path), "is not a derivation licensure can read."]
   LicensureFailureNotUtf8 file -> unwords [fromAbsFile file, "is not UTF-8."]
   LicensureFailureUnreadableUnit file (UnitErrorUnparseable errors) -> unwords ["Could not read the unit in", concat [fromAbsFile file, ":"], unlines (NE.toList errors)]
+  LicensureFailureNoSpdxLicense license -> unwords ["SPDX lists no text and template of the license", concat [Text.unpack license, ","], "so no notice can be made of them; give the part's notice as notice.text instead."]
+  LicensureFailureNotice license problem -> unwords ["No notice can be made of the SPDX text of", concat [Text.unpack license, ":"], renderNoticeProblem problem, "Give the part's notice as notice.text instead."]
 
 -- | What the first stage finds wrong with the runtime closure, as the dynamic
 -- loader sees it, before it works out what is owed.
@@ -311,6 +319,24 @@ derivationsWalkedFrom roots = do
               let withInputs = Map.insert path derivation (Map.union found (Map.fromList inputs))
               readAll (Set.insert path walked) withInputs (if isGenerated withInputs derivation then derivationInputs derivation ++ rest else rest)
   readAll Set.empty Map.empty roots
+
+-- | Writes the notice of a part whose source holds none, of the SPDX text of
+-- its license with its copyright.
+runNotice :: NoticeSettings -> IO ()
+runNotice settings = do
+  let license = noticeSettingsLicense settings
+  let readSpdx :: Path Abs Dir -> String -> IO (Maybe Text)
+      readSpdx dir extension = case parseRelFile (concat [Text.unpack license, extension]) of
+        Nothing -> pure Nothing
+        Just file -> fmap TE.decodeUtf8Lenient <$> readFileIfExists (dir </> file)
+  template <- readSpdx (noticeSettingsTemplateDir settings) ".template.txt"
+  text <- readSpdx (noticeSettingsTextDir settings) ".txt"
+  copyright <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (noticeSettingsCopyrightFile settings))
+  case (template, text) of
+    (Just spdxTemplate, Just spdxText) -> case noticeOf spdxTemplate spdxText copyright of
+      Left problem -> throwIO (LicensureFailureNotice license problem)
+      Right notice -> SB.writeFile (fromAbsFile (noticeSettingsOutFile settings)) (TE.encodeUtf8 notice)
+    _ -> throwIO (LicensureFailureNoSpdxLicense license)
 
 runFulfil :: FulfilSettings -> IO ()
 runFulfil settings = do

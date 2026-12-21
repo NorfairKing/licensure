@@ -101,6 +101,44 @@
         [33m<string>[m
     
   
+  [34mMake the notice of a part whose source holds none of a license whose SPDX text begins with a copyright, of that text with the part's copyright.[m
+  command: [35mnotice[m
+    [34mThe SPDX identifier of the license[m
+    option: [37m--license[m [33mIDENTIFIER[m
+    env: [37mLICENSE[m [33mIDENTIFIER[m
+    config:
+      [37mlicense[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe license texts as SPDX lists them, each named for its identifier[m
+    option: [37m--text-dir[m [33mDIRECTORY_PATH[m
+    env: [37mTEXT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mtext-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe templates SPDX matches license texts with, each named for the identifier of its license[m
+    option: [37m--template-dir[m [33mDIRECTORY_PATH[m
+    env: [37mTEMPLATE_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mtemplate-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe copyright the notice begins with[m
+    option: [37m--copyright-file[m [33mFILE_PATH[m
+    env: [37mCOPYRIGHT_FILE[m [33mFILE_PATH[m
+    config:
+      [37mcopyright-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write the notice[m
+    option: [37m--out-file[m [33mFILE_PATH[m
+    env: [37mOUT_FILE[m [33mFILE_PATH[m
+    config:
+      [37mout-file[m: # [32mor null[m
+        [33m<string>[m
+    
+  
 
 [36mOptions[m:
   [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
@@ -120,20 +158,31 @@
       [37m--derivations-file[m [34mThe derivations to look through, by the paths of their .drv files, one per line[m         
       [37m--made-file[m        [34mThe store paths known already to be made of modules, one per line, which it writes first[m
       [37m--out-file[m         [34mWhere to write the store paths NixOS made of its modules, one per line[m                  
+  [35mnotice[m [34mMake the notice of a part whose source holds none of a license whose SPDX text begins with a copyright, of that text with the part's copyright.[m
+      [37m--license[m        [34mThe SPDX identifier of the license[m                                                         
+      [37m--text-dir[m       [34mThe license texts as SPDX lists them, each named for its identifier[m                        
+      [37m--template-dir[m   [34mThe templates SPDX matches license texts with, each named for the identifier of its license[m
+      [37m--copyright-file[m [34mThe copyright the notice begins with[m                                                       
+      [37m--out-file[m       [34mWhere to write the notice[m                                                                  
 
 [36mEnvironment Variables[m:
-  [37mMANIFEST_FILE[m [33mFILE_PATH[m      [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m    
-  [37mCLOSURE_FILE[m [33mFILE_PATH[m       [34mThe store paths of the runtime closure of what is distributed, one per line[m             
-  [37mSCANS_FILE[m [33mFILE_PATH[m         [34mThe scans of store paths that licensure-store scan wrote, one directory per line[m        
-  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m   
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what we owe[m                                                              
-  [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m   [34mWhat we owe, as the obligations command wrote it[m                                        
-  [37mFULFILMENTS_FILE[m [33mFILE_PATH[m   [34mHow the user says obligations are fulfilled[m                                             
-  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m   [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m   
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write what a licenses page lists[m                                               
-  [37mDERIVATIONS_FILE[m [33mFILE_PATH[m   [34mThe derivations to look through, by the paths of their .drv files, one per line[m         
-  [37mMADE_FILE[m [33mFILE_PATH[m          [34mThe store paths known already to be made of modules, one per line, which it writes first[m
-  [37mOUT_FILE[m [33mFILE_PATH[m           [34mWhere to write the store paths NixOS made of its modules, one per line[m                  
+  [37mMANIFEST_FILE[m [33mFILE_PATH[m       [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m       
+  [37mCLOSURE_FILE[m [33mFILE_PATH[m        [34mThe store paths of the runtime closure of what is distributed, one per line[m                
+  [37mSCANS_FILE[m [33mFILE_PATH[m          [34mThe scans of store paths that licensure-store scan wrote, one directory per line[m           
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m      
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what we owe[m                                                                 
+  [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m    [34mWhat we owe, as the obligations command wrote it[m                                           
+  [37mFULFILMENTS_FILE[m [33mFILE_PATH[m    [34mHow the user says obligations are fulfilled[m                                                
+  [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m      
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what a licenses page lists[m                                                  
+  [37mDERIVATIONS_FILE[m [33mFILE_PATH[m    [34mThe derivations to look through, by the paths of their .drv files, one per line[m            
+  [37mMADE_FILE[m [33mFILE_PATH[m           [34mThe store paths known already to be made of modules, one per line, which it writes first[m   
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write the store paths NixOS made of its modules, one per line[m                     
+  [37mLICENSE[m [33mIDENTIFIER[m            [34mThe SPDX identifier of the license[m                                                         
+  [37mTEXT_DIR[m [33mDIRECTORY_PATH[m       [34mThe license texts as SPDX lists them, each named for its identifier[m                        
+  [37mTEMPLATE_DIR[m [33mDIRECTORY_PATH[m   [34mThe templates SPDX matches license texts with, each named for the identifier of its license[m
+  [37mCOPYRIGHT_FILE[m [33mFILE_PATH[m      [34mThe copyright the notice begins with[m                                                       
+  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write the notice[m                                                                  
 
 [36mConfiguration Values[m:
   [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
@@ -181,6 +230,26 @@
     # [32mor null[m
     [33m<string>[m
   [34mWhere to write the store paths NixOS made of its modules, one per line[m
+  [37mout-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe SPDX identifier of the license[m
+  [37mlicense[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe license texts as SPDX lists them, each named for its identifier[m
+  [37mtext-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe templates SPDX matches license texts with, each named for the identifier of its license[m
+  [37mtemplate-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe copyright the notice begins with[m
+  [37mcopyright-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write the notice[m
   [37mout-file[m:
     # [32mor null[m
     [33m<string>[m

@@ -54,6 +54,7 @@ library
       Licensure.Loader
       Licensure.Manifest
       Licensure.Name
+      Licensure.Notice
       Licensure.Obligation
       Licensure.Obligations
       Licensure.OptParse

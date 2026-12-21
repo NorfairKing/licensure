@@ -744,7 +744,9 @@ let
 
   # [check:ref ReadmeExample] The example of the README, over a program like
   # the one it imagines.
-  readmeExample =
+  readmeExample = readmeExampleWith { };
+  # The README's example with more said to the builder.
+  readmeExampleWith = more:
     let
       myapp = stdenv.mkDerivation {
         pname = "myapp";
@@ -755,7 +757,7 @@ let
         meta.license = lib.licenses.mit;
       };
     in
-    pkgs.licensure.licenses {
+    pkgs.licensure.licenses ({
       audiences.customers = { advertising = false; userProduct = false; };
       acts.release = {
         gives = [ myapp ];
@@ -778,7 +780,19 @@ let
         eligibleCompilation = "nixpkgs' GCC compiles all of it, without any plugin.";
       };
       inherit modificationDate nixpkgsRevision;
+    } // more);
+
+  # A web asset that holds no license file, with its notice made of the SPDX
+  # text of the license given.
+  spdxNoticeWidget = license: {
+    version = "1.0";
+    licenses = [ license ];
+    use = "served";
+    notice = {
+      inherit license;
+      copyright = "Copyright (c) 2025 Jane Doe";
     };
+  };
 
   # The builder over two acts, one of which only builds the app with the
   # generator, as its own entry of the generator says, and the other of which
@@ -865,6 +879,8 @@ let
   # The outcome of each is kept, to assert that licensure refuses it and what
   # it says.
   failures = {
+    # A notice of a license whose SPDX text has its copyright in an appendix.
+    spdx-notice-refused = (readmeExampleWith { extraParts.widget = spdxNoticeWidget "Apache-2.0"; }).notices.widget;
     # The program a system runs, which only its unit names, not listed in the
     # runs.packages of the act, though no package of nixpkgs is it.
     # It is built of a source of its own, so it is no part of NixOS.
@@ -1181,6 +1197,8 @@ let
     "haskell/obligations.json" = haskellObligations;
     "haskell-bin/obligations.json" = haskellBinObligations;
     "readme-example/licenses.json" = readmeExample;
+    # A web asset whose notice is made of the SPDX text of its license.
+    "spdx-notice/licenses.json" = readmeExampleWith { extraParts.widget = spdxNoticeWidget "MIT"; };
     # A license file below the root of a source, which its entry names.
     "deeper-notice/licenses.json" = deeperNotice;
     "subpath-sources/licenses.json" = fulfilOf {
