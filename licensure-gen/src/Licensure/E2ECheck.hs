@@ -413,7 +413,11 @@ spec resultsDir goldenDir modificationDate = do
         pure (pureGoldenTextFile (fromAbsFile (failuresGoldenDir </> failure </> [relfile|outcome|])) (Text.concat ["exit ", exitCode, "\n", logged]))
 
   it "unpacks the license files at the root of a source whatever its tarball names its members from, and nothing below them" $ do
+    -- [allow:HsFileExistenceToctou] Which files unpacking left is what this
+    -- asserts, and no action follows.
     license <- doesFileExist (resultsDir </> [relfile|dotted-source/LICENSE|])
+    -- [allow:HsFileExistenceToctou] Which files unpacking left is what this
+    -- asserts, and no action follows.
     deeper <- doesFileExist (resultsDir </> [relfile|dotted-source/sub/deeper|])
     (license, deeper) `shouldBe` (True, False)
 

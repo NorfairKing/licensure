@@ -165,6 +165,8 @@ spec = do
             }
         let goldens = map ("test_resources/run/patched/every-file/diffs/" ++) ["c.c.diff", "d.c.diff", "e.c.diff", "f2l.diff", "l2f.diff", "link.diff"]
         (record, diffs) <- readRecord outDir
+        -- [allow:HsFileExistenceToctou] Whether the output directory was made is
+        -- what this asserts, and no action follows.
         made <- doesDirExist outputDir
         (record, take 1 diffs, length (drop 1 diffs), made)
           `shouldBe` ( Record

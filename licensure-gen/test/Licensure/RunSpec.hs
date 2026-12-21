@@ -204,7 +204,7 @@ spec = do
               oweInputsScripts = Set.singleton (StorePath "/nix/store/h-s"),
               oweInputsForeignSources =
                 Map.fromList
-                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (map SourcePath (["cbits/a.c", "cbits/a.h", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"]))),
+                  [ (StorePath "/nix/store/h-a-1.tar.gz", ForeignSourceFiles (map SourcePath (["cbits/a.c", "cbits/a.h", "cbits/gone.c", "cbits/odd.x", "cbits/sub/deeper.txt", "cbits/sub/rel.def"] ++ map (Text.append "include/kinds/a.") ["S", "asm", "c", "cc", "cmm", "cpp", "cxx", "def", "hh", "hpp", "hxx", "inc", "s"] ++ ["include/x/y.h", "other/w.inc", "top.h"]))),
                     (StorePath "/nix/store/h-b-src", ForeignSourceSeveralCabalFiles ["b.cabal", "c.cabal"]),
                     (StorePath "/nix/store/h-n-src", ForeignSourceNoCabalFile),
                     (StorePath "/nix/store/h-u-src", ForeignSourceUnparseableCabalFile),

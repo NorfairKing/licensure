@@ -263,6 +263,27 @@ spec = do
           (JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= manifest]]])
           `shouldReturn` JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= manifest, "src" JSON..= JSON.Null, "changes" JSON..= JSON.Null]]]
 
+    it "fails on a crate in the copy of a cargoDeps that is a directory without that crate, rather than give it no source" $
+      withSystemTempDir "cargo-sources" $ \tmp -> do
+        dir <- canonicalizePath tmp
+        let store = dir </> [reldir|store|]
+        let deps = store </> [reldir|33333333333333333333333333333333-cargo-deps|]
+        let copied = dir </> [reldir|build/cargo-deps/crate-1.0|]
+        ensureDir deps
+        ensureDir copied
+        let text :: Path Abs t -> Text
+            text = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
+        let manifest = text (copied </> [relfile|Cargo.toml|])
+        withCrateSources
+          CargoLayout
+            { cargoLayoutStoreDir = StoreDir (text store),
+              cargoLayoutBuildTop = text (dir </> [reldir|build|]),
+              cargoLayoutCargoDeps = Just (text deps)
+            }
+          (dir </> [reldir|records|])
+          (JSON.object ["packages" JSON..= [JSON.object ["manifest_path" JSON..= manifest]]])
+          `shouldThrow` anyIOException
+
     it "leaves what is not cargo metadata with packages as it is" $
       withSystemTempDir "cargo-sources" $ \tmp -> do
         let layout =

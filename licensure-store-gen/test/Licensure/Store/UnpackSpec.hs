@@ -3,13 +3,17 @@
 
 module Licensure.Store.UnpackSpec (spec) where
 
+import Control.Exception (try)
 import qualified Data.ByteString as SB
+import Data.List (sort)
 import qualified Data.Text as Text
+import GHC.IO.Exception (IOErrorType (PermissionDenied))
 import Licensure.Store.Literals ()
 import Licensure.Store.StorePath
 import Licensure.Store.Unpack
 import Path
-import Path.IO (copyDirRecur', createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
+import Path.IO (copyDirRecur', createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerReadable, setOwnerWritable, setPermissions)
+import System.IO.Error (ioeGetErrorType)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 import Test.Syd.Path
@@ -51,7 +55,11 @@ spec = do
         copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
         license <- SB.readFile (fromAbsFile (unpacked </> [relfile|LICENSE|]))
         noticeLinked <- isSymlink (unpacked </> [relfile|NOTICE|])
+        -- [allow:HsFileExistenceToctou] Which files unpacking left is what this
+        -- asserts, and no action follows.
         noticeThere <- doesFileExist (unpacked </> [relfile|NOTICE|])
+        -- [allow:HsFileExistenceToctou] Which files unpacking left is what this
+        -- asserts, and no action follows.
         manualThere <- doesFileExist (unpacked </> [relfile|doc/deep/manual/index.html|])
         (copying, license, noticeLinked, noticeThere, manualThere) `shouldBe` ("copying", "license", True, False, False)
 
@@ -70,6 +78,28 @@ spec = do
         copyright <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYRIGHT|]))
         copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|COPYING|]))
         (copyright, copying) `shouldBe` ("copyright", "copying")
+
+      it "unpacks from a source that is a directory the files at its top, and what links there to a file lead to, but neither what is below them nor a link to nothing" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/directory-top|] tmp
+        let source = tmp </> [reldir|store/h-a-1|]
+        createFileLink [relfile|doc/NOTICE|] (source </> [relfile|NOTICE|])
+        createFileLink [relfile|doc/missing|] (source </> [relfile|MISSING|])
+        let unpacked = tmp </> [reldir|unpacked|]
+        unpackSource unpacked ExtentTop (StorePath (Text.pack (fromAbsDir source)))
+        (dirs, files) <- listDir unpacked
+        contents <- mapM (SB.readFile . fromAbsFile) (sort files)
+        (dirs, sort files, contents) `shouldBe` ([], [unpacked </> [relfile|COPYING|], unpacked </> [relfile|NOTICE|]], ["copying", "notice"])
+
+      it "fails, saying so, on a source that is a directory it may not read" $ \tmp -> do
+        let source = tmp </> [reldir|store/h-a-1|]
+        ensureDir source
+        getPermissions source >>= setPermissions source . setOwnerReadable False
+        let unpacked = tmp </> [reldir|unpacked|]
+        result <- try (unpackSource unpacked ExtentTop (StorePath (Text.pack (fromAbsDir source))))
+        getPermissions source >>= setPermissions source . setOwnerReadable True
+        case result of
+          Left err -> ioeGetErrorType err `shouldBe` PermissionDenied
+          Right () -> expectationFailure "Expected unpacking to fail, but it did not."
 
       it "unpacks a file at the top of a tarball that is a hard link to one below it, and nothing else beside the directory the tarball holds" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/unpack/hard-link|] tmp

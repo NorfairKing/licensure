@@ -68,7 +68,7 @@ import Licensure.SourcePath
 import Licensure.Store.Scan (StaticArchiveScan (..), StorePathScan (..), staticArchiveScanFile, storePathScanFile)
 import Licensure.Store.SourcePath (resolveInclude)
 import Path
-import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
+import Path.IO (doesDirExist, listDir, listDirRecur)
 import System.Exit (die)
 import System.IO (hSetEncoding, stderr, stdout)
 import System.IO.Error (ioeGetErrorType, isDoesNotExistError)
@@ -348,23 +348,15 @@ readBoot packages ghc = do
   boot <- storePathDir (ghcBoot ghc)
   units <- readUnits (boot </> [reldir|package.conf.d|])
   let sourcesDir = boot </> [reldir|sources|]
-  sources <-
-    doesDirExist sourcesDir >>= \case
-      False -> pure []
-      True -> fst <$> listDir sourcesDir
+  (sources, _) <- listDirIfThere sourcesDir
   let changesDir = boot </> [reldir|changes|]
-  changes <-
-    doesDirExist changesDir >>= \case
-      False -> pure []
-      True -> fst <$> listDir changesDir
+  (changes, _) <- listDirIfThere changesDir
   let byKey = Map.fromList [(packageKey package, package) | package <- packages]
   libraries <- forM (ghcHandsOn ghc) $ \key -> do
     names <- forM (maybe [] packageOutputs (Map.lookup key byKey)) $ \output -> do
       dir <- storePathDir (outputPath output)
       let libDir = dir </> [reldir|lib|]
-      doesDirExist libDir >>= \case
-        False -> pure []
-        True -> mapMaybe (linkerName . Text.pack . toFilePath . filename) . snd <$> listDir libDir
+      mapMaybe (linkerName . Text.pack . toFilePath . filename) . snd <$> listDirIfThere libDir
     pure [(name, key) | name <- concat names]
   pure
     Boot
@@ -382,16 +374,13 @@ byDirName dirs = Map.fromList [(PartName (Text.dropWhileEnd (== '/') (Text.pack 
 
 -- | The units of a package database.
 readUnits :: Path Abs Dir -> IO [Unit]
-readUnits dir =
-  doesDirExist dir >>= \case
-    False -> pure []
-    True -> do
-      (_, files) <- listDir dir
-      forM [file | file <- files, fileExtension file == Just ".conf"] $ \file -> do
-        contents <- SB.readFile (fromAbsFile file)
-        case parseUnit contents of
-          Left err -> throwIO (LicensureFailureUnreadableUnit file err)
-          Right unit -> pure unit
+readUnits dir = do
+  (_, files) <- listDirIfThere dir
+  forM [file | file <- files, fileExtension file == Just ".conf"] $ \file -> do
+    contents <- SB.readFile (fromAbsFile file)
+    case parseUnit contents of
+      Left err -> throwIO (LicensureFailureUnreadableUnit file err)
+      Right unit -> pure unit
 
 -- | The units each Haskell package depends on directly, as its libraries'
 -- package databases say, and, for a package that is distributed or ours, as
@@ -406,10 +395,7 @@ readDirectUnits manifest = do
     units <- fmap concat $ forM (packageOutputs package) $ \output -> do
       dir <- storePathDir (outputPath output)
       let ghcDir = dir </> [reldir|lib|]
-      ghcDirs <-
-        doesDirExist ghcDir >>= \case
-          False -> pure []
-          True -> fst <$> listDir ghcDir
+      (ghcDirs, _) <- listDirIfThere ghcDir
       concat <$> mapM (\versionDir -> readUnits (versionDir </> [reldir|lib/package.conf.d|])) ghcDirs
     pure (packageKey package, Set.fromList (concatMap unitDepends units))
   pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
@@ -567,32 +553,42 @@ foreignFiles root foreignCode = do
           DepthUnder -> listDirRecur absDir
           DepthBeside -> listDir absDir
         pure [relFile | Just (_, files) <- [listed], file <- files, isForeign file, Just relFile <- [stripProperPrefix root file]]
-  let existing :: Path Rel File -> IO [Path Rel File]
-      existing file = do
-        exists <- doesFileExist (root </> file)
-        pure [file | exists]
   let sources = cabalForeignSources foreignCode
   beside <- concat <$> mapM (filesIn DepthBeside . parent) sources
   underIncludeDirs <- concat <$> mapM (filesIn DepthUnder) (cabalForeignIncludeDirs foreignCode)
-  headers <- concat <$> mapM existing (cabalForeignHeaders foreignCode)
-  found <- includedClosure root (concat [sources, beside, underIncludeDirs, headers])
+  let kept = map (\file -> (file, WhenMissingKept)) (concat [sources, beside, underIncludeDirs])
+  let headers = map (\file -> (file, WhenMissingLeftOut)) (cabalForeignHeaders foreignCode)
+  found <- includedClosure root (kept ++ headers)
   pure (map (SourcePath . Text.pack . fromRelFile) (Set.toAscList found))
+
+-- | What becomes of a foreign file that is not there.
+-- One the cabal file says is compiled is kept, so that extracting it later
+-- reports it missing.
+-- A header the cabal file names, or a file another includes, is left out,
+-- because a compiler can find it in an include directory instead.
+data WhenMissing = WhenMissingKept | WhenMissingLeftOut
 
 -- | The given files of a source and every file they include, transitively,
 -- by a quoted path relative to the including file, which is where a C
 -- compiler looks first.
 -- Any kind of file is followed.
-includedClosure :: Path Abs Dir -> [Path Rel File] -> IO (Set (Path Rel File))
+-- Whether a file is there is known by reading it, so that nothing can remove
+-- it between a check and the read.
+includedClosure :: Path Abs Dir -> [(Path Rel File, WhenMissing)] -> IO (Set (Path Rel File))
 includedClosure root =
-  let go :: Set (Path Rel File) -> [Path Rel File] -> IO (Set (Path Rel File))
+  let go :: Set (Path Rel File) -> [(Path Rel File, WhenMissing)] -> IO (Set (Path Rel File))
       go seen = \case
         [] -> pure seen
-        file : rest
+        (file, whenMissing) : rest
           | Set.member file seen -> go seen rest
-          | otherwise -> do
-              contents <- fromMaybe SB.empty <$> readFileIfExists (root </> file)
-              included <- filterM (doesFileExist . (root </>)) (mapMaybe (resolveInclude (parent file)) (quotedIncludes contents))
-              go (Set.insert file seen) (included ++ rest)
+          | otherwise ->
+              readFileIfExists (root </> file) >>= \case
+                Just contents -> do
+                  let included = mapMaybe (resolveInclude (parent file)) (quotedIncludes contents)
+                  go (Set.insert file seen) (map (\include -> (include, WhenMissingLeftOut)) included ++ rest)
+                Nothing -> case whenMissing of
+                  WhenMissingKept -> go (Set.insert file seen) rest
+                  WhenMissingLeftOut -> go seen rest
    in go Set.empty
 
 -- | Whether a file is of a kind that foreign code is compiled from or
@@ -723,6 +719,10 @@ readRootFiles wanted root = do
 
 readFileIfExists :: Path Abs File -> IO (Maybe SB.ByteString)
 readFileIfExists file = whereThere (SB.readFile (fromAbsFile file))
+
+-- | What a directory holds, or nothing where there is no directory.
+listDirIfThere :: Path Abs Dir -> IO ([Path Abs Dir], [Path Abs File])
+listDirIfThere dir = fromMaybe ([], []) <$> whereThere (listDir dir)
 
 -- | What an action on a path gives, or nothing where nothing of the type it
 -- expects is there: nothing at all, or a file where it expects a directory,

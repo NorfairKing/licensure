@@ -1,5 +1,6 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | How a source is unpacked for both stages to read, one source at a time,
 -- so that every call over a source shares what is unpacked of it.
@@ -23,8 +24,10 @@ module Licensure.Store.Unpack
   )
 where
 
-import Control.Monad (filterM, forM, forM_, void, when)
+import Control.Exception (IOException, try)
+import Control.Monad (forM, forM_, void, when)
 import qualified Data.ByteString as SB
+import qualified Data.ByteString.Lazy as LB
 import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
@@ -32,7 +35,7 @@ import qualified Data.Text as Text
 import Licensure.Store.SourcePath (SourcePath (..), resolveInclude)
 import Licensure.Store.StorePath (StorePath (..))
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
+import Path.IO (doesFileExist, ensureDir, forgivingAbsence, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, runProcess, runProcess_)
@@ -75,18 +78,17 @@ unpackSource :: Path Abs Dir -> Extent -> StorePath -> IO ()
 unpackSource dest extent source = do
   let path = Text.unpack (unStorePath source)
   ensureDir dest
-  isDirectory <- maybe (pure False) doesDirExist (parseAbsDir path)
-  if isDirectory
-    then case extent of
+  sourceListing source >>= \case
+    Just (_, files) -> case extent of
       ExtentWhole -> runProcess_ (proc "cp" ["-rL", "--no-preserve=mode", concat [path, "/."], toFilePath dest])
-      ExtentTop -> do
-        dir <- parseAbsDir path
-        (_, listed) <- listDir dir
-        -- Only the files at the top: not directories, and not links to
-        -- nothing.
-        files <- filterM doesFileExist listed
-        forM_ files $ \file -> runProcess_ (proc "cp" ["-L", "--no-preserve=mode", toFilePath file, toFilePath dest])
-    else
+      -- Only the files at the top, not directories, and not links to
+      -- nothing, which cannot be read.
+      -- The copy gets the mode a new file gets, as the store makes no file
+      -- writable.
+      ExtentTop -> forM_ files $ \file -> do
+        contents <- forgivingAbsence (LB.readFile (fromAbsFile file))
+        forM_ contents (LB.writeFile (fromAbsFile (dest </> filename file)))
+    Nothing ->
       readArchive source >>= \case
         ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
         ArchiveTar -> do
@@ -113,6 +115,20 @@ unpackSource dest extent source = do
                 -- a COPYING at the top that is the same file as one in doc/,
                 -- and such a tarball is unpacked whole instead.
                 ExitFailure _ -> unpackWholeOrCopy
+
+-- | The directory a source is and the files at its top, or nothing for a
+-- source that is a file.
+-- Listing it tells the two apart, as listing a file fails.
+-- A source that cannot be listed because it is not there or may not be read
+-- fails the same way when it is read as a file, so any failure to list it
+-- will do.
+sourceListing :: StorePath -> IO (Maybe (Path Abs Dir, [Path Abs File]))
+sourceListing source = case parseAbsDir (Text.unpack (unStorePath source)) of
+  Nothing -> pure Nothing
+  Just dir -> do
+    try @IOException (listDir dir) >>= \case
+      Left _ -> pure Nothing
+      Right (_, files) -> pure (Just (dir, files))
 
 -- | Removes everything in a directory, even what cannot be written, which a
 -- tarball can hold.
@@ -180,10 +196,8 @@ extractNamedFiles dest source named = do
   let path = Text.unpack (unStorePath source)
   let files = namedFiles named
   ensureDir dest
-  let sourceDir = parseAbsDir path
-  isDirectory <- maybe (pure False) doesDirExist sourceDir
-  case (isDirectory, sourceDir) of
-    (True, Just dir) -> forM_ files $ \file -> do
+  sourceListing source >>= \case
+    Just (dir, _) -> forM_ files $ \file -> do
       let from = dir </> file
       let to = dest </> file
       -- [allow:HsFileExistenceToctou] Nothing changes the store, nor this
@@ -194,7 +208,7 @@ extractNamedFiles dest source named = do
       when (exists && not already) $ do
         ensureDir (parent to)
         runProcess_ (proc "cp" ["-L", toFilePath from, toFilePath to])
-    _ -> do
+    Nothing -> do
       -- Ignore the exit code: tar and unzip fail on a named file that is
       -- missing, and licensure reports that file later.
       archive <- readArchive source

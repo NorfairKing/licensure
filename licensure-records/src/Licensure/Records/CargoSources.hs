@@ -19,6 +19,7 @@ module Licensure.Records.CargoSources
   )
 where
 
+import Control.Exception (IOException, tryJust)
 import Control.Monad (forM)
 import qualified Data.Aeson as JSON
 import qualified Data.Aeson.KeyMap as KeyMap
@@ -26,13 +27,15 @@ import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe)
 import Data.Text (Text)
 import qualified Data.Text as Text
+import GHC.IO.Exception (IOErrorType (InappropriateType))
 import Licensure.Records (Record (..), writeRecord)
 import Licensure.Records.FileName
 import Licensure.Records.Fingerprint (Links (..), fingerprintTree)
 import Licensure.Records.Patched (changedFileOf, differingPaths)
 import Licensure.Records.Store
 import Path
-import Path.IO (canonicalizePath, doesDirExist)
+import Path.IO (canonicalizePath, listDir)
+import System.IO.Error (ioeGetErrorType)
 
 -- | Where a Rust package's build keeps the crates it vendors.
 data CargoLayout = CargoLayout
@@ -171,14 +174,23 @@ crateSource layout manifest = do
     Nothing -> pure Nothing
     Just deps -> do
       -- cargoDeps is in the store, so its path is absolute.
-      isDeps <- case parseAbsDir (Text.unpack deps) of
+      depsDir <- case parseAbsDir (Text.unpack deps) of
         Nothing -> ioError (userError (unwords ["licensure-records: the vendored path", Text.unpack deps, "is not absolute."]))
-        Just found -> doesDirExist found
+        Just found -> pure found
       let copyDir = Text.intercalate "/" [cargoLayoutBuildTop layout, stripHash deps]
       case Text.stripPrefix (Text.concat [copyDir, "/"]) built of
-        Just inCopy
-          | isDeps -> do
-              source <- real (Text.intercalate "/" [deps, inCopy])
+        Nothing -> pure Nothing
+        Just inCopy -> do
+          crateDir <- (depsDir </>) <$> parseRelDir (Text.unpack inCopy)
+          let inappropriateType :: IOException -> Maybe ()
+              inappropriateType err = if ioeGetErrorType err == InappropriateType then Just () else Nothing
+          -- A cargoDeps that is no directory, such as a tarball, holds no
+          -- crate to compare the copy with, and listing a crate in it fails
+          -- as listing a file does.
+          tryJust inappropriateType (listDir crateDir) >>= \case
+            Left () -> pure Nothing
+            Right _ -> do
+              source <- dirText <$> canonicalizePath crateDir
               pure
                 ( Just
                     CrateCopy
@@ -187,7 +199,6 @@ crateSource layout manifest = do
                         crateCopySource = source
                       }
                 )
-        _ -> pure Nothing
   let found = maybe built crateCopySource copy
   pure
     CrateSource

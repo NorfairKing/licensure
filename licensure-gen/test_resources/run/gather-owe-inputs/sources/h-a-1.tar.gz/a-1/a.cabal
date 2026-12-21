@@ -3,6 +3,6 @@ name: a
 version: 1
 library
   exposed-modules: A
-  c-sources: cbits/a.c cbits/odd.x
+  c-sources: cbits/a.c cbits/odd.x cbits/gone.c
   include-dirs: include missing
   install-includes: top.h absent.h
