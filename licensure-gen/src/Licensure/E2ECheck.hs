@@ -171,7 +171,7 @@ spec resultsDir goldenDir modificationDate = do
 
   it "asks cargo about the crates of a Rust program with the features that the flags it passes to cargo build alone turn on" $ do
     metadata <- LB.readFile (fromAbsFile (resultsDir </> [relfile|cargo-features/build-flags/metadata.json|]))
-    let packageNames :: JSON.Value -> JSON.Parser [Text.Text]
+    let packageNames :: JSON.Value -> JSON.Parser [Text]
         packageNames = JSON.withObject "metadata" $ \object -> object JSON..: "packages" >>= mapM (JSON.withObject "package" (JSON..: "name"))
     (JSON.eitherDecode metadata >>= JSON.parseEither packageNames)
       `shouldBe` Right ["extra", "featured"]
