@@ -18,3 +18,7 @@ DirectnessDirect: "true" reads back as Right DirectnessDirect
 DirectnessIndirect: "false" reads back as Right DirectnessIndirect
 VendoredNoticeInPartLicenseFiles: "true" reads back as Right VendoredNoticeInPartLicenseFiles
 VendoredNoticeSeparate: "false" reads back as Right VendoredNoticeSeparate
+OwnSourceReceived: "true" reads back as Right OwnSourceReceived
+OwnSourceWithheld: "false" reads back as Right OwnSourceWithheld
+CommercialUse: "true" reads back as Right CommercialUse
+CommercialNone: "false" reads back as Right CommercialNone

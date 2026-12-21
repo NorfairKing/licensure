@@ -9,11 +9,13 @@ module Licensure.Policy
   ( Policy (..),
     Audience (..),
     OwnSource (..),
+    ownSourceCodec,
     Network (..),
     Delivery (..),
     Advertising (..),
     UserProduct (..),
     Commercial (..),
+    commercialCodec,
     LicenseTerms (..),
     Asks (..),
   )
@@ -78,11 +80,11 @@ instance HasCodec Audience where
   codec =
     object "Audience" $
       Audience
-        <$> optionalFieldWithOmittedDefaultWith "ourSource" (flag (\case OwnSourceReceived -> True; OwnSourceWithheld -> False) OwnSourceReceived OwnSourceWithheld) OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
+        <$> optionalFieldWithOmittedDefaultWith "ourSource" ownSourceCodec OwnSourceWithheld "Whether they receive the source of what is ours" .= audienceOwnSource
         <*> optionalFieldWithOmittedDefault "delivery" DeliveryCopies "How what an act hands on reaches them, which licensure sets from the act; the manifest leaves it out" .= audienceDelivery
         <*> requiredFieldWith "advertising" (flag (\case AdvertisingDone -> True; AdvertisingNone -> False) AdvertisingDone AdvertisingNone) "Whether we advertise what is distributed to them; required, because a license with an advertising clause asks more where we do, and nothing can tell" .= audienceAdvertising
         <*> requiredFieldWith "userProduct" (flag (\case UserProductIncluded -> True; UserProductNone -> False) UserProductIncluded UserProductNone) "Whether they receive it in a consumer product, as the GPL 3 calls a User Product; required, because the GPL 3 then asks for installation information, and nothing can tell" .= audienceUserProduct
-        <*> optionalFieldWithOmittedDefaultWith "commercial" (flag (\case CommercialUse -> True; CommercialNone -> False) CommercialUse CommercialNone) CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
+        <*> optionalFieldWithOmittedDefaultWith "commercial" commercialCodec CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
 
 -- | A codec of a two-constructor type as a boolean, given which of its values
 -- are true, and its value for true and for false.
@@ -98,6 +100,11 @@ data OwnSource
   deriving (Show, Eq, Generic)
 
 instance Validity OwnSource
+
+-- [check:ref GoldenEnumCodecs]
+{-# ANN ownSourceCodec ("DisableMutations" :: String) #-}
+ownSourceCodec :: JSONCodec OwnSource
+ownSourceCodec = flag (\case OwnSourceReceived -> True; OwnSourceWithheld -> False) OwnSourceReceived OwnSourceWithheld
 
 -- | How what is distributed reaches an audience: as copies they are given,
 -- or as a service they use over a network, without being given it.
@@ -143,6 +150,11 @@ data Commercial
   deriving (Show, Eq, Generic)
 
 instance Validity Commercial
+
+-- [check:ref GoldenEnumCodecs]
+{-# ANN commercialCodec ("DisableMutations" :: String) #-}
+commercialCodec :: JSONCodec Commercial
+commercialCodec = flag (\case CommercialUse -> True; CommercialNone -> False) CommercialUse CommercialNone
 
 -- | What a license licensure does not know asks, as someone who read it says.
 data LicenseTerms = LicenseTerms
