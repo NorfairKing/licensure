@@ -12,7 +12,7 @@ import Licensure.Store.Literals ()
 import Licensure.Store.StorePath
 import Licensure.Store.Unpack
 import Path
-import Path.IO (copyDirRecur', createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerReadable, setOwnerWritable, setPermissions)
+import Path.IO (copyDirRecur', createDirLink, createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, listDirRecur, setOwnerReadable, setOwnerWritable, setPermissions)
 import System.IO.Error (ioeGetErrorType)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
@@ -89,6 +89,23 @@ spec = do
         (dirs, files) <- listDir unpacked
         contents <- mapM (SB.readFile . fromAbsFile) (sort files)
         (dirs, sort files, contents) `shouldBe` ([], [unpacked </> [relfile|COPYING|], unpacked </> [relfile|NOTICE|]], ["copying", "notice"])
+
+      it "unpacks a source that is a directory whole, with what links to files lead to, but neither links to nothing nor links into a directory they are in, which lead back where they came from" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/whole-links|] tmp
+        let source = tmp </> [reldir|source/a-1|]
+        createFileLink [relfile|COPYING|] (source </> [relfile|LICENSE|])
+        createFileLink [relfile|nowhere|] (source </> [relfile|dangling|])
+        ensureDir (source </> [reldir|sub|])
+        createDirLink source (source </> [reldir|sub/up|])
+        let unpacked = tmp </> [reldir|unpacked|]
+        unpackSource unpacked ExtentWhole (StorePath (Text.pack (fromAbsDir source)))
+        (dirs, files) <- listDirRecur unpacked
+        contents <- mapM (SB.readFile . fromAbsFile) (sort files)
+        (sort dirs, sort files, contents)
+          `shouldBe` ( [unpacked </> [reldir|sub|]],
+                       [unpacked </> [relfile|COPYING|], unpacked </> [relfile|LICENSE|]],
+                       ["copying", "copying"]
+                     )
 
       it "fails, saying so, on a source that is a directory it may not read" $ \tmp -> do
         let source = tmp </> [reldir|store/h-a-1|]

@@ -32,10 +32,11 @@ import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import qualified Data.Text as Text
+import Licensure.Store.Link (forgivingUnresolved)
 import Licensure.Store.SourcePath (SourcePath (..), resolveInclude)
 import Licensure.Store.StorePath (StorePath (..))
 import Path
-import Path.IO (doesFileExist, ensureDir, forgivingAbsence, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
+import Path.IO (canonicalizePath, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, runProcess, runProcess_)
@@ -79,15 +80,10 @@ unpackSource dest extent source = do
   let path = Text.unpack (unStorePath source)
   ensureDir dest
   sourceListing source >>= \case
-    Just (_, files) -> case extent of
-      ExtentWhole -> runProcess_ (proc "cp" ["-rL", "--no-preserve=mode", concat [path, "/."], toFilePath dest])
-      -- Only the files at the top, not directories, and not links to
-      -- nothing, which cannot be read.
-      -- The copy gets the mode a new file gets, as the store makes no file
-      -- writable.
-      ExtentTop -> forM_ files $ \file -> do
-        contents <- forgivingAbsence (LB.readFile (fromAbsFile file))
-        forM_ contents (LB.writeFile (fromAbsFile (dest </> filename file)))
+    Just (dir, files) -> case extent of
+      ExtentWhole -> copyFollowingLinks Set.empty dir dest
+      -- Only the files at the top, not directories.
+      ExtentTop -> forM_ files (copyReadable dest)
     Nothing ->
       readArchive source >>= \case
         ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
@@ -115,6 +111,27 @@ unpackSource dest extent source = do
                 -- a COPYING at the top that is the same file as one in doc/,
                 -- and such a tarball is unpacked whole instead.
                 ExitFailure _ -> unpackWholeOrCopy
+
+-- | Copies a directory with what links in it lead to, but not a link into a
+-- directory it is in, which leads back to where it came from, as cp -L fails
+-- on such a link.
+copyFollowingLinks :: Set (Path Abs Dir) -> Path Abs Dir -> Path Abs Dir -> IO ()
+copyFollowingLinks ancestors from to = do
+  real <- canonicalizePath from
+  when (not (Set.member real ancestors)) $ do
+    ensureDir to
+    (dirs, files) <- listDir from
+    forM_ dirs $ \dir -> copyFollowingLinks (Set.insert real ancestors) dir (to </> dirname dir)
+    forM_ files (copyReadable to)
+
+-- | Copies a file, or what a link leads to, into a directory, but not a link
+-- to nothing, nor one that loops, which cannot be read.
+-- The copy gets the mode a new file gets, as the store makes no file
+-- writable.
+copyReadable :: Path Abs Dir -> Path Abs File -> IO ()
+copyReadable dir file = do
+  contents <- forgivingUnresolved (LB.readFile (fromAbsFile file))
+  forM_ contents (LB.writeFile (fromAbsFile (dir </> filename file)))
 
 -- | The directory a source is and the files at its top, or nothing for a
 -- source that is a file.

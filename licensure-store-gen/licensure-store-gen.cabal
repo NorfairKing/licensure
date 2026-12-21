@@ -67,6 +67,7 @@ extra-source-files:
     test_resources/unpack/top-links/tree/doc/deep/manual/index.html
     test_resources/unpack/top-links/tree/doc/real/COPYING
     test_resources/unpack/top-links/tree/doc/real/LICENSE
+    test_resources/unpack/whole-links/source/a-1/COPYING
 
 source-repository head
   type: git
