@@ -2,7 +2,12 @@
 # nix/known.nix names, and over licensure itself, with all of nix/known.nix
 # as overrides and fulfilments of their own, so that any entry of it that no
 # longer matches what nixpkgs builds is reported as stale.
-{ pkgs, modificationDate, nixpkgsRevision }:
+{ pkgs
+, modificationDate
+, nixpkgsRevision
+  # The flake input that opt-env-conf is built from.
+, opt-env-conf
+}:
 let
   inherit (pkgs) lib haskellPackages;
   known = import ../known.nix;
@@ -289,6 +294,16 @@ pkgs.licensure.stages.fulfil {
         text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
         reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
         sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
+      };
+      opt-env-conf.sources = import ../self-sources.nix { inherit (pkgs) lib haskellPackages; inherit opt-env-conf; };
+      # nixpkgs makes this patch of a file of its own with replaceVars, which
+      # puts the store path of a program into it, so no derivation fetches it.
+      postgresql = known.fulfilments.postgresql // {
+        sources.origins."locale-binary-path.patch".nixpkgs = {
+          revision = nixpkgsRevision;
+          path = "pkgs/servers/sql/postgresql/patches/locale-binary-path.patch";
+        };
+        sources.reason = "nixpkgs makes it of this file of its own, with the store path of the locale program it runs put in.";
       };
     };
   knownFulfilments = { };

@@ -156,8 +156,8 @@
           pkgs.runCommand "overlay-not-strict" { }
             (if strict == [ ] then "touch $out" else "echo 'The overlay builds these with warnings as errors: ${toString strict}'; exit 1");
         e2e = pkgs.linkFarm "e2e" e2e;
-        self = import ./nix/self.nix { inherit pkgs modificationDate nixpkgsRevision; };
-        known = import ./nix/known-check { inherit pkgs modificationDate nixpkgsRevision; };
+        self = import ./nix/self.nix { inherit pkgs modificationDate nixpkgsRevision opt-env-conf; };
+        known = import ./nix/known-check { inherit pkgs modificationDate nixpkgsRevision opt-env-conf; };
         e2e-programs-known = pkgs.runCommand "e2e-programs-known"
           {
             nativeBuildInputs = [ pkgs.haskellPackages.licensure-gen ];
