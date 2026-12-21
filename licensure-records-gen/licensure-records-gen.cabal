@@ -120,6 +120,7 @@ extra-source-files:
     test_resources/patched/diff-files/text-edit/recorded.diff
     test_resources/patched/diff-files/unreadable/patched
     test_resources/patched/diff-files/unreadable/pristine
+    test_resources/record.json
     test_resources/run/boot/lays-out/ghc-boot-filled
     test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/base-4.conf
     test_resources/run/boot/lays-out/tree/00000000000000000000000000000000-ghc-9.12/lib/ghc-9.12/lib/package.conf.d/ghc-boot-0.conf

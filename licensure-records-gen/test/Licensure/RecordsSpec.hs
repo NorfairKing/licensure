@@ -21,11 +21,43 @@ spec = do
   genValidSpec @ModeChange
   genValidSpec @Executable
 
-  describe "Record" $
+  describe "Record" $ do
     it "decodes what it encodes to" $
       forAllValid $ \record ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec record)
           `shouldBe` Right (record :: Record)
+
+    -- [check:ref ChangesRecordFormat]
+    it "writes every field of a record, and every kind of change of a file" $
+      pureGoldenLazyByteStringFile "test_resources/record.json" $
+        encodeJSONViaCodec
+          Record
+            { recordPatches = Just ["fix.patch"],
+              recordFiles =
+                [ ChangedFile
+                    { changedFilePath = "src/a.c",
+                      changedFileContents = ContentsChangeDiffed,
+                      changedFileMode = ModeChangeNone
+                    },
+                  ChangedFile
+                    { changedFilePath = "src/b.c",
+                      changedFileContents = ContentsChangeNone,
+                      changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                    },
+                  ChangedFile
+                    { changedFilePath = "src/c.bin",
+                      changedFileContents = ContentsChangeIncomparable,
+                      changedFileMode = ModeChangeCreated ExecutableAllowed
+                    },
+                  ChangedFile
+                    { changedFilePath = "src/d.c",
+                      changedFileContents = ContentsChangeDiffed,
+                      changedFileMode = ModeChangeRemoved ExecutableForbidden
+                    }
+                ],
+              recordEditedFiles = Just ["src/b.c"],
+              recordSourceSubdir = Just "sub"
+            }
 
   describe "ChangedFile" $ do
     it "is valid where its contents changed, or where only its mode switched" $
