@@ -77,8 +77,12 @@ let
         // optionalAttrs (notices != { }) { vendored = notices; };
     in
     {
-      part = optionalAttrs (removeAttrs part [ "versions" "onlyOutputs" ] != { }) part;
-      fulfilment = optionalAttrs (fulfilment != { }) (fulfilment // optionalAttrs (checked ? versions) { inherit (checked) versions; });
+      # Each is null where the entry says nothing that stage reads, but an
+      # entry that says nothing either stage reads, such as one of its
+      # versions alone, goes to the first stage all the same, which fails on
+      # it as one that changes nothing, rather than being dropped unseen.
+      part = if removeAttrs part [ "versions" "onlyOutputs" ] != { } || fulfilment == { } then part else null;
+      fulfilment = if fulfilment == { } then null else fulfilment // optionalAttrs (checked ? versions) { inherit (checked) versions; };
     };
 
   entries = builtins.mapAttrs (entryOf "parts") parts;
@@ -117,6 +121,12 @@ let
         else entryOf "acts.${act}.parts" name entry)
       own)
     actParts;
+
+  # What entries say to one stage, of each that says anything to it.
+  saidOf = stage: split: filterAttrs (_: said: said != null) (builtins.mapAttrs (_: entry: entry.${stage}) split);
+  # What the entries of extra parts say besides what lists them, of each that
+  # says anything, as an extra part is listed whatever its entry says.
+  extraSaidOf = stage: filterAttrs (_: said: said != { }) (saidOf stage (builtins.mapAttrs (_: extra: extra.entry) extras));
 in
 {
   inherit isOurs;
@@ -126,9 +136,9 @@ in
   copyrightHeld = checkedOurs.copyrightHeld or { };
   ourPaths = checkedOurs.paths or [ ];
   extraParts = map (extra: extra.listed) (builtins.attrValues extras);
-  parts = filterAttrs (_: part: part != { }) (builtins.mapAttrs (_: entry: entry.part) entries // builtins.mapAttrs (_: extra: extra.entry.part) extras);
-  fulfilments = filterAttrs (_: fulfilment: fulfilment != { }) (builtins.mapAttrs (_: entry: entry.fulfilment) entries // builtins.mapAttrs (_: extra: extra.entry.fulfilment) extras);
+  parts = saidOf "part" entries // extraSaidOf "part";
+  fulfilments = saidOf "fulfilment" entries // extraSaidOf "fulfilment";
   # Each act's own entries, as parts and fulfilments are, by the act's name.
-  actParts = builtins.mapAttrs (_: own: filterAttrs (_: part: part != { }) (builtins.mapAttrs (_: entry: entry.part) own)) actEntries;
-  actFulfilments = builtins.mapAttrs (_: own: filterAttrs (_: fulfilment: fulfilment != { }) (builtins.mapAttrs (_: entry: entry.fulfilment) own)) actEntries;
+  actParts = builtins.mapAttrs (_: saidOf "part") actEntries;
+  actFulfilments = builtins.mapAttrs (_: saidOf "fulfilment") actEntries;
 }

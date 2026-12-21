@@ -128,7 +128,7 @@ let
 
   nixosOf = import ./nixos.nix { inherit lib runCommand licensure; };
 
-  inherit (import ./derivations.nix) keyOf nameOf;
+  inherit (import ./derivations.nix) keyOf nameOf sourceEntryOf;
 
   # Each once, by key.
   uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
@@ -276,29 +276,28 @@ let
   unpackedSources =
     let
       toolOnly = builtins.listToAttrs (map (key: lib.nameValuePair key null) walk.toolsOnly);
-      withSource = builtins.filter (package: package.src != null) walk.packages;
+      withSource = builtins.filter (package: package.src != null && !(toolOnly ? ${package.key})) walk.packages;
       depthsOf = whole: packages: builtins.listToAttrs (map
         (package: lib.nameValuePair (builtins.unsafeDiscardStringContext package.src) { inherit (package) src; inherit whole; })
         packages);
     in
     builtins.mapAttrs (_: unpack.unpackedOf)
-      (depthsOf false (builtins.filter (package: !(toolOnly ? ${package.key})) withSource)
+      (depthsOf false withSource
         // depthsOf true (builtins.filter (package: package.kind == "haskell") withSource));
   unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
   # [check:ref SourcesLayout]
-  sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) unpackedSources);
+  sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (sourceEntryOf src) unpacked) unpackedSources);
 in
 runCommand "obligations.json"
 {
   nativeBuildInputs = [ licensure binutils ];
   # Each is passed as a file, because an environment variable holds at most
-  # 128 KiB, which the manifest and the outputs of a closure as large as a
-  # web service's outgrow.
-  passAsFile = [ "manifest" "packageOutputs" "scanFiles" ];
+  # 128 KiB, which the manifest and the scans of the parts of a closure as
+  # large as a web service's outgrow.
+  passAsFile = [ "manifest" "scanFiles" ];
   inherit manifest;
   scanFiles = lib.concatMapStrings (scan: "${scan}\n") (builtins.attrValues scans);
   passthru = { inherit sources unpackedSources scans closure; inherit (walk) packages; };
-  inherit (walk) packageOutputs;
 } ''
   licensure obligations \
     --manifest-file "$manifestPath" \

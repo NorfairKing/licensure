@@ -194,14 +194,16 @@ let
   # one that makes that the scope itself returns the scope.
   # Only nix as nixpkgs gives it has that overrideScope, which none of its
   # outputs keeps.
+  # The scope of a nixpkgs before 26.05 has no namespace wrapper, and one a
+  # NixOS system is evaluated with can be that old, so only the components
+  # its scope has are taken.
   nixSplices = nix:
     let
       components = nix.overrideScope (scope: _: { nix-everything = scope; });
+      wanted = [ "nix-cli" "nix-manual" ] ++ (if nix.stdenv.hostPlatform.isLinux then [ "nix-nswrapper" ] else [ ]);
     in
     if nix ? overrideScope
-    then
-      [ components.nix-cli components.nix-manual ]
-      ++ (if nix.stdenv.hostPlatform.isLinux then [ components.nix-nswrapper ] else [ ])
+    then builtins.filter (component: component != null) (map (name: components.${name} or null) wanted)
     else [ ];
 in
 {

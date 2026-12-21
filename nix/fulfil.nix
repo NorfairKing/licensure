@@ -95,8 +95,9 @@ let
       unpacked = obligations.unpackedSources.${src} or null;
     })
     (builtins.groupBy (extraction: builtins.unsafeDiscardStringContext extraction.src) extractions);
+  inherit (import ./derivations.nix) sourceEntryOf;
   # [check:ref SourcesLayout]
-  sources = linkFarm "licensure-sources-with-named-files" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) (obligations.unpackedSources // extracted));
+  sources = linkFarm "licensure-sources-with-named-files" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (sourceEntryOf src) unpacked) (obligations.unpackedSources // extracted));
 in
 runCommand "licenses.json"
 {
