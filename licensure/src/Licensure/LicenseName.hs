@@ -126,13 +126,24 @@ data LicenseName
     LicenseNameOther !Text
   deriving (Show, Eq, Ord, Generic)
 
--- [allow:HsValidateExtendsGeneric] Its fields are a Text, which nothing
--- outside the text library can make invalid, and a license with an exception,
--- whose whole spelling this already checks.
--- So genericValidate would check nothing that a test, or a mutant, could tell
--- apart.
 instance Validity LicenseName where
-  validate = declare "It is spelled the one way it is parsed" . spelledOneWay
+  validate = validateLicenseName
+
+-- Its fields are a Text, which nothing outside the text library can make
+-- invalid, and a license with an exception, whose whole spelling the check of
+-- its spelling already covers.
+-- So no test can make genericValidate fail here, and its mutants are
+-- equivalent.
+{-# ANN validateLicenseName ("DisableMutations" :: String) #-}
+validateLicenseName :: LicenseName -> Validation
+validateLicenseName license =
+  mconcat
+    [ genericValidate license,
+      validateSpelledOneWay license
+    ]
+
+validateSpelledOneWay :: LicenseName -> Validation
+validateSpelledOneWay = declare "It is spelled the one way it is parsed" . spelledOneWay
 
 -- [check:ref GoldenLicenseNames]
 {-# ANN spelledOneWay ("DisableMutations" :: String) #-}

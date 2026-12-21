@@ -44,15 +44,25 @@ data Policy = Policy
   }
   deriving (Show, Eq, Generic)
 
--- [allow:HsValidateExtendsGeneric] Every declarable obligation is a
--- constructor wrapping a constructor without fields, and license terms are
--- such a constructor and a Text.
--- The rest is Text, which nothing outside the text library can make invalid.
--- So genericValidate would check nothing that a test, or a mutant, could tell
--- apart.
 instance Validity Policy where
-  validate policy =
-    declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
+  validate = validatePolicy
+
+-- Every declarable obligation is a constructor wrapping a constructor without
+-- fields, and license terms are such a constructor and a Text.
+-- The rest is Text, which nothing outside the text library can make invalid.
+-- So no test can make genericValidate fail here, and its mutants are
+-- equivalent.
+{-# ANN validatePolicy ("DisableMutations" :: String) #-}
+validatePolicy :: Policy -> Validation
+validatePolicy policy =
+  mconcat
+    [ genericValidate policy,
+      validateDeclarable policy
+    ]
+
+validateDeclarable :: Policy -> Validation
+validateDeclarable policy =
+  declare "Only what a declaration can meet is declared" $ all (isJust . declarationName) (Map.keys (policyDeclared policy))
 
 instance HasCodec Policy where
   codec =

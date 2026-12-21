@@ -36,6 +36,7 @@ import Data.Time.Calendar (Day, toGregorian)
 import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Text ()
+import Data.Validity.Time ()
 import GHC.Generics (Generic)
 import Licensure.LicenseExpression
 import Licensure.LicenseName
@@ -201,16 +202,27 @@ changesCodec =
 -- that of the revision of nixpkgs it is built from, unless the distributor
 -- gives another.
 newtype ChangesDate = ChangesDate {unChangesDate :: Day}
-  deriving (Show, Eq)
+  deriving (Show, Eq, Generic)
+
+instance Validity ChangesDate where
+  validate = validateChangesDate
+
+-- Every day is valid, so no test can make genericValidate fail here, and its
+-- mutants are equivalent.
+{-# ANN validateChangesDate ("DisableMutations" :: String) #-}
+validateChangesDate :: ChangesDate -> Validation
+validateChangesDate date =
+  mconcat
+    [ genericValidate date,
+      validateFourDigitYear date
+    ]
 
 -- | Its year must have four digits: ISO 8601 needs a prior agreement for any
 -- other year, and the JSON holds the date as ISO 8601.
-instance Validity ChangesDate where
-  -- [allow:HsValidateExtendsGeneric] Day has no Validity instance, so there is
-  -- nothing generic to validate before the year.
-  validate (ChangesDate day) =
-    let (year, _, _) = toGregorian day
-     in declare "Its year has four digits" (year >= 0 && year <= 9999)
+validateFourDigitYear :: ChangesDate -> Validation
+validateFourDigitYear (ChangesDate day) =
+  let (year, _, _) = toGregorian day
+   in declare "Its year has four digits" (year >= 0 && year <= 9999)
 
 instance HasCodec ChangesDate where
   codec = dimapCodec ChangesDate unChangesDate codec

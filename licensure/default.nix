@@ -1,7 +1,7 @@
 { mkDerivation, aeson, autodocodec, base, bytestring, Cabal-syntax
 , containers, lib, licensure-store, opt-env-conf, path, path-io
 , text, time, validity, validity-containers, validity-path
-, validity-text
+, validity-text, validity-time
 }:
 mkDerivation {
   pname = "licensure";
@@ -12,7 +12,7 @@ mkDerivation {
   libraryHaskellDepends = [
     aeson autodocodec base bytestring Cabal-syntax containers
     licensure-store opt-env-conf path path-io text time validity
-    validity-containers validity-path validity-text
+    validity-containers validity-path validity-text validity-time
   ];
   executableHaskellDepends = [ base ];
   homepage = "https://github.com/NorfairKing/licensure#readme";

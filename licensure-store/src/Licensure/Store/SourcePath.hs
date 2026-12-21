@@ -31,11 +31,22 @@ newtype SourcePath = SourcePath {unSourcePath :: Text}
   deriving (Show, Eq, Ord, Generic)
 
 instance Validity SourcePath where
-  -- [allow:HsValidateExtendsGeneric] Generic validation would only check the
-  -- internal structure of its text, which the text library keeps consistent
-  -- and no test could break, so what there is to check is that it parses.
-  validate (SourcePath text) =
-    declare "It stays inside its source" (isRight (parseSourcePath text))
+  validate = validateSourcePath
+
+-- Its one field is a Text, which nothing outside the text library can make
+-- invalid, so no test can make genericValidate fail here, and its mutants are
+-- equivalent.
+{-# ANN validateSourcePath ("DisableMutations" :: String) #-}
+validateSourcePath :: SourcePath -> Validation
+validateSourcePath path =
+  mconcat
+    [ genericValidate path,
+      validateInsideSource path
+    ]
+
+validateInsideSource :: SourcePath -> Validation
+validateInsideSource (SourcePath text) =
+  declare "It stays inside its source" (isRight (parseSourcePath text))
 
 instance HasCodec SourcePath where
   codec = bimapCodec parseSourcePath unSourcePath codec

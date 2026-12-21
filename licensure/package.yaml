@@ -49,6 +49,7 @@ library:
   - validity-containers
   - validity-path
   - validity-text
+  - validity-time
 
 executables:
   licensure:

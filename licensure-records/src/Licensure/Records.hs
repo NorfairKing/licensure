@@ -21,7 +21,7 @@ import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
-import Data.Validity (Validity (..), declare, genericValidate)
+import Data.Validity (Validation, Validity (..), declare, genericValidate)
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Path
@@ -124,15 +124,25 @@ data ModeChange
   deriving (Show, Eq, Generic)
 
 instance Validity ModeChange where
-  -- [allow:HsValidateExtendsGeneric] Its modes need no checking of their
-  -- own, as every value of them is valid, so generic validation would check
-  -- nothing, and no test could tell it gone.
-  validate change =
-    declare "A mode that switched differs from what it was" $ case change of
-      ModeChangeSwitched before after -> before /= after
-      ModeChangeNone -> True
-      ModeChangeCreated _ -> True
-      ModeChangeRemoved _ -> True
+  validate = validateModeChange
+
+-- Every value of its modes is valid, so no test can make genericValidate
+-- fail here, and its mutants are equivalent.
+{-# ANN validateModeChange ("DisableMutations" :: String) #-}
+validateModeChange :: ModeChange -> Validation
+validateModeChange change =
+  mconcat
+    [ genericValidate change,
+      validateSwitchDiffers change
+    ]
+
+validateSwitchDiffers :: ModeChange -> Validation
+validateSwitchDiffers change =
+  declare "A mode that switched differs from what it was" $ case change of
+    ModeChangeSwitched before after -> before /= after
+    ModeChangeNone -> True
+    ModeChangeCreated _ -> True
+    ModeChangeRemoved _ -> True
 
 -- | The mode before and after, where the file was there.
 instance HasCodec ModeChange where
