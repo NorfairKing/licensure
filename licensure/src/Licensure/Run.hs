@@ -267,21 +267,29 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
   inputs <- gatherOweInputs manifest buildScripts (Set.fromList uncompared) sourcesDir closure scan
   ofActs <- forM (Map.toList (manifestActs manifest)) $ \(name, act) -> do
     closureOfAct <- storePathFile (actClosure act) >>= readStorePaths
-    generated <- maybe (pure []) (storePathFile >=> readStorePaths) (actGenerated act)
+    generated <- concat <$> mapM (storePathFile >=> readStorePaths) (actGenerated act)
     pure (actView manifest inputs (storeScanLoads scan) name act closureOfAct generated, unneededExtraRoots (manifestPackages manifest) name act closureOfAct)
   case obligationsOutcome (foundProblems ++ concatMap snd ofActs) (obligationsOf (map fst ofActs)) of
     Left failure -> throwIO failure
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
 
--- | Writes what NixOS made of its modules among the derivations given, and
--- what they are made of.
+-- | Writes the store paths it is told NixOS made, and then what NixOS made of
+-- its modules among the derivations given, and what they are made of.
+runGenerated :: GeneratedSettings -> IO ()
+runGenerated settings = do
+  made <- readStorePaths (generatedSettingsMadeFile settings)
+  roots <- readStorePaths (generatedSettingsDerivationsFile settings)
+  derivations <- derivationsWalkedFrom roots
+  SB.writeFile (fromAbsFile (generatedSettingsOutFile settings)) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath) (made ++ generatedOutputs derivations roots)))))
+
+-- | The derivations given, with the derivations each is built with, and so on
+-- into the inputs of those that are made of modules.
 -- It remembers what it has read and walked only so as not to read or walk it
 -- again, which no test can tell apart from doing so, so mutation is off for
 -- it; which of what it reads NixOS made is generatedOutputs.
-{-# ANN runGenerated ("DisableMutations" :: String) #-}
-runGenerated :: GeneratedSettings -> IO ()
-runGenerated settings = do
-  roots <- readStorePaths (generatedSettingsDerivationsFile settings)
+{-# ANN derivationsWalkedFrom ("DisableMutations" :: String) #-}
+derivationsWalkedFrom :: [StorePath] -> IO (Map.Map StorePath Derivation)
+derivationsWalkedFrom roots = do
   let readDerivation :: StorePath -> IO Derivation
       readDerivation path = do
         text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
@@ -299,8 +307,7 @@ runGenerated settings = do
               inputs <- forM (filter (`Map.notMember` found) (derivationInputs derivation)) $ \input -> (,) input <$> readDerivation input
               let withInputs = Map.insert path derivation (Map.union found (Map.fromList inputs))
               readAll (Set.insert path walked) withInputs (if isGenerated withInputs derivation then derivationInputs derivation ++ rest else rest)
-  derivations <- readAll Set.empty Map.empty roots
-  SB.writeFile (fromAbsFile (generatedSettingsOutFile settings)) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath) (generatedOutputs derivations roots)))))
+  readAll Set.empty Map.empty roots
 
 runFulfil :: FulfilSettings -> IO ()
 runFulfil settings = do

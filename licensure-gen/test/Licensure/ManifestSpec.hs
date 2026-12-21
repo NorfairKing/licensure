@@ -113,7 +113,7 @@ spec = do
               actExtraRoots = [],
               actParts = Map.empty,
               actClosure = StorePath "/nix/store/h-closure",
-              actGenerated = Nothing
+              actGenerated = []
             }
     it "finds nothing wrong with acts that give to audiences there are, and to each of them" $
       actsProblems
@@ -174,7 +174,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-cache-closure/store-paths",
-                          actGenerated = Nothing
+                          actGenerated = []
                         }
                     ),
                     ( "hosted",
@@ -186,7 +186,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath "/nix/store/h-hosted-closure/store-paths",
-                          actGenerated = Just (StorePath "/nix/store/h-hosted-generated/store-paths")
+                          actGenerated = [StorePath "/nix/store/h-hosted-generated/store-paths"]
                         }
                     ),
                     ( "release",
@@ -198,7 +198,7 @@ spec = do
                           actExtraRoots = ["/nix/store/h-coreutils.drv"],
                           actParts = Map.fromList [("which", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the build of postgresql runs it.")})],
                           actClosure = StorePath "/nix/store/h-release-closure/store-paths",
-                          actGenerated = Nothing
+                          actGenerated = []
                         }
                     )
                   ],

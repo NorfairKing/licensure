@@ -292,6 +292,7 @@ extra-source-files:
     test_resources/run/with-source-subdirs/store/h-sub-late-changes/changes.json
     test_resources/run/write-obligations/closure
     test_resources/run/write-obligations/generated
+    test_resources/run/write-obligations/generated-other
     test_resources/scan/scans-given/store/h-w/share/doc
     test_resources/scan/static-archives/store/h-archive/lib/libx.a
     test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib

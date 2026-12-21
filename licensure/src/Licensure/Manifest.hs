@@ -177,10 +177,11 @@ data Act = Act
     -- | A file listing the store paths of the runtime closure of what it hands
     -- on, one per line.
     actClosure :: !StorePath,
-    -- | Where it runs NixOS, a file listing the store paths NixOS generated
-    -- from its modules rather than built from a source, one per line.
+    -- | Where it runs NixOS, a file for each system it runs listing the store
+    -- paths NixOS generated from its modules rather than built from a source,
+    -- one per line.
     -- licensure takes these to be ours.
-    actGenerated :: !(Maybe StorePath)
+    actGenerated :: ![StorePath]
   }
   deriving (Show, Eq, Generic)
 
@@ -210,7 +211,7 @@ actCodec =
       <*> optionalFieldWithOmittedDefault "extraRoots" [] "The packages its extraRoots name, by key" .= actExtraRoots
       <*> optionalFieldWithOmittedDefaultWith "parts" (textKeysCodec PartName unPartName codec) mempty "Overrides in this act alone, by part name" .= actParts
       <*> requiredField "closure" "The store paths of the runtime closure of what it hands on, one per line" .= actClosure
-      <*> optionalField "generated" "Where it runs NixOS, the store paths NixOS made of its modules, one per line" .= actGenerated
+      <*> optionalFieldWithOmittedDefault "generated" [] "Where it runs NixOS, a file for each system it runs listing the store paths NixOS made of its modules, one per line" .= actGenerated
 
 -- | What is wrong with how acts and audiences refer to each other: there is
 -- no act, an act names an audience that does not exist, or an audience no act

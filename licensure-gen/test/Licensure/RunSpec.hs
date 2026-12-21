@@ -106,7 +106,7 @@ spec = do
                 actExtraRoots = ["/nix/store/h-spliced.drv", "/nix/store/h-split.drv", "/nix/store/h-unused.drv", "/nix/store/h-unknown.drv"],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = Nothing
+                actGenerated = []
               }
        in unneededExtraRoots
             [package "spliced" ["out"], package "split" ["dev", "lib"], package "unused" ["out"]]
@@ -665,6 +665,7 @@ spec = do
         copyDirRecur' [reldir|test_resources/run/write-obligations|] tmp
         let closureFile = tmp </> [relfile|closure|]
         let generatedFile = tmp </> [relfile|generated|]
+        let otherGeneratedFile = tmp </> [relfile|generated-other|]
         let manifest =
               emptyManifest
                 { manifestActs =
@@ -678,7 +679,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = Just (StorePath (Text.pack (fromAbsFile generatedFile)))
+                          actGenerated = [StorePath (Text.pack (fromAbsFile generatedFile)), StorePath (Text.pack (fromAbsFile otherGeneratedFile))]
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -830,7 +831,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -931,7 +932,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1019,7 +1020,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1106,7 +1107,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1200,7 +1201,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1349,7 +1350,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1536,7 +1537,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
@@ -1673,7 +1674,7 @@ spec = do
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestPackages =
                     [ Package
@@ -1800,7 +1801,7 @@ spec = do
                   actExtraRoots = [],
                   actParts = Map.empty,
                   actClosure = StorePath (Text.pack (fromAbsFile closure)),
-                  actGenerated = Nothing
+                  actGenerated = []
                 }
         let manifest = emptyManifest {manifestActs = Map.fromList [("unknown", act closureFile), ("empty", act emptyFile)]}
         scan <- readStoreScan closureFile closureFile closureFile closureFile
@@ -1834,7 +1835,7 @@ spec = do
                           actExtraRoots = ["/nix/store/h-unused.drv", "/nix/store/h-used.drv"],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
-                          actGenerated = Nothing
+                          actGenerated = []
                         },
                   manifestPackages =
                     [ Package
@@ -1878,7 +1879,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
     describe "runGenerated" $ do
-      it "writes the outputs and the files of what NixOS made of its modules, walking into what those are made of, and no further into what a package is built with than telling it is a package" $ \tmp -> do
+      it "writes what it is told NixOS made, and then the outputs and the files of what NixOS made of its modules, walking into what those are made of, and no further into what a package is built with than telling it is a package" $ \tmp -> do
         let drv :: Path Rel File -> Path Abs File
             drv name = tmp </> name
         let pathOf :: Path Rel File -> String
@@ -1915,24 +1916,30 @@ spec = do
               "\",[\"out\"])],[],\"x86_64-linux\",\"/bin/sh\",[\"-e\"],[(\"name\",\"built-with\")])"
             ]
         let derivationsFile = tmp </> [relfile|derivations|]
+        let madeFile = tmp </> [relfile|made|]
+        write [relfile|made|] (unlines ["/nix/store/h-made-output", "/nix/store/h-made-file.nix"])
         write [relfile|derivations|] (unlines [pathOf [relfile|etc.drv|]])
         let outFile = tmp </> [relfile|generated|]
         runGenerated
           GeneratedSettings
             { generatedSettingsDerivationsFile = derivationsFile,
+              generatedSettingsMadeFile = madeFile,
               generatedSettingsOutFile = outFile
             }
-        readStorePaths outFile
-          `shouldReturn` map StorePath ["/nix/store/h-etc", "/nix/store/h-configuration.nix", "/nix/store/h-module", "/nix/store/h-submodule"]
+        SB.readFile (fromAbsFile outFile)
+          `shouldReturn` TE.encodeUtf8 (Text.pack (unlines ["/nix/store/h-made-output", "/nix/store/h-made-file.nix", "/nix/store/h-etc", "/nix/store/h-configuration.nix", "/nix/store/h-module", "/nix/store/h-submodule"]))
 
       it "fails on a derivation it cannot read" $ \tmp -> do
         let derivationsFile = tmp </> [relfile|derivations|]
         let unreadable = tmp </> [relfile|unreadable.drv|]
         SB.writeFile (fromAbsFile unreadable) "Other()"
         SB.writeFile (fromAbsFile derivationsFile) (TE.encodeUtf8 (Text.pack (unlines [fromAbsFile unreadable])))
+        let madeFile = tmp </> [relfile|made|]
+        SB.writeFile (fromAbsFile madeFile) ""
         runGenerated
           GeneratedSettings
             { generatedSettingsDerivationsFile = derivationsFile,
+              generatedSettingsMadeFile = madeFile,
               generatedSettingsOutFile = tmp </> [relfile|generated|]
             }
           `shouldThrow` ((== unwords [fromAbsFile unreadable, "is not a derivation licensure can read."]) . renderLicensureFailure)

@@ -822,7 +822,7 @@ spec = do
                 actExtraRoots = [],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = Nothing
+                actGenerated = []
               }
       let inputs = noInputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist", StorePath "/nix/store/h-sourced-sdist-other"]}
       actViewInputs (actView emptyManifest {manifestPackages = [sourced]} inputs Map.empty "hosting" act (oweInputsClosure inputs) [])
@@ -913,7 +913,7 @@ spec = do
                 actExtraRoots = [],
                 actParts = Map.singleton "lib" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")},
                 actClosure = StorePath "/nix/store/h-closure",
-                actGenerated = Nothing
+                actGenerated = []
               }
       let closure = [StorePath "/nix/store/h-app", StorePath "/nix/store/h-lib", StorePath "/nix/store/h-mine", StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated", StorePath "/nix/store/h-elsewhere", StorePath "/nix/store/h-sourced-src", StorePath "/nix/store/h-sourced-changes"]
       let loads =

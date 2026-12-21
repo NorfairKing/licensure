@@ -115,7 +115,7 @@ let
         roots = if gives then checked.gives else uniquePackages ((runs.packages or [ ]) ++ lib.concatMap (system: system.packages) systems);
         closureRoots = if gives then checked.gives else map (system: system.toplevel) systems ++ (runs.packages or [ ]);
         delivery = if gives then "copies" else "service";
-        generated = if systems == [ ] then null else runCommand "licensure-generated" { } "cat ${lib.concatMapStringsSep " " (system: "${system.generated}") systems} > $out";
+        generated = map (system: "${system.generated}") systems;
         to = checked.to or (throw "licensure: acts.${name}: say in its to whom it hands that on to");
         extraRoots = checked.extraRoots or [ ];
         parts = checked.parts or { };
@@ -223,8 +223,7 @@ let
         found = walk.foundKeysOf (act.roots ++ act.extraRoots);
         extraRoots = map keyOf act.extraRoots;
         closure = "${closureInfo { rootPaths = act.closureRoots; }}/store-paths";
-      } // lib.optionalAttrs (act.generated != null) {
-        generated = "${act.generated}";
+        inherit (act) generated;
       })
       checkedActs;
     known = knownParts;

@@ -135,7 +135,6 @@ in
       made = lib.concatMapStrings (path: "${path}\n") (lib.concatMap outputsOf made ++ files);
       unread = lib.concatMapStrings (path: "${path}\n") unread;
     } ''
-    licensure generated --derivations-file "$unreadPath" --out-file unread-made
-    cat "$madePath" unread-made > "$out"
+    licensure generated --made-file "$madePath" --derivations-file "$unreadPath" --out-file "$out"
   '';
 }

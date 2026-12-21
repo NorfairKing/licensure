@@ -22,7 +22,9 @@
       "found": [
         "/nix/store/h-app-server.drv"
       ],
-      "generated": "/nix/store/h-hosted-generated/store-paths",
+      "generated": [
+        "/nix/store/h-hosted-generated/store-paths"
+      ],
       "roots": [
         "/nix/store/h-app-server.drv"
       ],

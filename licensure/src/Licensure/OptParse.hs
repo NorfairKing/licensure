@@ -122,6 +122,7 @@ sourcesDirSetting =
 
 data GeneratedSettings = GeneratedSettings
   { generatedSettingsDerivationsFile :: !(Path Abs File),
+    generatedSettingsMadeFile :: !(Path Abs File),
     generatedSettingsOutFile :: !(Path Abs File)
   }
 
@@ -132,6 +133,11 @@ parseGeneratedSettings = do
       [ help "The derivations to look through, by the paths of their .drv files, one per line",
         name "derivations-file"
       ]
+  madeFile <-
+    filePathSetting
+      [ help "The store paths known already to be made of modules, one per line, which it writes first",
+        name "made-file"
+      ]
   outFile <-
     filePathSetting
       [ help "Where to write the store paths NixOS made of its modules, one per line",
@@ -140,5 +146,6 @@ parseGeneratedSettings = do
   pure
     GeneratedSettings
       { generatedSettingsDerivationsFile = derivationsFile,
+        generatedSettingsMadeFile = madeFile,
         generatedSettingsOutFile = outFile
       }
