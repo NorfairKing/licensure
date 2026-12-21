@@ -289,7 +289,7 @@ runGenerated settings = do
 -- again, which no test can tell apart from doing so, so mutation is off for
 -- it; which of what it reads NixOS made is generatedOutputs.
 {-# ANN derivationsWalkedFrom ("DisableMutations" :: String) #-}
-derivationsWalkedFrom :: [StorePath] -> IO (Map.Map StorePath Derivation)
+derivationsWalkedFrom :: [StorePath] -> IO (Map StorePath Derivation)
 derivationsWalkedFrom roots = do
   let readDerivation :: StorePath -> IO Derivation
       readDerivation path = do
