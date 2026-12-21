@@ -33,7 +33,7 @@ import Licensure.Scan (ClosureScan (..))
 import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
-import Path.IO (copyDirRecur, createDirLink, createFileLink, ensureDir)
+import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -137,7 +137,7 @@ spec = do
   tempDirSpec "licensure" $ do
     describe "gatherOweInputs" $ do
       it "reads the foreign files of every unpacked Haskell package from its one cabal file, of its executables too where its programs are distributed or in the closure, with what those include beside themselves, and why it cannot where it cannot, those of every crate with a build script, and the root files of every source, and which of the records of how their sources change list a changed file" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/gather-owe-inputs|] tmp
+        copyDirRecur' [reldir|test_resources/run/gather-owe-inputs|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let crateWithBuildScript = tmp </> [reldir|store/h-k|]
         let changedRecord = tmp </> [reldir|store/h-a-changes|]
@@ -290,7 +290,7 @@ spec = do
             }
 
       it "reads the foreign files of a Haskell package from the cabal file of the directory inside its source that its build builds, apart from those of another package built from the root of the same source" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/gather-owe-inputs-subdir|] tmp
+        copyDirRecur' [reldir|test_resources/run/gather-owe-inputs-subdir|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let package :: Text -> Maybe Text -> Package
             package name subdir =
@@ -344,7 +344,7 @@ spec = do
             }
 
       it "reads a source through the link that the directory of sources holds to where it was unpacked" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/gather-owe-inputs-linked|] tmp
+        copyDirRecur' [reldir|test_resources/run/gather-owe-inputs-linked|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         createDirLink (tmp </> [reldir|unpacked/mono-src-whole|]) (sourcesDir </> [reldir|h-mono-src|])
@@ -400,7 +400,7 @@ spec = do
             }
 
       it "reads the foreign files of a Haskell package from the directory inside its source that its build builds, where its source is a directory that holds that directory alone, which is copied as it is" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/gather-owe-inputs-copied|] tmp
+        copyDirRecur' [reldir|test_resources/run/gather-owe-inputs-copied|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let storeSource = tmp </> [reldir|store/h-mono|]
         let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storeSource)))
@@ -453,7 +453,7 @@ spec = do
 
     describe "withSourceSubdirs" $
       it "takes the directory inside its source that a package's build builds from the records of how its source is changed" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/with-source-subdirs|] tmp
+        copyDirRecur' [reldir|test_resources/run/with-source-subdirs|] tmp
         let record = tmp </> [reldir|store/h-sub-changes|]
         let lateRecord = tmp </> [reldir|store/h-sub-late-changes|]
         let storePathOf :: Path Abs Dir -> StorePath
@@ -490,7 +490,7 @@ spec = do
 
     describe "gatherFulfilInputs" $
       it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/gather-fulfil-inputs|] tmp
+        copyDirRecur' [reldir|test_resources/run/gather-fulfil-inputs|] tmp
         let record = tmp </> [reldir|store/h-a-changes|]
         let recordPath = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir record)))
         let sourcesDir = tmp </> [reldir|sources|]
@@ -662,7 +662,7 @@ spec = do
                 }
         -- The closure holds what NixOS generates from its modules, which
         -- belongs to no package.
-        copyDirRecur [reldir|test_resources/run/write-obligations|] tmp
+        copyDirRecur' [reldir|test_resources/run/write-obligations|] tmp
         let closureFile = tmp </> [relfile|closure|]
         let generatedFile = tmp </> [relfile|generated|]
         let manifest =
@@ -787,7 +787,7 @@ spec = do
             )
 
       it "compiles in the crates cargo metadata says a distributed Rust package compiles in, and asks whose the foreign files of those with a build script are" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/crates-scripted|] tmp
+        copyDirRecur' [reldir|test_resources/run/crates-scripted|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let scripted = tmp </> [reldir|store/h-scripted|]
@@ -879,7 +879,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
       it "asks how the crates that only a build script depends on are used, where their sources hold foreign files, and those whose sources it cannot look in" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/crates-build-scripts|] tmp
+        copyDirRecur' [reldir|test_resources/run/crates-build-scripts|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let sys = tmp </> [reldir|store/h-mlua-sys|]
@@ -980,7 +980,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
       it "reports a Rust package with a vendored crate whose source licensure's build did not find, rather than any of its crates" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/crates-uncompared|] tmp
+        copyDirRecur' [reldir|test_resources/run/crates-uncompared|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let crate :: Text -> Maybe StorePath -> MetadataPackage
@@ -1063,8 +1063,95 @@ spec = do
           scan
           `shouldThrow` (== LicensureFailureObligations [] [OweProblemCratesUncompared "app"])
 
+      it "reports a Rust package with a vendored crate that only a build script depends on whose source licensure's build did not find, rather than any of its crates" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/run/crates-uncompared|] tmp
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let crate :: Text -> [[Text]] -> Maybe StorePath -> MetadataPackage
+            crate crateId kinds source =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = PartName crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just "MIT",
+                  metadataPackageTargetKinds = kinds,
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
+                  metadataPackageSource = source,
+                  metadataPackageChanges = Nothing
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "compared" [["lib"], ["custom-build"]] (Just (StorePath (Text.pack (fromAbsDir (tmp </> [reldir|store/h-compared|]))))),
+                    crate "uncompared" [["lib"]] Nothing
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes =
+                  [ MetadataNode "app" [MetadataDep "compared" [Nothing]],
+                    MetadataNode "compared" [MetadataDep "uncompared" [Just "build"]]
+                  ]
+              }
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = ["app"],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = ["app"],
+                          actExtraRoots = [],
+                          actParts = Map.empty,
+                          actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                          actGenerated = Nothing
+                        },
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "app",
+                          packageName = "app",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ],
+                  manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
+                  manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+                }
+        let closureFile = tmp </> [relfile|closure|]
+        let emptyFile = tmp </> [relfile|empty|]
+        SB.writeFile (fromAbsFile emptyFile) ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePaths closureFile
+        writeObligations
+          []
+          manifest
+          sourcesDir
+          (tmp </> [relfile|obligations.json|])
+          closure
+          scan
+          `shouldThrow` (== LicensureFailureObligations [] [OweProblemCratesUncompared "app"])
+
       it "lists a crate that only a build script depends on as an entry says it is used" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/crates-build-script-entry|] tmp
+        copyDirRecur' [reldir|test_resources/run/crates-build-script-entry|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let sys = tmp </> [reldir|store/h-mlua-sys|]
@@ -1213,7 +1300,7 @@ spec = do
             )
 
       it "lists a crate that only a build script of a Rust program of others depends on as shipped in it, where an entry says it is compiled in" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/crates-program-of-others|] tmp
+        copyDirRecur' [reldir|test_resources/run/crates-program-of-others|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         ensureDir sourcesDir
         let sys = tmp </> [reldir|store/h-mlua-sys|]
@@ -1401,7 +1488,7 @@ spec = do
             )
 
       it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/boot-libraries|] tmp
+        copyDirRecur' [reldir|test_resources/run/boot-libraries|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let storePathOf :: Path Abs Dir -> StorePath
             storePathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
@@ -1570,7 +1657,7 @@ spec = do
             )
 
       it "reads what the programs of a Haskell package in the runtime closure compile besides Haskell, as they are shipped" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/program-foreign|] tmp
+        copyDirRecur' [reldir|test_resources/run/program-foreign|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let closureFile = tmp </> [relfile|closure|]
         let manifest =
@@ -1651,7 +1738,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
       it "fails on a unit of GHC's package database it cannot read" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/unit-unreadable|] tmp
+        copyDirRecur' [reldir|test_resources/run/unit-unreadable|] tmp
         let boot = tmp </> [reldir|store/h-ghc-boot|]
         let confFile = boot </> [relfile|package.conf.d/broken.conf|]
         let manifest =
@@ -1699,7 +1786,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
       it "fails on a problem of an act, in the runtime closure of that act alone" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/act-problem|] tmp
+        copyDirRecur' [reldir|test_resources/run/act-problem|] tmp
         let closureFile = tmp </> [relfile|closure|]
         let emptyFile = tmp </> [relfile|empty|]
         SB.writeFile (fromAbsFile emptyFile) ""
@@ -1732,7 +1819,7 @@ spec = do
           Right () -> expectationFailure "Expected it to fail, but it wrote the obligations."
 
       it "fails on every problem at once: those of the runtime closure given, the extra roots of each act that change nothing for it, and what is owed that cannot be" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/every-problem|] tmp
+        copyDirRecur' [reldir|test_resources/run/every-problem|] tmp
         let closureFile = tmp </> [relfile|closure|]
         let manifest =
               emptyManifest
@@ -1743,12 +1830,37 @@ spec = do
                         { actRoots = [],
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
-                          actFound = [],
-                          actExtraRoots = ["/nix/store/h-unused.drv"],
+                          actFound = ["/nix/store/h-used.drv"],
+                          actExtraRoots = ["/nix/store/h-unused.drv", "/nix/store/h-used.drv"],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Nothing
+                        },
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "/nix/store/h-used.drv",
+                          packageName = "used",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [ExpressionLeaf LicenseNameMIT],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-used-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOthers,
+                          packageDistributed = DistributionNotGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
                         }
+                    ],
+                  manifestKnown = Map.fromList [("used", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})]
                 }
         scan <- readStoreScan closureFile closureFile closureFile closureFile
         closure <- readStorePaths closureFile
@@ -1827,7 +1939,7 @@ spec = do
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/run/run-fulfil|] tmp
+        copyDirRecur' [reldir|test_resources/run/run-fulfil|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let obligationsFile = tmp </> [relfile|obligations.json|]
         LB.writeFile (fromAbsFile obligationsFile) $

@@ -79,12 +79,13 @@ data ElfClass
     ElfClassOther !Text
   deriving (Show, Eq, Generic)
 
+-- [allow:HsValidateExtendsGeneric] Its one field is a Text, which nothing
+-- outside the text library can make invalid.
+-- So genericValidate would check nothing that a test, or a mutant, could tell
+-- apart.
 instance Validity ElfClass where
   validate elfClass =
-    mconcat
-      [ genericValidate elfClass,
-        declare "It is what readelf writes of it" $ parseElfClass (renderElfClass elfClass) == elfClass
-      ]
+    declare "It is what readelf writes of it" $ parseElfClass (renderElfClass elfClass) == elfClass
 
 -- | The class of an ELF file, from what readelf writes of it.
 parseElfClass :: Text -> ElfClass

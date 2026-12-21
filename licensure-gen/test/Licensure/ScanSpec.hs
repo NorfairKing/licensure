@@ -18,7 +18,7 @@ import Licensure.Loader
 import Licensure.Manifest (StorePath (..))
 import Licensure.Scan
 import Path (Abs, Dir, File, Path, Rel, absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
-import Path.IO (copyDirRecur, createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
+import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -28,7 +28,7 @@ spec = do
   describe "scanStore" $
     tempDirSpec "licensure-scan" $ do
       it "takes a store path that holds only a static archive or a Rust library to hold object code, because those hold ELF files, as the README says of what is shipped" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/static-archives|] tmp
+        copyDirRecur' [reldir|test_resources/scan/static-archives|] tmp
         let archive = tmp </> [reldir|store/h-archive|]
         let rlib = tmp </> [reldir|store/h-rlib|]
         let storePaths = map (StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir) [archive, rlib]
@@ -45,7 +45,7 @@ spec = do
         closureScanObject scan `shouldBe` Set.fromList storePaths
 
       it "takes what a scan made beforehand says of a store path rather than reading it, and reads no file again whose kind a scan says" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/scans-given|] tmp
+        copyDirRecur' [reldir|test_resources/scan/scans-given|] tmp
         let unscanned = tmp </> [reldir|store/h-w|]
         let unscannedPath = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir unscanned)))
         let scannedPath = StorePath (Text.pack (fromAbsDir (tmp </> [reldir|store/h-gone|])))
@@ -184,13 +184,17 @@ spec = do
 
   describe "scanStorePath" $
     tempDirSpec "licensure-scan" $
-      it "takes every file of a store path with its kind, sorted" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/scan-store-path|] tmp
+      it "takes every file of a store path with its kind, sorted, and what the dynamic loader reads of those it can load" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/scan/scan-store-path|] tmp
         let archived = tmp </> [reldir|store/h-z|]
         let plain = tmp </> [reldir|store/h-plain|]
+        let withProgram = tmp </> [reldir|store/h-program|]
+        let program = withProgram </> [relfile|bin/program|]
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        scanned <- mapM (scanStorePath . pathOf) [archived, plain]
+        scanned <- mapM (scanStorePath . pathOf) [archived, plain, withProgram]
+        -- What readelf says of the program is readElfObject's to work out.
+        programObject <- readElfObject program
         let file :: Path Abs Dir -> Path Rel File -> Kind -> ScannedFile
             file storePath rel = ScannedFile (storePath </> rel) (storePath </> rel)
         scanned
@@ -203,13 +207,18 @@ spec = do
                          { storePathScanStorePath = pathOf plain,
                            storePathScanFiles = [file plain [relfile|share/a|] KindOther],
                            storePathScanObjects = Map.empty
+                         },
+                       StorePathScan
+                         { storePathScanStorePath = pathOf withProgram,
+                           storePathScanFiles = [file withProgram [relfile|bin/program|] KindLoadableElf],
+                           storePathScanObjects = Map.singleton program programObject
                          }
                      ]
 
   describe "scanStaticArchive" $
     tempDirSpec "licensure-scan" $
       it "takes whether a store path holds a static archive" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/scan-store-path|] tmp
+        copyDirRecur' [reldir|test_resources/scan/scan-store-path|] tmp
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         let archived = pathOf (tmp </> [reldir|store/h-z|])
@@ -220,7 +229,7 @@ spec = do
   describe "scanFiles" $
     tempDirSpec "licensure-scan" $
       it "takes the files of each store path with their kinds, as known or as read, but for links to nothing, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/scan-files|] tmp
+        copyDirRecur' [reldir|test_resources/scan/scan-files|] tmp
         let x = tmp </> [reldir|store/h-x|]
         let y = tmp </> [reldir|store/h-y|]
         let script = x </> [relfile|bin/script|]
@@ -230,11 +239,12 @@ spec = do
         createFileLink (y </> [relfile|nothing|]) (y </> [relfile|lib/gone|])
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        (files, objects) <- scanFiles (Map.singleton (x </> [relfile|share/doc|]) KindBytecode) [pathOf x, pathOf y]
+        (files, objects) <- scanFiles (Map.fromList [(x </> [relfile|share/doc|], KindBytecode), (x </> [relfile|lib/libknown.so|], KindLoadableElf)]) [pathOf x, pathOf y]
         ([(storePath, sortOn scannedFilePath scanned) | (storePath, scanned) <- files], Map.keys objects)
           `shouldBe` ( [ ( pathOf x,
                            [ ScannedFile (x </> [relfile|bin/program|]) (x </> [relfile|bin/program|]) KindLoadableElf,
                              ScannedFile script script KindScript,
+                             ScannedFile (x </> [relfile|lib/libknown.so|]) (x </> [relfile|lib/libknown.so|]) KindLoadableElf,
                              ScannedFile (x </> [relfile|share/doc|]) (x </> [relfile|share/doc|]) KindBytecode
                            ]
                          ),
@@ -295,7 +305,7 @@ spec = do
   describe "readKind" $
     tempDirSpec "licensure-scan" $
       it "reads whether a file of the store, which cannot be written, is executable, and how it starts" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/read-kind|] tmp
+        copyDirRecur' [reldir|test_resources/scan/read-kind|] tmp
         let script = tmp </> [relfile|script|]
         let notExecutable = tmp </> [relfile|not-executable|]
         let program = tmp </> [relfile|program|]
@@ -313,7 +323,7 @@ spec = do
   describe "holdsStaticArchive" $
     tempDirSpec "licensure-scan" $ do
       it "finds a static archive, C's or Rust's, anywhere under a store path, and nothing where there is none" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/holds-static-archive|] tmp
+        copyDirRecur' [reldir|test_resources/scan/holds-static-archive|] tmp
         let archives = tmp </> [reldir|store/h-archives|]
         let rlibs = tmp </> [reldir|store/h-rlibs|]
         let shared = tmp </> [reldir|store/h-shared|]
@@ -321,13 +331,13 @@ spec = do
         found `shouldBe` [True, True, False]
 
       it "finds none in a store path that is a file, or that is not one" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/store-path-file|] tmp
+        copyDirRecur' [reldir|test_resources/scan/store-path-file|] tmp
         let file = tmp </> [relfile|store/h-libx.a|]
         found <- mapM holdsStaticArchive [StorePath (Text.pack (fromAbsFile file)), StorePath "store/h-relative"]
         found `shouldBe` [False, False]
 
       it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/archive-links|] tmp
+        copyDirRecur' [reldir|test_resources/scan/archive-links|] tmp
         let storePath = tmp </> [reldir|store/h-x|]
         ensureDir (storePath </> [reldir|lib|])
         let other = tmp </> [reldir|store/h-y|]
@@ -420,7 +430,7 @@ spec = do
   describe "filesOfStorePath" $
     tempDirSpec "licensure-scan" $ do
       it "takes a store path that is a file, as reached and as the file it is" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/file-store-path|] tmp
+        copyDirRecur' [reldir|test_resources/scan/file-store-path|] tmp
         let target = tmp </> [relfile|store/h-x|]
         let link = tmp </> [relfile|store/h-link|]
         createFileLink target link
@@ -428,7 +438,7 @@ spec = do
         files `shouldBe` [(link, target)]
 
       it "follows links within the store, but none out of it, nor back into where it already is" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/scan/file-links|] tmp
+        copyDirRecur' [reldir|test_resources/scan/file-links|] tmp
         let storePath = tmp </> [reldir|store/h-x|]
         let other = tmp </> [reldir|store/h-y|]
         let outside = tmp </> [reldir|etc|]
