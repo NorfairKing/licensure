@@ -251,7 +251,13 @@ spec resultsDir goldenDir modificationDate = do
       (record, kept)
         `shouldBe` ( Record
                        { recordPatches = Just [],
-                         recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+                         recordFiles =
+                           [ ChangedFile
+                               { changedFilePath = "tool.c",
+                                 changedFileContents = ContentsChangeDiffed,
+                                 changedFileMode = ModeChangeNone
+                               }
+                           ],
                          recordEditedFiles = Just ["tool.c"],
                          recordSourceSubdir = Nothing
                        },
@@ -264,8 +270,16 @@ spec resultsDir goldenDir modificationDate = do
         `shouldBe` Record
           { recordPatches = Just [],
             recordFiles =
-              [ ChangedFile {changedFilePath = "Makefile", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeCreated ExecutableForbidden},
-                ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}
+              [ ChangedFile
+                  { changedFilePath = "Makefile",
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeCreated ExecutableForbidden
+                  },
+                ChangedFile
+                  { changedFilePath = "tool.c",
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeNone
+                  }
               ],
             recordEditedFiles = Just ["Makefile", "tool.c"],
             recordSourceSubdir = Nothing
@@ -276,7 +290,13 @@ spec resultsDir goldenDir modificationDate = do
       record
         `shouldBe` Record
           { recordPatches = Just [],
-            recordFiles = [ChangedFile {changedFilePath = "sub/tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = "sub/tool.c",
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeNone
+                  }
+              ],
             recordEditedFiles = Just ["sub/tool.c"],
             recordSourceSubdir = Just "sub"
           }
@@ -286,7 +306,13 @@ spec resultsDir goldenDir modificationDate = do
       record
         `shouldBe` Record
           { recordPatches = Just [],
-            recordFiles = [ChangedFile {changedFilePath = "README", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = "README",
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeNone
+                  }
+              ],
             recordEditedFiles = Just ["README"],
             recordSourceSubdir = Just "sub"
           }
@@ -296,7 +322,13 @@ spec resultsDir goldenDir modificationDate = do
       record
         `shouldBe` Record
           { recordPatches = Just [],
-            recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeDiffed, changedFileMode = ModeChangeNone}],
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = "tool.c",
+                    changedFileContents = ContentsChangeDiffed,
+                    changedFileMode = ModeChangeNone
+                  }
+              ],
             recordEditedFiles = Nothing,
             recordSourceSubdir = Nothing
           }
@@ -306,7 +338,13 @@ spec resultsDir goldenDir modificationDate = do
       record
         `shouldBe` Record
           { recordPatches = Just [],
-            recordFiles = [ChangedFile {changedFilePath = "tool.c", changedFileContents = ContentsChangeNone, changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed}],
+            recordFiles =
+              [ ChangedFile
+                  { changedFilePath = "tool.c",
+                    changedFileContents = ContentsChangeNone,
+                    changedFileMode = ModeChangeSwitched ExecutableForbidden ExecutableAllowed
+                  }
+              ],
             recordEditedFiles = Just ["tool.c"],
             recordSourceSubdir = Nothing
           }
@@ -396,8 +434,8 @@ spec resultsDir goldenDir modificationDate = do
   it "links each source, in both stages, to an unpacking of it that every call over it shares" $ do
     -- Each result links to the entry of the source in the sources of a call,
     -- which must itself be a link, rather than a copy of what was unpacked.
-    let unpackingOf :: Path Rel File -> IO FilePath
-        unpackingOf entry = getSymlinkTarget (resultsDir </> entry) >>= parseAbsFile >>= getSymlinkTarget
+    let unpackingOf :: Path Rel File -> IO (Path Abs File)
+        unpackingOf entry = getSymlinkTarget (resultsDir </> entry) >>= parseAbsFile >>= getSymlinkTarget >>= parseAbsFile
     firstStage <- mapM unpackingOf [[relfile|shared-sources/first-stage/obligations|], [relfile|shared-sources/first-stage/wrapped|]]
     secondStage <- mapM unpackingOf [[relfile|shared-sources/second-stage/deeper-notice|], [relfile|shared-sources/second-stage/doc-licensed-alone|]]
     (take 1 firstStage, take 1 secondStage) `shouldBe` (drop 1 firstStage, drop 1 secondStage)
