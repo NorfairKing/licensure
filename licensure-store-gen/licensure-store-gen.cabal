@@ -67,6 +67,11 @@ extra-source-files:
     test_resources/unpack/top-links/tree/doc/deep/manual/index.html
     test_resources/unpack/top-links/tree/doc/real/COPYING
     test_resources/unpack/top-links/tree/doc/real/LICENSE
+    test_resources/unpack/whole-links/source/a-1/COPYING
+    test_resources/unpack/zips/store/absolute.zip
+    test_resources/unpack/zips/store/backslashes.zip
+    test_resources/unpack/zips/store/cut-short.zip
+    test_resources/unpack/zips/store/duplicate.zip
 
 source-repository head
   type: git
@@ -96,6 +101,7 @@ test-suite licensure-store-test
   main-is: Spec.hs
   other-modules:
       Licensure.Store.ElfSpec
+      Licensure.Store.LinkSpec
       Licensure.Store.OptParseSpec
       Licensure.Store.ScanSpec
       Licensure.Store.SourcePathSpec

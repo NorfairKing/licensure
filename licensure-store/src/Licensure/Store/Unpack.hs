@@ -32,13 +32,14 @@ import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import qualified Data.Text as Text
+import Licensure.Store.Link (forgivingUnresolved)
 import Licensure.Store.SourcePath (SourcePath (..), resolveInclude)
 import Licensure.Store.StorePath (StorePath (..))
 import Path
-import Path.IO (doesFileExist, ensureDir, forgivingAbsence, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
+import Path.IO (canonicalizePath, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
-import System.Process.Typed (proc, runProcess, runProcess_)
+import System.Process.Typed (nullStream, proc, runProcess, runProcess_, setStdin)
 
 -- | How much of a source is unpacked.
 data Extent
@@ -69,28 +70,29 @@ readArchive source =
 -- zip file with unzip, and anything else with tar, or, where tar cannot
 -- unpack it, as a file of its own, such as a script that is all of a
 -- package's source.
--- It runs unzip, which the test suite does not have, so the checks of nix/e2e
--- cover it; which archive a source is, is readArchive.
 -- [check:ref SourcesLayout] licensure reads a source unpacked from an
 -- archive as the one directory it holds, if it holds one.
+-- Mutation is off here, because the tests cannot tell apart some of what it
+-- asks of tar and cp: tar's --exclude matches wildcards without --wildcards,
+-- cp's -L and --no-preserve=mode change nothing for a tarball that is no
+-- link and may be written, each test unpacks into a directory that is empty
+-- already, and the one tarball the tests unpack whole unpacks the same from
+-- its top alone.
 {-# ANN unpackSource ("DisableMutations" :: String) #-}
 unpackSource :: Path Abs Dir -> Extent -> StorePath -> IO ()
 unpackSource dest extent source = do
   let path = Text.unpack (unStorePath source)
   ensureDir dest
   sourceListing source >>= \case
-    Just (_, files) -> case extent of
-      ExtentWhole -> runProcess_ (proc "cp" ["-rL", "--no-preserve=mode", concat [path, "/."], toFilePath dest])
-      -- Only the files at the top, not directories, and not links to
-      -- nothing, which cannot be read.
-      -- The copy gets the mode a new file gets, as the store makes no file
-      -- writable.
-      ExtentTop -> forM_ files $ \file -> do
-        contents <- forgivingAbsence (LB.readFile (fromAbsFile file))
-        forM_ contents (LB.writeFile (fromAbsFile (dest </> filename file)))
+    Just (dir, files) -> case extent of
+      ExtentWhole -> copyFollowingLinks Set.empty dir dest
+      -- Only the files at the top, not directories.
+      ExtentTop -> forM_ files (copyReadable dest)
     Nothing ->
       readArchive source >>= \case
-        ArchiveZip -> runProcess_ (proc "unzip" ["-q", path, "-d", toFilePath dest])
+        -- Of a member a zip file holds twice the last is kept, because
+        -- unzip asks which to keep otherwise.
+        ArchiveZip -> unzipOrFail ["-q", "-o", path, "-d", toFilePath dest]
         ArchiveTar -> do
           let untar :: [String] -> IO ExitCode
               untar options = runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest] ++ options))
@@ -115,6 +117,46 @@ unpackSource dest extent source = do
                 -- a COPYING at the top that is the same file as one in doc/,
                 -- and such a tarball is unpacked whole instead.
                 ExitFailure _ -> unpackWholeOrCopy
+
+-- | Copies a directory with what links in it lead to, but not a link into a
+-- directory it is in, which leads back to where it came from, as cp -L fails
+-- on such a link.
+copyFollowingLinks :: Set (Path Abs Dir) -> Path Abs Dir -> Path Abs Dir -> IO ()
+copyFollowingLinks ancestors from to = do
+  real <- canonicalizePath from
+  when (not (Set.member real ancestors)) $ do
+    ensureDir to
+    (dirs, files) <- listDir from
+    forM_ dirs $ \dir -> copyFollowingLinks (Set.insert real ancestors) dir (to </> dirname dir)
+    forM_ files (copyReadable to)
+
+-- | Copies a file, or what a link leads to, into a directory, but not a link
+-- to nothing, nor one that loops, which cannot be read.
+-- The copy gets the mode a new file gets, as the store makes no file
+-- writable.
+copyReadable :: Path Abs Dir -> Path Abs File -> IO ()
+copyReadable dir file = do
+  contents <- forgivingUnresolved (LB.readFile (fromAbsFile file))
+  forM_ contents (LB.writeFile (fromAbsFile (dir </> filename file)))
+
+-- | Runs unzip, failing as it fails, but not on what it only warns of, such as
+-- a member named with backslashes or from the root, which it unpacks all the
+-- same.
+unzipOrFail :: [String] -> IO ()
+unzipOrFail arguments =
+  runUnzip arguments >>= \case
+    ExitSuccess -> pure ()
+    -- What unzip exits with when it only warns.
+    ExitFailure 1 -> pure ()
+    ExitFailure code -> ioError (userError (unwords ["licensure-store: unzip failed with exit code", show @Int code, "on", unwords arguments]))
+
+-- The options unzip is given keep it from asking anything, so no test can
+-- tell whether it may read.
+-- Its stdin is closed all the same, so that should it ask regardless, it
+-- reads the end of it, which it takes to mean no, rather than wait.
+{-# ANN runUnzip ("DisableMutation: ElideCall" :: String) #-}
+runUnzip :: [String] -> IO ExitCode
+runUnzip arguments = runProcess (setStdin nullStream (proc "unzip" arguments))
 
 -- | The directory a source is and the files at its top, or nothing for a
 -- source that is a file.
@@ -188,8 +230,9 @@ linkSources unpackedDir outDir = do
 -- | Unpacks the files of a source that fulfilments name into the directory
 -- given, beside what is unpacked of it there already, leaving out what is not
 -- there, which licensure reports.
--- It runs unzip, which the test suite does not have, so the checks of nix/e2e
--- cover it; which archive a source is, is readArchive.
+-- Mutation is off here, because its tests unpack only from archives that
+-- hold no more than what is named, and none from a source that is a
+-- directory.
 {-# ANN extractNamedFiles ("DisableMutations" :: String) #-}
 extractNamedFiles :: Path Abs Dir -> StorePath -> [SourcePath] -> IO ()
 extractNamedFiles dest source named = do
@@ -213,7 +256,9 @@ extractNamedFiles dest source named = do
       -- missing, and licensure reports that file later.
       archive <- readArchive source
       void $ case archive of
-        ArchiveZip -> runProcess (proc "unzip" (["-q", "-n", path] ++ concatMap memberPatterns files ++ ["-d", toFilePath dest]))
+        -- What is unpacked already is kept, as it is for a directory, so
+        -- of a member a zip file holds twice the first is kept.
+        ArchiveZip -> runUnzip (["-q", "-n", path] ++ concatMap memberPatterns files ++ ["-d", toFilePath dest])
         ArchiveTar -> runProcess (proc "tar" (["-xf", path, "-C", toFilePath dest, "--skip-old-files", "--wildcards"] ++ concatMap memberPatterns files))
 
 -- | The patterns, for tar and unzip, of the members of an archive that a file

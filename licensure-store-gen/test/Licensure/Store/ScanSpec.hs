@@ -12,11 +12,13 @@ import Data.List (sortOn)
 import qualified Data.Map.Strict as Map
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
+import qualified GHC.Foreign as Foreign
+import GHC.IO.Encoding (getFileSystemEncoding)
 import Licensure.Store.Elf
 import Licensure.Store.Gen ()
 import Licensure.Store.Scan
 import Licensure.Store.StorePath
-import Path (Abs, Dir, File, Path, Rel, absfile, fromAbsDir, fromAbsFile, reldir, relfile, (</>))
+import Path (Abs, Dir, File, Path, Rel, absfile, fromAbsDir, fromAbsFile, parseAbsFile, reldir, relfile, (</>))
 import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir, getPermissions, setOwnerExecutable, setOwnerWritable, setPermissions)
 import Test.Syd
 import Test.Syd.Path
@@ -172,8 +174,8 @@ spec = do
         scanned `shouldBe` [StaticArchiveScan archived StaticArchiveHeld, StaticArchiveScan plain StaticArchiveNone]
 
   describe "scanFiles" $
-    tempDirSpec "licensure-scan" $
-      it "takes the files of each store path with their kinds, as known or as read, but for links to nothing, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
+    tempDirSpec "licensure-scan" $ do
+      it "takes the files of each store path with their kinds, as known or as read, but for links to nothing and links that loop, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/scan/scan-files|] tmp
         let x = tmp </> [reldir|store/h-x|]
         let y = tmp </> [reldir|store/h-y|]
@@ -182,6 +184,7 @@ spec = do
         ensureDir (y </> [reldir|lib|])
         createFileLink (x </> [relfile|share/doc|]) (y </> [relfile|lib/doc|])
         createFileLink (y </> [relfile|nothing|]) (y </> [relfile|lib/gone|])
+        createFileLink [relfile|self|] (y </> [relfile|lib/self|])
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         (files, objects) <- scanFiles (Map.fromList [(x </> [relfile|share/doc|], KindBytecode), (x </> [relfile|lib/libknown.so|], KindLoadableElf)]) [pathOf x, pathOf y]
@@ -197,6 +200,32 @@ spec = do
                        ],
                        [x </> [relfile|bin/program|]]
                      )
+
+      it "fails, naming its bytes, on a link whose name is not valid UTF-8, which a scan cannot name, even to a file whose name is" $ \tmp -> do
+        let x = tmp </> [reldir|store/h-x|]
+        let y = tmp </> [reldir|store/h-y|]
+        ensureDir (x </> [reldir|share|])
+        ensureDir (y </> [reldir|lib|])
+        SB.writeFile (fromAbsFile (x </> [relfile|share/doc|])) "doc"
+        let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir y)), "lib/\xff"]
+        encoding <- getFileSystemEncoding
+        link <- SB.useAsCStringLen raw (Foreign.peekCStringLen encoding) >>= parseAbsFile
+        createFileLink (x </> [relfile|share/doc|]) link
+        scanFiles Map.empty [StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir y)))]
+          `shouldThrow` (== userError (unwords ["licensure-store: the path", show raw, "is not valid UTF-8, which a scan cannot name."]))
+
+      it "fails, naming its bytes, on a link to a file whose name is not valid UTF-8, which a scan cannot name, even when the link's name is" $ \tmp -> do
+        let x = tmp </> [reldir|store/h-x|]
+        let y = tmp </> [reldir|store/h-y|]
+        ensureDir (x </> [reldir|share|])
+        ensureDir (y </> [reldir|lib|])
+        let raw = SB.concat [TE.encodeUtf8 (Text.pack (fromAbsDir x)), "share/\xff"]
+        encoding <- getFileSystemEncoding
+        notUtf8 <- SB.useAsCStringLen raw (Foreign.peekCStringLen encoding) >>= parseAbsFile
+        SB.writeFile (fromAbsFile notUtf8) "not UTF-8"
+        createFileLink notUtf8 (y </> [relfile|lib/doc|])
+        scanFiles Map.empty [StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir y)))]
+          `shouldThrow` (== userError (unwords ["licensure-store: the path", show raw, "is not valid UTF-8, which a scan cannot name."]))
 
   describe "kindOf" $ do
     it "tells a program or shared library, which the dynamic loader can load, from other ELF files, by the type in its header, whatever it is named" $

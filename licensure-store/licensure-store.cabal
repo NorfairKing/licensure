@@ -30,6 +30,7 @@ source-repository head
 library
   exposed-modules:
       Licensure.Store.Elf
+      Licensure.Store.Link
       Licensure.Store.OptParse
       Licensure.Store.Run
       Licensure.Store.Scan
