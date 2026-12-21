@@ -324,6 +324,8 @@ extra-source-files:
     test_resources/scan/static-archives/store/h-archive/lib/libx.a
     test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib
     test_resources/scan/store-path-file/store/h-libx.a
+    test_resources/unpack/cut-short/tree/a-1/README
+    test_resources/unpack/cut-short/tree/a-1/ro/COPYING
     test_resources/unpack/hard-link/tree/a-1/doc/COPYING
     test_resources/unpack/link-sources/sources/h-a-1/doc/COPYING
     test_resources/unpack/links-in-turn/tree/a-1/doc/COPYRIGHT

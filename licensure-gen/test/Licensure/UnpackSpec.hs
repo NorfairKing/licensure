@@ -86,6 +86,26 @@ spec = do
         copying <- SB.readFile (fromAbsFile (unpacked </> [relfile|a-1/COPYING|]))
         (listed, copying) `shouldBe` (([unpacked </> [reldir|a-1|]], []), "copying")
 
+      it "keeps a tarball that tar cannot unpack whole as a file, and nothing of what tar unpacked of it before failing, even what cannot be written" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/cut-short|] tmp
+        let tree = tmp </> [reldir|tree|]
+        let readOnly = tree </> [reldir|a-1/ro|]
+        let whole = tmp </> [relfile|whole.tar|]
+        getPermissions readOnly >>= setPermissions readOnly . setOwnerWritable False
+        runProcess_ (proc "tar" ["-cf", fromAbsFile whole, "-C", fromAbsDir tree, "a-1/ro", "a-1/README"])
+        getPermissions readOnly >>= setPermissions readOnly . setOwnerWritable True
+        -- Cut short inside what the last member holds, so that tar unpacks
+        -- the directory that cannot be written, with the file in it, before
+        -- it fails.
+        let blockSize = 512
+        let tarball = tmp </> [relfile|store/h-a-1.tar|]
+        ensureDir (parent tarball)
+        SB.readFile (fromAbsFile whole) >>= SB.writeFile (fromAbsFile tarball) . SB.take (4 * blockSize + 100)
+        let unpacked = tmp </> [reldir|unpacked|]
+        unpackSource unpacked ExtentWhole (StorePath (Text.pack (fromAbsFile tarball)))
+        listed <- listDir unpacked
+        listed `shouldBe` ([], [unpacked </> [relfile|h-a-1.tar|]])
+
   describe "linkSources" $
     tempDirSpec "licensure-unpack" $
       it "recreates what was unpacked as links, in directories more can be unpacked into" $ \tmp -> do
