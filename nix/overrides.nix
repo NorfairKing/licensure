@@ -30,7 +30,8 @@ let
     # licensure because every unpacked source and every scan depends on it, so
     # a change to the rest of licensure unpacks and scans nothing again.
     licensure-store = licensurePkg "licensure-store";
-    licensure-store-gen = licensurePkg "licensure-store-gen";
+    # Its tests unpack zip files with unzip.
+    licensure-store-gen = pkgs.haskell.lib.compose.addTestToolDepend pkgs.unzip (licensurePkg "licensure-store-gen");
   };
 in
 {

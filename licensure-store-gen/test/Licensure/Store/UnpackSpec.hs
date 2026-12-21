@@ -4,8 +4,10 @@
 module Licensure.Store.UnpackSpec (spec) where
 
 import Control.Exception (try)
+import Control.Monad (forM)
 import qualified Data.ByteString as SB
 import Data.List (sort)
+import Data.Maybe (mapMaybe)
 import qualified Data.Text as Text
 import GHC.IO.Exception (IOErrorType (PermissionDenied))
 import Licensure.Store.Literals ()
@@ -107,6 +109,27 @@ spec = do
                        ["copying", "copying"]
                      )
 
+      it "unpacks a zip file whole that unzip warns of, with a member named with backslashes, from the root, or twice, the last of which wins" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/zips|] tmp
+        trees <- forM [([relfile|backslashes.zip|], [reldir|backslashes|]), ([relfile|absolute.zip|], [reldir|absolute|]), ([relfile|duplicate.zip|], [reldir|duplicate|])] $ \(archive, out) -> do
+          let unpacked = tmp </> [reldir|unpacked|] </> out
+          unpackSource unpacked ExtentWhole (StorePath (Text.pack (fromAbsFile (tmp </> [reldir|store|] </> archive))))
+          (_, files) <- listDirRecur unpacked
+          contents <- mapM (SB.readFile . fromAbsFile) (sort files)
+          pure (mapMaybe (stripProperPrefix unpacked) (sort files), contents)
+        trees
+          `shouldBe` [ ([[relfile|a-1/doc/COPYING|]], ["copying\n"]),
+                       ([[relfile|a-1/COPYING|]], ["copying\n"]),
+                       ([[relfile|a-1/COPYING|]], ["second\n"])
+                     ]
+
+      it "fails, saying so, on a zip file that unzip cannot unpack" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/zips|] tmp
+        let source = tmp </> [relfile|store/cut-short.zip|]
+        let unpacked = tmp </> [reldir|unpacked|]
+        unpackSource unpacked ExtentWhole (StorePath (Text.pack (fromAbsFile source)))
+          `shouldThrow` (== userError (unwords ["licensure-store: unzip failed with exit code 9 on -q -o", fromAbsFile source, "-d", fromAbsDir unpacked]))
+
       it "fails, saying so, on a source that is a directory it may not read" $ \tmp -> do
         let source = tmp </> [reldir|store/h-a-1|]
         ensureDir source
@@ -173,7 +196,7 @@ spec = do
         (isLink, copying, notice) `shouldBe` (True, "copying", "notice")
 
   describe "extractNamedFiles" $
-    tempDirSpec "licensure-unpack" $
+    tempDirSpec "licensure-unpack" $ do
       it "unpacks a file a fulfilment names from a tarball whose members are under one directory, and from one whose members are not" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/unpack/named-files|] tmp
         let tree = tmp </> [reldir|tree|]
@@ -188,6 +211,14 @@ spec = do
         extractNamedFiles atTopOut (StorePath (Text.pack (fromAbsFile atTop))) ["doc/COPYING"]
         extracted <- mapM (SB.readFile . fromAbsFile) [underDirOut </> [relfile|a-1/doc/COPYING|], atTopOut </> [relfile|doc/COPYING|]]
         extracted `shouldBe` ["under a directory", "at the top"]
+
+      it "unpacks a file a fulfilment names from a zip file that holds it twice, keeping the first, without asking which" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/unpack/zips|] tmp
+        let extracted = tmp </> [reldir|extracted|]
+        extractNamedFiles extracted (StorePath (Text.pack (fromAbsFile (tmp </> [relfile|store/duplicate.zip|])))) ["COPYING"]
+        (_, files) <- listDirRecur extracted
+        contents <- mapM (SB.readFile . fromAbsFile) files
+        (files, contents) `shouldBe` ([extracted </> [relfile|a-1/COPYING|]], ["first\n"])
 
   describe "memberPatterns" $
     it "matches a file named inside a source at the top of an archive and under the directory it holds everything in" $
