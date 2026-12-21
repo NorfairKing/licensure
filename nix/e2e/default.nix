@@ -832,6 +832,18 @@ let
           library = { gives = [ libdynamic ]; to = [ "recipients" ]; parts.tool.use = { is = "none"; reason = "Only the app runs it."; }; };
         };
       };
+    # The own entry of an act, written to the builder, that says nothing but
+    # a version the part is not of, which changes nothing.
+    act-parts-unsaying =
+      (pkgs.licensure.licenses {
+        acts.release = { gives = [ app ]; to = [ "recipients" ]; extraRoots = [ tool ]; parts.tool.versions = [ "0" ]; };
+        inherit audiences policy modificationDate;
+        ours = {
+          packages = isOurs;
+          copyrightHeld = copyrightHeldOf [ app ];
+        };
+        parts = fixtureParts // { app = fixturePart; };
+      }).obligations;
     # The tool is in the runtime closure, which an override says is not used,
     # though a copy of it is handed on all the same.
     use-none-in-closure =

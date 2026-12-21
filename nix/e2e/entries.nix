@@ -81,6 +81,21 @@ let
         inAct = entries { actParts.release.which = entry; };
       in
       inAct.actParts == { release = inParts.parts; } && inAct.actFulfilments == { release = inParts.fulfilments; };
+    "an entry that says nothing but its versions goes to the first stage, which fails on it" =
+      (entries { parts.lib.versions = [ "1" ]; }).parts == { lib.versions = [ "1" ]; };
+    "an empty entry goes to the first stage, which fails on it" =
+      (entries { parts.lib = { }; }).parts == { lib = { }; };
+    "an act's own entry that says nothing but its versions goes to the first stage, which fails on it" =
+      (entries { actParts.release.lib.versions = [ "1" ]; }).actParts == { release.lib.versions = [ "1" ]; };
+    "an act's own empty entry goes to the first stage, which fails on it" =
+      (entries { actParts.release.lib = { }; }).actParts == { release.lib = { }; };
+    "an entry of a notice alone goes to the second stage alone" =
+      let
+        split = entries { parts.lib.notice.text = ./entries.nix; actParts.release.lib.notice.text = ./entries.nix; };
+      in
+      split.parts == { } && split.actParts == { release = { }; };
+    "an extra part whose entry says nothing besides is no entry" =
+      (entries { extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).parts == { };
     "a key it does not know fails in an act's own entry" = fails (entries { actParts.release.lib.licence = [ "MIT" ]; }).actParts;
     "an extra part named in an act's own entries fails" = fails (entries { actParts.release.bulma.notice.text = ./entries.nix; extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).actFulfilments;
   };
