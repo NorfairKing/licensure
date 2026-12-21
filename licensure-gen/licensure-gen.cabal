@@ -311,8 +311,10 @@ extra-source-files:
     test_resources/scan/readelf/headers.txt
     test_resources/scan/scan-files/store/h-x/bin/program
     test_resources/scan/scan-files/store/h-x/bin/script
+    test_resources/scan/scan-files/store/h-x/lib/libknown.so
     test_resources/scan/scan-files/store/h-x/share/doc
     test_resources/scan/scan-store-path/store/h-plain/share/a
+    test_resources/scan/scan-store-path/store/h-program/bin/program
     test_resources/scan/scan-store-path/store/h-z/lib/libz.a
     test_resources/scan/scan-store-path/store/h-z/share/a
     test_resources/scan/scan-store-path/store/h-z/share/b

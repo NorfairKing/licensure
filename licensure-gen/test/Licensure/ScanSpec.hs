@@ -184,13 +184,17 @@ spec = do
 
   describe "scanStorePath" $
     tempDirSpec "licensure-scan" $
-      it "takes every file of a store path with its kind, sorted" $ \tmp -> do
+      it "takes every file of a store path with its kind, sorted, and what the dynamic loader reads of those it can load" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/scan/scan-store-path|] tmp
         let archived = tmp </> [reldir|store/h-z|]
         let plain = tmp </> [reldir|store/h-plain|]
+        let withProgram = tmp </> [reldir|store/h-program|]
+        let program = withProgram </> [relfile|bin/program|]
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        scanned <- mapM (scanStorePath . pathOf) [archived, plain]
+        scanned <- mapM (scanStorePath . pathOf) [archived, plain, withProgram]
+        -- What readelf says of the program is readElfObject's to work out.
+        programObject <- readElfObject program
         let file :: Path Abs Dir -> Path Rel File -> Kind -> ScannedFile
             file storePath rel = ScannedFile (storePath </> rel) (storePath </> rel)
         scanned
@@ -203,6 +207,11 @@ spec = do
                          { storePathScanStorePath = pathOf plain,
                            storePathScanFiles = [file plain [relfile|share/a|] KindOther],
                            storePathScanObjects = Map.empty
+                         },
+                       StorePathScan
+                         { storePathScanStorePath = pathOf withProgram,
+                           storePathScanFiles = [file withProgram [relfile|bin/program|] KindLoadableElf],
+                           storePathScanObjects = Map.singleton program programObject
                          }
                      ]
 
@@ -230,11 +239,12 @@ spec = do
         createFileLink (y </> [relfile|nothing|]) (y </> [relfile|lib/gone|])
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
-        (files, objects) <- scanFiles (Map.singleton (x </> [relfile|share/doc|]) KindBytecode) [pathOf x, pathOf y]
+        (files, objects) <- scanFiles (Map.fromList [(x </> [relfile|share/doc|], KindBytecode), (x </> [relfile|lib/libknown.so|], KindLoadableElf)]) [pathOf x, pathOf y]
         ([(storePath, sortOn scannedFilePath scanned) | (storePath, scanned) <- files], Map.keys objects)
           `shouldBe` ( [ ( pathOf x,
                            [ ScannedFile (x </> [relfile|bin/program|]) (x </> [relfile|bin/program|]) KindLoadableElf,
                              ScannedFile script script KindScript,
+                             ScannedFile (x </> [relfile|lib/libknown.so|]) (x </> [relfile|lib/libknown.so|]) KindLoadableElf,
                              ScannedFile (x </> [relfile|share/doc|]) (x </> [relfile|share/doc|]) KindBytecode
                            ]
                          ),

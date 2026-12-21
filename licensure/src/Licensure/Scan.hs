@@ -21,6 +21,7 @@ module Licensure.Scan
     scanStorePath,
     scanStaticArchive,
     scanFiles,
+    readElfObject,
     Kind (..),
     kindOf,
     FileMode (..),
