@@ -315,6 +315,14 @@ spec resultsDir goldenDir modificationDate = do
     linked <- readResult (resultsDir </> [relfile|shared-sources/linked.json|])
     linked `shouldBe` (Map.fromList [("firstStage", True), ("secondStage", True)] :: Map.Map Text.Text Bool)
 
+  it "has every call over an output depend on the one scan of it that every call shares" $ do
+    shared <- readResult (resultsDir </> [relfile|shared-scans/shared.json|])
+    shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map.Map Text.Text Bool)
+
+  it "scans only those store paths of the runtime closure itself that no package outputs" $ do
+    unscanned <- readResult (resultsDir </> [relfile|shared-scans/unscanned.json|])
+    unscanned `shouldBe` (Map.fromList [("app", []), ("source-file", ["tool-data.txt"])] :: Map.Map Text.Text [Text.Text])
+
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
       parts <- obligationsAt [relfile|haskell/obligations.json|]

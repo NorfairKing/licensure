@@ -1,13 +1,16 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.LoaderSpec (spec) where
 
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
+import Licensure.Gen ()
 import Licensure.Loader
 import Path (absfile)
 import Test.Syd
+import Test.Syd.Validity
 
 spec :: Spec
 spec = do
@@ -20,6 +23,23 @@ spec = do
     it "takes 32-bit and 64-bit files as readelf names them, and keeps any other as written" $
       map parseElfClass ["ELF32", "ELF64", "none", ""]
         `shouldBe` [ElfClass32, ElfClass64, ElfClassOther "none", ElfClassOther ""]
+
+  describe "renderElfClass" $
+    it "writes each class as readelf names it" $
+      map renderElfClass [ElfClass32, ElfClass64, ElfClassOther "none"]
+        `shouldBe` ["ELF32", "ELF64", "none"]
+
+  genValidSpec @ElfObject
+  genValidSpec @ElfTarget
+  genValidSpec @ElfMachine
+  genValidSpec @ElfReadError
+
+  describe "ElfClass" $ do
+    genValidSpec @ElfClass
+
+    it "is valid only as readelf would name it, so that it reads back as written" $
+      map isValid [ElfClass32, ElfClassOther "none", ElfClassOther "ELF32", ElfClassOther "ELF64"]
+        `shouldBe` [True, True, False, False]
 
   describe "traceLoads" $ do
     it "loads the interpreter, and what is needed from the DT_RUNPATH, and then the directory of the interpreter" $

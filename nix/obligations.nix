@@ -238,6 +238,22 @@ let
 
   closure = closureInfo { rootPaths = given; };
 
+  # What the first stage needs of what each output of every package that can
+  # be a part holds, by store path, each scanned by a derivation that depends
+  # only on that output and the tools that scan it, so that every run and act
+  # shares it.
+  # The first stage scans the rest of the runtime closure itself.
+  # [check:ref ScanCommand]
+  scans = builtins.listToAttrs (map
+    (output:
+      let
+        path = builtins.unsafeDiscardStringContext output.outPath;
+      in
+      lib.nameValuePair path (runCommand "${builtins.substring 33 (-1) (baseNameOf path)}-scan" { nativeBuildInputs = [ licensure binutils ]; } ''
+        licensure scan --store-path ${output} --out-dir "$out"
+      ''))
+    walk.packageOutputs);
+
   # The parts that an override says are used, which a tool can be, such as a
   # compiler whose runtime is compiled in.
   # One counts where any entry of the user's for it, or licensure's, says so.
@@ -278,14 +294,16 @@ runCommand "obligations.json"
   # Each is passed as a file, because an environment variable holds at most
   # 128 KiB, which the manifest and the outputs of a closure as large as a
   # web service's outgrow.
-  passAsFile = [ "manifest" "packageOutputs" ];
+  passAsFile = [ "manifest" "packageOutputs" "scanFiles" ];
   inherit manifest;
-  passthru = { inherit sources unpackedSources; inherit (walk) packages; };
+  scanFiles = lib.concatMapStrings (scan: "${scan}\n") (builtins.attrValues scans);
+  passthru = { inherit sources unpackedSources scans closure; inherit (walk) packages; };
   inherit (walk) packageOutputs;
 } ''
   licensure obligations \
     --manifest-file "$manifestPath" \
     --closure-file ${closure}/store-paths \
+    --scans-file "$scanFilesPath" \
     --sources-dir ${sources} \
     --out-file "$out"
 ''

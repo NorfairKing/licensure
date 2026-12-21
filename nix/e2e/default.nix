@@ -306,6 +306,13 @@ let
     packages = [ app ];
   };
 
+  # The app with a program spliced in whose output refers to a file it is
+  # built with, which no package outputs.
+  sourceFileObligations = obligationsOf {
+    packages = [ (mkApp { spliced = fileTool; }) ];
+    extraRoots = [ fileTool ];
+  };
+
   # Only a script that runs the app is distributed.
   wrapped = obligationsOf {
     packages = [ wrapperScript ];
@@ -968,10 +975,7 @@ let
       jq -e '[.packages[].name] | index("extra") != null' ${cargoMetadataOf featured}/metadata.json
       touch $out
     '';
-    "source-file/obligations.json" = obligationsOf {
-      packages = [ (mkApp { spliced = fileTool; }) ];
-      extraRoots = [ fileTool ];
-    };
+    "source-file/obligations.json" = sourceFileObligations;
     "modified-by-hooks/idle.json" = obligationsOf {
       packages = [ (mkApp { spliced = idleHookTool; }) ];
       extraRoots = [ idleHookTool ];
@@ -1021,6 +1025,33 @@ let
           --argjson firstStage "$(sameLink ${entryOf obligations tool.src} ${entryOf wrapped tool.src})" \
           --argjson secondStage "$(sameLink ${entryOf deeperNotice docLicensedSrc} ${entryOf docLicensedAlone docLicensedSrc})" \
           '{ $firstStage, $secondStage }' > $out
+      '';
+    # Whether two calls over packages that share an output depend on the very
+    # same scan of that output, rather than each scanning it again.
+    "shared-scans/shared.json" =
+      let
+        scanOf = stage: pkg: stage.scans.${builtins.unsafeDiscardStringContext pkg.outPath};
+      in
+      pkgs.writeText "shared.json" (builtins.toJSON {
+        libdynamic = (scanOf obligations libdynamic).drvPath == (scanOf wrapped libdynamic).drvPath;
+      });
+    # The store paths of each runtime closure that no scan made beforehand
+    # covers, which the first stage scans itself, by name.
+    "shared-scans/unscanned.json" =
+      let
+        unscannedOf = stage: pkgs.runCommand "unscanned"
+          {
+            scanned = lib.concatMapStrings (path: "${path}\n") (builtins.attrNames stage.scans);
+            passAsFile = [ "scanned" ];
+          } ''
+          { grep -vxFf "$scannedPath" ${stage.closure}/store-paths || true; } | sed 's|^.*/[0-9a-z]\{32\}-||' > $out
+        '';
+      in
+      pkgs.runCommand "unscanned.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
+        jq -n \
+          --rawfile app ${unscannedOf obligations} \
+          --rawfile sourceFile ${unscannedOf sourceFileObligations} \
+          '{ app: ($app | split("\n") | map(select(. != ""))), "source-file": ($sourceFile | split("\n") | map(select(. != ""))) }' > $out
       '';
     # Whether each of these evaluates, which none should: licensure reads no
     # key it does not know of an audience or an act, as a misspelling makes,
