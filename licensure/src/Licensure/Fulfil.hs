@@ -428,7 +428,7 @@ pointedAt name saysWhere userSaysWhere found =
 
 -- | The name of a store path, after its hash, with the path inside it, or
 -- the whole path of one outside the store.
--- [check:tag SourceName] nix/self-sources.nix names a source the same way,
+-- [check:tag SourceName] nix/derivations.nix names a source the same way,
 -- to say where it can be fetched from, so keep the two in step.
 storePathSourceName :: StorePath -> SourceName
 storePathSourceName (StorePath path) =

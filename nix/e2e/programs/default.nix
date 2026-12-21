@@ -129,6 +129,48 @@ let
 
   none = reason: { use = { is = "none"; inherit reason; }; };
 
+  # The entries that say where the source of each of the given Haskell
+  # packages of a program's flake can be fetched from: each is built from a
+  # tarball that a derivation makes of the flake itself or of one of its
+  # inputs, which no derivation fetches, so it points at the repository and
+  # locked revision of the one that holds the package's directory, as the
+  # flake's reference and lock file say.
+  sdistOrigins = flake: packages:
+    let
+      inherit (pkgs) lib;
+      lock = builtins.fromJSON (builtins.readFile "${flake}/flake.lock");
+      githubOf = locked:
+        if locked.type or null != "github"
+        then throw "licensure's e2e programs: ${builtins.toJSON locked} is not a GitHub repository"
+        else { repository = "https://github.com/${locked.owner}/${locked.repo}"; revision = locked.rev; hash = locked.narHash; };
+      # The flake itself, by its reference, and each of its inputs that is a
+      # node of its own, by its lock file.
+      ownRef = builtins.match "github:([^/]+)/([^/]+)/([0-9a-f]+)\\?narHash=.*" flake.ref;
+      repositories =
+        [{ path = flake.outPath; git = { repository = "https://github.com/${builtins.elemAt ownRef 0}/${builtins.elemAt ownRef 1}"; revision = builtins.elemAt ownRef 2; hash = flake.narHash; }; }]
+        ++ lib.mapAttrsToList (name: node: { path = flake.inputs.${name}.outPath; git = githubOf lock.nodes.${node}.locked; })
+          (lib.filterAttrs (_: node: builtins.isString node) lock.nodes.root.inputs);
+      # Where a package's directory is in a repository: its root or the
+      # directory of its name, whichever holds its cabal file.
+      directoriesOf = name: repository:
+        builtins.filter (subpath: builtins.pathExists "${repository.path}/${if subpath == null then "" else "${subpath}/"}${name}.cabal") [ null name ];
+      originOf = pkg:
+        let
+          name = pkg.pname;
+          found = lib.concatMap (repository: map (subpath: { inherit repository subpath; }) (directoriesOf name repository)) repositories;
+          only = builtins.head found;
+        in
+        if builtins.length found != 1
+        then throw "licensure's e2e programs: ${toString (builtins.length found)} repositories of ${flake.ref} hold ${name}"
+        else {
+          sources = {
+            origins.${(import ../../derivations.nix).sourceNameOf pkg.src}.git = only.repository.git // lib.optionalAttrs (only.subpath != null) { inherit (only) subpath; };
+            reason = "Its tarball is made of its directory of this repository, at the revision the flake of the program locks it to.";
+          };
+        };
+    in
+    builtins.listToAttrs (map (pkg: lib.nameValuePair pkg.pname (originOf pkg)) packages);
+
   # How we know that GCC's runtime, where it is compiled into or loaded into a
   # program, is there under its exception: only nixpkgs' compilers compile
   # these programs.
@@ -175,7 +217,7 @@ let
       known = import ./known/feedback.nix;
       packages = [ (default sources.feedback) ];
       ours.packages = name: name == "feedback";
-      parts = {
+      parts = pkgs.lib.recursiveUpdate (sdistOrigins sources.feedback ([ (default sources.feedback) ] ++ map (name: (pkgsOf sources.feedback).haskellPackages.${name}) [ "autodocodec" "autodocodec-schema" "autodocodec-yaml" "safe-coloured-text" "safe-coloured-text-layout" "safe-coloured-text-terminfo" "validity" "validity-aeson" "validity-bytestring" "validity-containers" "validity-scientific" "validity-text" "validity-unordered-containers" "validity-vector" ])) {
         # Its source holds no license file of its own, but that of its
         # repository.
         feedback.notice.text = sources.feedback + "/LICENSE";
@@ -193,6 +235,7 @@ let
       ours.packages = name: builtins.elem name [ "hopinion" "hopinion-rules" "hopinion-hie" "opt-env-conf" ];
       # They declare no license, and only their author has committed to them.
       ours.copyrightHeld = soleAuthor [ "hopinion" "hopinion-rules" "hopinion-hie" ];
+      parts = sdistOrigins sources.hopinion [ (pkgsOf sources.hopinion).haskellPackages.opt-env-conf ];
     };
     smos = accepted {
       inherit (flakeOf sources.smos) checkPkgs modificationDate nixpkgsRevision;
@@ -212,10 +255,10 @@ let
       };
       # Others have contributed to the packages of smos's repository, whose
       # LICENSE is their notice.
-      parts = {
+      parts = sdistOrigins sources.smos [ (pkgsOf sources.smos).haskellPackages.opt-env-conf ] // {
         bash = none "Only the tz database is built with it, for the shebang of its tzselect; smos's packages take the tz database for their test suites alone, so neither is distributed.";
       }
-      // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
+        // pkgs.lib.genAttrs [ "smos" "smos-api" "smos-archive" "smos-calendar-import" "smos-cli" "smos-client" "smos-cursor" "smos-data" "smos-directory" "smos-docs-site" "smos-e2e" "smos-github" "smos-jobhunt" "smos-notify" "smos-query" "smos-report" "smos-report-cursor" "smos-scheduler" "smos-server" "smos-single" "smos-sync" "smos-web-assets" "smos-web-server" ]
         (name: {
           notice = {
             text = sources.smos + "/LICENSE";
@@ -238,6 +281,7 @@ let
       # their notice with, and their author holds the whole copyright of them.
       ours.copyrightHeld = authorHolds [ "intray-api" "intray-cli" "intray-cli-data" "intray-client" "intray-notification" ]
         // soleAuthor [ "mergeless" "mergeless-persistent" ];
+      parts = sdistOrigins sources.intray [ (pkgsOf sources.intray).haskellPackages.opt-env-conf ];
     };
     # It compiles skylighting, which is under GPL-2.0-only, into code its author
     # holds alone.
@@ -282,6 +326,7 @@ let
       # It declares MIT, but its release holds no license file to give its
       # notice with.
       ours.copyrightHeld = soleAuthor [ "validity-network-uri" ];
+      parts = sdistOrigins sources.linkcheck [ (pkgsOf sources.linkcheck).haskellPackages.opt-env-conf ];
     };
     upcheck = accepted {
       inherit (flakeOf sources.upcheck) checkPkgs modificationDate nixpkgsRevision;
@@ -304,7 +349,7 @@ let
       # hold no license file to give its notice with.
       ours.copyrightHeld = authorHolds [ "bevel-api" "bevel-api-server" "bevel-api-server-data" "bevel-cli" "bevel-client" "bevel-client-data" "bevel-data" "bevel-gather" "bevel-harness" "bevel-select" "sydtest" ]
         // soleAuthor [ "appendful" "appendful-persistent" "genvalidity-appendful" "prometheus-ghc-stats" "prometheus-wai" ];
-      parts = {
+      parts = sdistOrigins sources.bevel [ (pkgsOf sources.bevel).haskellPackages.opt-env-conf ] // {
         x86_64-unknown-linux-musl-gcc = none "It only compiles the static archives of sqlite and zlib that bevel-gather links with musl-gcc, which takes the runtime of GCC from the gcc that links it.";
         bevel-gather.vendored = { code = [ ]; reason = "Its source is one C file of its own, which only includes the headers of libc and sqlite."; };
         bevel-harness.vendored = { code = [ ]; reason = "Its source is the bash and zsh scripts of its own."; };

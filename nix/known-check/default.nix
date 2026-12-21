@@ -295,7 +295,7 @@ pkgs.licensure.stages.fulfil {
         reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
         sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
       };
-      opt-env-conf.sources = import ../self-sources.nix { inherit (pkgs) lib haskellPackages; inherit opt-env-conf; };
+      opt-env-conf.sources = import ../self-sources.nix { inherit (pkgs) haskellPackages; inherit opt-env-conf; };
       # nixpkgs makes this patch of a file of its own with replaceVars, which
       # puts the store path of a program into it, so no derivation fetches it.
       postgresql = known.fulfilments.postgresql // {

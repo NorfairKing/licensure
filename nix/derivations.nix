@@ -27,6 +27,11 @@ in
     builtins.replaceStrings [ "%" "/" ] [ "%25" "%2F" ]
       (if inStore then builtins.substring (builtins.stringLength store) (-1) path else path);
 
+  # [check:ref SourceName] The name licensure gives a source, by which an
+  # entry says where it can be fetched from: that of its store path after the
+  # hash, with the path inside it.
+  sourceNameOf = src: builtins.concatStringsSep "-" (builtins.tail (builtins.filter builtins.isString (builtins.split "-" (builtins.substring (builtins.stringLength "${builtins.storeDir}/") (-1) (builtins.unsafeDiscardStringContext "${src}")))));
+
   # A package's name without its version, by which entries name parts.
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
 
