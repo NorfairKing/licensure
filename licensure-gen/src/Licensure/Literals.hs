@@ -4,14 +4,13 @@
 -- reads such a path and stop the test loudly on one it would refuse.
 -- They live here, beside the generators, rather than with the types, so that
 -- licensure itself has no way to make a path it has not checked.
+-- Those of paths inside a source are licensure-store's.
 module Licensure.Literals () where
 
 import Data.String (IsString (..))
 import qualified Data.Text as Text
 import Licensure.SourcePath
-
-instance IsString SourcePath where
-  fromString = literal parseSourcePath
+import Licensure.Store.Literals ()
 
 instance IsString ChangedPath where
   fromString = literal parseChangedPath

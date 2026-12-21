@@ -65,17 +65,3 @@ spec = do
       contents <- SB.readFile "test_resources/cabal/includes.c"
       quotedIncludes contents
         `shouldBe` ["a.h", "sub/b.def"]
-
-  describe "resolveInclude" $ do
-    it "resolves a path beside the including source" $
-      resolveInclude [reldir|cbits|] "sub/a.def" `shouldBe` Just [relfile|cbits/sub/a.def|]
-    it "resolves a path beside a source at the root" $
-      resolveInclude [reldir|./|] "a.h" `shouldBe` Just [relfile|a.h|]
-    it "resolves . and .. inside the source" $
-      resolveInclude [reldir|cbits/sub|] "./../../include/./a.h" `shouldBe` Just [relfile|include/a.h|]
-    it "resolves nothing outside the source" $
-      resolveInclude [reldir|cbits|] "../../a.h" `shouldBe` Nothing
-    it "resolves nothing that is not a file" $
-      resolveInclude [reldir|cbits|] ".." `shouldBe` Nothing
-    it "resolves nothing at an absolute path" $
-      resolveInclude [reldir|cbits|] "/usr/a.h" `shouldBe` Nothing

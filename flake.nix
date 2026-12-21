@@ -116,6 +116,7 @@
         # they build every package of licensure strictly.
         tests = strictHaskellPackages.licensure-gen;
         tests-records = strictHaskellPackages.licensure-records-gen;
+        tests-store = strictHaskellPackages.licensure-store-gen;
         shell = self.devShells.${system}.default;
         # The overlay adds licensure to every Haskell package set of nixpkgs,
         # including those kept in a set of package sets of their own.
@@ -152,14 +153,14 @@
             LICENSURE_E2E_RESULTS = self.packages.${system}.e2e-programs;
             LICENSURE_E2E_GOLDEN = ./nix/e2e/programs/golden;
           } "licensure-e2e-golden && touch $out";
-        # Mutation testing over the two libraries.
+        # Mutation testing over the three libraries.
         # Their test suites live in the -gen packages, so those supply the
         # coverage rather than being instrumented themselves.
         mutation = pkgs.haskellPackages.sydtest.mutationCheck {
           name = "licensure";
           configFile = ./mutation.yaml;
-          libraries = [ "licensure" "licensure-records" ];
-          tests = [ "licensure-gen" "licensure-records-gen" ];
+          libraries = [ "licensure" "licensure-records" "licensure-store" ];
+          tests = [ "licensure-gen" "licensure-records-gen" "licensure-store-gen" ];
         };
         weeder-check = pkgs.weeder-nix.makeWeederCheck {
           weederToml = ./weeder.toml;

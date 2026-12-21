@@ -19,12 +19,11 @@ import Licensure.Fulfilments
 import Licensure.License hiding (Act)
 import qualified Licensure.License as License
 import Licensure.Literals ()
-import Licensure.Loader (ElfClass, ElfMachine, ElfObject, ElfReadError, ElfTarget)
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
-import Licensure.Scan (Kind, ScannedFile, StaticArchive, StaticArchiveScan, StorePathScan)
-import Licensure.SourcePath (ChangedPath, SourcePath)
+import Licensure.SourcePath (ChangedPath)
+import Licensure.Store.Gen ()
 import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
 instance GenValid Licenses where
@@ -82,10 +81,6 @@ instance GenValid ActName where
 instance GenValid AudienceName where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
--- | Uses the default generator, which filters by validity, because a path
--- that is absolute or goes up is invalid.
-instance GenValid SourcePath
 
 -- | Uses the default generator, which filters by validity, because the name
 -- of an output with a slash in it is invalid.
@@ -201,10 +196,6 @@ instance GenValid OfProgram where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Attested where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid StorePath where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
@@ -358,45 +349,5 @@ instance GenValid MetadataNode where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid MetadataDep where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid StorePathScan where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid ScannedFile where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid Kind where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid StaticArchiveScan where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid StaticArchive where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid ElfObject where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid ElfTarget where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
--- | Uses the default generator, which filters by validity, because an other
--- class spelled as readelf spells a known one is invalid.
-instance GenValid ElfClass
-
-instance GenValid ElfMachine where
-  genValid = genValidStructurallyWithoutExtraChecking
-  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
-
-instance GenValid ElfReadError where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering

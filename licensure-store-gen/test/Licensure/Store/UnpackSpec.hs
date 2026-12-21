@@ -1,13 +1,13 @@
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
 
-module Licensure.UnpackSpec (spec) where
+module Licensure.Store.UnpackSpec (spec) where
 
 import qualified Data.ByteString as SB
 import qualified Data.Text as Text
-import Licensure.Literals ()
-import Licensure.Manifest
-import Licensure.Unpack
+import Licensure.Store.Literals ()
+import Licensure.Store.StorePath
+import Licensure.Store.Unpack
 import Path
 import Path.IO (copyDirRecur', createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
 import System.Process.Typed (proc, runProcess_)

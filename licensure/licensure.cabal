@@ -62,7 +62,6 @@ library
       Licensure.Run
       Licensure.Scan
       Licensure.SourcePath
-      Licensure.Unpack
   other-modules:
       Paths_licensure
   hs-source-dirs:
@@ -75,12 +74,12 @@ library
     , base >=4.7 && <5
     , bytestring
     , containers
+    , licensure-store
     , opt-env-conf
     , path
     , path-io
     , text
     , time
-    , typed-process
     , validity
     , validity-containers
     , validity-path

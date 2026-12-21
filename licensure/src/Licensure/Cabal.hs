@@ -1,5 +1,4 @@
 {-# LANGUAGE CPP #-}
-{-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | Which files of a Haskell package's source, besides Haskell, are compiled
@@ -9,14 +8,11 @@ module Licensure.Cabal
     Components (..),
     cabalForeign,
     quotedIncludes,
-    resolveInclude,
   )
 where
 
-import Control.Monad (foldM)
 import qualified Data.ByteString as SB
 import Data.Containers.ListUtils (nubOrd)
-import qualified Data.List as List
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Distribution.PackageDescription
@@ -93,33 +89,8 @@ quotedIncludes contents =
     not (Text.null closing)
   ]
 
--- | Where a path that a source in the given directory includes is, relative
--- to the root of the source, if it is inside it.
-resolveInclude :: Path Rel Dir -> String -> Maybe (Path Rel File)
-resolveInclude dir included =
-  let step :: [String] -> String -> Maybe [String]
-      step reversed = \case
-        "." -> Just reversed
-        "" -> Just reversed
-        ".." -> case reversed of
-          [] -> Nothing
-          _ : rest -> Just rest
-        component -> Just (component : reversed)
-      components = splitOn '/' (toFilePath dir) ++ splitOn '/' included
-   in case included of
-        '/' : _ -> Nothing
-        _ ->
-          foldM step [] components >>= \case
-            [] -> Nothing
-            reversed -> parseRelFile (List.intercalate "/" (reverse reversed))
-
 #if !MIN_VERSION_Cabal_syntax(3,14,0)
 -- | Before Cabal-syntax 3.14, the paths of a cabal file were plain strings.
 getSymbolicPath :: path -> path
 getSymbolicPath = id
 #endif
-
-splitOn :: Char -> String -> [String]
-splitOn separator string = case break (== separator) string of
-  (component, []) -> [component]
-  (component, _ : rest) -> component : splitOn separator rest

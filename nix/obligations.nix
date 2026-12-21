@@ -22,6 +22,7 @@
 , libunistring
 , licensure
 , licensure-records
+, licensure-store
 , pkgs
 }:
 {
@@ -249,8 +250,8 @@ let
       let
         path = builtins.unsafeDiscardStringContext output.outPath;
       in
-      lib.nameValuePair path (runCommand "${builtins.substring 33 (-1) (baseNameOf path)}-scan" { nativeBuildInputs = [ licensure binutils ]; } ''
-        licensure scan --store-path ${output} --out-dir "$out"
+      lib.nameValuePair path (runCommand "${builtins.substring 33 (-1) (baseNameOf path)}-scan" { nativeBuildInputs = [ licensure-store binutils ]; } ''
+        licensure-store scan --store-path ${output} --out-dir "$out"
       ''))
     walk.packageOutputs);
 
@@ -284,7 +285,7 @@ let
     builtins.mapAttrs (_: unpack.unpackedOf)
       (depthsOf false (builtins.filter (package: !(toolOnly ? ${package.key})) withSource)
         // depthsOf true (builtins.filter (package: package.kind == "haskell") withSource));
-  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure; };
+  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
   # [check:ref SourcesLayout]
   sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) unpackedSources);
 in

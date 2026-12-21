@@ -1,0 +1,67 @@
+name: licensure-store-gen
+version: 0.0.0.0
+github: NorfairKing/licensure
+synopsis: Generators and tests for licensure-store
+description: ! 'Generators and tests for <https://hackage.haskell.org/package/licensure-store
+  licensure-store>.
+
+
+  For more info, see <https://github.com/NorfairKing/licensure the readme>.'
+category: Nix
+author: Tom Sydney Kerckhove
+maintainer: syd@cs-syd.eu
+copyright: Copyright (c) 2026 Tom Sydney Kerckhove
+license: MIT
+license-file: LICENSE
+
+extra-source-files:
+- LICENSE
+- CHANGELOG.md
+- test_resources/**/*
+
+dependencies:
+- base >= 4.7 && < 5
+
+ghc-options:
+- -Wall
+- -Wincomplete-uni-patterns
+- -Wincomplete-record-updates
+- -Wpartial-fields
+- -Widentities
+- -Wredundant-constraints
+- -Wcpp-undef
+- -Wunused-packages
+
+library:
+  source-dirs: src/
+  dependencies:
+  - genvalidity
+  - genvalidity-containers
+  - genvalidity-path
+  - genvalidity-text
+  - licensure-store
+  - text
+
+tests:
+  licensure-store-test:
+    main: Spec.hs
+    source-dirs: test/
+    build-tools: sydtest-discover
+    ghc-options:
+    - -threaded
+    - -rtsopts
+    - -with-rtsopts=-N
+    dependencies:
+    - aeson-pretty
+    - autodocodec
+    - bytestring
+    - containers
+    - genvalidity-sydtest
+    - licensure-store
+    - licensure-store-gen
+    - opt-env-conf-test
+    - path
+    - path-io
+    - sydtest
+    - text
+    - typed-process

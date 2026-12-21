@@ -1,4 +1,3 @@
-{-# LANGUAGE DeriveGeneric #-}
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 
@@ -13,14 +12,7 @@
 -- A needed library found nowhere must be one the target system provides;
 -- otherwise it is a problem, and in what nixpkgs builds, a bug.
 module Licensure.Loader
-  ( ElfObject (..),
-    ElfTarget (..),
-    ElfClass (..),
-    parseElfClass,
-    renderElfClass,
-    ElfMachine (..),
-    ElfReadError (..),
-    LoaderInputs (..),
+  ( LoaderInputs (..),
     Loaded (..),
     LoadProblem (..),
     renderLoadProblem,
@@ -39,85 +31,8 @@ import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
-import Data.Validity
-import Data.Validity.Text ()
-import GHC.Generics (Generic)
+import Licensure.Store.Elf
 import Path
-
--- | What the dynamic loader reads of an ELF file, with its search paths as
--- they are written, which can name $ORIGIN and directories that do not exist.
-data ElfObject = ElfObject
-  { elfObjectTarget :: !ElfTarget,
-    elfObjectNeeded :: ![Text],
-    elfObjectRunpath :: !Text,
-    elfObjectRpath :: !Text,
-    elfObjectSoname :: !(Maybe Text),
-    elfObjectInterpreter :: !(Maybe Text)
-  }
-  deriving (Show, Eq, Generic)
-
-instance Validity ElfObject
-
--- | What an ELF file is built for, as readelf names it.
--- The loader passes over a library built for other than what it loads into,
--- such as a 32-bit one in a directory searched before a 64-bit one, and
--- searches on.
-data ElfTarget = ElfTarget
-  { elfTargetClass :: !ElfClass,
-    elfTargetMachine :: !ElfMachine
-  }
-  deriving (Show, Eq, Generic)
-
-instance Validity ElfTarget
-
--- | Whether an ELF file is 32-bit or 64-bit.
-data ElfClass
-  = ElfClass32
-  | ElfClass64
-  | -- | Neither, as readelf writes it, such as none for a file that says no
-    -- class, which still differs from both and from other such files.
-    ElfClassOther !Text
-  deriving (Show, Eq, Generic)
-
--- [allow:HsValidateExtendsGeneric] Its one field is a Text, which nothing
--- outside the text library can make invalid.
--- So genericValidate would check nothing that a test, or a mutant, could tell
--- apart.
-instance Validity ElfClass where
-  validate elfClass =
-    declare "It is what readelf writes of it" $ parseElfClass (renderElfClass elfClass) == elfClass
-
--- | The class of an ELF file, from what readelf writes of it.
-parseElfClass :: Text -> ElfClass
-parseElfClass = \case
-  "ELF32" -> ElfClass32
-  "ELF64" -> ElfClass64
-  other -> ElfClassOther other
-
--- | The class of an ELF file, as readelf writes it.
-renderElfClass :: ElfClass -> Text
-renderElfClass = \case
-  ElfClass32 -> "ELF32"
-  ElfClass64 -> "ELF64"
-  ElfClassOther other -> other
-
--- | The machine an ELF file is built for, as readelf names it.
--- The loader only tells machines apart, and readelf knows hundreds, so it is
--- kept as named rather than parsed.
-newtype ElfMachine = ElfMachine {unElfMachine :: Text}
-  deriving (Show, Eq, Generic)
-
-instance Validity ElfMachine
-
--- | Why what the dynamic loader reads of an ELF file could not be read.
-data ElfReadError
-  = -- | What readelf said, failing on its dynamic section.
-    ElfReadErrorDynamicSection !Text
-  | -- | What readelf said, failing on its file header or program headers.
-    ElfReadErrorProgramHeaders !Text
-  deriving (Show, Eq, Ord, Generic)
-
-instance Validity ElfReadError
 
 -- | What the dynamic loader can find, in the runtime closure.
 data LoaderInputs = LoaderInputs

@@ -33,7 +33,7 @@ where
 
 import Autodocodec
 import Control.Exception (Exception, handle, throwIO, try)
-import Control.Monad (filterM, forM, forM_, (>=>))
+import Control.Monad (filterM, forM, (>=>))
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.Either (partitionEithers)
@@ -64,9 +64,10 @@ import Licensure.OptParse
 import Licensure.Owe
 import Licensure.Scan
 import Licensure.SourcePath
-import Licensure.Unpack
+import Licensure.Store.Scan (StaticArchiveScan (..), StorePathScan (..), staticArchiveScanFile, storePathScanFile)
+import Licensure.Store.SourcePath (resolveInclude)
 import Path
-import Path.IO (doesDirExist, doesFileExist, ensureDir, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
 import System.Exit (die)
 import System.IO (hSetEncoding, stderr, stdout)
 import System.IO.Error (ioeGetErrorType, isDoesNotExistError)
@@ -89,10 +90,7 @@ runLicensure = do
     getInstructions >>= \case
       InstructionsObligations settings -> runObligations settings
       InstructionsFulfil settings -> runFulfil settings
-      InstructionsUnpack settings -> runUnpack settings
-      InstructionsExtract settings -> runExtract settings
       InstructionsGenerated settings -> runGenerated settings
-      InstructionsScan settings -> runScan settings
 
 -- | Why licensure stops: the problems a stage found, or what it could not
 -- read.
@@ -273,46 +271,6 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
   case obligationsOutcome (foundProblems ++ concatMap snd ofActs) (obligationsOf (map fst ofActs)) of
     Left failure -> throwIO failure
     Right obligations -> LB.writeFile (fromAbsFile outFile) (encodeJSONViaCodec obligations)
-
--- | Unpacks a source, or the files at its top alone.
--- It hands what it reads on to unpackSource, which runs unzip, which the test
--- suite does not have, so the checks of nix/e2e cover it.
-{-# ANN runUnpack ("DisableMutations" :: String) #-}
-runUnpack :: UnpackSettings -> IO ()
-runUnpack settings =
-  unpackSource (unpackSettingsOutDir settings) (unpackSettingsExtent settings) (unpackSettingsSource settings)
-
--- | Unpacks the files of a source that fulfilments name, beside links to what
--- was unpacked of it.
--- It hands what it reads on to extractNamedFiles, which runs unzip, which the
--- test suite does not have, so the checks of nix/e2e cover it.
-{-# ANN runExtract ("DisableMutations" :: String) #-}
-runExtract :: ExtractSettings -> IO ()
-runExtract settings = do
-  forM_ (extractSettingsUnpackedDir settings) $ \unpackedDir -> linkSources unpackedDir (extractSettingsOutDir settings)
-  extractNamedFiles (extractSettingsOutDir settings) (extractSettingsSource settings) (extractSettingsFiles settings)
-
--- | Writes what the first stage needs of what a store path holds.
--- It reads the command line, so only the checks of nix/e2e run it; what it
--- writes is scanStorePath.
-{-# ANN runScan ("DisableMutations" :: String) #-}
-runScan :: ScanSettings -> IO ()
-runScan settings = do
-  let outDir = scanSettingsOutDir settings
-  ensureDir outDir
-  scanStaticArchive (scanSettingsStorePath settings) >>= LB.writeFile (fromAbsFile (outDir </> staticArchiveScanFile)) . encodeJSONViaCodec
-  scanStorePath (scanSettingsStorePath settings) >>= LB.writeFile (fromAbsFile (outDir </> storePathScanFile)) . encodeJSONViaCodec
-
--- The files of a scan, which the scan command writes and the obligations
--- command reads.
--- Whether a static archive is held is apart from the files, because the
--- obligations command needs it of every package output, and the files only
--- of those in the runtime closure, which are far fewer.
-staticArchiveScanFile :: Path Rel File
-staticArchiveScanFile = [relfile|static-archive.json|]
-
-storePathScanFile :: Path Rel File
-storePathScanFile = [relfile|files.json|]
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.

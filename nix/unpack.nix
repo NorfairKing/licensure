@@ -7,7 +7,7 @@
 , zstd
 , lzip
 , unzip
-, licensure
+, licensure-store
 }:
 let
   # The name of a source without the hash of its store path, which a source
@@ -18,13 +18,13 @@ let
       withoutHash = builtins.match "[0-9a-z]{32}-(.*)" base;
     in
     if withoutHash == null then base else builtins.head withoutHash;
-  tools = [ licensure zstd lzip unzip ];
+  tools = [ licensure-store zstd lzip unzip ];
 in
 {
   # All of a source, or the files at its top alone.
   unpackedOf = { src, whole }:
     runCommand "${nameOf src}-${if whole then "whole" else "top"}" { nativeBuildInputs = tools; } ''
-      licensure unpack \
+      licensure-store unpack \
         --src ${lib.escapeShellArg src} \
         ${lib.optionalString whole "--whole"} \
         --out-dir "$out"
@@ -35,7 +35,7 @@ in
   # The files are sorted, so that calls naming the same ones share this.
   extractedOf = { src, files, unpacked }:
     runCommand "${nameOf src}-named-files" { nativeBuildInputs = tools; } ''
-      licensure extract \
+      licensure-store extract \
         --src ${lib.escapeShellArg src} \
         ${lib.optionalString (unpacked != null) "--unpacked-dir ${unpacked}"} \
         ${lib.concatMapStringsSep " " (file: "--file ${lib.escapeShellArg file}") (lib.sort lib.lessThan (lib.unique files))} \

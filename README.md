@@ -722,3 +722,21 @@ what it must owe or show.
 Most are in the test suite of `licensure-gen`, and those only a build can
 show are failures or results in `nix/e2e`.
 A change that makes a new promise here adds tests of it.
+
+The repository holds three packages, each with a `-gen` package beside it
+that holds its generators and its test suite:
+
+- `licensure` checks what is owed and whether it is paid, in the two stages,
+  `obligations.json` and `licenses.json`, each one derivation per call.
+- `licensure-records` writes the records of how nixpkgs changes what it
+  builds, in derivations of each package, and lays out what licensure reads
+  of a GHC and of a Rust package.
+- `licensure-store` unpacks the sources both stages read, one derivation per
+  source and one per source and the files a fulfilment names in it, and scans
+  each package output that can be a part, one derivation per output.
+
+`licensure-records` and `licensure-store` depend on nothing of `licensure`,
+so a change to how `licensure` checks builds none of their derivations, of
+which a large build has thousands, again.
+`licensure` reads what they write, and uses the library of `licensure-store`
+to scan the rest of the runtime closure, and to read its scans.

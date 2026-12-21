@@ -9,6 +9,7 @@ let
     else builtins.mapAttrs (_: withOverrides) sets;
   licensureExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure;
   licensureRecordsExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure-records;
+  licensureStoreExe = final.haskell.lib.justStaticExecutables final.haskellPackages.licensure-store;
 in
 {
   haskell = prev.haskell // {
@@ -22,8 +23,8 @@ in
   licensure = licensureExe.overrideAttrs (old: {
     passthru = (old.passthru or { }) // rec {
       stages = {
-        obligations = final.callPackage ./obligations.nix { licensure = licensureExe; licensure-records = licensureRecordsExe; };
-        fulfil = final.callPackage ./fulfil.nix { licensure = licensureExe; };
+        obligations = final.callPackage ./obligations.nix { licensure = licensureExe; licensure-records = licensureRecordsExe; licensure-store = licensureStoreExe; };
+        fulfil = final.callPackage ./fulfil.nix { licensure = licensureExe; licensure-store = licensureStoreExe; };
         entries = import ./entries.nix;
       };
       licenses = import ./licenses.nix { inherit (stages) obligations fulfil entries; };

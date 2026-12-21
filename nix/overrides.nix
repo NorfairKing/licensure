@@ -26,6 +26,11 @@ let
       (licensurePkg "licensure-records");
     # Its tests write diffs with git too.
     licensure-records-gen = pkgs.haskell.lib.compose.addTestToolDepend pkgs.gitMinimal (licensurePkg "licensure-records-gen");
+    # Only what unpacks sources and scans package outputs, kept apart from
+    # licensure because every unpacked source and every scan depends on it, so
+    # a change to the rest of licensure unpacks and scans nothing again.
+    licensure-store = licensurePkg "licensure-store";
+    licensure-store-gen = licensurePkg "licensure-store-gen";
   };
 in
 {

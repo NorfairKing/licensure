@@ -10,6 +10,7 @@
 , unzip
 , spdx-license-list-data
 , licensure
+, licensure-store
 }:
 {
   # What the first stage built.
@@ -84,7 +85,7 @@ let
           (builtins.filter (package: (package.name == name || "${package.name}@${package.version}" == name) && package.src != null) obligations.packages))))
     (lib.filterAttrs (_: fulfilment: namedFilesOf fulfilment != [ ]) named));
   extractions = lib.concatMap extractionsOf ([ knownFulfilments fulfilments ] ++ builtins.attrValues actFulfilments);
-  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure; };
+  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
   # Each source with the files named of it, by its store path, which the
   # second stage reads in place of what the first stage unpacked of it.
   extracted = builtins.mapAttrs

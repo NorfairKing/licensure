@@ -1,0 +1,131 @@
+[36mUsage: [m[33mlicensure-store[m COMMAND
+
+[36mAll settings[m:
+  [34mShow this help text[m
+  switch: [37m-h[m[36m|[m[37m--help[m
+
+  [34mOutput version information[m
+  switch: [37m--version[m
+
+[36mAll commands[m:
+  [34mUnpack a source, or the files at its top alone, for both stages of licensure to read.[m
+  command: [35munpack[m
+    [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+    option: [37m--src[m [33mSTORE_PATH[m
+    env: [37mSRC[m [33mSTORE_PATH[m
+    config:
+      [37msrc[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mUnpack all of the source, rather than the files at its top alone[m
+    switch: [37m--whole[m
+    default: [33mthe files at its top alone[m
+    
+    [34mWhere to unpack the source[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mUnpack the files of a source that fulfilments name, beside what the unpack command unpacked of it.[m
+  command: [35mextract[m
+    [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+    option: [37m--src[m [33mSTORE_PATH[m
+    env: [37mSRC[m [33mSTORE_PATH[m
+    config:
+      [37msrc[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mA file to unpack, by its path inside the root of the source[m
+    option: [37m--file[m [33mPATH[m
+    
+    [34mWhat the unpack command unpacked of the source, to link beside the files[m
+    option: [37m--unpacked-dir[m [33mDIRECTORY_PATH[m
+    env: [37mUNPACKED_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37munpacked-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to put the files, beside links to what was unpacked of the source[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mScan what a store path holds that the obligations command of licensure needs, which depends on that store path alone.[m
+  command: [35mscan[m
+    [34mThe store path to scan[m
+    option: [37m--store-path[m [33mSTORE_PATH[m
+    env: [37mSTORE_PATH[m [33mSTORE_PATH[m
+    config:
+      [37mstore-path[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write what it holds[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+
+[36mOptions[m:
+  [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
+  [37m--version[m [34mOutput version information[m
+  [35munpack[m [34mUnpack a source, or the files at its top alone, for both stages of licensure to read.[m
+      [37m--src[m     [34mThe source, by its store path: a directory, or an archive such as a tarball[m                                    
+      [37m--whole[m   [34mUnpack all of the source, rather than the files at its top alone[m            default: [33mthe files at its top alone[m
+      [37m--out-dir[m [34mWhere to unpack the source[m                                                                                     
+  [35mextract[m [34mUnpack the files of a source that fulfilments name, beside what the unpack command unpacked of it.[m
+      [37m--src[m          [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+      [37m--file[m         [34mA file to unpack, by its path inside the root of the source[m                
+      [37m--unpacked-dir[m [34mWhat the unpack command unpacked of the source, to link beside the files[m   
+      [37m--out-dir[m      [34mWhere to put the files, beside links to what was unpacked of the source[m    
+  [35mscan[m [34mScan what a store path holds that the obligations command of licensure needs, which depends on that store path alone.[m
+      [37m--store-path[m [34mThe store path to scan[m      
+      [37m--out-dir[m    [34mWhere to write what it holds[m
+
+[36mEnvironment Variables[m:
+  [37mSRC[m [33mSTORE_PATH[m                [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to unpack the source[m                                                 
+  [37mSRC[m [33mSTORE_PATH[m                [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37mUNPACKED_DIR[m [33mDIRECTORY_PATH[m   [34mWhat the unpack command unpacked of the source, to link beside the files[m   
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to put the files, beside links to what was unpacked of the source[m    
+  [37mSTORE_PATH[m [33mSTORE_PATH[m         [34mThe store path to scan[m                                                     
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write what it holds[m                                               
+
+[36mConfiguration Values[m:
+  [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37msrc[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to unpack the source[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe source, by its store path: a directory, or an archive such as a tarball[m
+  [37msrc[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhat the unpack command unpacked of the source, to link beside the files[m
+  [37munpacked-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to put the files, beside links to what was unpacked of the source[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe store path to scan[m
+  [37mstore-path[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write what it holds[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+

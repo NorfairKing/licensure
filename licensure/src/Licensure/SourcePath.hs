@@ -14,39 +14,12 @@ module Licensure.SourcePath
 where
 
 import Autodocodec
-import Data.Either (isRight)
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Validity
 import Data.Validity.Text ()
 import GHC.Generics (Generic)
-
--- | A path inside a source, relative to its root, kept as written: it may
--- end in a slash to stand for a directory, and ./ stands for the root.
--- It cannot leave the source, so it is neither absolute nor goes up with
--- ..; it is checked for that where it is read, so that what a user wrote
--- cannot name a file outside the source it is about.
-newtype SourcePath = SourcePath {unSourcePath :: Text}
-  deriving (Show, Eq, Ord, Generic)
-
-instance Validity SourcePath where
-  -- [allow:HsValidateExtendsGeneric] Generic validation would only check the
-  -- internal structure of its text, which the text library keeps consistent
-  -- and no test could break, so what there is to check is that it parses.
-  validate (SourcePath text) =
-    declare "It stays inside its source" (isRight (parseSourcePath text))
-
-instance HasCodec SourcePath where
-  codec = bimapCodec parseSourcePath unSourcePath codec
-
--- | A path inside a source, unless it is empty, absolute, or goes up.
--- [allow:HsNoStringError] bimapCodec takes what it cannot read as a String.
-parseSourcePath :: Text -> Either String SourcePath
-parseSourcePath text
-  | Text.null text = Left "A path inside a source cannot be empty."
-  | "/" `Text.isPrefixOf` text = Left (unwords ["A path inside a source cannot be absolute:", Text.unpack text])
-  | ".." `elem` Text.splitOn "/" text = Left (unwords ["A path inside a source cannot go up out of it with ..:", Text.unpack text])
-  | otherwise = Right (SourcePath text)
+import Licensure.Store.SourcePath (SourcePath (..), parseSourcePath)
 
 -- | A file that a record of changes lists: one of the source, or one a
 -- package installs, which is changed after its build.

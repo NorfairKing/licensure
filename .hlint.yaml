@@ -225,7 +225,7 @@
     # Errors and abrupt termination.
     - name: Prelude.error
       message: "Use proper error handling instead."
-      within: [Licensure.Literals]
+      within: [Licensure.Literals, Licensure.Store.Literals]
     - name: errorWithoutStackTrace
       message: "Use proper error handling instead."
       within: []

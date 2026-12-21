@@ -10,7 +10,7 @@
 -- tarball whose top alone tar cannot unpack, are unpacked whole regardless.
 -- The second stage also unpacks the files that fulfilments name inside a
 -- source.
-module Licensure.Unpack
+module Licensure.Store.Unpack
   ( Extent (..),
     Archive (..),
     archiveOf,
@@ -29,9 +29,8 @@ import Data.Maybe (catMaybes, mapMaybe)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import qualified Data.Text as Text
-import Licensure.Cabal (resolveInclude)
-import Licensure.Manifest
-import Licensure.SourcePath (SourcePath (..))
+import Licensure.Store.SourcePath (SourcePath (..), resolveInclude)
+import Licensure.Store.StorePath (StorePath (..))
 import Path
 import Path.IO (doesDirExist, doesFileExist, ensureDir, getSymlinkTarget, listDir, listDirRecur, removeDirRecur)
 import System.Exit (ExitCode (..))
@@ -69,6 +68,8 @@ readArchive source =
 -- package's source.
 -- It runs unzip, which the test suite does not have, so the checks of nix/e2e
 -- cover it; which archive a source is, is readArchive.
+-- [check:ref SourcesLayout] licensure reads a source unpacked from an
+-- archive as the one directory it holds, if it holds one.
 {-# ANN unpackSource ("DisableMutations" :: String) #-}
 unpackSource :: Path Abs Dir -> Extent -> StorePath -> IO ()
 unpackSource dest extent source = do

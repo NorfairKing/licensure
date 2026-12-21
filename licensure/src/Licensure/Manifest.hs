@@ -60,6 +60,7 @@ import Licensure
 import Licensure.License (Form)
 import Licensure.Policy (Audience, Delivery, LicenseTerms, Policy)
 import Licensure.SourcePath (SourcePath)
+import Licensure.Store.StorePath (StorePath (..))
 
 data Manifest = Manifest
   { manifestPolicy :: !Policy,
@@ -229,15 +230,6 @@ actsProblems audiences acts =
         not (any ((audience `elem`) . actTo) acts)
       ]
     ]
-
--- | A path in the Nix store, kept as the text Nix wrote rather than parsed.
-newtype StorePath = StorePath {unStorePath :: Text}
-  deriving (Show, Eq, Ord, Generic)
-
-instance Validity StorePath
-
-instance HasCodec StorePath where
-  codec = dimapCodec StorePath unStorePath codec
 
 data Package = Package
   { -- | A key unique among packages, by which other packages name it: its

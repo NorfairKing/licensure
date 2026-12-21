@@ -26,7 +26,6 @@ spec :: Spec
 spec = do
   genValidSpec @Manifest
   genValidSpec @Act
-  genValidSpec @StorePath
   genValidSpec @Package
   genValidSpec @Linkage
   genValidSpec @Ownership
