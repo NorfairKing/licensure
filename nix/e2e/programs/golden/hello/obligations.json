@@ -5,7 +5,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/xa50dkz83xklx5glj76v16miv0i0pc7r-gcc-changes"
+                "/nix/store/632cd3b7wwjkx389njyb5xc462wksrrc-gcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -112,8 +112,8 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/sl4f6rfz46c0kn58qj4y9j236g0p77fn-glibc-changes",
-                "/nix/store/hb1c3pkxay8x9wi52vcvz3m9n50fndyi-glibc-late-changes"
+                "/nix/store/ijrsnwn2chh7q6cxcfz4kr3k1jyilqfy-glibc-changes",
+                "/nix/store/z9nww8wv8745hw0wg3ch7hnkp4rs3vg9-glibc-late-changes"
             ],
             "form": "object",
             "licenses": [
@@ -333,7 +333,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/rk9yasf6qcm5p9y7qnwcf4pm371grwh5-xgcc-changes"
+                "/nix/store/2bs59sn7jdgad1ljxghj9cz9kgx0in2f-xgcc-changes"
             ],
             "form": "object",
             "licenses": [
@@ -459,7 +459,7 @@
                 "release"
             ],
             "changes": [
-                "/nix/store/isp61nnm0gwq0gbyf7jl2js1vknc68cz-zlib-changes"
+                "/nix/store/7v5rjw7qsc367rw1v0ygh7qw6w06b0g6-zlib-changes"
             ],
             "form": "object",
             "licenses": [
