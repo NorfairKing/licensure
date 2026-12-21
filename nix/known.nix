@@ -1001,6 +1001,27 @@ in
     # nothing that tells what that Nix splices into itself, so that is read
     # from the Nix of its configuration.
     (system: if system.config.nix.enable then nixSplices system.config.nix.package else [ ])
+    # NixOS builds the CA bundle of a system of nixpkgs' cacert, overridden
+    # with the settings of its security.pki, so no package of nixpkgs is that
+    # bundle.
+    # It is that override, found by the derivation the bundle the system names
+    # is of, as NixOS adds certificates to distrust of its own in some
+    # versions and not in others, and a NixOS older than its caBundle option
+    # names none.
+    (system:
+      let
+        pki = system.config.security.pki or { };
+        named = builtins.attrNames (builtins.getContext (pki.caBundle or ""));
+        overrides = map
+          (distrusted: system.pkgs.cacert.override {
+            blacklist = pki.caCertificateBlacklist ++ distrusted;
+            extraCertificateFiles = pki.certificateFiles;
+            extraCertificateStrings = pki.certificates;
+          })
+          [ [ ] [ "Comodo AAA Services root" ] ];
+      in
+      if named == [ ] then [ ]
+      else builtins.filter (cacert: builtins.elem (builtins.unsafeDiscardStringContext cacert.drvPath) named) overrides)
     "bcachefs-tools"
     "btrfs-progs"
     "dejavu_fonts.minimal"

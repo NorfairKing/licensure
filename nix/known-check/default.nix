@@ -220,9 +220,6 @@ pkgs.licensure.stages.fulfil {
     audiences = selfPolicy.audiences // { visitors = { advertising = false; userProduct = false; }; };
     knownNixos = known.nixos;
     knownSplices = known.splices;
-    # NixOS builds its CA bundle from nixpkgs' cacert with its own settings, so
-    # it is not a package of nixpkgs.
-    extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
     policy = selfPolicy.policy // {
       declared = {
         eligibleCompilation = "nixpkgs' compilers compile all of it, GHC, GCC and rustc, which are GPL-compatible free software, without any plugin.";
@@ -289,11 +286,6 @@ pkgs.licensure.stages.fulfil {
       openssl-src.vendored = {
         OpenSSL.licenseFiles = [ "openssl/LICENSE.txt" ];
         "SEED of KISA".noticeFiles = [ "openssl/crypto/seed/seed.c" ];
-      };
-      nss-cacert = {
-        text = pkgs.writeText "nss-cacert-notice" "The certificates of Mozilla's NSS, under the Mozilla Public License 2.0.";
-        reason = "nixpkgs builds them from the certdata.txt of NSS, which is under the MPL 2.0.";
-        sources = { paths = [ pkgs.cacert.src ]; reason = "NixOS builds them from the NSS source nixpkgs' cacert does."; };
       };
       opt-env-conf.sources = import ../self-sources.nix { inherit (pkgs) haskellPackages licensure; inherit opt-env-conf; };
       # nixpkgs makes this patch of a file of its own with replaceVars, which

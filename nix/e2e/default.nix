@@ -851,9 +851,6 @@ let
       # system owes no one.
       licenseTerms = lib.genAttrs [ "CC-BY-SA-2.5" "BSD-ask-to-endorse" "free" ] (_: { asks = "notice"; reason = "This check runs it, which every license nixpkgs calls free permits, and gives it to no one."; });
     };
-    # The CA certificate bundle that NixOS builds in place of nixpkgs' cacert.
-    # No package found is that bundle, so it is named here.
-    extraParts = [{ name = "nss-cacert"; inherit (pkgs.cacert) version; licenses = [ "MPL-2.0" ]; use = "shipped"; }];
     parts = lib.genAttrs (map (program: program.pname) programs) (_: fixturePart) // {
       # Its EUPL code is in a library of systemd that visitors never reach.
       util-linux-minimal.obligations = { networkSource = false; reason = "The system runs it, but visitors use only the served program over a network."; };
