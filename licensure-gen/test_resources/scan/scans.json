@@ -102,13 +102,11 @@
         "file": "/nix/store/h-lib/lib/libapp.so.1"
       }
     ],
-    "staticArchive": true,
     "storePath": "/nix/store/h-app"
   },
   {
     "files": [],
     "objects": [],
-    "staticArchive": false,
     "storePath": "/nix/store/h-empty"
   }
 ]

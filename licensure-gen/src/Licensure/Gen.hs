@@ -23,7 +23,7 @@ import Licensure.Loader (ElfClass, ElfMachine, ElfObject, ElfReadError, ElfTarge
 import Licensure.Manifest
 import Licensure.Obligations
 import Licensure.Policy
-import Licensure.Scan (Kind, ScannedFile, StaticArchive, StorePathScan)
+import Licensure.Scan (Kind, ScannedFile, StaticArchive, StaticArchiveScan, StorePathScan)
 import Licensure.SourcePath (ChangedPath, SourcePath)
 import Test.QuickCheck (choose, oneof, scale, sized, sublistOf)
 
@@ -370,6 +370,10 @@ instance GenValid ScannedFile where
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 
 instance GenValid Kind where
+  genValid = genValidStructurallyWithoutExtraChecking
+  shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
+
+instance GenValid StaticArchiveScan where
   genValid = genValidStructurallyWithoutExtraChecking
   shrinkValid = shrinkValidStructurallyWithoutExtraFiltering
 

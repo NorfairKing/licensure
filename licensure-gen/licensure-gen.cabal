@@ -318,6 +318,7 @@ extra-source-files:
     test_resources/scan/scan-store-path/store/h-z/share/b
     test_resources/scan/scans-given/store/h-w/share/doc
     test_resources/scan/scans.json
+    test_resources/scan/static-archives.json
     test_resources/scan/static-archives/store/h-archive/lib/libx.a
     test_resources/scan/static-archives/store/h-rlib/lib/libx.rlib
     test_resources/scan/store-path-file/store/h-libx.a

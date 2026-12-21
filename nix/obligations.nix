@@ -250,7 +250,7 @@ let
         path = builtins.unsafeDiscardStringContext output.outPath;
       in
       lib.nameValuePair path (runCommand "${builtins.substring 33 (-1) (baseNameOf path)}-scan" { nativeBuildInputs = [ licensure binutils ]; } ''
-        licensure scan --store-path ${output} --out-file "$out"
+        licensure scan --store-path ${output} --out-dir "$out"
       ''))
     walk.packageOutputs);
 

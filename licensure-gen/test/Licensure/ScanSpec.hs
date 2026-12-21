@@ -38,6 +38,7 @@ spec = do
               { scanInputsClosure = storePaths,
                 scanInputsTraced = Set.empty,
                 scanInputsScans = Map.empty,
+                scanInputsStaticArchives = Map.empty,
                 scanInputsPackageOutputs = [],
                 scanInputsSystemLibraries = Set.empty
               }
@@ -58,8 +59,7 @@ spec = do
                           scannedFileKind = KindScript
                         }
                     ],
-                  storePathScanObjects = Map.empty,
-                  storePathScanStaticArchive = StaticArchiveHeld
+                  storePathScanObjects = Map.empty
                 }
         scan <-
           scanStore
@@ -67,6 +67,7 @@ spec = do
               { scanInputsClosure = [scannedPath, unscannedPath],
                 scanInputsTraced = Set.empty,
                 scanInputsScans = Map.singleton scannedPath given,
+                scanInputsStaticArchives = Map.singleton scannedPath StaticArchiveHeld,
                 scanInputsPackageOutputs = [scannedPath, unscannedPath],
                 scanInputsSystemLibraries = Set.empty
               }
@@ -82,7 +83,6 @@ spec = do
     genValidSpec @StorePathScan
     genValidSpec @ScannedFile
     genValidSpec @Kind
-    genValidSpec @StaticArchive
 
     it "reads back what it writes" $
       forAllValid $ \scan ->
@@ -153,21 +153,38 @@ spec = do
                           ),
                           ([absfile|/nix/store/h-app/lib/broken.so|], Left (ElfReadErrorDynamicSection "readelf: Error: no dynamic section")),
                           ([absfile|/nix/store/h-app/lib/truncated.so|], Left (ElfReadErrorProgramHeaders "readelf: Error: truncated"))
-                        ],
-                    storePathScanStaticArchive = StaticArchiveHeld
+                        ]
                   },
                 StorePathScan
                   { storePathScanStorePath = StorePath "/nix/store/h-empty",
                     storePathScanFiles = [],
-                    storePathScanObjects = Map.empty,
-                    storePathScanStaticArchive = StaticArchiveNone
+                    storePathScanObjects = Map.empty
                   }
               ]
           )
 
+  describe "StaticArchiveScan" $ do
+    genValidSpec @StaticArchiveScan
+    genValidSpec @StaticArchive
+
+    it "reads back what it writes" $
+      forAllValid $ \scan ->
+        eitherDecodeJSONViaCodec (encodeJSONViaCodec scan) `shouldBe` Right (scan :: StaticArchiveScan)
+
+    -- [check:ref GoldenStorePathScan]
+    it "writes whether a store path holds a static archive as the obligations command reads it" $
+      pureGoldenLazyByteStringFile "test_resources/scan/static-archives.json" $
+        JSON.encodePretty'
+          JSON.defConfig
+            { JSON.confIndent = JSON.Spaces 2,
+              JSON.confCompare = compare,
+              JSON.confTrailingNewline = True
+            }
+          (toJSONViaCodec [StaticArchiveScan (StorePath "/nix/store/h-app") StaticArchiveHeld, StaticArchiveScan (StorePath "/nix/store/h-empty") StaticArchiveNone])
+
   describe "scanStorePath" $
     tempDirSpec "licensure-scan" $
-      it "takes every file of a store path with its kind, sorted, and whether it holds a static archive" $ \tmp -> do
+      it "takes every file of a store path with its kind, sorted" $ \tmp -> do
         copyDirRecur [reldir|test_resources/scan/scan-store-path|] tmp
         let archived = tmp </> [reldir|store/h-z|]
         let plain = tmp </> [reldir|store/h-plain|]
@@ -180,16 +197,25 @@ spec = do
           `shouldBe` [ StorePathScan
                          { storePathScanStorePath = pathOf archived,
                            storePathScanFiles = [file archived [relfile|lib/libz.a|] KindStaticArchive, file archived [relfile|share/a|] KindOther, file archived [relfile|share/b|] KindOther],
-                           storePathScanObjects = Map.empty,
-                           storePathScanStaticArchive = StaticArchiveHeld
+                           storePathScanObjects = Map.empty
                          },
                        StorePathScan
                          { storePathScanStorePath = pathOf plain,
                            storePathScanFiles = [file plain [relfile|share/a|] KindOther],
-                           storePathScanObjects = Map.empty,
-                           storePathScanStaticArchive = StaticArchiveNone
+                           storePathScanObjects = Map.empty
                          }
                      ]
+
+  describe "scanStaticArchive" $
+    tempDirSpec "licensure-scan" $
+      it "takes whether a store path holds a static archive" $ \tmp -> do
+        copyDirRecur [reldir|test_resources/scan/scan-store-path|] tmp
+        let pathOf :: Path Abs Dir -> StorePath
+            pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
+        let archived = pathOf (tmp </> [reldir|store/h-z|])
+        let plain = pathOf (tmp </> [reldir|store/h-plain|])
+        scanned <- mapM scanStaticArchive [archived, plain]
+        scanned `shouldBe` [StaticArchiveScan archived StaticArchiveHeld, StaticArchiveScan plain StaticArchiveNone]
 
   describe "scanFiles" $
     tempDirSpec "licensure-scan" $

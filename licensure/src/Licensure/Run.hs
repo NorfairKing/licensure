@@ -66,7 +66,7 @@ import Licensure.Scan
 import Licensure.SourcePath
 import Licensure.Unpack
 import Path
-import Path.IO (doesDirExist, doesFileExist, listDir, listDirRecur)
+import Path.IO (doesDirExist, doesFileExist, ensureDir, listDir, listDirRecur)
 import System.Exit (die)
 import System.IO (hSetEncoding, stderr, stdout)
 import System.IO.Error (ioeGetErrorType, isDoesNotExistError)
@@ -184,14 +184,22 @@ runObligations :: ObligationsSettings -> IO ()
 runObligations settings = do
   manifest <- readJSONFile "manifest" (obligationsSettingsManifestFile settings)
   closure <- readStorePaths (obligationsSettingsClosureFile settings)
-  scanned <- readStorePaths (obligationsSettingsScansFile settings)
-  scans <- forM scanned $ storePathFile >=> readJSONFile "scan of a store path"
+  scanDirs <- readStorePaths (obligationsSettingsScansFile settings) >>= mapM storePathDir
+  staticArchives <- forM scanDirs $ \dir -> readJSONFile "scan of a static archive" (dir </> staticArchiveScanFile)
+  let inClosure = Set.fromList closure
+  -- Only the scans of the runtime closure are read, as reading them is most
+  -- of what the stage spends on them.
+  scans <- fmap catMaybes $ forM (zip scanDirs staticArchives) $ \(dir, static) ->
+    if Set.member (staticArchiveScanStorePath static) inClosure
+      then Just <$> readJSONFile "scan of a store path" (dir </> storePathScanFile)
+      else pure Nothing
   closureScan <-
     scanStore
       ScanInputs
         { scanInputsClosure = closure,
           scanInputsTraced = tracedStorePaths manifest,
           scanInputsScans = Map.fromList [(storePathScanStorePath scan, scan) | scan <- scans],
+          scanInputsStaticArchives = Map.fromList [(staticArchiveScanStorePath static, staticArchiveScanHeld static) | static <- staticArchives],
           scanInputsPackageOutputs = [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package],
           scanInputsSystemLibraries = Map.keysSet (manifestSystemLibraries manifest)
         }
@@ -290,8 +298,21 @@ runExtract settings = do
 {-# ANN runScan ("DisableMutations" :: String) #-}
 runScan :: ScanSettings -> IO ()
 runScan settings = do
-  scan <- scanStorePath (scanSettingsStorePath settings)
-  LB.writeFile (fromAbsFile (scanSettingsOutFile settings)) (encodeJSONViaCodec scan)
+  let outDir = scanSettingsOutDir settings
+  ensureDir outDir
+  scanStaticArchive (scanSettingsStorePath settings) >>= LB.writeFile (fromAbsFile (outDir </> staticArchiveScanFile)) . encodeJSONViaCodec
+  scanStorePath (scanSettingsStorePath settings) >>= LB.writeFile (fromAbsFile (outDir </> storePathScanFile)) . encodeJSONViaCodec
+
+-- The files of a scan, which the scan command writes and the obligations
+-- command reads.
+-- Whether a static archive is held is apart from the files, because the
+-- obligations command needs it of every package output, and the files only
+-- of those in the runtime closure, which are far fewer.
+staticArchiveScanFile :: Path Rel File
+staticArchiveScanFile = [relfile|static-archive.json|]
+
+storePathScanFile :: Path Rel File
+storePathScanFile = [relfile|files.json|]
 
 -- | Writes what NixOS made of its modules among the derivations given, and
 -- what they are made of.

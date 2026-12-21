@@ -76,7 +76,7 @@ parseObligationsSettings = do
       ]
   scansFile <-
     filePathSetting
-      [ help "The scans of store paths that the scan command wrote, one file per line",
+      [ help "The scans of store paths that the scan command wrote, one directory per line",
         name "scans-file"
       ]
   sourcesDir <- sourcesDirSetting
@@ -243,7 +243,7 @@ parseGeneratedSettings = do
 -- these options, so the two must stay in step.
 data ScanSettings = ScanSettings
   { scanSettingsStorePath :: !StorePath,
-    scanSettingsOutFile :: !(Path Abs File)
+    scanSettingsOutDir :: !(Path Abs Dir)
   }
 
 parseScanSettings :: Parser ScanSettings
@@ -256,13 +256,13 @@ parseScanSettings = do
           metavar "STORE_PATH",
           name "store-path"
         ]
-  outFile <-
-    filePathSetting
+  outDir <-
+    directoryPathSetting
       [ help "Where to write what it holds",
-        name "out-file"
+        name "out-dir"
       ]
   pure
     ScanSettings
       { scanSettingsStorePath = storePath,
-        scanSettingsOutFile = outFile
+        scanSettingsOutDir = outDir
       }

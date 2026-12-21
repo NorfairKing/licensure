@@ -24,7 +24,7 @@
       [37mclosure-file[m: # [32mor null[m
         [33m<string>[m
     
-    [34mThe scans of store paths that the scan command wrote, one file per line[m
+    [34mThe scans of store paths that the scan command wrote, one directory per line[m
     option: [37m--scans-file[m [33mFILE_PATH[m
     env: [37mSCANS_FILE[m [33mFILE_PATH[m
     config:
@@ -152,10 +152,10 @@
         [33m<string>[m
     
     [34mWhere to write what it holds[m
-    option: [37m--out-file[m [33mFILE_PATH[m
-    env: [37mOUT_FILE[m [33mFILE_PATH[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
     config:
-      [37mout-file[m: # [32mor null[m
+      [37mout-dir[m: # [32mor null[m
         [33m<string>[m
     
   
@@ -166,7 +166,7 @@
   [35mobligations[m [34mFind what is distributed, how, under which licenses, and so what we owe for it.[m
       [37m--manifest-file[m [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m 
       [37m--closure-file[m  [34mThe store paths of the runtime closure of what is distributed, one per line[m          
-      [37m--scans-file[m    [34mThe scans of store paths that the scan command wrote, one file per line[m              
+      [37m--scans-file[m    [34mThe scans of store paths that the scan command wrote, one directory per line[m         
       [37m--sources-dir[m   [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
       [37m--out-file[m      [34mWhere to write what we owe[m                                                           
   [35mfulfil[m [34mFind what fulfils every obligation, and write what a licenses page lists.[m
@@ -188,12 +188,12 @@
       [37m--out-file[m         [34mWhere to write the store paths NixOS made of its modules, one per line[m         
   [35mscan[m [34mScan what a store path holds that the obligations command needs, which depends on that store path alone.[m
       [37m--store-path[m [34mThe store path to scan[m      
-      [37m--out-file[m   [34mWhere to write what it holds[m
+      [37m--out-dir[m    [34mWhere to write what it holds[m
 
 [36mEnvironment Variables[m:
   [37mMANIFEST_FILE[m [33mFILE_PATH[m       [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m 
   [37mCLOSURE_FILE[m [33mFILE_PATH[m        [34mThe store paths of the runtime closure of what is distributed, one per line[m          
-  [37mSCANS_FILE[m [33mFILE_PATH[m          [34mThe scans of store paths that the scan command wrote, one file per line[m              
+  [37mSCANS_FILE[m [33mFILE_PATH[m          [34mThe scans of store paths that the scan command wrote, one directory per line[m         
   [37mSOURCES_DIR[m [33mDIRECTORY_PATH[m    [34mThe unpacked sources, each in a directory, or a link to one, named for its store path[m
   [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what we owe[m                                                           
   [37mOBLIGATIONS_FILE[m [33mFILE_PATH[m    [34mWhat we owe, as the obligations command wrote it[m                                     
@@ -208,7 +208,7 @@
   [37mDERIVATIONS_FILE[m [33mFILE_PATH[m    [34mThe derivations to look through, by the paths of their .drv files, one per line[m      
   [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write the store paths NixOS made of its modules, one per line[m               
   [37mSTORE_PATH[m [33mSTORE_PATH[m         [34mThe store path to scan[m                                                               
-  [37mOUT_FILE[m [33mFILE_PATH[m            [34mWhere to write what it holds[m                                                         
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write what it holds[m                                                         
 
 [36mConfiguration Values[m:
   [34mWhat the nix build knows: the packages, their licenses, the policy and the overrides[m
@@ -219,7 +219,7 @@
   [37mclosure-file[m:
     # [32mor null[m
     [33m<string>[m
-  [34mThe scans of store paths that the scan command wrote, one file per line[m
+  [34mThe scans of store paths that the scan command wrote, one directory per line[m
   [37mscans-file[m:
     # [32mor null[m
     [33m<string>[m
@@ -280,7 +280,7 @@
     # [32mor null[m
     [33m<string>[m
   [34mWhere to write what it holds[m
-  [37mout-file[m:
+  [37mout-dir[m:
     # [32mor null[m
     [33m<string>[m
 
