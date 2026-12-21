@@ -7,7 +7,10 @@
 -- with, because that Cabal wrote the build configuration it reads.
 module Main (main) where
 
-import Data.List (nub, sort)
+import qualified Data.ByteString as SB
+import qualified Data.Set as Set
+import qualified Data.Text as Text
+import qualified Data.Text.Encoding as TE
 import Distribution.Simple.Configure (getPersistBuildConfig)
 import Distribution.Simple.LocalBuildInfo (LocalBuildInfo, allComponentsInBuildOrder)
 import Distribution.Types.ComponentLocalBuildInfo (ComponentLocalBuildInfo, componentLocalName, componentPackageDeps)
@@ -25,7 +28,8 @@ main = do
         CTestName _ -> False
         CBenchName _ -> False
         _ -> True
-  mapM_ putStrLn (sort (nub (map (unUnitId . fst) (concatMap componentPackageDeps (filter shipped (allComponentsInBuildOrder lbi))))))
+  let units = Set.fromList (map (unUnitId . fst) (concatMap componentPackageDeps (filter shipped (allComponentsInBuildOrder lbi))))
+  SB.putStr (TE.encodeUtf8 (Text.pack (unlines (Set.toAscList units))))
 
 readBuildConfig :: IO LocalBuildInfo
 #if MIN_VERSION_Cabal(3,14,0)
