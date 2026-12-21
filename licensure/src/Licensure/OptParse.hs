@@ -30,6 +30,7 @@ data Instructions
   | InstructionsExtract !ExtractSettings
   | InstructionsGenerated !GeneratedSettings
   | InstructionsScan !ScanSettings
+  deriving (Show, Eq)
 
 instance HasParser Instructions where
   settingsParser = parseInstructions
@@ -61,6 +62,7 @@ data ObligationsSettings = ObligationsSettings
     obligationsSettingsSourcesDir :: !(Path Abs Dir),
     obligationsSettingsOutFile :: !(Path Abs File)
   }
+  deriving (Show, Eq)
 
 parseObligationsSettings :: Parser ObligationsSettings
 parseObligationsSettings = do
@@ -100,6 +102,7 @@ data FulfilSettings = FulfilSettings
     fulfilSettingsSourcesDir :: !(Path Abs Dir),
     fulfilSettingsOutFile :: !(Path Abs File)
   }
+  deriving (Show, Eq)
 
 parseFulfilSettings :: Parser FulfilSettings
 parseFulfilSettings = do
@@ -143,6 +146,7 @@ data UnpackSettings = UnpackSettings
     unpackSettingsExtent :: !Extent,
     unpackSettingsOutDir :: !(Path Abs Dir)
   }
+  deriving (Show, Eq)
 
 parseUnpackSettings :: Parser UnpackSettings
 parseUnpackSettings = do
@@ -184,6 +188,7 @@ data ExtractSettings = ExtractSettings
     extractSettingsUnpackedDir :: !(Maybe (Path Abs Dir)),
     extractSettingsOutDir :: !(Path Abs Dir)
   }
+  deriving (Show, Eq)
 
 parseExtractSettings :: Parser ExtractSettings
 parseExtractSettings = do
@@ -220,6 +225,7 @@ data GeneratedSettings = GeneratedSettings
   { generatedSettingsDerivationsFile :: !(Path Abs File),
     generatedSettingsOutFile :: !(Path Abs File)
   }
+  deriving (Show, Eq)
 
 parseGeneratedSettings :: Parser GeneratedSettings
 parseGeneratedSettings = do
@@ -245,6 +251,7 @@ data ScanSettings = ScanSettings
   { scanSettingsStorePath :: !StorePath,
     scanSettingsOutDir :: !(Path Abs Dir)
   }
+  deriving (Show, Eq)
 
 parseScanSettings :: Parser ScanSettings
 parseScanSettings = do

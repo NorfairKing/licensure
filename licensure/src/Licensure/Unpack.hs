@@ -43,6 +43,7 @@ data Extent
   = ExtentWhole
   | -- | The files at the top of it alone.
     ExtentTop
+  deriving (Show, Eq)
 
 -- | How a source that is a file is unpacked: a zip file with unzip, and
 -- anything else with tar.
