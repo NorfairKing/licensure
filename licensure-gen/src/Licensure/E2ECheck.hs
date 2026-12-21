@@ -664,6 +664,54 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                      }
                  ]
 
+  describe "npm-parts" $ do
+    it "lists a package of npm with the license file of its tarball as its notice" $ do
+      licenses <- licensesAt [relfile|npm-parts/licenses.json|]
+      [part | part <- licensesServed licenses, partName part == "instant.page"]
+        `shouldBe` [ Part
+                       { partName = "instant.page",
+                         partVersion = "5.2.0",
+                         partLicenses = [LicenseNameMIT],
+                         partText =
+                           Just $
+                             Text.unlines
+                               [ "Copyright (C) 2019-2023 Alexandre Dieulot",
+                                 "",
+                                 "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+                                 "",
+                                 "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+                                 "",
+                                 "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+                               ],
+                         partVendored = [],
+                         partSources = [],
+                         partChanges = Nothing
+                       }
+                   ]
+
+    it "points at the tarball of a package of npm in the registry, where its source is owed" $ do
+      licenses <- licensesAt [relfile|npm-parts/licenses.json|]
+      [ (partVersion part, partLicenses part, fmap (Text.isPrefixOf "Mozilla Public License Version 2.0\n") (partText part), partSources part)
+        | part <- licensesServed licenses,
+          partName part == "webextension-polyfill"
+        ]
+        `shouldBe` [ ( "0.12.0",
+                       [LicenseNameMPL2],
+                       Just True,
+                       [ Source
+                           { sourceName = "webextension-polyfill-0.12.0.tgz",
+                             sourceOrigin =
+                               SourceOriginFetched
+                                 Fetched
+                                   { fetchedUrls = SourceUrl "https://registry.npmjs.org/webextension-polyfill/-/webextension-polyfill-0.12.0.tgz" :| [],
+                                     fetchedHash = Just (SourceHash "sha256-+CLBYE9Yh1DPZjFumZK6RXHwTAGTFt3LxYAQtbLHjkY="),
+                                     fetchedSubpath = Nothing
+                                   }
+                           }
+                       ]
+                     )
+                   ]
+
   describe "acts" $ do
     it "walks each act from what it gives and its own extra roots alone" $ do
       parts <- obligationsAt [relfile|acts-roots/obligations.json|]

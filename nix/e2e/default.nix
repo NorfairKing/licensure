@@ -1196,6 +1196,28 @@ let
     "readme-example/licenses.json" = readmeExample;
     # A web asset whose notice is made of the SPDX text of its license.
     "spdx-notice/licenses.json" = readmeExampleWith { extraParts.widget = spdxNoticeWidget "MIT"; };
+    # Web assets that are packages of npm, one of which owes its source.
+    # Their tarballs are fetched from npm, as the helper is about where npm
+    # serves them.
+    "npm-parts/licenses.json" = readmeExampleWith {
+      extraParts = {
+        "instant.page" = pkgs.licensure.lib.npmPart {
+          name = "instant.page";
+          version = "5.2.0";
+          hash = "sha256-dumA7OUWkZ3o5Q1rTsecQzk6Jw5QeiVIP68ghBnITHY=";
+          licenses = [ "MIT" ];
+          use = "served";
+        };
+        webextension-polyfill = pkgs.licensure.lib.npmPart {
+          name = "webextension-polyfill";
+          version = "0.12.0";
+          hash = "sha256-+CLBYE9Yh1DPZjFumZK6RXHwTAGTFt3LxYAQtbLHjkY=";
+          licenses = [ "MPL-2.0" ];
+          use = "served";
+          withSource = true;
+        };
+      };
+    };
     # A license file below the root of a source, which its entry names.
     "deeper-notice/licenses.json" = deeperNotice;
     "subpath-sources/licenses.json" = fulfilOf {

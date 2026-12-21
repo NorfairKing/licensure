@@ -1,6 +1,16 @@
 # Helpers that write entries of the builder, as pkgs.licensure.lib, for what
 # many users have to say alike.
-{ lib }:
+{ lib
+, fetchurl
+, runCommand
+, zstd
+, lzip
+, unzip
+, licensure-store
+}:
+let
+  unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
+in
 {
   # Where the source of a part can be fetched from, as an entry's
   # sources.origins says it, where it is a flake input, or a directory of one,
@@ -39,5 +49,34 @@
         revision = input.rev;
         hash = input.narHash;
       } // lib.optionalAttrs (subpath != null) { inherit subpath; };
+    };
+
+  # The entry of an extra part that is a package of the npm registry, such as
+  # a web asset fetched from a CDN that serves npm packages, given its name
+  # there, its version, the hash of its tarball, its licenses and its use, as
+  # extraParts takes them.
+  # Its notice is the license file of the tarball, named by licenseFile, and,
+  # where withSource is true, as for one whose licenses ask for its source,
+  # its source is the tarball, which a licenses page points at in the
+  # registry; licensure refuses sources a part does not owe.
+  npmPart = { name, version, hash, licenses, use, licenseFile ? "LICENSE", withSource ? false }:
+    let
+      tarball = fetchurl {
+        url = "https://registry.npmjs.org/${name}/-/${baseNameOf name}-${version}.tgz";
+        inherit hash;
+      };
+      # npm puts every file of a package in the directory package of its
+      # tarball.
+      file = "package/${licenseFile}";
+      extracted = unpack.extractedOf { src = tarball; files = [ file ]; unpacked = null; };
+    in
+    {
+      inherit version licenses use;
+      notice.text = "${extracted}/${file}";
+    } // lib.optionalAttrs withSource {
+      sources = {
+        paths = [ tarball ];
+        reason = "It is the package as npm publishes it, which holds what is distributed of it.";
+      };
     };
 }

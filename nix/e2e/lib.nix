@@ -3,7 +3,7 @@
 { pkgs }:
 let
   inherit (pkgs) lib;
-  inherit (pkgs.licensure.lib) originOfFlakeInput;
+  inherit (pkgs.licensure.lib) originOfFlakeInput npmPart;
 
   # Whether evaluating something fails, as a helper given what it cannot use
   # must.
@@ -60,6 +60,17 @@ let
       fails (originOfFlakeInput { inherit input; locked = lockedAs "path" { path = "/somewhere"; }; });
     "an input without a revision fails" =
       fails (originOfFlakeInput { input = removeAttrs input [ "rev" ]; repository = "https://example.org/r.git"; });
+    "a package of npm is fetched from its tarball in the registry" =
+      (builtins.head (npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; withSource = true; }).sources.paths).urls
+      == [ "https://registry.npmjs.org/htmx.org/-/htmx.org-2.0.8.tgz" ];
+    "a scoped package of npm is fetched from its tarball in the registry, named without its scope" =
+      (builtins.head (npmPart { name = "@scope/pkg"; version = "1.0.0"; hash = lib.fakeHash; licenses = [ "MIT" ]; use = "served"; withSource = true; }).sources.paths).urls
+      == [ "https://registry.npmjs.org/@scope/pkg/-/pkg-1.0.0.tgz" ];
+    "a package of npm owes no source unless it says so" =
+      !((npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; }) ? sources);
+    "a package of npm is listed by its version, licenses and use" =
+      removeAttrs (npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; }) [ "notice" ]
+      == { version = "2.0.8"; licenses = [ "0BSD" ]; use = "served"; };
   };
   failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
 in
