@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 module Licensure.Records.Run
   ( runLicensureRecords,
@@ -247,7 +248,7 @@ runBoot settings = do
         (dirs, _) <- listDir unpacked
         case dirs of
           [only] -> pure only
-          _ -> throwIO (RecordsFailure (unwords ["The source of", Text.unpack ghcName, "should unpack to one directory, but unpacks to", show (length dirs)]))
+          _ -> throwIO (RecordsFailure (unwords ["The source of", Text.unpack ghcName, "should unpack to one directory, but unpacks to", show @Int (length dirs)]))
   let outDir = bootSettingsOutDir settings
   ensureDir (outDir </> [reldir|package.conf.d|])
   ensureDir (outDir </> [reldir|sources|])
@@ -288,7 +289,7 @@ runBoot settings = do
             changesDir <- ((outDir </> [reldir|changes|]) </>) <$> parseRelDir (Text.unpack name)
             writeRecord changesDir record diffs
         found ->
-          throwIO (RecordsFailure (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show (length found), ":"], unwords (map fromAbsFile found)]))
+          throwIO (RecordsFailure (unwords ["The boot library", Text.unpack name, "of", Text.unpack ghcName, "should have one cabal file in GHC's source, but has", concat [show @Int (length found), ":"], unwords (map fromAbsFile found)]))
 
 -- | Every cabal file and cabal file template of GHC's source, but for those of
 -- its tests, benchmarks, build system, linters and CI, without following

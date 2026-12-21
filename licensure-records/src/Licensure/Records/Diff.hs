@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | Diffs of what a file was and is, as git writes them.
 module Licensure.Records.Diff
@@ -51,7 +52,7 @@ gitDiff path before after =
             let destination = scratch </> side </> relative
             ensureDir (parent destination)
             try (write destination) >>= \case
-              Left err -> throwIO (RecordsFailure (unwords ["licensure-records: could not lay out", Text.unpack path, "to compare it:", show (err :: IOException)]))
+              Left err -> throwIO (RecordsFailure (unwords ["licensure-records: could not lay out", Text.unpack path, "to compare it:", show @IOException err]))
               Right () -> pure ()
     layOut [reldir|a|] before
     layOut [reldir|b|] after
@@ -68,7 +69,7 @@ runGitDiff path dir arguments = do
             proc "git" (concat [gitDiffOptions, arguments])
       )
   case printedDiff exitCode out err of
-    Left complaint -> throwIO (RecordsFailure (unwords ["licensure-records: git diff could not compare", Text.unpack path, "as it was and as it is:", show complaint]))
+    Left complaint -> throwIO (RecordsFailure (unwords ["licensure-records: git diff could not compare", Text.unpack path, "as it was and as it is:", show @LB.ByteString complaint]))
     Right diff -> pure diff
 
 -- | Runs git with no environment but one in which it reads no configuration,

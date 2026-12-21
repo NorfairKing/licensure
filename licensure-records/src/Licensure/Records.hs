@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | A record of how nixpkgs changes what it builds, as licensure reads it.
 module Licensure.Records
@@ -185,7 +186,7 @@ writeRecord dir record diffs = do
   ensureDir diffsDir
   LB.writeFile (fromAbsFile (dir </> [relfile|changes.json|])) (encodeJSONViaCodec record)
   forM_ (zip [0 :: Int ..] diffs) $ \(index, diff) -> do
-    file <- (diffsDir </>) <$> parseRelFile (show index)
+    file <- (diffsDir </>) <$> parseRelFile (show @Int index)
     SB.writeFile (fromAbsFile file) diff
 
 -- | Reads a record from a directory, with the diff of each of its files.
@@ -197,6 +198,6 @@ readRecord dir = do
     Left err -> ioError (userError (unwords ["Could not read the record of changes in", fromAbsDir dir, err]))
     Right record -> do
       diffs <- forM (zipWith const [0 :: Int ..] (recordFiles record)) $ \index -> do
-        file <- ((dir </> [reldir|diffs|]) </>) <$> parseRelFile (show index)
+        file <- ((dir </> [reldir|diffs|]) </>) <$> parseRelFile (show @Int index)
         SB.readFile (fromAbsFile file)
       pure (record, diffs)

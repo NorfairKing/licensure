@@ -1,3 +1,5 @@
+{-# LANGUAGE TypeApplications #-}
+
 -- | Paths as the bytes the file system holds.
 -- GHC decodes a path with its file system encoding, which turns a byte that
 -- is not valid UTF-8 into a lone surrogate.
@@ -49,4 +51,4 @@ dirText = Text.dropWhileEnd (== '/') . Text.pack . toFilePath
 nameOf :: RawFilePath -> IO Text
 nameOf raw = case TE.decodeUtf8' raw of
   Right name -> pure name
-  Left _ -> ioError (userError (unwords ["licensure-records: the name of", show raw, "is not valid UTF-8, which a record of changes cannot name."]))
+  Left _ -> ioError (userError (unwords ["licensure-records: the name of", show @RawFilePath raw, "is not valid UTF-8, which a record of changes cannot name."]))

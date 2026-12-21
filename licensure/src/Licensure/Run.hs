@@ -1,6 +1,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | Reads its instructions from the command line and what each stage needs
 -- from the disk, and exits with what it found.
@@ -513,7 +514,7 @@ readRecordedChanges record = do
   dir <- storePathDir record
   changes <- readChangesRecord record
   diffs <- forM (zipWith const [0 :: Int ..] (changesRecordFiles changes)) $ \index ->
-    SB.readFile (fromAbsDir (dir </> [reldir|diffs|]) ++ show index)
+    SB.readFile (fromAbsDir (dir </> [reldir|diffs|]) ++ show @Int index)
   pure
     RecordedChanges
       { recordedChangesRecord = changes,
