@@ -1063,6 +1063,93 @@ spec = do
           scan
           `shouldThrow` (== LicensureFailureObligations [] [OweProblemCratesUncompared "app"])
 
+      it "reports a Rust package with a vendored crate that only a build script depends on whose source licensure's build did not find, rather than any of its crates" $ \tmp -> do
+        copyDirRecur' [reldir|test_resources/run/crates-uncompared|] tmp
+        let sourcesDir = tmp </> [reldir|sources|]
+        ensureDir sourcesDir
+        let crate :: Text -> [[Text]] -> Maybe StorePath -> MetadataPackage
+            crate crateId kinds source =
+              MetadataPackage
+                { metadataPackageId = crateId,
+                  metadataPackageName = PartName crateId,
+                  metadataPackageVersion = "1",
+                  metadataPackageLicense = Just "MIT",
+                  metadataPackageTargetKinds = kinds,
+                  metadataPackageOrigin = Just "registry+https://github.com/rust-lang/crates.io-index",
+                  metadataPackageSource = source,
+                  metadataPackageChanges = Nothing
+                }
+        let metadataFile = tmp </> [relfile|metadata.json|]
+        LB.writeFile (fromAbsFile metadataFile) $
+          encodeJSONViaCodec
+            Metadata
+              { metadataPackages =
+                  [ crate "compared" [["lib"], ["custom-build"]] (Just (StorePath (Text.pack (fromAbsDir (tmp </> [reldir|store/h-compared|]))))),
+                    crate "uncompared" [["lib"]] Nothing
+                  ],
+                metadataWorkspaceMembers = ["app"],
+                metadataNodes =
+                  [ MetadataNode "app" [MetadataDep "compared" [Nothing]],
+                    MetadataNode "compared" [MetadataDep "uncompared" [Just "build"]]
+                  ]
+              }
+        let manifest =
+              emptyManifest
+                { manifestActs =
+                    Map.singleton
+                      "release"
+                      Act
+                        { actRoots = ["app"],
+                          actDelivery = DeliveryCopies,
+                          actTo = "recipients" :| [],
+                          actFound = ["app"],
+                          actExtraRoots = [],
+                          actParts = Map.empty,
+                          actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
+                          actGenerated = Nothing
+                        },
+                  manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "app",
+                          packageName = "app",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-app-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
+                        }
+                    ],
+                  manifestKnown = Map.fromList [("app", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})],
+                  manifestCargoMetadata = [CargoMetadata "app" (StorePath (Text.pack (fromAbsFile metadataFile)))]
+                }
+        let closureFile = tmp </> [relfile|closure|]
+        let emptyFile = tmp </> [relfile|empty|]
+        SB.writeFile (fromAbsFile emptyFile) ""
+        scan <- readStoreScan emptyFile emptyFile emptyFile emptyFile
+        closure <- readStorePaths closureFile
+        writeObligations
+          []
+          manifest
+          sourcesDir
+          (tmp </> [relfile|obligations.json|])
+          closure
+          scan
+          `shouldThrow` (== LicensureFailureObligations [] [OweProblemCratesUncompared "app"])
+
       it "lists a crate that only a build script depends on as an entry says it is used" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/run/crates-build-script-entry|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
@@ -1743,12 +1830,37 @@ spec = do
                         { actRoots = [],
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
-                          actFound = [],
-                          actExtraRoots = ["/nix/store/h-unused.drv"],
+                          actFound = ["/nix/store/h-used.drv"],
+                          actExtraRoots = ["/nix/store/h-unused.drv", "/nix/store/h-used.drv"],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile closureFile)),
                           actGenerated = Nothing
+                        },
+                  manifestPackages =
+                    [ Package
+                        { packageKey = "/nix/store/h-used.drv",
+                          packageName = "used",
+                          packageLinksAgainst = [],
+                          packagePropagates = [],
+                          packageCompiledInWith = [],
+                          packageBuiltWith = [],
+                          packageVersion = "1",
+                          packageLicenses = [ExpressionLeaf LicenseNameMIT],
+                          packageSource = Nothing,
+                          packageSourceSubdir = Nothing,
+                          packageSources = [],
+                          packageChanges = [],
+                          packageOutputs = [Output "out" (StorePath "/nix/store/h-used-1")],
+                          packageLinkedIn = LinkageNone,
+                          packageCompiledInto = [],
+                          packageOurs = OwnershipOthers,
+                          packageDistributed = DistributionNotGiven,
+                          packageKind = PackageKindNix,
+                          packageCompiler = Nothing,
+                          packageDirect = DirectnessIndirect
                         }
+                    ],
+                  manifestKnown = Map.fromList [("used", emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "It holds nothing else.")})]
                 }
         scan <- readStoreScan closureFile closureFile closureFile closureFile
         closure <- readStorePaths closureFile
