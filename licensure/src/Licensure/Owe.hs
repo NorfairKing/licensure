@@ -5,8 +5,7 @@
 -- licenses, and so what we owe for it.
 -- Its inputs are the packages the nix build found, the runtime closure of
 -- what each act gives, which store paths of that closure are loaded into
--- what is distributed or ours, and which hold shared libraries or static
--- archives.
+-- what is ours, and which hold shared libraries or static archives.
 -- Each act is checked as though it were all that is distributed.
 -- It fails on every part the policy does not accept and on everything it
 -- cannot account for, reporting every problem at once: where it cannot tell
@@ -70,7 +69,7 @@ import Licensure.SourcePath (ChangedPath (..), SourcePath (..), renderChangedPat
 data OweInputs = OweInputs
   { oweInputsClosure :: ![StorePath],
     -- | The store paths of the closure that the dynamic loader loads into the
-    -- store paths of the runtime closure that are distributed or ours.
+    -- store paths of the runtime closure that are ours.
     oweInputsLinked :: !(Set StorePath),
     -- | The store paths of the closure that hold a shared library, which a
     -- program can load with dlopen without the dynamic loader showing it.
@@ -141,7 +140,9 @@ data ActView = ActView
 -- * audiences: only those it gives to, as what it hands on reaches them;
 -- * ours: also what NixOS made of its modules;
 -- * loaded paths: those loaded into store paths of its runtime closure that
---   it gives, or that were ours before what NixOS made was added.
+--   were ours before what NixOS made was added, but not those loaded only
+--   into a program of others that it gives, which its authors made load
+--   them.
 actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> ActName -> Act -> [StorePath] -> [StorePath] -> ActView
 actView manifest inputs loads name act closure generated =
   let inClosure = Set.fromList closure
@@ -186,7 +187,7 @@ actView manifest inputs loads name act closure generated =
       traced =
         Set.fromList
           ( manifestOurPaths manifest
-              ++ [outputPath output | package <- packages, packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs, output <- packageOutputs package]
+              ++ [outputPath output | package <- packages, packageOurs package == OwnershipOurs, output <- packageOutputs package]
           )
    in ActView
         { actViewName = name,
@@ -617,17 +618,18 @@ owedInAct manifest own inputs =
           actOwedUsed = Set.union usedNames (Set.fromList (map packageName heldUsed))
         }
 
--- | Which packages what is distributed links against, which it is built with
--- directly, and which programs and libraries of others each can be compiled
--- into, given the runtime closure.
+-- | Which packages what is ours links against, which what is distributed is
+-- built with directly, and which programs and libraries of others each can
+-- be compiled into, given the runtime closure.
 -- What is distributed is the distributed packages and what of ours is in
 -- the runtime closure, which nothing but this vouches for.
--- The rest of the runtime closure is handed on as nixpkgs builds it, so what
--- that is built from is left to its licenses as nixpkgs knows them, and what
--- it loads is only shipped.
+-- A program of others among them was linked by its authors and nixpkgs, so
+-- what it links against is shipped with it, as that of the rest of the
+-- runtime closure is, which is handed on as nixpkgs builds it, so what that
+-- is built from is left to its licenses as nixpkgs knows them.
 --
--- * Linked in: what any of what is distributed links against, and from there
---   what those hand on to whatever links against them.
+-- * Linked in: what any of what is distributed and ours links against, and
+--   from there what those hand on to whatever links against them.
 -- * Built with directly: everything linked in; for each linked-in package
 --   outside the runtime closure, what a static build of it compiles in
 --   besides it; and what builds those packages or what is distributed.
@@ -639,6 +641,7 @@ resolveGraph inClosure packages =
       inRuntimeClosure :: Package -> Bool
       inRuntimeClosure = any ((`Set.member` inClosure) . outputPath) . packageOutputs
       distributed = [package | package <- packages, packageDistributed package == DistributionGiven || (packageOurs package == OwnershipOurs && inRuntimeClosure package)]
+      ours = filter ((== OwnershipOurs) . packageOurs) distributed
       reach :: [Package] -> Set PackageKey
       reach =
         let go :: Set PackageKey -> [Package] -> Set PackageKey
@@ -648,7 +651,7 @@ resolveGraph inClosure packages =
                 | Set.member (packageKey package) seen -> go seen rest
                 | otherwise -> go (Set.insert (packageKey package) seen) (named (packagePropagates package) ++ rest)
          in go Set.empty
-      linked = reach (named (concatMap packageLinksAgainst distributed))
+      linked = reach (named (concatMap packageLinksAgainst ours))
       linkedPackages = named (Set.toList linked)
       compilable = filter (not . inRuntimeClosure) linkedPackages
       direct =
@@ -661,7 +664,7 @@ resolveGraph inClosure packages =
       -- libraries of others in it that link against it, directly or through
       -- what a static build of theirs compiles in; outside the closure, it can
       -- only be compiled into them.
-      others = [package | package <- packages, inRuntimeClosure package, not (packageDistributed package == DistributionGiven || packageOurs package == OwnershipOurs)]
+      others = [package | package <- packages, inRuntimeClosure package, packageOurs package == OwnershipOthers]
       compiledInto :: Map PackageKey [PackageKey]
       compiledInto =
         Map.fromListWith
@@ -866,21 +869,21 @@ data SharedLibraries
 --
 -- * shipped, if it is distributed, because it is handed on as it is;
 -- * loaded, if the dynamic loader loads an output of it, or of a package of
---   the same name and version, into what is distributed or ours;
--- * undecided, if it is otherwise in the runtime closure and linked against,
---   and holds a static archive or is a crate or boot library, so that it may
---   be compiled in as well;
--- * loaded, if it is otherwise in the runtime closure and linked against,
---   and holds a shared library, which what links against it can load with
---   dlopen;
+--   the same name and version, into what is ours;
+-- * undecided, if it is otherwise in the runtime closure and what is ours
+--   links against it, and it holds a static archive or is a crate or boot
+--   library, so that it may be compiled in as well;
+-- * loaded, if it is otherwise in the runtime closure and what is ours links
+--   against it, and it holds a shared library, which what is ours can load
+--   with dlopen;
 -- * shipped, if it is otherwise in the runtime closure;
--- * compiled in, if it is not in the runtime closure, something distributed
---   links against it, and it holds a static archive, without which it cannot
---   be, or is a crate, which Cargo compiles in from source, or a boot
---   library, which GHC compiles in from archives of its own;
--- * shipped, if it is not linked against, but holds a static archive and is
---   compiled into a program or library of others in the runtime closure,
---   which is shipped;
+-- * compiled in, if it is not in the runtime closure, something of ours that
+--   is distributed links against it, and it holds a static archive, without
+--   which it cannot be, or is a crate, which Cargo compiles in from source,
+--   or a boot library, which GHC compiles in from archives of its own;
+-- * shipped, if nothing of ours links against it, but it holds a static
+--   archive and is compiled into a program or library of others in the
+--   runtime closure, which is shipped;
 -- * undecided between either of those and not used at all, if it would be
 --   compiled in or shipped so, but is a crate that only build scripts
 --   depend on, whose foreign files a build script may compile in, or which
@@ -2204,7 +2207,7 @@ renderOweProblem = \case
   OweProblemUndecided name sharedLibraries ->
     unwords
       [ concat [Text.unpack (unPartName name), ":"],
-        "what is distributed links against it, and it is in the runtime closure without being loaded,",
+        "what is ours links against it, and it is in the runtime closure without being loaded,",
         case sharedLibraries of
           SharedLibrariesHeld -> "so it may be compiled in, or loaded with dlopen, or both;"
           SharedLibrariesNone -> "and holds no shared library, so it may be compiled in, or only shipped;",

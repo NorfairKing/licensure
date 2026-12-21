@@ -384,12 +384,13 @@ spec = do
                      ("unrelated", LinkageNone, DirectnessIndirect)
                    ]
 
-    it "follows what is handed on through cycles, from everything what is distributed links against" $
+    it "follows what is handed on through cycles, from everything of ours that is distributed links against" $
       flags
         ( resolveGraph
             Set.empty
             [ (node "app")
                 { packageDistributed = DistributionGiven,
+                  packageOurs = OwnershipOurs,
                   packageLinksAgainst = ["a", "b"]
                 },
               (node "a") {packagePropagates = ["c"]},
@@ -403,12 +404,13 @@ spec = do
                      ("c", LinkageLinkedIn, DirectnessDirect)
                    ]
 
-    it "leaves how a library that what is distributed loads from the runtime closure is built to it" $
+    it "leaves how a library that what is ours loads from the runtime closure is built to it" $
       flags
         ( resolveGraph
             (Set.fromList [StorePath "/nix/store/h-loaded"])
             [ (node "app")
                 { packageDistributed = DistributionGiven,
+                  packageOurs = OwnershipOurs,
                   packageLinksAgainst = ["loaded"]
                 },
               (node "loaded")
@@ -440,6 +442,29 @@ spec = do
         `shouldBe` [ ("tool", LinkageNone, DirectnessIndirect),
                      ("its-lib", LinkageNone, DirectnessIndirect),
                      ("its-compiler", LinkageNone, DirectnessIndirect)
+                   ]
+
+    it "takes what a program of others that is given links against to be compiled into it or shipped with it, not linked into what is ours, though what builds it is built with directly" $
+      [ (packageKey package, packageLinkedIn package, packageCompiledInto package, packageDirect package)
+      | package <-
+          resolveGraph
+            (Set.fromList [StorePath "/nix/store/h-given-tool", StorePath "/nix/store/h-its-shared"])
+            [ (node "given-tool")
+                { packageDistributed = DistributionGiven,
+                  packageLinksAgainst = ["its-static", "its-shared"],
+                  packageBuiltWith = ["its-compiler"]
+                },
+              (node "its-static") {packageCompiledInWith = ["with-it"]},
+              node "with-it",
+              node "its-shared",
+              node "its-compiler"
+            ]
+      ]
+        `shouldBe` [ ("given-tool", LinkageNone, [], DirectnessIndirect),
+                     ("its-static", LinkageNone, ["given-tool"], DirectnessIndirect),
+                     ("with-it", LinkageNone, ["given-tool"], DirectnessIndirect),
+                     ("its-shared", LinkageNone, [], DirectnessIndirect),
+                     ("its-compiler", LinkageNone, [], DirectnessDirect)
                    ]
 
     it "treats a shipped package of ours as what is distributed" $
@@ -903,7 +928,10 @@ spec = do
             emptyManifest
               { manifestAudiences = Map.fromList [("customers", recipients), ("developers", recipients {audienceOwnSource = OwnSourceReceived})],
                 manifestPackages =
-                  [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
+                  [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"])
+                      { packageDistributed = DistributionGiven,
+                        packageOurs = OwnershipOurs
+                      },
                     package "/drv/lib" "lib" ["crate:/drv/lib:b", "crate:/drv/lib:e", "/drv/haskell-other", "/drv/nix-other"],
                     (package "/drv/haskell-other" "haskell-other" []) {packageKind = PackageKindHaskell},
                     package "/drv/nix-other" "nix-other" [],
@@ -958,7 +986,10 @@ spec = do
                         },
                   manifestOurPaths = [StorePath "/nix/store/h-ours", StorePath "/nix/store/h-generated"],
                   manifestPackages =
-                    [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"]) {packageDistributed = DistributionGiven},
+                    [ (package "/drv/app" "app" ["/drv/lib", "crate:/drv/app:c", "boot:x"])
+                        { packageDistributed = DistributionGiven,
+                          packageOurs = OwnershipOurs
+                        },
                       (package "/drv/lib" "lib" ["crate:/drv/lib:b", "crate:/drv/lib:e", "/drv/haskell-other", "/drv/nix-other"])
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
@@ -1904,6 +1935,60 @@ spec = do
             oweInputsLinked = Set.fromList [StorePath "/nix/store/h-git-1"]
           }
         `shouldBe` Right (Obligations [(owed "git" "1" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" gplOwed}])
+
+    it "ships beside a program of others an act gives what only it loads or compiles in, owing what a copy of it owes, but combines with what is ours what that loads too" $ do
+      let app = package "app" "1" []
+      let tool = package "tool" "1" [ExpressionLeaf LicenseNameGPL2Only]
+      let gpl = package "gpl" "1" [ExpressionLeaf LicenseNameGPL2Only]
+      let compiled = package "compiled" "1" [ExpressionLeaf LicenseNameGPL2Only]
+      let outputOf :: Package -> StorePath
+          outputOf part = StorePath (Text.concat ["/nix/store/h-", unPartName (packageName part), "-1"])
+      let closure = map outputOf [app, tool, gpl]
+      let owedWhereAppLoads :: [Obligation] -> [Package] -> Either [OweProblem] Obligations
+          owedWhereAppLoads declared appLoads =
+            let manifest =
+                  emptyManifest
+                    { manifestPolicy = declaring declared,
+                      manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                      manifestPackages =
+                        [ app
+                            { packageOurs = OwnershipOurs,
+                              packageDistributed = DistributionGiven,
+                              packageLinksAgainst = map packageKey appLoads
+                            },
+                          tool
+                            { packageDistributed = DistributionGiven,
+                              packageLinksAgainst = [packageKey gpl, packageKey compiled]
+                            },
+                          gpl,
+                          compiled
+                        ]
+                    }
+                act =
+                  Act
+                    { actRoots = [packageKey app, packageKey tool],
+                      actDelivery = DeliveryCopies,
+                      actTo = "recipients" :| [],
+                      actFound = map packageKey [app, tool, gpl, compiled],
+                      actExtraRoots = [],
+                      actParts = Map.empty,
+                      actClosure = StorePath "/nix/store/h-closure",
+                      actGenerated = []
+                    }
+                loads = Map.fromList [(outputOf app, Set.fromList (map outputOf appLoads)), (outputOf tool, Set.singleton (outputOf gpl))]
+                view = actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []
+             in obligationsOf [view]
+      let gplShipped = [ObligationShown ShownNotice, ObligationSourced SourcedSource] ++ gplDeclared
+      owedWhereAppLoads gplDeclared []
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "compiled" "1" SectionShipped [LicenseNameGPL2Only] []) {owedPartOwedTo = Map.singleton "recipients" gplShipped},
+                (owed "gpl" "1" SectionShipped [LicenseNameGPL2Only] []) {owedPartOwedTo = Map.singleton "recipients" gplShipped},
+                (owed "tool" "1" SectionShipped [LicenseNameGPL2Only] []) {owedPartOwedTo = Map.singleton "recipients" gplShipped}
+              ]
+          )
+      owedWhereAppLoads (ObligationOfProgram OfProgramRuntimeNotices : gplDeclared) [gpl]
+        `shouldBe` Left [OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL2Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]
 
     it "finds the code a Haskell library vendors, and records the overrides of its licenses" $
       runWithEveryPackageStaticAndHaskellOnly

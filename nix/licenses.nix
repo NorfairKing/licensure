@@ -7,14 +7,16 @@
 # licensure is a tool, not legal advice, so have what it finds reviewed by
 # someone who can give legal advice.
 # It holds us to what we do, and not to what others did:
-# - what we make or give, with everything compiled or loaded into it, must be
+# - what we make, with everything compiled or loaded into it, must be
 #   allowed by the licenses of all of it;
 # - every copy we hand on, of our own or of others, must come with what its
 #   license asks of whoever hands it on, such as its notice, its source or
 #   what was changed in it;
-# - what others made and we do not give ourselves, such as a PostgreSQL that
-#   our program runs, they combined as they did, so whether they may is
-#   theirs to answer.
+# - what others made, such as a PostgreSQL that our program runs, they
+#   combined with what it compiles in or loads as they did, whether we give
+#   it or not, so whether they may is theirs to answer, and what only it
+#   compiles in or loads is handed on beside it rather than combined with
+#   what we make.
 #
 # Each act is checked as though it were all we distribute.
 # The build fails on anything licensure cannot tell, saying what to declare,

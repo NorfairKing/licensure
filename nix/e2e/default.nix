@@ -505,11 +505,15 @@ let
   };
 
   # The obligations of a Rust program of others given as it is.
+  # Nothing of ours is given with it, so nothing is compiled or loaded into
+  # what is ours, and what the libraries it loads ask of that needs no
+  # declaration.
   rustObligationsOf = program: obligationsOf {
     packages = [ program ];
     extraRoots = [ ];
     without = [ "libstatic" "libdynamic" "tool" ];
     parts.${program.pname} = fixturePart;
+    policy.declared = fixtureDeclared;
   };
 
   # A program under Perl's own terms, which nixpkgs lists as two licenses.
