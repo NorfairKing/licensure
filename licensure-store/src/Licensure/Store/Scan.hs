@@ -2,6 +2,7 @@
 {-# LANGUAGE LambdaCase #-}
 {-# LANGUAGE OverloadedStrings #-}
 {-# LANGUAGE QuasiQuotes #-}
+{-# LANGUAGE TypeApplications #-}
 
 -- | What the files of a store path are: which hold object code, scripts or
 -- static archives, and what the dynamic loader reads of its programs and
@@ -31,7 +32,7 @@ module Licensure.Store.Scan
 where
 
 import Autodocodec
-import Control.Monad (forM)
+import Control.Monad (forM, forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (sortOn)
@@ -46,7 +47,9 @@ import qualified Data.Text.Encoding as TE
 import Data.Validity
 import Data.Validity.Containers ()
 import Data.Validity.Path ()
+import qualified GHC.Foreign as Foreign
 import GHC.Generics (Generic)
+import GHC.IO.Encoding (getFileSystemEncoding)
 import Licensure.Store.Elf
 import Licensure.Store.Link (forgivingUnresolved)
 import Licensure.Store.StorePath
@@ -261,6 +264,7 @@ scanStaticArchive storePath = do
 scanFiles :: Map (Path Abs File) Kind -> [StorePath] -> IO ([(StorePath, [ScannedFile])], Map (Path Abs File) (Either ElfReadError ElfObject))
 scanFiles known storePaths = do
   found <- forM storePaths $ \storePath -> (,) storePath <$> filesOfStorePath storePath
+  forM_ [file | (_, files) <- found, (reached, real) <- files, file <- [reached, real]] assertNameable
   let unknown = Set.toList (Set.fromList [file | (_, files) <- found, (_, file) <- files, not (Map.member file known)])
   readKinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM unknown $ \file ->
     (,) file <$> forgivingUnresolved (readKind file)
@@ -269,6 +273,17 @@ scanFiles known storePaths = do
     (,) file <$> readElfObject file
   -- A link to nothing, or one that loops, is not a file of the store path.
   pure ([(storePath, [ScannedFile path file kind | (path, file) <- files, Just kind <- [Map.lookup file kinds]]) | (storePath, files) <- found], objects)
+
+-- | Fails on a file whose path is not valid UTF-8, because a scan names files
+-- in JSON text, in which two such paths could not be told apart, nor read
+-- back as the file they name.
+assertNameable :: Path Abs File -> IO ()
+assertNameable file = do
+  encoding <- getFileSystemEncoding
+  raw <- Foreign.withCStringLen encoding (toFilePath file) SB.packCStringLen
+  case TE.decodeUtf8' raw of
+    Right _ -> pure ()
+    Left _ -> ioError (userError (unwords ["licensure-store: the path", show @SB.ByteString raw, "is not valid UTF-8, which a scan cannot name."]))
 
 -- | Every file a store path holds, or is, as reached and as the file it is.
 -- Symbolic links are followed only within the store the path is in.
