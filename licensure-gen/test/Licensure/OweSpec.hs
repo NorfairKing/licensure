@@ -6,6 +6,7 @@ import Control.Applicative ((<|>))
 import Control.Monad (void)
 import Data.Either (isLeft)
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -5986,7 +5987,7 @@ spec = do
           )
 
     it "takes what an act's own entry says of a part for that act alone, so that a part one act is only built with can be in the runtime closure of another" $ do
-      let view :: Text -> Package -> Map.Map PartName PartOverride -> OweInputs -> ActView
+      let view :: Text -> Package -> Map PartName PartOverride -> OweInputs -> ActView
           view name found parts inputs =
             let manifest = emptyManifest {manifestPackages = [found]}
              in ActView
@@ -6003,7 +6004,7 @@ spec = do
         `shouldBe` Right (Obligations [(owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines"]}])
 
     it "says an act's own entry of a part that the act does not hold can go, naming the act, though another act holds the part" $ do
-      let view :: Text -> [Package] -> Map.Map PartName PartOverride -> OweInputs -> ActView
+      let view :: Text -> [Package] -> Map PartName PartOverride -> OweInputs -> ActView
           view name found parts inputs =
             let manifest = emptyManifest {manifestPackages = found}
              in ActView
@@ -6061,7 +6062,7 @@ spec = do
           )
 
     it "refuses a part that acts list differently because the entry of one of them says otherwise, which one entry of a licenses page could not show" $ do
-      let view :: Text -> Map.Map PartName PartOverride -> ActView
+      let view :: Text -> Map PartName PartOverride -> ActView
           view name parts =
             let manifest = emptyManifest {manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]}
              in ActView

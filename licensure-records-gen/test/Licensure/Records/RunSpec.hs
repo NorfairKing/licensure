@@ -6,6 +6,7 @@ module Licensure.Records.RunSpec (spec) where
 import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import Data.List (sort)
+import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records
@@ -236,7 +237,7 @@ spec = do
         ensureDir source
         runProcess_ (proc "cp" ["-R", "test_resources/run/patched/source-root-moved-by-hook/before-patches/.", fromAbsDir tmp])
         runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
-        let fingerprint :: Text.Text -> IO ()
+        let fingerprint :: Text -> IO ()
             fingerprint name =
               runFingerprint
                 FingerprintSettings

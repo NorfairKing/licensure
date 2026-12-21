@@ -6,7 +6,9 @@ module Licensure.Records.FingerprintSpec (spec) where
 
 import Autodocodec (eitherDecodeJSONViaCodec, encodeJSONViaCodec)
 import qualified Data.ByteString as SB
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
+import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Licensure.Records (Executable (..))
@@ -33,13 +35,13 @@ spec = do
                 ("plain", FingerprintFile ExecutableForbidden (Sha256 "2")),
                 ("run", FingerprintFile ExecutableAllowed (Sha256 "3"))
               ] ::
-              Map.Map Text.Text Fingerprint
+              Map Text Fingerprint
           )
 
     it "decodes what it encodes to, by the path of each file" $
       forAllValid $ \fingerprints ->
         eitherDecodeJSONViaCodec (encodeJSONViaCodec fingerprints)
-          `shouldBe` Right (fingerprints :: Map.Map Text.Text Fingerprint)
+          `shouldBe` Right (fingerprints :: Map Text Fingerprint)
 
   describe "pristineRootIn" $
     it "reads back the source root noted, though its name is not valid UTF-8" $

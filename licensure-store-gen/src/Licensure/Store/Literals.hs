@@ -1,3 +1,4 @@
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 -- | String literals for paths inside a source in tests, which parse each
@@ -8,6 +9,7 @@
 module Licensure.Store.Literals () where
 
 import Data.String (IsString (..))
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.Store.SourcePath
 
@@ -19,7 +21,7 @@ instance IsString SourcePath where
 -- [allow:HsNoStringError] It takes the parser that licensure-store reads
 -- paths with, which gives what it refuses as a String, as bimapCodec takes
 -- it.
-literal :: (Text.Text -> Either String a) -> String -> a
+literal :: (Text -> Either String a) -> String -> a
 literal parse string = case parse (Text.pack string) of
-  Left err -> error (unwords ["A literal in a test does not parse:", show string, err])
+  Left err -> error (unwords ["A literal in a test does not parse:", show @String string, err])
   Right value -> value

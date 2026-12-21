@@ -12,6 +12,7 @@ where
 
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import Data.Set (Set)
 import qualified Data.Set as Set
 import Licensure
 import Licensure.Fulfilments
@@ -91,7 +92,7 @@ recipients =
 -- loaded into any of them.
 readStoreScan :: Path Abs File -> Path Abs File -> Path Abs File -> Path Abs File -> IO StoreScan
 readStoreScan shared static objectCode scripts = do
-  let readSet :: Path Abs File -> IO (Set.Set StorePath)
+  let readSet :: Path Abs File -> IO (Set StorePath)
       readSet file = Set.fromList <$> readStorePaths file
   sharedPaths <- readSet shared
   staticPaths <- readSet static

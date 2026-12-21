@@ -41,6 +41,7 @@ import Data.Either (partitionEithers)
 import Data.List (sortOn)
 import qualified Data.List as List
 import qualified Data.List.NonEmpty as NE
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (catMaybes, fromMaybe, listToMaybe, mapMaybe, maybeToList)
 import Data.Set (Set)
@@ -289,7 +290,7 @@ runGenerated settings = do
   -- Read each derivation given together with the derivations it is built
   -- with, because telling whether it is made of modules needs those.
   -- Walk on into the inputs only of those that are made of modules.
-  let readAll :: Set StorePath -> Map.Map StorePath Derivation -> [StorePath] -> IO (Map.Map StorePath Derivation)
+  let readAll :: Set StorePath -> Map StorePath Derivation -> [StorePath] -> IO (Map StorePath Derivation)
       readAll walked found = \case
         [] -> pure found
         path : rest
@@ -369,7 +370,7 @@ readBoot packages ghc = do
       }
 
 -- | Directories by their names, as store paths.
-byDirName :: [Path Abs Dir] -> Map.Map PartName StorePath
+byDirName :: [Path Abs Dir] -> Map PartName StorePath
 byDirName dirs = Map.fromList [(PartName (Text.dropWhileEnd (== '/') (Text.pack (toFilePath (dirname dir)))), StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir dir)))) | dir <- dirs]
 
 -- | The units of a package database.
@@ -385,7 +386,7 @@ readUnits dir = do
 -- | The units each Haskell package depends on directly, as its libraries'
 -- package databases say, and, for a package that is distributed or ours, as
 -- well as Cabal says any of its components does.
-readDirectUnits :: Manifest -> IO (Map.Map PackageKey (Set UnitId))
+readDirectUnits :: Manifest -> IO (Map PackageKey (Set UnitId))
 readDirectUnits manifest = do
   fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
@@ -402,7 +403,7 @@ readDirectUnits manifest = do
 
 -- | What a scan of the store found the files of the runtime closure to be.
 data StoreScan = StoreScan
-  { storeScanLoads :: !(Map.Map StorePath (Set StorePath)),
+  { storeScanLoads :: !(Map StorePath (Set StorePath)),
     storeScanShared :: !(Set StorePath),
     storeScanStatic :: !(Set StorePath),
     storeScanObject :: !(Set StorePath),
@@ -710,7 +711,7 @@ sourceRoot sourcesDir source = do
 -- | The files at the root of a source whose names are wanted, with their
 -- contents, by name.
 -- A link to nothing, such as one that leads out of the source, is left out.
-readRootFiles :: (Text -> Bool) -> Path Abs Dir -> IO (Map.Map Text SB.ByteString)
+readRootFiles :: (Text -> Bool) -> Path Abs Dir -> IO (Map Text SB.ByteString)
 readRootFiles wanted root = do
   (_, files) <- listDir root
   fmap (Map.fromList . catMaybes) $

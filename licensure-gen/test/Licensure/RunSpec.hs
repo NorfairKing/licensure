@@ -11,6 +11,7 @@ import qualified Data.ByteString.Lazy as LB
 import Data.List (stripPrefix)
 import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.Map.Strict as Map
+import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -143,7 +144,7 @@ spec = do
         let changedRecord = tmp </> [reldir|store/h-a-changes|]
         let unchangedRecord = tmp </> [reldir|store/h-b-changes|]
         let crateWithout = tmp </> [reldir|store/h-l|]
-        let storePathOf :: Path Abs Dir -> Text.Text
+        let storePathOf :: Path Abs Dir -> Text
             storePathOf = Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         let package :: Text -> Text -> Package
             package name src =
@@ -699,7 +700,7 @@ spec = do
                       ]
                 }
         let outFile = tmp </> [relfile|obligations.json|]
-        let storePaths :: [Text.Text] -> Set.Set StorePath
+        let storePaths :: [Text] -> Set StorePath
             storePaths = Set.fromList . map (\name -> StorePath (Text.concat ["/nix/store/h-", name, "-1"]))
         writeObligations
           []

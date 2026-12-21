@@ -50,6 +50,7 @@ import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (fromMaybe, isJust)
+import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
 import qualified Data.Text as Text
@@ -680,7 +681,7 @@ staleEntryProblems entries parts =
               else unPartName (owedPartName part) <$ mfilter (aboutVersion (owedPartVersion part)) (Map.lookup (unPartName (owedPartName part)) entries)
       -- Several parts can take one fulfilment, so a vendored entry is stale
       -- only where none of them vendors that code.
-      vendoredByKey :: Map Text (Set.Set Text)
+      vendoredByKey :: Map Text (Set Text)
       vendoredByKey =
         Map.fromListWith
           Set.union

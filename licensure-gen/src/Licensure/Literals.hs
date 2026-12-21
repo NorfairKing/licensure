@@ -1,3 +1,4 @@
+{-# LANGUAGE TypeApplications #-}
 {-# OPTIONS_GHC -fno-warn-orphans #-}
 
 -- | String literals for paths in tests, which parse each literal as licensure
@@ -8,6 +9,7 @@
 module Licensure.Literals () where
 
 import Data.String (IsString (..))
+import Data.Text (Text)
 import qualified Data.Text as Text
 import Licensure.SourcePath
 import Licensure.Store.Literals ()
@@ -19,7 +21,7 @@ instance IsString ChangedPath where
 -- it does not parse.
 -- [allow:HsNoStringError] It takes the parsers that licensure reads paths
 -- with, which give what they refuse as a String, as bimapCodec takes it.
-literal :: (Text.Text -> Either String a) -> String -> a
+literal :: (Text -> Either String a) -> String -> a
 literal parse string = case parse (Text.pack string) of
-  Left err -> error (unwords ["A literal in a test does not parse:", show string, err])
+  Left err -> error (unwords ["A literal in a test does not parse:", show @String string, err])
   Right value -> value

@@ -14,8 +14,10 @@ import Autodocodec (HasCodec, eitherDecodeJSONViaCodec)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import Data.Maybe (isJust)
+import Data.Text (Text)
 import qualified Data.Text as Text
 import qualified Data.Text.Encoding as TE
 import Data.Time.Calendar (fromGregorian)
@@ -106,7 +108,7 @@ spec resultsDir goldenDir modificationDate = do
 
   it "records the changes of what can be a part, before and after it is built, and of no tool that only builds it" $ do
     records <- readResult (resultsDir </> [relfile|walk/records.json|])
-    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map.Map Text.Text Int)
+    records `shouldBe` (Map.fromList [("app", 2), ("generator", 0), ("libstatic", 2)] :: Map Text Int)
 
   it "lists the crates compiled into a Rust program of others that a wrapper script runs" $ do
     parts <- obligationsAt [relfile|rust-of-others/obligations.json|]
@@ -308,19 +310,19 @@ spec resultsDir goldenDir modificationDate = do
 
   it "fetches no dependency of a package again for the derivations it makes of that package" $ do
     fetched <- readResult (resultsDir </> [relfile|renamed/fetched.json|])
-    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map.Map Text.Text Bool)
+    fetched `shouldBe` (Map.fromList [("cargo-metadata-cargo-deps", True), ("changes-cargo-deps", True), ("changes-go-modules", True)] :: Map Text Bool)
 
   it "links each source, in both stages, to an unpacking of it that every call over it shares" $ do
     linked <- readResult (resultsDir </> [relfile|shared-sources/linked.json|])
-    linked `shouldBe` (Map.fromList [("firstStage", True), ("secondStage", True)] :: Map.Map Text.Text Bool)
+    linked `shouldBe` (Map.fromList [("firstStage", True), ("secondStage", True)] :: Map Text Bool)
 
   it "has every call over an output depend on the one scan of it that every call shares" $ do
     shared <- readResult (resultsDir </> [relfile|shared-scans/shared.json|])
-    shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map.Map Text.Text Bool)
+    shared `shouldBe` (Map.fromList [("libdynamic", True)] :: Map Text Bool)
 
   it "scans only those store paths of the runtime closure itself that no package outputs" $ do
     unscanned <- readResult (resultsDir </> [relfile|shared-scans/unscanned.json|])
-    unscanned `shouldBe` (Map.fromList [("app", []), ("source-file", ["tool-data.txt"])] :: Map.Map Text.Text [Text.Text])
+    unscanned `shouldBe` (Map.fromList [("app", []), ("source-file", ["tool-data.txt"])] :: Map Text [Text])
 
   describe "haskell" $ do
     it "lists exactly the boot libraries of GHC that a Haskell program links, and not GHC itself" $ do
@@ -361,7 +363,7 @@ spec resultsDir goldenDir modificationDate = do
 
     it "refuses a key it does not read of an audience or an act, an audience that leaves out a key it must say, and an act that says both what it gives and what it runs" $ do
       evaluated <- readResult (resultsDir </> [relfile|rejected/evaluated.json|])
-      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("ours-name", False), ("policy-key", False)] :: Map.Map Text.Text Bool)
+      evaluated `shouldBe` (Map.fromList [("accepted", True), ("act-key", False), ("audience-key", False), ("audience-unsaid", False), ("gives-and-runs", False), ("ours-name", False), ("policy-key", False)] :: Map Text Bool)
 
     it "lists a part that two acts hand on once, owing what each owes those it gives it to" $ do
       parts <- obligationsAt [relfile|acts/obligations.json|]
@@ -388,7 +390,7 @@ spec resultsDir goldenDir modificationDate = do
       parts <- obligationsAt [relfile|runs/obligations.json|]
       unrun <- readResult (resultsDir </> [relfile|runs/unrun.json|])
       -- The system must leave some of them out, or this asserts nothing.
-      (null unrun, [unPartName (owedPartName part) | part <- parts, unPartName (owedPartName part) `elem` (unrun :: [Text.Text])])
+      (null unrun, [unPartName (owedPartName part) | part <- parts, unPartName (owedPartName part) `elem` (unrun :: [Text])])
         `shouldBe` (False, [])
 
   describe "failures" $ do
