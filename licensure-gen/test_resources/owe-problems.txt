@@ -68,6 +68,7 @@ a: its form is overridden as object, which is the form licensure finds it in, so
 a: its form is overridden as both, which is the form licensure finds it in, so the override can go.
 a: its entry in parts gives use, which an extra part does not take: its entry in extraParts says which licenses it is under and how it is used, and licensure sees no outputs of it, so say there what is meant, and remove it.
 a: its entry in parts gives onlyOutputs, licenses, choice and use, which an extra part does not take: its entry in extraParts says which licenses it is under and how it is used, and licensure sees no outputs of it, so say there what is meant, and remove them.
+a: the own entry of each act that holds it says instead all that its entry in parts says of it, so its entry in parts can go.
 a: acts find the shipped part of this name and version 1 differently, in its licenses, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which.
 a: acts find the dynamic part of this name and version 1 differently, in its licenses, what overrides it, which one entry of a licenses page could not show; if its licenses leave a choice, say in its choice which.
 cache: a: it is part of what is distributed, but states no license, so say in its licenses which it is under.

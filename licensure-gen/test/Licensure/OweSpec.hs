@@ -141,6 +141,7 @@ spec = do
           OweProblemCopyrightHeldUnneeded "a",
           OweProblemFormUnneeded "a" FormBoth,
           OweProblemNotForExtraPart "a" ("use" :| []),
+          OweProblemOverriddenInActs "a",
           OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
           OweProblemInAct "cache" (OweProblemUnlicensed "a"),
           OweProblemInActParts "release" (OweProblemUseUnneeded "a" UseNone)
@@ -466,6 +467,22 @@ spec = do
                      ("other-compiler", LinkageNone, DirectnessIndirect)
                    ]
 
+  describe "saysInstead" $
+    it "takes an entry to say instead what another says only where it says that too" $
+      let saying :: [PartOverride]
+          saying =
+            [ emptyPartOverride {partOverrideLicenses = Just [LicenseNameMIT]},
+              emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")},
+              emptyPartOverride {partOverrideCSources = Just (CSources [] [] [])},
+              emptyPartOverride {partOverrideVendored = Just (VendoredDeclaration [] "Looked through.")},
+              emptyPartOverride {partOverrideObligations = Just (ObligationsOverride (Just Waived) Nothing Nothing "We may.")},
+              emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")},
+              emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")},
+              emptyPartOverride {partOverrideOpaque = Just "Nobody can read it."}
+            ]
+       in [saysInstead over under | under <- saying, over <- [emptyPartOverride, under]]
+            `shouldBe` concat (replicate 8 [False, True])
+
   describe "overriding" $ do
     it "takes each thing the entry over another says, and else what the one under it says" $
       forAllValid $ \(over, under) ->
@@ -730,6 +747,7 @@ spec = do
               OweProblemFormUnneeded "a" FormBoth,
               OweProblemNotForExtraPart "a" ("use" :| []),
               OweProblemNotForExtraPart "a" ("onlyOutputs" :| ["licenses", "choice", "use"]),
+              OweProblemOverriddenInActs "a",
               OweProblemActsDiffer SectionShipped "a" "1" ("its licenses" :| []),
               OweProblemActsDiffer SectionDynamic "a" "1" ("its licenses" :| ["what overrides it"]),
               OweProblemInAct "cache" (OweProblemUnlicensed "a"),
@@ -6374,6 +6392,316 @@ spec = do
             }
         ]
         `shouldBe` Left [OweProblemInActParts "release" (OweProblemUseUnneeded "tool" UseShipped)]
+
+    it "keeps how an act's own entry says a part is used where that is how the act finds it used, but the entry in parts says otherwise" $ do
+      let manifest :: Text -> Manifest
+          manifest version =
+            emptyManifest
+              { manifestPackages = [package "tool" version [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseDynamic "It is loaded.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "dev",
+              actViewManifest = manifest "1",
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride UseShipped "It is shipped.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest "1") noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "release",
+              actViewManifest = manifest "2",
+              actViewParts = Map.empty,
+              actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest "2") noInputs
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "2" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is loaded.")]
+                  },
+                (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["dev"],
+                    owedPartOverridden = [Overridden OverriddenWhatUse (Just "It is shipped.")]
+                  }
+              ]
+          )
+
+    it "keeps the form an act's own entry gives a part where that is the form the act finds it in, but the entry in parts says otherwise" $ do
+      let manifest :: Text -> Manifest
+          manifest version =
+            emptyManifest
+              { manifestPackages = [package "tool" version [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")}
+              }
+      let view :: ActName -> Text -> Map PartName PartOverride -> ActView
+          view name version parts =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest version,
+                actViewParts = parts,
+                actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest version) noInputs {oweInputsClosure = [StorePath (Text.concat ["/nix/store/h-tool-", version])]}
+              }
+      obligationsOf
+        [ view "dev" "1" (Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}),
+          view "release" "2" Map.empty
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["dev"],
+                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "It is a program.")]
+                  },
+                (owed "tool" "2" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartForm = FormSource,
+                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "Only its scripts are shipped.")]
+                  }
+              ]
+          )
+
+    it "keeps the choice an act's own entry makes of a part's licenses where that is the one licensure takes, but the entry in parts says otherwise" $ do
+      let licenses = ExpressionOr (ExpressionLeaf LicenseNameISC) (ExpressionLeaf LicenseNameMIT :| [])
+      let manifest :: Text -> Manifest
+          manifest version =
+            emptyManifest
+              { manifestPackages = [package "dual" version [licenses]],
+                manifestParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameMIT] "We take MIT.")}
+              }
+      let view :: ActName -> Text -> Map PartName PartOverride -> ActView
+          view name version parts =
+            ActView
+              { actViewName = name,
+                actViewManifest = manifest version,
+                actViewParts = parts,
+                actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest version) noInputs {oweInputsClosure = [StorePath (Text.concat ["/nix/store/h-dual-", version])]}
+              }
+      obligationsOf
+        [ view "dev" "1" (Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameISC] "We take ISC.")}),
+          view "release" "2" Map.empty
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "dual" "1" SectionShipped [LicenseNameISC] [ObligationShown ShownNotice])
+                  { owedPartActs = ["dev"],
+                    owedPartChosenFrom = Just licenses,
+                    owedPartOverridden = [Overridden OverriddenWhatChoice (Just "We take ISC.")]
+                  },
+                (owed "dual" "2" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["release"],
+                    owedPartChosenFrom = Just licenses,
+                    owedPartOverridden = [Overridden OverriddenWhatChoice (Just "We take MIT.")]
+                  }
+              ]
+          )
+
+    it "says what the entry in parts says of a part can go where it changes nothing for a version that an act's own entry of the part is not about" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT], package "tool" "2" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "It is a program.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "dev",
+              actViewManifest = manifest,
+              actViewParts =
+                Map.singleton
+                  "tool"
+                  emptyPartOverride
+                    { partOverrideVersions = Just ["1"],
+                      partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")
+                    },
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-tool-2"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemFormUnneeded "tool" FormObject]
+
+    it "keeps what the entry in parts says of a part that one act needs for a version that another act's own entry of the part is not about" $ do
+      let manifest :: [Text] -> Manifest
+          manifest versions =
+            emptyManifest
+              { manifestPackages = [package "tool" version [ExpressionLeaf LicenseNameMIT] | version <- versions],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormObject "As its maintainers say.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "a",
+              actViewManifest = manifest ["1"],
+              actViewParts = Map.empty,
+              actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest ["1"]) noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "b",
+              actViewManifest = manifest ["1", "2"],
+              actViewParts =
+                Map.singleton
+                  "tool"
+                  emptyPartOverride
+                    { partOverrideVersions = Just ["1"],
+                      partOverrideForm = Just (FormOverride FormSource "As its maintainers say.")
+                    },
+              actViewInputs =
+                withEveryPackageStaticAndHaskellOnly
+                  (manifest ["1", "2"])
+                  noInputs
+                    { oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-tool-2"],
+                      oweInputsScripts = Set.singleton (StorePath "/nix/store/h-tool-2")
+                    }
+            }
+        ]
+        `shouldBe` Right
+          ( Obligations
+              [ (owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["a", "b"],
+                    owedPartForm = FormBoth,
+                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "As its maintainers say.")]
+                  },
+                (owed "tool" "2" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartActs = ["b"],
+                    owedPartOverridden = [Overridden OverriddenWhatForm (Just "As its maintainers say.")]
+                  }
+              ]
+          )
+
+    it "says the entry in parts of a part can go where the own entry of every act that holds the part says all it says instead" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")}
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "dev",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It has scripts too.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "without",
+              actViewManifest = manifest {manifestPackages = []},
+              actViewParts = Map.empty,
+              actViewInputs = noInputs
+            }
+        ]
+        `shouldBe` Left [OweProblemOverriddenInActs "tool"]
+
+    it "says the entry in parts of a part can go where the own entry of every act that holds the part says all it says instead, though the entry in parts of another part it holds is in effect" $ do
+      let manifest =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT], package "lib" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts =
+                  Map.fromList
+                    [ ("tool", emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")}),
+                      ("lib", emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")})
+                    ]
+              }
+      obligationsOf
+        [ ActView
+            { actViewName = "dev",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "It has scripts too.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-lib-1"]}
+            },
+          ActView
+            { actViewName = "without",
+              actViewManifest = manifest {manifestPackages = []},
+              actViewParts = Map.empty,
+              actViewInputs = noInputs
+            }
+        ]
+        `shouldBe` Left [OweProblemOverriddenInActs "tool"]
+
+    it "says the entry in parts of an extra part can go where the own entry of every act says all it says instead" $
+      obligationsOf
+        [ ActView
+            { actViewName = "release",
+              actViewManifest =
+                emptyManifest
+                  { manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] SectionEmbedded],
+                    manifestParts = Map.singleton "asset" emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its source is embedded.")}
+                  },
+              actViewParts = Map.singleton "asset" emptyPartOverride {partOverrideForm = Just (FormOverride FormBoth "Its program is embedded too.")},
+              actViewInputs = noInputs
+            }
+        ]
+        `shouldBe` Left [OweProblemOverriddenInActs "asset"]
+
+    it "says how an act's own entry and the entry in parts say a part is used can both go where that is how the act finds it used" $ do
+      let manifest :: Use -> Manifest
+          manifest use =
+            emptyManifest
+              { manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]],
+                manifestParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride use "As its maintainers say.")}
+              }
+      let view :: Use -> OweInputs -> ActView
+          view use inputs =
+            ActView
+              { actViewName = "dev",
+                actViewManifest = manifest use,
+                actViewParts = Map.singleton "tool" emptyPartOverride {partOverrideUse = Just (UseOverride use "As its maintainers say.")},
+                actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest use) inputs
+              }
+      [ obligationsOf [view UseShipped noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}],
+        obligationsOf [view UseNone noInputs]
+        ]
+        `shouldBe` [ Left [OweProblemOverriddenInActs "tool", OweProblemUseUnneeded "tool" UseShipped, OweProblemInActParts "dev" (OweProblemUseUnneeded "tool" UseShipped)],
+                     Left [OweProblemOverriddenInActs "tool", OweProblemUseUnneeded "tool" UseNone, OweProblemInActParts "dev" (OweProblemUseUnneeded "tool" UseNone)]
+                   ]
+
+    it "says what the entry in parts says of a part can go where it changes nothing for one act, and for another act it is about only a version whose own entry says that instead, though the entry in parts of another part is in effect there" $ do
+      let manifest :: [Package] -> Manifest
+          manifest found =
+            emptyManifest
+              { manifestPackages = found,
+                manifestParts =
+                  Map.fromList
+                    [ ( "tool",
+                        emptyPartOverride
+                          { partOverrideVersions = Just ["1"],
+                            partOverrideForm = Just (FormOverride FormObject "As its maintainers say.")
+                          }
+                      ),
+                      ("lib", emptyPartOverride {partOverrideForm = Just (FormOverride FormSource "Only its scripts are shipped.")})
+                    ]
+              }
+      let tool :: Text -> Package
+          tool version = package "tool" version [ExpressionLeaf LicenseNameMIT]
+      let everything = [tool "1", tool "2", package "lib" "1" [ExpressionLeaf LicenseNameMIT]]
+      obligationsOf
+        [ ActView
+            { actViewName = "a",
+              actViewManifest = manifest [tool "1"],
+              actViewParts = Map.empty,
+              actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest [tool "1"]) noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+            },
+          ActView
+            { actViewName = "b",
+              actViewManifest = manifest everything,
+              actViewParts =
+                Map.singleton
+                  "tool"
+                  emptyPartOverride
+                    { partOverrideVersions = Just ["1"],
+                      partOverrideForm = Just (FormOverride FormSource "As its maintainers say.")
+                    },
+              actViewInputs = withEveryPackageStaticAndHaskellOnly (manifest everything) noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-tool-2", StorePath "/nix/store/h-lib-1"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemFormUnneeded "tool" FormObject]
+
+    it "names the act whose own entry of a part makes a choice its licenses do not leave" $ do
+      let licenses = ExpressionOr (ExpressionLeaf LicenseNameISC) (ExpressionLeaf LicenseNameMIT :| [])
+      let manifest = emptyManifest {manifestPackages = [package "dual" "1" [licenses]]}
+      obligationsOf
+        [ ActView
+            { actViewName = "dev",
+              actViewManifest = manifest,
+              actViewParts = Map.singleton "dual" emptyPartOverride {partOverrideChoice = Just (ChoiceOverride [LicenseNameApache2] "We take Apache.")},
+              actViewInputs = withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = [StorePath "/nix/store/h-dual-1"]}
+            }
+        ]
+        `shouldBe` Left [OweProblemInActParts "dev" (OweProblemNotAChoice "dual" [LicenseNameApache2] [[LicenseNameISC], [LicenseNameMIT]])]
 
     it "keeps an act's own classification of the foreign files of a library the act compiles in" $ do
       let manifest = emptyManifest {manifestPackages = [static "lib"]}

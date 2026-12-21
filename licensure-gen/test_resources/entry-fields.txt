@@ -54,12 +54,13 @@ OweProblemVendoredUndeclared: about no entry
 OweProblemStaleVendored: about the entry of PartName {unPartName = "a"} where it says vendored
 OweProblemNoChoiceAccepted: about no entry
 OweProblemNoChoiceAccepted: about no entry
-OweProblemNotAChoice: about no entry
+OweProblemNotAChoice: about the entry of PartName {unPartName = "a"} where it says choice
 OweProblemChoiceUnneeded: about the entry of PartName {unPartName = "a"} where it says choice
 OweProblemOurPathUnneeded: about no entry
 OweProblemCopyrightHeldUnneeded: about no entry
 OweProblemFormUnneeded: about the entry of PartName {unPartName = "a"} where it says form
 OweProblemNotForExtraPart: about no entry
+OweProblemOverriddenInActs: about no entry
 OweProblemActsDiffer: about no entry
 OweProblemInAct: about no entry
 OweProblemInActParts: about no entry
