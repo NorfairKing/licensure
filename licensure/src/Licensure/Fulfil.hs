@@ -276,6 +276,10 @@ otherChoiceFiles part rootFiles =
 -- its source that is not excluded is named for a license it is used under,
 -- and every license it is used under has such a file, those files, which are
 -- its notice without anyone choosing them.
+-- A part whose licenses left a choice is used under at least one license,
+-- which no file names where there are none, so a mutant that drops the case
+-- of no files is one no test can tell apart.
+{-# ANN filesNamedForChosen ("DisableMutation: RemoveCase" :: String) #-}
 filesNamedForChosen :: OwedPart -> [Text] -> [Text] -> Maybe [Text]
 filesNamedForChosen part excluded rootFiles =
   case [file | file <- rootFiles, isLicenseFile file, file `notElem` excluded] of
@@ -307,7 +311,7 @@ sourcesComingAlong changes (fulfilment, user) part =
           Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
           Nothing -> case (fulfilmentSources user, owedPartSources part) of
             (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
-            (Just _, []) -> builtFromSources changes part
+            (Just _, []) -> Left [FulfilProblemNoSource (owedPartUse part) name]
             (Nothing, _) -> builtFromSources changes part
 
 -- | What nixpkgs builds a part from, which is all of its source, because
@@ -573,11 +577,12 @@ licenseText name choice chosenFiles excluded sourceFiles =
 -- misspelt one is reported as missing rather than as a choice that can go.
 choiceUnneeded :: LicenseFilesChoice -> [Text] -> [Text] -> [(Text, SB.ByteString)] -> Bool
 choiceUnneeded choice chosen excluded sourceFiles =
-  let candidateFiles = candidateLicenseFiles excluded sourceFiles
+  let rootFiles = [(file, contents) | (file, contents) <- sourceFiles, not (isBelowRoot file)]
+      licenseFiles = filter (isLicenseFile . fst) rootFiles
    in choice == LicenseFilesChoiceIfSeveral
-        && length (nubOrdOn (essence . snd) candidateFiles) <= 1
-        && all (`elem` map fst candidateFiles) chosen
-        && not (any (`elem` [file | (file, _) <- sourceFiles, not (isBelowRoot file)]) excluded)
+        && length (nubOrdOn (essence . snd) licenseFiles) <= 1
+        && all (`elem` map fst licenseFiles) chosen
+        && not (any (`elem` map fst rootFiles) excluded)
 
 -- | The license files at the root of a source that are not excluded, with
 -- their contents.

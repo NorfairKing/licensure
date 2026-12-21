@@ -343,6 +343,13 @@ spec = do
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
         `shouldBe` Left [FulfilProblemActsDiffer "a" ["machines", "release"]]
 
+    it "takes what the own entries of the acts that list a part say alike of how what it owes is met" $
+      fulfil
+        (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines", "release"]}])
+        emptyFulfilments {fulfilmentsActs = Map.fromList [(act, Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")}) | act <- ["machines", "release"]]}
+        noInputs {fulfilInputsTexts = Map.singleton (StorePath "/nix/store/h-a-LICENSE") "a"}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a") [] [] Nothing]}
+
     it "says an act's own entry of a part that the act does not list can go, naming the act, though another act lists the part" $
       fulfil
         (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines"]}])
@@ -774,6 +781,40 @@ spec = do
         emptyFulfilments {fulfilmentsKnown = Map.fromList [("k", emptyFulfilment {fulfilmentLicenseFiles = Just ["COPYING", "COPYING.LIB"]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/k", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
         `shouldBe` Left [FulfilProblemUnchosen "k" "LICENSE", FulfilProblemChoiceMissing "k" "COPYING.LIB" ["COPYING", "LICENSE"]]
+
+    it "takes the license files licensure knows to choose where the choice is needed, because they are not all license files, or a license file at the root is excluded, or the part is under several licenses" $
+      [ fulfil
+          (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+          emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE", "NOTES"]}}
+          noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/k") (source [("LICENSE", "one"), ("NOTES", "two")] [])},
+        fulfil
+          (Obligations [owing "k" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+          emptyFulfilments
+            { fulfilmentsKnown =
+                Map.singleton
+                  "k"
+                  emptyFulfilment
+                    { fulfilmentLicenseFiles = Just ["LICENSE"],
+                      fulfilmentExcludedLicenseFiles = ["COPYING"]
+                    }
+            }
+          noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/k") (source [("COPYING", "the license 2021"), ("LICENSE", "the license 2020")] [])},
+        fulfil
+          (Obligations [owing "k" SectionStatic [LicenseNameMIT, LicenseNameApache2] [ObligationShown ShownNotice]])
+          emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE-MIT", "LICENSE-APACHE"]}}
+          noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/k") (source [("LICENSE", "both")] [])}
+      ]
+        `shouldBe` [ Right noLicenses {licensesStatic = [Part "k" "1" [LicenseNameMIT] (Just "one\n\ntwo") [] [] Nothing]},
+                     Right noLicenses {licensesStatic = [Part "k" "1" [LicenseNameMIT] (Just "the license 2020") [] [] Nothing]},
+                     Left [FulfilProblemUnchosen "k" "LICENSE", FulfilProblemChoiceMissing "k" "LICENSE-MIT" ["LICENSE"], FulfilProblemChoiceMissing "k" "LICENSE-APACHE" ["LICENSE"]]
+                   ]
+
+    it "takes the paths of the sources licensure knows a part to have, where the user gives none" $
+      fulfil
+        (Obligations [owing "k" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]])
+        emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StorePath "/nix/store/h-k-src"]) "nixpkgs names none.")}}
+        noInputs
+        `shouldBe` Right noLicenses {licensesShipped = [Part "k" "1" [LicenseNameGPL3Only] Nothing [] ["/nix/store/h-k-src"] Nothing]}
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
@@ -1231,6 +1272,26 @@ spec = do
         sourcesComingAlong Map.empty (sources Nothing, sources Nothing) owingSource {owedPartSources = []}
       ]
         `shouldBe` [Right ["/src/a"], Right ["/src/a"], Left [FulfilProblemSourcesAssumed "a"], Left [FulfilProblemNoSource SectionShipped "a"]]
+
+    it "gives what nixpkgs builds a part from with each record of changes made without a patch, where licensure knows that is all of it" $
+      let edited =
+            RecordedChanges
+              { recordedChangesRecord =
+                  ChangesRecord
+                    { changesRecordPatches = Just [],
+                      changesRecordFiles =
+                        [ ChangedFile
+                            { changedFilePath = "a.c",
+                              changedFileContents = ContentsChangeDiffed
+                            }
+                        ],
+                      changesRecordEditedFiles = Just ["a.c"],
+                      changesRecordSourceSubdir = Nothing
+                    },
+                recordedChangesDiffs = ["diff"]
+              }
+       in sourcesComingAlong (Map.singleton (StorePath "/r/edited") edited) (sources Nothing, emptyFulfilment) owingSource {owedPartChanges = [StorePath "/r/edited"]}
+            `shouldBe` Right ["/src/a", "/r/edited"]
 
   describe "builtFromSources" $ do
     let recorded :: ContentsChange -> Maybe [ChangedPath] -> RecordedChanges
