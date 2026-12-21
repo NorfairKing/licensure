@@ -128,7 +128,7 @@ let
 
   nixosOf = import ./nixos.nix { inherit lib runCommand licensure; };
 
-  inherit (import ./derivations.nix) keyOf nameOf;
+  inherit (import ./derivations.nix) keyOf nameOf sourceEntryOf;
 
   # Each once, by key.
   uniquePackages = packages: builtins.attrValues (builtins.listToAttrs (map (pkg: lib.nameValuePair (keyOf pkg) pkg) packages));
@@ -286,7 +286,7 @@ let
         // depthsOf true (builtins.filter (package: package.kind == "haskell") withSource));
   unpack = import ./unpack.nix { inherit lib runCommand zstd lzip unzip licensure-store; };
   # [check:ref SourcesLayout]
-  sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (baseNameOf src) unpacked) unpackedSources);
+  sources = linkFarm "licensure-sources" (lib.mapAttrs' (src: unpacked: lib.nameValuePair (sourceEntryOf src) unpacked) unpackedSources);
 in
 runCommand "obligations.json"
 {

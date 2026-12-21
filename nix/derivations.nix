@@ -11,6 +11,22 @@ in
   # A package by its derivation, which tells apart packages of the same name.
   keyOf = pkg: builtins.unsafeDiscardStringContext pkg.drvPath;
 
+  # [check:ref SourcesLayout] The name of the entry of a source in the
+  # directory of sources the stages read, as licensure names it: its path from
+  # the store directory, or the whole path of one elsewhere, with each slash
+  # escaped, and each percent sign to keep that unambiguous.
+  # A source can be a directory inside a store path, as many in nixpkgs are,
+  # so two of them can share their last component and must not share their
+  # entry.
+  sourceEntryOf = src:
+    let
+      path = builtins.unsafeDiscardStringContext "${src}";
+      store = "/nix/store/";
+      inStore = builtins.substring 0 (builtins.stringLength store) path == store;
+    in
+    builtins.replaceStrings [ "%" "/" ] [ "%25" "%2F" ]
+      (if inStore then builtins.substring (builtins.stringLength store) (-1) path else path);
+
   # A package's name without its version, by which entries name parts.
   nameOf = pkg: pkg.pname or (builtins.parseDrvName pkg.name).name;
 

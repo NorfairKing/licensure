@@ -26,6 +26,7 @@ module Licensure.Run
     gatherOweInputs,
     withSourceSubdirs,
     gatherFulfilInputs,
+    sourceEntryName,
     readFileIfExists,
     readStorePaths,
     readJSONFile,
@@ -693,7 +694,8 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
 -- holds is a directory of the source, not its root.
 -- [check:tag SourcesLayout] nix/obligations.nix and nix/fulfil.nix lay out
 -- the directory of sources this reads, each as a link to a store path of its
--- own, so what reads it must follow links and write nothing there.
+-- own, named as sourceEntryName names it, so what reads it must follow links
+-- and write nothing there.
 sourceRoot :: Path Abs Dir -> StorePath -> IO (Maybe (Path Abs Dir))
 sourceRoot sourcesDir source = do
   storeDirectory <- case parseAbsDir (Text.unpack (unStorePath source)) of
@@ -703,7 +705,7 @@ sourceRoot sourcesDir source = do
       -- a file such as a tarball, which nothing removes.
       isDirectory <- doesDirExist dir
       pure (if isDirectory then Just dir else Nothing)
-  case parseRelDir (Text.unpack (Text.takeWhileEnd (/= '/') (unStorePath source))) of
+  case parseRelDir (Text.unpack (sourceEntryName source)) of
     Nothing -> pure Nothing
     Just name -> do
       let dir = sourcesDir </> name
@@ -714,6 +716,23 @@ sourceRoot sourcesDir source = do
         -- A source that is a directory of the store, such as a vendored
         -- crate, needs no unpacking, so it is read where it is.
         (Nothing, _) -> pure storeDirectory
+
+-- | The name of the entry of a source in the directory of sources: its path
+-- from the store directory, or the whole path of one elsewhere, with each
+-- slash escaped, and each percent sign to keep that unambiguous.
+-- A source can be a directory inside a store path, as many are, so two of
+-- them can share their last component and must not share their entry.
+-- [check:ref SourcesLayout] nix/derivations.nix names each entry the same.
+sourceEntryName :: StorePath -> Text
+sourceEntryName source =
+  let path = unStorePath source
+   in Text.concatMap
+        ( \case
+            '%' -> "%25"
+            '/' -> "%2F"
+            c -> Text.singleton c
+        )
+        (fromMaybe path (Text.stripPrefix "/nix/store/" path))
 
 -- | The files at the root of a source whose names are wanted, with their
 -- contents, by name.

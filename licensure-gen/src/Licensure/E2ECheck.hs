@@ -485,6 +485,13 @@ spec resultsDir goldenDir modificationDate = do
     [partText part | part <- licensesShipped licenses, partName part == "doc-licensed"]
       `shouldBe` [Just "Copyright (c) 2026 Deep Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy\nof this software, to deal in it without restriction.\n"]
 
+  it "lists the notice of each part from its own source, where the sources of two are directories of the same name in different store paths" $ do
+    licenses <- licensesAt [relfile|subpath-sources/licenses.json|]
+    [(partName part, partText part) | part <- licensesShipped licenses]
+      `shouldBe` [ ("subpath-a", Just "Copyright (c) 2026 First Subpath Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n"),
+                   ("subpath-b", Just "Copyright (c) 2026 Second Subpath Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n")
+                 ]
+
   it "passes the example of the README, listing GCC's runtime it compiles in" $ do
     licenses <- licensesAt [relfile|readme-example/licenses.json|]
     map partName (licensesStatic licenses) `shouldBe` ["gcc"]

@@ -131,6 +131,20 @@ let
     meta.license = lib.licenses.mit;
   };
 
+  # Two packages built from directories of the same name in different store
+  # paths, as many in nixpkgs are built from a directory of a repository,
+  # each with a license file of its own.
+  subpathPackageOf = name: fixture: pkgs.stdenvNoCC.mkDerivation {
+    pname = name;
+    version = "1.0";
+    src = "${fixture}/sub";
+    dontBuild = true;
+    installPhase = "install -D data.txt $out/share/${name}/data.txt";
+    meta.license = lib.licenses.mit;
+  };
+  subpathA = subpathPackageOf "subpath-a" ./fixtures/subpath-a;
+  subpathB = subpathPackageOf "subpath-b" ./fixtures/subpath-b;
+
   mkApp = { name ? "app", extraBuildInputs ? [ ], spliced ? tool, static ? libstatic, postFixup ? "" }: stdenv.mkDerivation {
     inherit name postFixup;
     src = ./fixtures/app;
@@ -869,7 +883,7 @@ let
   };
 
   # The entry of a source in the sources a call reads.
-  sourcesEntryOf = stage: src: "${stage.sources}/${baseNameOf "${src}"}";
+  sourcesEntryOf = stage: src: "${stage.sources}/${(import ../derivations.nix).sourceEntryOf src}";
   # The store paths that the scans the first stage depends on cover, one per
   # line.
   scannedOf = stage: pkgs.writeText "scanned" (lib.concatMapStrings (path: "${path}\n") (builtins.attrNames stage.scans));
@@ -979,6 +993,16 @@ let
     "readme-example/licenses.json" = readmeExample;
     # A license file below the root of a source, which its entry names.
     "deeper-notice/licenses.json" = deeperNotice;
+    "subpath-sources/licenses.json" = fulfilOf {
+      obligations = obligationsOf {
+        packages = [ subpathA subpathB ];
+        extraRoots = [ ];
+        without = [ "libstatic" "libdynamic" "tool" ];
+        # Their license asks for nothing that a licenses page cannot show.
+        policy = { };
+        parts = lib.genAttrs [ "subpath-a" "subpath-b" ] (_: fixturePart);
+      };
+    };
     # Whether two calls over packages that share a source link, in each
     # stage, to the very same unpacking of it, rather than each holding a copy
     # of its own.
@@ -1090,7 +1114,7 @@ let
     };
     # The license files at the root of a source are found whatever its
     # tarball names its members from, and nothing below them is unpacked.
-    "dotted-source" = "${(pkgs.licensure.stages.obligations { acts.release = { gives = [ dotted ]; to = [ "recipients" ]; }; inherit audiences policy; }).sources}/${baseNameOf "${dottedSrc}"}/dotted-1.0";
+    "dotted-source" = "${(pkgs.licensure.stages.obligations { acts.release = { gives = [ dotted ]; to = [ "recipients" ]; }; inherit audiences policy; }).sources}/${(import ../derivations.nix).sourceEntryOf dottedSrc}/dotted-1.0";
   } // lib.mapAttrs' (name: drv: lib.nameValuePair "failures/${name}" (outcomeOf drv)) failures);
 
 in
@@ -1195,6 +1219,10 @@ in
           !(builtins.elem "dev" (dependedOn zlibObligations).${builtins.unsafeDiscardStringContext pkgs.zlib.drvPath} or [ ]);
         "the first stage unpacks nothing of a Haskell package that is only a tool" =
           !(haskellToolObligations.unpackedSources ? ${builtins.unsafeDiscardStringContext pkgs.haskellPackages.hspec-discover.src});
+        # As licensure's own tests lay sources out.
+        "the entry of each source is named as licensure looks it up" =
+          map (import ../derivations.nix).sourceEntryOf [ "/nix/store/h-a/sub" "/nix/store/h-c/x%2Fy" "/elsewhere/h-d" ]
+          == [ "h-a%2Fsub" "h-c%2Fx%252Fy" "%2Felsewhere%2Fh-d" ];
       };
       failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
     in

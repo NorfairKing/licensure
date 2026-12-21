@@ -6,6 +6,7 @@ module Licensure.RunSpec (spec) where
 
 import Autodocodec
 import Control.Exception (try)
+import Control.Monad (forM_)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
 import Data.List (stripPrefix)
@@ -34,7 +35,7 @@ import Licensure.Scan (ClosureScan (..))
 import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
-import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir)
+import Path.IO (copyDirRecur', createDirLink, createFileLink, ensureDir, renameDir)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -405,6 +406,10 @@ spec = do
         let sourcesDir = tmp </> [reldir|sources|]
         let storeSource = tmp </> [reldir|store/h-mono|]
         let source = StorePath (Text.dropWhileEnd (== '/') (Text.pack (fromAbsDir storeSource)))
+        -- The source is not in the store, so its entry is named for its whole
+        -- path, in the temporary directory of the test.
+        entry <- parseRelDir (Text.unpack (sourceEntryName source))
+        renameDir (sourcesDir </> [reldir|h-mono|]) (sourcesDir </> entry)
         let built = StorePath (Text.concat [unStorePath source, "/mypkg"])
         let package =
               Package
@@ -489,7 +494,7 @@ spec = do
                            package "none" []
                          ]
 
-    describe "gatherFulfilInputs" $
+    describe "gatherFulfilInputs" $ do
       it "reads the license files at the root of every unpacked source and those there that fulfilments name or exclude, but no other, and named files below it, of the code of others it holds and of the part itself below its root, the standard texts and the notices given outright, for the fulfilments of the parts there are, and the records of the changes made to them with their diffs" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/run/gather-fulfil-inputs|] tmp
         let record = tmp </> [reldir|store/h-a-changes|]
@@ -608,6 +613,63 @@ spec = do
                           },
                       recordedChangesDiffs = ["a diff", "b diff"]
                     }
+            }
+
+      it "reads each source that is a directory inside a store path from an entry of its own, though another of the same name is inside another store path" $ \tmp -> do
+        let sourcesDir = tmp </> [reldir|sources|]
+        let laidOut :: [(Path Rel Dir, SB.ByteString)]
+            laidOut =
+              [ ([reldir|h-a%2Fsub|], "a license"),
+                ([reldir|h-b%2Fsub|], "b license"),
+                ([reldir|h-c%2Fx%252Fy|], "c license")
+              ]
+        forM_ laidOut $ \(entry, license) -> do
+          ensureDir (sourcesDir </> entry)
+          SB.writeFile (fromAbsFile (sourcesDir </> entry </> [relfile|COPYING|])) license
+        let part :: Text -> Text -> OwedPart
+            part name src =
+              OwedPart
+                { owedPartName = PartName name,
+                  owedPartActs = ["release"],
+                  owedPartVersion = "1",
+                  owedPartUse = SectionStatic,
+                  owedPartForm = FormObject,
+                  owedPartLicenses = [LicenseNameMIT],
+                  owedPartChosenFrom = Nothing,
+                  owedPartSource = Just (StorePath src),
+                  owedPartSources = [],
+                  owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                  owedPartChanges = [],
+                  owedPartVendored = [],
+                  owedPartLaterVersions = [],
+                  owedPartOverridden = []
+                }
+        let fulfilments =
+              Fulfilments
+                { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
+                  fulfilmentsModificationDate = Nothing,
+                  fulfilmentsActs = Map.empty,
+                  fulfilmentsParts = Map.empty,
+                  fulfilmentsKnown = Map.empty
+                }
+        inputs <- gatherFulfilInputs (Obligations [part "a" "/nix/store/h-a/sub", part "b" "/nix/store/h-b/sub", part "c" "/nix/store/h-c/x%2Fy"]) fulfilments sourcesDir
+        let sourceOf :: SB.ByteString -> Source
+            sourceOf license =
+              Source
+                { sourceRootFiles = Map.singleton "COPYING" license,
+                  sourceNamedFiles = Map.empty
+                }
+        inputs
+          `shouldBe` FulfilInputs
+            { fulfilInputsSources =
+                Map.fromList
+                  [ (StorePath "/nix/store/h-a/sub", sourceOf "a license"),
+                    (StorePath "/nix/store/h-b/sub", sourceOf "b license"),
+                    (StorePath "/nix/store/h-c/x%2Fy", sourceOf "c license")
+                  ],
+              fulfilInputsSpdxTexts = Map.empty,
+              fulfilInputsTexts = Map.empty,
+              fulfilInputsChanges = Map.empty
             }
 
     describe "tracedStorePaths" $
