@@ -9,7 +9,7 @@ import Licensure.Literals ()
 import Licensure.Manifest
 import Licensure.Unpack
 import Path
-import Path.IO (copyDirRecur, createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
+import Path.IO (copyDirRecur', createFileLink, doesFileExist, ensureDir, getPermissions, isSymlink, listDir, setOwnerWritable, setPermissions)
 import System.Process.Typed (proc, runProcess_)
 import Test.Syd
 import Test.Syd.Path
@@ -26,7 +26,7 @@ spec = do
       it "unpacks a source that is a zip file with unzip, such as a wheel, whatever it is named, and any other with tar" $ \tmp -> do
         -- The wheel is a zip file holding one empty a-1/COPYING, stored as it
         -- is.
-        copyDirRecur [reldir|test_resources/unpack/read-archive|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/read-archive|] tmp
         let wheel = tmp </> [relfile|store/h-a-1.whl|]
         let tarball = tmp </> [relfile|store/h-a-1.zip|]
         runProcess_ (proc "tar" ["-cf", fromAbsFile tarball, "-C", fromAbsDir tmp, "store/h-a-1.whl"])
@@ -36,7 +36,7 @@ spec = do
   describe "unpackSource" $
     tempDirSpec "licensure-unpack" $ do
       it "unpacks from a tarball that names its members from the directory it was made in what a link at its top leads to below it, but nothing under a directory a link leads to, and leaves a link to what it does not hold as it is" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/unpack/top-links|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/top-links|] tmp
         let tree = tmp </> [reldir|tree|]
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
         createFileLink [relfile|real/COPYING|] (tree </> [relfile|doc/COPYING|])
@@ -56,7 +56,7 @@ spec = do
         (copying, license, noticeLinked, noticeThere, manualThere) `shouldBe` ("copying", "license", True, False, False)
 
       it "unpacks from a tarball what a link at the top of it leads to below it, through links in turn, so that the link can be read" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/unpack/links-in-turn|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/links-in-turn|] tmp
         let tree = tmp </> [reldir|tree/a-1|]
         createFileLink [relfile|doc/COPYRIGHT|] (tree </> [relfile|COPYRIGHT|])
         createFileLink [relfile|doc/COPYING|] (tree </> [relfile|COPYING|])
@@ -72,7 +72,7 @@ spec = do
         (copyright, copying) `shouldBe` ("copyright", "copying")
 
       it "unpacks a file at the top of a tarball that is a hard link to one below it, and nothing else beside the directory the tarball holds" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/unpack/hard-link|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/hard-link|] tmp
         let tree = tmp </> [reldir|tree/a-1|]
         runProcess_ (proc "ln" [fromAbsFile (tree </> [relfile|doc/COPYING|]), fromAbsFile (tree </> [relfile|COPYING|])])
         let tarball = tmp </> [relfile|store/h-a-1.tar|]
@@ -89,7 +89,7 @@ spec = do
   describe "linkSources" $
     tempDirSpec "licensure-unpack" $
       it "recreates what was unpacked as links, in directories more can be unpacked into" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/unpack/link-sources|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/link-sources|] tmp
         let sources = tmp </> [reldir|sources|]
         let doc = sources </> [reldir|h-a-1/doc|]
         -- What the first stage unpacked is in the store, where nothing can be
@@ -108,7 +108,7 @@ spec = do
   describe "extractNamedFiles" $
     tempDirSpec "licensure-unpack" $
       it "unpacks a file a fulfilment names from a tarball whose members are under one directory, and from one whose members are not" $ \tmp -> do
-        copyDirRecur [reldir|test_resources/unpack/named-files|] tmp
+        copyDirRecur' [reldir|test_resources/unpack/named-files|] tmp
         let tree = tmp </> [reldir|tree|]
         let underDir = tmp </> [relfile|store/h-a-1.tar|]
         let atTop = tmp </> [relfile|store/h-b-1.tar|]
