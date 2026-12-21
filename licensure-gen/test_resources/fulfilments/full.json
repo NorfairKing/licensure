@@ -60,6 +60,14 @@
       ],
       "reason": "nixpkgs names none.",
       "sources": {
+        "origins": {
+          "libfoo-src": {
+            "git": {
+              "repository": "https://example.org/libfoo.git",
+              "revision": "v1"
+            }
+          }
+        },
         "paths": [
           {
             "path": "/nix/store/h-libfoo-src"

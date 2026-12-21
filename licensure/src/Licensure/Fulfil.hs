@@ -25,7 +25,9 @@ module Licensure.Fulfil
     filesNamedForChosen,
     sourcesPointedAt,
     storePathSourceName,
+    SourceFound (..),
     builtFromSources,
+    pointedAt,
     overridesLicenses,
     fulfilmentSaysInstead,
     FulfilProblem (..),
@@ -51,7 +53,7 @@ import Data.List.NonEmpty (NonEmpty (..))
 import qualified Data.List.NonEmpty as NE
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
-import Data.Maybe (fromMaybe, isJust)
+import Data.Maybe (fromMaybe, isJust, isNothing)
 import Data.Set (Set)
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -337,25 +339,39 @@ filesNamedForChosen part excluded rootFiles =
 -- sources that are outputs of derivations, or inside them, can be fetched
 -- from and the records of changes, each by their store paths, the
 -- fulfilment in effect for it and the user's own: none where it owes none,
--- the sources a fulfilment gives, or else what nixpkgs builds it from.
--- An entry of the user's that gives sources a part does not owe, or that
--- only says why what nixpkgs builds it from is all of it, is stale.
+-- the sources a fulfilment gives, or else what nixpkgs builds it from, each
+-- with where it can be fetched from, which licensure knows or else the
+-- fulfilment says.
+-- An entry of the user's that gives sources a part does not owe, that only
+-- says why what nixpkgs builds it from is all of it, or that says where a
+-- source can be fetched from that licensure knows or that the part does not
+-- have, is stale.
 sourcesPointedAt :: Map StorePath SourceOrigin -> Map StorePath RecordedChanges -> (Fulfilment, Fulfilment) -> OwedPart -> Either [FulfilProblem] [Source]
 sourcesPointedAt origins changes (fulfilment, user) part =
   let name = owedPartName part
+      userSaysWhere = maybe Map.empty sourcesFulfilmentOrigins (fulfilmentSources user)
    in case (owesSource part, fulfilmentSources fulfilment) of
         (False, Nothing) -> Right []
         (False, Just _) -> case fulfilmentSources user of
           Just _ -> Left [FulfilProblemSourcesUnneeded name]
           Nothing -> Right []
-        (True, Nothing) -> builtFromSources origins changes part
-        (True, Just sources) -> case sourcesFulfilmentPaths sources of
-          Just given@(_ : _) -> Right (map (pointedAt origins) given)
-          Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
-          Nothing -> case (fulfilmentSources user, owedPartSources part) of
-            (Just _, _ : _) -> Left [FulfilProblemSourcesAssumed name]
-            (Just _, []) -> Left [FulfilProblemNoSource (owedPartUse part) name]
-            (Nothing, _) -> builtFromSources origins changes part
+        (True, Nothing) -> builtFromSources origins changes part >>= pointedAt name Map.empty Map.empty
+        (True, Just sources) ->
+          let found = case sourcesFulfilmentPaths sources of
+                Just given@(_ : _) -> Right (map (foundAt origins) given)
+                Just [] -> Left [FulfilProblemNoSource (owedPartUse part) name]
+                Nothing -> case (fulfilmentSources user, owedPartSources part) of
+                  (Just _, _ : _) | Map.null userSaysWhere -> Left [FulfilProblemSourcesAssumed name]
+                  _ -> builtFromSources origins changes part
+           in found >>= pointedAt name (sourcesFulfilmentOrigins sources) userSaysWhere
+
+-- | A source of a part, by the name a licenses page gives it, with where it
+-- can be fetched from, where licensure knows.
+data SourceFound = SourceFound
+  { sourceFoundName :: !SourceName,
+    sourceFoundOrigin :: !(Maybe SourceOrigin)
+  }
+  deriving (Show, Eq)
 
 -- | What nixpkgs builds a part from, which is all of its source, because
 -- nixpkgs bootstraps itself from source, with the edits its build made
@@ -364,26 +380,51 @@ sourcesPointedAt origins changes (fulfilment, user) part =
 -- their store paths.
 -- Where a record cannot show how such an edit was made, those are not all
 -- of its source.
-builtFromSources :: Map StorePath SourceOrigin -> Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [Source]
+builtFromSources :: Map StorePath SourceOrigin -> Map StorePath RecordedChanges -> OwedPart -> Either [FulfilProblem] [SourceFound]
 builtFromSources origins changes part =
   case owedPartSources part of
     [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
     sources ->
       let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
        in if all (editsShown . snd) edited
-            then Right (map (pointedAt origins) sources ++ map (uncurry editsSource) edited)
+            then Right (map (foundAt origins) sources ++ map (uncurry editsSource) edited)
             else Left [FulfilProblemEditsUnshown (owedPartName part)]
 
 -- | A source as a licenses page names it, by the name of its store path
 -- rather than the path, so that whatever holds the page does not hold the
 -- source too, with where it can be fetched from, given where sources that
 -- are outputs of derivations, or inside them, can be, by their store paths.
-pointedAt :: Map StorePath SourceOrigin -> StoreSource -> Source
-pointedAt origins source =
-  Source
-    { sourceName = storePathSourceName (storeSourcePath source),
-      sourceOrigin = storeSourceOrigin source <|> Map.lookup (storeSourcePath source) origins
+foundAt :: Map StorePath SourceOrigin -> StoreSource -> SourceFound
+foundAt origins source =
+  SourceFound
+    { sourceFoundName = storePathSourceName (storeSourcePath source),
+      sourceFoundOrigin = storeSourceOrigin source <|> Map.lookup (storeSourcePath source) origins
     }
+
+-- | The sources of a part as a licenses page points at them, given where the
+-- fulfilment in effect for it and the user's own say those can be fetched
+-- from that licensure knows of no place to fetch from, by their names.
+-- A source that neither licensure nor the fulfilment says where to fetch from
+-- is refused, because a licenses page could only name it, and so could not
+-- offer it; and what the user says that gives no source a place it lacks is
+-- stale.
+pointedAt :: PartName -> Map SourceName SourceOrigin -> Map SourceName SourceOrigin -> [SourceFound] -> Either [FulfilProblem] [Source]
+pointedAt name saysWhere userSaysWhere found =
+  let lacking = [sourceFoundName source | source <- found, isNothing (sourceFoundOrigin source)]
+      pointed =
+        [ maybe (Left (FulfilProblemNoOrigin name (sourceFoundName source))) (Right . Source (sourceFoundName source)) (sourceFoundOrigin source <|> Map.lookup (sourceFoundName source) saysWhere)
+        | source <- found
+        ]
+      stale =
+        [ if source `elem` map sourceFoundName found
+            then FulfilProblemOriginKnown name source
+            else FulfilProblemOriginOfNoSource name source (map sourceFoundName found)
+        | source <- Map.keys userSaysWhere,
+          source `notElem` lacking
+        ]
+   in case (partitionEithers pointed, stale) of
+        (([], sources), []) -> Right sources
+        ((unpointed, _), _) -> Left (unpointed ++ stale)
 
 -- | The name of a store path, after its hash, with the path inside it, or
 -- the whole path of one outside the store.
@@ -396,11 +437,11 @@ storePathSourceName (StorePath path) =
 -- | The edits a build made without a patch, by the store path of their
 -- record, as the diff of each file it edited, which the licenses page gives
 -- outright, because no one else has them.
-editsSource :: StorePath -> RecordedChanges -> Source
+editsSource :: StorePath -> RecordedChanges -> SourceFound
 editsSource record recorded =
-  Source
-    { sourceName = storePathSourceName record,
-      sourceOrigin =
+  SourceFound
+    { sourceFoundName = storePathSourceName record,
+      sourceFoundOrigin =
         Just
           ( SourceOriginEdits
               ( Text.concat
@@ -825,6 +866,13 @@ data FulfilProblem
   | FulfilProblemExcludedMissing !PartName !Text
   | FulfilProblemSourcesAssumed !PartName
   | FulfilProblemSourcesUnneeded !PartName
+  | -- | A source a part owes, by its name, that no one says where to fetch
+    -- from.
+    FulfilProblemNoOrigin !PartName !SourceName
+  | FulfilProblemOriginKnown !PartName !SourceName
+  | -- | Where an entry says a source the part does not have can be fetched
+    -- from, by its name, and the names of those it has.
+    FulfilProblemOriginOfNoSource !PartName !SourceName ![SourceName]
   | FulfilProblemChangesUnrecorded !PartName
   | FulfilProblemNoChangesDate !PartName
   | FulfilProblemEditsUnshown !PartName
@@ -880,6 +928,12 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go."]
   FulfilProblemSourcesUnneeded name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its entry gives its sources, but it does not owe them, so they can go."]
+  FulfilProblemNoOrigin name source ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source", Text.unpack (unSourceName source), "is owed, but licensure knows of no place it can be fetched from, so a licenses page could only name it; say where it can be fetched from in its entry's sources.origins, as", concat ["\"", Text.unpack (unSourceName source), "\","], "or, for a file of nixpkgs, give the revision of nixpkgs as nixpkgsRevision."]
+  FulfilProblemOriginKnown name source ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "its entry says where its source", Text.unpack (unSourceName source), "can be fetched from, but licensure knows that already, so that can go."]
+  FulfilProblemOriginOfNoSource name source sources ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "its entry says where", Text.unpack (unSourceName source), "can be fetched from, but it has no source of that name, so that can go; its sources are:", unwords (map (Text.unpack . unSourceName) sources)]
   FulfilProblemChangesUnrecorded name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
   FulfilProblemNoChangesDate name ->

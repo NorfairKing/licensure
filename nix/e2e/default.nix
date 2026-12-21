@@ -7,6 +7,18 @@
 let
   inherit (pkgs) lib stdenv;
 
+  # A fixture as though it were fetched as fetchurl fetches a source, by a URL
+  # and the hash of its contents, so that a licenses page can point at it,
+  # as at the source of any part of others.
+  # It copies the fixture rather than fetching it, so that no check needs the
+  # network, so its hash must be that of the fixture.
+  fetchedFixtureOf = name: fixture: hash: pkgs.runCommand name
+    {
+      outputHashMode = "recursive";
+      outputHash = hash;
+      urls = [ "https://example.org/${name}.tar.gz" ];
+    } "cp -r ${fixture} $out";
+
   libstatic = stdenv.mkDerivation {
     pname = "libstatic";
     version = "1.0";
@@ -24,7 +36,7 @@ let
   libdynamic = stdenv.mkDerivation {
     pname = "libdynamic";
     version = "2.0";
-    src = ./fixtures/libdynamic;
+    src = fetchedFixtureOf "libdynamic" ./fixtures/libdynamic "sha256-44tlZAMB4z7EGTl1ud1S5PH+sTaKeKrT3pw82Bcp6FA=";
     buildPhase = ''
       $CC -shared -fPIC dynamic.c -o libdynamic.so
     '';
@@ -37,7 +49,7 @@ let
   tool = stdenv.mkDerivation {
     pname = "tool";
     version = "3.0";
-    src = ./fixtures/tool;
+    src = fetchedFixtureOf "tool" ./fixtures/tool "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
     buildPhase = ''
       $CC tool.c -o tool
     '';
@@ -94,6 +106,39 @@ let
       src = "${fetchedTreeOf "git-tree" { url = "https://example.org/tree.git"; rev = "v3.0"; leaveDotGit = false; }}/sub";
     })
   ];
+  # The tool, from a source tarball made by a derivation of its own, as
+  # Haskell packages are built from the sdist that a derivation makes of a
+  # repository, which no one else has, so no licenses page can point at it.
+  generatedTool = tool.overrideAttrs {
+    pname = "generated-tool";
+    src = "${pkgs.runCommand "generated-tool-sdist" { } ''
+      mkdir -p generated-tool-3.0 "$out"
+      cp ${./fixtures/tool}/* generated-tool-3.0
+      tar -czf "$out/generated-tool-3.0.tar.gz" generated-tool-3.0
+    ''}/generated-tool-3.0.tar.gz";
+  };
+  generatedObligations = obligationsOf {
+    packages = [ generatedTool ];
+    extraRoots = [ ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    # Nothing given loads a library under the LGPL.
+    policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+    parts.generated-tool = fixturePart;
+  };
+  # The same, through the builder, with its entry saying where its source can
+  # be fetched from, as the repository its tarball is made of.
+  generatedLicenses = pkgs.licensure.licenses {
+    acts.release = { gives = [ generatedTool ]; to = [ "recipients" ]; };
+    inherit audiences modificationDate nixpkgsRevision;
+    policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+    parts.generated-tool = fixturePart // {
+      sources = {
+        origins."generated-tool-sdist/generated-tool-3.0.tar.gz".git = { repository = "https://example.org/generated-tool.git"; revision = "v3.0"; };
+        reason = "Its tarball is made of this revision of its repository.";
+      };
+    };
+  };
+
   subpathOriginsLicenses = fulfilOf {
     obligations = obligationsOf {
       packages = subpathTools;
@@ -766,7 +811,7 @@ let
         copyrightHeld = copyrightHeldOf [ appBuiltWithGenerator shipping ];
       };
       parts = fixtureParts // lib.genAttrs [ "app" "app-splicing" "generator" ] (_: fixturePart);
-      inherit modificationDate;
+      inherit modificationDate nixpkgsRevision;
     };
 
   # An act that runs a system serving a changed program under the AGPL, which
@@ -885,6 +930,22 @@ let
       fulfilOf {
         inherit obligations;
         fulfilments.nothing-like-it.licenseFiles = [ "LICENSE" ];
+      };
+    # The tool owes its source, which is a tarball a derivation made, which
+    # no one else has, so no licenses page can point at it.
+    generated-source = fulfilOf { obligations = generatedObligations; };
+    # The entry of the tool says where its source, and a source it does not
+    # have, can be fetched from, which licensure knows of the first already.
+    stale-origins =
+      fulfilOf {
+        inherit obligations;
+        fulfilments.tool.sources = {
+          origins = {
+            tool.fetched.urls = [ "https://example.org/tool.tar.gz" ];
+            nothing-like-it.git = { repository = "https://example.org/nothing.git"; revision = "v1"; };
+          };
+          reason = "Its source is fetched from these.";
+        };
       };
     # The tool owes its source, which is what nixpkgs builds it from, so an
     # entry that only says why that is all of it can go.
@@ -1010,6 +1071,8 @@ let
     # A source that is a directory of what was fetched can be fetched where
     # that was, from that directory.
     "pointed-sources/subpaths.json" = subpathOriginsLicenses;
+    # A source no one else has can be fetched where its part's entry says.
+    "pointed-sources/declared.json" = generatedLicenses;
     # What the program a wrapper script runs loads and compiles in is found as
     # though that program were distributed, because it is shipped, and is
     # ours.

@@ -708,9 +708,9 @@ spec = do
                 { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsMirrors = Map.singleton "hackage" [SourceUrl "https://hackage.haskell.org/package/"],
-                  fulfilmentsActs = Map.singleton "release" (Map.singleton "given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/given") Nothing (within fetching)]) "It is built from this.")}),
+                  fulfilmentsActs = Map.singleton "release" (Map.singleton "given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/given") Nothing (within fetching)]) Map.empty "It is built from this.")}),
                   fulfilmentsParts = Map.empty,
-                  fulfilmentsKnown = Map.singleton "known-given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/known") Nothing (within fetching)]) "It is built from this.")}
+                  fulfilmentsKnown = Map.singleton "known-given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/known") Nothing (within fetching)]) Map.empty "It is built from this.")}
                 }
         inputs <-
           gatherFulfilInputs
@@ -741,7 +741,7 @@ spec = do
         let unreadable = tmp </> [relfile|h-unreadable.drv|]
         SB.writeFile (fromAbsFile unreadable) "Derive(["
         let source = StoreSource (StorePath "/nix/store/h-unreadable/sub") Nothing (Just (Within (StorePath (Text.pack (fromAbsFile unreadable))) "out"))
-        gatherFulfilInputs (Obligations []) emptyFulfilments {fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [source]) "It is built from this.")}} (tmp </> [reldir|sources|])
+        gatherFulfilInputs (Obligations []) emptyFulfilments {fulfilmentsParts = Map.singleton "a" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [source]) Map.empty "It is built from this.")}} (tmp </> [reldir|sources|])
           `shouldThrow` (== LicensureFailureNotADerivation (StorePath (Text.pack (fromAbsFile unreadable))))
 
     describe "tracedStorePaths" $

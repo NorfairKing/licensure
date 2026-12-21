@@ -31,7 +31,7 @@ import Licensure (ActName (..), ChangesDate, textKeysCodec)
 import Licensure.LicenseName (LicenseName)
 import Licensure.Manifest (StorePath, StoreSource)
 import Licensure.Name (Version)
-import Licensure.Source (SourceUrl)
+import Licensure.Source (SourceName (..), SourceOrigin, SourceUrl)
 import Licensure.SourcePath (SourcePath)
 import Path
 
@@ -141,7 +141,8 @@ fulfilmentCodec =
       <*> optionalField "reason" "Why" .= fulfilmentReason
 
 -- | The source of a part, where licensure has none that nixpkgs builds it
--- from, or where that is not all of it, and why this is all of it.
+-- from, or where that is not all of it, and where those of its sources that
+-- licensure knows of no place to fetch from can be fetched from, and why.
 -- Without one, what nixpkgs builds a part from is taken to be all of its
 -- source, because nixpkgs bootstraps itself from source.
 data SourcesFulfilment = SourcesFulfilment
@@ -149,6 +150,9 @@ data SourcesFulfilment = SourcesFulfilment
     -- An entry without it is still read, so that it is reported as one that
     -- can go rather than refused as unreadable.
     sourcesFulfilmentPaths :: !(Maybe [StoreSource]),
+    -- | Where each of its sources can be fetched from, by the name a licenses
+    -- page gives it, for those licensure knows of no place to fetch from.
+    sourcesFulfilmentOrigins :: !(Map SourceName SourceOrigin),
     sourcesFulfilmentReason :: !Text
   }
   deriving (Show, Eq, Generic)
@@ -165,6 +169,7 @@ sourcesFulfilmentCodec =
   object "SourcesFulfilment" $
     SourcesFulfilment
       <$> optionalField "paths" "Its source, where licensure has none that nixpkgs builds it from, or that is not all of it" .= sourcesFulfilmentPaths
+      <*> optionalFieldWithOmittedDefaultWith "origins" (textKeysCodec SourceName unSourceName codec) mempty "Where each of its sources that licensure knows of no place to fetch from can be fetched from, by its name" .= sourcesFulfilmentOrigins
       <*> requiredField "reason" "Why that is all of it" .= sourcesFulfilmentReason
 
 -- | Where the notice of code of another project is: whole files inside the

@@ -19,6 +19,9 @@ a: its source holds the license file COPYING which its entry neither chooses nor
 a: its entry excludes the license file COPYING which the root of its source does not hold any more, so that can go.
 a: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go.
 a: its entry gives its sources, but it does not owe them, so they can go.
+a: its source a-sdist/a-1.tar.gz is owed, but licensure knows of no place it can be fetched from, so a licenses page could only name it; say where it can be fetched from in its entry's sources.origins, as "a-sdist/a-1.tar.gz", or, for a file of nixpkgs, give the revision of nixpkgs as nixpkgsRevision.
+a: its entry says where its source a-1.tar.gz can be fetched from, but licensure knows that already, so that can go.
+a: its entry says where b-1.tar.gz can be fetched from, but it has no source of that name, so that can go; its sources are: a-1.tar.gz a.patch
 a: its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said.
 a: its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate.
 a: its source is owed, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and those edits are not all of it; give its sources in its entry's sources.paths.

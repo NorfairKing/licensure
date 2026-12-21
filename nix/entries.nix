@@ -22,6 +22,39 @@ let
 
   noticeKeys = [ "noticeFiles" "licenseFiles" "spdxTexts" "texts" "inPartLicenseFiles" ];
 
+  # [check:ref FulfilmentsFormat] Where a source can be fetched from, as an
+  # entry says it, in the form a licenses page gives it, with every key
+  # checked, and those a page cannot do without required.
+  # Edits are not among its kinds, because only licensure records those.
+  originOf = where: origin:
+    let
+      keys = {
+        fetched = { required = [ "urls" ]; optional = [ "hash" "subpath" ]; };
+        git = { required = [ "repository" "revision" ]; optional = [ "hash" "subpath" ]; };
+        nixpkgs = { required = [ "revision" "path" ]; optional = [ ]; };
+      };
+      checked = only where (builtins.attrNames keys) origin;
+      kinds = builtins.attrNames checked;
+      kind = builtins.head kinds;
+      said = only "${where}.${kind}" (keys.${kind}.required ++ keys.${kind}.optional) checked.${kind};
+      unsaid = builtins.filter (key: !(said ? ${key})) keys.${kind}.required;
+    in
+    if builtins.length kinds != 1
+    then throw "licensure: ${where}: say where it can be fetched from as one of fetched, git or nixpkgs"
+    else if unsaid != [ ]
+    then throw "licensure: ${where}.${kind}: say its ${builtins.concatStringsSep " and " unsaid}"
+    else { ${kind} = said; };
+
+  # The sources an entry gives, with where each it names can be fetched from
+  # checked.
+  sourcesOf = where: sources:
+    let
+      checked = only where [ "paths" "origins" "reason" ] sources;
+    in
+    checked // optionalAttrs (checked ? origins) {
+      origins = builtins.mapAttrs (name: originOf "${where}.origins.\"${name}\"") checked.origins;
+    };
+
   # A part's entry, as each stage reads it, by where it is written.
   entryOf = within: name: entry:
     let
@@ -73,7 +106,7 @@ let
         // optionalAttrs (notice ? excludedFiles) { excludedLicenseFiles = notice.excludedFiles; }
         // optionalAttrs (notice ? text) { inherit (notice) text; }
         // optionalAttrs (notice ? reason) { inherit (notice) reason; }
-        // optionalAttrs (checked ? sources) { sources = only "${where}.sources" [ "paths" "reason" ] checked.sources; }
+        // optionalAttrs (checked ? sources) { sources = sourcesOf "${where}.sources" checked.sources; }
         // optionalAttrs (notices != { }) { vendored = notices; };
     in
     {

@@ -1,5 +1,4 @@
 Error in $.shipped[0].sources[0].origin: 
-  Previous branch failure: Error in $: expected Null, but encountered Object
 Both branches of a disjoint union failed: 
 Left:   Error in $.fetched.urls: Expected a nonempty list, but got an empty list.
 Right:  Error in $: Both branches of a disjoint union failed: 

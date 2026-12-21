@@ -28,8 +28,17 @@ import Test.Syd.Validity (forAllValid)
 
 spec :: Spec
 spec = do
+  -- Where a source of the given name can be fetched from, as a test needs one.
+  let fetchedFrom :: Text -> SourceOrigin
+      fetchedFrom name =
+        SourceOriginFetched
+          Fetched
+            { fetchedUrls = SourceUrl (Text.concat ["https://example.org/", name]) :| [],
+              fetchedHash = Nothing,
+              fetchedSubpath = Nothing
+            }
   -- A part that owes the one audience the given obligations, with a source
-  -- named for it.
+  -- named for it, fetched from where it is named for.
   let owing :: Text -> Section -> [LicenseName] -> [Obligation] -> OwedPart
       owing name use licenses obligations =
         OwedPart
@@ -46,7 +55,7 @@ spec = do
             owedPartLicenses = licenses,
             owedPartChosenFrom = Nothing,
             owedPartSource = Just (StorePath (Text.concat ["/src/", name])),
-            owedPartSources = [StoreSource (StorePath (Text.concat ["/nix/store/h-", name])) Nothing Nothing],
+            owedPartSources = [StoreSource (StorePath (Text.concat ["/nix/store/h-", name])) (Just (fetchedFrom name)) Nothing],
             owedPartOwedTo = case obligations of
               [] -> Map.empty
               _ : _ -> Map.singleton "recipients" obligations,
@@ -195,7 +204,7 @@ spec = do
             { sourceFilesAtRoot = Map.fromList rootFiles,
               sourceFilesNamed = Map.fromList namedFiles
             }
-    let assumed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")}
+    let assumed = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing Map.empty "Its src is all of it.")}
     let noLicenses = Licenses [] [] [] [] []
 
     it "takes the license files named for the licenses a part is used under, where its licenses left a choice, without those named for other choices" $
@@ -362,12 +371,12 @@ spec = do
                 "a"
                 emptyFulfilment
                   { fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE"),
-                    fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-a-full") Nothing Nothing]) "Its src leaves out its tests.")
+                    fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-a-full") (Just (fetchedFrom "a-full")) Nothing]) Map.empty "Its src leaves out its tests.")
                   },
             fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameGPL3Only] (Just "b") [] [Source "a-full" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameGPL3Only] (Just "b") [] [Source "a-full" (fetchedFrom "a-full")] Nothing]}
 
     it "says nothing of an entry in parts of a part that says nothing of how what it owes is met, where the own entry of every act that lists the part says that" $
       fulfil
@@ -382,7 +391,7 @@ spec = do
     it "names the act whose own entry gives the sources of a part that does not owe them" $
       fulfil
         (Obligations [(owing "x" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["a"]}])
-        emptyFulfilments {fulfilmentsActs = Map.singleton "a" (Map.singleton "x" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-x") Nothing Nothing]) "Its src is all of it.")})}
+        emptyFulfilments {fulfilmentsActs = Map.singleton "a" (Map.singleton "x" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-x") Nothing Nothing]) Map.empty "Its src is all of it.")})}
         noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/x") (source [("LICENSE", "x")] [])}
         `shouldBe` Left [FulfilProblemInActParts "a" (FulfilProblemSourcesUnneeded "x")]
 
@@ -457,14 +466,14 @@ spec = do
         (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" [ObligationSourced SourcedSource])]}])
         emptyFulfilments
         noInputs
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "g" [LicenseNameGPL3Only] Nothing] [Source "a" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameCC0] Nothing [VendoredPart "g" [LicenseNameGPL3Only] Nothing] [Source "a" (fetchedFrom "a")] Nothing]}
 
     it "ships what nixpkgs builds a part that owes its source from as its source, without an entry saying that is all of it" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]])
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("LICENSE", "a license")] [])}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] [Source "a" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] [Source "a" (fetchedFrom "a")] Nothing]}
 
     it "lists every part that owes something, in the section of its use, by name and version, and leaves out the rest" $
       fulfil
@@ -499,11 +508,11 @@ spec = do
         `shouldBe` Right
           Licenses
             { licensesStatic = [Part "a" "1" [LicenseNameMIT] (Just "a license") [] [] Nothing],
-              licensesDynamic = [Part "l" "1" [LicenseNameLGPL21Only] (Just "l license") [] [Source "l" Nothing] Nothing],
+              licensesDynamic = [Part "l" "1" [LicenseNameLGPL21Only] (Just "l license") [] [Source "l" (fetchedFrom "l")] Nothing],
               licensesShipped =
-                [ Part "s" "1" [LicenseNameGPL3Only] (Just "s license") [] [Source "s" Nothing] Nothing,
-                  Part "s" "2" [LicenseNameGPL3Only] (Just "s license") [] [Source "s" Nothing] Nothing,
-                  Part "source-only" "1" [LicenseNameCC0] Nothing [] [Source "source-only" Nothing] Nothing
+                [ Part "s" "1" [LicenseNameGPL3Only] (Just "s license") [] [Source "s" (fetchedFrom "s")] Nothing,
+                  Part "s" "2" [LicenseNameGPL3Only] (Just "s license") [] [Source "s" (fetchedFrom "s")] Nothing,
+                  Part "source-only" "1" [LicenseNameCC0] Nothing [] [Source "source-only" (fetchedFrom "source-only")] Nothing
                 ],
               licensesEmbedded = [Part "e" "1" [LicenseNameMIT] (Just "e license") [] [] Nothing],
               licensesServed = [Part "w" "1" [LicenseNameMIT] (Just "w license") [] [] Nothing]
@@ -712,13 +721,13 @@ spec = do
                     emptyFulfilment
                       { fulfilmentLicenseFiles = Just ["COPYING"],
                         fulfilmentExcludedLicenseFiles = ["LICENSE"],
-                        fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-s-src") Nothing Nothing]) "nixpkgs names none.")
+                        fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-s-src") (Just (fetchedFrom "s-src")) Nothing]) Map.empty "nixpkgs names none.")
                       }
                   )
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "s" "1" [LicenseNameGPL3Only] (Just "two") [] [Source "s-src" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "s" "1" [LicenseNameGPL3Only] (Just "two") [] [Source "s-src" (fetchedFrom "s-src")] Nothing]}
 
     it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
       fulfil
@@ -769,7 +778,7 @@ spec = do
       fulfil
         (Obligations [owing "u" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource]])
         emptyFulfilments
-          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-u-src") Nothing Nothing]) "nixpkgs names none.")})],
+          { fulfilmentsParts = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-u-src") (Just (fetchedFrom "u-src")) Nothing]) Map.empty "nixpkgs names none.")})],
             fulfilmentsKnown =
               Map.fromList
                 [ ( "u",
@@ -781,7 +790,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] [Source "u-src" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] [Source "u-src" (fetchedFrom "u-src")] Nothing]}
 
     it "keeps what licensure knows of the source of a part where the user's fulfilment of it says only where its notice is" $
       fulfil
@@ -796,10 +805,10 @@ spec = do
                       }
                   )
                 ],
-            fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")})]
+            fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing Map.empty "Its src is all of it.")})]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] [Source "u" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" "1" [LicenseNameMIT] (Just "u two") [] [Source "u" (fetchedFrom "u")] Nothing]}
 
     it "lists a part that owes any audience its notice, or only its source to those who use it over a network, whoever that audience is" $
       forAllValid $ \audience ->
@@ -814,7 +823,7 @@ spec = do
           `shouldBe` Right
             noLicenses
               { licensesStatic = [Part "notice" "1" [LicenseNameMIT] (Just "a license") [] [] Nothing],
-                licensesShipped = [Part "network-source" "1" [LicenseNameAGPL3Only] Nothing [] [Source "network-source" Nothing] Nothing]
+                licensesShipped = [Part "network-source" "1" [LicenseNameAGPL3Only] Nothing [] [Source "network-source" (fetchedFrom "network-source")] Nothing]
               }
 
     it "leaves off a part that owes only what no licenses page shows" $
@@ -839,7 +848,7 @@ spec = do
                       { fulfilmentLicenseFiles = Just ["COPYING", "LICENSE"],
                         fulfilmentExcludedLicenseFiles = ["gone"],
                         fulfilmentVendored = Map.fromList [("gone", emptyVendoredFulfilment)],
-                        fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")
+                        fulfilmentSources = Just (SourcesFulfilment Nothing Map.empty "Its src is all of it.")
                       }
                   ),
                   ("absent", emptyFulfilment),
@@ -850,7 +859,7 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic = [Part "one" "1" [LicenseNameMIT] (Just "the license") [] [] Nothing],
-              licensesShipped = [Part "owing" "1" [LicenseNameGPL3Only] Nothing [] [Source "owing" Nothing] Nothing]
+              licensesShipped = [Part "owing" "1" [LicenseNameGPL3Only] Nothing [] [Source "owing" (fetchedFrom "owing")] Nothing]
             }
 
     it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
@@ -907,9 +916,9 @@ spec = do
     it "takes the paths of the sources licensure knows a part to have, where the user gives none" $
       fulfil
         (Obligations [owing "k" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]])
-        emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-k-src") Nothing Nothing]) "nixpkgs names none.")}}
+        emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-k-src") (Just (fetchedFrom "k-src")) Nothing]) Map.empty "nixpkgs names none.")}}
         noInputs
-        `shouldBe` Right noLicenses {licensesShipped = [Part "k" "1" [LicenseNameGPL3Only] Nothing [] [Source "k-src" Nothing] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "k" "1" [LicenseNameGPL3Only] Nothing [] [Source "k-src" (fetchedFrom "k-src")] Nothing]}
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
@@ -919,6 +928,7 @@ spec = do
               owing "given-nosource" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
               owing "given-nosource-loaded" SectionDynamic [LicenseNameLGPL21Only] [ObligationSourced SourcedSource],
               owing "assumed" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource],
+              (owing "unfetched" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]) {owedPartSources = [StoreSource (StorePath "/nix/store/h-unfetched") Nothing Nothing]},
               owing "unowed-sources" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice],
               (owing "ambiguous" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVendored = [OwedVendored "q" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])]},
               owing "missing-text" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice],
@@ -936,8 +946,8 @@ spec = do
                 [ ("nosource", assumed),
                   ("shipped-nosource", assumed),
                   ("assumed", assumed),
-                  ("given-nosource", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
-                  ("given-nosource-loaded", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) "None of it is needed.")}),
+                  ("given-nosource", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) Map.empty "None of it is needed.")}),
+                  ("given-nosource-loaded", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just []) Map.empty "None of it is needed.")}),
                   ("unowed-sources", assumed),
                   ("ambiguous", emptyFulfilment {fulfilmentVendored = Map.fromList [("q", emptyVendoredFulfilment {vendoredFulfilmentInPartLicenseFiles = VendoredNoticeInPartLicenseFiles})]}),
                   ("missing-text", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-gone")}),
@@ -977,6 +987,7 @@ spec = do
             FulfilProblemNoSource SectionShipped "given-nosource",
             FulfilProblemNoSource SectionDynamic "given-nosource-loaded",
             FulfilProblemSourcesAssumed "assumed",
+            FulfilProblemNoOrigin "unfetched" "unfetched",
             FulfilProblemSourcesUnneeded "unowed-sources",
             FulfilProblemAmbiguous "ambiguous" ["COPYING", "LICENSE"],
             FulfilProblemTextMissing "missing-text" (StorePath "/nix/store/h-gone"),
@@ -1198,8 +1209,19 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic = [Part "diffed" "1" [LicenseNameArtistic2] (Just "artistic") [] [] (Just (Changes Nothing Nothing (Just "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n") Nothing))],
-              licensesShipped = [Part "sourced" "1" [LicenseNameMPL2] Nothing [] [Source "sourced" Nothing, Source "/r/sourced" (Just (SourceOriginEdits "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n"))] Nothing]
+              licensesShipped = [Part "sourced" "1" [LicenseNameMPL2] Nothing [] [Source "sourced" (fetchedFrom "sourced"), Source "/r/sourced" (SourceOriginEdits "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n")] Nothing]
             }
+
+    it "lists a source inside the output of a derivation as where that derivation fetched it, and refuses one that no one says where to fetch from" $
+      fulfil
+        ( Obligations
+            [ (owing "inside" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]) {owedPartSources = [StoreSource (StorePath "/nix/store/h-tree/inside") Nothing Nothing]},
+              (owing "nowhere" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]) {owedPartSources = [StoreSource (StorePath "/nix/store/h-built/nowhere") Nothing Nothing]}
+            ]
+        )
+        emptyFulfilments
+        noInputs {fulfilInputsOrigins = Map.fromList [(StorePath "/nix/store/h-tree/inside", fetchedFrom "tree")]}
+        `shouldBe` Left [FulfilProblemNoOrigin "nowhere" "built/nowhere"]
 
     it "lists, with the sources of a part whose source is owed, the records of the changes its build makes to it without a patch, which hold them, and refuses one whose record cannot show them, unless its entry gives its sources" $ do
       let record :: Text -> Maybe [ChangedPath] -> ContentsChange -> [ByteString] -> (StorePath, RecordedChanges)
@@ -1227,7 +1249,7 @@ spec = do
             )
       let changedPart :: Text -> [Text] -> OwedPart
           changedPart name records = (owing name SectionShipped [LicenseNameMPL2] [ObligationSourced SourcedSource]) {owedPartChanges = map StorePath records}
-      let given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/given/all") Nothing Nothing]) "This is all of it.")}
+      let given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/given/all") (Just (fetchedFrom "all")) Nothing]) Map.empty "This is all of it.")}
       let inputs =
             noInputs
               { fulfilInputsChanges =
@@ -1247,10 +1269,10 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesShipped =
-                [ Part "binary-patched" "1" [LicenseNameMPL2] Nothing [] [Source "binary-patched" Nothing, Source "/r/binary-patched" (Just (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n"))] Nothing,
-                  Part "edited" "1" [LicenseNameMPL2] Nothing [] [Source "edited" Nothing, Source "/r/edited" (Just (SourceOriginEdits "--- a/b.cabal\n+++ b/b.cabal\n"))] Nothing,
-                  Part "patched" "1" [LicenseNameMPL2] Nothing [] [Source "patched" Nothing] Nothing,
-                  Part "unknown" "1" [LicenseNameMPL2] Nothing [] [Source "unknown" Nothing, Source "/r/unknown" (Just (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n--- a/b.cabal\n+++ b/b.cabal\n"))] Nothing
+                [ Part "binary-patched" "1" [LicenseNameMPL2] Nothing [] [Source "binary-patched" (fetchedFrom "binary-patched"), Source "/r/binary-patched" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n")] Nothing,
+                  Part "edited" "1" [LicenseNameMPL2] Nothing [] [Source "edited" (fetchedFrom "edited"), Source "/r/edited" (SourceOriginEdits "--- a/b.cabal\n+++ b/b.cabal\n")] Nothing,
+                  Part "patched" "1" [LicenseNameMPL2] Nothing [] [Source "patched" (fetchedFrom "patched")] Nothing,
+                  Part "unknown" "1" [LicenseNameMPL2] Nothing [] [Source "unknown" (fetchedFrom "unknown"), Source "/r/unknown" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n--- a/b.cabal\n+++ b/b.cabal\n")] Nothing
                 ]
             }
       fulfil
@@ -1344,7 +1366,9 @@ spec = do
 
   describe "sourcesPointedAt" $ do
     let sources :: Maybe [StoreSource] -> Fulfilment
-        sources given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment given "Its src is all of it.")}
+        sources given = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment given Map.empty "Its src is all of it.")}
+    let saying :: Maybe [StoreSource] -> [(SourceName, SourceOrigin)] -> Fulfilment
+        saying given origins = emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment given (Map.fromList origins) "Its sources are fetched from these.")}
     let fetched =
           SourceOriginFetched
             Fetched
@@ -1357,15 +1381,16 @@ spec = do
     it "gives no sources for a part that owes none, and reports the user's entry that gives them as stale" $
       [ sourcesPointedAt Map.empty Map.empty (emptyFulfilment, emptyFulfilment) owingNone,
         sourcesPointedAt Map.empty Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s") Nothing Nothing]), emptyFulfilment) owingNone,
-        sourcesPointedAt Map.empty Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s") Nothing Nothing]), sources (Just [StoreSource (StorePath "/nix/store/h-s") Nothing Nothing])) owingNone
+        sourcesPointedAt Map.empty Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s") Nothing Nothing]), sources (Just [StoreSource (StorePath "/nix/store/h-s") Nothing Nothing])) owingNone,
+        sourcesPointedAt Map.empty Map.empty (saying Nothing [("a", fetched)], saying Nothing [("a", fetched)]) owingNone
       ]
-        `shouldBe` [Right [], Right [], Left [FulfilProblemSourcesUnneeded "a"]]
+        `shouldBe` [Right [], Right [], Left [FulfilProblemSourcesUnneeded "a"], Left [FulfilProblemSourcesUnneeded "a"]]
 
     it "points at where the sources a fulfilment gives can be fetched, by their names rather than their store paths, and refuses one that gives none" $
-      [ sourcesPointedAt Map.empty Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s-1.tar.gz") (Just fetched) Nothing, StoreSource (StorePath "/nix/store/h-mine") Nothing Nothing]), emptyFulfilment) owingSource,
+      [ sourcesPointedAt Map.empty Map.empty (sources (Just [StoreSource (StorePath "/nix/store/h-s-1.tar.gz") (Just fetched) Nothing, StoreSource (StorePath "/nix/store/h-mine") (Just (fetchedFrom "mine")) Nothing]), emptyFulfilment) owingSource,
         sourcesPointedAt Map.empty Map.empty (sources (Just []), sources (Just [])) owingSource
       ]
-        `shouldBe` [ Right [Source "s-1.tar.gz" (Just fetched), Source "mine" Nothing],
+        `shouldBe` [ Right [Source "s-1.tar.gz" fetched, Source "mine" (fetchedFrom "mine")],
                      Left [FulfilProblemNoSource SectionShipped "a"]
                    ]
 
@@ -1376,11 +1401,41 @@ spec = do
             sourcesPointedAt Map.empty Map.empty (sources Nothing, sources Nothing) owingFetched,
             sourcesPointedAt Map.empty Map.empty (sources Nothing, sources Nothing) owingSource {owedPartSources = []}
           ]
-            `shouldBe` [ Right [Source "a-1.tar.gz" (Just fetched)],
-                         Right [Source "a-1.tar.gz" (Just fetched)],
+            `shouldBe` [ Right [Source "a-1.tar.gz" fetched],
+                         Right [Source "a-1.tar.gz" fetched],
                          Left [FulfilProblemSourcesAssumed "a"],
                          Left [FulfilProblemNoSource SectionShipped "a"]
                        ]
+
+    it "points at a source inside the output of a derivation where that derivation's .drv file says it can be fetched, by its store path, whether nixpkgs builds the part from it or a fulfilment gives it" $
+      let inTree = [StoreSource (StorePath "/nix/store/h-tree/a") Nothing Nothing]
+          origins = Map.singleton (StorePath "/nix/store/h-tree/a") fetched
+       in [ sourcesPointedAt origins Map.empty (emptyFulfilment, emptyFulfilment) owingSource {owedPartSources = inTree},
+            sourcesPointedAt origins Map.empty (sources (Just inTree), emptyFulfilment) owingSource,
+            sourcesPointedAt origins Map.empty (saying Nothing [("b", fetched)], emptyFulfilment) owingSource {owedPartSources = inTree}
+          ]
+            `shouldBe` [Right [Source "tree/a" fetched], Right [Source "tree/a" fetched], Right [Source "tree/a" fetched]]
+
+    it "refuses each source that no one says where to fetch from, but points at one where an entry of the user's or licensure's says, by its name" $
+      let owingUnfetched = owingSource {owedPartSources = [StoreSource (StorePath "/nix/store/h-a-sdist/a-1.tar.gz") Nothing Nothing, StoreSource (StorePath "/nix/store/h-a.patch") Nothing Nothing]}
+       in [ sourcesPointedAt Map.empty Map.empty (emptyFulfilment, emptyFulfilment) owingUnfetched,
+            sourcesPointedAt Map.empty Map.empty (saying Nothing [("a-sdist/a-1.tar.gz", fetched)], saying Nothing [("a-sdist/a-1.tar.gz", fetched)]) owingUnfetched,
+            sourcesPointedAt Map.empty Map.empty (saying Nothing [("a-sdist/a-1.tar.gz", fetched), ("a.patch", fetchedFrom "a.patch")], emptyFulfilment) owingUnfetched,
+            sourcesPointedAt Map.empty Map.empty (saying (Just [StoreSource (StorePath "/given/mine") Nothing Nothing]) [("/given/mine", fetched)], saying (Just [StoreSource (StorePath "/given/mine") Nothing Nothing]) [("/given/mine", fetched)]) owingUnfetched
+          ]
+            `shouldBe` [ Left [FulfilProblemNoOrigin "a" "a-sdist/a-1.tar.gz", FulfilProblemNoOrigin "a" "a.patch"],
+                         Left [FulfilProblemNoOrigin "a" "a.patch"],
+                         Right [Source "a-sdist/a-1.tar.gz" fetched, Source "a.patch" (fetchedFrom "a.patch")],
+                         Right [Source "/given/mine" fetched]
+                       ]
+
+    it "reports where an entry of the user's says a source can be fetched from that licensure knows, or that the part does not have, as stale, but not where licensure's own entry does" $
+      [ sourcesPointedAt Map.empty Map.empty (saying Nothing [("a", fetched), ("b", fetched)], saying Nothing [("a", fetched), ("b", fetched)]) owingSource,
+        sourcesPointedAt Map.empty Map.empty (saying Nothing [("a", fetched), ("b", fetched)], emptyFulfilment) owingSource
+      ]
+        `shouldBe` [ Left [FulfilProblemOriginKnown "a" "a", FulfilProblemOriginOfNoSource "a" "b" ["a"]],
+                     Right [Source "a" (fetchedFrom "a")]
+                   ]
 
     it "gives what nixpkgs builds a part from with the edits its build made without a patch, where licensure knows that is all of it" $
       let edited =
@@ -1400,7 +1455,7 @@ spec = do
                 recordedChangesDiffs = ["diff"]
               }
        in sourcesPointedAt Map.empty (Map.singleton (StorePath "/nix/store/h-a-changes") edited) (sources Nothing, emptyFulfilment) owingSource {owedPartChanges = [StorePath "/nix/store/h-a-changes"]}
-            `shouldBe` Right [Source "a" Nothing, Source "a-changes" (Just (SourceOriginEdits "diff"))]
+            `shouldBe` Right [Source "a" (fetchedFrom "a"), Source "a-changes" (SourceOriginEdits "diff")]
 
   describe "builtFromSources" $ do
     let recorded :: ContentsChange -> Maybe [ChangedPath] -> RecordedChanges
@@ -1426,11 +1481,13 @@ spec = do
         builtFromSources
           Map.empty
           (Map.fromList [(StorePath "/nix/store/h-edited", recorded ContentsChangeDiffed Nothing), (StorePath "/nix/store/h-patched", recorded ContentsChangeDiffed (Just []))])
-          (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited", StorePath "/nix/store/h-patched", StorePath "/nix/store/h-unread"]}
+          (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited", StorePath "/nix/store/h-patched", StorePath "/nix/store/h-unread"]},
+        builtFromSources Map.empty Map.empty (owing "a" SectionShipped [] []) {owedPartSources = [StoreSource (StorePath "/nix/store/h-mine") Nothing Nothing]}
       ]
-        `shouldBe` [ Right [Source "a" Nothing],
+        `shouldBe` [ Right [SourceFound "a" (Just (fetchedFrom "a"))],
                      Left [FulfilProblemNoSource SectionDynamic "a"],
-                     Right [Source "a" Nothing, Source "edited" (Just (SourceOriginEdits "diff"))]
+                     Right [SourceFound "a" (Just (fetchedFrom "a")), SourceFound "edited" (Just (SourceOriginEdits "diff"))],
+                     Right [SourceFound "mine" Nothing]
                    ]
 
     it "gives as the edits of a record the diffs of only the files the build edited, each in turn" $
@@ -1450,11 +1507,25 @@ spec = do
                 recordedChangesDiffs = ["a diff\n", "b diff\n", "c diff\n"]
               }
        in builtFromSources Map.empty (Map.singleton (StorePath "/nix/store/h-edited") record) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}
-            `shouldBe` Right [Source "a" Nothing, Source "edited" (Just (SourceOriginEdits "a diff\nc diff\n"))]
+            `shouldBe` Right [SourceFound "a" (Just (fetchedFrom "a")), SourceFound "edited" (Just (SourceOriginEdits "a diff\nc diff\n"))]
 
     it "refuses a part whose build made a change without a patch that its record cannot show" $
       builtFromSources Map.empty (Map.singleton (StorePath "/nix/store/h-edited") (recorded ContentsChangeIncomparable (Just ["a.c"]))) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}
         `shouldBe` Left [FulfilProblemEditsUnshown "a"]
+
+  describe "pointedAt" $
+    it "points at each source where licensure knows it can be fetched from, or else where the fulfilment in effect says, refusing those neither says, and reports what the user says that gives no source a place as stale" $
+      let found = [SourceFound "known" (Just (fetchedFrom "known")), SourceFound "said" Nothing, SourceFound "unsaid" Nothing]
+       in [ pointedAt "a" (Map.fromList [("said", fetchedFrom "said")]) Map.empty (take 2 found),
+            pointedAt "a" (Map.fromList [("said", fetchedFrom "said"), ("known", fetchedFrom "elsewhere")]) Map.empty (take 2 found),
+            pointedAt "a" Map.empty Map.empty found,
+            pointedAt "a" (Map.fromList [("said", fetchedFrom "said")]) (Map.fromList [("said", fetchedFrom "said"), ("known", fetchedFrom "elsewhere"), ("none", fetchedFrom "none")]) found
+          ]
+            `shouldBe` [ Right [Source "known" (fetchedFrom "known"), Source "said" (fetchedFrom "said")],
+                         Right [Source "known" (fetchedFrom "known"), Source "said" (fetchedFrom "said")],
+                         Left [FulfilProblemNoOrigin "a" "said", FulfilProblemNoOrigin "a" "unsaid"],
+                         Left [FulfilProblemNoOrigin "a" "unsaid", FulfilProblemOriginKnown "a" "known", FulfilProblemOriginOfNoSource "a" "none" ["known", "said", "unsaid"]]
+                       ]
 
   describe "storePathSourceName" $
     it "names a source by its store path after the hash, with the path inside it, or by its whole path outside the store" $
@@ -1520,7 +1591,7 @@ spec = do
       let saying :: [Fulfilment]
           saying =
             [ emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-LICENSE")},
-              emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing "Its src is all of it.")},
+              emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing Map.empty "Its src is all of it.")},
               emptyFulfilment {fulfilmentVendored = Map.singleton "v" emptyVendoredFulfilment}
             ]
        in [fulfilmentSaysInstead over under | under <- saying, over <- [emptyFulfilment, under]]
@@ -1558,6 +1629,9 @@ spec = do
               FulfilProblemExcludedMissing "a" "COPYING",
               FulfilProblemSourcesAssumed "a",
               FulfilProblemSourcesUnneeded "a",
+              FulfilProblemNoOrigin "a" "a-sdist/a-1.tar.gz",
+              FulfilProblemOriginKnown "a" "a-1.tar.gz",
+              FulfilProblemOriginOfNoSource "a" "b-1.tar.gz" ["a-1.tar.gz", "a.patch"],
               FulfilProblemChangesUnrecorded "a",
               FulfilProblemNoChangesDate "a",
               FulfilProblemEditsUnshown "a",

@@ -1,0 +1,11 @@
+Error in $.shipped[0].sources[0].origin: 
+Both branches of a disjoint union failed: 
+Left:   Error in $: key "fetched" not found
+Right:  Error in $: Both branches of a disjoint union failed: 
+Left:   Error in $.git.subpath:   Previous branch failure: Error in $: expected Null, but encountered String
+A path inside a source cannot go up out of it with ..: ../b
+Right:  Error in $: Both branches of a disjoint union failed: 
+Left:   Error in $: key "nixpkgs" not found
+Right:  Error in $: key "edits" not found
+
+

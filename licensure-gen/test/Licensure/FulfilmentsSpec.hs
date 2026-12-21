@@ -45,7 +45,7 @@ spec = do
                     ("bulma", emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-bulma-LICENSE")}),
                     ( "libfoo",
                       emptyFulfilment
-                        { fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-libfoo-src") Nothing Nothing, StoreSource (StorePath "/nix/store/h-libfoo-1.tar.gz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libfoo-1.tar.gz" :| []) Nothing Nothing))) Nothing]) "nixpkgs names none."),
+                        { fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-libfoo-src") Nothing Nothing, StoreSource (StorePath "/nix/store/h-libfoo-1.tar.gz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libfoo-1.tar.gz" :| []) Nothing Nothing))) Nothing]) (Map.singleton "libfoo-src" (SourceOriginGit (GitCheckout (SourceUrl "https://example.org/libfoo.git") (Revision "v1") Nothing Nothing))) "nixpkgs names none."),
                           fulfilmentExcludedLicenseFiles = ["COPYING"],
                           fulfilmentReason = Just "nixpkgs names none."
                         }

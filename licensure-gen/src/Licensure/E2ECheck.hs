@@ -75,7 +75,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                          partLicenses = [LicenseNameGPL3Only],
                          partText = Just "tool is free software under the GPL 3.\n",
                          partVendored = [],
-                         partSources = [Source "tool" Nothing],
+                         partSources = [Source "tool" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/tool.tar.gz" :| []) (Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=")) Nothing))],
                          partChanges = Nothing
                        }
                    ]
@@ -117,29 +117,25 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
         `shouldBe` [ [ Source
                          { sourceName = "fetched-tool-source",
                            sourceOrigin =
-                             Just
-                               ( SourceOriginFetched
-                                   Fetched
-                                     { fetchedUrls =
-                                         SourceUrl "https://example.org/fetched-tool-3.0.tar.gz"
-                                           :| [ SourceUrl "https://hackage.haskell.org/package/fetched-tool-3.0/fetched-tool-3.0.tar.gz",
-                                                SourceUrl "mirror://nowhere/fetched-tool-3.0.tar.gz"
-                                              ],
-                                       fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0="),
-                                       fetchedSubpath = Nothing
-                                     }
-                               )
+                             SourceOriginFetched
+                               Fetched
+                                 { fetchedUrls =
+                                     SourceUrl "https://example.org/fetched-tool-3.0.tar.gz"
+                                       :| [ SourceUrl "https://hackage.haskell.org/package/fetched-tool-3.0/fetched-tool-3.0.tar.gz",
+                                            SourceUrl "mirror://nowhere/fetched-tool-3.0.tar.gz"
+                                          ],
+                                   fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0="),
+                                   fetchedSubpath = Nothing
+                                 }
                          },
                        Source
                          { sourceName = "COPYING",
                            sourceOrigin =
-                             Just
-                               ( SourceOriginNixpkgs
-                                   NixpkgsFile
-                                     { nixpkgsFileRevision = nixpkgsRevision,
-                                       nixpkgsFilePath = "COPYING"
-                                     }
-                               )
+                             SourceOriginNixpkgs
+                               NixpkgsFile
+                                 { nixpkgsFileRevision = nixpkgsRevision,
+                                   nixpkgsFilePath = "COPYING"
+                                 }
                          }
                      ]
                    ]
@@ -151,14 +147,12 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        [ Source
                            { sourceName = "fetched-tree/sub",
                              sourceOrigin =
-                               Just
-                                 ( SourceOriginFetched
-                                     Fetched
-                                       { fetchedUrls = SourceUrl "https://example.org/fetched-tree-3.0.tar.gz" :| [],
-                                         fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
-                                         fetchedSubpath = Just (SourcePath "sub")
-                                       }
-                                 )
+                               SourceOriginFetched
+                                 Fetched
+                                   { fetchedUrls = SourceUrl "https://example.org/fetched-tree-3.0.tar.gz" :| [],
+                                     fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
+                                     fetchedSubpath = Just (SourcePath "sub")
+                                   }
                            }
                        ]
                      ),
@@ -166,18 +160,33 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        [ Source
                            { sourceName = "git-tree/sub",
                              sourceOrigin =
-                               Just
-                                 ( SourceOriginGit
-                                     GitCheckout
-                                       { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
-                                         gitCheckoutRevision = Revision "v3.0",
-                                         gitCheckoutHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
-                                         gitCheckoutSubpath = Just (SourcePath "sub")
-                                       }
-                                 )
+                               SourceOriginGit
+                                 GitCheckout
+                                   { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                                     gitCheckoutRevision = Revision "v3.0",
+                                     gitCheckoutHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
+                                     gitCheckoutSubpath = Just (SourcePath "sub")
+                                   }
                            }
                        ]
                      )
+                   ]
+
+    it "points at a source that no one else has where its part's entry says it can be fetched from" $ do
+      licenses <- licensesAt [relfile|pointed-sources/declared.json|]
+      [partSources part | part <- licensesShipped licenses, partName part == "generated-tool"]
+        `shouldBe` [ [ Source
+                         { sourceName = "generated-tool-sdist/generated-tool-3.0.tar.gz",
+                           sourceOrigin =
+                             SourceOriginGit
+                               GitCheckout
+                                 { gitCheckoutRepository = SourceUrl "https://example.org/generated-tool.git",
+                                   gitCheckoutRevision = Revision "v3.0",
+                                   gitCheckoutHash = Nothing,
+                                   gitCheckoutSubpath = Nothing
+                                 }
+                         }
+                     ]
                    ]
 
   it "finds what the program a wrapper script runs loads and compiles in, as though that program were distributed" $ do
@@ -314,7 +323,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        partLicenses = [LicenseNameLGPL21Only],
                        partText = Just "libdynamic is free software under the LGPL 2.1.\n",
                        partVendored = [],
-                       partSources = [Source "libdynamic" Nothing],
+                       partSources = [Source "libdynamic" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libdynamic.tar.gz" :| []) (Just (SourceHash "sha256-44tlZAMB4z7EGTl1ud1S5PH+sTaKeKrT3pw82Bcp6FA=")) Nothing))],
                        partChanges = Nothing
                      }
                  ]

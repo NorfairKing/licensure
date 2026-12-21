@@ -19,7 +19,11 @@ let
           reason = "It holds zlib.";
         };
         notice = { files = [ "LICENSE" ]; excludedFiles = [ "COPYING" ]; reason = "COPYING is its programs'."; };
-        sources = { paths = [ ./entries.nix ]; reason = "It is built from this, which nixpkgs does not name."; };
+        sources = {
+          paths = [ ./entries.nix ];
+          origins."lib-sdist/lib-1.tar.gz".git = { repository = "https://example.org/lib.git"; revision = "v1"; subpath = "lib"; };
+          reason = "It is built from this, which nixpkgs does not name.";
+        };
       };
       binding.cSources = {
         own = [ "cbits/" ];
@@ -55,7 +59,11 @@ let
         licenseFiles = [ "LICENSE" ];
         excludedLicenseFiles = [ "COPYING" ];
         reason = "COPYING is its programs'.";
-        sources = { paths = [ ./entries.nix ]; reason = "It is built from this, which nixpkgs does not name."; };
+        sources = {
+          paths = [ ./entries.nix ];
+          origins."lib-sdist/lib-1.tar.gz".git = { repository = "https://example.org/lib.git"; revision = "v1"; subpath = "lib"; };
+          reason = "It is built from this, which nixpkgs does not name.";
+        };
         vendored.zlib.noticeFiles = [ "zlib/zlib.h" ];
       };
       binding.vendored.xxHash.inPartLicenseFiles = true;
@@ -73,6 +81,11 @@ let
     "a key it does not know fails in a form" = fails (entries { parts.lib.form = { is = "source"; reason = "It is."; was = "object"; }; }).parts;
     "a key it does not know fails in obligations" = fails (entries { parts.lib.obligations = { sources = false; reason = "It is beside it."; }; }).parts;
     "a key it does not know fails in a use" = fails (entries { parts.lib.use = { is = "static"; reason = "It is."; was = "none"; }; }).parts;
+    "a key it does not know fails in sources" = fails (entries { parts.lib.sources = { path = [ ./entries.nix ]; reason = "It is built from this."; }; }).fulfilments;
+    "a key it does not know fails in where a source can be fetched from" = fails (entries { parts.lib.sources = { origins.a.fetched = { urls = [ "https://example.org/a.tar.gz" ]; sha256 = ""; }; reason = "It is fetched from there."; }; }).fulfilments;
+    "where a source can be fetched from is no edits" = fails (entries { parts.lib.sources = { origins.a.edits = ""; reason = "It is edited."; }; }).fulfilments;
+    "where a source can be fetched from is of one kind" = fails (entries { parts.lib.sources = { origins.a = { fetched.urls = [ "https://example.org/a.tar.gz" ]; git = { repository = "https://example.org/a.git"; revision = "v1"; }; }; reason = "It is fetched from there."; }; }).fulfilments;
+    "where a source can be fetched from says what a licenses page needs" = fails (entries { parts.lib.sources = { origins.a.git.repository = "https://example.org/a.git"; reason = "It is fetched from there."; }; }).fulfilments;
     "an extra part named in parts too fails" = fails (entries { parts.bulma.notice.text = ./entries.nix; extraParts.bulma = { version = "1"; licenses = [ "MIT" ]; use = "embedded"; }; }).fulfilments;
     "an act's own entries are split as those in parts are" =
       let

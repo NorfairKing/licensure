@@ -151,7 +151,13 @@
           }
         },
         {
-          "name": "no-ldconfig.patch"
+          "name": "no-ldconfig.patch",
+          "origin": {
+            "nixpkgs": {
+              "path": "pkgs/development/interpreters/python/cpython/3.13/no-ldconfig.patch",
+              "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+            }
+          }
         }
       ],
       "text": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",

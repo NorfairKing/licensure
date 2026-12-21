@@ -45,14 +45,12 @@ spec = do
                       [ Source
                           { sourceName = "source/lib/amazonka-core",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginFetched
-                                    Fetched
-                                      { fetchedUrls = SourceUrl "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz" :| [],
-                                        fetchedHash = Just (SourceHash "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE="),
-                                        fetchedSubpath = Just (SourcePath "lib/amazonka-core")
-                                      }
-                                )
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz" :| [],
+                                    fetchedHash = Just (SourceHash "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE="),
+                                    fetchedSubpath = Just (SourcePath "lib/amazonka-core")
+                                  }
                           }
                       ]
                   },
@@ -67,15 +65,13 @@ spec = do
                       [ Source
                           { sourceName = "source/lib/services/amazonka-s3",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginGit
-                                    GitCheckout
-                                      { gitCheckoutRepository = SourceUrl "https://github.com/brendanhay/amazonka.git",
-                                        gitCheckoutRevision = Revision "2.0",
-                                        gitCheckoutHash = Nothing,
-                                        gitCheckoutSubpath = Just (SourcePath "lib/services/amazonka-s3")
-                                      }
-                                )
+                              SourceOriginGit
+                                GitCheckout
+                                  { gitCheckoutRepository = SourceUrl "https://github.com/brendanhay/amazonka.git",
+                                    gitCheckoutRevision = Revision "2.0",
+                                    gitCheckoutHash = Nothing,
+                                    gitCheckoutSubpath = Just (SourcePath "lib/services/amazonka-s3")
+                                  }
                           }
                       ]
                   },
@@ -114,29 +110,25 @@ spec = do
                       [ Source
                           { sourceName = "glibc-2.42.tar.xz",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginFetched
-                                    Fetched
-                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| [SourceUrl "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"],
-                                        fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ="),
-                                        fetchedSubpath = Nothing
-                                      }
-                                )
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| [SourceUrl "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"],
+                                    fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ="),
+                                    fetchedSubpath = Nothing
+                                  }
                           },
                         Source
                           { sourceName = "nix-locale-archive.patch",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginNixpkgs
-                                    NixpkgsFile
-                                      { nixpkgsFileRevision = Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
-                                        nixpkgsFilePath = "pkgs/development/libraries/glibc/nix-locale-archive.patch"
-                                      }
-                                )
+                              SourceOriginNixpkgs
+                                NixpkgsFile
+                                  { nixpkgsFileRevision = Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+                                    nixpkgsFilePath = "pkgs/development/libraries/glibc/nix-locale-archive.patch"
+                                  }
                           },
                         Source
                           { sourceName = "glibc-changes",
-                            sourceOrigin = Just (SourceOriginEdits "--- a/nscd/nscd.h\n+++ b/nscd/nscd.h\n@@ -1 +1 @@\n-#define _PATH_NSCDPID \"/var/run/nscd/nscd.pid\"\n+#define _PATH_NSCDPID \"/run/nscd/nscd.pid\"\n")
+                            sourceOrigin = SourceOriginEdits "--- a/nscd/nscd.h\n+++ b/nscd/nscd.h\n@@ -1 +1 @@\n-#define _PATH_NSCDPID \"/var/run/nscd/nscd.pid\"\n+#define _PATH_NSCDPID \"/run/nscd/nscd.pid\"\n"
                           }
                       ]
                   }
@@ -160,26 +152,22 @@ spec = do
                       [ Source
                           { sourceName = "bash-5.3.tar.gz",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginFetched
-                                    Fetched
-                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz" :| [],
-                                        fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo="),
-                                        fetchedSubpath = Nothing
-                                      }
-                                )
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz" :| [],
+                                    fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo="),
+                                    fetchedSubpath = Nothing
+                                  }
                           },
                         Source
                           { sourceName = "bash53-001",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginFetched
-                                    Fetched
-                                      { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001" :| [],
-                                        fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8="),
-                                        fetchedSubpath = Nothing
-                                      }
-                                )
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001" :| [],
+                                    fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8="),
+                                    fetchedSubpath = Nothing
+                                  }
                           }
                       ]
                   },
@@ -201,15 +189,13 @@ spec = do
                       [ Source
                           { sourceName = "source",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginGit
-                                    GitCheckout
-                                      { gitCheckoutRepository = SourceUrl "https://github.com/Perl/perl5.git",
-                                        gitCheckoutRevision = Revision "v5.40.0",
-                                        gitCheckoutHash = Just (SourceHash "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU="),
-                                        gitCheckoutSubpath = Nothing
-                                      }
-                                )
+                              SourceOriginGit
+                                GitCheckout
+                                  { gitCheckoutRepository = SourceUrl "https://github.com/Perl/perl5.git",
+                                    gitCheckoutRevision = Revision "v5.40.0",
+                                    gitCheckoutHash = Just (SourceHash "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU="),
+                                    gitCheckoutSubpath = Nothing
+                                  }
                           }
                       ]
                   },
@@ -231,18 +217,21 @@ spec = do
                       [ Source
                           { sourceName = "Python-3.13.9.tar.xz",
                             sourceOrigin =
-                              Just
-                                ( SourceOriginFetched
-                                    Fetched
-                                      { fetchedUrls = SourceUrl "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz" :| [],
-                                        fetchedHash = Nothing,
-                                        fetchedSubpath = Nothing
-                                      }
-                                )
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz" :| [],
+                                    fetchedHash = Nothing,
+                                    fetchedSubpath = Nothing
+                                  }
                           },
                         Source
                           { sourceName = "no-ldconfig.patch",
-                            sourceOrigin = Nothing
+                            sourceOrigin =
+                              SourceOriginNixpkgs
+                                NixpkgsFile
+                                  { nixpkgsFileRevision = Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af",
+                                    nixpkgsFilePath = "pkgs/development/interpreters/python/cpython/3.13/no-ldconfig.patch"
+                                  }
                           }
                       ]
                   },

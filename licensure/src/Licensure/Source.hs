@@ -29,12 +29,11 @@ import Data.Validity.Text ()
 import GHC.Generics (Generic)
 import Licensure.Store.SourcePath (SourcePath)
 
--- | A source a part is built from, or a patch applied to it.
+-- | A source a part is built from, or a patch applied to it, with where it
+-- can be fetched from, without which a licenses page could not point at it.
 data Source = Source
   { sourceName :: !SourceName,
-    -- | None where licensure knows of no place it can be fetched from, such
-    -- as for a file of the distributor's own.
-    sourceOrigin :: !(Maybe SourceOrigin)
+    sourceOrigin :: !SourceOrigin
   }
   deriving (Show, Eq, Generic)
 
@@ -50,13 +49,13 @@ sourceCodec =
   object "Source" $
     Source
       <$> requiredField "name" "Its name, as Nix names it" .= sourceName
-      <*> optionalFieldOrNull "origin" "Where it can be fetched from, where that is known" .= sourceOrigin
+      <*> requiredField "origin" "Where it can be fetched from" .= sourceOrigin
 
 -- | The name Nix gives a source: the name of its store path, after the hash,
 -- followed by the path inside it where the source is a directory of it.
 -- It is a name to recognise the source by, and not where to fetch it from.
 newtype SourceName = SourceName {unSourceName :: Text}
-  deriving (Show, Eq, Generic)
+  deriving (Show, Eq, Ord, Generic)
 
 instance Validity SourceName
 

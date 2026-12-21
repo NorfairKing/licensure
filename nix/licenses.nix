@@ -21,7 +21,8 @@
 # Each act is checked as though it were all we distribute.
 # The build fails on anything licensure cannot tell, saying what to declare,
 # on any part that states no license or whose licenses do not permit what we
-# do with it, and on any obligation that cannot be met for an audience.
+# do with it, and on any obligation that cannot be met for an audience, such
+# as a source owed that no one says where to fetch from.
 # Each stage reports every problem it finds at once, including any
 # declaration that no longer changes anything, and the second stage checks
 # what fulfils the obligations only once the first passes.
@@ -81,12 +82,7 @@
 # - that what we hand on under a license that asks for its source to come
 #   along with it, or for a written offer of that source from us, as the GPL
 #   2's §3(a) and §3(b) do, comes so, which a licenses page that points at
-#   another's copy of the source does not do;
-# - that a source can be fetched where a licenses page names it without
-#   saying where, as it does where licensure knows of no place it comes from,
-#   such as a file of our own, a directory of what a derivation built rather
-#   than fetched, or a file of nixpkgs where the revision of nixpkgs is not
-#   known.
+#   another's copy of the source does not do.
 # It takes the licenses nixpkgs or an entry gives a part to be all of them,
 # so code that carries a notice its license names nowhere, such as MPL 2.0's
 # Exhibit B, is held to that license only once an entry says so.
@@ -201,11 +197,20 @@
   # - sources: its source as paths, where that is not what nixpkgs builds it
   #   from, which is needed where its build edits its source in a way no diff
   #   can show, such as a binary file, and for an extra part whose source is
-  #   owed; a licenses page points at where each can be fetched, by the URLs
-  #   and hash of a derivation that fetches it, or by its repository and
-  #   revision, with the directory of what it fetches that a source is, where
-  #   it is one, or by the revision of nixpkgs and the path in it of a file of
-  #   nixpkgs, and names any other by name alone.
+  #   owed; and where each of its sources can be fetched from, as origins, by
+  #   the name a licenses page gives it, for each that licensure knows of no
+  #   place to fetch from, such as a file of our own or a tarball a derivation
+  #   made, which it refuses until it is given.
+  #   A licenses page points at where each source can be fetched, which
+  #   licensure knows by the URLs and hash of a derivation that fetches it, or
+  #   its repository and revision, with the directory of what it fetches that
+  #   the source is, where it is one, or by the revision of nixpkgs and the
+  #   path in it of a file of nixpkgs.
+  #   An origin is one of fetched = { urls; hash; subpath; }, where any of
+  #   the URLs will do, git = { repository; revision; hash; subpath; }, or
+  #   nixpkgs = { revision; path; }, where hash is in SRI form, such as
+  #   sha256-..., and it and subpath, the directory of what is fetched that
+  #   is the source, may be left out.
   # - vendored: what code of other projects it holds, as code, and how that
   #   was found; each code says where its notice is, as noticeFiles,
   #   licenseFiles, spdxTexts, texts or inPartLicenseFiles, and may give its
@@ -268,8 +273,9 @@
   # at the files of nixpkgs a part is built with, such as the patches nixpkgs
   # keeps beside its expressions; by default that of nixpkgs, where its flake
   # records it.
-  # Give it where nixpkgs is imported some other way, or a licenses page names
-  # those files without saying where they can be fetched.
+  # Give it where nixpkgs is imported some other way, or a part whose source
+  # is owed and is built with such a file is refused, as no licenses page
+  # could say where that file can be fetched.
 , nixpkgsRevision ? null
 }:
 let
