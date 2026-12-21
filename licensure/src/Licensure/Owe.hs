@@ -28,6 +28,7 @@ module Licensure.Owe
     sectionAndFormOf,
     Scope (..),
     problemScope,
+    entryField,
     overriding,
     bestChoice,
     owesOwnSource,
@@ -229,9 +230,7 @@ obligationsOf views =
   let owed :: [(ActName, ActOwed)]
       owed = [(actViewName view, owedInAct (actViewManifest view) (actViewParts view) (actViewInputs view)) | view <- views]
       saidInstead :: ActOwed -> OweProblem -> Bool
-      saidInstead act problem = case entryField problem of
-        Nothing -> False
-        Just (name, says) -> any says (Map.lookup name (actOwedOwnEntries act))
+      saidInstead act problem = any (\(name, says) -> any says (Map.lookup name (actOwedOwnEntries act))) (entryField problem)
       holdsOfWhole :: OweProblem -> Bool
       holdsOfWhole problem = case problemScope problem of
         ScopeAct -> True
@@ -318,6 +317,9 @@ problemScope = \case
   OweProblemActsDiffer {} -> ScopeAct
   OweProblemInAct _ _ -> ScopeAct
   OweProblemInActParts _ _ -> ScopeAct
+
+-- [check:ref GoldenEntryFields]
+{-# ANN entryField ("DisableMutations" :: String) #-}
 
 -- | Of a problem saying that something an entry of a part says changes
 -- nothing for an act, the name of the part, and whether an entry says that
@@ -557,13 +559,11 @@ owedInAct manifest own inputs =
               -- the entry names.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [own, manifestParts manifest, manifestKnown manifest]
             ],
-            map OweProblemCratesUncompared $
-              nubOrd
-                [ packageName package
-                | package <- packages,
-                  Set.member (packageKey package) (oweInputsCratesUncompared inputs),
-                  Set.member (packageName package) usedNames || packageOurs package == OwnershipOurs
-                ],
+            [ OweProblemCratesUncompared (packageName package)
+            | package <- packages,
+              Set.member (packageKey package) (oweInputsCratesUncompared inputs),
+              Set.member (packageName package) usedNames || packageOurs package == OwnershipOurs
+            ],
             [problem | (_, Left problem) <- decided],
             partProblems,
             extraProblems,
@@ -586,7 +586,7 @@ owedInAct manifest own inputs =
       -- the entries in parts, and are about those.
       fromOwnEntry :: OweProblem -> Bool
       fromOwnEntry problem = case problemScope problem of
-        ScopePart _ -> maybe False (\(name, says) -> any says (Map.lookup name ownEntries)) (entryField problem)
+        ScopePart _ -> any (\(name, says) -> any says (Map.lookup name ownEntries)) (entryField problem)
         ScopeAct -> False
         ScopeEveryAct -> False
         ScopeOverride _ -> False

@@ -46,6 +46,7 @@ extra-source-files:
     test_resources/derivation/fetchurl.drv
     test_resources/derivation/greeting.drv
     test_resources/documentation.txt
+    test_resources/entry-fields.txt
     test_resources/enum-codecs.txt
     test_resources/expression-codec/invalid-error/and-of-one-operand.txt
     test_resources/expression-codec/invalid/and-of-one-operand.json

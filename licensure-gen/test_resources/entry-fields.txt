@@ -1,0 +1,65 @@
+OweProblemOpaque: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemUnmet: about no entry
+OweProblemForbidden: about no entry
+OweProblemForbidden: about no entry
+OweProblemForbidden: about no entry
+OweProblemVendoredUnlicensed: about no entry
+OweProblemLicenseTermsUnneeded: about no entry
+OweProblemCombinationRefused: about no entry
+OweProblemCombinationRefused: about no entry
+OweProblemCombinationRefused: about no entry
+OweProblemUnmet: about no entry
+OweProblemDeclarationUnneeded: about no entry
+OweProblemDeclarationUnneeded: about no entry
+OweProblemDeclarationUnneeded: about no entry
+OweProblemUnlicensed: about no entry
+OweProblemUnknownPath: about no entry
+OweProblemToolOnlyInClosure: about no entry
+OweProblemUnparseableCabalFile: about no entry
+OweProblemUnclassifiedCSources: about no entry
+OweProblemCSourcesWithoutC: about the entry of PartName {unPartName = "a"} where it says cSources
+OweProblemStale: about no entry
+OweProblemStaleCSources: about the entry of PartName {unPartName = "a"} where it says cSources
+OweProblemDuplicateName: about no entry
+OweProblemDuplicateName: about no entry
+OweProblemDuplicateName: about no entry
+OweProblemDuplicateName: about no entry
+OweProblemDuplicateName: about no entry
+OweProblemUseUnneeded: about the entry of PartName {unPartName = "a"} where it says use
+OweProblemUseUnneeded: about the entry of PartName {unPartName = "a"} where it says use
+OweProblemUseUnneeded: about the entry of PartName {unPartName = "a"} where it says use
+OweProblemUseUnneeded: about the entry of PartName {unPartName = "a"} where it says use
+OweProblemOpaqueUnneeded: about the entry of PartName {unPartName = "a"} where it says opaque
+OweProblemUnused: about no entry
+OweProblemUseNoneInClosure: about no entry
+OweProblemUndecided: about no entry
+OweProblemUndecided: about no entry
+OweProblemBuildScriptUndecided: about no entry
+OweProblemCrateSourceUnresolved: about no entry
+OweProblemCratesUncompared: about no entry
+OweProblemMembersDiffer: about no entry
+OweProblemNoForeignSource: about no entry
+OweProblemNoCabalFile: about no entry
+OweProblemSeveralCabalFiles: about no entry
+OweProblemCSourcesOverlap: about no entry
+OweProblemCSourcesUnmatched: about the entry of PartName {unPartName = "a"} where it says cSources
+OweProblemVendoredUndeclared: about no entry
+OweProblemStaleVendored: about the entry of PartName {unPartName = "a"} where it says vendored
+OweProblemNoChoiceAccepted: about no entry
+OweProblemNoChoiceAccepted: about no entry
+OweProblemNotAChoice: about no entry
+OweProblemChoiceUnneeded: about the entry of PartName {unPartName = "a"} where it says choice
+OweProblemOurPathUnneeded: about no entry
+OweProblemCopyrightHeldUnneeded: about no entry
+OweProblemFormUnneeded: about the entry of PartName {unPartName = "a"} where it says form
+OweProblemNotForExtraPart: about no entry
+OweProblemActsDiffer: about no entry
+OweProblemInAct: about no entry
+OweProblemInActParts: about no entry
