@@ -174,9 +174,11 @@ spec = do
         choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENCE"] [] [("LICENSE", "one")],
         choiceUnneeded LicenseFilesChoiceIfSeveral ["doc/COPYING"] [] [("LICENSE", "one"), ("doc/COPYING", "one")],
         choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["COPYING"] [("LICENSE", "one"), ("COPYING", "two")],
-        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["doc/COPYING"] [("LICENSE", "one"), ("doc/COPYING", "two")]
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] ["doc/COPYING"] [("LICENSE", "one"), ("doc/COPYING", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["LICENSE"] [] [("LICENSE", "one"), ("README", "two")],
+        choiceUnneeded LicenseFilesChoiceIfSeveral ["README"] [] [("LICENSE", "one"), ("README", "one")]
       ]
-        `shouldBe` [True, False, False, False, False, False, True]
+        `shouldBe` [True, False, False, False, False, False, True, True, False]
 
   describe "fulfil" $ do
     let noInputs =
