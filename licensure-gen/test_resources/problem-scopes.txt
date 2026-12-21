@@ -60,6 +60,7 @@ OweProblemOurPathUnneeded: ScopeEveryAct
 OweProblemCopyrightHeldUnneeded: ScopeEveryAct
 OweProblemFormUnneeded: ScopePart (PartName {unPartName = "a"})
 OweProblemNotForExtraPart: ScopeOverride (PartName {unPartName = "a"})
+OweProblemOverriddenInActs: ScopeOverride (PartName {unPartName = "a"})
 OweProblemActsDiffer: ScopeAct
 OweProblemInAct: ScopeAct
 OweProblemInActParts: ScopeAct

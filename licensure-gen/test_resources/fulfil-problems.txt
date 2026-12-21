@@ -8,6 +8,7 @@ a: its source holds several different license files, so choose which make its no
 a: license files are chosen, but its source holds at most one, so the choice can go.
 a: the chosen license file NOTICE is not in its source; the license files at its root are: LICENSE COPYING
 a: its entry says how what it owes is met, but it owes nothing any more, so that can go.
+a: the own entry of each act that lists it says instead all that its entry in parts says of how what it owes is met, so its entry in parts can go.
 a: its entry says where the notice of v is, but it vendors no such code any more, so that can go.
 a: its licenses ask for its notice to be shown, but no license file at the root of its source makes its notice, so give its notice as a text in its entry, or override its obligations if none is owed.
 a: the licenses of v ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
