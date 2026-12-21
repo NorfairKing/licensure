@@ -173,7 +173,7 @@ spec = do
 
   describe "scanFiles" $
     tempDirSpec "licensure-scan" $
-      it "takes the files of each store path with their kinds, as known or as read, but for links to nothing, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
+      it "takes the files of each store path with their kinds, as known or as read, but for links to nothing and links that loop, and reads what the dynamic loader reads only of programs and shared libraries it read" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/scan/scan-files|] tmp
         let x = tmp </> [reldir|store/h-x|]
         let y = tmp </> [reldir|store/h-y|]
@@ -182,6 +182,7 @@ spec = do
         ensureDir (y </> [reldir|lib|])
         createFileLink (x </> [relfile|share/doc|]) (y </> [relfile|lib/doc|])
         createFileLink (y </> [relfile|nothing|]) (y </> [relfile|lib/gone|])
+        createFileLink [relfile|self|] (y </> [relfile|lib/self|])
         let pathOf :: Path Abs Dir -> StorePath
             pathOf = StorePath . Text.dropWhileEnd (== '/') . Text.pack . fromAbsDir
         (files, objects) <- scanFiles (Map.fromList [(x </> [relfile|share/doc|], KindBytecode), (x </> [relfile|lib/libknown.so|], KindLoadableElf)]) [pathOf x, pathOf y]

@@ -96,6 +96,7 @@ test-suite licensure-store-test
   main-is: Spec.hs
   other-modules:
       Licensure.Store.ElfSpec
+      Licensure.Store.LinkSpec
       Licensure.Store.OptParseSpec
       Licensure.Store.ScanSpec
       Licensure.Store.SourcePathSpec

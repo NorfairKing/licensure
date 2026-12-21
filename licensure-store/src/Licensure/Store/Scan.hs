@@ -48,9 +48,10 @@ import Data.Validity.Containers ()
 import Data.Validity.Path ()
 import GHC.Generics (Generic)
 import Licensure.Store.Elf
+import Licensure.Store.Link (forgivingUnresolved)
 import Licensure.Store.StorePath
 import Path
-import Path.IO (canonicalizePath, doesDirExist, executable, forgivingAbsence, getPermissions, listDir)
+import Path.IO (canonicalizePath, doesDirExist, executable, getPermissions, listDir)
 import System.Exit (ExitCode (..))
 import System.IO (IOMode (ReadMode), withBinaryFile)
 import System.Process.Typed (proc, readProcess)
@@ -262,11 +263,11 @@ scanFiles known storePaths = do
   found <- forM storePaths $ \storePath -> (,) storePath <$> filesOfStorePath storePath
   let unknown = Set.toList (Set.fromList [file | (_, files) <- found, (_, file) <- files, not (Map.member file known)])
   readKinds <- fmap (Map.mapMaybe id . Map.fromList) $ forM unknown $ \file ->
-    (,) file <$> forgivingAbsence (readKind file)
+    (,) file <$> forgivingUnresolved (readKind file)
   let kinds = Map.union known readKinds
   objects <- fmap Map.fromList $ forM [file | (file, KindLoadableElf) <- Map.toList readKinds] $ \file ->
     (,) file <$> readElfObject file
-  -- A link to nothing is not a file of the store path.
+  -- A link to nothing, or one that loops, is not a file of the store path.
   pure ([(storePath, [ScannedFile path file kind | (path, file) <- files, Just kind <- [Map.lookup file kinds]]) | (storePath, files) <- found], objects)
 
 -- | Every file a store path holds, or is, as reached and as the file it is.
