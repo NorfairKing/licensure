@@ -126,7 +126,6 @@ runPatched settings = do
   pristineRootName <- pristineRootNameIn workDir
   pristineTop <- pristineRootIn workDir
   let top = sourceTop pristineRootName rootName (patchedSettingsSourceRoot settings)
-  mapM_ ensureDir (patchedSettingsOutputDirs settings)
   let fingerprintsIn :: Text -> IO (Map Text Fingerprint)
       fingerprintsIn fingerprintsName = do
         file <- (workDir </>) <$> parseRelFile (Text.unpack (Text.concat [fingerprintsName, ".json"]))

@@ -99,6 +99,13 @@ spec = do
             }
         runProcess_ (proc "cp" ["-R", "test_resources/run/patched/unpacked-into-output/built/.", fromAbsDir tmp])
         runProcess_ (proc "chmod" ["-R", "u+w", fromAbsDir tmp])
+        -- Unpacking can leave a directory that cannot be written, and a link to
+        -- one elsewhere, which is not the output's to change.
+        Files.setFileMode (fromAbsDir (devDir </> [reldir|src|])) 0o555
+        let elsewhere = tmp </> [reldir|elsewhere|]
+        ensureDir elsewhere
+        Files.setFileMode (fromAbsDir elsewhere) 0o555
+        createDirLink elsewhere (devDir </> [reldir|link|])
         runPatched
           PatchedSettings
             { patchedSettingsWorkDir = workDir,
@@ -111,8 +118,9 @@ spec = do
             }
         (record, diffs) <- readRecord outDir
         (_, kept) <- listDirRecurRel devDir
-        (map changedFilePath (recordFiles record), length diffs, kept)
-          `shouldBe` (["a.c"], 1, [])
+        elsewhereStatus <- Files.getFileStatus (fromAbsDir elsewhere)
+        (map changedFilePath (recordFiles record), length diffs, kept, Files.intersectFileModes (Files.fileMode elsewhereStatus) 0o777)
+          `shouldBe` (["a.c"], 1, [], 0o555)
 
     it "records every file of the source that the build changed from what unpacking alone left, with its diff, and makes the output directories" $ stagedGolden $ \golden ->
       withSystemTempDir "run" $ \tmp -> do
