@@ -71,6 +71,8 @@ let
     "persistent-template"
     "posix-pty"
     "postgresql-libpq"
+    "prettyprinter"
+    "prettyprinter-ansi-terminal"
     "primitive"
     "regex-posix"
     "skein"
