@@ -103,12 +103,16 @@ let
   inStrings = lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings);
   named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) inStrings;
   fromStrings = map (drvPath: { inherit drvPath; packages = fromNixpkgs drvPath; }) named;
+  # An attribute path names nothing in a nixpkgs that lacks it, or fails to
+  # evaluate it, but a function that fails says why, which it must not hide.
   usable = lib.concatMap
     (use:
       let
-        found = builtins.tryEval (if builtins.isFunction use then use system else lib.attrByPath (lib.splitString "." use) null pkgs);
+        found = builtins.tryEval (lib.attrByPath (lib.splitString "." use) null pkgs);
       in
-      if found.success && found.value != null then lib.toList found.value else [ ])
+      if builtins.isFunction use then use system
+      else if found.success && found.value != null then lib.toList found.value
+      else [ ])
     nixosUses;
   packages = reachedPackages ++ lib.concatMap (found: found.packages) fromStrings;
   # Files of the source of NixOS, or of the configuration, named in strings.

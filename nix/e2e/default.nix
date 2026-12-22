@@ -1555,7 +1555,30 @@ in
         "the entry of each source is named as licensure looks it up" =
           map (import ../derivations.nix).sourceEntryOf [ "/nix/store/h-a/sub" "/nix/store/h-c/x%2Fy" "/elsewhere/h-d" ]
           == [ "h-a%2Fsub" "h-c%2Fx%252Fy" "%2Felsewhere%2Fh-d" ];
+        "a NixOS system whose CA bundle is of the cacert licensure takes NixOS to build it of holds that cacert" =
+          builtins.elem ownCacert.drvPath (map (drv: drv.drvPath) (caBundleUsable ownCacert));
+        "a NixOS system whose CA bundle is of no cacert licensure takes NixOS to build it of fails" =
+          !(builtins.tryEval (builtins.deepSeq (map (drv: drv.drvPath) (caBundleUsable pkgs.hello)) null)).success;
       };
+      # What licensure takes a NixOS system to hold of those NixOS can, where
+      # all the system says is that its CA bundle is of the package given.
+      caBundleUsable = cacert:
+        (import ../nixos.nix { inherit lib; inherit (pkgs) runCommand licensure; } {
+          system = {
+            inherit pkgs;
+            config = {
+              nix.enable = false;
+              security.pki = {
+                caBundle = "${cacert}/etc/ssl/certs/ca-bundle.crt";
+                caCertificateBlacklist = [ ];
+                certificateFiles = [ ];
+                certificates = [ ];
+              };
+            };
+          };
+          nixosUses = builtins.filter builtins.isFunction (import ../known.nix).nixos;
+        }).usable;
+      ownCacert = pkgs.cacert.override { blacklist = [ ]; extraCertificateFiles = [ ]; extraCertificateStrings = [ ]; };
       failed = builtins.attrNames (lib.filterAttrs (_: passed: !passed) cases);
     in
     assert lib.assertMsg (failed == [ ]) "e2e: inputs: these cases failed: ${lib.concatStringsSep "; " failed}";

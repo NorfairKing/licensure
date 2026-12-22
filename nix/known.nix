@@ -1008,6 +1008,8 @@ in
     # is of, as NixOS adds certificates to distrust of its own in some
     # versions and not in others, and a NixOS older than its caBundle option
     # names none.
+    # A NixOS that builds it otherwise than any of these fails, as its bundle
+    # would be a store path no part accounts for.
     (system:
       let
         pki = system.config.security.pki or { };
@@ -1019,9 +1021,12 @@ in
             extraCertificateStrings = pki.certificates;
           })
           [ [ ] [ "Comodo AAA Services root" ] ];
+        matching = builtins.filter (cacert: builtins.elem (builtins.unsafeDiscardStringContext cacert.drvPath) named) overrides;
       in
       if named == [ ] then [ ]
-      else builtins.filter (cacert: builtins.elem (builtins.unsafeDiscardStringContext cacert.drvPath) named) overrides)
+      else if matching == [ ]
+      then throw "licensure: NixOS builds the CA bundle of this system of ${builtins.concatStringsSep ", " named}, but licensure takes it to be built of one of ${builtins.concatStringsSep ", " (map (cacert: builtins.unsafeDiscardStringContext cacert.drvPath) overrides)}, overrides of nixpkgs' cacert with the settings of security.pki, so what licensure knows of how NixOS builds it needs updating for this NixOS."
+      else matching)
     "bcachefs-tools"
     "btrfs-progs"
     "dejavu_fonts.minimal"
