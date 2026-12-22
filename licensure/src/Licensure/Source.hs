@@ -151,7 +151,8 @@ data GitCheckout = GitCheckout
   { gitCheckoutRepository :: !SourceUrl,
     -- | A commit, or a tag or other ref that names one.
     gitCheckoutRevision :: !Revision,
-    -- | What the files of that revision hash to, as nixpkgs fetched them.
+    -- | What the files of that revision hash to, as nixpkgs fetched them,
+    -- where it fetched all of them.
     gitCheckoutHash :: !(Maybe SourceHash),
     -- | The directory inside the files of that revision that is the source,
     -- where the source is not all of them.

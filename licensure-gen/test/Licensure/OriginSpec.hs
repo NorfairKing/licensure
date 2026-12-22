@@ -78,6 +78,31 @@ spec = do
                 }
           )
 
+    it "points at the directory of a repository that a derivation checked out only that of, by fetchgit's rootDir, from the directory of its output that a source is, without the hash, which is that directory's alone" $ do
+      term <- termOf [relfile|test_resources/origin/fetchgit-root.drv|]
+      map
+        (\source -> originWithin mirrors (StorePath source) (Within (StorePath "/nix/store/h-checkout.drv") "out") term)
+        ["/nix/store/h-checkout/sub", "/nix/store/h-checkout"]
+        `shouldBe` [ Just
+                       ( SourceOriginGit
+                           GitCheckout
+                             { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                               gitCheckoutRevision = Revision "v1.0",
+                               gitCheckoutHash = Nothing,
+                               gitCheckoutSubpath = Just (SourcePath "lib/sub")
+                             }
+                       ),
+                     Just
+                       ( SourceOriginGit
+                           GitCheckout
+                             { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                               gitCheckoutRevision = Revision "v1.0",
+                               gitCheckoutHash = Nothing,
+                               gitCheckoutSubpath = Just (SourcePath "lib")
+                             }
+                       )
+                   ]
+
     it "points nowhere for an output the derivation does not have, nor for a derivation that fetches nothing" $ do
       fetching <- termOf [relfile|test_resources/origin/fetchzip.drv|]
       built <- termOf [relfile|test_resources/origin/built.drv|]
@@ -108,7 +133,7 @@ spec = do
                   ]
             }
 
-    it "reads the attributes of a derivation from its environment, with its urls separated by spaces, where they are not structured" $
+    it "reads the attributes of a derivation from its environment, with its urls and its sparse checkout separated by spaces, where they are not structured" $
       fmap
         fetchAttributes
         ( fetchFrom
@@ -120,11 +145,11 @@ spec = do
                   TermString "x86_64-linux",
                   TermString "/bin/sh",
                   TermList [],
-                  TermList [TermTuple [TermString "urls", TermString "https://a.example/x  https://b.example/x"], TermTuple [TermString "rev", TermString "v1"]]
+                  TermList [TermTuple [TermString "urls", TermString "https://a.example/x  https://b.example/x"], TermTuple [TermString "rev", TermString "v1"], TermTuple [TermString "sparseCheckout", TermString "lib doc"]]
                 ]
             )
         )
-        `shouldBe` Just (Map.fromList [("rev", JSON.String "v1"), ("urls", JSON.toJSON ["https://a.example/x", "https://b.example/x" :: Text])])
+        `shouldBe` Just (Map.fromList [("rev", JSON.String "v1"), ("sparseCheckout", JSON.toJSON ["lib", "doc" :: Text]), ("urls", JSON.toJSON ["https://a.example/x", "https://b.example/x" :: Text])])
 
     it "reads no derivation of another term, nor of one with outputs or variables it does not know, nor with structured attributes that are not JSON" $
       map
@@ -182,4 +207,35 @@ spec = do
                          Just (checkout "https://example.org/r.git" "abc"),
                          Just (fetched (SourceUrl "https://example.org/a.tar.gz" :| []) (Just hash) Nothing),
                          Just (fetched (SourceUrl "https://example.org/a.tar.gz" :| []) (Just hash) Nothing)
+                       ]
+
+    it "points at the directory of a repository that fetchgit's rootDir names, without the hash, which is that directory's alone, but nowhere for a sparse checkout, whose hash is of only some of the repository" $
+      let git :: [(Text, JSON.Value)] -> Maybe SourceOrigin
+          git attributes = fetchOrigin mirrors (Map.fromList ([("leaveDotGit", JSON.Bool False), ("url", "https://example.org/r.git"), ("rev", "abc")] ++ attributes)) hash
+          rooted :: Text -> SourceOrigin
+          rooted directory =
+            SourceOriginGit
+              GitCheckout
+                { gitCheckoutRepository = SourceUrl "https://example.org/r.git",
+                  gitCheckoutRevision = Revision "abc",
+                  gitCheckoutHash = Nothing,
+                  gitCheckoutSubpath = Just (SourcePath directory)
+                }
+       in [ git [("rootDir", "lib")],
+            git [("rootDir", "lib/"), ("sparseCheckout", JSON.toJSON ["lib/" :: Text])],
+            git [("rootDir", "lib/a"), ("sparseCheckout", JSON.toJSON ["lib/a" :: Text])],
+            git [("rootDir", ""), ("sparseCheckout", JSON.toJSON ([] :: [Text]))],
+            git [("rootDir", "../lib")],
+            git [("sparseCheckout", JSON.toJSON ["lib" :: Text])],
+            git [("rootDir", "lib"), ("sparseCheckout", JSON.toJSON ["lib", "doc" :: Text])],
+            git [("gitRepoUrl", "https://example.org/r.git"), ("sparseCheckout", JSON.toJSON ["lib" :: Text])]
+          ]
+            `shouldBe` [ Just (rooted "lib"),
+                         Just (rooted "lib"),
+                         Just (rooted "lib/a"),
+                         Just (checkout "https://example.org/r.git" "abc"),
+                         Nothing,
+                         Nothing,
+                         Nothing,
+                         Nothing
                        ]

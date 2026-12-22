@@ -29,7 +29,7 @@ import qualified Data.Text.Encoding as TE
 import Licensure.Derivation (Term (..))
 import Licensure.Manifest (StorePath (..), Within (..))
 import Licensure.Source
-import Licensure.Store.SourcePath (parseSourcePath)
+import Licensure.Store.SourcePath (SourcePath (..), parseSourcePath)
 
 -- | Where a source can be fetched from, given the URLs of every mirror by its
 -- name, its store path, the output of a derivation it is said to be, or be a
@@ -56,10 +56,19 @@ originWithin mirrors (StorePath source) within term = do
             Right path -> Just (Just path)
   origin <- fetchOrigin mirrors (fetchAttributes fetch) hash
   pure $ case origin of
-    SourceOriginFetched fetched -> SourceOriginFetched fetched {fetchedSubpath = subpath}
-    SourceOriginGit checkout -> SourceOriginGit checkout {gitCheckoutSubpath = subpath}
+    SourceOriginFetched fetched -> SourceOriginFetched fetched {fetchedSubpath = subpathWithin (fetchedSubpath fetched) subpath}
+    SourceOriginGit checkout -> SourceOriginGit checkout {gitCheckoutSubpath = subpathWithin (gitCheckoutSubpath checkout) subpath}
     SourceOriginNixpkgs file -> SourceOriginNixpkgs file
     SourceOriginEdits diff -> SourceOriginEdits diff
+
+-- | A directory inside what was fetched, if not all of it, given the
+-- directory of it that a derivation fetched, if not all of it, and the
+-- directory inside that.
+subpathWithin :: Maybe SourcePath -> Maybe SourcePath -> Maybe SourcePath
+subpathWithin fetched within = case (fetched, within) of
+  (Just (SourcePath outer), Just (SourcePath inner)) -> Just (SourcePath (Text.concat [outer, "/", inner]))
+  (Just outer, Nothing) -> Just outer
+  (Nothing, inner) -> inner
 
 -- | What a .drv file says of a derivation, as far as where what it fetched
 -- can be fetched from goes.
@@ -83,7 +92,7 @@ fetchFrom = \case
     attributes <- case Map.lookup "__json" variables of
       Just json -> JSON.decodeStrict (TE.encodeUtf8 json)
       -- A list reaches the builder as its elements separated by spaces.
-      Nothing -> Just (Map.mapWithKey (\name value -> if name == "urls" then JSON.toJSON (Text.words value) else JSON.String value) variables)
+      Nothing -> Just (Map.mapWithKey (\name value -> if name `elem` ["urls", "sparseCheckout"] then JSON.toJSON (Text.words value) else JSON.String value) variables)
     pure
       Fetch
         { fetchOutputs = Map.fromList named,
@@ -128,27 +137,44 @@ fetchOrigin mirrors attributes hash =
       text name = case Map.lookup name attributes of
         Just (JSON.String value) | not (Text.null value) -> Just value
         _ -> Nothing
-      urls :: [Text]
-      urls = case Map.lookup "urls" attributes of
-        Just (JSON.Array values) -> [url | JSON.String url <- toList values]
+      list :: Text -> [Text]
+      list name = case Map.lookup name attributes of
+        Just (JSON.Array values) -> [value | JSON.String value <- toList values]
         _ -> []
-      checkout :: Text -> Text -> SourceOrigin
-      checkout repository revision =
-        SourceOriginGit
-          GitCheckout
-            { gitCheckoutRepository = SourceUrl repository,
-              gitCheckoutRevision = Revision revision,
-              gitCheckoutHash = Just hash,
-              gitCheckoutSubpath = Nothing
-            }
+      -- fetchgit checks out only the directory its rootDir names, so its
+      -- hash is that directory's alone, and only what its sparseCheckout
+      -- names, which is that directory unless it says otherwise, where its
+      -- hash is of no directory of the repository.
+      rootDir = text "rootDir"
+      rootPath :: Text -> Maybe SourcePath
+      rootPath directory = case parseSourcePath (Text.dropWhileEnd (== '/') directory) of
+        Left _ -> Nothing
+        Right path -> Just path
+      checkout :: Text -> Text -> Maybe SourceOrigin
+      checkout repository revision = do
+        subpath <- traverse rootPath rootDir
+        if list "sparseCheckout" `elem` [[], toList rootDir]
+          then
+            Just
+              ( SourceOriginGit
+                  GitCheckout
+                    { gitCheckoutRepository = SourceUrl repository,
+                      gitCheckoutRevision = Revision revision,
+                      gitCheckoutHash = case subpath of
+                        Nothing -> Just hash
+                        Just _ -> Nothing,
+                      gitCheckoutSubpath = subpath
+                    }
+              )
+          else Nothing
    in case (text "gitRepoUrl", text "rev" <|> text "tag", Map.member "leaveDotGit" attributes, text "url") of
         -- fetchFromGitHub and its like fetch an archive of a revision, but
         -- say which repository and revision that is too, which outlive the
         -- archive.
-        (Just repository, Just revision, _, _) -> Just (checkout repository revision)
+        (Just repository, Just revision, _, _) -> checkout repository revision
         -- fetchgit, by the arguments that only it takes.
-        (_, _, True, Just repository) | Just revision <- text "rev" -> Just (checkout repository revision)
-        _ -> case NE.nonEmpty (concatMap (resolved mirrors) urls) of
+        (_, _, True, Just repository) | Just revision <- text "rev" -> checkout repository revision
+        _ -> case NE.nonEmpty (concatMap (resolved mirrors) (list "urls")) of
           Just resolvedUrls ->
             Just
               ( SourceOriginFetched

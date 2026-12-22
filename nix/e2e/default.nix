@@ -133,6 +133,28 @@ let
       pname = "git-subpath-tool";
       src = "${fetchedTreeOf "git-tree" { url = "https://example.org/tree.git"; rev = "v3.0"; leaveDotGit = false; }}/sub";
     })
+    # The same, by the attributes of a derivation that checks out only the
+    # directory sub of the repository, as fetchgit's rootDir does, and the
+    # source is all of it.
+    (tool.overrideAttrs {
+      pname = "git-root-tool";
+      src = pkgs.runCommand "git-root"
+        {
+          outputHashMode = "recursive";
+          outputHash = "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
+          url = "https://example.org/tree.git";
+          rev = "v3.0";
+          leaveDotGit = false;
+          rootDir = "sub";
+          sparseCheckout = [ "sub" ];
+        } "cp -r ${./fixtures/nested-tool/sub} $out";
+    })
+    # The same, by the .drv file of a derivation that checks out only the
+    # directory lib of the repository, and the source is its directory sub.
+    (tool.overrideAttrs {
+      pname = "git-root-subpath-tool";
+      src = "${fetchedTreeOf "git-root-tree" { __structuredAttrs = true; url = "https://example.org/tree.git"; rev = "v3.0"; leaveDotGit = false; rootDir = "lib"; sparseCheckout = [ "lib" ]; }}/sub";
+    })
   ];
   # The tool, from a source tarball made by a derivation of its own, as
   # Haskell packages are built from the sdist that a derivation makes of a
@@ -174,7 +196,7 @@ let
       without = [ "libstatic" "libdynamic" "tool" ];
       # Nothing given loads a library under the LGPL.
       policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
-      parts = lib.genAttrs [ "fetched-subpath-tool" "git-subpath-tool" ] (_: fixturePart);
+      parts = lib.genAttrs [ "fetched-subpath-tool" "git-subpath-tool" "git-root-tool" "git-root-subpath-tool" ] (_: fixturePart);
     };
   };
 
@@ -979,6 +1001,32 @@ let
     # fetched, which no one else has, though applyPatches passes on where
     # that was fetched from.
     applied-patches-source = fulfilOf { obligations = appliedPatchesObligations; };
+    # The tool owes its source, which a derivation checked out of only some
+    # of a repository, as fetchgit's sparseCheckout does, so its hash is of
+    # neither a revision of the repository nor a directory of one.
+    sparse-checkout-source = fulfilOf {
+      obligations = obligationsOf {
+        packages = [
+          (tool.overrideAttrs {
+            pname = "sparse-checkout-tool";
+            src = pkgs.runCommand "sparse-checkout"
+              {
+                outputHashMode = "recursive";
+                outputHash = "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
+                url = "https://example.org/tree.git";
+                rev = "v3.0";
+                leaveDotGit = false;
+                sparseCheckout = [ "sub" "doc" ];
+              } "cp -r ${./fixtures/nested-tool/sub} $out";
+          })
+        ];
+        extraRoots = [ ];
+        without = [ "libstatic" "libdynamic" "tool" ];
+        # Nothing given loads a library under the LGPL.
+        policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+        parts.sparse-checkout-tool = fixturePart;
+      };
+    };
     # The entry of the tool says where its source, and a source it does not
     # have, can be fetched from, which licensure knows of the first already.
     stale-origins =

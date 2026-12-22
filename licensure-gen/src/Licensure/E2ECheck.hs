@@ -142,7 +142,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
 
     it "points at a source that is a directory of what was fetched as where that was fetched from, with that directory" $ do
       licenses <- licensesAt [relfile|pointed-sources/subpaths.json|]
-      [(partName part, partSources part) | part <- licensesShipped licenses, partName part `elem` ["fetched-subpath-tool", "git-subpath-tool"]]
+      [(partName part, partSources part) | part <- licensesShipped licenses, partName part `elem` ["fetched-subpath-tool", "git-root-subpath-tool", "git-root-tool", "git-subpath-tool"]]
         `shouldBe` [ ( "fetched-subpath-tool",
                        [ Source
                            { sourceName = "fetched-tree/sub",
@@ -152,6 +152,34 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                    { fetchedUrls = SourceUrl "https://example.org/fetched-tree-3.0.tar.gz" :| [],
                                      fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
                                      fetchedSubpath = Just (SourcePath "sub")
+                                   }
+                           }
+                       ]
+                     ),
+                     ( "git-root-subpath-tool",
+                       [ Source
+                           { sourceName = "git-root-tree/sub",
+                             sourceOrigin =
+                               SourceOriginGit
+                                 GitCheckout
+                                   { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                                     gitCheckoutRevision = Revision "v3.0",
+                                     gitCheckoutHash = Nothing,
+                                     gitCheckoutSubpath = Just (SourcePath "lib/sub")
+                                   }
+                           }
+                       ]
+                     ),
+                     ( "git-root-tool",
+                       [ Source
+                           { sourceName = "git-root",
+                             sourceOrigin =
+                               SourceOriginGit
+                                 GitCheckout
+                                   { gitCheckoutRepository = SourceUrl "https://example.org/tree.git",
+                                     gitCheckoutRevision = Revision "v3.0",
+                                     gitCheckoutHash = Nothing,
+                                     gitCheckoutSubpath = Just (SourcePath "sub")
                                    }
                            }
                        ]

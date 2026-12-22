@@ -40,6 +40,15 @@ let
         # another derivation was given, as applyPatches passes on that of its
         # src.
         attrs = src.drvAttrs;
+        # fetchgit checks out only the directory its rootDir names, so its
+        # hash is that directory's alone, and only what its sparseCheckout
+        # names, which is that directory unless it says otherwise, where its
+        # hash is of no directory of the repository.
+        rootDir = attrs.rootDir or "";
+        checkout = repository: revision:
+          if !(builtins.elem (attrs.sparseCheckout or [ ]) [ [ ] (lib.optional (rootDir != "") rootDir) ])
+          then null
+          else { git = { inherit repository revision; } // (if rootDir == "" then { hash = hashOf attrs; } else { subpath = lib.removeSuffix "/" rootDir; }); };
       in
       # Only what a fixed-output derivation makes is what it fetched.
       if (attrs.outputHash or "") == ""
@@ -47,10 +56,10 @@ let
       # fetchFromGitHub and its like fetch an archive of a revision, but say
       # which repository and revision that is too, which outlive the archive.
       else if src ? gitRepoUrl && (attrs ? rev || attrs ? tag)
-      then { git = { repository = src.gitRepoUrl; revision = attrs.rev or attrs.tag; hash = hashOf attrs; }; }
+      then checkout src.gitRepoUrl (attrs.rev or attrs.tag)
       # fetchgit, by the arguments that only it takes.
       else if attrs ? leaveDotGit && attrs ? url && attrs ? rev
-      then { git = { repository = attrs.url; revision = attrs.rev; hash = hashOf attrs; }; }
+      then checkout attrs.url attrs.rev
       else if (attrs.urls or [ ]) != [ ]
       then { fetched = { urls = lib.concatMap resolved attrs.urls; hash = hashOf attrs; }; }
       else null
