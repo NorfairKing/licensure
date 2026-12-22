@@ -934,6 +934,17 @@ spec = do
               }
       oweInputsChanged (actViewInputs (actView emptyManifest {manifestPackages = [tool]} inputs Map.empty "release" act (oweInputsClosure inputs) []))
         `shouldBe` Map.delete (StorePath "/nix/store/h-tool-debug-late") changed
+      -- A record that several packages list is left out only where it is
+      -- about nothing that any of them hands on.
+      let sharing =
+            tool
+              { packageKey = "/drv/tool-sharing",
+                packageOutputs = [Output "out" (StorePath "/nix/store/h-tool-sharing"), Output "debug" (StorePath "/nix/store/h-tool-sharing-debug")]
+              }
+      oweInputsChanged (actViewInputs (actView emptyManifest {manifestPackages = [tool, sharing]} inputs Map.empty "release" act (oweInputsClosure inputs) []))
+        `shouldBe` Map.delete (StorePath "/nix/store/h-tool-debug-late") changed
+      oweInputsChanged (actViewInputs (actView emptyManifest {manifestPackages = [tool, sharing {packageOutputs = [Output "debug" (StorePath "/nix/store/h-tool")]}]} inputs Map.empty "release" act (oweInputsClosure inputs) []))
+        `shouldBe` changed
 
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
       let package :: Text -> Text -> [PackageKey] -> Package

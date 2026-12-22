@@ -271,7 +271,7 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
   -- What each Haskell package depends on directly, as its library's package
   -- database says and, for one that is distributed or ours, as Cabal says
   -- any of its components does.
-  let directUnits = Map.unionWith Set.union cabalUnits (Map.map (Set.fromList . concatMap unitDepends) databaseUnits)
+  let directUnits = Map.unionsWith Set.union [cabalUnits, Map.map (Set.fromList . concatMap unitDepends) databaseUnits]
   let bootUnitIds = Set.fromList [unitId unit | boot <- boots, unit <- bootUnits boot]
   let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withLinkedUnits bootUnitIds databaseUnits cabalUnits (withCrates crates withSubdirs))}
   let buildScripts =
@@ -428,7 +428,7 @@ readUnits dir = do
 -- distributed or ours depend on, as Cabal says, but its own.
 readCabalUnits :: Manifest -> IO (Map PackageKey (Set UnitId))
 readCabalUnits manifest =
-  fmap (Map.fromListWith Set.union) $ forM (manifestHaskellUnits manifest) $ \units -> do
+  fmap Map.fromList $ forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
     ids <- map UnitId . Text.lines <$> readUtf8File file
     pure (haskellUnitsKey units, Set.fromList ids)

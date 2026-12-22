@@ -186,6 +186,7 @@ extra-source-files:
     test_resources/read-licenses-error/unreadable.txt
     test_resources/run/act-problem/closure
     test_resources/run/boot-libraries/sources/h-lib-src/lib.cabal
+    test_resources/run/boot-libraries/sources/h-lib2-src/lib2.cabal
     test_resources/run/boot-libraries/store/h-app-units
     test_resources/run/boot-libraries/store/h-ghc-boot/changes/base/changes.json
     test_resources/run/boot-libraries/store/h-ghc-boot/package.conf.d/base.conf
@@ -207,10 +208,12 @@ extra-source-files:
     test_resources/run/boot-libraries/store/h-ghc-boot/sources/unused/unused.cabal
     test_resources/run/boot-libraries/store/h-lib-1/lib/ghc-9.10.3/lib/package.conf.d/lib-1.conf
     test_resources/run/boot-libraries/store/h-lib-units
+    test_resources/run/boot-libraries/store/h-lib2-1/lib/ghc-9.10.3/lib/package.conf.d/lib2-1.conf
     test_resources/run/boot-libraries/store/h-libffi-1/lib/libffi.la
     test_resources/run/boot-libraries/store/h-libffi-1/lib/libffi.so.8
     test_resources/run/boot-libraries/store/h-ncurses-1/lib/libtinfo.a
     test_resources/run/boot-libraries/store/h-notlib-1/lib/ghc-9.10.3/lib/package.conf.d/notlib-1.conf
+    test_resources/run/boot-libraries/store/h-testonly-1/lib/ghc-9.10.3/lib/package.conf.d/testonly-1.conf
     test_resources/run/crates-build-script-entry/closure
     test_resources/run/crates-build-script-entry/store/h-cc/LICENSE
     test_resources/run/crates-build-script-entry/store/h-cc/src/detect_compiler_family.c

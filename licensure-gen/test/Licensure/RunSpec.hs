@@ -1634,7 +1634,7 @@ spec = do
                 ]
             )
 
-      it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against" $ \tmp -> do
+      it "compiles in the boot libraries of GHC that a distributed Haskell package and the Haskell libraries it links depend on, with what GHC hands on that those link against, and of the Haskell libraries nixpkgs hands on only those their package databases say GHC links" $ \tmp -> do
         copyDirRecur' [reldir|test_resources/run/boot-libraries|] tmp
         let sourcesDir = tmp </> [reldir|sources|]
         let storePathOf :: Path Abs Dir -> StorePath
@@ -1643,6 +1643,8 @@ spec = do
         let libffi = tmp </> [reldir|store/h-libffi-1|]
         let ncurses = tmp </> [reldir|store/h-ncurses-1|]
         let lib = tmp </> [reldir|store/h-lib-1|]
+        let lib2 = tmp </> [reldir|store/h-lib2-1|]
+        let testonly = tmp </> [reldir|store/h-testonly-1|]
         let notlib = tmp </> [reldir|store/h-notlib-1|]
         let unitsFile = tmp </> [relfile|store/h-app-units|]
         let libUnitsFile = tmp </> [relfile|store/h-lib-units|]
@@ -1679,7 +1681,7 @@ spec = do
                         { actRoots = ["app"],
                           actDelivery = DeliveryCopies,
                           actTo = "recipients" :| [],
-                          actFound = ["app", "lib", "notlib", "libffi", "ncurses"],
+                          actFound = ["app", "lib", "lib2", "testonly", "notlib", "libffi", "ncurses"],
                           actExtraRoots = [],
                           actParts = Map.empty,
                           actClosure = StorePath (Text.pack (fromAbsFile (tmp </> [relfile|closure|]))),
@@ -1689,11 +1691,18 @@ spec = do
                   manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
                   manifestPackages =
                     [ (package "app" PackageKindNix [tmp </> [reldir|store/h-app-1|]])
-                        { packageLinksAgainst = ["lib", "notlib"],
+                        { packageLinksAgainst = ["lib", "lib2", "notlib"],
                           packageOurs = OwnershipOurs,
                           packageDistributed = DistributionGiven
                         },
                       (package "lib" PackageKindHaskell [lib]) {packageSource = Just (StorePath "/nix/store/h-lib-src")},
+                      -- nixpkgs hands on a library that only its tests
+                      -- depend on.
+                      (package "lib2" PackageKindHaskell [lib2])
+                        { packageSource = Just (StorePath "/nix/store/h-lib2-src"),
+                          packagePropagates = ["testonly"]
+                        },
+                      package "testonly" PackageKindHaskell [testonly],
                       package "notlib" PackageKindNix [notlib],
                       package "libffi" PackageKindNix [libffi],
                       package "ncurses" PackageKindNix [ncurses]
@@ -1712,7 +1721,7 @@ spec = do
         let closureFile = tmp </> [relfile|closure|]
         SB.writeFile (fromAbsFile closureFile) (TE.encodeUtf8 (unStorePath (storePathOf (tmp </> [reldir|store/h-app-1|]))))
         let staticFile = tmp </> [relfile|static|]
-        SB.writeFile (fromAbsFile staticFile) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath . storePathOf) [lib, libffi, ncurses, notlib]))))
+        SB.writeFile (fromAbsFile staticFile) (TE.encodeUtf8 (Text.pack (unlines (map (Text.unpack . unStorePath . storePathOf) [lib, lib2, testonly, libffi, ncurses, notlib]))))
         let emptyFile = tmp </> [relfile|empty|]
         SB.writeFile (fromAbsFile emptyFile) ""
         let outFile = tmp </> [relfile|obligations.json|]
@@ -1744,6 +1753,22 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (StorePath "/nix/store/h-lib-src"),
+                      owedPartSources = [],
+                      owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                      owedPartChanges = [],
+                      owedPartVendored = [],
+                      owedPartLaterVersions = [],
+                      owedPartOverridden = []
+                    },
+                  OwedPart
+                    { owedPartName = "lib2",
+                      owedPartActs = ["release"],
+                      owedPartVersion = "1",
+                      owedPartUse = SectionStatic,
+                      owedPartForm = FormObject,
+                      owedPartLicenses = [LicenseNameMIT],
+                      owedPartChosenFrom = Nothing,
+                      owedPartSource = Just (StorePath "/nix/store/h-lib2-src"),
                       owedPartSources = [],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],

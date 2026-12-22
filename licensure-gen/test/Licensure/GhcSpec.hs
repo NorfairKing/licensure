@@ -129,7 +129,7 @@ spec = do
         databases =
           Map.fromList
             [ ("/drv/pretty", [unit "pretty" UnitLibraryMain ["base", "vector"]]),
-              ("/drv/vector", [unit "vector" UnitLibraryMain ["base", "primitive"], unit "vector-benchmarks" UnitLibrarySub ["vector", "tasty"]]),
+              ("/drv/vector", [unit "vector" UnitLibraryMain ["base", "primitive"], unit "vector-benchmarks" UnitLibrarySub ["vector", "tasty", "base"]]),
               ("/drv/primitive", [unit "primitive" UnitLibraryMain ["base"]]),
               ("/drv/tasty", [unit "tasty" UnitLibraryMain ["base"]]),
               ("/drv/cmdargs", [unit "cmdargs" UnitLibraryMain ["base"]])
@@ -180,6 +180,32 @@ spec = do
         `shouldBe` [ ("/drv/tool", ["/drv/zlib", "/drv/cmdargs"], ["/drv/cmdargs", "/drv/zlib"]),
                      ("/drv/app", ["/drv/pretty", "/drv/vector", "/drv/zlib"], ["/drv/pretty", "/drv/vector", "/drv/zlib"])
                    ]
+
+    it "links what depends on a unit that several packages found hold against each of them" $
+      [ packageLinksAgainst p
+      | p <-
+          withLinkedUnits
+            Set.empty
+            (Map.fromList [("/drv/one", [unit "shared" UnitLibrarySub ["dependency"]]), ("/drv/two", [unit "shared" UnitLibrarySub ["dependency"]]), ("/drv/dependency", [unit "dependency" UnitLibraryMain []])])
+            (Map.singleton "/drv/app" (Set.singleton "shared"))
+            [package "/drv/app" []],
+        packageKey p == "/drv/app"
+      ]
+        `shouldBe` [["/drv/dependency", "/drv/one", "/drv/two"]]
+
+    -- No valid package database holds such a cycle, but what licensure reads
+    -- must not make it loop.
+    it "follows sub-libraries that depend on each other once each" $
+      [ packageLinksAgainst p
+      | p <-
+          withLinkedUnits
+            (Set.singleton "base")
+            (Map.fromList [("/drv/cyclic", [unit "cyclic-a" UnitLibrarySub ["cyclic-b"], unit "cyclic-b" UnitLibrarySub ["base", "cyclic-a", "dependency"]]), ("/drv/dependency", [unit "dependency" UnitLibraryMain []])])
+            (Map.singleton "/drv/app" (Set.singleton "cyclic-a"))
+            [package "/drv/app" []],
+        packageKey p == "/drv/app"
+      ]
+        `shouldBe` [["/drv/cyclic", "/drv/dependency"]]
 
   describe "bootKey" $
     it "names a boot library by its GHC and its unit" $
