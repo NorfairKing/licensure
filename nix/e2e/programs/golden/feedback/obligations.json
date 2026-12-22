@@ -4304,9 +4304,6 @@
             "name": "zlib",
             "overridden": [
                 {
-                    "what": "cSources"
-                },
-                {
                     "reason": "Its source holds no code of other projects.",
                     "what": "vendored"
                 }
@@ -5905,9 +5902,6 @@
             ],
             "name": "zlib",
             "overridden": [
-                {
-                    "what": "cSources"
-                },
                 {
                     "reason": "Its source holds no code of other projects.",
                     "what": "vendored"
