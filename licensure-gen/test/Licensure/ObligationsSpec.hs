@@ -85,7 +85,7 @@ spec = do
                   owedPartChosenFrom = Nothing,
                   owedPartSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                   owedPartSources = [StoreSource (StorePath "/nix/store/h-glibc-2.42.tar.xz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| []) (Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")) Nothing Nothing))) Nothing],
-                  owedPartOwedTo = Map.fromList [("self-hosters", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
+                  owedPartOwedTo = Map.fromList [("customers", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles, ObligationSourced SourcedSource]), ("users", [ObligationShown ShownNotice, ObligationShown ShownChangesDated, ObligationShown ShownChangedFiles])],
                   owedPartChanges = [StorePath "/nix/store/h-glibc-changes"],
                   owedPartVendored = [OwedVendored "gnulib" [LicenseNameLGPL21OrLater] [LicenseNameLGPL3Only] (Map.singleton "users" [ObligationShown ShownNotice])],
                   owedPartLaterVersions = [LicenseNameLGPL3Only],

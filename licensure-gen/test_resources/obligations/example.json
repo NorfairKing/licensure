@@ -61,7 +61,7 @@
         }
       ],
       "owedTo": {
-        "self-hosters": [
+        "customers": [
           "notice",
           "changes-dated",
           "changed-files",

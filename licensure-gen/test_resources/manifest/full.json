@@ -12,7 +12,7 @@
         "/nix/store/h-app.drv"
       ],
       "to": [
-        "self-hosters",
+        "customers",
         "anyone"
       ]
     },
@@ -55,7 +55,7 @@
         "/nix/store/h-app.drv"
       ],
       "to": [
-        "self-hosters"
+        "customers"
       ]
     }
   },
@@ -65,7 +65,7 @@
       "commercial": false,
       "userProduct": true
     },
-    "self-hosters": {
+    "customers": {
       "advertising": false,
       "ourSource": true,
       "userProduct": false

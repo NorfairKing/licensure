@@ -1,7 +1,7 @@
 # Includes every rule from
 # https://github.com/NorfairKing/haskell-dangerous-functions/
-# and every rule of NixCI's .hlint.yaml that is not about NixCI's own modules
-# or about libraries that licensure does not use, such as persistent.
+# and further rules of its author's other projects, leaving out those about
+# libraries that licensure does not use, such as persistent.
 - group: { name: future, enabled: true }
 - group: { name: use-th-quotes, enabled: true }
 # Prefer 'Map' over 'Map.Map', by importing the module a second time as
@@ -598,7 +598,7 @@
       message: "Polymorphic conversion can silently overflow or truncate. Use a monomorphic conversion."
       within: []
 
-    # The rest of NixCI's.
+    # The further rules of its author's other projects.
     - name: foldr
       message: "foldr is rarely what you want; use foldl' (or Data.List.find / maximum). For a genuine right-to-left fold, use the strict Data.Foldable.foldr'."
       within: []

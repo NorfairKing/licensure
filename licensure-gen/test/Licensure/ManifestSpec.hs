@@ -166,7 +166,7 @@ spec = do
           emptyManifest
             { manifestAudiences =
                 Map.fromList
-                  [ ("self-hosters", recipients {audienceOwnSource = OwnSourceReceived}),
+                  [ ("customers", recipients {audienceOwnSource = OwnSourceReceived}),
                     ( "anyone",
                       recipients
                         { audienceCommercial = CommercialNone,
@@ -181,7 +181,7 @@ spec = do
                       Act
                         { actRoots = ["/nix/store/h-app.drv"],
                           actDelivery = DeliveryCopies,
-                          actTo = "self-hosters" :| ["anyone"],
+                          actTo = "customers" :| ["anyone"],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv", "/nix/store/h-hashable.drv"],
                           actExtraRoots = [],
                           actParts = Map.empty,
@@ -207,7 +207,7 @@ spec = do
                       Act
                         { actRoots = ["/nix/store/h-app.drv"],
                           actDelivery = DeliveryCopies,
-                          actTo = "self-hosters" :| [],
+                          actTo = "customers" :| [],
                           actFound = ["/nix/store/h-app.drv", "/nix/store/h-glibc.drv"],
                           actExtraRoots = ["/nix/store/h-coreutils.drv"],
                           actParts = Map.fromList [("which", emptyPartOverride {partOverrideUse = Just (UseOverride UseNone "Only the build of postgresql runs it.")})],
