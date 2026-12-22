@@ -29,6 +29,9 @@ let
     "an input of GitHub is of its repository there" =
       originOfFlakeInput { inherit input; locked = lockedAs "github" { owner = "NorfairKing"; repo = "opt-env-conf"; }; }
       == originAt "https://github.com/NorfairKing/opt-env-conf";
+    "an input of a GitHub Enterprise is of its repository on that host" =
+      originOfFlakeInput { inherit input; locked = lockedAs "github" { host = "github.example.org"; owner = "o"; repo = "r"; }; }
+      == originAt "https://github.example.org/o/r";
     "an input of GitLab is of its repository there" =
       originOfFlakeInput { inherit input; locked = lockedAs "gitlab" { owner = "group"; repo = "project"; }; }
       == originAt "https://gitlab.com/group/project";
@@ -56,6 +59,9 @@ let
       fails (originOfFlakeInput { inherit input; locked = lockedAs "github" { owner = "o"; repo = "r"; }; repository = "https://example.org/r.git"; });
     "an input given the locked of another revision fails" =
       fails (originOfFlakeInput { inherit input; locked = lockedAs "github" { owner = "o"; repo = "r"; rev = "0000000000000000000000000000000000000000"; }; });
+    "an input of git in a local repository fails, as no one else can fetch from it" =
+      fails (originOfFlakeInput { inherit input; locked = lockedAs "git" { url = "file:///home/someone/project"; }; })
+      && fails (originOfFlakeInput { inherit input; locked = lockedAs "git" { url = "/home/someone/project"; }; });
     "an input locked as what has no repository fails" =
       fails (originOfFlakeInput { inherit input; locked = lockedAs "path" { path = "/somewhere"; }; });
     "an input without a revision fails" =

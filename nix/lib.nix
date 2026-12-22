@@ -20,17 +20,23 @@ in
   # either locked, the locked attribute of its node in the lock file of the
   # flake that has it as an input, or the result of builtins.parseFlakeRef of
   # a locked reference, of which licensure knows the repositories of github,
-  # gitlab, sourcehut and git; or the repository outright.
+  # gitlab and sourcehut, on any host, and git, but for a repository on this
+  # machine alone; or the repository outright.
   # subpath is the directory of the input that is the source, if not all of
   # it.
   originOfFlakeInput = { input, locked ? null, repository ? null, subpath ? null }:
     let
       fail = message: throw "licensure.lib.originOfFlakeInput: ${message}";
       repositories = {
-        github = "https://github.com/${locked.owner}/${locked.repo}";
+        github = "https://${locked.host or "github.com"}/${locked.owner}/${locked.repo}";
         gitlab = "https://${locked.host or "gitlab.com"}/${locked.owner}/${locked.repo}";
         sourcehut = "https://${locked.host or "git.sr.ht"}/${locked.owner}/${locked.repo}";
-        git = locked.url;
+        # A repository on this machine alone, by a file URL or a path, is
+        # none a licenses page could point at.
+        git =
+          if builtins.match "[a-z][a-z0-9+.-]*://.*" locked.url == null || lib.hasPrefix "file://" locked.url
+          then fail "the input is locked as the git repository ${locked.url}, which only this machine has; give the repository it can be fetched from"
+          else locked.url;
       };
       found =
         if (locked == null) == (repository == null)
