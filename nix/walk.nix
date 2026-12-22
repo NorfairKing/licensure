@@ -265,7 +265,9 @@ in
   # The keys of the packages found from some roots, such as what one act gives
   # and its extra roots, as though they were all that is distributed.
   foundKeysOf = roots: builtins.attrNames (builtins.listToAttrs (map (it: lib.nameValuePair (keyOf it.pkg) null) (foundFrom roots)));
-  opaque = lib.unique (map (it: nameOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey)));
+  # The keys of the packages whose dependencies are vendored where no walk can
+  # see, rather than their names, which a package of another kind may share.
+  opaque = map (it: keyOf it.pkg) (builtins.filter (it: isOpaque it.pkg) (builtins.attrValues byKey));
   # The keys of the packages that cannot be parts by what the walk tells, so
   # have no records of their changes.
   # [check:ref ManifestFormat]

@@ -15,7 +15,9 @@ module Licensure.Policy
     Advertising (..),
     UserProduct (..),
     Commercial (..),
+    Owes (..),
     commercialCodec,
+    owesCodec,
     LicenseTerms (..),
     Asks (..),
   )
@@ -80,7 +82,9 @@ data Audience = Audience
     audienceDelivery :: !Delivery,
     audienceAdvertising :: !Advertising,
     audienceUserProduct :: !UserProduct,
-    audienceCommercial :: !Commercial
+    audienceCommercial :: !Commercial,
+    -- | Whether anything may be owed to them at all.
+    audienceOwes :: !Owes
   }
   deriving (Show, Eq, Generic)
 
@@ -95,6 +99,7 @@ instance HasCodec Audience where
         <*> requiredFieldWith "advertising" (flag (\case AdvertisingDone -> True; AdvertisingNone -> False) AdvertisingDone AdvertisingNone) "Whether we advertise what is distributed to them; required, because a license with an advertising clause asks more where we do, and nothing can tell" .= audienceAdvertising
         <*> requiredFieldWith "userProduct" (flag (\case UserProductIncluded -> True; UserProductNone -> False) UserProductIncluded UserProductNone) "Whether they receive it in a consumer product, as the GPL 3 calls a User Product; required, because the GPL 3 then asks for installation information, and nothing can tell" .= audienceUserProduct
         <*> optionalFieldWithOmittedDefaultWith "commercial" commercialCodec CommercialUse "Whether we charge them for what is distributed, or use it in commerce towards them; true unless said otherwise, so that a license that permits only what is not commercial refuses rather than passes" .= audienceCommercial
+        <*> optionalFieldWithOmittedDefaultWith "owes" owesCodec OwesWhatLicensesAsk "Whether anything may be owed to them: what their licenses ask, or nothing, where nothing is set up to meet any obligation towards them, so that any is a problem" .= audienceOwes
 
 -- | A codec of a two-constructor type as a boolean, given which of its values
 -- are true, and its value for true and for false.
@@ -165,6 +170,22 @@ instance Validity Commercial
 {-# ANN commercialCodec ("DisableMutations" :: String) #-}
 commercialCodec :: JSONCodec Commercial
 commercialCodec = flag (\case CommercialUse -> True; CommercialNone -> False) CommercialUse CommercialNone
+
+-- | Whether anything may be owed to an audience.
+-- Where nothing is set up to meet an obligation towards them, such as no
+-- licenses page and no offer of a source, any obligation is one we cannot
+-- meet, so a check that we owe them nothing fails on it.
+data Owes
+  = OwesWhatLicensesAsk
+  | OwesNothing
+  deriving (Show, Eq, Generic)
+
+instance Validity Owes
+
+-- [check:ref GoldenEnumCodecs]
+{-# ANN owesCodec ("DisableMutations" :: String) #-}
+owesCodec :: JSONCodec Owes
+owesCodec = stringConstCodec ((OwesWhatLicensesAsk, "what-licenses-ask") :| [(OwesNothing, "nothing")])
 
 -- | What a license licensure does not know asks, as someone who read it says.
 data LicenseTerms = LicenseTerms

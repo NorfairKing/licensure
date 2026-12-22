@@ -87,7 +87,8 @@ recipients =
       audienceDelivery = DeliveryCopies,
       audienceAdvertising = AdvertisingNone,
       audienceUserProduct = UserProductNone,
-      audienceCommercial = CommercialUse
+      audienceCommercial = CommercialUse,
+      audienceOwes = OwesWhatLicensesAsk
     }
 
 -- | A store scan read from four files listing the store paths that hold

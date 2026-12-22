@@ -925,6 +925,26 @@ let
     without = [ "libstatic" "libdynamic" "tool" ];
   };
 
+  # The check that an act owes visitors nothing, of an act that runs the
+  # given programs as a service, or gives them, with the given extra parts.
+  owingNothingOf = { runs ? [ ], gives ? [ ], extraParts ? { } }: pkgs.licensure.checkOwesNothing {
+    acts.hosting = (if gives == [ ] then { runs.packages = runs; } else { inherit gives; }) // { to = [ "visitors" ]; };
+    audiences.visitors = { advertising = false; userProduct = false; commercial = false; };
+    parts = lib.genAttrs (map (program: program.pname) (runs ++ gives)) (_: fixturePart);
+    inherit extraParts nixpkgsRevision;
+  };
+  # A program of these checks under MIT, and one under a license no one read,
+  # which permits nothing.
+  mitTool = tool.overrideAttrs (old: { pname = "mit-tool"; meta = old.meta // { license = lib.licenses.mit; }; });
+  unreadTool = tool.overrideAttrs (old: { pname = "unread-tool"; meta = old.meta // { license = "LicenseRef-Unread"; }; });
+  # A web asset that what runs serves to visitors' browsers, which owes them
+  # its notice.
+  servedAsset = {
+    version = "1.0";
+    licenses = [ "MIT" ];
+    use = "served";
+  };
+
   # What a stage logs and the code it exits with, as files of what it builds,
   # whether it fails or not.
   # A stage that passes where it must refuse then fails only the check of it,
@@ -943,6 +963,18 @@ let
   # The outcome of each is kept, to assert that licensure refuses it and what
   # it says.
   failures = {
+    # An act that must owe visitors nothing, but gives them a program, whose
+    # licenses ask for their notices.
+    owes-nothing-notice = owingNothingOf { gives = [ mitTool ]; };
+    # One that runs a changed program under the AGPL, which owes visitors its
+    # source.
+    owes-nothing-network = owingNothingOf { runs = [ (agplService true) ]; };
+    # One that runs a program under a license that permits nothing, and
+    # serves a web asset under one.
+    owes-nothing-forbidden = owingNothingOf {
+      runs = [ unreadTool ];
+      extraParts.unread-asset = servedAsset // { licenses = [ "LicenseRef-Unread" ]; };
+    };
     # A notice of a license whose SPDX text has its copyright in an appendix.
     spdx-notice-refused = (readmeExampleWith { extraParts.widget = spdxNoticeWidget "Apache-2.0"; }).notices.widget;
     # A package of npm whose license file is not where its entry says.
@@ -1404,6 +1436,13 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
+    # What only runs programs under MIT and the GPL, and serves a web asset
+    # whose notice it owes, as the program that serves it is to meet that,
+    # which owes visitors nothing.
+    "owes-nothing/obligations.json" = owingNothingOf {
+      runs = [ mitTool tool ];
+      extraParts.asset = servedAsset;
+    };
     # The runtime closure of the system of runs/obligations.json, and the
     # packages licensure knows a NixOS system can hold, each on a line of its
     # own as its name and the store paths of its outputs, by which the system

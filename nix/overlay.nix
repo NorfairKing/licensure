@@ -28,6 +28,7 @@ in
         entries = import ./entries.nix;
       };
       licenses = import ./licenses.nix { inherit (stages) obligations fulfil entries; };
+      checkOwesNothing = import ./owes-nothing.nix { inherit (stages) obligations entries; };
       lib = final.callPackage ./lib.nix { licensure-store = licensureStoreExe; };
     };
   });

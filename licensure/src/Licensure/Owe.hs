@@ -136,8 +136,9 @@ data ActView = ActView
 -- * packages: those found from what it gives or runs, and where it runs
 --   them, every package with an output in its runtime closure, plus the
 --   crates and boot libraries those link against, with what links against
---   what resolved in its runtime closure, and only what it gives or runs
---   taken to be distributed;
+--   what resolved in its runtime closure, and only what it gives or runs,
+--   and where it runs them, what of ours its runtime closure holds, taken to
+--   be distributed;
 -- * runtime closure: all of it except the sources of parts and their change
 --   records;
 -- * audiences: only those it gives to, as what it hands on reaches them;
@@ -149,7 +150,13 @@ data ActView = ActView
 actView :: Manifest -> OweInputs -> Map StorePath (Set StorePath) -> ActName -> Act -> [StorePath] -> [StorePath] -> ActView
 actView manifest inputs loads name act closure generated =
   let inClosure = Set.fromList closure
-      given = Set.fromList (actRoots act)
+      -- What an act runs, it runs as a whole machine, so what of ours that
+      -- machine holds, such as a file of ours that a program reads, is run as
+      -- what is ours too, though it is no root of the act.
+      given = Set.fromList (actRoots act ++ ranOurs)
+      ranOurs = case actDelivery act of
+        DeliveryCopies -> []
+        DeliveryService -> [packageKey package | package <- manifestPackages manifest, packageOurs package == OwnershipOurs, any ((`Set.member` inClosure) . outputPath) (packageOutputs package)]
       byKey = Map.fromList [(packageKey package, package) | package <- manifestPackages manifest]
       -- licensure makes crates and boot libraries itself from what Cargo and
       -- GHC say, so no walk finds them; they are kept by following what kept
@@ -589,13 +596,28 @@ owedInAct handsOn manifest own inputs =
       unneededOurPaths = [OweProblemOurPathUnneeded path | path <- manifestOurPaths manifest, not (Set.member path inClosure)]
       unneededCopyrightHeld = [OweProblemCopyrightHeldUnneeded name | name <- Map.keys (manifestCopyrightHeld manifest), not (any ((== name) . packageName) packages)]
       usedNames = Set.fromList [packageName package | (use, package :| _) <- grouped, use /= UseNone]
+      opaque = Set.fromList (manifestOpaque manifest)
+      -- The dependencies a package vendors unseen are code of others it holds,
+      -- so, as unseenWhereOnlyRun says, they ask nothing of what an act only
+      -- runs, but they do where what is ours is combined with them.
+      opaqueAsked :: Set PackageKey
+      opaqueAsked =
+        Set.fromList
+          [ packageKey member
+          | (use, members) <- grouped,
+            case use of
+              UseStatic -> True
+              UseDynamic -> True
+              UseShipped -> not (onlyRun audiences)
+              UseNone -> False,
+            member <- NE.toList members
+          ]
       listed = withWholeSource audiences (catMaybes foundParts ++ extraParts)
       parts = map listedPart listed
       problems =
         concat
           [ [ OweProblemOpaque name
-            | name <- manifestOpaque manifest,
-              Set.member name usedNames || any (\package -> packageName package == name && packageOurs package == OwnershipOurs) packages,
+            | name <- nubOrd [packageName package | package <- packages, Set.member (packageKey package) opaque, Set.member (packageKey package) opaqueAsked || packageOurs package == OwnershipOurs],
               -- An opaque entry for the part silences this whatever versions
               -- the entry names.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [own, manifestParts manifest, manifestKnown manifest]
@@ -1973,8 +1995,30 @@ extraPartProblems policy audiences ourWork versions said part =
         [ [OweProblemUnlicensed name | null (extraPartLicenses part)],
           formUnneededProblems said name (extraPartDerivedForm (extraPartUse part)),
           forbiddenProblems name Nothing owing,
-          unmetProblems policy audiences ourWork name Nothing (waiveOverridden override activationObligation (owingActivations owing))
+          [ problem
+          | problem@(OweProblemUnmet _ _ _ _ unmet) <- unmetProblems policy audiences ourWork name Nothing (waiveOverridden override activationObligation (owingActivations owing)),
+            counted (extraPartUse part) unmet
+          ]
         ]
+
+-- | Whether an obligation that an extra part used the given way owes, and that
+-- cannot be met, counts as a problem.
+-- What is served to an audience owed nothing, such as a web asset of a
+-- program of ours that it runs, owes them what its licenses ask through the
+-- program that serves it, which whoever makes that program meets where they
+-- distribute it, so here only whether its licenses permit serving it counts.
+counted :: Section -> Unmet -> Bool
+counted use unmet = case use of
+  SectionServed -> case unmet of
+    UnmetOwesNothing -> False
+    UnmetWithoutOwnSource -> True
+    UnmetWithoutRelinking -> True
+    UnmetOurWorkIncompatible _ -> True
+    UnmetUndeclared -> True
+  SectionStatic -> True
+  SectionDynamic -> True
+  SectionShipped -> True
+  SectionEmbedded -> True
 
 -- | What is owed to each audience but for what an override says is not, so
 -- that what cannot be met is not refused where it does not apply.
@@ -2065,7 +2109,7 @@ unneededOverrideProblems manifest entries under derived theirs =
       [ OweProblemOpaqueUnneeded name
       | (name, override) <- Map.toList entries,
         isJust (partOverrideOpaque override),
-        name `notElem` manifestOpaque manifest
+        name `notElem` [packageName package | package <- manifestPackages manifest, packageKey package `elem` manifestOpaque manifest]
       ]
     ]
 
@@ -2347,6 +2391,7 @@ renderUnmet audience obligation = \case
           IncompatibilityProprietary -> concat [ours, "."]
           IncompatibilityRefused refusals -> unwords [concat [ours, ":"], concat [List.intercalate "; " (map renderRefusal (NE.toList refusals)), "."]]
   UnmetUndeclared -> unwords ["no licenses page can meet it, so say how we do in", concat [renderDeclared obligation, "."]]
+  UnmetOwesNothing -> "nothing is set up to meet any obligation towards them, as this checks that nothing is owed to them; use it so that it owes them nothing, or do without it."
 
 renderUsedAs :: Section -> String
 renderUsedAs = \case

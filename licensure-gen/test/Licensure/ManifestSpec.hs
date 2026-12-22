@@ -81,6 +81,7 @@ spec = do
                   ++ map (lineVia vendoredNoticeCodec) [VendoredNoticeInPartLicenseFiles, VendoredNoticeSeparate]
                   ++ map (lineVia ownSourceCodec) [OwnSourceReceived, OwnSourceWithheld]
                   ++ map (lineVia commercialCodec) [CommercialUse, CommercialNone]
+                  ++ map (lineVia owesCodec) [OwesWhatLicensesAsk, OwesNothing]
                   ++ map line [HandsOnClosure, HandsOnGiven]
               )
 
@@ -330,7 +331,7 @@ spec = do
                     )
                   ],
               manifestExtraParts = [ExtraPart "bulma" "1.0.4" [LicenseNameMIT] SectionEmbedded],
-              manifestOpaque = ["a-rust-program"],
+              manifestOpaque = ["/nix/store/h-a-rust-program.drv"],
               manifestCargoMetadata = [CargoMetadata "/nix/store/h-other-rust-program.drv" (StorePath "/nix/store/h-other-rust-program-cargo-metadata.json")],
               manifestOurPaths = [StorePath "/nix/store/h-app.desktop"],
               manifestHaskellUnits = [HaskellUnits "/nix/store/h-app.drv" (StorePath "/nix/store/h-app-haskell-units")],

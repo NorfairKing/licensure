@@ -17,7 +17,12 @@ let
     set.reason or (throw "licensure: ${where}: say why in its reason");
 
   checkedOurs = only "ours" [ "packages" "copyrightHeld" "paths" ] ours;
-  ourPackages = checkedOurs.packages or [ ];
+  inherit (import ./derivations.nix) nameOf;
+  said = checkedOurs.packages or [ ];
+  # A derivation in the list stands for every package of its name, as entries
+  # name parts, so that where two builds of a program run side by side, such
+  # as from two revisions of one flake, either names both.
+  ourPackages = if builtins.isList said then map (pkg: if builtins.isAttrs pkg then nameOf pkg else pkg) said else said;
   isOurs = if builtins.isFunction ourPackages then ourPackages else name: builtins.elem name ourPackages;
 
   noticeKeys = [ "noticeFiles" "licenseFiles" "spdxTexts" "texts" "inPartLicenseFiles" ];

@@ -137,7 +137,7 @@
     }
   },
   "opaque": [
-    "a-rust-program"
+    "/nix/store/h-a-rust-program.drv"
   ],
   "ourPaths": [
     "/nix/store/h-app.desktop"

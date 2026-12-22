@@ -154,9 +154,10 @@
   # Every audience must be in the to of some act.
 , audiences
   # What is ours:
-  # - packages: the packages we build, as a list of names or a predicate on
-  #   them, so that what they are built with and compile in is ours to account
-  #   for;
+  # - packages: the packages we build, as a list of names, or of derivations,
+  #   each of which stands for every package of its name, or a predicate on
+  #   names, so that what they are built with and compile in is ours to
+  #   account for;
   # - copyrightHeld: packages whose whole copyright we hold, each with how we
   #   know, so that their own licenses do not bind us;
   # - paths: files of our own in the runtime closure that no package outputs.

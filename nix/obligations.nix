@@ -103,7 +103,7 @@ let
   checkedAudiences = builtins.mapAttrs
     (name: audience:
       let
-        checked = only "audiences.${name}" [ "ourSource" "advertising" "userProduct" "commercial" ] audience;
+        checked = only "audiences.${name}" [ "ourSource" "advertising" "userProduct" "commercial" "owes" ] audience;
       in
       if !(checked ? advertising) then throw "licensure: audiences.${name}: say in its advertising whether we advertise what is distributed to them, true or false"
       else if !(checked ? userProduct) then throw "licensure: audiences.${name}: say in its userProduct whether they receive it in a consumer product, as the GPL 3 calls a User Product, true or false"
@@ -243,7 +243,7 @@ let
     known = knownParts;
     inherit knownLicenseTerms;
     inherit (walk) packages toolsOnly;
-    opaque = walk.opaque ++ map nameOf (builtins.filter accountedFor walk.rust);
+    opaque = walk.opaque ++ map keyOf (builtins.filter accountedFor walk.rust);
     cargoMetadata = map (pkg: { key = keyOf pkg; file = "${cargoMetadataOf pkg}/metadata.json"; }) rustPackages;
     ourPaths = map (path: "${path}") ourPaths;
     haskellUnits = map (pkg: { key = keyOf pkg; file = "${haskellUnitsOf pkg}"; }) walk.haskell;

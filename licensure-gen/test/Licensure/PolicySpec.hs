@@ -26,6 +26,7 @@ spec = do
   genValidSpec @Advertising
   genValidSpec @UserProduct
   genValidSpec @Commercial
+  genValidSpec @Owes
   genValidSpec @LicenseTerms
   genValidSpec @Asks
 
@@ -120,5 +121,6 @@ spec = do
               audienceDelivery = DeliveryService,
               audienceAdvertising = AdvertisingDone,
               audienceUserProduct = UserProductIncluded,
-              audienceCommercial = CommercialUse
+              audienceCommercial = CommercialUse,
+              audienceOwes = OwesWhatLicensesAsk
             }

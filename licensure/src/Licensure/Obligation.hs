@@ -71,6 +71,8 @@ data Unmet
   | -- | No licenses page can meet it, and the policy does not declare how we
     -- do.
     UnmetUndeclared
+  | -- | Nothing is set up to meet any obligation towards that audience.
+    UnmetOwesNothing
   deriving (Show, Eq)
 
 -- | Why we cannot meet an obligation towards an audience, if we cannot.
@@ -84,14 +86,17 @@ data Unmet
 -- Relinking, and offering the whole under a license, need the audience to
 -- receive the source of what is ours.
 -- What only our own licenses or a declaration can meet needs one of those.
+-- Nothing at all is met towards an audience owed nothing, as nothing is set
+-- up to meet it, whatever is declared.
 unmetBy :: Policy -> Map Obligation Text -> OurWork -> Audience -> Obligation -> Maybe Unmet
 unmetBy policy declared ourWork audience obligation =
   let ownSource = case audienceOwnSource audience of
         OwnSourceReceived -> Nothing
         OwnSourceWithheld -> Just UnmetWithoutOwnSource
-   in case Map.lookup obligation declared of
-        Just _ -> Nothing
-        Nothing -> case obligation of
+   in case (audienceOwes audience, Map.lookup obligation declared) of
+        (OwesNothing, _) -> Just UnmetOwesNothing
+        (OwesWhatLicensesAsk, Just _) -> Nothing
+        (OwesWhatLicensesAsk, Nothing) -> case obligation of
           ObligationShown _ -> Nothing
           -- A part's own source is shipped or offered with it.
           -- The source of the whole it is part of is owed through a separate

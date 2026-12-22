@@ -22,5 +22,7 @@ OwnSourceReceived: "true" reads back as Right OwnSourceReceived
 OwnSourceWithheld: "false" reads back as Right OwnSourceWithheld
 CommercialUse: "true" reads back as Right CommercialUse
 CommercialNone: "false" reads back as Right CommercialNone
+OwesWhatLicensesAsk: "\"what-licenses-ask\"" reads back as Right OwesWhatLicensesAsk
+OwesNothing: "\"nothing\"" reads back as Right OwesNothing
 HandsOnClosure: "\"closure\"" reads back as Right HandsOnClosure
 HandsOnGiven: "\"given\"" reads back as Right HandsOnGiven

@@ -91,9 +91,9 @@ data Manifest = Manifest
     manifestKnownLicenseTerms :: !(Map Text LicenseTerms),
     -- | Parts no walk finds.
     manifestExtraParts :: ![ExtraPart],
-    -- | The names of packages whose dependencies are vendored in a way no walk
-    -- of nixpkgs can see into.
-    manifestOpaque :: ![PartName],
+    -- | The packages whose dependencies are vendored in a way no walk of
+    -- nixpkgs can see into, by key, as another package may share its name.
+    manifestOpaque :: ![PackageKey],
     -- | What Cargo says of the crates of each Rust package found.
     manifestCargoMetadata :: ![CargoMetadata],
     -- | Store paths in the runtime closure that are our own files and that no
@@ -150,7 +150,7 @@ manifestCodec =
       <*> optionalFieldWithOmittedDefaultWith "known" (textKeysCodec PartName unPartName codec) mempty "What licensure knows, by part name" .= manifestKnown
       <*> optionalFieldWithOmittedDefault "knownLicenseTerms" mempty "What licensure knows that licenses it does not know of ask, by name" .= manifestKnownLicenseTerms
       <*> optionalFieldWithOmittedDefault "extraParts" [] "Parts no walk finds" .= manifestExtraParts
-      <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into" .= manifestOpaque
+      <*> optionalFieldWithOmittedDefault "opaque" [] "Packages with dependencies no walk can see into, by key" .= manifestOpaque
       <*> optionalFieldWithOmittedDefault "cargoMetadata" [] "What Cargo says of the crates of each Rust package found" .= manifestCargoMetadata
       <*> optionalFieldWithOmittedDefault "ourPaths" [] "Store paths of the runtime closure that are files of our own" .= manifestOurPaths
       <*> optionalFieldWithOmittedDefault "haskellUnits" [] "Which units the components of each Haskell package that is distributed or ours depend on" .= manifestHaskellUnits

@@ -39,6 +39,7 @@ spec = do
           OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
           OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
           OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
+          OweProblemUnmet "a" Nothing "users" (Activation LicenseNameMIT "its permission notice" (ObligationShown ShownNotice)) UnmetOwesNothing,
           OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
           OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
           OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
@@ -637,6 +638,7 @@ spec = do
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameLGPL21Only "§6" (ObligationOfProgram OfProgramModificationPermitted)) UnmetUndeclared,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSource)) UnmetWithoutOwnSource,
               OweProblemUnmet "a" Nothing "users" (Activation LicenseNameSleepycat "condition 3" (ObligationOfProgram OfProgramWholeSourceRedistributable)) UnmetUndeclared,
+              OweProblemUnmet "a" Nothing "users" (Activation LicenseNameMIT "its permission notice" (ObligationShown ShownNotice)) UnmetOwesNothing,
               OweProblemForbidden "a" Nothing "users" (LicenseNameOther "LicenseRef-a") (ActRun :| [ActModify, ActConvey, ActCombine]),
               OweProblemForbidden "a" (Just "v") "users" (LicenseNameOther "LicenseRef-v") (ActRun :| [ActConvey]),
               OweProblemForbidden "a" Nothing "users" LicenseNameArtistic2 (ActConvey :| []),
@@ -1008,7 +1010,7 @@ spec = do
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
                         },
-                      (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs},
+                      (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs, packageDistributed = DistributionGiven},
                       package "/drv/elsewhere" "elsewhere" []
                     ]
                 },
@@ -1022,6 +1024,49 @@ spec = do
       -- takes up nothing else whose outputs are in its closure.
       map packageName (manifestPackages (actViewManifest (actView manifest inputs loads "release" act {actDelivery = DeliveryCopies} closure [])))
         `shouldBe` ["app", "lib", "x", "y", "b", "e", "c", "mine"]
+
+    it "takes what is ours in the runtime closure of an act that runs it to be run as what is ours, as what it runs is, and not what an act that gives copies holds of it" $ do
+      let ours =
+            Package
+              { packageKey = "/drv/ours-data",
+                packageName = "ours-data",
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [],
+                packageSource = Nothing,
+                packageSourceSubdir = Nothing,
+                packageSources = [],
+                packageChanges = [],
+                packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-data")],
+                packageLinkedIn = LinkageNone,
+                packageCompiledInto = [],
+                packageOurs = OwnershipOurs,
+                packageDistributed = DistributionNotGiven,
+                packageKind = PackageKindNix,
+                packageCompiler = Nothing,
+                packageDirect = DirectnessIndirect
+              }
+      let act =
+            Act
+              { actRoots = [],
+                actDelivery = DeliveryService,
+                actTo = "recipients" :| [],
+                actFound = ["/drv/ours-data"],
+                actExtraRoots = [],
+                actParts = Map.empty,
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = [],
+                actHandsOn = HandsOnClosure
+              }
+      let closure = [StorePath "/nix/store/h-ours-data"]
+      let inputs = noInputs {oweInputsClosure = closure}
+      let distributedIn :: Licensure.Manifest.Act -> [Distribution]
+          distributedIn shown = map packageDistributed (manifestPackages (actViewManifest (actView emptyManifest {manifestPackages = [ours]} inputs Map.empty "hosting" shown closure [])))
+      map distributedIn [act, act {actDelivery = DeliveryCopies}]
+        `shouldBe` [[DistributionGiven], [DistributionNotGiven]]
 
   describe "obligationsOf" $ do
     let noInputs =
@@ -2819,6 +2864,75 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Gone", OweProblemLicenseTermsUnneeded "MIT"]
 
+    describe "towards an audience owed nothing" $ do
+      it "refuses a part that owes them its notice, saying which license and clause ask it" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceOwes = OwesNothing},
+              manifestPackages = [package "tool" "1" [ExpressionLeaf LicenseNameMIT]]
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+          `shouldBe` Left [OweProblemUnmet "tool" Nothing "recipients" (Activation LicenseNameMIT "its permission notice" (ObligationShown ShownNotice)) UnmetOwesNothing]
+
+      it "refuses a modified part under the AGPL that it runs for them, which owes them its source" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+              manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameAGPL3Only]) {packageChanges = [StorePath "/changes/tool"]}]
+            }
+          noInputs
+            { oweInputsClosure = [StorePath "/nix/store/h-tool-1"],
+              oweInputsChanged = Map.singleton (StorePath "/changes/tool") ["tool.c"]
+            }
+          `shouldBe` Left
+            [ OweProblemUnmet "tool" Nothing "visitors" (Activation LicenseNameAGPL3Only citation obligation) UnmetOwesNothing
+            | (citation, obligation) <-
+                [ ("§1 and §13", ObligationAttested AttestedBuildScripts),
+                  ("§10, as §13 conveys its source to them", ObligationAttested AttestedNoFurtherRestrictions),
+                  ("§11 and §12, as §13 conveys its source to them", ObligationAttested AttestedNoConflictingObligations),
+                  ("§13", ObligationSourced SourcedNetworkSource),
+                  ("§5(c), as §13 conveys its source to them", ObligationAttested AttestedChangesLicensed)
+                ]
+            ]
+
+      it "accepts what only runs parts under MIT and the GPL for them, which owe them nothing" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+              manifestPackages =
+                [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
+                  package "gpltool" "1" [ExpressionLeaf LicenseNameGPL3Only]
+                ]
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1", StorePath "/nix/store/h-gpltool-1"]}
+          `shouldBe` Right
+            ( Obligations
+                [ owed "gpltool" "1" SectionShipped [LicenseNameGPL3Only] [],
+                  owed "tool" "1" SectionShipped [LicenseNameMIT] []
+                ]
+            )
+
+      it "does not count what a part that is served owes them, but still refuses one served under a license that does not permit it" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+              manifestExtraParts =
+                [ ExtraPart "web" "1" [LicenseNameMIT] SectionServed,
+                  ExtraPart "unread" "1" [LicenseNameOther "LicenseRef-Unread"] SectionServed
+                ]
+            }
+          noInputs
+          `shouldBe` Left [OweProblemForbidden "unread" Nothing "visitors" (LicenseNameOther "LicenseRef-Unread") (ActRun :| [ActConvey, ActCombine])]
+
+      it "refuses a part under a license that does not permit running it" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+              manifestPackages = [package "tool" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Unread")]]
+            }
+          noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
+          `shouldBe` Left [OweProblemForbidden "tool" Nothing "visitors" (LicenseNameOther "LicenseRef-Unread") (ActRun :| [])]
+
     it "owes those a modified program is a service to its source, unless an override says they never interact with it" $ do
       let manifest =
             emptyManifest
@@ -4536,6 +4650,29 @@ spec = do
               ]
           )
 
+    it "reports no opaque dependencies of a part that only shares its name with an opaque package, such as a Haskell library named as a Go program is" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages = [static "prometheus"],
+            manifestOpaque = ["/drv/prometheus-go-1"]
+          }
+        noInputs
+        `shouldBe` Right (Obligations [owed "prometheus" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+
+    it "reports opaque dependencies of a part an act only runs only where what is ours is combined with it, or it is ours" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService},
+            manifestPackages =
+              [ package "run-go" "1" [ExpressionLeaf LicenseNameMIT],
+                static "linked-go",
+                (package "our-go" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = OwnershipOurs}
+              ],
+            manifestOpaque = ["/drv/run-go-1", "/drv/linked-go-1", "/drv/our-go-1"]
+          }
+        noInputs {oweInputsClosure = [StorePath "/nix/store/h-run-go-1"]}
+        `shouldBe` Left [OweProblemOpaque "linked-go", OweProblemOpaque "our-go"]
+
     it "reports opaque dependencies of what is used or ours, unless said to be accounted for, and of nothing unused" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
@@ -4546,7 +4683,7 @@ spec = do
                 static "accounted",
                 static "plain"
               ],
-            manifestOpaque = ["rusty", "our-rusty", "cargo", "accounted"],
+            manifestOpaque = ["/drv/rusty-1", "/drv/our-rusty-1", "/drv/cargo-1", "/drv/accounted-1"],
             manifestParts =
               Map.fromList
                 [ ("accounted", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}),
@@ -4581,7 +4718,7 @@ spec = do
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [package "rusty" "1" [ExpressionLeaf LicenseNameMIT], static "rusty-lib"],
-            manifestOpaque = ["rusty", "rusty-lib"],
+            manifestOpaque = ["/drv/rusty-1", "/drv/rusty-lib-1"],
             manifestParts =
               Map.fromList
                 [ ("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}),
@@ -5000,7 +5137,7 @@ spec = do
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages = [static "rusty"],
-            manifestOpaque = ["rusty"],
+            manifestOpaque = ["/drv/rusty-1"],
             manifestKnown = Map.fromList [("rusty", emptyPartOverride {partOverrideOpaque = Just "Its crates are known."})]
           }
         noInputs
@@ -7085,7 +7222,7 @@ spec = do
       let manifest =
             emptyManifest
               { manifestPackages = [static "rusty"],
-                manifestOpaque = ["rusty"]
+                manifestOpaque = ["/drv/rusty-1"]
               }
       let accounted = emptyPartOverride {partOverrideOpaque = Just "Its crates are extra parts."}
       let inputs = withEveryPackageStaticAndHaskellOnly manifest noInputs
@@ -7265,14 +7402,14 @@ spec = do
       let withAudience :: Audience -> Manifest -> Manifest
           withAudience audience manifest = manifest {manifestAudiences = Map.singleton "recipients" audience}
 
-      it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it" $
+      it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it, where anything may be owed to them" $
         forAllValid $ \audience ->
-          map (\(_, manifest, inputs) -> runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies} manifest) inputs) usedEach
+          map (\(_, manifest, inputs) -> runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies, audienceOwes = OwesWhatLicensesAsk} manifest) inputs) usedEach
             `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
 
       it "takes an extra part that is shipped, embedded or served to be in both forms" $
         forAllValid $ \audience ->
-          [ fmap (map owedPartForm . unObligations) (runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
+          [ fmap (map owedPartForm . unObligations) (runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies, audienceOwes = OwesWhatLicensesAsk} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
           | use <- [SectionShipped, SectionEmbedded, SectionServed]
           ]
             `shouldBe` [Right [FormBoth], Right [FormBoth], Right [FormBoth]]

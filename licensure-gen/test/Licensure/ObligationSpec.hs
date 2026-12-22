@@ -103,14 +103,14 @@ spec = do
     let mit = OurWorkLicensed (([LicenseNameMIT] :| []) :| [])
     let withOwnSource = recipients {audienceOwnSource = OwnSourceReceived}
 
-    it "takes a declaration in the policy to meet any obligation, whatever is ours and whatever its audience receives" $
+    it "takes a declaration in the policy to meet any obligation, whatever is ours and whatever its audience receives, where anything may be owed to it" $
       forAllValid $ \(obligation, audience) ->
-        map (\ourWork -> unmetBy policy (Map.singleton obligation "We do.") ourWork audience obligation) [OurWorkProprietary, mit]
+        map (\ourWork -> unmetBy policy (Map.singleton obligation "We do.") ourWork audience {audienceOwes = OwesWhatLicensesAsk} obligation) [OurWorkProprietary, mit]
           `shouldBe` [Nothing, Nothing]
 
-    it "meets what a licenses page shows and what the sources it points at give, whatever is ours and whatever its audience receives" $
+    it "meets what a licenses page shows and what the sources it points at give, whatever is ours and whatever its audience receives, where anything may be owed to it" $
       forAllValid $ \(shown, sourced, audience) ->
-        [unmetBy policy (policyDeclared policy) ourWork audience obligation | ourWork <- [OurWorkProprietary, mit], obligation <- [ObligationShown shown, ObligationSourced sourced]]
+        [unmetBy policy (policyDeclared policy) ourWork audience {audienceOwes = OwesWhatLicensesAsk} obligation | ourWork <- [OurWorkProprietary, mit], obligation <- [ObligationShown shown, ObligationSourced sourced]]
           `shouldBe` [Nothing, Nothing, Nothing, Nothing]
 
     it "takes the free licenses of what is ours to let its source be redistributed freely, and needs a declaration for what is proprietary" $
@@ -158,6 +158,10 @@ spec = do
     it "takes the free licenses of what is ours to permit modifying it and reverse engineering it, and needs a declaration for what is proprietary" $ do
       unmetBy policy (policyDeclared policy) mit recipients (ObligationOfProgram OfProgramModificationPermitted) `shouldBe` Nothing
       unmetBy policy (policyDeclared policy) OurWorkProprietary recipients (ObligationOfProgram OfProgramModificationPermitted) `shouldBe` Just UnmetUndeclared
+
+    it "meets nothing owed to an audience owed nothing, whatever is declared and however free what is ours" $
+      map (unmetBy declaring (policyDeclared declaring) mit recipients {audienceOwnSource = OwnSourceReceived, audienceOwes = OwesNothing}) everyObligation
+        `shouldBe` map (const (Just UnmetOwesNothing)) everyObligation
 
     it "needs a declaration of how we meet what no licenses page can" $ do
       map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationAttested AttestedAdvertisingAcknowledgement, ObligationAttested AttestedInstallationInformation, ObligationOfProgram OfProgramModificationPermitted]
