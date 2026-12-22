@@ -295,6 +295,14 @@
   # Give it where nixpkgs is imported some other way, or a part whose source
   # is owed and is built with such a file is refused, as no licenses page
   # could say where that file can be fetched.
+  # It must be a revision of nixpkgs as published, whose files are those the
+  # parts are built with: licensure takes every file under the root of the
+  # nixpkgs that builds them to be that revision's, so where that nixpkgs is
+  # patched, or is a fork that does not publish the revision, a licenses page
+  # would point at files other than those the parts were built with.
+  # So give no revision of the nixpkgs a patched one is made of, and say
+  # where each such file a part owes can be fetched from in its entry's
+  # sources.origins instead.
 , nixpkgsRevision ? null
 }:
 let
