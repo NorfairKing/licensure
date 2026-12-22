@@ -26,6 +26,8 @@ LicenseRef-HP-SGI-STL: LicenseNameRefHPSGISTL, decodes as Right LicenseNameRefHP
 LicenseRef-MIT-SIPB: LicenseNameRefMITSIPB, decodes as Right LicenseNameRefMITSIPB, encodes as "\"LicenseRef-MIT-SIPB\""
 LicenseRef-RPI-RC4: LicenseNameRefRPIRC4, decodes as Right LicenseNameRefRPIRC4, encodes as "\"LicenseRef-RPI-RC4\""
 LicenseRef-Costello-Punycode: LicenseNameRefCostelloPunycode, decodes as Right LicenseNameRefCostelloPunycode, encodes as "\"LicenseRef-Costello-Punycode\""
+LicenseRef-Salz-Wildmatch: LicenseNameRefSalzWildmatch, decodes as Right LicenseNameRefSalzWildmatch, encodes as "\"LicenseRef-Salz-Wildmatch\""
+LicenseRef-Unicode-ConvertUTF: LicenseNameRefUnicodeConvertUTF, decodes as Right LicenseNameRefUnicodeConvertUTF, encodes as "\"LicenseRef-Unicode-ConvertUTF\""
 GPL-3.0-or-later WITH Bison-exception-2.2: LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22, decodes as Right (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22), encodes as "\"GPL-3.0-or-later WITH Bison-exception-2.2\""
 ICU: LicenseNameICU, decodes as Right LicenseNameICU, encodes as "\"ICU\""
 dtoa: LicenseNameDtoa, decodes as Right LicenseNameDtoa, encodes as "\"dtoa\""
@@ -121,6 +123,8 @@ another license spelled LicenseRef-HP-SGI-STL: invalid
 another license spelled LicenseRef-MIT-SIPB: invalid
 another license spelled LicenseRef-RPI-RC4: invalid
 another license spelled LicenseRef-Costello-Punycode: invalid
+another license spelled LicenseRef-Salz-Wildmatch: invalid
+another license spelled LicenseRef-Unicode-ConvertUTF: invalid
 another license spelled GPL-3.0-or-later WITH Bison-exception-2.2: invalid
 another license spelled ICU: invalid
 another license spelled dtoa: invalid

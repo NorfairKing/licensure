@@ -70,6 +70,29 @@ spec = do
                      TermsForbidden (ActConvey :| [])
                    ]
 
+    it "takes Rich Salz's wildmatch license to permit everything, asking its notice of copies, the acknowledgement in the documentation of copies in object form and altered versions marked, and the ConvertUTF license of Unicode to permit everything, asking its notice of copies, as their texts say" $
+      [ evaluate (licenseUnder policy (parseLicenseName name)) activity
+      | name <- ["LicenseRef-Salz-Wildmatch", "LicenseRef-Unicode-ConvertUTF"],
+        activity <-
+          [ (activityOf SectionDynamic FormObject ModifiedChanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing},
+            activityOf SectionDynamic FormObject ModifiedUnchanged recipients,
+            activityOf SectionShipped FormSource ModifiedChanged recipients
+          ]
+      ]
+        `shouldBe` [ TermsPermitted [],
+                     TermsPermitted
+                       [ Activation LicenseNameRefSalzWildmatch "restrictions 1 and 3" (ObligationShown ShownNotice),
+                         Activation LicenseNameRefSalzWildmatch "restriction 2" (ObligationAttested AttestedMaterialsAcknowledgement)
+                       ],
+                     TermsPermitted
+                       [ Activation LicenseNameRefSalzWildmatch "restrictions 1 and 3" (ObligationShown ShownNotice),
+                         Activation LicenseNameRefSalzWildmatch "restriction 4" (ObligationShown ShownChangesMarked)
+                       ],
+                     TermsPermitted [],
+                     TermsPermitted [Activation LicenseNameRefUnicodeConvertUTF "its limitations on rights to redistribute" (ObligationShown ShownNotice)],
+                     TermsPermitted [Activation LicenseNameRefUnicodeConvertUTF "its limitations on rights to redistribute" (ObligationShown ShownNotice)]
+                   ]
+
     it "knows no license by another name" $
       fmap licenseName (licenseFor (LicenseNameOther "Some-License")) `shouldBe` Nothing
 

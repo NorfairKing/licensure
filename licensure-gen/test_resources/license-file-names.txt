@@ -26,6 +26,8 @@ LICENSE-LicenseRef-HP-SGI-STL: LicenseRef-HP-SGI-STL
 LICENSE-LicenseRef-MIT-SIPB: LicenseRef-MIT-SIPB
 LICENSE-LicenseRef-RPI-RC4: LicenseRef-RPI-RC4
 LICENSE-LicenseRef-Costello-Punycode: LicenseRef-Costello-Punycode
+LICENSE-LicenseRef-Salz-Wildmatch: LicenseRef-Salz-Wildmatch
+LICENSE-LicenseRef-Unicode-ConvertUTF: LicenseRef-Unicode-ConvertUTF
 LICENSE-GPL-3.0-or-later WITH Bison-exception-2.2: GPL-3.0-or-later WITH Bison-exception-2.2
 LICENSE-ICU: ICU
 LICENSE-dtoa: dtoa

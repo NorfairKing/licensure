@@ -1566,6 +1566,118 @@ LicenseRef-Costello-Punycode, embedded, both, modified, receiving: notice (its p
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked (its permission notice)
 LicenseRef-Costello-Punycode, embedded, both, modified, over a network: nothing
 LicenseRef-Costello-Punycode, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked (its permission notice)
+LicenseRef-Salz-Wildmatch, static, object, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, static, object, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, static, object, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, static, object, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, static, object, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, static, object, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, static, object, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, static, object, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, object, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, object, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, object, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, dynamic, object, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, object, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, dynamic, object, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, object, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, dynamic, object, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, object, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, object, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, object, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, object, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, object, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, shipped, object, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, object, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, object, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, source, unmodified, receiving: notice (restrictions 1 and 3)
+LicenseRef-Salz-Wildmatch, shipped, source, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, source, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, source, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, source, modified, receiving: notice (restrictions 1 and 3) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, shipped, source, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, source, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, source, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, shipped, with scripts, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, shipped, with scripts, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, embedded, both, unmodified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2)
+LicenseRef-Salz-Wildmatch, embedded, both, unmodified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, embedded, both, unmodified, over a network: nothing
+LicenseRef-Salz-Wildmatch, embedded, both, unmodified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, embedded, both, modified, receiving: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4)
+LicenseRef-Salz-Wildmatch, embedded, both, modified, receiving in an advertised consumer product: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Salz-Wildmatch, embedded, both, modified, over a network: nothing
+LicenseRef-Salz-Wildmatch, embedded, both, modified, receiving without being charged, advertised to: notice (restrictions 1 and 3) materials-acknowledgement (restriction 2) changes-marked (restriction 4) no-endorsement (restriction 2)
+LicenseRef-Unicode-ConvertUTF, static, object, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, static, object, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, static, object, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, static, object, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, static, object, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, static, object, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, static, object, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, static, object, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, dynamic, object, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, object, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, dynamic, object, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, object, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, object, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, object, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, source, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, source, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, source, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, unmodified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, unmodified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, unmodified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, embedded, both, unmodified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, modified, receiving: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, modified, receiving in an advertised consumer product: notice (its limitations on rights to redistribute)
+LicenseRef-Unicode-ConvertUTF, embedded, both, modified, over a network: nothing
+LicenseRef-Unicode-ConvertUTF, embedded, both, modified, receiving without being charged, advertised to: notice (its limitations on rights to redistribute)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, receiving in an advertised consumer product: no-parser-generator (its special exception)
 GPL-3.0-or-later WITH Bison-exception-2.2, static, object, unmodified, over a network: nothing

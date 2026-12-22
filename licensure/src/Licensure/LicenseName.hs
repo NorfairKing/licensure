@@ -63,6 +63,12 @@ data LicenseName
   | -- | The permission notice of Adam M. Costello's Punycode code in libidn2,
     -- which has no SPDX identifier.
     LicenseNameRefCostelloPunycode
+  | -- | The license of Rich Salz's wildmatch in libgit2, which has no SPDX
+    -- identifier.
+    LicenseNameRefSalzWildmatch
+  | -- | The license of Unicode's ConvertUTF in libgit2's ntlmclient, which
+    -- has no SPDX identifier.
+    LicenseNameRefUnicodeConvertUTF
   | LicenseNameICU
   | LicenseNameDtoa
   | -- | The permission notice of Markus Kuhn's wcwidth, which asks for
@@ -198,6 +204,8 @@ knownLicenseNames =
     LicenseNameRefMITSIPB,
     LicenseNameRefRPIRC4,
     LicenseNameRefCostelloPunycode,
+    LicenseNameRefSalzWildmatch,
+    LicenseNameRefUnicodeConvertUTF,
     LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22,
     LicenseNameICU,
     LicenseNameDtoa,
@@ -282,6 +290,8 @@ renderLicenseName = \case
   LicenseNameRefMITSIPB -> "LicenseRef-MIT-SIPB"
   LicenseNameRefRPIRC4 -> "LicenseRef-RPI-RC4"
   LicenseNameRefCostelloPunycode -> "LicenseRef-Costello-Punycode"
+  LicenseNameRefSalzWildmatch -> "LicenseRef-Salz-Wildmatch"
+  LicenseNameRefUnicodeConvertUTF -> "LicenseRef-Unicode-ConvertUTF"
   LicenseNameICU -> "ICU"
   LicenseNameDtoa -> "dtoa"
   LicenseNameHPNDMarkusKuhn -> "HPND-Markus-Kuhn"

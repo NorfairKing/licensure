@@ -28,12 +28,14 @@ module Licensure.License.Permissive
     postgreSQL,
     python2,
     rpiRC4,
+    salzWildmatch,
     spencer86,
     spencer99,
     sunPro,
     tcl,
     ttwl,
     unicode3,
+    unicodeConvertUTF,
     unicodeDFS2015,
     unicodeDFS2016,
     vim,
@@ -350,3 +352,54 @@ vim =
 -- indicated so.
 oml :: License
 oml = noticeAndChangesLicense LicenseNameOML "its permission notice" (clause "its permission notice" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)))
+
+-- | Rich Salz's license of his wildmatch, which libgit2 imported from git.
+-- It permits redistribution and use in any form, and speaks of altered
+-- versions, so licensure takes it to permit modifying what it covers too.
+-- Its restriction 1 asks that copies in source form keep its notice, and its
+-- restriction 3 that credits appear in the source and documentation, which
+-- its notice gives.
+-- Its restriction 2 asks that copies in object form acknowledge him, in words
+-- it gives, in their documentation or other materials, and that this is not
+-- represented as an endorsement.
+-- Its restriction 4 asks that altered versions are plainly marked as such.
+-- It says nothing of what a whole that holds what it covers may be offered
+-- under, so licensure takes it to permit any license.
+salzWildmatch :: License
+salzWildmatch =
+  License
+    { licenseName = LicenseNameRefSalzWildmatch,
+      licenseClauses =
+        concat
+          [ permitsEverything "its permission notice",
+            [ clause "restrictions 1 and 3" conveyed (obliges (ObligationShown ShownNotice)),
+              clause "restriction 2" (conveyed .&& objectForm) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+              clause "restriction 4" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
+              noEndorsement "restriction 2"
+            ]
+          ],
+      licenseWholeGrants = [permitsWholeUnder "its permission notice" WholeFormsAny WholeLicensesAny],
+      licenseVersions = []
+    }
+
+-- | Unicode's license of its ConvertUTF, from which code of libgit2's
+-- ntlmclient is derived.
+-- It grants using the information it covers in creating products that
+-- support the Unicode Standard, which licensure takes every program that
+-- handles Unicode text to be, and using it so to include modifying it and
+-- combining it with other code.
+-- It grants making copies of it in any form, for internal or external
+-- distribution, as long as its notice remains attached.
+unicodeConvertUTF :: License
+unicodeConvertUTF =
+  License
+    { licenseName = LicenseNameRefUnicodeConvertUTF,
+      licenseClauses =
+        concat
+          [ permitsEverything "its limitations on rights to redistribute",
+            [ clause "its limitations on rights to redistribute" conveyed (obliges (ObligationShown ShownNotice))
+            ]
+          ],
+      licenseWholeGrants = [permitsWholeUnder "its limitations on rights to redistribute" WholeFormsAny WholeLicensesAny],
+      licenseVersions = []
+    }

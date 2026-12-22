@@ -58,6 +58,8 @@ licenseFor = \case
   LicenseNameRefMITSIPB -> Just mitSIPB
   LicenseNameRefRPIRC4 -> Just rpiRC4
   LicenseNameRefCostelloPunycode -> Just costelloPunycode
+  LicenseNameRefSalzWildmatch -> Just salzWildmatch
+  LicenseNameRefUnicodeConvertUTF -> Just unicodeConvertUTF
   LicenseNameICU -> Just icu
   LicenseNameDtoa -> Just dtoa
   LicenseNameHPNDMarkusKuhn -> Just hpndMarkusKuhn
