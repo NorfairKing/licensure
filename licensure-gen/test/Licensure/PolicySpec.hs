@@ -107,6 +107,11 @@ spec = do
             Left err -> pure err
             Right audience -> expectationFailure (unwords ["Expected a failure, but read:", show (audience :: Audience)])
 
+    it "reads that an audience is owed nothing" $ do
+      contents <- LB.readFile "test_resources/audience/owed-nothing.json"
+      eitherDecodeJSONViaCodec contents
+        `shouldBe` Right recipients {audienceOwes = OwesNothing}
+
     it "reads what an audience says it does not receive or do as such" $ do
       contents <- LB.readFile "test_resources/audience/receives-nothing.json"
       eitherDecodeJSONViaCodec contents

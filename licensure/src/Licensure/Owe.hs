@@ -20,6 +20,7 @@ module Licensure.Owe
     mergeParts,
     namesExtraPart,
     unseenWhereOnlyRun,
+    counted,
     Conveyance (..),
     OutputsHold (..),
     ObjectCode (..),

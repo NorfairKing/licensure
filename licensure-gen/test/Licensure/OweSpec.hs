@@ -801,6 +801,15 @@ spec = do
         ]
         `shouldBe` [True, True, True, False, False, False]
 
+  describe "counted" $
+    it "counts every obligation that cannot be met, but what what is served owes an audience owed nothing" $
+      pureGoldenStringFile "test_resources/counted.txt" $
+        unlines
+          [ unwords [show use, show unmet, show (counted use unmet)]
+          | use <- [minBound .. maxBound],
+            unmet <- [UnmetWithoutOwnSource, UnmetWithoutRelinking, UnmetOurWorkIncompatible IncompatibilityProprietary, UnmetUndeclared, UnmetOwesNothing]
+          ]
+
   describe "unseenWhereOnlyRun" $ do
     let undeclared = OweProblemVendoredUndeclared "tool"
     let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
@@ -1057,19 +1066,33 @@ spec = do
               { actRoots = [],
                 actDelivery = DeliveryService,
                 actTo = "recipients" :| [],
-                actFound = ["/drv/ours-data"],
+                actFound = ["/drv/ours-data", "/drv/ours-elsewhere", "/drv/theirs"],
                 actExtraRoots = [],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = [],
                 actHandsOn = HandsOnClosure
               }
-      let closure = [StorePath "/nix/store/h-ours-data"]
+      let closure = [StorePath "/nix/store/h-ours-data", StorePath "/nix/store/h-theirs"]
+      let packages =
+            [ ours,
+              ours
+                { packageKey = "/drv/ours-elsewhere",
+                  packageName = "ours-elsewhere",
+                  packageOutputs = [Output "out" (StorePath "/nix/store/h-ours-elsewhere")]
+                },
+              ours
+                { packageKey = "/drv/theirs",
+                  packageName = "theirs",
+                  packageOutputs = [Output "out" (StorePath "/nix/store/h-theirs")],
+                  packageOurs = OwnershipOthers
+                }
+            ]
       let inputs = noInputs {oweInputsClosure = closure}
       let distributedIn :: Licensure.Manifest.Act -> [Distribution]
-          distributedIn shown = map packageDistributed (manifestPackages (actViewManifest (actView emptyManifest {manifestPackages = [ours]} inputs Map.empty "hosting" shown closure [])))
+          distributedIn shown = map packageDistributed (manifestPackages (actViewManifest (actView emptyManifest {manifestPackages = packages} inputs Map.empty "hosting" shown closure [])))
       map distributedIn [act, act {actDelivery = DeliveryCopies}]
-        `shouldBe` [[DistributionGiven], [DistributionNotGiven]]
+        `shouldBe` [[DistributionGiven, DistributionNotGiven, DistributionNotGiven], [DistributionNotGiven, DistributionNotGiven, DistributionNotGiven]]
 
     it "takes nothing NixOS names that is the source of a part to be ours, as it is what is said of that part" $ do
       let sourced =
@@ -2960,6 +2983,33 @@ spec = do
                 ]
             )
 
+      it "still counts what a part that is served owes an audience that may be owed, where no licenses page can meet it" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceDelivery = DeliveryService},
+              manifestExtraParts = [ExtraPart "web" "1" [LicenseNameGPL3Only] SectionServed]
+            }
+          noInputs
+          `shouldBe` Left
+            [ OweProblemUnmet "web" Nothing "recipients" (Activation LicenseNameGPL3Only citation obligation) unmet
+            | (citation, obligation, unmet) <-
+                [ ("§1 and §6", ObligationAttested AttestedBuildScripts, UnmetUndeclared),
+                  ("§10", ObligationAttested AttestedNoFurtherRestrictions, UnmetUndeclared),
+                  ("§11 and §12", ObligationAttested AttestedNoConflictingObligations, UnmetUndeclared),
+                  ("§5(c)", ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), UnmetOurWorkIncompatible IncompatibilityProprietary),
+                  ("§5(d)", ObligationOfProgram OfProgramRuntimeNotices, UnmetUndeclared)
+                ]
+            ]
+
+      it "refuses an extra part that is not served and owes them its notice" $
+        runWithEveryPackageStaticAndHaskellOnly
+          emptyManifest
+            { manifestAudiences = Map.singleton "recipients" recipients {audienceOwes = OwesNothing},
+              manifestExtraParts = [ExtraPart "doc" "1" [LicenseNameMIT] SectionShipped]
+            }
+          noInputs
+          `shouldBe` Left [OweProblemUnmet "doc" Nothing "recipients" (Activation LicenseNameMIT "its permission notice" (ObligationShown ShownNotice)) UnmetOwesNothing]
+
       it "does not count what a part that is served owes them, but still refuses one served under a license that does not permit it" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
@@ -4706,6 +4756,22 @@ spec = do
           }
         noInputs
         `shouldBe` Right (Obligations [owed "prometheus" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+
+    it "reports opaque dependencies of a part an act gives, once of each name, though it is only shipped, as of one loaded" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages =
+              [ package "shipped-go" "1" [ExpressionLeaf LicenseNameMIT],
+                package "shipped-go" "2" [ExpressionLeaf LicenseNameMIT],
+                package "loaded" "1" [ExpressionLeaf LicenseNameMIT]
+              ],
+            manifestOpaque = ["/drv/shipped-go-1", "/drv/shipped-go-2", "/drv/loaded-1"]
+          }
+        noInputs
+          { oweInputsClosure = [StorePath "/nix/store/h-shipped-go-1", StorePath "/nix/store/h-shipped-go-2", StorePath "/nix/store/h-loaded-1"],
+            oweInputsLinked = Set.singleton (StorePath "/nix/store/h-loaded-1")
+          }
+        `shouldBe` Left [OweProblemOpaque "shipped-go", OweProblemOpaque "loaded"]
 
     it "reports opaque dependencies of a part an act only runs only where what is ours is combined with it, or it is ours" $
       runWithEveryPackageStaticAndHaskellOnly

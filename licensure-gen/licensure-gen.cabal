@@ -29,6 +29,7 @@ extra-source-files:
     test_resources/audience/invalid/no-advertising.json
     test_resources/audience/invalid/no-user-product.json
     test_resources/audience/leaves-out-what-it-does-not-receive.json
+    test_resources/audience/owed-nothing.json
     test_resources/audience/receives-everything.json
     test_resources/audience/receives-nothing.json
     test_resources/cabal/every-flag.cabal
@@ -43,6 +44,7 @@ extra-source-files:
     test_resources/cabal/tests-and-benchmarks.cabal
     test_resources/cargo/metadata.json
     test_resources/changes/record.json
+    test_resources/counted.txt
     test_resources/derivation/fetchurl.drv
     test_resources/derivation/greeting.drv
     test_resources/documentation.txt
