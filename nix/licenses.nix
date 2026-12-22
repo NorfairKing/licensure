@@ -193,14 +193,18 @@
   #   as files, where there is a choice, and which are about nothing
   #   distributed, as excludedFiles; a file below the root counts only where
   #   files names it; or its notice outright, as text, where its source holds
-  #   none; or, where its source holds none though it says it is under a
-  #   license whose text begins with a copyright to fill in, such as MIT,
-  #   BSD-2-Clause, BSD-3-Clause or 0BSD, that text as SPDX lists it with its
-  #   copyright, as license, by its SPDX identifier, and copyright, the lines
-  #   its notice begins with, such as "Copyright (c) 2025 Jane Doe".
-  #   A license whose SPDX text is not so, such as Apache-2.0, whose
-  #   copyright is in an appendix, or ISC, whose SPDX text names ISC as its
-  #   licensor, is refused, saying why.
+  #   none; or, where its source holds none though it says it is under MIT,
+  #   BSD-2-Clause, BSD-3-Clause or 0BSD, whose texts begin with a copyright
+  #   to fill in and hold nothing else of any one licensor, that text as SPDX
+  #   lists it with its copyright, as license, by its SPDX identifier, and
+  #   copyright, the lines its notice begins with, such as
+  #   "Copyright (c) 2025 Jane Doe".
+  #   [check:ref NoticeLicenses]
+  #   Any other license is refused, as its SPDX text would misattribute the
+  #   part: that of ISC names ISC as its licensor, that of the LGPL 2.0 keeps
+  #   the copyright of the license document itself, that of PostgreSQL keeps
+  #   the copyright of the University of California beside the part's, and
+  #   that of NCSA leaves the name of its licensor to fill in.
   # - sources: its source as paths, where that is not what nixpkgs builds it
   #   from, which is needed where its build edits its source in a way no diff
   #   can show, such as a binary file, and for an extra part whose source is

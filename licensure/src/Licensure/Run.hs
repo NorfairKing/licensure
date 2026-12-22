@@ -63,7 +63,7 @@ import Licensure.Fulfilments
 import Licensure.Ghc
 import Licensure.Loader (LoadProblem, renderLoadProblem)
 import Licensure.Manifest
-import Licensure.Notice (NoticeProblem, noticeOf, renderNoticeProblem)
+import Licensure.Notice (NoticeProblem, noticeOfLicense, renderNoticeProblem)
 import Licensure.Obligations
 import Licensure.OptParse
 import Licensure.Origin (originWithin)
@@ -333,7 +333,7 @@ runNotice settings = do
   text <- readSpdx (noticeSettingsTextDir settings) ".txt"
   copyright <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (noticeSettingsCopyrightFile settings))
   case (template, text) of
-    (Just spdxTemplate, Just spdxText) -> case noticeOf spdxTemplate spdxText copyright of
+    (Just spdxTemplate, Just spdxText) -> case noticeOfLicense license spdxTemplate spdxText copyright of
       Left problem -> throwIO (LicensureFailureNotice license problem)
       Right notice -> SB.writeFile (fromAbsFile (noticeSettingsOutFile settings)) (TE.encodeUtf8 notice)
     _ -> throwIO (LicensureFailureNoSpdxLicense license)

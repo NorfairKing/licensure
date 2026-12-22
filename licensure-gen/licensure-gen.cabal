@@ -135,20 +135,29 @@ extra-source-files:
     test_resources/notice/BSD-2-Clause.notice
     test_resources/notice/BSD-3-Clause.notice
     test_resources/notice/ISC.notice
+    test_resources/notice/LGPL-2.0-only.notice
     test_resources/notice/MIT.notice
+    test_resources/notice/NCSA.notice
+    test_resources/notice/PostgreSQL.notice
     test_resources/notice/problems.txt
     test_resources/notice/template/0BSD.template.txt
     test_resources/notice/template/Apache-2.0.template.txt
     test_resources/notice/template/BSD-2-Clause.template.txt
     test_resources/notice/template/BSD-3-Clause.template.txt
     test_resources/notice/template/ISC.template.txt
+    test_resources/notice/template/LGPL-2.0-only.template.txt
     test_resources/notice/template/MIT.template.txt
+    test_resources/notice/template/NCSA.template.txt
+    test_resources/notice/template/PostgreSQL.template.txt
     test_resources/notice/text/0BSD.txt
     test_resources/notice/text/Apache-2.0.txt
     test_resources/notice/text/BSD-2-Clause.txt
     test_resources/notice/text/BSD-3-Clause.txt
     test_resources/notice/text/ISC.txt
+    test_resources/notice/text/LGPL-2.0-only.txt
     test_resources/notice/text/MIT.txt
+    test_resources/notice/text/NCSA.txt
+    test_resources/notice/text/PostgreSQL.txt
     test_resources/obligation-table.txt
     test_resources/obligation/invalid-error/unknown.txt
     test_resources/obligation/invalid/unknown.json

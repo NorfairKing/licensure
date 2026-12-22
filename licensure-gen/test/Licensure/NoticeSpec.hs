@@ -42,6 +42,10 @@ spec = do
       noticeOf "Terms\n\n<<var;name=\"copyright\";original=\"\";match=\".{0,5000}\">>\nPermission is granted.\n" "Terms\n\nCopyright\n\nPermission is granted.\n" "Copyright 2025 Jane Doe"
         `shouldBe` Left NoticeProblemNotHeading
 
+    it "refuses a template whose copyright comes after text that is not optional, after what is" $
+      noticeOf "<<beginOptional>>Title<<endOptional>>Terms\n\n<<var;name=\"copyright\";original=\"\";match=\".{0,5000}\">>\nPermission is granted.\n" "Title\nTerms\n\nCopyright\n\nPermission is granted.\n" "Copyright 2025 Jane Doe"
+        `shouldBe` Left NoticeProblemNotHeading
+
     it "refuses a text that words anything the template leaves to its licensor otherwise than the template, outside what is optional" $
       noticeOf
         "<<var;name=\"copyright\";original=\"\";match=\".{0,5000}\">>\nPermission is <<var;name=\"how\";original=\"granted\";match=\".+\">> by <<var;name=\"author\";original=\"THE AUTHOR\";match=\".+\">> to all<<beginOptional>> <<var;name=\"who\";original=\"you\";match=\".+\">><<endOptional>>.\n"
@@ -70,7 +74,7 @@ spec = do
             goldenTextFile (fromRelFile noticeFile) $ do
               template <- TE.decodeUtf8Lenient <$> SB.readFile (fromRelFile templateFile)
               text <- TE.decodeUtf8Lenient <$> SB.readFile (fromRelFile textFile)
-              pure $ case noticeOf template text "Copyright (c) 2025 Jane Doe" of
+              pure $ case noticeOfLicense (Text.pack license) template text "Copyright (c) 2025 Jane Doe" of
                 Left problem -> Text.pack (renderNoticeProblem problem)
                 Right notice -> notice
     spdxCase "MIT" [relfile|test_resources/notice/template/MIT.template.txt|] [relfile|test_resources/notice/text/MIT.txt|] [relfile|test_resources/notice/MIT.notice|]
@@ -79,8 +83,11 @@ spec = do
     spdxCase "ISC" [relfile|test_resources/notice/template/ISC.template.txt|] [relfile|test_resources/notice/text/ISC.txt|] [relfile|test_resources/notice/ISC.notice|]
     spdxCase "0BSD" [relfile|test_resources/notice/template/0BSD.template.txt|] [relfile|test_resources/notice/text/0BSD.txt|] [relfile|test_resources/notice/0BSD.notice|]
     spdxCase "Apache-2.0" [relfile|test_resources/notice/template/Apache-2.0.template.txt|] [relfile|test_resources/notice/text/Apache-2.0.txt|] [relfile|test_resources/notice/Apache-2.0.notice|]
+    spdxCase "LGPL-2.0-only" [relfile|test_resources/notice/template/LGPL-2.0-only.template.txt|] [relfile|test_resources/notice/text/LGPL-2.0-only.txt|] [relfile|test_resources/notice/LGPL-2.0-only.notice|]
+    spdxCase "PostgreSQL" [relfile|test_resources/notice/template/PostgreSQL.template.txt|] [relfile|test_resources/notice/text/PostgreSQL.txt|] [relfile|test_resources/notice/PostgreSQL.notice|]
+    spdxCase "NCSA" [relfile|test_resources/notice/template/NCSA.template.txt|] [relfile|test_resources/notice/text/NCSA.txt|] [relfile|test_resources/notice/NCSA.notice|]
 
   describe "renderNoticeProblem" $
     it "says what is wrong with each" $
       pureGoldenStringFile "test_resources/notice/problems.txt" $
-        unlines (map renderNoticeProblem [NoticeProblemNoCopyright, NoticeProblemNotHeading, NoticeProblemNotGeneric, NoticeProblemNotFound])
+        unlines (map renderNoticeProblem [NoticeProblemNoCopyright, NoticeProblemNotHeading, NoticeProblemNotGeneric, NoticeProblemNotFound, NoticeProblemNotListed])

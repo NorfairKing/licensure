@@ -2,19 +2,41 @@
 {-# LANGUAGE OverloadedStrings #-}
 
 -- | The notice of a part whose source holds none of its own, though it says
--- it is under a license whose text begins with a copyright to fill in, such
--- as MIT: that text as SPDX lists it, with the part's copyright in its place.
+-- it is under a license whose text begins with a copyright to fill in and
+-- holds nothing else of any one licensor, such as MIT: that text as SPDX
+-- lists it, with the part's copyright in its place.
 module Licensure.Notice
-  ( noticeOf,
+  ( noticeOfLicense,
+    noticeOf,
     NoticeProblem (..),
     renderNoticeProblem,
   )
 where
 
 import Data.Char (isSpace)
-import Data.List (dropWhileEnd, findIndices)
+import Data.List (dropWhileEnd, findIndices, intercalate)
 import Data.Text (Text)
 import qualified Data.Text as Text
+import Licensure.LicenseName (LicenseName (..), renderLicenseName)
+
+-- | The notice of a part under a license, by its SPDX identifier, made of
+-- the text of the license as SPDX lists it, given the template SPDX matches
+-- it with, with the copyright given in place of the copyright it holds,
+-- where licensure makes notices of that license at all.
+-- Only of licenses whose text is known to hold nothing of any one licensor
+-- but its copyright, as a text that kept the name of another licensor, or
+-- the copyright of the license document itself, or a placeholder for the
+-- licensor to fill in, would misattribute the part.
+noticeOfLicense :: Text -> Text -> Text -> Text -> Either NoticeProblem Text
+noticeOfLicense license template text copyright
+  | license `elem` noticeLicenses = noticeOf template text copyright
+  | otherwise = Left NoticeProblemNotListed
+
+-- | The SPDX identifiers of the licenses licensure makes notices of.
+-- [check:tag NoticeLicenses] nix/licenses.nix lists these to its users, so
+-- keep the two in step.
+noticeLicenses :: [Text]
+noticeLicenses = map renderLicenseName [LicenseName0BSD, LicenseNameBSD2Clause, LicenseNameBSD3Clause, LicenseNameMIT]
 
 -- | The text of a license as SPDX lists it, with the copyright given in place
 -- of the copyright it holds, given the template SPDX matches the license
@@ -88,6 +110,7 @@ data NoticeProblem
   | NoticeProblemNotHeading
   | NoticeProblemNotGeneric
   | NoticeProblemNotFound
+  | NoticeProblemNotListed
   deriving (Show, Eq)
 
 renderNoticeProblem :: NoticeProblem -> String
@@ -96,3 +119,4 @@ renderNoticeProblem = \case
   NoticeProblemNotHeading -> "its SPDX template has text before its copyright, so that copyright is not the one its notice begins with."
   NoticeProblemNotGeneric -> "its SPDX text words what its template leaves to each licensor as one licensor of it does, so a notice made of it would be that licensor's."
   NoticeProblemNotFound -> "its SPDX text has no paragraph right before the line that follows the copyright in its template, so licensure cannot tell which of it is the copyright."
+  NoticeProblemNotListed -> unwords ["licensure makes notices only of the SPDX texts of licenses it knows hold nothing of any one licensor but the copyright it replaces, which are:", concat [intercalate ", " (map Text.unpack noticeLicenses), "."]]

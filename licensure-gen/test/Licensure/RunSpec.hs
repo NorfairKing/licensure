@@ -35,7 +35,7 @@ import Licensure.Scan (ClosureScan (..))
 import Licensure.SourcePath (SourcePath (..))
 import Licensure.TestUtils
 import Path
-import Path.IO (copyDirRecur', copyFile, createDirLink, createFileLink, ensureDir, renameDir)
+import Path.IO (copyDirRecur', copyFile, createDirLink, createFileLink, ensureDir, removeFile, renameDir)
 import Test.Syd
 import Test.Syd.Path
 import Test.Syd.Validity
@@ -2130,15 +2130,17 @@ spec = do
         runNotice (noticeSettingsIn tmp "../MIT")
           `shouldThrow` ((== "SPDX lists no text and template of the license ../MIT, so no notice can be made of them; give the part's notice as notice.text instead.") . renderLicensureFailure)
 
-      it "fails on a license whose SPDX text cannot be made a notice" $ \tmp -> do
-        spdxIn tmp
-        runNotice (noticeSettingsIn tmp "Apache-2.0")
-          `shouldThrow` ((== "No notice can be made of the SPDX text of Apache-2.0: its SPDX template has text before its copyright, so that copyright is not the one its notice begins with. Give the part's notice as notice.text instead.") . renderLicensureFailure)
-
-      it "fails on a license whose SPDX text is one licensor's, saying so" $ \tmp -> do
+      it "fails on a license it makes no notice of, though SPDX has its text and template" $ \tmp -> do
         spdxIn tmp
         runNotice (noticeSettingsIn tmp "ISC")
-          `shouldThrow` ((== "No notice can be made of the SPDX text of ISC: its SPDX text words what its template leaves to each licensor as one licensor of it does, so a notice made of it would be that licensor's. Give the part's notice as notice.text instead.") . renderLicensureFailure)
+          `shouldThrow` ((== "No notice can be made of the SPDX text of ISC: licensure makes notices only of the SPDX texts of licenses it knows hold nothing of any one licensor but the copyright it replaces, which are: 0BSD, BSD-2-Clause, BSD-3-Clause, MIT. Give the part's notice as notice.text instead.") . renderLicensureFailure)
+
+      it "fails on a license it makes notices of whose SPDX template it cannot make one of, saying why" $ \tmp -> do
+        spdxIn tmp
+        removeFile (tmp </> [relfile|template/MIT.template.txt|])
+        SB.writeFile (fromAbsFile (tmp </> [relfile|template/MIT.template.txt|])) "Permission is granted.\n"
+        runNotice (noticeSettingsIn tmp "MIT")
+          `shouldThrow` ((== "No notice can be made of the SPDX text of MIT: its SPDX template marks no copyright to fill in. Give the part's notice as notice.text instead.") . renderLicensureFailure)
 
     describe "runFulfil" $ do
       it "writes what a licenses page lists" $ \tmp -> do
