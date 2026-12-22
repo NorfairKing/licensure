@@ -3,6 +3,8 @@
 # It builds licenses.json, for a licenses page to read, fulfilling the
 # obligations.json that its first stage writes, which it keeps as its
 # obligations for whoever reviews why each part owes what it owes.
+# Where nothing lists what we do, so that we must owe nothing for it,
+# pkgs.licensure.checkOwesNothing, of nix/owes-nothing.nix, checks that instead.
 #
 # licensure is a tool, not legal advice, so have what it finds reviewed by
 # someone who can give legal advice.

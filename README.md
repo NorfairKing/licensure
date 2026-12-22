@@ -70,3 +70,25 @@ yours that holds no code of others:
 said, listing each problem with what would resolve it.
 Once it passes, its output is `licenses.json`: ship it with what you
 distribute, by referring to it from there, and have a licenses page read it.
+
+## Checking that you owe nothing
+
+Where nothing you run lists the licenses of what it runs, such as servers
+that offer no licenses page, call `pkgs.licensure.checkOwesNothing`, whose
+arguments are documented in [`nix/owes-nothing.nix`](nix/owes-nothing.nix).
+It fails on anything whose licenses do not permit what you do with it, and on
+anything that owes anyone anything, such as a notice or a source under a
+network clause, saying which license asks it.
+For example, beside the check above, for a NixOS system that runs `myapp`
+for those who visit it:
+
+```nix
+checks.x86_64-linux.hosting = pkgs.licensure.checkOwesNothing {
+  audiences.visitors = { advertising = false; userProduct = false; };
+  acts.hosting = {
+    runs.nixos = [ self.nixosConfigurations.server ];
+    to = [ "visitors" ];
+  };
+  ours.packages = [ myapp ];
+};
+```
