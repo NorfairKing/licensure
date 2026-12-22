@@ -74,6 +74,8 @@ TCL: LicenseNameTCL, decodes as Right LicenseNameTCL, encodes as "\"TCL\""
 TTWL: LicenseNameTTWL, decodes as Right LicenseNameTTWL, encodes as "\"TTWL\""
 Unicode-DFS-2015: LicenseNameUnicodeDFS2015, decodes as Right LicenseNameUnicodeDFS2015, encodes as "\"Unicode-DFS-2015\""
 Vim: LicenseNameVim, decodes as Right LicenseNameVim, encodes as "\"Vim\""
+OML: LicenseNameOML, decodes as Right LicenseNameOML, encodes as "\"OML\""
+GFDL-1.3-or-later: LicenseNameGFDL13OrLater, decodes as Right LicenseNameGFDL13OrLater, encodes as "\"GFDL-1.3-or-later\""
 GPL-2.0: LicenseNameGPL2Only, decodes as Right LicenseNameGPL2Only, encodes as "\"GPL-2.0-only\""
 GPL-3.0: LicenseNameGPL3Only, decodes as Right LicenseNameGPL3Only, encodes as "\"GPL-3.0-only\""
 LGPL-2.0: LicenseNameLGPL2Only, decodes as Right LicenseNameLGPL2Only, encodes as "\"LGPL-2.0-only\""
@@ -167,4 +169,6 @@ another license spelled TCL: invalid
 another license spelled TTWL: invalid
 another license spelled Unicode-DFS-2015: invalid
 another license spelled Vim: invalid
+another license spelled OML: invalid
+another license spelled GFDL-1.3-or-later: invalid
 another license spelled LicenseRef-Some-Notice: valid

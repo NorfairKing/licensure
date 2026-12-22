@@ -24,6 +24,7 @@ module Licensure.License.Permissive
     mit,
     mitSIPB,
     ncsa,
+    oml,
     postgreSQL,
     python2,
     rpiRC4,
@@ -338,3 +339,14 @@ vim =
       licenseWholeGrants = [],
       licenseVersions = []
     }
+
+-- | The Open Market License of FastCGI, which permits using, copying,
+-- modifying, distributing and licensing what it covers for any purpose,
+-- provided that its copyright notices are kept in all copies and it is
+-- included in any distribution, which its notice does.
+-- It lets modifications be under other terms, provided that those terms are
+-- indicated on the first page of each file they apply to, so licensure asks
+-- of a modified copy that its changes are offered under it, or under terms
+-- indicated so.
+oml :: License
+oml = noticeAndChangesLicense LicenseNameOML "its permission notice" (clause "its permission notice" (conveyed .&& modified) (obliges (ObligationAttested AttestedChangesLicensed)))

@@ -120,6 +120,8 @@ data LicenseName
   | LicenseNameTTWL
   | LicenseNameUnicodeDFS2015
   | LicenseNameVim
+  | LicenseNameOML
+  | LicenseNameGFDL13OrLater
   | -- | A license with an exception to it, as SPDX writes with WITH.
     LicenseNameWith !LicenseName !ExceptionName
   | -- | Any other license or SPDX expression, by how nixpkgs or the user
@@ -243,7 +245,9 @@ knownLicenseNames =
     LicenseNameTCL,
     LicenseNameTTWL,
     LicenseNameUnicodeDFS2015,
-    LicenseNameVim
+    LicenseNameVim,
+    LicenseNameOML,
+    LicenseNameGFDL13OrLater
   ]
 
 -- [check:ref GoldenLicenseNames]
@@ -325,6 +329,8 @@ renderLicenseName = \case
   LicenseNameTTWL -> "TTWL"
   LicenseNameUnicodeDFS2015 -> "Unicode-DFS-2015"
   LicenseNameVim -> "Vim"
+  LicenseNameOML -> "OML"
+  LicenseNameGFDL13OrLater -> "GFDL-1.3-or-later"
   LicenseNameWith license exception -> Text.pack (unwords [Text.unpack (renderLicenseName license), "WITH", Text.unpack (renderExceptionName exception)])
   LicenseNameOther name -> name
 

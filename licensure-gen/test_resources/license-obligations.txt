@@ -4254,6 +4254,118 @@ Vim, embedded, both, modified, receiving: forbids giving copies of it
 Vim, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
 Vim, embedded, both, modified, over a network: nothing
 Vim, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
+OML, static, object, unmodified, receiving: notice (its permission notice)
+OML, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, static, object, unmodified, over a network: nothing
+OML, static, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, static, object, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, static, object, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, static, object, modified, over a network: nothing
+OML, static, object, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, object, unmodified, receiving: notice (its permission notice)
+OML, dynamic, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, dynamic, object, unmodified, over a network: nothing
+OML, dynamic, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, dynamic, object, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, object, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, object, modified, over a network: nothing
+OML, dynamic, object, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, with scripts, unmodified, receiving: notice (its permission notice)
+OML, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, dynamic, with scripts, unmodified, over a network: nothing
+OML, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, dynamic, with scripts, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, dynamic, with scripts, modified, over a network: nothing
+OML, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, object, unmodified, receiving: notice (its permission notice)
+OML, shipped, object, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, shipped, object, unmodified, over a network: nothing
+OML, shipped, object, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, shipped, object, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, object, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, object, modified, over a network: nothing
+OML, shipped, object, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, source, unmodified, receiving: notice (its permission notice)
+OML, shipped, source, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, shipped, source, unmodified, over a network: nothing
+OML, shipped, source, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, shipped, source, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, source, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, source, modified, over a network: nothing
+OML, shipped, source, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, with scripts, unmodified, receiving: notice (its permission notice)
+OML, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, shipped, with scripts, unmodified, over a network: nothing
+OML, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, shipped, with scripts, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, with scripts, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, shipped, with scripts, modified, over a network: nothing
+OML, shipped, with scripts, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+OML, embedded, both, unmodified, receiving: notice (its permission notice)
+OML, embedded, both, unmodified, receiving in an advertised consumer product: notice (its permission notice)
+OML, embedded, both, unmodified, over a network: nothing
+OML, embedded, both, unmodified, receiving without being charged, advertised to: notice (its permission notice)
+OML, embedded, both, modified, receiving: notice (its permission notice) changes-licensed (its permission notice)
+OML, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-licensed (its permission notice)
+OML, embedded, both, modified, over a network: nothing
+OML, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-licensed (its permission notice)
+GFDL-1.3-or-later, static, object, unmodified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, static, object, unmodified, over a network: nothing
+GFDL-1.3-or-later, static, object, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, static, object, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, static, object, modified, over a network: nothing
+GFDL-1.3-or-later, static, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, unmodified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, unmodified, over a network: nothing
+GFDL-1.3-or-later, dynamic, object, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, object, modified, over a network: nothing
+GFDL-1.3-or-later, dynamic, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, unmodified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, unmodified, over a network: nothing
+GFDL-1.3-or-later, dynamic, with scripts, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, dynamic, with scripts, modified, over a network: nothing
+GFDL-1.3-or-later, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, shipped, object, unmodified, receiving: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, object, unmodified, receiving in an advertised consumer product: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, object, unmodified, over a network: nothing
+GFDL-1.3-or-later, shipped, object, unmodified, receiving without being charged, advertised to: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, object, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, shipped, object, modified, over a network: nothing
+GFDL-1.3-or-later, shipped, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, shipped, source, unmodified, receiving: notice (§2) no-further-restrictions (§2)
+GFDL-1.3-or-later, shipped, source, unmodified, receiving in an advertised consumer product: notice (§2) no-further-restrictions (§2)
+GFDL-1.3-or-later, shipped, source, unmodified, over a network: nothing
+GFDL-1.3-or-later, shipped, source, unmodified, receiving without being charged, advertised to: notice (§2) no-further-restrictions (§2)
+GFDL-1.3-or-later, shipped, source, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, shipped, source, modified, over a network: nothing
+GFDL-1.3-or-later, shipped, source, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, shipped, with scripts, unmodified, receiving: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, with scripts, unmodified, over a network: nothing
+GFDL-1.3-or-later, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§2) no-further-restrictions (§2) source (§3)
+GFDL-1.3-or-later, shipped, with scripts, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, shipped, with scripts, modified, over a network: nothing
+GFDL-1.3-or-later, shipped, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, unmodified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, unmodified, over a network: nothing
+GFDL-1.3-or-later, embedded, both, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, modified, receiving: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
+GFDL-1.3-or-later, embedded, both, modified, over a network: nothing
+GFDL-1.3-or-later, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
 MIT WITH LLVM-exception, static, object, unmodified, receiving: forbids running it, giving copies of it, combining it with other code
 MIT WITH LLVM-exception, static, object, unmodified, receiving in an advertised consumer product: forbids running it, giving copies of it, combining it with other code
 MIT WITH LLVM-exception, static, object, unmodified, over a network: forbids running it, combining it with other code

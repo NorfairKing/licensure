@@ -105,6 +105,8 @@ licenseFor = \case
   LicenseNameTTWL -> Just ttwl
   LicenseNameUnicodeDFS2015 -> Just unicodeDFS2015
   LicenseNameVim -> Just vim
+  LicenseNameOML -> Just oml
+  LicenseNameGFDL13OrLater -> Just gfdl13OrLater
   LicenseNameWith name excepted ->
     let exception = exceptionFor excepted
      in if name `elem` exceptionLicenses exception

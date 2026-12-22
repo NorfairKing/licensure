@@ -47,10 +47,33 @@ spec = do
                      TermsForbidden (ActConvey :| [])
                    ]
 
+    it "takes OML to permit everything, asking its notice of copies and that changes are licensed as it allows, and GFDL-1.3-or-later to permit running and modifying, and giving only unmodified copies of what it covers that are part of no program, with its notice, no further restrictions and, of copies in object form, a Transparent copy, as their texts say" $
+      [ evaluate (licenseUnder policy (parseLicenseName name)) activity
+      | name <- ["OML", "GFDL-1.3-or-later"],
+        activity <-
+          [ activityOf SectionStatic FormBoth ModifiedChanged recipients {audienceDelivery = DeliveryService},
+            activityOf SectionShipped FormSource ModifiedUnchanged recipients,
+            activityOf SectionShipped FormBoth ModifiedUnchanged recipients,
+            activityOf SectionShipped FormBoth ModifiedChanged recipients,
+            activityOf SectionStatic FormBoth ModifiedUnchanged recipients
+          ]
+      ]
+        `shouldBe` [ TermsPermitted [],
+                     TermsPermitted [Activation LicenseNameOML "its permission notice" (ObligationShown ShownNotice)],
+                     TermsPermitted [Activation LicenseNameOML "its permission notice" (ObligationShown ShownNotice)],
+                     TermsPermitted [Activation LicenseNameOML "its permission notice" (ObligationShown ShownNotice), Activation LicenseNameOML "its permission notice" (ObligationAttested AttestedChangesLicensed)],
+                     TermsPermitted [Activation LicenseNameOML "its permission notice" (ObligationShown ShownNotice)],
+                     TermsPermitted [],
+                     TermsPermitted [Activation LicenseNameGFDL13OrLater "§2" (ObligationShown ShownNotice), Activation LicenseNameGFDL13OrLater "§2" (ObligationAttested AttestedNoFurtherRestrictions)],
+                     TermsPermitted [Activation LicenseNameGFDL13OrLater "§2" (ObligationShown ShownNotice), Activation LicenseNameGFDL13OrLater "§2" (ObligationAttested AttestedNoFurtherRestrictions), Activation LicenseNameGFDL13OrLater "§3" (ObligationSourced SourcedSource)],
+                     TermsForbidden (ActConvey :| []),
+                     TermsForbidden (ActConvey :| [])
+                   ]
+
     it "knows no license by another name" $
       fmap licenseName (licenseFor (LicenseNameOther "Some-License")) `shouldBe` Nothing
 
-    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified, but for giving copies of an extended Vim" $
+    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified, but for giving copies of an extended Vim, and of what the GFDL covers as part of a program" $
       forAllValid $ \activity ->
         [ name
         | name <- knownLicenseNames,
@@ -63,11 +86,11 @@ spec = do
                     activityModified = ModifiedUnchanged
                   }
             ],
-          (name, acts) /= (LicenseNameVim, ActConvey :| [])
+          (name, acts) `notElem` [(LicenseNameVim, ActConvey :| []), (LicenseNameGFDL13OrLater, ActConvey :| [])]
         ]
           `shouldBe` []
 
-    it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD and Vim cover, towards an audience we do not charge" $
+    it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD, Vim and the GFDL cover, towards an audience we do not charge" $
       forAllValid $ \activity ->
         [ (name, acts)
         | name <- knownLicenseNames,
@@ -80,7 +103,7 @@ spec = do
                     activityModified = ModifiedChanged
                   }
             ],
-          (name, acts) `notElem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| []), (LicenseNameVim, ActConvey :| [])]
+          (name, acts) `notElem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| []), (LicenseNameVim, ActConvey :| []), (LicenseNameGFDL13OrLater, ActConvey :| [])]
         ]
           `shouldBe` []
 
