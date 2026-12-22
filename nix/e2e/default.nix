@@ -911,7 +911,6 @@ let
     policy = {
       declared = {
         inherit (fixtureDeclared) noFurtherRestrictions noConflictingObligations changesLicensed buildScripts;
-        materialsAcknowledgement = "These checks give visitors no material that mentions what the system runs.";
       };
       # Terms of licenses licensure does not know, among what the system runs.
       # They are taken to ask for at most their notice, which running the
@@ -946,6 +945,9 @@ let
   });
   ccByTool = changedToolUnder "cc-by-tool" lib.licenses.cc-by-40;
   rsaTool = changedToolUnder "rsa-tool" "RSA-MD";
+  # A program under BSD-4.3TAHOE, which grants no modification, whose
+  # acknowledgement binds only what we give or serve, too.
+  tahoeTool = tool.overrideAttrs (old: { pname = "tahoe-tool"; meta = old.meta // { license = "BSD-4.3TAHOE"; }; });
   # A web asset that what runs serves to visitors' browsers, which owes them
   # its notice.
   servedAsset = {
@@ -1445,11 +1447,11 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
-    # What only runs programs under MIT, the GPL, CC-BY 4.0 and RSA-MD, and
-    # serves a web asset whose notice it owes, as the program that serves it
-    # is to meet that, which owes visitors nothing.
+    # What only runs programs under MIT, the GPL, CC-BY 4.0, RSA-MD and
+    # BSD-4.3TAHOE, and serves a web asset whose notice it owes, as the
+    # program that serves it is to meet that, which owes visitors nothing.
     "owes-nothing/obligations.json" = owingNothingOf {
-      runs = [ mitTool tool ccByTool rsaTool ];
+      runs = [ mitTool tool ccByTool rsaTool tahoeTool ];
       extraParts.asset = servedAsset;
     };
     # The runtime closure of the system of runs/obligations.json, and the

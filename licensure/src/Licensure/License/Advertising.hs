@@ -46,8 +46,9 @@ bsd4Clause = advertisingLicense LicenseNameBSD4Clause "conditions 1 and 2" "cond
 -- not modification.
 -- It asks that documentation and other materials related to that
 -- acknowledge the University of California.
--- licensure takes those to be the materials of everyone who receives or uses
--- what it covers.
+-- licensure takes those to be what we give or serve, such as the
+-- documentation that comes with a copy, so that running it as a service,
+-- which gives those who use it no such material, owes no acknowledgement.
 -- Its copyright is the Regents' too, but their rescission of 1999, by which
 -- BSD-4-Clause-UC asks no acknowledgement in advertising, quotes condition 3
 -- of the four-clause license and deletes only "the foregoing paragraph":
@@ -63,7 +64,7 @@ bsd43Tahoe =
           clause "its permission notice" always (permits ActConvey),
           clause "its permission notice" always (permits ActCombine),
           clause "that the notice is duplicated in all forms" conveyed (obliges (ObligationShown ShownNotice)),
-          clause "that documentation and other materials acknowledge the University" (conveyed .|| networkInteraction) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that documentation and other materials acknowledge the University" conveyed (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
           clause "that advertising materials acknowledge the University" advertised (obliges (ObligationAttested AttestedAdvertisingAcknowledgement)),
           clause "its permission notice" advertised (obliges (ObligationAttested AttestedNoEndorsement))
         ],

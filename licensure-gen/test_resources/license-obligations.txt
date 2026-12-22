@@ -3472,7 +3472,7 @@ BSD-2-Clause-Views, embedded, both, modified, over a network: nothing
 BSD-2-Clause-Views, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice)
 BSD-4.3TAHOE, static, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, static, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, static, object, unmodified, over a network: nothing
 BSD-4.3TAHOE, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, static, object, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, static, object, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3480,7 +3480,7 @@ BSD-4.3TAHOE, static, object, modified, over a network: forbids modifying it
 BSD-4.3TAHOE, static, object, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, dynamic, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, dynamic, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, object, unmodified, over a network: nothing
 BSD-4.3TAHOE, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, dynamic, object, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, dynamic, object, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3488,7 +3488,7 @@ BSD-4.3TAHOE, dynamic, object, modified, over a network: forbids modifying it
 BSD-4.3TAHOE, dynamic, object, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, dynamic, with scripts, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, dynamic, with scripts, unmodified, over a network: nothing
 BSD-4.3TAHOE, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, dynamic, with scripts, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3496,7 +3496,7 @@ BSD-4.3TAHOE, dynamic, with scripts, modified, over a network: forbids modifying
 BSD-4.3TAHOE, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, shipped, object, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, shipped, object, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, object, unmodified, over a network: nothing
 BSD-4.3TAHOE, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, shipped, object, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, shipped, object, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3504,7 +3504,7 @@ BSD-4.3TAHOE, shipped, object, modified, over a network: forbids modifying it
 BSD-4.3TAHOE, shipped, object, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, shipped, source, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, shipped, source, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, source, unmodified, over a network: nothing
 BSD-4.3TAHOE, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, shipped, source, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, shipped, source, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3512,7 +3512,7 @@ BSD-4.3TAHOE, shipped, source, modified, over a network: forbids modifying it
 BSD-4.3TAHOE, shipped, source, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, shipped, with scripts, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, shipped, with scripts, unmodified, over a network: nothing
 BSD-4.3TAHOE, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, shipped, with scripts, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, shipped, with scripts, modified, receiving in an advertised consumer product: forbids modifying it
@@ -3520,7 +3520,7 @@ BSD-4.3TAHOE, shipped, with scripts, modified, over a network: forbids modifying
 BSD-4.3TAHOE, shipped, with scripts, modified, receiving without being charged, advertised to: forbids modifying it
 BSD-4.3TAHOE, embedded, both, unmodified, receiving: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University)
 BSD-4.3TAHOE, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
-BSD-4.3TAHOE, embedded, both, unmodified, over a network: materials-acknowledgement (that documentation and other materials acknowledge the University)
+BSD-4.3TAHOE, embedded, both, unmodified, over a network: nothing
 BSD-4.3TAHOE, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is duplicated in all forms) materials-acknowledgement (that documentation and other materials acknowledge the University) advertising-acknowledgement (that advertising materials acknowledge the University) no-endorsement (its permission notice)
 BSD-4.3TAHOE, embedded, both, modified, receiving: forbids modifying it
 BSD-4.3TAHOE, embedded, both, modified, receiving in an advertised consumer product: forbids modifying it

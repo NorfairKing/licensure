@@ -303,18 +303,18 @@ spec = do
                      TermsForbidden (ActModify :| [])
                    ]
 
-    it "owes the acknowledgement BSD-4.3TAHOE asks in the documentation and other materials of what it is part of to those who receive it or use it over a network" $
-      evaluate
-        (licenseUnder policy LicenseNameBSD43Tahoe)
-        ( activityOf
-            SectionStatic
-            FormObject
-            ModifiedUnchanged
-            recipients {audienceDelivery = DeliveryService}
-        )
-          { activityConveyed = ConveyedNothing
-          }
-        `shouldBe` TermsPermitted [Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" (ObligationAttested AttestedMaterialsAcknowledgement)]
+    it "owes the acknowledgement BSD-4.3TAHOE asks in the documentation and other materials of what it is part of that we give or serve, and nothing for running it" $
+      map
+        (evaluate (licenseUnder policy LicenseNameBSD43Tahoe))
+        [ (activityOf SectionStatic FormObject ModifiedUnchanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing},
+          activityOf SectionServed FormSource ModifiedUnchanged recipients {audienceDelivery = DeliveryService}
+        ]
+        `shouldBe` [ TermsPermitted [],
+                     TermsPermitted
+                       [ Activation LicenseNameBSD43Tahoe "that the notice is duplicated in all forms" (ObligationShown ShownNotice),
+                         Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" (ObligationAttested AttestedMaterialsAcknowledgement)
+                       ]
+                   ]
 
     it "owes the identification RSA-MD asks in the material mentioning what it covers that we give or serve, and nothing for running it, and forbids giving copies of a derived work, which it grants only to make and use" $
       map
