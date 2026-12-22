@@ -66,7 +66,7 @@ import Licensure.Manifest
 import Licensure.Notice (NoticeProblem, noticeOfLicense, renderNoticeProblem)
 import Licensure.Obligations
 import Licensure.OptParse
-import Licensure.Origin (originWithin)
+import Licensure.Origin (Fetchers (..), originWithin)
 import Licensure.Owe
 import Licensure.Scan
 import Licensure.SourcePath
@@ -707,7 +707,12 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
   changes <- forM (Set.toList (Set.fromList (concatMap owedPartChanges (unObligations obligations)))) $ \record -> (,) record <$> readRecordedChanges record
   let everyFulfilment = concatMap Map.elems (fulfilmentsParts fulfilments : fulfilmentsKnown fulfilments : Map.elems (fulfilmentsActs fulfilments))
   let givenSources = [source | fulfilment <- everyFulfilment, Just given <- [fulfilmentSources fulfilment], source <- concat (sourcesFulfilmentPaths given)]
-  origins <- originsWithin (fulfilmentsMirrors fulfilments) (concatMap owedPartSources (unObligations obligations) ++ givenSources)
+  let fetchers =
+        Fetchers
+          { fetchersMirrors = fulfilmentsMirrors fulfilments,
+            fetchersPatchNormalisation = fulfilmentsPatchNormalisation fulfilments
+          }
+  origins <- originsWithin fetchers (concatMap owedPartSources (unObligations obligations) ++ givenSources)
   pure
     FulfilInputs
       { fulfilInputsSources = Map.fromList sources,
@@ -719,16 +724,16 @@ gatherFulfilInputs obligations fulfilments sourcesDir = do
 
 -- | Where each of the sources given that is the output of a derivation, or a
 -- directory of one, and that nothing else says where to fetch from, can be
--- fetched from, given the URLs of every mirror by its name, by what the .drv
--- file of that derivation says, by the store path of the source.
-originsWithin :: Map Text [SourceUrl] -> [StoreSource] -> IO (Map StorePath SourceOrigin)
-originsWithin mirrors sources = do
+-- fetched from, given how nixpkgs fetches, by what the .drv file of that
+-- derivation says, by the store path of the source.
+originsWithin :: Fetchers -> [StoreSource] -> IO (Map StorePath SourceOrigin)
+originsWithin fetchers sources = do
   let withins = Map.fromList [(storeSourcePath source, within) | source <- sources, isNothing (storeSourceOrigin source), Just within <- [storeSourceWithin source]]
   terms <- forM (Set.toList (Set.fromList (map withinDerivation (Map.elems withins)))) $ \path -> do
     text <- TE.decodeUtf8Lenient <$> SB.readFile (Text.unpack (unStorePath path))
     maybe (throwIO (LicensureFailureNotADerivation path)) (pure . (,) path) (parseTerm text)
   let termsByPath = Map.fromList terms
-  pure (Map.mapMaybeWithKey (\source within -> Map.lookup (withinDerivation within) termsByPath >>= originWithin mirrors source within) withins)
+  pure (Map.mapMaybeWithKey (\source within -> Map.lookup (withinDerivation within) termsByPath >>= originWithin fetchers source within) withins)
 
 -- | Where a source was unpacked, if it was: what the entry named for its store
 -- path leads to, or, for a source unpacked from an archive, the one directory

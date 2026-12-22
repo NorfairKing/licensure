@@ -99,6 +99,18 @@
               ]
             }
           }
+        },
+        {
+          "name": "reverted.diff",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-oC+bRjEHixv1QEFO9XAm4HHOwoiT+NkhknKGPydnZ5E=",
+              "postFetch": "filterdiff --clean \"$out\" > \"$tmpfile\"\ninterdiff \"$tmpfile\" /dev/null > \"$out\"\n",
+              "urls": [
+                "https://git.savannah.gnu.org/cgit/bash.git/patch/?id=0000000"
+              ]
+            }
+          }
         }
       ],
       "text": "GNU GENERAL PUBLIC LICENSE",

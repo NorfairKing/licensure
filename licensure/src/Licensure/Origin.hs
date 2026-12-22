@@ -7,7 +7,8 @@
 -- A package of a repository that holds several is built from such a
 -- directory, which nothing of its own leads to the fetch of.
 module Licensure.Origin
-  ( originWithin,
+  ( Fetchers (..),
+    originWithin,
     Fetch (..),
     fetchFrom,
     fetchOrigin,
@@ -31,13 +32,24 @@ import Licensure.Manifest (StorePath (..), Within (..))
 import Licensure.Source
 import Licensure.Store.SourcePath (SourcePath (..), parseSourcePath)
 
--- | Where a source can be fetched from, given the URLs of every mirror by its
--- name, its store path, the output of a derivation it is said to be, or be a
--- directory of, and the term of that derivation's .drv file: where what the
--- derivation fetched can be, from that directory, if the source is in that
--- output and the derivation says where it fetched it from.
-originWithin :: Map Text [SourceUrl] -> StorePath -> Within -> Term -> Maybe SourceOrigin
-originWithin mirrors (StorePath source) within term = do
+-- | What licensure knows of how nixpkgs fetches what it fetches, by which it
+-- tells where that can be fetched from.
+data Fetchers = Fetchers
+  { -- | The URLs of every mirror that a mirror:// URL can name, by the name
+    -- it names it by, as fetchurl knows them.
+    fetchersMirrors :: !(Map Text [SourceUrl]),
+    -- | The shell script fetchpatch runs on every patch it fetches, which
+    -- normalises it, but changes nothing it applies.
+    fetchersPatchNormalisation :: !Text
+  }
+
+-- | Where a source can be fetched from, given how nixpkgs fetches, its store
+-- path, the output of a derivation it is said to be, or be a directory of,
+-- and the term of that derivation's .drv file: where what the derivation
+-- fetched can be, from that directory, if the source is in that output and
+-- the derivation says where it fetched it from.
+originWithin :: Fetchers -> StorePath -> Within -> Term -> Maybe SourceOrigin
+originWithin fetchers (StorePath source) within term = do
   fetch <- fetchFrom term
   (StorePath output, fixed) <- Map.lookup (withinOutput within) (fetchOutputs fetch)
   -- Only what a fixed-output derivation makes is what it fetched, as a
@@ -54,7 +66,7 @@ originWithin mirrors (StorePath source) within term = do
           directory -> case parseSourcePath directory of
             Left _ -> Nothing
             Right path -> Just (Just path)
-  origin <- fetchOrigin mirrors (fetchAttributes fetch) hash
+  origin <- fetchOrigin fetchers (fetchAttributes fetch) hash
   pure $ case origin of
     SourceOriginFetched fetched -> SourceOriginFetched fetched {fetchedSubpath = subpathWithin (fetchedSubpath fetched) subpath}
     SourceOriginGit checkout -> SourceOriginGit checkout {gitCheckoutSubpath = subpathWithin (gitCheckoutSubpath checkout) subpath}
@@ -128,11 +140,11 @@ sriHash algorithm hex =
 -- fetched can be fetched from by the same attributes, as it evaluates, so
 -- keep the two in step.
 
--- | Where what a derivation fetched can be fetched from, given the URLs of
--- every mirror by its name, by the attributes it was given and the hash it
--- fixes its output to, if they say.
-fetchOrigin :: Map Text [SourceUrl] -> Map Text JSON.Value -> SourceHash -> Maybe SourceOrigin
-fetchOrigin mirrors attributes hash =
+-- | Where what a derivation fetched can be fetched from, given how nixpkgs
+-- fetches, by the attributes it was given and the hash it fixes its output
+-- to, if they say.
+fetchOrigin :: Fetchers -> Map Text JSON.Value -> SourceHash -> Maybe SourceOrigin
+fetchOrigin fetchers attributes hash =
   let text :: Text -> Maybe Text
       text name = case Map.lookup name attributes of
         Just (JSON.String value) | not (Text.null value) -> Just value
@@ -167,6 +179,15 @@ fetchOrigin mirrors attributes hash =
                     }
               )
           else Nothing
+      -- What fetchurl ran on what it fetched, which its hash is of, where
+      -- that is more than fetchpatch's normalising, which changes nothing a
+      -- patch applies, such as reversing it.
+      -- fetchzip downloads what it fetches beside its output and unpacks it
+      -- there, which is what its hash is of, as a licenses page says.
+      downloadedToTemp = Map.lookup "downloadToTemp" attributes `elem` [Just (JSON.Bool True), Just (JSON.String "1")]
+      postFetch = case text "postFetch" of
+        Just script | not downloadedToTemp, script /= fetchersPatchNormalisation fetchers -> Just script
+        _ -> Nothing
    in case (text "gitRepoUrl", text "rev" <|> text "tag", Map.member "leaveDotGit" attributes, text "url") of
         -- fetchFromGitHub and its like fetch an archive of a revision, but
         -- say which repository and revision that is too, which outlive the
@@ -174,14 +195,15 @@ fetchOrigin mirrors attributes hash =
         (Just repository, Just revision, _, _) -> checkout repository revision
         -- fetchgit, by the arguments that only it takes.
         (_, _, True, Just repository) | Just revision <- text "rev" -> checkout repository revision
-        _ -> case NE.nonEmpty (concatMap (resolved mirrors) (list "urls")) of
+        _ -> case NE.nonEmpty (concatMap (resolved (fetchersMirrors fetchers)) (list "urls")) of
           Just resolvedUrls ->
             Just
               ( SourceOriginFetched
                   Fetched
                     { fetchedUrls = resolvedUrls,
                       fetchedHash = Just hash,
-                      fetchedSubpath = Nothing
+                      fetchedSubpath = Nothing,
+                      fetchedPostFetch = postFetch
                     }
               )
           Nothing -> Nothing

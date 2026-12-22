@@ -73,7 +73,8 @@ emptyFulfilments =
       fulfilmentsActs = Map.empty,
       fulfilmentsKnown = Map.empty,
       fulfilmentsModificationDate = Nothing,
-      fulfilmentsMirrors = Map.empty
+      fulfilmentsMirrors = Map.empty,
+      fulfilmentsPatchNormalisation = ""
     }
 
 -- | An audience that receives what is distributed, without our source, and is

@@ -59,9 +59,22 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
 
+  # A patch as fetchpatch fetches one, given what it fetches, the hash of
+  # that and fetchpatch's arguments but its URL and hash, with the script
+  # fetchpatch runs on what it fetches given those.
+  # It copies the patch rather than fetching it, so that no check needs the
+  # network, so the patch must be what that script makes of what is fetched.
+  fetchedPatchOf = name: patch: hash: args: pkgs.runCommand name
+    {
+      outputHash = hash;
+      urls = [ "https://example.org/${name}" ];
+      inherit (pkgs.fetchpatch ({ url = "https://example.org/${name}"; hash = lib.fakeHash; } // args)) postFetch;
+    } "cp ${patch} $out";
+
   # The tool, from a source fetched as fetchurl fetches one, by a URL and by
-  # mirrors, one of which nixpkgs knows, and built with a file of nixpkgs, so
-  # that what a licenses page says of where each can be fetched can be
+  # mirrors, one of which nixpkgs knows, with patches fetched as fetchpatch
+  # fetches them, one of which it reverses, and built with a file of nixpkgs,
+  # so that what a licenses page says of where each can be fetched can be
   # compared with what is known.
   # It copies the tool's own source rather than fetching it, so that no check
   # needs the network.
@@ -73,6 +86,10 @@ let
         outputHash = "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
         urls = [ "https://example.org/fetched-tool-3.0.tar.gz" "mirror://hackage/fetched-tool-3.0/fetched-tool-3.0.tar.gz" "mirror://nowhere/fetched-tool-3.0.tar.gz" ];
       } "cp -r ${./fixtures/tool} $out";
+    patches = [
+      (fetchedPatchOf "tool-patched.patch" ./fixtures/tool-patched.patch "sha256-wKtnGtY+urQH3ZZ6sug2tdXKTHnY6PPn4t56KhoDE00=" { })
+      (fetchedPatchOf "tool-reverted.patch" ./fixtures/tool-unpatched.patch "sha256-ZEIepMxnajEXySX4OL2jEMR65Ilayac0udnrM1I2tSc=" { revert = true; })
+    ];
     nixpkgsFile = pkgs.path + "/COPYING";
   };
   fetchedObligations = obligationsOf {
@@ -1160,6 +1177,9 @@ let
     # so the runtime closure of the page holds none of them.
     "pointed-sources/obligations.json" = fetchedObligations;
     "pointed-sources/licenses.json" = fetchedLicenses;
+    # What fetchpatch runs on a patch it reverses, which a licenses page
+    # gives with where that patch can be fetched from.
+    "pointed-sources/reverted-post-fetch" = pkgs.writeText "reverted-post-fetch" (pkgs.fetchpatch { url = "https://example.org/tool-reverted.patch"; hash = lib.fakeHash; revert = true; }).postFetch;
     "pointed-sources/closure" = "${pkgs.closureInfo { rootPaths = [ fetchedLicenses ]; }}/store-paths";
     # A source that is a directory of what was fetched can be fetched where
     # that was, from that directory.

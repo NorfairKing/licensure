@@ -127,7 +127,12 @@ data Fetched = Fetched
     -- repository that holds several is built from its directory there.
     -- fetchzip, and fetchFromGitHub with it, unpack an archive without the
     -- one directory that holds everything in it.
-    fetchedSubpath :: !(Maybe SourcePath)
+    fetchedSubpath :: !(Maybe SourcePath),
+    -- | The shell script nixpkgs ran on what it fetched before it fixed its
+    -- hash, where that is more than fetchpatch's normalising of a patch,
+    -- such as fetchpatch's reversing it or leaving out some of its files, so
+    -- that what is fetched is the source only once that script has run.
+    fetchedPostFetch :: !(Maybe Text)
   }
   deriving (Show, Eq, Ord, Generic)
 
@@ -146,6 +151,7 @@ fetchedCodec =
       <$> requiredField "urls" "Every URL it can be fetched from" .= fetchedUrls
       <*> optionalFieldOrNull "hash" "What it hashes to once fetched" .= fetchedHash
       <*> optionalFieldOrNull "subpath" "The directory inside it, as nixpkgs unpacks it, that is the source, where that is not all of it" .= fetchedSubpath
+      <*> optionalFieldOrNull "postFetch" "The shell script nixpkgs ran on it before it fixed its hash, where that is more than normalising a patch" .= fetchedPostFetch
 
 data GitCheckout = GitCheckout
   { gitCheckoutRepository :: !SourceUrl,

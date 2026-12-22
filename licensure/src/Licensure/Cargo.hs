@@ -279,7 +279,8 @@ crateOrigin crate =
                     Fetched
                       { fetchedUrls = SourceUrl (Text.concat ["https://static.crates.io/crates/", name, "/", name, "-", version, ".crate"]) :| [],
                         fetchedHash = Nothing,
-                        fetchedSubpath = Nothing
+                        fetchedSubpath = Nothing,
+                        fetchedPostFetch = Nothing
                       }
                 )
           | otherwise -> Nothing

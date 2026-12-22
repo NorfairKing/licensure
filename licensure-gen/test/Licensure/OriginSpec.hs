@@ -25,14 +25,19 @@ spec = do
         contents <- SB.readFile (fromRelFile file)
         maybe (expectationFailure (unwords ["Not a term:", fromRelFile file])) pure (parseTerm (TE.decodeUtf8Lenient contents))
   let hash = SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="
-  let mirrors = Map.singleton "hackage" [SourceUrl "https://hackage.haskell.org/package/", SourceUrl "https://hackage.example.org/"]
+  let fetchers =
+        Fetchers
+          { fetchersMirrors = Map.singleton "hackage" [SourceUrl "https://hackage.haskell.org/package/", SourceUrl "https://hackage.example.org/"],
+            fetchersPatchNormalisation = "normalise \"$out\"\n"
+          }
   let fetched :: NonEmpty SourceUrl -> Maybe SourceHash -> Maybe SourcePath -> SourceOrigin
       fetched urls fixed subpath =
         SourceOriginFetched
           Fetched
             { fetchedUrls = urls,
               fetchedHash = fixed,
-              fetchedSubpath = subpath
+              fetchedSubpath = subpath,
+              fetchedPostFetch = Nothing
             }
   let checkout :: Text -> Text -> SourceOrigin
       checkout repository revision =
@@ -54,7 +59,7 @@ spec = do
                 withinOutput = "out"
               }
       map
-        (\source -> originWithin mirrors (StorePath source) within term)
+        (\source -> originWithin fetchers (StorePath source) within term)
         ["/nix/store/h-source/lib/tree-core", "/nix/store/h-source/lib/tree-core/", "/nix/store/h-source", "/nix/store/h-source/", "/nix/store/h-sourced/lib", "/nix/store/h-other/lib", "/nix/store/h-source/../h-other"]
         `shouldBe` [ Just (fetched tree (Just hash) (Just (SourcePath "lib/tree-core"))),
                      Just (fetched tree (Just hash) (Just (SourcePath "lib/tree-core"))),
@@ -67,7 +72,7 @@ spec = do
 
     it "points at the revision of a repository that a derivation checked out, from the directory of its output that a source is" $ do
       term <- termOf [relfile|test_resources/origin/fetchgit.drv|]
-      originWithin mirrors (StorePath "/nix/store/h-checkout/sub") (Within (StorePath "/nix/store/h-checkout.drv") "out") term
+      originWithin fetchers (StorePath "/nix/store/h-checkout/sub") (Within (StorePath "/nix/store/h-checkout.drv") "out") term
         `shouldBe` Just
           ( SourceOriginGit
               GitCheckout
@@ -81,7 +86,7 @@ spec = do
     it "points at the directory of a repository that a derivation checked out only that of, by fetchgit's rootDir, from the directory of its output that a source is, without the hash, which is that directory's alone" $ do
       term <- termOf [relfile|test_resources/origin/fetchgit-root.drv|]
       map
-        (\source -> originWithin mirrors (StorePath source) (Within (StorePath "/nix/store/h-checkout.drv") "out") term)
+        (\source -> originWithin fetchers (StorePath source) (Within (StorePath "/nix/store/h-checkout.drv") "out") term)
         ["/nix/store/h-checkout/sub", "/nix/store/h-checkout"]
         `shouldBe` [ Just
                        ( SourceOriginGit
@@ -106,14 +111,14 @@ spec = do
     it "points nowhere for an output the derivation does not have, nor for a derivation that fetches nothing" $ do
       fetching <- termOf [relfile|test_resources/origin/fetchzip.drv|]
       built <- termOf [relfile|test_resources/origin/built.drv|]
-      [ originWithin mirrors (StorePath "/nix/store/h-source/sub") (Within (StorePath "/nix/store/h-source.drv") "dev") fetching,
-        originWithin mirrors (StorePath "/nix/store/h-built/sub") (Within (StorePath "/nix/store/h-built.drv") "out") built
+      [ originWithin fetchers (StorePath "/nix/store/h-source/sub") (Within (StorePath "/nix/store/h-source.drv") "dev") fetching,
+        originWithin fetchers (StorePath "/nix/store/h-built/sub") (Within (StorePath "/nix/store/h-built.drv") "out") built
         ]
         `shouldBe` [Nothing, Nothing]
 
     it "points nowhere for a derivation whose output is not fixed, whatever it says of where it was fetched from, as applyPatches passes that on of its src" $ do
       term <- termOf [relfile|test_resources/origin/patched.drv|]
-      originWithin mirrors (StorePath "/nix/store/h-patched/sub") (Within (StorePath "/nix/store/h-patched.drv") "out") term
+      originWithin fetchers (StorePath "/nix/store/h-patched/sub") (Within (StorePath "/nix/store/h-patched.drv") "out") term
         `shouldBe` Nothing
 
   describe "fetchFrom" $ do
@@ -125,7 +130,8 @@ spec = do
             { fetchOutputs = Map.singleton "out" (StorePath "/nix/store/h-source", Just hash),
               fetchAttributes =
                 Map.fromList
-                  [ ("name", JSON.String "source"),
+                  [ ("downloadToTemp", JSON.Bool True),
+                    ("name", JSON.String "source"),
                     ("outputHash", JSON.String "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
                     ("outputHashMode", JSON.String "recursive"),
                     ("postFetch", JSON.String "echo \"unpacked\"\n"),
@@ -174,7 +180,7 @@ spec = do
 
   describe "fetchOrigin" $ do
     let fetchedOf :: [Text] -> Maybe SourceOrigin
-        fetchedOf urls = fetchOrigin mirrors (Map.singleton "urls" (JSON.toJSON urls)) hash
+        fetchedOf urls = fetchOrigin fetchers (Map.singleton "urls" (JSON.toJSON urls)) hash
     it "points at every URL a derivation fetches from, with every mirror a mirror:// URL names, or the URL as it is where no mirror of its name is known" $
       [ fetchedOf ["mirror://hackage/a-1.tar.gz", "https://example.org/a-1.tar.gz"],
         fetchedOf ["mirror://unknown/a-1.tar.gz"],
@@ -191,7 +197,7 @@ spec = do
 
     it "points at the repository and revision that fetchFromGitHub names, or else that fetchgit checks out, before any URL" $
       let git :: [(Text, JSON.Value)] -> Maybe SourceOrigin
-          git attributes = fetchOrigin mirrors (Map.fromList (("urls", JSON.toJSON ["https://example.org/a.tar.gz" :: Text]) : attributes)) hash
+          git attributes = fetchOrigin fetchers (Map.fromList (("urls", JSON.toJSON ["https://example.org/a.tar.gz" :: Text]) : attributes)) hash
        in [ git [("gitRepoUrl", "https://github.com/o/r.git"), ("rev", "abc")],
             git [("gitRepoUrl", "https://github.com/o/r.git"), ("tag", "v1")],
             git [("gitRepoUrl", "https://github.com/o/r.git"), ("rev", ""), ("tag", "v1")],
@@ -211,7 +217,7 @@ spec = do
 
     it "points at the directory of a repository that fetchgit's rootDir names, without the hash, which is that directory's alone, but nowhere for a sparse checkout, whose hash is of only some of the repository" $
       let git :: [(Text, JSON.Value)] -> Maybe SourceOrigin
-          git attributes = fetchOrigin mirrors (Map.fromList ([("leaveDotGit", JSON.Bool False), ("url", "https://example.org/r.git"), ("rev", "abc")] ++ attributes)) hash
+          git attributes = fetchOrigin fetchers (Map.fromList ([("leaveDotGit", JSON.Bool False), ("url", "https://example.org/r.git"), ("rev", "abc")] ++ attributes)) hash
           rooted :: Text -> SourceOrigin
           rooted directory =
             SourceOriginGit
@@ -238,4 +244,35 @@ spec = do
                          Nothing,
                          Nothing,
                          Nothing
+                       ]
+
+    it "points at what fetchurl fetched with the script it ran on it, where that does more than fetchpatch's normalising of a patch, but not where it unpacked what it downloaded, as fetchzip does" $
+      let fetchedWith :: [(Text, JSON.Value)] -> Maybe SourceOrigin
+          fetchedWith attributes = fetchOrigin fetchers (Map.fromList (("urls", JSON.toJSON ["https://example.org/a.patch" :: Text]) : attributes)) hash
+          ran :: Maybe Text -> Maybe SourceOrigin
+          ran script =
+            Just
+              ( SourceOriginFetched
+                  Fetched
+                    { fetchedUrls = SourceUrl "https://example.org/a.patch" :| [],
+                      fetchedHash = Just hash,
+                      fetchedSubpath = Nothing,
+                      fetchedPostFetch = script
+                    }
+              )
+       in [ fetchedWith [("postFetch", "normalise \"$out\"\ninterdiff \"$out\" /dev/null\n")],
+            fetchedWith [("postFetch", "normalise \"$out\"\ninterdiff \"$out\" /dev/null\n"), ("downloadToTemp", JSON.Bool False)],
+            fetchedWith [("postFetch", "normalise \"$out\"\n")],
+            fetchedWith [("postFetch", "")],
+            fetchedWith [],
+            fetchedWith [("postFetch", "unpack \"$downloadedFile\"\n"), ("downloadToTemp", JSON.Bool True)],
+            fetchedWith [("postFetch", "unpack \"$downloadedFile\"\n"), ("downloadToTemp", "1")]
+          ]
+            `shouldBe` [ ran (Just "normalise \"$out\"\ninterdiff \"$out\" /dev/null\n"),
+                         ran (Just "normalise \"$out\"\ninterdiff \"$out\" /dev/null\n"),
+                         ran Nothing,
+                         ran Nothing,
+                         ran Nothing,
+                         ran Nothing,
+                         ran Nothing
                        ]

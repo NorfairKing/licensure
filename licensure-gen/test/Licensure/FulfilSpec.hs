@@ -35,7 +35,8 @@ spec = do
           Fetched
             { fetchedUrls = SourceUrl (Text.concat ["https://example.org/", name]) :| [],
               fetchedHash = Nothing,
-              fetchedSubpath = Nothing
+              fetchedSubpath = Nothing,
+              fetchedPostFetch = Nothing
             }
   -- A part that owes the one audience the given obligations, with a source
   -- named for it, fetched from where it is named for.
@@ -1374,7 +1375,8 @@ spec = do
             Fetched
               { fetchedUrls = SourceUrl "https://example.org/s-1.tar.gz" :| [],
                 fetchedHash = Just (SourceHash "sha256-AAAA"),
-                fetchedSubpath = Nothing
+                fetchedSubpath = Nothing,
+                fetchedPostFetch = Nothing
               }
     let owingSource = owing "a" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]
     let owingNone = owing "a" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]

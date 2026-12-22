@@ -222,7 +222,7 @@ spec = do
                       packageLicenses = [ExpressionLeaf LicenseNameLGPL21OrLater],
                       packageSource = Just (StorePath "/nix/store/h-glibc-2.42.tar.xz"),
                       packageSourceSubdir = Nothing,
-                      packageSources = [StoreSource (StorePath "/nix/store/h-glibc-2.42.tar.xz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| []) (Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")) Nothing))) Nothing, StoreSource (StorePath "/nix/store/h-patch") (Just (SourceOriginNixpkgs (NixpkgsFile (Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af") "pkgs/development/libraries/glibc/nix-locale-archive.patch"))) Nothing],
+                      packageSources = [StoreSource (StorePath "/nix/store/h-glibc-2.42.tar.xz") (Just (SourceOriginFetched (Fetched (SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| []) (Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=")) Nothing Nothing))) Nothing, StoreSource (StorePath "/nix/store/h-patch") (Just (SourceOriginNixpkgs (NixpkgsFile (Revision "4d32be5ef474bfdd57d7074c70e61e1f029b62af") "pkgs/development/libraries/glibc/nix-locale-archive.patch"))) Nothing],
                       packageChanges = [StorePath "/nix/store/h-glibc-changes"],
                       packageOutputs = [Output "out" (StorePath "/nix/store/h-glibc-2.42"), Output "bin" (StorePath "/nix/store/h-glibc-2.42-bin")],
                       packageLinkedIn = LinkageNone,

@@ -545,6 +545,7 @@ spec = do
                 { fulfilmentsSpdxDir = spdxDir,
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsMirrors = Map.empty,
+                  fulfilmentsPatchNormalisation = "",
                   fulfilmentsActs = Map.empty,
                   fulfilmentsParts =
                     Map.fromList
@@ -652,6 +653,7 @@ spec = do
                 { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsMirrors = Map.empty,
+                  fulfilmentsPatchNormalisation = "",
                   fulfilmentsActs = Map.empty,
                   fulfilmentsParts = Map.empty,
                   fulfilmentsKnown = Map.empty
@@ -684,7 +686,7 @@ spec = do
         SB.readFile "test_resources/origin/built.drv" >>= SB.writeFile (fromAbsFile built)
         let within :: Path Abs File -> Maybe Within
             within drv = Just (Within (StorePath (Text.pack (fromAbsFile drv))) "out")
-        let known = SourceOriginFetched (Fetched (SourceUrl "https://example.org/known.tar.gz" :| []) Nothing Nothing)
+        let known = SourceOriginFetched (Fetched (SourceUrl "https://example.org/known.tar.gz" :| []) Nothing Nothing Nothing)
         let part :: Text -> [StoreSource] -> OwedPart
             part name sources =
               OwedPart
@@ -708,6 +710,7 @@ spec = do
                 { fulfilmentsSpdxDir = tmp </> [reldir|spdx|],
                   fulfilmentsModificationDate = Nothing,
                   fulfilmentsMirrors = Map.singleton "hackage" [SourceUrl "https://hackage.haskell.org/package/"],
+                  fulfilmentsPatchNormalisation = "",
                   fulfilmentsActs = Map.singleton "release" (Map.singleton "given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/given") Nothing (within fetching)]) Map.empty "It is built from this.")}),
                   fulfilmentsParts = Map.empty,
                   fulfilmentsKnown = Map.singleton "known-given" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-source/known") Nothing (within fetching)]) Map.empty "It is built from this.")}
@@ -728,7 +731,8 @@ spec = do
                 Fetched
                   { fetchedUrls = SourceUrl "https://hackage.haskell.org/package/tree-1.0.tar.gz" :| [SourceUrl "https://example.org/tree-1.0.tar.gz"],
                     fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
-                    fetchedSubpath = Just (SourcePath subpath)
+                    fetchedSubpath = Just (SourcePath subpath),
+                    fetchedPostFetch = Nothing
                   }
         fulfilInputsOrigins inputs
           `shouldBe` Map.fromList
@@ -1408,7 +1412,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing))) Nothing],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1431,7 +1435,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing))) Nothing],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],
@@ -1581,7 +1585,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf luaSrc),
-                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing))) Nothing],
+                      owedPartSources = [StoreSource (storePathOf luaSrc) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/lua-src/lua-src-1.crate" :| []) Nothing Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored =
@@ -1604,7 +1608,7 @@ spec = do
                       owedPartLicenses = [LicenseNameMIT],
                       owedPartChosenFrom = Nothing,
                       owedPartSource = Just (storePathOf sys),
-                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing))) Nothing],
+                      owedPartSources = [StoreSource (storePathOf sys) (Just (SourceOriginFetched (Fetched (SourceUrl "https://static.crates.io/crates/mlua-sys/mlua-sys-1.crate" :| []) Nothing Nothing Nothing))) Nothing],
                       owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                       owedPartChanges = [],
                       owedPartVendored = [],

@@ -54,7 +54,10 @@ data Fulfilments = Fulfilments
     fulfilmentsModificationDate :: !(Maybe ChangesDate),
     -- | The URLs of every mirror that a mirror:// URL can name, by the name
     -- it names it by, as nixpkgs' fetchurl knows them.
-    fulfilmentsMirrors :: !(Map Text [SourceUrl])
+    fulfilmentsMirrors :: !(Map Text [SourceUrl]),
+    -- | The shell script nixpkgs' fetchpatch runs on every patch it fetches,
+    -- which normalises it, but changes nothing it applies.
+    fulfilmentsPatchNormalisation :: !Text
   }
   deriving (Show, Eq, Generic)
 
@@ -77,6 +80,7 @@ fulfilmentsCodec =
       <*> optionalFieldWithOmittedDefault "known" mempty "What licensure knows, by part name" .= fulfilmentsKnown
       <*> optionalFieldOrNull "modificationDate" "The date by which every change made to a part before it was built was made" .= fulfilmentsModificationDate
       <*> optionalFieldWithOmittedDefault "mirrors" mempty "The URLs of every mirror a mirror:// URL can name, by its name" .= fulfilmentsMirrors
+      <*> optionalFieldWithOmittedDefault "patchNormalisation" "" "The shell script fetchpatch runs on every patch it fetches, which normalises it" .= fulfilmentsPatchNormalisation
 
 absDirCodec :: JSONCodec (Path Abs Dir)
 absDirCodec = bimapCodec (\s -> maybe (Left (unwords ["Not an absolute directory:", s])) Right (parseAbsDir s)) fromAbsDir stringCodec

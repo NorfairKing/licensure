@@ -95,5 +95,6 @@
       ]
     }
   },
+  "patchNormalisation": "filterdiff --clean \"$out\"\n",
   "spdxDir": "/spdx/"
 }

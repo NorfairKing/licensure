@@ -15,6 +15,11 @@ let
   # its config instead.
   mirrors = lib.filterAttrs (_: urls: (builtins.tryEval (builtins.deepSeq urls urls)).success)
     (import (path + "/pkgs/build-support/fetchurl/mirrors.nix"));
+  # The shell script fetchpatch runs on every patch it fetches, which
+  # normalises it, but changes nothing it applies, as against what its
+  # arguments add to it, such as reversing the patch, by what fetchpatch
+  # gives fetchurl when given nothing but a URL.
+  patchNormalisation = (import (path + "/pkgs/build-support/fetchpatch") { inherit lib; fetchurl = args: args; patchutils = null; } { url = ""; }).postFetch;
   # The URLs fetchurl tries for one it is given, with a mirror:// URL as every
   # mirror it names, or as it is where licensure does not know that mirror.
   resolved = url:
@@ -60,8 +65,18 @@ let
       # fetchgit, by the arguments that only it takes.
       else if attrs ? leaveDotGit && attrs ? url && attrs ? rev
       then checkout attrs.url attrs.rev
+      # What fetchurl ran on what it fetched, which its hash is of, where that
+      # is more than fetchpatch's normalising, which changes nothing a patch
+      # applies, such as reversing it.
+      # fetchzip downloads what it fetches beside its output and unpacks it
+      # there, which is what its hash is of, as a licenses page says.
       else if (attrs.urls or [ ]) != [ ]
-      then { fetched = { urls = lib.concatMap resolved attrs.urls; hash = hashOf attrs; }; }
+      then {
+        fetched = { urls = lib.concatMap resolved attrs.urls; hash = hashOf attrs; }
+          // lib.optionalAttrs (!(attrs.downloadToTemp or false) && !(builtins.elem (attrs.postFetch or "") [ "" patchNormalisation ])) {
+          postFetch = builtins.unsafeDiscardStringContext attrs.postFetch;
+        };
+      }
       else null
     else if builtins.isPath src && nixpkgsRevision != null && lib.hasPrefix nixpkgsRoot (toString src)
     then { nixpkgs = { revision = nixpkgsRevision; path = lib.removePrefix nixpkgsRoot (toString src); }; }
@@ -87,7 +102,7 @@ let
     };
 in
 {
-  inherit mirrors;
+  inherit mirrors patchNormalisation;
   # A source as the stages read it: its store path, which only they read,
   # and where it can be fetched, where that is known, or else the output of
   # a derivation it is, or is inside, which may say.

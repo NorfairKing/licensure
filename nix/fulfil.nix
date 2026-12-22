@@ -45,7 +45,7 @@
 , nixpkgsRevision ? lib.trivial.revisionWithDefault null
 }:
 let
-  inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf mirrors;
+  inherit (import ./origins.nix { inherit lib path nixpkgsRevision; }) sourceOf mirrors patchNormalisation;
   # The notice of each part whose fulfilment says to make it of the SPDX text
   # of its license, with its copyright, by the name of the part.
   noticesOf = fulfilments: builtins.mapAttrs
@@ -83,7 +83,7 @@ let
     parts = withPaths fulfilments;
     acts = builtins.mapAttrs (_: withPaths) actFulfilments;
     known = withPaths knownFulfilments;
-    inherit mirrors;
+    inherit mirrors patchNormalisation;
     modificationDate =
       let
         # A flake's lastModifiedDate, as YYYYMMDDhhmmss.

@@ -217,6 +217,10 @@
   #   its repository and revision, with the directory of what it fetches that
   #   the source is, where it is one, or by the revision of nixpkgs and the
   #   path in it of a file of nixpkgs.
+  #   Where fetchurl ran more on what it fetched than fetchpatch's normalising
+  #   of a patch, such as fetchpatch's reversing it, the page gives that
+  #   script as postFetch too, as what is fetched is the source only once the
+  #   script has run.
   #   An origin is one of fetched = { urls; hash; subpath; }, where any of
   #   the URLs will do, git = { repository; revision; hash; subpath; }, or
   #   nixpkgs = { revision; path; }, where hash is in SRI form, such as

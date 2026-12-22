@@ -49,7 +49,8 @@ spec = do
                                 Fetched
                                   { fetchedUrls = SourceUrl "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz" :| [],
                                     fetchedHash = Just (SourceHash "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE="),
-                                    fetchedSubpath = Just (SourcePath "lib/amazonka-core")
+                                    fetchedSubpath = Just (SourcePath "lib/amazonka-core"),
+                                    fetchedPostFetch = Nothing
                                   }
                           }
                       ]
@@ -114,7 +115,8 @@ spec = do
                                 Fetched
                                   { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz" :| [SourceUrl "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"],
                                     fetchedHash = Just (SourceHash "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ="),
-                                    fetchedSubpath = Nothing
+                                    fetchedSubpath = Nothing,
+                                    fetchedPostFetch = Nothing
                                   }
                           },
                         Source
@@ -156,7 +158,8 @@ spec = do
                                 Fetched
                                   { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz" :| [],
                                     fetchedHash = Just (SourceHash "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo="),
-                                    fetchedSubpath = Nothing
+                                    fetchedSubpath = Nothing,
+                                    fetchedPostFetch = Nothing
                                   }
                           },
                         Source
@@ -166,7 +169,19 @@ spec = do
                                 Fetched
                                   { fetchedUrls = SourceUrl "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001" :| [],
                                     fetchedHash = Just (SourceHash "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8="),
-                                    fetchedSubpath = Nothing
+                                    fetchedSubpath = Nothing,
+                                    fetchedPostFetch = Nothing
+                                  }
+                          },
+                        Source
+                          { sourceName = "reverted.diff",
+                            sourceOrigin =
+                              SourceOriginFetched
+                                Fetched
+                                  { fetchedUrls = SourceUrl "https://git.savannah.gnu.org/cgit/bash.git/patch/?id=0000000" :| [],
+                                    fetchedHash = Just (SourceHash "sha256-oC+bRjEHixv1QEFO9XAm4HHOwoiT+NkhknKGPydnZ5E="),
+                                    fetchedSubpath = Nothing,
+                                    fetchedPostFetch = Just "filterdiff --clean \"$out\" > \"$tmpfile\"\ninterdiff \"$tmpfile\" /dev/null > \"$out\"\n"
                                   }
                           }
                       ]
@@ -221,7 +236,8 @@ spec = do
                                 Fetched
                                   { fetchedUrls = SourceUrl "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz" :| [],
                                     fetchedHash = Nothing,
-                                    fetchedSubpath = Nothing
+                                    fetchedSubpath = Nothing,
+                                    fetchedPostFetch = Nothing
                                   }
                           },
                         Source

@@ -75,7 +75,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                          partLicenses = [LicenseNameGPL3Only],
                          partText = Just "tool is free software under the GPL 3.\n",
                          partVendored = [],
-                         partSources = [Source "tool" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/tool.tar.gz" :| []) (Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=")) Nothing))],
+                         partSources = [Source "tool" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/tool.tar.gz" :| []) (Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=")) Nothing Nothing))],
                          partChanges = Nothing
                        }
                    ]
@@ -111,8 +111,9 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
           holdsSource path = any (\source -> source == path || Text.isPrefixOf (Text.concat [path, "/"]) source) sources
       (null sources, filter holdsSource closure) `shouldBe` (False, [])
 
-    it "points at where a part that owes its source fetched it from, with its hash, and at the file of nixpkgs it is built with" $ do
+    it "points at where a part that owes its source fetched it and its patches from, with their hashes and the script that reverses a patch, and at the file of nixpkgs it is built with" $ do
       licenses <- licensesAt [relfile|pointed-sources/licenses.json|]
+      reverting <- TE.decodeUtf8Lenient <$> SB.readFile (fromAbsFile (resultsDir </> [relfile|pointed-sources/reverted-post-fetch|]))
       [partSources part | part <- licensesShipped licenses, partName part == "fetched-tool"]
         `shouldBe` [ [ Source
                          { sourceName = "fetched-tool-source",
@@ -125,7 +126,30 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                             SourceUrl "mirror://nowhere/fetched-tool-3.0.tar.gz"
                                           ],
                                    fetchedHash = Just (SourceHash "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0="),
-                                   fetchedSubpath = Nothing
+                                   fetchedSubpath = Nothing,
+                                   fetchedPostFetch = Nothing
+                                 }
+                         },
+                       Source
+                         { sourceName = "tool-patched.patch",
+                           sourceOrigin =
+                             SourceOriginFetched
+                               Fetched
+                                 { fetchedUrls = SourceUrl "https://example.org/tool-patched.patch" :| [],
+                                   fetchedHash = Just (SourceHash "sha256-wKtnGtY+urQH3ZZ6sug2tdXKTHnY6PPn4t56KhoDE00="),
+                                   fetchedSubpath = Nothing,
+                                   fetchedPostFetch = Nothing
+                                 }
+                         },
+                       Source
+                         { sourceName = "tool-reverted.patch",
+                           sourceOrigin =
+                             SourceOriginFetched
+                               Fetched
+                                 { fetchedUrls = SourceUrl "https://example.org/tool-reverted.patch" :| [],
+                                   fetchedHash = Just (SourceHash "sha256-ZEIepMxnajEXySX4OL2jEMR65Ilayac0udnrM1I2tSc="),
+                                   fetchedSubpath = Nothing,
+                                   fetchedPostFetch = Just reverting
                                  }
                          },
                        Source
@@ -151,7 +175,8 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                  Fetched
                                    { fetchedUrls = SourceUrl "https://example.org/fetched-tree-3.0.tar.gz" :| [],
                                      fetchedHash = Just (SourceHash "sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),
-                                     fetchedSubpath = Just (SourcePath "sub")
+                                     fetchedSubpath = Just (SourcePath "sub"),
+                                     fetchedPostFetch = Nothing
                                    }
                            }
                        ]
@@ -351,7 +376,7 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        partLicenses = [LicenseNameLGPL21Only],
                        partText = Just "libdynamic is free software under the LGPL 2.1.\n",
                        partVendored = [],
-                       partSources = [Source "libdynamic" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libdynamic.tar.gz" :| []) (Just (SourceHash "sha256-44tlZAMB4z7EGTl1ud1S5PH+sTaKeKrT3pw82Bcp6FA=")) Nothing))],
+                       partSources = [Source "libdynamic" (SourceOriginFetched (Fetched (SourceUrl "https://example.org/libdynamic.tar.gz" :| []) (Just (SourceHash "sha256-44tlZAMB4z7EGTl1ud1S5PH+sTaKeKrT3pw82Bcp6FA=")) Nothing Nothing))],
                        partChanges = Nothing
                      }
                  ]
@@ -733,7 +758,8 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                                  Fetched
                                    { fetchedUrls = SourceUrl "https://registry.npmjs.org/webextension-polyfill/-/webextension-polyfill-0.12.0.tgz" :| [],
                                      fetchedHash = Just (SourceHash "sha256-+CLBYE9Yh1DPZjFumZK6RXHwTAGTFt3LxYAQtbLHjkY="),
-                                     fetchedSubpath = Nothing
+                                     fetchedSubpath = Nothing,
+                                     fetchedPostFetch = Nothing
                                    }
                            }
                        ]
