@@ -81,6 +81,7 @@ extra-source-files:
     test_resources/fulfilments-invalid/spdx-dir-relative.json
     test_resources/fulfilments/full.json
     test_resources/ghc/gpl.conf
+    test_resources/ghc/sub-library.conf
     test_resources/ghc/system-cxx-std-lib.conf
     test_resources/ghc/terminfo.conf
     test_resources/ghc/unparseable-error.txt

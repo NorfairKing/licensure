@@ -250,7 +250,8 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
     file <- storePathFile (cargoMetadataFile cargo)
     (,) (cargoMetadataKey cargo) <$> readJSONFile "cargo metadata" file
   boots <- mapM (readBoot (manifestPackages readManifest)) (manifestGhcs readManifest)
-  directUnits <- readDirectUnits readManifest
+  cabalUnits <- readCabalUnits readManifest
+  databaseUnits <- readDatabaseUnits readManifest
   found <- forM metadatas $ \(key, metadata) -> do
     -- A crate that only build scripts depend on can only be compiled in
     -- through the foreign files a build script compiles, so only one that
@@ -267,7 +268,12 @@ writeObligations foundProblems readManifest sourcesDir outFile closure scan = do
   -- than any of its crates.
   let (uncompared, crates) = partitionEithers [maybe (Left key) (Right . (,) key) (comparedCrates ofKey) | (key, ofKey) <- found]
   withSubdirs <- withSourceSubdirs (manifestPackages readManifest)
-  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withCrates crates withSubdirs)}
+  -- What each Haskell package depends on directly, as its library's package
+  -- database says and, for one that is distributed or ours, as Cabal says
+  -- any of its components does.
+  let directUnits = Map.unionWith Set.union cabalUnits (Map.map (Set.fromList . concatMap unitDepends) databaseUnits)
+  let bootUnitIds = Set.fromList [unitId unit | boot <- boots, unit <- bootUnits boot]
+  let manifest = readManifest {manifestPackages = withBootLibraries boots directUnits (withLinkedUnits bootUnitIds databaseUnits cabalUnits (withCrates crates withSubdirs))}
   let buildScripts =
         Set.fromList
           [ source
@@ -418,23 +424,26 @@ readUnits dir = do
       Left err -> throwIO (LicensureFailureUnreadableUnit file err)
       Right unit -> pure unit
 
--- | The units each Haskell package depends on directly, as its libraries'
--- package databases say, and, for a package that is distributed or ours, as
--- well as Cabal says any of its components does.
-readDirectUnits :: Manifest -> IO (Map PackageKey (Set UnitId))
-readDirectUnits manifest = do
-  fromCabal <- forM (manifestHaskellUnits manifest) $ \units -> do
+-- | The units that the components of each Haskell package that is
+-- distributed or ours depend on, as Cabal says, but its own.
+readCabalUnits :: Manifest -> IO (Map PackageKey (Set UnitId))
+readCabalUnits manifest =
+  fmap (Map.fromListWith Set.union) $ forM (manifestHaskellUnits manifest) $ \units -> do
     file <- storePathFile (haskellUnitsFile units)
     ids <- map UnitId . Text.lines <$> readUtf8File file
     pure (haskellUnitsKey units, Set.fromList ids)
-  fromDatabases <- forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
+
+-- | The units of the package databases of each Haskell package, which only
+-- one with a library has.
+readDatabaseUnits :: Manifest -> IO (Map PackageKey [Unit])
+readDatabaseUnits manifest =
+  fmap Map.fromList $ forM [package | package <- manifestPackages manifest, packageKind package == PackageKindHaskell] $ \package -> do
     units <- fmap concat $ forM (packageOutputs package) $ \output -> do
       dir <- storePathDir (outputPath output)
       let ghcDir = dir </> [reldir|lib|]
       (ghcDirs, _) <- listDirIfThere ghcDir
       concat <$> mapM (\versionDir -> readUnits (versionDir </> [reldir|lib/package.conf.d|])) ghcDirs
-    pure (packageKey package, Set.fromList (concatMap unitDepends units))
-  pure (Map.fromListWith Set.union (fromCabal ++ fromDatabases))
+    pure (packageKey package, units)
 
 -- | What a scan of the store found the files of the runtime closure to be.
 data StoreScan = StoreScan

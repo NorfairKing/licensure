@@ -367,6 +367,16 @@ let
     isOurs = name: name == "haskell-app";
   };
 
+  # Depends on aeson-pretty, which nixpkgs hands on with what its executable
+  # depends on, cmdargs, and on vector, which nixpkgs hands on with what a
+  # sub-library of its depends on, tasty, though neither library links those.
+  haskellPrettyApp = pkgs.haskell.lib.justStaticExecutables (pkgs.haskellPackages.callPackage ./fixtures/haskell-pretty-app { });
+  haskellLinkedObligations = pkgs.licensure.stages.obligations {
+    acts.release = { gives = [ haskellPrettyApp ]; to = [ "users" ]; };
+    inherit (import ../self-policy.nix) audiences policy;
+    isOurs = name: name == "haskell-pretty-app";
+  };
+
   wrapperScript = pkgs.writeShellScriptBin "wrapper" "exec ${app}/bin/app";
 
   # Built with the library it links against as a tool as well.
@@ -1355,6 +1365,7 @@ let
     };
     "haskell/obligations.json" = haskellObligations;
     "haskell-bin/obligations.json" = haskellBinObligations;
+    "haskell-linked/obligations.json" = haskellLinkedObligations;
     "readme-example/licenses.json" = readmeExample;
     # A web asset whose notice is made of the SPDX text of its license.
     "spdx-notice/licenses.json" = readmeExampleWith { extraParts.widget = spdxNoticeWidget "MIT"; };

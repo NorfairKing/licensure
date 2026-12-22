@@ -21,6 +21,9 @@
 # GHC's package database.
 # What GHC hands on is recorded as linked against, because the boot libraries
 # a program links bring it in.
+# Which Haskell libraries a Haskell package links against and hands on,
+# licensure takes from their package databases instead, which say what GHC
+# links, rather than from what nixpkgs hands on.
 #
 # Packages that can be in the runtime closure are found from the given ones,
 # extraRoots and closureRoots, through what they link against, what licensure

@@ -663,6 +663,11 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
       [(owedPartUse part, owedPartLicenses part, Map.toList (owedPartOwedTo part)) | part <- parts, owedPartName part == "haskell-app"]
         `shouldBe` [(SectionShipped, [LicenseNameMIT], [("users", [ObligationShown ShownNotice])])]
 
+    it "lists the Haskell libraries that GHC links, and not those that only an executable or a sub-library of one depends on" $ do
+      parts <- obligationsAt [relfile|haskell-linked/obligations.json|]
+      [(owedPartName part, owedPartUse part) | part <- parts, owedPartName part `elem` ["aeson-pretty", "vector", "cmdargs", "tasty"]]
+        `shouldBe` [("aeson-pretty", SectionStatic), ("vector", SectionStatic)]
+
   describe "forms" $ do
     it "takes what is shipped as ELF files to be in object form, owing its source under the GPL" $ do
       parts <- obligationsAt [relfile|sections/obligations.json|]

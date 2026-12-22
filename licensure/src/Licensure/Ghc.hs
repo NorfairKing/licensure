@@ -9,10 +9,12 @@ module Licensure.Ghc
   ( Unit (..),
     UnitId (..),
     UnitCode (..),
+    UnitLibrary (..),
     parseUnit,
     UnitError (..),
     Boot (..),
     withBootLibraries,
+    withLinkedUnits,
     bootKey,
     linkerName,
   )
@@ -21,6 +23,7 @@ where
 import qualified Data.ByteString as SB
 import Data.Containers.ListUtils (nubOrd)
 import Data.List.NonEmpty (NonEmpty)
+import qualified Data.List.NonEmpty as NE
 import qualified Data.Map.Lazy as LazyMap
 import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
@@ -32,6 +35,7 @@ import Data.Text (Text)
 import qualified Data.Text as Text
 import Distribution.InstalledPackageInfo (InstalledPackageInfo (..), parseInstalledPackageInfo)
 import Distribution.Pretty (prettyShow)
+import Distribution.Types.LibraryName (LibraryName (..))
 import Distribution.Types.PackageId (PackageIdentifier (..))
 import Distribution.Types.PackageName (unPackageName)
 import qualified Distribution.Types.UnitId as Cabal
@@ -49,6 +53,7 @@ data Unit = Unit
     unitDepends :: ![UnitId],
     -- | The C libraries it links against, by the name the linker takes.
     unitExtraLibraries :: ![Text],
+    unitLibrary :: !UnitLibrary,
     unitCode :: !UnitCode
   }
   deriving (Show, Eq)
@@ -63,6 +68,14 @@ instance IsString UnitId where
 -- | Whether a unit holds Haskell code, which a virtual unit, such as
 -- system-cxx-std-lib, does not: that only stands for what it links against.
 data UnitCode = UnitCodeHaskell | UnitCodeNone
+  deriving (Show, Eq)
+
+-- | Which library of its package a unit is.
+data UnitLibrary
+  = UnitLibraryMain
+  | -- | A library of its package besides the one named for the package,
+    -- which is linked only into what depends on it by its own unit.
+    UnitLibrarySub
   deriving (Show, Eq)
 
 -- | Why a unit of a package database cannot be read.
@@ -87,6 +100,9 @@ parseUnit contents = case parseInstalledPackageInfo contents of
             Right legacy -> prettyShow legacy,
           unitDepends = map (UnitId . Text.pack . Cabal.unUnitId) (depends info),
           unitExtraLibraries = map Text.pack (extraLibraries info),
+          unitLibrary = case sourceLibName info of
+            LMainLibName -> UnitLibraryMain
+            LSubLibName _ -> UnitLibrarySub,
           unitCode = if null (hsLibraries info) then UnitCodeNone else UnitCodeHaskell
         }
 
@@ -197,6 +213,79 @@ withBootLibraries boots directUnits packages =
                 packagePropagates = nubOrd (instead (packagePropagates package) ++ links)
               }
    in map linked packages ++ [bootPackage boot unit | boot <- boots, unit <- bootUnits boot, unitCode unit == UnitCodeHaskell]
+
+-- | The packages found, with what each Haskell package links against and
+-- hands on among the Haskell libraries found, as their package databases
+-- say, rather than as nixpkgs hands them on.
+--
+-- nixpkgs hands on with a Haskell library what its executables and every
+-- sub-library of it depend on, but GHC links a program only against the
+-- units that its components depend on, those depend on, and so on, which
+-- are all GHC compiles it against too, so no code of any other library,
+-- not even inlined, can be in it.
+-- So a package is linked against the libraries of the units its components
+-- depend on, as Cabal says, or else as its package database says, and hands
+-- on those of the units its main library depends on.
+-- A sub-library is linked into what depends on its unit, so depending on it
+-- links against what it depends on as well.
+--
+-- Given the ids of the units of GHCs, which withBootLibraries links, the
+-- units of each Haskell library found, by its key, and the units that the
+-- components of each Haskell package that is distributed or ours depend on,
+-- but its own, by its key.
+-- A package keeps what nixpkgs links it against and hands on where a unit
+-- it depends on is in no package database found, because what that links
+-- against is unknown.
+-- What is not a Haskell library found, such as a C library, it keeps either
+-- way.
+withLinkedUnits :: Set UnitId -> Map PackageKey [Unit] -> Map PackageKey (Set UnitId) -> [Package] -> [Package]
+withLinkedUnits bootUnitIds databaseUnits cabalUnits packages =
+  let -- For each unit, the packages whose databases hold it, and what
+      -- depending on it links against besides those: for a sub-library,
+      -- what it depends on.
+      known :: Map UnitId ([PackageKey], [UnitId])
+      known =
+        Map.fromListWith
+          (\(keys, through) (others, _) -> (keys ++ others, through))
+          [ ( unitId unit,
+              ( [key],
+                case unitLibrary unit of
+                  UnitLibraryMain -> []
+                  UnitLibrarySub -> unitDepends unit
+              )
+            )
+          | (key, units) <- Map.toList databaseUnits,
+            unit <- units
+          ]
+      libraries :: Set PackageKey
+      libraries = Set.fromList (concatMap fst (Map.elems known))
+      linkedThrough :: Set UnitId -> [UnitId] -> Set PackageKey -> Maybe (Set PackageKey)
+      linkedThrough seen pending linked = case pending of
+        [] -> Just linked
+        unit : rest
+          | Set.member unit seen || Set.member unit bootUnitIds -> linkedThrough seen rest linked
+          | otherwise -> do
+              (keys, through) <- Map.lookup unit known
+              linkedThrough (Set.insert unit seen) (through ++ rest) (Set.union linked (Set.fromList keys))
+      linkedBy :: [UnitId] -> Maybe (Set PackageKey)
+      linkedBy units = linkedThrough Set.empty units Set.empty
+      relinked :: Package -> Package
+      relinked package =
+        let key = packageKey package
+            own = Map.findWithDefault [] key databaseUnits
+            components = case Map.lookup key cabalUnits of
+              Just units -> Just (Set.toList units)
+              Nothing -> concatMap unitDepends own <$ NE.nonEmpty own
+            library = concatMap unitDepends <$> NE.nonEmpty [unit | unit <- own, unitLibrary unit == UnitLibraryMain]
+            instead :: Maybe [UnitId] -> [PackageKey] -> [PackageKey]
+            instead units nixpkgs = case units >>= linkedBy of
+              Nothing -> nixpkgs
+              Just linked -> filter (`Set.notMember` libraries) nixpkgs ++ Set.toList (Set.delete key linked)
+         in package
+              { packageLinksAgainst = instead components (packageLinksAgainst package),
+                packagePropagates = instead library (packagePropagates package)
+              }
+   in map relinked packages
 
 -- | The name the linker takes a library by, from the name of a file of it: a
 -- static archive or a shared library.

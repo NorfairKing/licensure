@@ -558,7 +558,7 @@ cargoMetadataCodec =
       <*> requiredField "file" "What cargo metadata wrote" .= cargoMetadataFile
 
 -- | Where Cabal says which units the components of a Haskell package depend
--- on, except its test suites and benchmarks.
+-- on, except its test suites and benchmarks, other than its own components.
 data HaskellUnits = HaskellUnits
   { -- | The key of the Haskell package.
     haskellUnitsKey :: !PackageKey,
