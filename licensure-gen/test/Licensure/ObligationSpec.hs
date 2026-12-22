@@ -160,8 +160,13 @@ spec = do
       unmetBy policy (policyDeclared policy) OurWorkProprietary recipients (ObligationOfProgram OfProgramModificationPermitted) `shouldBe` Just UnmetUndeclared
 
     it "meets nothing owed to an audience owed nothing, whatever is declared and however free what is ours" $
-      map (unmetBy declaring (policyDeclared declaring) mit recipients {audienceOwnSource = OwnSourceReceived, audienceOwes = OwesNothing}) everyObligation
-        `shouldBe` map (const (Just UnmetOwesNothing)) everyObligation
+      let owedNothing =
+            recipients
+              { audienceOwnSource = OwnSourceReceived,
+                audienceOwes = OwesNothing
+              }
+       in map (unmetBy declaring (policyDeclared declaring) mit owedNothing) everyObligation
+            `shouldBe` map (const (Just UnmetOwesNothing)) everyObligation
 
     it "needs a declaration of how we meet what no licenses page can" $ do
       map (unmetBy policy (policyDeclared policy) OurWorkProprietary recipients) [ObligationAttested AttestedAdvertisingAcknowledgement, ObligationAttested AttestedInstallationInformation, ObligationOfProgram OfProgramModificationPermitted]

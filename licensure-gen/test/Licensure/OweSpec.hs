@@ -1010,7 +1010,10 @@ spec = do
                         { packageLinkedIn = LinkageLinkedIn,
                           packageDirect = DirectnessDirect
                         },
-                      (package "/drv/mine" "mine" []) {packageOurs = OwnershipOurs, packageDistributed = DistributionGiven},
+                      (package "/drv/mine" "mine" [])
+                        { packageOurs = OwnershipOurs,
+                          packageDistributed = DistributionGiven
+                        },
                       package "/drv/elsewhere" "elsewhere" []
                     ]
                 },
@@ -2865,6 +2868,11 @@ spec = do
         `shouldBe` Left [OweProblemLicenseTermsUnneeded "LicenseRef-Gone", OweProblemLicenseTermsUnneeded "MIT"]
 
     describe "towards an audience owed nothing" $ do
+      let visitors =
+            recipients
+              { audienceDelivery = DeliveryService,
+                audienceOwes = OwesNothing
+              }
       it "refuses a part that owes them its notice, saying which license and clause ask it" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
@@ -2877,7 +2885,7 @@ spec = do
       it "refuses a modified part under the AGPL that it runs for them, which owes them its source" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
-            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+            { manifestAudiences = Map.singleton "visitors" visitors,
               manifestPackages = [(package "tool" "1" [ExpressionLeaf LicenseNameAGPL3Only]) {packageChanges = [StorePath "/changes/tool"]}]
             }
           noInputs
@@ -2898,7 +2906,7 @@ spec = do
       it "accepts what only runs parts under MIT and the GPL for them, which owe them nothing" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
-            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+            { manifestAudiences = Map.singleton "visitors" visitors,
               manifestPackages =
                 [ package "tool" "1" [ExpressionLeaf LicenseNameMIT],
                   package "gpltool" "1" [ExpressionLeaf LicenseNameGPL3Only]
@@ -2915,7 +2923,7 @@ spec = do
       it "does not count what a part that is served owes them, but still refuses one served under a license that does not permit it" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
-            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+            { manifestAudiences = Map.singleton "visitors" visitors,
               manifestExtraParts =
                 [ ExtraPart "web" "1" [LicenseNameMIT] SectionServed,
                   ExtraPart "unread" "1" [LicenseNameOther "LicenseRef-Unread"] SectionServed
@@ -2927,7 +2935,7 @@ spec = do
       it "refuses a part under a license that does not permit running it" $
         runWithEveryPackageStaticAndHaskellOnly
           emptyManifest
-            { manifestAudiences = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService, audienceOwes = OwesNothing},
+            { manifestAudiences = Map.singleton "visitors" visitors,
               manifestPackages = [package "tool" "1" [ExpressionLeaf (LicenseNameOther "LicenseRef-Unread")]]
             }
           noInputs {oweInputsClosure = [StorePath "/nix/store/h-tool-1"]}
@@ -7401,15 +7409,22 @@ spec = do
             ]
       let withAudience :: Audience -> Manifest -> Manifest
           withAudience audience manifest = manifest {manifestAudiences = Map.singleton "recipients" audience}
+      -- Given copies, and owed what their licenses ask.
+      let receiving :: Audience -> Audience
+          receiving audience =
+            audience
+              { audienceDelivery = DeliveryCopies,
+                audienceOwes = OwesWhatLicensesAsk
+              }
 
       it "holds every copy handed on, of others, to what its license asks of whoever hands it on, such as its notice, however it is used and whoever receives it, where anything may be owed to them" $
         forAllValid $ \audience ->
-          map (\(_, manifest, inputs) -> runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies, audienceOwes = OwesWhatLicensesAsk} manifest) inputs) usedEach
+          map (\(_, manifest, inputs) -> runWithEveryPackageStaticAndHaskellOnly (withAudience (receiving audience) manifest) inputs) usedEach
             `shouldBe` [Right (Obligations [owed "mit" "1" use [LicenseNameMIT] [ObligationShown ShownNotice]]) | (use, _, _) <- usedEach]
 
       it "takes an extra part that is shipped, embedded or served to be in both forms" $
         forAllValid $ \audience ->
-          [ fmap (map owedPartForm . unObligations) (runWithEveryPackageStaticAndHaskellOnly (withAudience audience {audienceDelivery = DeliveryCopies, audienceOwes = OwesWhatLicensesAsk} emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
+          [ fmap (map owedPartForm . unObligations) (runWithEveryPackageStaticAndHaskellOnly (withAudience (receiving audience) emptyManifest {manifestExtraParts = [ExtraPart "asset" "1" [LicenseNameMIT] use]}) noInputs)
           | use <- [SectionShipped, SectionEmbedded, SectionServed]
           ]
             `shouldBe` [Right [FormBoth], Right [FormBoth], Right [FormBoth]]
