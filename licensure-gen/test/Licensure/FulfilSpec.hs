@@ -1279,7 +1279,7 @@ spec = do
         (Obligations [changedPart "binary" ["/r/binary"], changedPart "binary-mode" ["/r/binary-mode"], changedPart "given" ["/r/binary"]])
         emptyFulfilments {fulfilmentsParts = Map.singleton "given" given}
         inputs
-        `shouldBe` Left [FulfilProblemEditsUnshown "binary", FulfilProblemEditsUnshown "binary-mode"]
+        `shouldBe` Left [FulfilProblemEditsUnshown "binary" ["b.cabal"], FulfilProblemEditsUnshown "binary-mode" ["b.cabal"]]
 
     it "asks for the date of the changes where a license asks for it and none is given, and for a record of them where none was read" $
       fulfil
@@ -1511,7 +1511,11 @@ spec = do
 
     it "refuses a part whose build made a change without a patch that its record cannot show" $
       builtFromSources Map.empty (Map.singleton (StorePath "/nix/store/h-edited") (recorded ContentsChangeIncomparable (Just ["a.c"]))) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}
-        `shouldBe` Left [FulfilProblemEditsUnshown "a"]
+        `shouldBe` Left [FulfilProblemEditsUnshown "a" ["a.c"]]
+
+    it "refuses a part whose build made a change without a patch whose diff is not UTF-8" $
+      builtFromSources Map.empty (Map.singleton (StorePath "/nix/store/h-edited") (recorded ContentsChangeDiffed (Just ["a.c"])) {recordedChangesDiffs = ["\xff\n"]}) (owing "a" SectionShipped [] []) {owedPartChanges = [StorePath "/nix/store/h-edited"]}
+        `shouldBe` Left [FulfilProblemEditsUnshown "a" ["a.c"]]
 
   describe "pointedAt" $
     it "points at each source where licensure knows it can be fetched from, or else where the fulfilment in effect says, refusing those neither says, and reports what the user says that gives no source a place as stale" $
@@ -1634,7 +1638,7 @@ spec = do
               FulfilProblemOriginOfNoSource "a" "b-1.tar.gz" ["a-1.tar.gz", "a.patch"],
               FulfilProblemChangesUnrecorded "a",
               FulfilProblemNoChangesDate "a",
-              FulfilProblemEditsUnshown "a",
+              FulfilProblemEditsUnshown "a" ["b.cabal", "a.c"],
               FulfilProblemDiffUnshown "a" ["b.cabal", "a.c"],
               FulfilProblemActsDiffer "a" ["machines", "release"],
               FulfilProblemInActParts "release" (FulfilProblemStale "a")

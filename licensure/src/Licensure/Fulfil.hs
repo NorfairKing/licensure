@@ -385,10 +385,10 @@ builtFromSources origins changes part =
   case owedPartSources part of
     [] -> Left [FulfilProblemNoSource (owedPartUse part) (owedPartName part)]
     sources ->
-      let edited = [(record, recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
-       in if all (editsShown . snd) edited
-            then Right (map (foundAt origins) sources ++ map (uncurry editsSource) edited)
-            else Left [FulfilProblemEditsUnshown (owedPartName part)]
+      let edits = [(record, editsDiff recorded) | record <- owedPartChanges part, Just recorded <- [Map.lookup record changes], not (null (editedFiles recorded))]
+       in case [path | (_, Left unshown) <- edits, path <- unshown] of
+            [] -> Right (map (foundAt origins) sources ++ [editsSource record diff | (record, Right diff) <- edits])
+            unshown -> Left [FulfilProblemEditsUnshown (owedPartName part) unshown]
 
 -- | A source as a licenses page names it, by the name of its store path
 -- rather than the path, so that whatever holds the page does not hold the
@@ -439,21 +439,11 @@ storePathSourceName (StorePath path) =
 -- | The edits a build made without a patch, by the store path of their
 -- record, as the diff of each file it edited, which the licenses page gives
 -- outright, because no one else has them.
-editsSource :: StorePath -> RecordedChanges -> SourceFound
-editsSource record recorded =
+editsSource :: StorePath -> Text -> SourceFound
+editsSource record diff =
   SourceFound
     { sourceFoundName = storePathSourceName record,
-      sourceFoundOrigin =
-        Just
-          ( SourceOriginEdits
-              ( Text.concat
-                  [ diff
-                  | (file, contents) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
-                    changedFilePath file `elem` editedFiles recorded,
-                    Just diff <- [shownDiff file contents]
-                  ]
-              )
-          )
+      sourceFoundOrigin = Just (SourceOriginEdits diff)
     }
 
 -- | Whether what an override decided replaced the licenses of a part, so that
@@ -538,17 +528,21 @@ editedFiles recorded =
   let record = recordedChangesRecord recorded
    in fromMaybe (changedPaths record) (changesRecordEditedFiles record)
 
--- | Whether the diff a record holds of every file a build changed without a
--- patch shows how it changed, so that the source it
--- was built from follows from its src, its patches and the record, but for
--- the hashes of store paths that the record replaces.
-editsShown :: RecordedChanges -> Bool
-editsShown recorded =
-  and
-    [ showsHow (changedFileContents file)
-    | file <- changesRecordFiles (recordedChangesRecord recorded),
-      changedFilePath file `elem` editedFiles recorded
-    ]
+-- | The diffs a record holds of the files a build changed without a patch,
+-- each in turn, where each shows how its file changed and can be shown
+-- faithfully, so that the source it was built from follows from its src, its
+-- patches and the record, but for the hashes of store paths that the record
+-- replaces; or else the files whose diffs do not.
+editsDiff :: RecordedChanges -> Either [ChangedPath] Text
+editsDiff recorded =
+  let shown =
+        [ (changedFilePath file, shownDiff file contents)
+        | (file, contents) <- zip (changesRecordFiles (recordedChangesRecord recorded)) (recordedChangesDiffs recorded),
+          changedFilePath file `elem` editedFiles recorded
+        ]
+   in case [path | (path, Nothing) <- shown] of
+        [] -> Right (Text.concat [diff | (_, Just diff) <- shown])
+        unshown -> Left unshown
 
 -- | A brief summary of the changes a record lists: the patches applied, and
 -- the files edited without a patch, or every file changed where the record
@@ -877,7 +871,9 @@ data FulfilProblem
     FulfilProblemOriginOfNoSource !PartName !SourceName ![SourceName]
   | FulfilProblemChangesUnrecorded !PartName
   | FulfilProblemNoChangesDate !PartName
-  | FulfilProblemEditsUnshown !PartName
+  | -- | The files a build edited without a patch whose diffs cannot show
+    -- how.
+    FulfilProblemEditsUnshown !PartName ![ChangedPath]
   | FulfilProblemDiffUnshown !PartName ![ChangedPath]
   | -- | The acts that list a part, whose own entries say differently how
     -- what it owes is met.
@@ -940,8 +936,8 @@ renderFulfilProblem = \case
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said."]
   FulfilProblemNoChangesDate name ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate."]
-  FulfilProblemEditsUnshown name ->
-    unwords [concat [Text.unpack (unPartName name), ":"], "its source is owed, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file, so its src, its patches and those edits are not all of it; give its sources in its entry's sources.paths."]
+  FulfilProblemEditsUnshown name files ->
+    unwords [concat [Text.unpack (unPartName name), ":"], "its source is owed, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file or one that is not UTF-8, so its src, its patches and those edits are not all of it; give its sources in its entry's sources.paths. The files it edits so are:", unwords (map (Text.unpack . renderChangedPath) files)]
   FulfilProblemDiffUnshown name files ->
     unwords [concat [Text.unpack (unPartName name), ":"], "its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all:", unwords (map (Text.unpack . renderChangedPath) files)]
   FulfilProblemActsDiffer name acts ->
