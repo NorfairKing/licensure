@@ -801,10 +801,12 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                      ("agpl-unchanged", [])
                    ]
 
-    it "accepts what owes visitors nothing but what a web asset it serves owes them, which the program that serves it owes" $ do
+    it "accepts what owes visitors nothing but what a web asset it serves owes them, which the program that serves it owes, though it runs changed programs under CC-BY 4.0 and RSA-MD" $ do
       parts <- obligationsAt [relfile|owes-nothing/obligations.json|]
-      [(owedPartName part, owedPartUse part, Map.toList (owedPartOwedTo part)) | part <- parts, not (Map.null (owedPartOwedTo part))]
-        `shouldBe` [("asset", SectionServed, [("visitors", [ObligationShown ShownNotice])])]
+      ( [(owedPartName part, owedPartUse part, Map.toList (owedPartOwedTo part)) | part <- parts, not (Map.null (owedPartOwedTo part))],
+        [owedPartName part | part <- parts, owedPartName part `elem` ["cc-by-tool", "rsa-tool"]]
+        )
+        `shouldBe` ([("asset", SectionServed, [("visitors", [ObligationShown ShownNotice])])], ["cc-by-tool", "rsa-tool"])
 
     it "takes what a NixOS system runs from what it holds, and lists no package it does not hold, though licensure knows NixOS can run it" $ do
       parts <- obligationsAt [relfile|runs/obligations.json|]

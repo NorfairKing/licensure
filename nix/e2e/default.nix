@@ -937,6 +937,15 @@ let
   # which permits nothing.
   mitTool = tool.overrideAttrs (old: { pname = "mit-tool"; meta = old.meta // { license = lib.licenses.mit; }; });
   unreadTool = tool.overrideAttrs (old: { pname = "unread-tool"; meta = old.meta // { license = "LicenseRef-Unread"; }; });
+  # Changed programs under licenses whose conditions bind only what we give
+  # or serve, which running them shares with no one.
+  changedToolUnder = pname: license: tool.overrideAttrs (old: {
+    inherit pname;
+    postPatch = "echo '// Changed.' >> tool.c";
+    meta = old.meta // { inherit license; };
+  });
+  ccByTool = changedToolUnder "cc-by-tool" lib.licenses.cc-by-40;
+  rsaTool = changedToolUnder "rsa-tool" "RSA-MD";
   # A web asset that what runs serves to visitors' browsers, which owes them
   # its notice.
   servedAsset = {
@@ -1436,11 +1445,11 @@ let
     # The program the system runs, which only its unit names, and another
     # beside it.
     "runs/obligations.json" = runsOf [ (agplService true) (agplService false) ];
-    # What only runs programs under MIT and the GPL, and serves a web asset
-    # whose notice it owes, as the program that serves it is to meet that,
-    # which owes visitors nothing.
+    # What only runs programs under MIT, the GPL, CC-BY 4.0 and RSA-MD, and
+    # serves a web asset whose notice it owes, as the program that serves it
+    # is to meet that, which owes visitors nothing.
     "owes-nothing/obligations.json" = owingNothingOf {
-      runs = [ mitTool tool ];
+      runs = [ mitTool tool ccByTool rsaTool ];
       extraParts.asset = servedAsset;
     };
     # The runtime closure of the system of runs/obligations.json, and the

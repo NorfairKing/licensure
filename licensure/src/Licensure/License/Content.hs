@@ -17,9 +17,11 @@ import Licensure.LicenseName
 {-# ANN module ("DisableMutations" :: String) #-}
 
 -- | Creative Commons Attribution 4.0.
--- Its conditions bind sharing, and its §1(i) counts making the work available
--- to the public as sharing, so they bind towards those who use it over a
--- network too.
+-- Its conditions bind sharing, which its §1(i) defines as providing the
+-- material to the public, or making it available for them to access.
+-- licensure takes only giving or serving copies of it to share it, and not
+-- running it as a service, which gives those who use the service none of
+-- the material, only what running it makes.
 ccBY4 :: License
 ccBY4 =
   License
@@ -29,10 +31,7 @@ ccBY4 =
           [ permitsEverything "§2(a)",
             [ clause "§3(a)" conveyed (obliges (ObligationShown ShownNotice)),
               clause "§3(a)(1)(B)" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)),
-              clause "§3(a), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges (ObligationShown ShownNotice)),
-              clause "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction .&& modified) (obliges (ObligationShown ShownChangesMarked)),
-              clause "§2(a)(5)(B) and §3(a)(4)" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions)),
-              clause "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (notC conveyed .&& networkInteraction) (obliges (ObligationAttested AttestedNoFurtherRestrictions))
+              clause "§2(a)(5)(B) and §3(a)(4)" conveyed (obliges (ObligationAttested AttestedNoFurtherRestrictions))
             ]
           ],
       licenseWholeGrants = [permitsWholeUnder "§2(a)(1)(B) and §3(a)(4)" WholeFormsAny (WholeLicensesOnly gpl2Family)],

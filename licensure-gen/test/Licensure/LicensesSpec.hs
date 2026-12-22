@@ -293,19 +293,24 @@ spec = do
           }
         `shouldBe` TermsPermitted [Activation LicenseNameBSD43Tahoe "that documentation and other materials acknowledge the University" (ObligationAttested AttestedMaterialsAcknowledgement)]
 
-    it "owes the identification RSA-MD asks in all material mentioning what it covers, and forbids giving copies of a derived work, which it grants only to make and use" $
+    it "owes the identification RSA-MD asks in the material mentioning what it covers that we give or serve, and nothing for running it, and forbids giving copies of a derived work, which it grants only to make and use" $
       map
         (evaluate (licenseUnder policy LicenseNameRSAMD))
         [ activityOf SectionStatic FormObject ModifiedUnchanged recipients,
           activityOf SectionStatic FormObject ModifiedChanged recipients,
-          (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing}
+          (activityOf SectionStatic FormObject ModifiedChanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing},
+          activityOf SectionServed FormSource ModifiedUnchanged recipients {audienceDelivery = DeliveryService}
         ]
         `shouldBe` [ TermsPermitted
                        [ Activation LicenseNameRSAMD "that the notice is retained in copies" (ObligationShown ShownNotice),
                          Activation LicenseNameRSAMD "that material mentioning it identifies it as RSA's" (ObligationAttested AttestedMaterialsAcknowledgement)
                        ],
                      TermsForbidden (ActConvey :| []),
-                     TermsPermitted [Activation LicenseNameRSAMD "that material mentioning a derived work identifies it as derived from RSA's" (ObligationAttested AttestedMaterialsAcknowledgement)]
+                     TermsPermitted [],
+                     TermsPermitted
+                       [ Activation LicenseNameRSAMD "that the notice is retained in copies" (ObligationShown ShownNotice),
+                         Activation LicenseNameRSAMD "that material mentioning it identifies it as RSA's" (ObligationAttested AttestedMaterialsAcknowledgement)
+                       ]
                    ]
 
     it "asks that what is embedded under the LGPL can be relinked, as what is compiled in" $
@@ -625,7 +630,7 @@ spec = do
                      (LicenseNameLGPL3Only, SectionShipped, [])
                    ]
 
-    it "owes that no further restrictions are imposed on what the AGPL, the EUPL and CC-BY 4.0 cover to those who use it over a network" $
+    it "owes that no further restrictions are imposed on what the AGPL and the EUPL cover to those who use it over a network, but nothing of what CC-BY 4.0 covers" $
       [ (name, [(activationCitation activation, activationObligation activation) | activation <- activations, activationObligation activation `elem` [ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations]])
       | name <- [LicenseNameGPL3Only, LicenseNameAGPL3Only, LicenseNameEUPL12, LicenseNameCCBY4],
         TermsPermitted activations <-
@@ -644,7 +649,7 @@ spec = do
         `shouldBe` [ (LicenseNameGPL3Only, []),
                      (LicenseNameAGPL3Only, [("§10, as §13 conveys its source to them", ObligationAttested AttestedNoFurtherRestrictions), ("§11 and §12, as §13 conveys its source to them", ObligationAttested AttestedNoConflictingObligations)]),
                      (LicenseNameEUPL12, [("Article 5, Copyleft clause, as Article 1 counts access over a network", ObligationAttested AttestedNoFurtherRestrictions)]),
-                     (LicenseNameCCBY4, [("§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it", ObligationAttested AttestedNoFurtherRestrictions)])
+                     (LicenseNameCCBY4, [])
                    ]
 
     it "owes that a modified version is not named as the original where a license reserves its names, and that a font is not sold by itself, to those who receive it" $
@@ -735,22 +740,19 @@ spec = do
             Activation LicenseNameOFL11 "condition 5" (ObligationAttested AttestedNoFurtherRestrictions)
           ]
 
-    it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those who use it over a network, as its §1(i) counts making it available to them as sharing it" $
-      evaluate
-        (licenseUnder policy LicenseNameCCBY4)
-        ( activityOf
-            SectionShipped
-            FormSource
-            ModifiedChanged
-            recipients {audienceDelivery = DeliveryService}
-        )
-          { activityConveyed = ConveyedNothing
-          }
-        `shouldBe` TermsPermitted
-          [ Activation LicenseNameCCBY4 "§3(a), as §1(i) counts making it available as sharing it" (ObligationShown ShownNotice),
-            Activation LicenseNameCCBY4 "§3(a)(1)(B), as §1(i) counts making it available as sharing it" (ObligationShown ShownChangesMarked),
-            Activation LicenseNameCCBY4 "§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it" (ObligationAttested AttestedNoFurtherRestrictions)
-          ]
+    it "owes the attribution of CC-BY 4.0, and the indication that what it covers was modified, to those it serves it to, but nothing to those who use what runs it over a network" $
+      map
+        (evaluate (licenseUnder policy LicenseNameCCBY4))
+        [ activityOf SectionServed FormSource ModifiedChanged recipients {audienceDelivery = DeliveryService},
+          (activityOf SectionShipped FormSource ModifiedChanged recipients {audienceDelivery = DeliveryService}) {activityConveyed = ConveyedNothing}
+        ]
+        `shouldBe` [ TermsPermitted
+                       [ Activation LicenseNameCCBY4 "§3(a)" (ObligationShown ShownNotice),
+                         Activation LicenseNameCCBY4 "§3(a)(1)(B)" (ObligationShown ShownChangesMarked),
+                         Activation LicenseNameCCBY4 "§2(a)(5)(B) and §3(a)(4)" (ObligationAttested AttestedNoFurtherRestrictions)
+                       ],
+                     TermsPermitted []
+                   ]
 
     it "asks of the changes to a modified part under Henry Spencer's 1999 license only in copies in source form" $
       map

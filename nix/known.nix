@@ -1087,13 +1087,6 @@ in
   ];
 
   fulfilments = beside "fulfilments" {
-    # Its library, its documentation and the code of others it holds each have
-    # a license file of their own, which together are its notice.
-    libuv = {
-      versions = [ "1.53.0" ];
-      licenseFiles = [ "LICENSE" "LICENSE-docs" "LICENSE-extra" ];
-      reason = "LICENSE is that of its library, LICENSE-docs that of its documentation, and LICENSE-extra that of the code of others it holds.";
-    };
     gcc = gccFulfilments;
     xgcc = gccFulfilments;
     glibc = {

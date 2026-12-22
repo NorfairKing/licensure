@@ -90,6 +90,10 @@ openSSL =
 -- derived work.
 -- Each grant holds as long as all material mentioning it identifies it as
 -- RSA's, in words that differ for a derived work.
+-- licensure takes that material to be what we give or serve, such as the
+-- documentation that comes with a copy, or a page that mentions it, so that
+-- running it as a service, which gives those who use it no such material,
+-- owes no acknowledgement.
 rsaMD :: License
 rsaMD =
   License
@@ -100,8 +104,8 @@ rsaMD =
           clause "its license to copy and use it" always (permits ActCombine),
           clause "its license to copy and use it" (notC modified) (permits ActConvey),
           clause "that the notice is retained in copies" conveyed (obliges (ObligationShown ShownNotice)),
-          clause "that material mentioning it identifies it as RSA's" ((conveyed .|| networkInteraction) .&& notC modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
-          clause "that material mentioning a derived work identifies it as derived from RSA's" ((conveyed .|| networkInteraction) .&& modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that material mentioning it identifies it as RSA's" (conveyed .&& notC modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
+          clause "that material mentioning a derived work identifies it as derived from RSA's" (conveyed .&& modified) (obliges (ObligationAttested AttestedMaterialsAcknowledgement)),
           clause "that material mentioning it identifies it as RSA's" advertised (obliges (ObligationAttested AttestedAdvertisingAcknowledgement))
         ],
       licenseWholeGrants = [],

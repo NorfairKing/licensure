@@ -784,59 +784,59 @@ CC0-1.0, embedded, both, modified, over a network: nothing
 CC0-1.0, embedded, both, modified, receiving without being charged, advertised to: nothing
 CC-BY-4.0, static, object, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, static, object, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, static, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, static, object, unmodified, over a network: nothing
 CC-BY-4.0, static, object, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, static, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, static, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, static, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, static, object, modified, over a network: nothing
 CC-BY-4.0, static, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, object, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, object, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, dynamic, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, dynamic, object, unmodified, over a network: nothing
 CC-BY-4.0, dynamic, object, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, dynamic, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, dynamic, object, modified, over a network: nothing
 CC-BY-4.0, dynamic, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, dynamic, with scripts, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, dynamic, with scripts, unmodified, over a network: nothing
 CC-BY-4.0, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, with scripts, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, dynamic, with scripts, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, dynamic, with scripts, modified, over a network: nothing
 CC-BY-4.0, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, object, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, object, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, object, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, object, unmodified, over a network: nothing
 CC-BY-4.0, shipped, object, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, object, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, object, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, object, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, object, modified, over a network: nothing
 CC-BY-4.0, shipped, object, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, source, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, source, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, source, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, source, unmodified, over a network: nothing
 CC-BY-4.0, shipped, source, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, source, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, source, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, source, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, source, modified, over a network: nothing
 CC-BY-4.0, shipped, source, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, with scripts, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, with scripts, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, with scripts, unmodified, over a network: nothing
 CC-BY-4.0, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, with scripts, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, shipped, with scripts, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, shipped, with scripts, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, shipped, with scripts, modified, over a network: nothing
 CC-BY-4.0, shipped, with scripts, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, unmodified, receiving: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, unmodified, receiving in an advertised consumer product: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, embedded, both, unmodified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, embedded, both, unmodified, over a network: nothing
 CC-BY-4.0, embedded, both, unmodified, receiving without being charged, advertised to: notice (§3(a)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, modified, receiving: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 CC-BY-4.0, embedded, both, modified, receiving in an advertised consumer product: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
-CC-BY-4.0, embedded, both, modified, over a network: notice (§3(a), as §1(i) counts making it available as sharing it) changes-marked (§3(a)(1)(B), as §1(i) counts making it available as sharing it) no-further-restrictions (§2(a)(5)(B) and §3(a)(4), as §1(i) counts making it available as sharing it)
+CC-BY-4.0, embedded, both, modified, over a network: nothing
 CC-BY-4.0, embedded, both, modified, receiving without being charged, advertised to: notice (§3(a)) changes-marked (§3(a)(1)(B)) no-further-restrictions (§2(a)(5)(B) and §3(a)(4))
 curl, static, object, unmodified, receiving: notice (its permission notice)
 curl, static, object, unmodified, receiving in an advertised consumer product: notice (its permission notice) no-endorsement (its permission notice)
@@ -3752,59 +3752,59 @@ Python-2.0, embedded, both, modified, over a network: nothing
 Python-2.0, embedded, both, modified, receiving without being charged, advertised to: notice (§2) changes-summary (§3)
 RSA-MD, static, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, static, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, static, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, static, object, unmodified, over a network: nothing
 RSA-MD, static, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, static, object, modified, receiving: forbids giving copies of it
 RSA-MD, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, static, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, static, object, modified, over a network: nothing
 RSA-MD, static, object, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, dynamic, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, object, unmodified, over a network: nothing
 RSA-MD, dynamic, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, object, modified, receiving: forbids giving copies of it
 RSA-MD, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, dynamic, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, dynamic, object, modified, over a network: nothing
 RSA-MD, dynamic, object, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, dynamic, with scripts, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, dynamic, with scripts, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, dynamic, with scripts, unmodified, over a network: nothing
 RSA-MD, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, dynamic, with scripts, modified, receiving: forbids giving copies of it
 RSA-MD, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, dynamic, with scripts, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, dynamic, with scripts, modified, over a network: nothing
 RSA-MD, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, shipped, object, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, object, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, object, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, object, unmodified, over a network: nothing
 RSA-MD, shipped, object, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, object, modified, receiving: forbids giving copies of it
 RSA-MD, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, shipped, object, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, shipped, object, modified, over a network: nothing
 RSA-MD, shipped, object, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, shipped, source, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, source, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, source, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, source, unmodified, over a network: nothing
 RSA-MD, shipped, source, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, source, modified, receiving: forbids giving copies of it
 RSA-MD, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, shipped, source, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, shipped, source, modified, over a network: nothing
 RSA-MD, shipped, source, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, shipped, with scripts, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, shipped, with scripts, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, shipped, with scripts, unmodified, over a network: nothing
 RSA-MD, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, shipped, with scripts, modified, receiving: forbids giving copies of it
 RSA-MD, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, shipped, with scripts, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, shipped, with scripts, modified, over a network: nothing
 RSA-MD, shipped, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
 RSA-MD, embedded, both, unmodified, receiving: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, unmodified, receiving in an advertised consumer product: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
-RSA-MD, embedded, both, unmodified, over a network: materials-acknowledgement (that material mentioning it identifies it as RSA's)
+RSA-MD, embedded, both, unmodified, over a network: nothing
 RSA-MD, embedded, both, unmodified, receiving without being charged, advertised to: notice (that the notice is retained in copies) materials-acknowledgement (that material mentioning it identifies it as RSA's) advertising-acknowledgement (that material mentioning it identifies it as RSA's)
 RSA-MD, embedded, both, modified, receiving: forbids giving copies of it
 RSA-MD, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
-RSA-MD, embedded, both, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
+RSA-MD, embedded, both, modified, over a network: nothing
 RSA-MD, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
 lsof, static, object, unmodified, receiving: notice (conditions 2 and 4)
 lsof, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
