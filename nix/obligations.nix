@@ -50,6 +50,9 @@
   # than a predicate.
   # Each must name a package some act finds, so that a misspelt one fails.
 , ourPackageNames ? [ ]
+  # The derivations of what is ours, where the user gave any, which strings of
+  # a NixOS system an act runs can name, as no package of nixpkgs is them.
+, ourDerivations ? [ ]
   # Packages whose whole copyright we hold, by package name, each with how we
   # know, so that their own licenses do not bind us.
 , copyrightHeld ? { }
@@ -114,7 +117,7 @@ let
       let
         checked = only "acts.${name}" [ "gives" "runs" "to" "extraRoots" "parts" "handsOn" ] act;
         runs = only "acts.${name}.runs" [ "nixos" "packages" ] (checked.runs or { });
-        systems = map (system: nixosOf { inherit system; nixosUses = knownNixos; }) (runs.nixos or [ ]);
+        systems = map (system: nixosOf { inherit system; nixosUses = knownNixos; namedPackages = ourDerivations; }) (runs.nixos or [ ]);
         gives = checked ? gives;
       in
       if gives == checked ? runs

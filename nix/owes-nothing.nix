@@ -59,7 +59,7 @@ else
       audiences;
     policy = checkedPolicy;
     inherit systemLibraries;
-    inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
+    inherit (split) isOurs ourPackageNames ourDerivations copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
     knownNixos = known.nixos or [ ];

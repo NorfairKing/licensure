@@ -969,22 +969,40 @@ in
   # Some keep no attribute of what they splice, so all of them are given
   # every nixpkgs in play first, that licensure is built with and those the
   # NixOS systems an act runs are evaluated with, to find it in one of them.
-  splices = nixpkgses: {
-    nix = nixSplices;
-    # nixpkgs' nix-store, the store library of every version of Nix, splices
-    # its busybox-sandbox-shell into itself as the shell of its build
-    # sandbox, through its build flags.
-    # It keeps no attribute of that busybox, and what links against it holds
-    # its dev output, which keeps no override either, so the busybox is that
-    # of whichever nixpkgs its build flags name the very one of.
-    nix-store = store:
-      let
-        shells = builtins.filter (shell: shell != null) (map (nixpkgs: nixpkgs.busybox-sandbox-shell or null) nixpkgses);
-        spliced = builtins.getContext (builtins.concatStringsSep " " (store.mesonFlags or [ ]));
-        named = builtins.filter (shell: spliced ? ${builtins.unsafeDiscardStringContext shell.drvPath}) shells;
-      in
-      named;
-  };
+  splices = nixpkgses:
+    let
+      byNames = map (import ./by-name.nix) nixpkgses;
+      # The packages a package names by store path in its attributes, as
+      # found by name in every nixpkgs in play, among which are those it
+      # splices into itself as well as its inputs, which the walk finds
+      # anyway.
+      namedBy = pkg:
+        let
+          named = builtins.filter (path: builtins.match ".*\\.drv" path != null) (builtins.attrNames (builtins.getContext (builtins.toJSON pkg.drvAttrs)));
+        in
+        builtins.concatMap (byName: builtins.concatMap byName named) byNames;
+    in
+    {
+      nix = nixSplices;
+      # git splices into the wrappers of git-send-email and gitweb the Perl
+      # modules each loads, by store path.
+      git = namedBy;
+      # mdadm splices into itself the sendmail it mails its alerts with.
+      mdadm = namedBy;
+      # nixpkgs' nix-store, the store library of every version of Nix, splices
+      # its busybox-sandbox-shell into itself as the shell of its build
+      # sandbox, through its build flags.
+      # It keeps no attribute of that busybox, and what links against it holds
+      # its dev output, which keeps no override either, so the busybox is that
+      # of whichever nixpkgs its build flags name the very one of.
+      nix-store = store:
+        let
+          shells = builtins.filter (shell: shell != null) (map (nixpkgs: nixpkgs.busybox-sandbox-shell or null) nixpkgses);
+          spliced = builtins.getContext (builtins.concatStringsSep " " (store.mesonFlags or [ ]));
+          named = builtins.filter (shell: spliced ? ${builtins.unsafeDiscardStringContext shell.drvPath}) shells;
+        in
+        named;
+    };
   # Packages that a NixOS system can hold but that no package walked takes as
   # an input, by the path of the attribute of nixpkgs that builds each, or as
   # a function from the system, as nixpkgs.lib.nixosSystem returns it, to a
@@ -1027,6 +1045,16 @@ in
       else if matching == [ ]
       then throw "licensure: NixOS builds the CA bundle of this system of ${builtins.concatStringsSep ", " named}, but licensure takes it to be built of one of ${builtins.concatStringsSep ", " (map (cacert: builtins.unsafeDiscardStringContext cacert.drvPath) overrides)}, overrides of nixpkgs' cacert with the settings of security.pki, so what licensure knows of how NixOS builds it needs updating for this NixOS."
       else matching)
+    # NixOS runs the emulator of each system it is told to emulate, as
+    # lib.systems says it, through a wrapper it makes, which names it only in
+    # its .drv file, so it is found by the store path that names it.
+    (system:
+      let
+        inherit (system.pkgs) lib;
+        byName = import ./by-name.nix system.pkgs;
+        emulators = map (emulated: (lib.systems.elaborate { system = emulated; }).emulator system.pkgs) (system.config.boot.binfmt.emulatedSystems or [ ]);
+      in
+      builtins.concatMap byName (builtins.filter (lib.hasSuffix ".drv") (builtins.attrNames (builtins.getContext (builtins.concatStringsSep " " emulators)))))
     "bcachefs-tools"
     "btrfs-progs"
     "dejavu_fonts.minimal"
@@ -1040,9 +1068,18 @@ in
     "perlPackages.FileSlurp"
     "perlPackages.IOStringy"
     "perlPackages.JSON"
+    # What GRUB's installer loads besides, which only the .drv file of the
+    # Perl that NixOS makes for it names.
+    "perlPackages.FileCopyRecursive"
+    "perlPackages.ListCompare"
+    "perlPackages.XMLLibXML"
+    "perlPackages.XMLSAX"
+    "perlPackages.XMLSAXBase"
     "pkgsStatic.linuxHeaders"
     "switch-to-configuration-ng"
     "xauth"
+    # The splash image of GRUB, which NixOS shows unless told otherwise.
+    "nixos-artwork.wallpapers.simple-dark-gray-bootloader"
   ];
 
   fulfilments = beside "fulfilments" {

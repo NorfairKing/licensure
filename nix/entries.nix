@@ -179,8 +179,13 @@ in
 {
   inherit isOurs;
   # The names of what is ours, where they are a list, each of which must name
-  # a package some act finds.
-  ourPackageNames = if builtins.isList ourPackages then ourPackages else [ ];
+  # a package some act finds, but for those of derivations, which can be
+  # given for what a NixOS system an act runs may hold, as they cannot be
+  # misspelt.
+  ourPackageNames = if builtins.isList said then builtins.filter builtins.isString said else [ ];
+  # The derivations of what is ours, where the list names any, which strings
+  # of a NixOS system an act runs can name.
+  ourDerivations = if builtins.isList said then builtins.filter builtins.isAttrs said else [ ];
   copyrightHeld = checkedOurs.copyrightHeld or { };
   ourPaths = checkedOurs.paths or [ ];
   extraParts = map (extra: extra.listed) (builtins.attrValues extras);

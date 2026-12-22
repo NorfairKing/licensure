@@ -1616,7 +1616,42 @@ in
           builtins.elem ownCacert.drvPath (map (drv: drv.drvPath) (caBundleUsable ownCacert));
         "a NixOS system whose CA bundle is of no cacert licensure takes NixOS to build it of fails" =
           !(builtins.tryEval (builtins.deepSeq (map (drv: drv.drvPath) (caBundleUsable pkgs.hello)) null)).success;
+        "a NixOS system holds the package of nixpkgs a unit names by a store path, though its attribute is not the name it is built under" =
+          builtins.elem pkgs.prometheus-node-exporter.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages);
+        "a NixOS system holds a Perl module a unit names by a store path, which nixpkgs builds under a name of its own" =
+          builtins.elem pkgs.perlPackages.ListCompare.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages);
+        "a NixOS system holds what its activation script names by a store path" =
+          builtins.elem pkgs.age.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages);
+        "a NixOS system can hold the emulator of a system it emulates, which only a wrapper NixOS makes names" =
+          builtins.elem pkgs.qemu-user.drvPath (map (drv: drv.drvPath) (byStorePath { }).usable);
+        "a NixOS system holds a package that is not of nixpkgs, which a unit names by a store path, where it is given" =
+          builtins.elem notOfNixpkgs.drvPath (map (drv: drv.drvPath) (byStorePath { namedPackages = [ notOfNixpkgs ]; }).packages);
+        "a NixOS system holds no package that is not of nixpkgs, which a unit names by a store path, where it is not given" =
+          !(builtins.elem notOfNixpkgs.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages));
       };
+      # A program built of a source of its own, which no attribute of nixpkgs
+      # builds.
+      notOfNixpkgs = agplService false;
+      # What licensure takes a NixOS system to run of what its units name only
+      # by store paths: a program whose attribute is not the name nixpkgs
+      # builds it under, a Perl module and a program not of nixpkgs, and of
+      # what its activation script names and what it emulates.
+      byStorePath = args: import ../nixos.nix { inherit lib; inherit (pkgs) runCommand licensure; } ({
+        system = import ../container-system.nix { inherit pkgs; } {
+          documentation.enable = false;
+          systemd.services.served = {
+            wantedBy = [ "multi-user.target" ];
+            script = ''
+              ${pkgs.prometheus-node-exporter}/bin/node_exporter --version
+              ${pkgs.perlPackages.ListCompare}/lib/perl5
+              ${notOfNixpkgs}/bin/tool
+            '';
+          };
+          system.activationScripts.decrypt.text = "${pkgs.age}/bin/age --version";
+          boot.binfmt.emulatedSystems = [ "aarch64-linux" ];
+        };
+        nixosUses = (import ../known.nix).nixos;
+      } // args);
       # What licensure takes a NixOS system to hold of those NixOS can, where
       # all the system says is that its CA bundle is of the package given.
       caBundleUsable = cacert:

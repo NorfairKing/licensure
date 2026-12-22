@@ -155,9 +155,9 @@
 , audiences
   # What is ours:
   # - packages: the packages we build, as a list of names, or of derivations,
-  #   each of which stands for every package of its name, or a predicate on
-  #   names, so that what they are built with and compile in is ours to
-  #   account for;
+  #   each of which stands for every package of its name, and which strings
+  #   of a NixOS system an act runs can name, or a predicate on names, so
+  #   that what they are built with and compile in is ours to account for;
   # - copyrightHeld: packages whose whole copyright we hold, each with how we
   #   know, so that their own licenses do not bind us;
   # - paths: files of our own in the runtime closure that no package outputs.
@@ -316,7 +316,7 @@ let
   firstStage = obligations ({
     acts = builtins.mapAttrs (name: act: act // { parts = split.actParts.${name}; }) acts;
     inherit audiences policy systemLibraries;
-    inherit (split) isOurs ourPackageNames copyrightHeld ourPaths extraParts parts;
+    inherit (split) isOurs ourPackageNames ourDerivations copyrightHeld ourPaths extraParts parts;
     knownParts = known.parts;
     knownLicenseTerms = known.licenseTerms or { };
     knownNixos = known.nixos or [ ];

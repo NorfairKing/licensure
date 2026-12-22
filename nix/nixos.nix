@@ -2,8 +2,9 @@
 # Its configuration and what NixOS makes of its modules name the packages the
 # system runs as values, which keep what nixpkgs says of each, or by store
 # path inside strings, which keep the derivation they name, but not the
-# package, so each of those is found again in the nixpkgs the system is
-# built with, by name, where it is that very derivation.
+# package, so each of those is found again by its derivation, among the
+# packages given, or among those of the nixpkgs the system is built with, by
+# name, as nix/by-name.nix does.
 # What NixOS makes of its modules has no source, and is NixOS's own.
 # So is each derivation that only strings name, that no package of nixpkgs
 # matches, and that neither unpacks a source of its own nor fetches anything;
@@ -19,6 +20,9 @@
   # those derivations' .drv files name: each by its attribute path in nixpkgs,
   # or as a function from the system to a list of them.
 , nixosUses ? [ ]
+  # Packages that strings of the system can name besides those of nixpkgs,
+  # such as those of a flake it takes them from, found by their derivations.
+, namedPackages ? [ ]
 }:
 let
   inherit (system) config pkgs;
@@ -73,6 +77,8 @@ let
     units = lib.mapAttrsToList (_: unit: unit.text or "") (config.systemd.units // config.systemd.user.units);
     services = servicesOf (config.systemd.services // config.systemd.user.services);
     wrappers = lib.mapAttrsToList (_: wrapper: wrapper.source) config.security.wrappers;
+    # What the activation script runs, as each part of it says.
+    activation = lib.mapAttrsToList (_: script: script.text or script) (config.system.activationScripts // config.system.userActivationScripts or { });
   };
 
   # Every derivation reached as a value, from the system and from its
@@ -88,21 +94,18 @@ let
   made = builtins.filter (drv: !(isPackage drv)) (map (item: item.drv) reached);
   strings = configured.strings ++ lib.concatMap (drv: (valuesOf (drv.drvAttrs or { })).strings) made;
 
-  # The package of nixpkgs that a derivation is, by its name, if it is that
-  # very derivation.
-  fromNixpkgs = drvPath:
-    let
-      inherit (builtins.parseDrvName (lib.removeSuffix ".drv" (builtins.substring 33 (-1) (baseNameOf drvPath)))) name;
-      found = builtins.tryEval (pkgs.${name} or null);
-      sameDrv = builtins.tryEval (keyOf found.value == drvPath);
-    in
-    if found.success && lib.isDerivation found.value && sameDrv.success && sameDrv.value then [ found.value ] else [ ];
+  # The package a derivation is: one of namedPackages, or else one of
+  # nixpkgs, if it is that very derivation.
+  given = builtins.listToAttrs (map (drv: lib.nameValuePair (keyOf drv) drv) namedPackages);
+  byName = import ./by-name.nix pkgs;
+  fromNixpkgs = drvPath: if given ? ${drvPath} then [ given.${drvPath} ] else byName drvPath;
 
   reachedKeys = builtins.listToAttrs (map (item: lib.nameValuePair item.key null) reached);
   # The store paths named in strings, each once.
   inStrings = lib.unique (lib.concatMap (string: builtins.attrNames (builtins.getContext string)) strings);
   named = builtins.filter (drvPath: lib.hasSuffix ".drv" drvPath && !(reachedKeys ? ${drvPath})) inStrings;
   fromStrings = map (drvPath: { inherit drvPath; packages = fromNixpkgs drvPath; }) named;
+  unfound = builtins.filter (found: found.packages == [ ]) fromStrings;
   # An attribute path names nothing in a nixpkgs that lacks it, or fails to
   # evaluate it, but a function that fails says why, which it must not hide.
   usable = lib.concatMap
@@ -120,7 +123,7 @@ let
   # The .drv files of what NixOS made of its modules, and of the derivations
   # named only in strings that are not packages of nixpkgs, with context so a
   # build can read them.
-  unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map keyOf made ++ map (found: found.drvPath) (builtins.filter (found: found.packages == [ ]) fromStrings));
+  unread = map (drvPath: builtins.appendContext drvPath { ${drvPath} = { path = true; }; }) (map keyOf made ++ map (found: found.drvPath) unfound);
 in
 {
   inherit toplevel;
