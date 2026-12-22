@@ -207,8 +207,9 @@ actView manifest inputs loads name act closure generated =
             manifest
               { manifestAudiences = Map.map (\audience -> audience {audienceDelivery = actDelivery act}) (Map.restrictKeys (manifestAudiences manifest) (Set.fromList (NE.toList (actTo act)))),
                 -- What NixOS made of its modules is taken to be ours, as what
-                -- is written to say what runs.
-                manifestOurPaths = manifestOurPaths manifest ++ filter (`Set.member` inClosure) generated,
+                -- is written to say what runs, but for the sources of parts,
+                -- which are what is said of them.
+                manifestOurPaths = manifestOurPaths manifest ++ filter (\path -> Set.member path inClosure && Set.notMember path referred) generated,
                 manifestPackages = resolveGraph inClosure packages
               },
           actViewInputs =

@@ -1071,6 +1071,46 @@ spec = do
       map distributedIn [act, act {actDelivery = DeliveryCopies}]
         `shouldBe` [[DistributionGiven], [DistributionNotGiven]]
 
+    it "takes nothing NixOS names that is the source of a part to be ours, as it is what is said of that part" $ do
+      let sourced =
+            Package
+              { packageKey = "/drv/sourced",
+                packageName = "sourced",
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [ExpressionLeaf LicenseNameMIT],
+                packageSource = Nothing,
+                packageSourceSubdir = Nothing,
+                packageSources = [StoreSource (StorePath "/nix/store/h-sourced-patch") Nothing Nothing],
+                packageChanges = [],
+                packageOutputs = [Output "out" (StorePath "/nix/store/h-sourced")],
+                packageLinkedIn = LinkageNone,
+                packageCompiledInto = [],
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionNotGiven,
+                packageKind = PackageKindNix,
+                packageCompiler = Nothing,
+                packageDirect = DirectnessIndirect
+              }
+      let act =
+            Act
+              { actRoots = [],
+                actDelivery = DeliveryService,
+                actTo = "recipients" :| [],
+                actFound = ["/drv/sourced"],
+                actExtraRoots = [],
+                actParts = Map.empty,
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = [],
+                actHandsOn = HandsOnClosure
+              }
+      let closure = [StorePath "/nix/store/h-sourced", StorePath "/nix/store/h-sourced-patch", StorePath "/nix/store/h-generated"]
+      manifestOurPaths (actViewManifest (actView emptyManifest {manifestPackages = [sourced]} noInputs {oweInputsClosure = closure} Map.empty "hosting" act closure [StorePath "/nix/store/h-sourced-patch", StorePath "/nix/store/h-generated"]))
+        `shouldBe` [StorePath "/nix/store/h-generated"]
+
   describe "obligationsOf" $ do
     let noInputs =
           OweInputs
