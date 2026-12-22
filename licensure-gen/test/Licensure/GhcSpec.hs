@@ -4,6 +4,7 @@ module Licensure.GhcSpec (spec) where
 
 import qualified Data.ByteString as SB
 import Data.List.NonEmpty (NonEmpty (..))
+import Data.Map.Strict (Map)
 import qualified Data.Map.Strict as Map
 import qualified Data.Set as Set
 import Data.Text (Text)
@@ -124,7 +125,7 @@ spec = do
     -- with it, and a library with a sub-library that depends on tasty, which
     -- nixpkgs hands on with it too, and a C library nixpkgs hands on with
     -- one of them.
-    let databases :: Map.Map PackageKey [Unit]
+    let databases :: Map PackageKey [Unit]
         databases =
           Map.fromList
             [ ("/drv/pretty", [unit "pretty" UnitLibraryMain ["base", "vector"]]),
