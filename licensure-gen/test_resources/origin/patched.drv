@@ -1,0 +1,1 @@
+Derive([("out","/nix/store/h-patched","","")],[],[],"x86_64-linux","/nix/store/h-bash/bin/bash",["-e","/nix/store/h-builder.sh"],[("gitRepoUrl","https://example.org/tree.git"),("name","patched"),("out","/nix/store/h-patched"),("outputHash","sha256-HzqCyXHP3RIVnDj8bKV+Txr9uIrkSb4m7mWFrolAkzw="),("rev","v1.0"),("urls","https://example.org/tree-1.0.tar.gz")])

@@ -84,6 +84,34 @@ let
     parts.fetched-tool = fixturePart;
   };
   fetchedLicenses = fulfilOf { obligations = fetchedObligations; };
+  # The tool, from its fixture checked out of a repository as fetchFromGitHub
+  # checks one out, with a patch applied by applyPatches, which passes on what
+  # its src says of where it was fetched from, though what it makes is not
+  # what was fetched there.
+  # It copies the tool's own source rather than fetching it, so that no check
+  # needs the network.
+  appliedPatchesObligations = obligationsOf {
+    packages = [
+      (tool.overrideAttrs {
+        pname = "applied-patches-tool";
+        src = pkgs.applyPatches {
+          src = pkgs.runCommand "applied-patches-tool-source"
+            {
+              outputHashMode = "recursive";
+              outputHash = "sha256-6RqOp7aEWLctETqvtiFEkEZzo4oTjj9GMY8z4uduIh0=";
+              rev = "v3.0";
+              passthru.gitRepoUrl = "https://example.org/tool.git";
+            } "cp -r ${./fixtures/tool} $out";
+          patches = [ ./fixtures/tool-patched.patch ];
+        };
+      })
+    ];
+    extraRoots = [ ];
+    without = [ "libstatic" "libdynamic" "tool" ];
+    # Nothing given loads a library under the LGPL.
+    policy = policy // { declared = removeAttrs policy.declared [ "modificationPermitted" ]; };
+    parts.applied-patches-tool = fixturePart;
+  };
 
   # The tool, from a directory of a tree fetched as fetchzip fetches one, with
   # its attributes structured as fetchurl's are, and from a directory of a
@@ -947,6 +975,10 @@ let
     # The tool owes its source, which is a tarball a derivation made, which
     # no one else has, so no licenses page can point at it.
     generated-source = fulfilOf { obligations = generatedObligations; };
+    # The tool owes its source, which is what applyPatches made of what was
+    # fetched, which no one else has, though applyPatches passes on where
+    # that was fetched from.
+    applied-patches-source = fulfilOf { obligations = appliedPatchesObligations; };
     # The entry of the tool says where its source, and a source it does not
     # have, can be fetched from, which licensure knows of the first already.
     stale-origins =

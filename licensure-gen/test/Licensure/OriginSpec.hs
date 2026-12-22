@@ -86,6 +86,11 @@ spec = do
         ]
         `shouldBe` [Nothing, Nothing]
 
+    it "points nowhere for a derivation whose output is not fixed, whatever it says of where it was fetched from, as applyPatches passes that on of its src" $ do
+      term <- termOf [relfile|test_resources/origin/patched.drv|]
+      originWithin mirrors (StorePath "/nix/store/h-patched/sub") (Within (StorePath "/nix/store/h-patched.drv") "out") term
+        `shouldBe` Nothing
+
   describe "fetchFrom" $ do
     it "reads the outputs of a derivation, with the hash of each that is fixed, and its attributes, from their JSON where they are structured" $ do
       term <- termOf [relfile|test_resources/origin/fetchzip.drv|]
@@ -144,7 +149,7 @@ spec = do
 
   describe "fetchOrigin" $ do
     let fetchedOf :: [Text] -> Maybe SourceOrigin
-        fetchedOf urls = fetchOrigin mirrors (Map.singleton "urls" (JSON.toJSON urls)) Nothing
+        fetchedOf urls = fetchOrigin mirrors (Map.singleton "urls" (JSON.toJSON urls)) hash
     it "points at every URL a derivation fetches from, with every mirror a mirror:// URL names, or the URL as it is where no mirror of its name is known" $
       [ fetchedOf ["mirror://hackage/a-1.tar.gz", "https://example.org/a-1.tar.gz"],
         fetchedOf ["mirror://unknown/a-1.tar.gz"],
@@ -152,16 +157,16 @@ spec = do
         fetchedOf ["mirror:///a-1.tar.gz"],
         fetchedOf []
       ]
-        `shouldBe` [ Just (fetched (SourceUrl "https://hackage.haskell.org/package/a-1.tar.gz" :| [SourceUrl "https://hackage.example.org/a-1.tar.gz", SourceUrl "https://example.org/a-1.tar.gz"]) Nothing Nothing),
-                     Just (fetched (SourceUrl "mirror://unknown/a-1.tar.gz" :| []) Nothing Nothing),
-                     Just (fetched (SourceUrl "mirror://hackage" :| []) Nothing Nothing),
-                     Just (fetched (SourceUrl "mirror:///a-1.tar.gz" :| []) Nothing Nothing),
+        `shouldBe` [ Just (fetched (SourceUrl "https://hackage.haskell.org/package/a-1.tar.gz" :| [SourceUrl "https://hackage.example.org/a-1.tar.gz", SourceUrl "https://example.org/a-1.tar.gz"]) (Just hash) Nothing),
+                     Just (fetched (SourceUrl "mirror://unknown/a-1.tar.gz" :| []) (Just hash) Nothing),
+                     Just (fetched (SourceUrl "mirror://hackage" :| []) (Just hash) Nothing),
+                     Just (fetched (SourceUrl "mirror:///a-1.tar.gz" :| []) (Just hash) Nothing),
                      Nothing
                    ]
 
     it "points at the repository and revision that fetchFromGitHub names, or else that fetchgit checks out, before any URL" $
       let git :: [(Text, JSON.Value)] -> Maybe SourceOrigin
-          git attributes = fetchOrigin mirrors (Map.fromList (("urls", JSON.toJSON ["https://example.org/a.tar.gz" :: Text]) : attributes)) (Just hash)
+          git attributes = fetchOrigin mirrors (Map.fromList (("urls", JSON.toJSON ["https://example.org/a.tar.gz" :: Text]) : attributes)) hash
        in [ git [("gitRepoUrl", "https://github.com/o/r.git"), ("rev", "abc")],
             git [("gitRepoUrl", "https://github.com/o/r.git"), ("tag", "v1")],
             git [("gitRepoUrl", "https://github.com/o/r.git"), ("rev", ""), ("tag", "v1")],

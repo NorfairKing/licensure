@@ -39,7 +39,11 @@ import Licensure.Store.SourcePath (parseSourcePath)
 originWithin :: Map Text [SourceUrl] -> StorePath -> Within -> Term -> Maybe SourceOrigin
 originWithin mirrors (StorePath source) within term = do
   fetch <- fetchFrom term
-  (StorePath output, hash) <- Map.lookup (withinOutput within) (fetchOutputs fetch)
+  (StorePath output, fixed) <- Map.lookup (withinOutput within) (fetchOutputs fetch)
+  -- Only what a fixed-output derivation makes is what it fetched, as a
+  -- derivation that is not, such as what applyPatches makes, can say what its
+  -- src says of where that was fetched from.
+  hash <- fixed
   subpath <-
     if source == output
       then Just Nothing
@@ -116,9 +120,9 @@ sriHash algorithm hex =
 -- keep the two in step.
 
 -- | Where what a derivation fetched can be fetched from, given the URLs of
--- every mirror by its name, by the attributes it was given and the hash of
--- its output, if they say.
-fetchOrigin :: Map Text [SourceUrl] -> Map Text JSON.Value -> Maybe SourceHash -> Maybe SourceOrigin
+-- every mirror by its name, by the attributes it was given and the hash it
+-- fixes its output to, if they say.
+fetchOrigin :: Map Text [SourceUrl] -> Map Text JSON.Value -> SourceHash -> Maybe SourceOrigin
 fetchOrigin mirrors attributes hash =
   let text :: Text -> Maybe Text
       text name = case Map.lookup name attributes of
@@ -134,7 +138,7 @@ fetchOrigin mirrors attributes hash =
           GitCheckout
             { gitCheckoutRepository = SourceUrl repository,
               gitCheckoutRevision = Revision revision,
-              gitCheckoutHash = hash,
+              gitCheckoutHash = Just hash,
               gitCheckoutSubpath = Nothing
             }
    in case (text "gitRepoUrl", text "rev" <|> text "tag", Map.member "leaveDotGit" attributes, text "url") of
@@ -150,7 +154,7 @@ fetchOrigin mirrors attributes hash =
               ( SourceOriginFetched
                   Fetched
                     { fetchedUrls = resolvedUrls,
-                      fetchedHash = hash,
+                      fetchedHash = Just hash,
                       fetchedSubpath = Nothing
                     }
               )

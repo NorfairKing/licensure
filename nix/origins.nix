@@ -24,27 +24,35 @@ let
     in
     if mirrored == null || named == [ ] then [ url ]
     else map (mirror: "${mirror}${builtins.elemAt mirrored 1}") named;
-  # What a fixed-output derivation fixes its output to, in SRI form.
-  hashOf = src:
-    if (src.outputHash or "") == "" then null
-    else
-      builtins.convertHash ({ hash = src.outputHash; toHashFormat = "sri"; }
-        // lib.optionalAttrs ((src.outputHashAlgo or "") != "" && src.outputHashAlgo != null) { hashAlgo = src.outputHashAlgo; });
+  # What a fixed-output derivation fixes its output to, in SRI form, by the
+  # attributes it was given.
+  hashOf = attrs:
+    builtins.convertHash ({ hash = attrs.outputHash; toHashFormat = "sri"; }
+      // lib.optionalAttrs ((attrs.outputHashAlgo or "") != "" && attrs.outputHashAlgo != null) { hashAlgo = attrs.outputHashAlgo; });
   nixpkgsRoot = "${toString path}/";
   # [check:ref ManifestFormat]
   # [check:ref FetchOrigin]
   originOf = src:
     if lib.isDerivation src
     then
-    # fetchFromGitHub and its like fetch an archive of a revision, but say
-    # which repository and revision that is too, which outlive the archive.
-      if src ? gitRepoUrl && (src ? rev || src ? tag)
-      then { git = { repository = src.gitRepoUrl; revision = src.rev or src.tag; hash = hashOf src; }; }
+      let
+        # What the derivation was given itself, as its passthru can say what
+        # another derivation was given, as applyPatches passes on that of its
+        # src.
+        attrs = src.drvAttrs;
+      in
+      # Only what a fixed-output derivation makes is what it fetched.
+      if (attrs.outputHash or "") == ""
+      then null
+      # fetchFromGitHub and its like fetch an archive of a revision, but say
+      # which repository and revision that is too, which outlive the archive.
+      else if src ? gitRepoUrl && (attrs ? rev || attrs ? tag)
+      then { git = { repository = src.gitRepoUrl; revision = attrs.rev or attrs.tag; hash = hashOf attrs; }; }
       # fetchgit, by the arguments that only it takes.
-      else if src ? leaveDotGit && src ? url && src ? rev
-      then { git = { repository = src.url; revision = src.rev; hash = hashOf src; }; }
-      else if (src.urls or [ ]) != [ ]
-      then { fetched = { urls = lib.concatMap resolved src.urls; hash = hashOf src; }; }
+      else if attrs ? leaveDotGit && attrs ? url && attrs ? rev
+      then { git = { repository = attrs.url; revision = attrs.rev; hash = hashOf attrs; }; }
+      else if (attrs.urls or [ ]) != [ ]
+      then { fetched = { urls = lib.concatMap resolved attrs.urls; hash = hashOf attrs; }; }
       else null
     else if builtins.isPath src && nixpkgsRevision != null && lib.hasPrefix nixpkgsRoot (toString src)
     then { nixpkgs = { revision = nixpkgsRevision; path = lib.removePrefix nixpkgsRoot (toString src); }; }
