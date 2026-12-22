@@ -74,6 +74,9 @@ let
       == [ "https://registry.npmjs.org/@scope/pkg/-/pkg-1.0.0.tgz" ];
     "a package of npm owes no source unless it says so" =
       !((npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; }) ? sources);
+    "a package of npm whose licenseFile is null has no notice, as for one whose license asks for none" =
+      npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; licenseFile = null; }
+      == { version = "2.0.8"; licenses = [ "0BSD" ]; use = "served"; };
     "a package of npm is listed by its version, licenses and use" =
       removeAttrs (npmPart { name = "htmx.org"; version = "2.0.8"; hash = lib.fakeHash; licenses = [ "0BSD" ]; use = "served"; }) [ "notice" ]
       == { version = "2.0.8"; licenses = [ "0BSD" ]; use = "served"; };

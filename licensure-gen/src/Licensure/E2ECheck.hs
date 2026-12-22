@@ -742,6 +742,10 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                        }
                    ]
 
+    it "lists nothing of a package of npm whose license asks for nothing, where its entry gives no notice of it" $ do
+      licenses <- licensesAt [relfile|npm-parts/licenses.json|]
+      [part | part <- licensesServed licenses, partName part == "htmx.org"] `shouldBe` []
+
     it "points at the tarball of a package of npm in the registry, where its source is owed" $ do
       licenses <- licensesAt [relfile|npm-parts/licenses.json|]
       [ (partVersion part, partLicenses part, fmap (Text.isPrefixOf "Mozilla Public License Version 2.0\n") (partText part), partSources part)

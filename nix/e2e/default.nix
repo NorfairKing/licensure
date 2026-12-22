@@ -1325,6 +1325,15 @@ let
           use = "served";
           withSource = true;
         };
+        # Its license asks for no notice.
+        "htmx.org" = pkgs.licensure.lib.npmPart {
+          name = "htmx.org";
+          version = "2.0.8";
+          hash = "sha256-UTUbKsSzvAZWkqTdE0moL5C/fFJhNJN8yyXTkyyM6VQ=";
+          licenses = [ "0BSD" ];
+          use = "served";
+          licenseFile = null;
+        };
       };
     };
     # A license file below the root of a source, which its entry names.

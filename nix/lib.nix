@@ -67,6 +67,8 @@ in
   # registry; licensure refuses sources a part does not owe.
   # Where the tarball holds no such license file, making its notice fails,
   # listing what it holds.
+  # Where licenseFile is null, as for one whose licenses ask for no notice,
+  # it has none; licensure refuses a notice a part does not owe.
   npmPart = { name, version, hash, licenses, use, licenseFile ? "LICENSE", withSource ? false }:
     let
       tarball = fetchurl {
@@ -92,6 +94,7 @@ in
     in
     {
       inherit version licenses use;
+    } // lib.optionalAttrs (licenseFile != null) {
       notice.text = notice;
     } // lib.optionalAttrs withSource {
       sources = {
