@@ -19,7 +19,7 @@ module Licensure.Owe
     obligationsOf,
     mergeParts,
     namesExtraPart,
-    unseenWhereNotHandedOn,
+    unseenWhereOnlyRun,
     Conveyance (..),
     OutputsHold (..),
     ObjectCode (..),
@@ -1036,7 +1036,7 @@ partOf policy audiences ourWork inputs wholeVersions said conveyance use (first 
       name = packageName package
       differ = [OweProblemMembersDiffer name (packageVersion package) | any ((/= packageLicenses first) . packageLicenses) rest]
       vendoredFound = vendoredOf (oweInputsForeignSources inputs) said package
-      vendoredResult = unseenWhereNotHandedOn audiences conveyance (withUnneededValue vendoredFound)
+      vendoredResult = unseenWhereOnlyRun audiences (withUnneededValue vendoredFound)
       rootFiles = maybe [] (\source -> Map.findWithDefault [] source (oweInputsRootFiles inputs)) (packageSource package)
       choices = alternativesOfAll (packageLicenses package)
       chosenFrom = case choices of
@@ -2420,14 +2420,14 @@ namesExtraPart part path =
    in name == named || Text.isPrefixOf (Text.concat [named, "-"]) name
 
 -- | What code of others a part holds, except that where the act only runs it
--- as a service, or its audiences fetch it from elsewhere, and no one has
--- looked, it holds none.
+-- as a service, and no one has looked, it holds none.
 -- Only a network clause would ask anything of a part that is only run, and
 -- the code of others a package holds is taken to be under no network clause.
--- Whoever hands on a part its audiences fetch owes them what the code of
--- others in it asks of that, and its authors combined that code with it.
-unseenWhereNotHandedOn :: Map AudienceName Audience -> Conveyance -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
-unseenWhereNotHandedOn audiences conveyance found =
+-- A part an act leaves its audiences to fetch from elsewhere is still looked
+-- through, as it reaches here only where what is ours loads it, which
+-- combines the code of others it holds with what is ours.
+unseenWhereOnlyRun :: Map AudienceName Audience -> Either [OweProblem] [HeldCode] -> Either [OweProblem] [HeldCode]
+unseenWhereOnlyRun audiences found =
   let unseen :: OweProblem -> Bool
       unseen = \case
         OweProblemVendoredUndeclared _ -> True
@@ -2437,7 +2437,7 @@ unseenWhereNotHandedOn audiences conveyance found =
         _ -> False
    in case found of
         Left problems
-          | onlyRun audiences || conveyance == ConveyanceFetched,
+          | onlyRun audiences,
             all unseen problems ->
               Right []
         _ -> found

@@ -799,30 +799,22 @@ spec = do
         ]
         `shouldBe` [True, True, True, False, False, False]
 
-  describe "unseenWhereNotHandedOn" $ do
+  describe "unseenWhereOnlyRun" $ do
     let undeclared = OweProblemVendoredUndeclared "tool"
     let unclassified = OweProblemUnclassifiedCSources "lib" ["x.c"]
     let run = Map.singleton "visitors" recipients {audienceDelivery = DeliveryService}
     it "takes what no one has looked into to hold no code of others where an act only runs it" $
       map
-        (unseenWhereNotHandedOn run ConveyanceHandedOn . Left)
-        [[undeclared], [unclassified, undeclared]]
-        `shouldBe` [Right [], Right []]
-
-    it "takes what no one has looked into to hold no code of others where an act gives copies of what holds it but its audiences fetch it from elsewhere" $
-      map
-        (unseenWhereNotHandedOn (Map.singleton "customers" recipients) ConveyanceFetched . Left)
+        (unseenWhereOnlyRun run . Left)
         [[undeclared], [unclassified, undeclared]]
         `shouldBe` [Right [], Right []]
 
     it "keeps every problem where any other is among them, or an act gives it to anyone, or to no one" $
-      [ unseenWhereNotHandedOn run ConveyanceHandedOn (Left [undeclared, OweProblemUnlicensed "tool"]),
-        unseenWhereNotHandedOn Map.empty ConveyanceFetched (Left [undeclared, OweProblemUnlicensed "tool"]),
-        unseenWhereNotHandedOn (Map.insert "customers" recipients run) ConveyanceHandedOn (Left [undeclared]),
-        unseenWhereNotHandedOn Map.empty ConveyanceHandedOn (Left [undeclared])
+      [ unseenWhereOnlyRun run (Left [undeclared, OweProblemUnlicensed "tool"]),
+        unseenWhereOnlyRun (Map.insert "customers" recipients run) (Left [undeclared]),
+        unseenWhereOnlyRun Map.empty (Left [undeclared])
       ]
         `shouldBe` [ Left [undeclared, OweProblemUnlicensed "tool"],
-                     Left [undeclared, OweProblemUnlicensed "tool"],
                      Left [undeclared],
                      Left [undeclared]
                    ]
@@ -2056,7 +2048,7 @@ spec = do
       owedWhereAppLoads lgplCombined [lgpl, gpl]
         `shouldBe` Left [OweProblemUnmet "gpl" Nothing "recipients" (Activation LicenseNameGPL2Only "§2(b)" (ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL2Only))) (UnmetOurWorkIncompatible IncompatibilityProprietary)]
 
-    it "hands on what is compiled into a program of others that an act that hands on only what it gives gives, and what of ours what is ours loads, but not what is compiled into one its audiences fetch, nor a tool they fetch, nor what it is built with that is shipped elsewhere, and owes for the code of others what it loads holds only what combines with what is ours, taking what holds code no one looked for to hold none" $ do
+    it "hands on what is compiled into a program of others that an act that hands on only what it gives gives, and what of ours what is ours loads, but not what is compiled into one its audiences fetch, nor a tool they fetch, nor what it is built with that is shipped elsewhere, and owes for the code of others what it loads holds only what combines with what is ours" $ do
       let app = package "app" "1" []
       let given = package "given" "1" [ExpressionLeaf LicenseNameGPL3Only]
       let givenStatic = package "given-static" "1" [ExpressionLeaf LicenseNameMIT]
@@ -2064,12 +2056,11 @@ spec = do
       let fetchedStatic = package "fetched-static" "1" [ExpressionLeaf LicenseNameMIT]
       let tool = package "tool" "1" [ExpressionLeaf LicenseNameMIT]
       let loaded = cLibrary "loaded"
-      let undeclared = cLibrary "undeclared"
       let ourLibrary = (package "our-library" "1" [ExpressionLeaf LicenseNameMIT]) {packageOurs = OwnershipOurs}
       let interpreter = package "interpreter" "1" [ExpressionLeaf LicenseNameGPL3Only]
       let outputOf :: Package -> StorePath
           outputOf part = StorePath (Text.concat ["/nix/store/h-", unPartName (packageName part), "-1"])
-      let closure = map outputOf [app, given, fetched, tool, loaded, undeclared, ourLibrary]
+      let closure = map outputOf [app, given, fetched, tool, loaded, ourLibrary]
       let manifest =
             emptyManifest
               { manifestPolicy = declaring (ObligationOfProgram OfProgramModificationPermitted : ObligationOfProgram OfProgramRuntimeNotices : gplDeclared),
@@ -2078,7 +2069,7 @@ spec = do
                   [ app
                       { packageOurs = OwnershipOurs,
                         packageDistributed = DistributionGiven,
-                        packageLinksAgainst = [packageKey loaded, packageKey undeclared, packageKey ourLibrary],
+                        packageLinksAgainst = [packageKey loaded, packageKey ourLibrary],
                         packageBuiltWith = [packageKey interpreter]
                       },
                     given
@@ -2090,7 +2081,6 @@ spec = do
                     fetchedStatic,
                     tool,
                     loaded,
-                    undeclared,
                     ourLibrary,
                     interpreter
                   ],
@@ -2105,14 +2095,14 @@ spec = do
               { actRoots = [packageKey app, packageKey given],
                 actDelivery = DeliveryCopies,
                 actTo = "recipients" :| [],
-                actFound = map packageKey [app, given, givenStatic, fetched, fetchedStatic, tool, loaded, undeclared, ourLibrary, interpreter],
+                actFound = map packageKey [app, given, givenStatic, fetched, fetchedStatic, tool, loaded, ourLibrary, interpreter],
                 actExtraRoots = [],
                 actParts = Map.empty,
                 actClosure = StorePath "/nix/store/h-closure",
                 actGenerated = [],
                 actHandsOn = HandsOnGiven
               }
-      let loads = Map.singleton (outputOf app) (Set.fromList [outputOf loaded, outputOf undeclared, outputOf ourLibrary])
+      let loads = Map.singleton (outputOf app) (Set.fromList [outputOf loaded, outputOf ourLibrary])
       obligationsOf [actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []]
         `shouldBe` Right
           ( Obligations
@@ -2121,11 +2111,44 @@ spec = do
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its lib holds l.")]
                   },
                 owed "our-library" "1" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice],
-                owed "undeclared" "1" SectionDynamic [LicenseNameMIT] [],
                 (owed "given" "1" SectionShipped [LicenseNameGPL3Only] []) {owedPartOwedTo = Map.singleton "recipients" gplOwed},
                 owed "given-static" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]
               ]
           )
+
+    it "refuses what an act that hands on only what it gives leaves its audiences to fetch from elsewhere, but what is ours loads, where no one has looked for the code of others it holds, as that code combines with what is ours" $ do
+      let app = package "app" "1" []
+      let undeclared = cLibrary "undeclared"
+      let outputOf :: Package -> StorePath
+          outputOf part = StorePath (Text.concat ["/nix/store/h-", unPartName (packageName part), "-1"])
+      let closure = map outputOf [app, undeclared]
+      let manifest =
+            emptyManifest
+              { manifestCopyrightHeld = Map.fromList [("app", "Its author wrote all of it.")],
+                manifestPackages =
+                  [ app
+                      { packageOurs = OwnershipOurs,
+                        packageDistributed = DistributionGiven,
+                        packageLinksAgainst = [packageKey undeclared]
+                      },
+                    undeclared
+                  ]
+              }
+      let act =
+            Act
+              { actRoots = [packageKey app],
+                actDelivery = DeliveryCopies,
+                actTo = "recipients" :| [],
+                actFound = map packageKey [app, undeclared],
+                actExtraRoots = [],
+                actParts = Map.empty,
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = [],
+                actHandsOn = HandsOnGiven
+              }
+      let loads = Map.singleton (outputOf app) (Set.fromList [outputOf undeclared])
+      obligationsOf [actView manifest (withEveryPackageStaticAndHaskellOnly manifest noInputs {oweInputsClosure = closure}) loads "act" act closure []]
+        `shouldBe` Left [OweProblemVendoredUndeclared "undeclared"]
 
     it "takes what is ours to be offered under the licenses of what of ours an act gives, whatever the licenses of a program of others it gives" $
       fmap
