@@ -30,26 +30,44 @@ spec = do
     it "knows every license it knows the name of, by that name" $
       map (fmap licenseName . licenseFor) knownLicenseNames `shouldBe` map Just knownLicenseNames
 
+    it "takes lsof and Vim to permit running and modifying what they cover, lsof to ask its notice and changes marked of copies, and Vim its notice of unmodified copies and to permit no modified ones, as their texts say" $
+      [ evaluate (licenseUnder policy (parseLicenseName name)) activity
+      | name <- ["lsof", "Vim"],
+        activity <-
+          [ activityOf SectionShipped FormBoth ModifiedChanged recipients {audienceDelivery = DeliveryService},
+            activityOf SectionShipped FormBoth ModifiedUnchanged recipients,
+            activityOf SectionShipped FormBoth ModifiedChanged recipients
+          ]
+      ]
+        `shouldBe` [ TermsPermitted [],
+                     TermsPermitted [Activation LicenseNameLsof "conditions 2 and 4" (ObligationShown ShownNotice)],
+                     TermsPermitted [Activation LicenseNameLsof "conditions 2 and 4" (ObligationShown ShownNotice), Activation LicenseNameLsof "condition 3" (ObligationShown ShownChangesMarked)],
+                     TermsPermitted [],
+                     TermsPermitted [Activation LicenseNameVim "I, II 1) and IV" (ObligationShown ShownNotice)],
+                     TermsForbidden (ActConvey :| [])
+                   ]
+
     it "knows no license by another name" $
       fmap licenseName (licenseFor (LicenseNameOther "Some-License")) `shouldBe` Nothing
 
-    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified" $
+    it "permits every act of what every license it knows covers, which are all free, towards an audience we do not charge, of what is not modified, but for giving copies of an extended Vim" $
       forAllValid $ \activity ->
         [ name
         | name <- knownLicenseNames,
           Just license <- [licenseFor name],
-          TermsForbidden _ <-
+          TermsForbidden acts <-
             [ evaluate
                 license
                 activity
                   { activityCommercial = CommercialNone,
                     activityModified = ModifiedUnchanged
                   }
-            ]
+            ],
+          (name, acts) /= (LicenseNameVim, ActConvey :| [])
         ]
           `shouldBe` []
 
-    it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD covers, towards an audience we do not charge" $
+    it "forbids, of what is modified, only modifying what BSD-4.3TAHOE covers and giving copies of what RSA-MD and Vim cover, towards an audience we do not charge" $
       forAllValid $ \activity ->
         [ (name, acts)
         | name <- knownLicenseNames,
@@ -62,7 +80,7 @@ spec = do
                     activityModified = ModifiedChanged
                   }
             ],
-          (name, acts) `notElem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| [])]
+          (name, acts) `notElem` [(LicenseNameBSD43Tahoe, ActModify :| []), (LicenseNameRSAMD, ActConvey :| []), (LicenseNameVim, ActConvey :| [])]
         ]
           `shouldBe` []
 

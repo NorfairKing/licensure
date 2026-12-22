@@ -97,12 +97,14 @@ licenseFor = \case
   LicenseNameInfoZIP -> Just infoZIP
   LicenseNamePython2 -> Just python2
   LicenseNameRSAMD -> Just rsaMD
+  LicenseNameLsof -> Just lsof
   LicenseNameSleepycat -> Just sleepycat
   LicenseNameSpencer86 -> Just spencer86
   LicenseNameSpencer99 -> Just spencer99
   LicenseNameTCL -> Just tcl
   LicenseNameTTWL -> Just ttwl
   LicenseNameUnicodeDFS2015 -> Just unicodeDFS2015
+  LicenseNameVim -> Just vim
   LicenseNameWith name excepted ->
     let exception = exceptionFor excepted
      in if name `elem` exceptionLicenses exception

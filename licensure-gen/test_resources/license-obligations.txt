@@ -3806,6 +3806,62 @@ RSA-MD, embedded, both, modified, receiving: forbids giving copies of it
 RSA-MD, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
 RSA-MD, embedded, both, modified, over a network: materials-acknowledgement (that material mentioning a derived work identifies it as derived from RSA's)
 RSA-MD, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
+lsof, static, object, unmodified, receiving: notice (conditions 2 and 4)
+lsof, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, static, object, unmodified, over a network: nothing
+lsof, static, object, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, static, object, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, static, object, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, static, object, modified, over a network: nothing
+lsof, static, object, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, object, unmodified, receiving: notice (conditions 2 and 4)
+lsof, dynamic, object, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, dynamic, object, unmodified, over a network: nothing
+lsof, dynamic, object, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, dynamic, object, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, object, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, object, modified, over a network: nothing
+lsof, dynamic, object, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, with scripts, unmodified, receiving: notice (conditions 2 and 4)
+lsof, dynamic, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, dynamic, with scripts, unmodified, over a network: nothing
+lsof, dynamic, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, dynamic, with scripts, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, with scripts, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, dynamic, with scripts, modified, over a network: nothing
+lsof, dynamic, with scripts, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, object, unmodified, receiving: notice (conditions 2 and 4)
+lsof, shipped, object, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, shipped, object, unmodified, over a network: nothing
+lsof, shipped, object, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, shipped, object, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, object, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, object, modified, over a network: nothing
+lsof, shipped, object, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, source, unmodified, receiving: notice (conditions 2 and 4)
+lsof, shipped, source, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, shipped, source, unmodified, over a network: nothing
+lsof, shipped, source, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, shipped, source, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, source, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, source, modified, over a network: nothing
+lsof, shipped, source, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, with scripts, unmodified, receiving: notice (conditions 2 and 4)
+lsof, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, shipped, with scripts, unmodified, over a network: nothing
+lsof, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, shipped, with scripts, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, with scripts, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, shipped, with scripts, modified, over a network: nothing
+lsof, shipped, with scripts, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, embedded, both, unmodified, receiving: notice (conditions 2 and 4)
+lsof, embedded, both, unmodified, receiving in an advertised consumer product: notice (conditions 2 and 4)
+lsof, embedded, both, unmodified, over a network: nothing
+lsof, embedded, both, unmodified, receiving without being charged, advertised to: notice (conditions 2 and 4)
+lsof, embedded, both, modified, receiving: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, embedded, both, modified, receiving in an advertised consumer product: notice (conditions 2 and 4) changes-marked (condition 3)
+lsof, embedded, both, modified, over a network: nothing
+lsof, embedded, both, modified, receiving without being charged, advertised to: notice (conditions 2 and 4) changes-marked (condition 3)
 Sleepycat, static, object, unmodified, receiving: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3)
 Sleepycat, static, object, unmodified, receiving in an advertised consumer product: notice (conditions 1 and 2) source (condition 3) whole-source (condition 3) whole-source-redistributable (condition 3) no-endorsement (the conditions of its University notices)
 Sleepycat, static, object, unmodified, over a network: nothing
@@ -4142,6 +4198,62 @@ Unicode-DFS-2015, embedded, both, modified, receiving: notice (its permission no
 Unicode-DFS-2015, embedded, both, modified, receiving in an advertised consumer product: notice (its permission notice) changes-marked ((c)) no-endorsement (its permission notice)
 Unicode-DFS-2015, embedded, both, modified, over a network: nothing
 Unicode-DFS-2015, embedded, both, modified, receiving without being charged, advertised to: notice (its permission notice) changes-marked ((c)) no-endorsement (its permission notice)
+Vim, static, object, unmodified, receiving: forbids giving copies of it
+Vim, static, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, static, object, unmodified, over a network: nothing
+Vim, static, object, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, static, object, modified, receiving: forbids giving copies of it
+Vim, static, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, static, object, modified, over a network: nothing
+Vim, static, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, dynamic, object, unmodified, receiving: forbids giving copies of it
+Vim, dynamic, object, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, dynamic, object, unmodified, over a network: nothing
+Vim, dynamic, object, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, dynamic, object, modified, receiving: forbids giving copies of it
+Vim, dynamic, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, dynamic, object, modified, over a network: nothing
+Vim, dynamic, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, dynamic, with scripts, unmodified, receiving: forbids giving copies of it
+Vim, dynamic, with scripts, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, dynamic, with scripts, unmodified, over a network: nothing
+Vim, dynamic, with scripts, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, dynamic, with scripts, modified, receiving: forbids giving copies of it
+Vim, dynamic, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, dynamic, with scripts, modified, over a network: nothing
+Vim, dynamic, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, shipped, object, unmodified, receiving: notice (I, II 1) and IV)
+Vim, shipped, object, unmodified, receiving in an advertised consumer product: notice (I, II 1) and IV)
+Vim, shipped, object, unmodified, over a network: nothing
+Vim, shipped, object, unmodified, receiving without being charged, advertised to: notice (I, II 1) and IV)
+Vim, shipped, object, modified, receiving: forbids giving copies of it
+Vim, shipped, object, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, shipped, object, modified, over a network: nothing
+Vim, shipped, object, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, shipped, source, unmodified, receiving: notice (I, II 1) and IV)
+Vim, shipped, source, unmodified, receiving in an advertised consumer product: notice (I, II 1) and IV)
+Vim, shipped, source, unmodified, over a network: nothing
+Vim, shipped, source, unmodified, receiving without being charged, advertised to: notice (I, II 1) and IV)
+Vim, shipped, source, modified, receiving: forbids giving copies of it
+Vim, shipped, source, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, shipped, source, modified, over a network: nothing
+Vim, shipped, source, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, shipped, with scripts, unmodified, receiving: notice (I, II 1) and IV)
+Vim, shipped, with scripts, unmodified, receiving in an advertised consumer product: notice (I, II 1) and IV)
+Vim, shipped, with scripts, unmodified, over a network: nothing
+Vim, shipped, with scripts, unmodified, receiving without being charged, advertised to: notice (I, II 1) and IV)
+Vim, shipped, with scripts, modified, receiving: forbids giving copies of it
+Vim, shipped, with scripts, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, shipped, with scripts, modified, over a network: nothing
+Vim, shipped, with scripts, modified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, embedded, both, unmodified, receiving: forbids giving copies of it
+Vim, embedded, both, unmodified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, embedded, both, unmodified, over a network: nothing
+Vim, embedded, both, unmodified, receiving without being charged, advertised to: forbids giving copies of it
+Vim, embedded, both, modified, receiving: forbids giving copies of it
+Vim, embedded, both, modified, receiving in an advertised consumer product: forbids giving copies of it
+Vim, embedded, both, modified, over a network: nothing
+Vim, embedded, both, modified, receiving without being charged, advertised to: forbids giving copies of it
 MIT WITH LLVM-exception, static, object, unmodified, receiving: forbids running it, giving copies of it, combining it with other code
 MIT WITH LLVM-exception, static, object, unmodified, receiving in an advertised consumer product: forbids running it, giving copies of it, combining it with other code
 MIT WITH LLVM-exception, static, object, unmodified, over a network: forbids running it, combining it with other code

@@ -20,6 +20,7 @@ module Licensure.License.Permissive
     icu,
     infoZIP,
     isc,
+    lsof,
     mit,
     mitSIPB,
     ncsa,
@@ -34,6 +35,7 @@ module Licensure.License.Permissive
     unicode3,
     unicodeDFS2015,
     unicodeDFS2016,
+    vim,
     x11,
 
     -- * Nothing
@@ -304,3 +306,35 @@ zlibConditions name =
       clause "condition 3" (conveyed .&& sourceForm) (obliges (ObligationShown ShownNotice))
     ]
     (unconditional name)
+
+-- | The license of lsof, whose conditions are those of Henry Spencer's
+-- license, but for condition 2 also asking that the authors and Purdue
+-- University are credited in documentation and sources, which its notice
+-- does, as condition 4 asks it is kept.
+lsof :: License
+lsof = noticeAndChangesLicense LicenseNameLsof "conditions 2 and 4" (clause "condition 3" (conveyed .&& modified) (obliges (ObligationShown ShownChangesMarked)))
+
+-- | The Vim license, which only says on what conditions Vim may be
+-- distributed: Vim's own uganda.txt grants using it as much as one likes,
+-- and its II speaks of modified and extended versions of it.
+-- Its I lets unmodified copies, and unmodified parts of it, be distributed
+-- with its text, as its IV asks of every copy too.
+-- A modified or extended version may be distributed only in one of the ways
+-- its II 2) lists, and with a message in Vim's own ":version" output and
+-- intro screen that it was modified, as its II 3) asks, which no licenses
+-- page shows, so no such copy may be given.
+-- It grants no whole that holds its code being offered under another license.
+vim :: License
+vim =
+  License
+    { licenseName = LicenseNameVim,
+      licenseClauses =
+        [ clause "uganda.txt" always (permits ActRun),
+          clause "II" always (permits ActModify),
+          clause "uganda.txt" always (permits ActCombine),
+          clause "I" (notC modified .&& notC combined) (permits ActConvey),
+          clause "I, II 1) and IV" conveyed (obliges (ObligationShown ShownNotice))
+        ],
+      licenseWholeGrants = [],
+      licenseVersions = []
+    }

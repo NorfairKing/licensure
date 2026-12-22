@@ -66,12 +66,14 @@ GPL-1.0-or-later: LicenseNameGPL1OrLater, decodes as Right LicenseNameGPL1OrLate
 Info-ZIP: LicenseNameInfoZIP, decodes as Right LicenseNameInfoZIP, encodes as "\"Info-ZIP\""
 Python-2.0: LicenseNamePython2, decodes as Right LicenseNamePython2, encodes as "\"Python-2.0\""
 RSA-MD: LicenseNameRSAMD, decodes as Right LicenseNameRSAMD, encodes as "\"RSA-MD\""
+lsof: LicenseNameLsof, decodes as Right LicenseNameLsof, encodes as "\"lsof\""
 Sleepycat: LicenseNameSleepycat, decodes as Right LicenseNameSleepycat, encodes as "\"Sleepycat\""
 Spencer-86: LicenseNameSpencer86, decodes as Right LicenseNameSpencer86, encodes as "\"Spencer-86\""
 Spencer-99: LicenseNameSpencer99, decodes as Right LicenseNameSpencer99, encodes as "\"Spencer-99\""
 TCL: LicenseNameTCL, decodes as Right LicenseNameTCL, encodes as "\"TCL\""
 TTWL: LicenseNameTTWL, decodes as Right LicenseNameTTWL, encodes as "\"TTWL\""
 Unicode-DFS-2015: LicenseNameUnicodeDFS2015, decodes as Right LicenseNameUnicodeDFS2015, encodes as "\"Unicode-DFS-2015\""
+Vim: LicenseNameVim, decodes as Right LicenseNameVim, encodes as "\"Vim\""
 GPL-2.0: LicenseNameGPL2Only, decodes as Right LicenseNameGPL2Only, encodes as "\"GPL-2.0-only\""
 GPL-3.0: LicenseNameGPL3Only, decodes as Right LicenseNameGPL3Only, encodes as "\"GPL-3.0-only\""
 LGPL-2.0: LicenseNameLGPL2Only, decodes as Right LicenseNameLGPL2Only, encodes as "\"LGPL-2.0-only\""
@@ -157,10 +159,12 @@ another license spelled GPL-1.0-or-later: invalid
 another license spelled Info-ZIP: invalid
 another license spelled Python-2.0: invalid
 another license spelled RSA-MD: invalid
+another license spelled lsof: invalid
 another license spelled Sleepycat: invalid
 another license spelled Spencer-86: invalid
 another license spelled Spencer-99: invalid
 another license spelled TCL: invalid
 another license spelled TTWL: invalid
 another license spelled Unicode-DFS-2015: invalid
+another license spelled Vim: invalid
 another license spelled LicenseRef-Some-Notice: valid

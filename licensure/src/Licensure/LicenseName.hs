@@ -112,12 +112,14 @@ data LicenseName
   | LicenseNameInfoZIP
   | LicenseNamePython2
   | LicenseNameRSAMD
+  | LicenseNameLsof
   | LicenseNameSleepycat
   | LicenseNameSpencer86
   | LicenseNameSpencer99
   | LicenseNameTCL
   | LicenseNameTTWL
   | LicenseNameUnicodeDFS2015
+  | LicenseNameVim
   | -- | A license with an exception to it, as SPDX writes with WITH.
     LicenseNameWith !LicenseName !ExceptionName
   | -- | Any other license or SPDX expression, by how nixpkgs or the user
@@ -234,12 +236,14 @@ knownLicenseNames =
     LicenseNameInfoZIP,
     LicenseNamePython2,
     LicenseNameRSAMD,
+    LicenseNameLsof,
     LicenseNameSleepycat,
     LicenseNameSpencer86,
     LicenseNameSpencer99,
     LicenseNameTCL,
     LicenseNameTTWL,
-    LicenseNameUnicodeDFS2015
+    LicenseNameUnicodeDFS2015,
+    LicenseNameVim
   ]
 
 -- [check:ref GoldenLicenseNames]
@@ -313,12 +317,14 @@ renderLicenseName = \case
   LicenseNameInfoZIP -> "Info-ZIP"
   LicenseNamePython2 -> "Python-2.0"
   LicenseNameRSAMD -> "RSA-MD"
+  LicenseNameLsof -> "lsof"
   LicenseNameSleepycat -> "Sleepycat"
   LicenseNameSpencer86 -> "Spencer-86"
   LicenseNameSpencer99 -> "Spencer-99"
   LicenseNameTCL -> "TCL"
   LicenseNameTTWL -> "TTWL"
   LicenseNameUnicodeDFS2015 -> "Unicode-DFS-2015"
+  LicenseNameVim -> "Vim"
   LicenseNameWith license exception -> Text.pack (unwords [Text.unpack (renderLicenseName license), "WITH", Text.unpack (renderExceptionName exception)])
   LicenseNameOther name -> name
 
