@@ -1,0 +1,6 @@
+exit 1
+licensure.lib.npmPart: instant.page 5.2.0: its tarball holds no package/LICENCE, so give the name of its license file as licenseFile; what its directory package holds is:
+LICENSE
+README.md
+instantpage.js
+package.json

@@ -65,6 +65,8 @@ in
   # where withSource is true, as for one whose licenses ask for its source,
   # its source is the tarball, which a licenses page points at in the
   # registry; licensure refuses sources a part does not owe.
+  # Where the tarball holds no such license file, making its notice fails,
+  # listing what it holds.
   npmPart = { name, version, hash, licenses, use, licenseFile ? "LICENSE", withSource ? false }:
     let
       tarball = fetchurl {
@@ -75,10 +77,22 @@ in
       # tarball.
       file = "package/${licenseFile}";
       extracted = unpack.extractedOf { src = tarball; files = [ file ]; unpacked = null; };
+      # The files at the top of the tarball, to choose the license file of
+      # where it is not where licenseFile says.
+      top = unpack.unpackedOf { src = tarball; whole = false; };
+      notice = runCommand "${lib.strings.sanitizeDerivationName "${name}-${version}"}-notice" { } ''
+        if [ -f ${lib.escapeShellArg "${extracted}/${file}"} ]; then
+          cp ${lib.escapeShellArg "${extracted}/${file}"} "$out"
+        else
+          echo ${lib.escapeShellArg "licensure.lib.npmPart: ${name} ${version}: its tarball holds no ${file}, so give the name of its license file as licenseFile; what its directory package holds is:"} >&2
+          ls -A ${top}/package >&2
+          exit 1
+        fi
+      '';
     in
     {
       inherit version licenses use;
-      notice.text = "${extracted}/${file}";
+      notice.text = notice;
     } // lib.optionalAttrs withSource {
       sources = {
         paths = [ tarball ];

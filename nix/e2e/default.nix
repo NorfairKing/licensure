@@ -945,6 +945,15 @@ let
   failures = {
     # A notice of a license whose SPDX text has its copyright in an appendix.
     spdx-notice-refused = (readmeExampleWith { extraParts.widget = spdxNoticeWidget "Apache-2.0"; }).notices.widget;
+    # A package of npm whose license file is not where its entry says.
+    npm-license-missing = (pkgs.licensure.lib.npmPart {
+      name = "instant.page";
+      version = "5.2.0";
+      hash = "sha256-dumA7OUWkZ3o5Q1rTsecQzk6Jw5QeiVIP68ghBnITHY=";
+      licenses = [ "MIT" ];
+      use = "served";
+      licenseFile = "LICENCE";
+    }).notice.text;
     # The program a system runs, which only its unit names, not listed in the
     # runs.packages of the act, though no package of nixpkgs is it.
     # It is built of a source of its own, so it is no part of NixOS.
