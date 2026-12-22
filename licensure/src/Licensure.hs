@@ -45,9 +45,10 @@ import Licensure.Name
 import Licensure.Source
 import Path
 
--- | The parts of each section, sorted by name and then version.
--- A name can be in a section more than once, with different versions, such
--- as two versions of one library that different programs load.
+-- | The parts of each section, sorted by name.
+-- A name can be in a section more than once, such as for two versions of one
+-- library that different programs load, which a licenses page tells apart by
+-- their licenses and sources, as it shows no versions.
 data Licenses = Licenses
   { licensesStatic :: ![Part],
     licensesDynamic :: ![Part],
@@ -131,7 +132,6 @@ parseSection = \case
 
 data Part = Part
   { partName :: !PartName,
-    partVersion :: !Version,
     partLicenses :: ![LicenseName],
     -- | Its notice: the license files of its source, or a text a fulfilment
     -- gives for it.
@@ -161,7 +161,6 @@ partCodec =
   object "Part" $
     Part
       <$> requiredField "name" "Name" .= partName
-      <*> requiredField "version" "Version" .= partVersion
       <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
       <*> optionalFieldOrNull "text" "Its license files" .= partText
       <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored

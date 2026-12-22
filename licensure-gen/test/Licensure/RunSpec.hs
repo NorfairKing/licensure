@@ -2183,7 +2183,7 @@ spec = do
               fulfilSettingsOutFile = outFile
             }
         readLicenses outFile
-          `shouldReturn` Right (Licenses [] [] [Part "s" "1" [LicenseNameMIT] (Just "s license") [] [] Nothing] [] [])
+          `shouldReturn` Right (Licenses [] [] [Part "s" [LicenseNameMIT] (Just "s license") [] [] Nothing] [] [])
 
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]

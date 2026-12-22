@@ -1,1 +1,1 @@
-{"static": [{"name": "a", "version": "1", "licenses": ["MIT"], "text": 1, "vendored": []}], "dynamic": [], "shipped": [], "embedded": [], "served": []}
+{"static": [{"name": "a", "licenses": ["MIT"], "text": 1, "vendored": []}], "dynamic": [], "shipped": [], "embedded": [], "served": []}

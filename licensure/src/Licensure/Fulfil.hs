@@ -42,6 +42,7 @@ module Licensure.Fulfil
   )
 where
 
+import Autodocodec (encodeJSONViaCodec)
 import Control.Applicative ((<|>))
 import Control.Monad (mfilter)
 import qualified Data.ByteString as SB
@@ -120,10 +121,15 @@ fulfil obligations fulfilments inputs =
       resultOf part = case fulfilmentFor fulfilments part of
         Left problem -> Left [problem]
         Right found -> fulfilPart inputs (fulfilmentsModificationDate fulfilments) (inOwnEntries (ownEntriesOf fulfilments part)) found part
-      results = [(owedPartUse part, resultOf part) | part <- owing]
+      results = [(part, resultOf part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
+      -- By name and then version, and once where versions of a part are
+      -- listed alike, because a licenses page shows no versions, so it could
+      -- not tell those apart.
       inSection :: Section -> [Part]
-      inSection section = sortOn (\part -> (partName part, partVersion part)) [part | (use, Right part) <- results, use == section]
+      inSection section =
+        nubOrdOn encodeJSONViaCodec . map snd . sortOn fst $
+          [((owedPartName owed, owedPartVersion owed), part) | (owed, Right part) <- results, owedPartUse owed == section]
    in case problems of
         [] ->
           Right
@@ -283,7 +289,6 @@ fulfilPart inputs date attribute (fulfilment, user) part =
           Right
             Part
               { partName = name,
-                partVersion = owedPartVersion part,
                 partLicenses = owedPartLicenses part,
                 partText = text,
                 partVendored = vendored,

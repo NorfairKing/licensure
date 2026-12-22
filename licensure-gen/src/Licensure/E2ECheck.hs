@@ -71,7 +71,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
       [part | part <- licensesShipped licenses, partName part == "tool"]
         `shouldBe` [ Part
                        { partName = "tool",
-                         partVersion = "3.0",
                          partLicenses = [LicenseNameGPL3Only],
                          partText = Just "tool is free software under the GPL 3.\n",
                          partVendored = [],
@@ -85,7 +84,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
       [part | part <- licensesStatic licenses, partName part == "libstatic"]
         `shouldBe` [ Part
                        { partName = "libstatic",
-                         partVersion = "1.0",
                          partLicenses = [LicenseNameMIT],
                          partText = Just "Copyright (c) 2026 Static Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n",
                          partVendored = [],
@@ -372,7 +370,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
     [part | part <- licensesDynamic licenses, partName part == "libdynamic"]
       `shouldBe` [ Part
                      { partName = "libdynamic",
-                       partVersion = "2.0",
                        partLicenses = [LicenseNameLGPL21Only],
                        partText = Just "libdynamic is free software under the LGPL 2.1.\n",
                        partVendored = [],
@@ -618,7 +615,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
     [part | part <- licensesStatic licenses, partName part == "generator"]
       `shouldBe` [ Part
                      { partName = "generator",
-                       partVersion = "1.0",
                        partLicenses = [LicenseNameMIT],
                        partText = Just "Copyright (c) 2026 Static Author\n\nPermission is hereby granted, free of charge, to any person obtaining a copy.\n",
                        partVendored = [],
@@ -699,7 +695,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
     [part | part <- licensesServed licenses, partName part == "widget"]
       `shouldBe` [ Part
                      { partName = "widget",
-                       partVersion = "1.0",
                        partLicenses = [LicenseNameMIT],
                        partText =
                          Just $
@@ -735,7 +730,6 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
       [part | part <- licensesServed licenses, partName part == "instant.page"]
         `shouldBe` [ Part
                        { partName = "instant.page",
-                         partVersion = "5.2.0",
                          partLicenses = [LicenseNameMIT],
                          partText =
                            Just $
@@ -760,12 +754,11 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
 
     it "points at the tarball of a package of npm in the registry, where its source is owed" $ do
       licenses <- licensesAt [relfile|npm-parts/licenses.json|]
-      [ (partVersion part, partLicenses part, fmap (Text.isPrefixOf "Mozilla Public License Version 2.0\n") (partText part), partSources part)
+      [ (partLicenses part, fmap (Text.isPrefixOf "Mozilla Public License Version 2.0\n") (partText part), partSources part)
         | part <- licensesServed licenses,
           partName part == "webextension-polyfill"
         ]
-        `shouldBe` [ ( "0.12.0",
-                       [LicenseNameMPL2],
+        `shouldBe` [ ( [LicenseNameMPL2],
                        Just True,
                        [ Source
                            { sourceName = "webextension-polyfill-0.12.0.tgz",

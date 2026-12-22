@@ -27,7 +27,6 @@ spec = do
           { licensesStatic =
               [ Part
                   { partName = "aeson",
-                    partVersion = "2.2.3.0",
                     partLicenses = [LicenseNameBSD3Clause],
                     partText = Just "Copyright (c) 2011, MailRank, Inc.",
                     partVendored = [],
@@ -36,7 +35,6 @@ spec = do
                   },
                 Part
                   { partName = "amazonka-core",
-                    partVersion = "2.0",
                     partLicenses = [LicenseNameMPL2],
                     partText = Just "Copyright (c) 2013-2023 Brendan Hay",
                     partVendored = [],
@@ -57,7 +55,6 @@ spec = do
                   },
                 Part
                   { partName = "amazonka-s3",
-                    partVersion = "2.0",
                     partLicenses = [LicenseNameMPL2],
                     partText = Just "Copyright (c) 2013-2023 Brendan Hay",
                     partVendored = [],
@@ -78,7 +75,6 @@ spec = do
                   },
                 Part
                   { partName = "libyaml-clib",
-                    partVersion = "0.2.5",
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2015 Kazu Yamamoto",
                     partVendored =
@@ -95,7 +91,6 @@ spec = do
             licensesDynamic =
               [ Part
                   { partName = "glibc",
-                    partVersion = "2.42",
                     partLicenses = [LicenseNameLGPL21OrLater],
                     partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
                     partVendored = [],
@@ -138,7 +133,6 @@ spec = do
             licensesShipped =
               [ Part
                   { partName = "bash",
-                    partVersion = "5.3p9",
                     partLicenses = [LicenseNameGPL3OrLater],
                     partText = Just "GNU GENERAL PUBLIC LICENSE",
                     partVendored = [],
@@ -188,7 +182,6 @@ spec = do
                   },
                 Part
                   { partName = "perl",
-                    partVersion = "5.40.0",
                     partLicenses = [LicenseNameArtistic2],
                     partText = Just "The Artistic License 2.0",
                     partVendored = [],
@@ -216,7 +209,6 @@ spec = do
                   },
                 Part
                   { partName = "python3",
-                    partVersion = "3.13.9",
                     partLicenses = [LicenseNamePython2],
                     partText = Just "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
                     partVendored = [],
@@ -253,7 +245,6 @@ spec = do
                   },
                 Part
                   { partName = "zlib",
-                    partVersion = "1.3.1",
                     partLicenses = [LicenseNameZlib],
                     partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
                     partVendored = [],
@@ -262,7 +253,6 @@ spec = do
                   },
                 Part
                   { partName = "zlib",
-                    partVersion = "1.3.2",
                     partLicenses = [LicenseNameZlib],
                     partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
                     partVendored = [],
@@ -273,7 +263,6 @@ spec = do
             licensesEmbedded =
               [ Part
                   { partName = "bulma",
-                    partVersion = "1.0.4",
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2023 Jeremy Thomas",
                     partVendored = [],
@@ -284,7 +273,6 @@ spec = do
             licensesServed =
               [ Part
                   { partName = "alpinejs",
-                    partVersion = "3.14.9",
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2019-2021 Caleb Porzio and contributors",
                     partVendored = [],
