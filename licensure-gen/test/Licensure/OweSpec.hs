@@ -4757,7 +4757,7 @@ spec = do
         noInputs
         `shouldBe` Right (Obligations [owed "prometheus" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
 
-    it "reports opaque dependencies of a part an act gives, once of each name, though it is only shipped, as of one loaded" $
+    it "reports opaque dependencies of a part an act gives, once of each name, though it is only shipped, as of one loaded, as problems are reported once each" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =

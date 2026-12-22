@@ -619,7 +619,7 @@ owedInAct handsOn manifest own inputs =
       problems =
         concat
           [ [ OweProblemOpaque name
-            | name <- nubOrd [packageName package | package <- packages, Set.member (packageKey package) opaque, Set.member (packageKey package) opaqueAsked || packageOurs package == OwnershipOurs],
+            | name <- [packageName package | package <- packages, Set.member (packageKey package) opaque, Set.member (packageKey package) opaqueAsked || packageOurs package == OwnershipOurs],
               -- An opaque entry for the part silences this whatever versions
               -- the entry names.
               all (\overrides -> isNothing (partOverrideOpaque =<< Map.lookup name overrides)) [own, manifestParts manifest, manifestKnown manifest]
