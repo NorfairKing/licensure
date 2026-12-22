@@ -19,11 +19,13 @@ let
   checkedOurs = only "ours" [ "packages" "copyrightHeld" "paths" ] ours;
   inherit (import ./derivations.nix) nameOf;
   said = checkedOurs.packages or [ ];
-  # A derivation in the list stands for every package of its name, as entries
-  # name parts, so that where two builds of a program run side by side, such
-  # as from two revisions of one flake, either names both.
-  ourPackages = if builtins.isList said then map (pkg: if builtins.isAttrs pkg then nameOf pkg else pkg) said else said;
-  isOurs = if builtins.isFunction ourPackages then ourPackages else name: builtins.elem name ourPackages;
+  # A list holds names, predicates on them, and derivations, each of which
+  # stands for every package of its name, as entries name parts, so that
+  # where two builds of a program run side by side, such as from two
+  # revisions of one flake, either names both.
+  isOurs =
+    if builtins.isFunction said then said
+    else name: builtins.any (pkg: if builtins.isFunction pkg then pkg name else if builtins.isAttrs pkg then nameOf pkg == name else pkg == name) said;
 
   noticeKeys = [ "noticeFiles" "licenseFiles" "spdxTexts" "texts" "inPartLicenseFiles" ];
 

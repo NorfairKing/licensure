@@ -4,7 +4,7 @@
 # that very derivation.
 # nixpkgs names a package after its attribute or its upstream, so one is
 # looked for:
-# - at the attribute of its name;
+# - at the attribute of its name, or of its name in camel case;
 # - among the packages of Perl, which nixpkgs names after the Perl it builds
 #   them for and their module, without its dashes;
 # - at each attribute whose name ends in its name, with underscores taken as
@@ -51,6 +51,15 @@ drvPath:
 let
   name = nameOf drvPath;
   exact = attempt drvPath nixpkgs name;
+  # As nixpkgs writes some names in camel case, such as sqitchPg.
+  camel =
+    let
+      parts = builtins.filter builtins.isString (builtins.split "-" name);
+      capitalised = part: lib.toUpper (builtins.substring 0 1 part) + builtins.substring 1 (-1) part;
+    in
+    if builtins.length parts > 1
+    then attempt drvPath nixpkgs (lib.concatStrings ([ (builtins.head parts) ] ++ map capitalised (builtins.tail parts)))
+    else [ ];
   perl =
     if lib.hasPrefix perlPrefix name
     then attempt drvPath nixpkgs.perlPackages (builtins.replaceStrings [ "-" ] [ "" ] (lib.removePrefix perlPrefix name))
@@ -58,5 +67,6 @@ let
   ending = builtins.concatMap (found: attempt drvPath nixpkgs found.value) (byEnding.${dashed name} or [ ]);
 in
 if exact != [ ] then exact
+else if camel != [ ] then camel
 else if perl != [ ] then perl
 else lib.take 1 ending

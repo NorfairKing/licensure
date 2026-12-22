@@ -1624,6 +1624,13 @@ in
           builtins.elem pkgs.age.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages);
         "a NixOS system can hold the emulator of a system it emulates, which only a wrapper NixOS makes names" =
           builtins.elem pkgs.qemu-user.drvPath (map (drv: drv.drvPath) (byStorePath { }).usable);
+        "a NixOS system holds the package of nixpkgs a unit names by a store path, whose attribute is that name in camel case" =
+          builtins.elem pkgs.sqitchPg.drvPath (map (drv: drv.drvPath) (byStorePath { }).packages);
+        "libwww-perl holds the Perl modules its tests need, which its scripts load from" =
+          builtins.elem pkgs.perlPackages.HTTPDaemon.drvPath (map (drv: drv.drvPath) (((import ../known.nix).splices [ pkgs ]).libwww-perl pkgs.perlPackages.LWP));
+        "what is ours can be named, said by a predicate on names, or be a derivation of its name" =
+          map ((import ../entries.nix) { ours.packages = [ "named" (name: name == "predicated") pkgs.hello ]; }).isOurs [ "named" "predicated" "hello" "other" ]
+          == [ true true true false ];
         "a NixOS system holds a package that is not of nixpkgs, which a unit names by a store path, where it is given" =
           builtins.elem notOfNixpkgs.drvPath (map (drv: drv.drvPath) (byStorePath { namedPackages = [ notOfNixpkgs ]; }).packages);
         "a NixOS system holds no package that is not of nixpkgs, which a unit names by a store path, where it is not given" =
@@ -1644,6 +1651,7 @@ in
             script = ''
               ${pkgs.prometheus-node-exporter}/bin/node_exporter --version
               ${pkgs.perlPackages.ListCompare}/lib/perl5
+              ${pkgs.sqitchPg}/bin/sqitch --version
               ${notOfNixpkgs}/bin/tool
             '';
           };

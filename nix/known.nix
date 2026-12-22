@@ -989,6 +989,10 @@ in
       git = namedBy;
       # mdadm splices into itself the sendmail it mails its alerts with.
       mdadm = namedBy;
+      # libwww-perl puts the Perl modules its tests need on the path its
+      # scripts load modules from, as nixpkgs' builder of Perl modules puts
+      # every one it is built with there.
+      libwww-perl = pkg: builtins.filter (input: builtins.match "perl[0-9.]+-.*" (input.name or "") != null) (pkg.nativeBuildInputs or [ ]);
       # nixpkgs' nix-store, the store library of every version of Nix, splices
       # its busybox-sandbox-shell into itself as the shell of its build
       # sandbox, through its build flags.
