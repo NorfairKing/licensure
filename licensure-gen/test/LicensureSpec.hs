@@ -27,6 +27,7 @@ spec = do
           { licensesStatic =
               [ Part
                   { partName = "aeson",
+                    partKind = PartKindHaskell,
                     partLicenses = [LicenseNameBSD3Clause],
                     partText = Just "Copyright (c) 2011, MailRank, Inc.",
                     partVendored = [],
@@ -35,6 +36,7 @@ spec = do
                   },
                 Part
                   { partName = "amazonka-core",
+                    partKind = PartKindHaskell,
                     partLicenses = [LicenseNameMPL2],
                     partText = Just "Copyright (c) 2013-2023 Brendan Hay",
                     partVendored = [],
@@ -55,6 +57,7 @@ spec = do
                   },
                 Part
                   { partName = "amazonka-s3",
+                    partKind = PartKindHaskell,
                     partLicenses = [LicenseNameMPL2],
                     partText = Just "Copyright (c) 2013-2023 Brendan Hay",
                     partVendored = [],
@@ -75,6 +78,7 @@ spec = do
                   },
                 Part
                   { partName = "libyaml-clib",
+                    partKind = PartKindHaskell,
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2015 Kazu Yamamoto",
                     partVendored =
@@ -91,6 +95,7 @@ spec = do
             licensesDynamic =
               [ Part
                   { partName = "glibc",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameLGPL21OrLater],
                     partText = Just "GNU LESSER GENERAL PUBLIC LICENSE",
                     partVendored = [],
@@ -133,6 +138,7 @@ spec = do
             licensesShipped =
               [ Part
                   { partName = "bash",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameGPL3OrLater],
                     partText = Just "GNU GENERAL PUBLIC LICENSE",
                     partVendored = [],
@@ -182,6 +188,7 @@ spec = do
                   },
                 Part
                   { partName = "perl",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameArtistic2],
                     partText = Just "The Artistic License 2.0",
                     partVendored = [],
@@ -209,6 +216,7 @@ spec = do
                   },
                 Part
                   { partName = "python3",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNamePython2],
                     partText = Just "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
                     partVendored = [],
@@ -245,6 +253,7 @@ spec = do
                   },
                 Part
                   { partName = "zlib",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameZlib],
                     partText = Just "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
                     partVendored = [],
@@ -253,6 +262,7 @@ spec = do
                   },
                 Part
                   { partName = "zlib",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameZlib],
                     partText = Just "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
                     partVendored = [],
@@ -263,6 +273,7 @@ spec = do
             licensesEmbedded =
               [ Part
                   { partName = "bulma",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2023 Jeremy Thomas",
                     partVendored = [],
@@ -273,6 +284,7 @@ spec = do
             licensesServed =
               [ Part
                   { partName = "alpinejs",
+                    partKind = PartKindOther,
                     partLicenses = [LicenseNameMIT],
                     partText = Just "Copyright (c) 2019-2021 Caleb Porzio and contributors",
                     partVendored = [],
@@ -284,6 +296,7 @@ spec = do
 
   genValidSpec @Licenses
   genValidSpec @Part
+  genValidSpec @PartKind
   genValidSpec @Changes
   genValidSpec @ChangesDate
   genValidSpec @VendoredPart

@@ -8,6 +8,7 @@
                 "/nix/store/bvvmjkdaw8wghc8mglhfm25zmr57fhg5-gcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -181,6 +182,7 @@
                 "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -348,6 +350,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -421,6 +424,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -465,6 +469,7 @@
                 "/nix/store/jqrgdgkig7xixwd2b3lxxbf38x69lanz-sqlite-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "publicDomain"
             ],
@@ -559,6 +564,7 @@
                 "/nix/store/kj94g5705vpqz9d671hw01f9pnaqpirh-xgcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -752,6 +758,7 @@
                 "/nix/store/kv7wr58aiq0ksf0zvi9na0fvkvrkqswx-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],

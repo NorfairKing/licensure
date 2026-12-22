@@ -8,6 +8,7 @@
                 "/nix/store/0m5h8dchnqhbgnp4ix902gm07xcp181y-bash-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later"
             ],
@@ -285,6 +286,7 @@
                 "/nix/store/wv8xbly1biljgbzmi0736mpyi6jnq8qw-brotli-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -336,6 +338,7 @@
                 "/nix/store/6fisij8zzkfcf4rp343hmig32ni9pzd8-curl-bin-late-changes"
             ],
             "form": "both",
+            "kind": "other",
             "licenses": [
                 "curl"
             ],
@@ -401,6 +404,7 @@
                 "/nix/store/bvvmjkdaw8wghc8mglhfm25zmr57fhg5-gcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -593,6 +597,7 @@
                 "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -763,6 +768,7 @@
                 "/nix/store/l99lfn0r9n6nazymzjzq6j6vya50a836-keyutils-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-or-later"
             ],
@@ -852,6 +858,7 @@
                 "/nix/store/ak5s8f5ql6x9h9jvxxq8ay3dn53byba8-krb5-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -945,6 +952,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1018,6 +1026,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1083,6 +1092,7 @@
                 "/nix/store/55h7vw7yj1c1yyfwrs7phnxzzm2dlnaa-libssh2-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1286,6 +1296,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1330,6 +1341,7 @@
                 "/nix/store/plrircr0ghklalp5wrbgmfziyvlhcax4-nghttp2-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1380,6 +1392,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1430,6 +1443,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1483,6 +1497,7 @@
                 "/nix/store/w5cd56mv1vcr9g1s36zgpjylhp1vl4j6-openssl-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1561,6 +1576,7 @@
                 "release"
             ],
             "form": "source",
+            "kind": "other",
             "licenses": [
                 "MPL-2.0"
             ],
@@ -1609,6 +1625,7 @@
                 "/nix/store/kj94g5705vpqz9d671hw01f9pnaqpirh-xgcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1802,6 +1819,7 @@
                 "/nix/store/kv7wr58aiq0ksf0zvi9na0fvkvrkqswx-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],
@@ -1849,6 +1867,7 @@
                 "/nix/store/r22f756gd369a78bwcncvsphwhsr2x3z-zstd-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],

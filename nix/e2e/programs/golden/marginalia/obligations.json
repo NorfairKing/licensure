@@ -11,6 +11,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unlicense"
             ],
@@ -42,6 +43,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -78,6 +80,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -114,6 +117,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -150,6 +154,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -186,6 +191,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -222,6 +228,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -258,6 +265,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -294,6 +302,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -330,6 +339,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -366,6 +376,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -402,6 +413,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -438,6 +450,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -468,6 +481,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -498,6 +512,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -528,6 +543,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -558,6 +574,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -588,6 +605,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -618,6 +636,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -648,6 +667,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -684,6 +704,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -720,6 +741,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -756,6 +778,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -792,6 +815,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -828,6 +852,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -864,6 +889,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1051,6 +1077,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1151,6 +1178,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1201,6 +1229,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1237,6 +1266,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1267,6 +1297,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "AGPL-3.0-or-later"
             ],
@@ -1310,6 +1341,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unlicense"
             ],
@@ -1341,6 +1373,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1371,6 +1404,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1413,6 +1447,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1443,6 +1478,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -1479,6 +1515,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1515,6 +1552,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1551,6 +1589,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1584,6 +1623,7 @@
                 "/nix/store/ayd9g9szajkj1wlip9ggp185c633iilj-rustc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1824,6 +1864,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1860,6 +1901,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1896,6 +1938,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1932,6 +1975,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1968,6 +2012,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2004,6 +2049,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2034,6 +2080,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2064,6 +2111,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2094,6 +2142,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2143,6 +2192,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2179,6 +2229,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2215,6 +2266,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2251,6 +2303,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2287,6 +2340,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2323,6 +2377,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2359,6 +2414,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2395,6 +2451,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2431,6 +2488,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2473,6 +2531,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2509,6 +2568,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -2545,6 +2605,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -2581,6 +2642,7 @@
                 ]
             },
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -2611,6 +2673,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2641,6 +2704,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2671,6 +2735,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2701,6 +2766,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2731,6 +2797,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "Unicode-3.0"
             ],
@@ -2761,6 +2828,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -2794,6 +2862,7 @@
                 "/nix/store/98gvadd4527p0iz20hdbm54711fzxncc-gcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -2967,6 +3036,7 @@
                 "/nix/store/rybi72ldj7iqr4z9x5lhr90j6rkbmjds-glibc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -3140,6 +3210,7 @@
                 "/nix/store/i21xv8h5z33639z58amk1n4qh12jj5ll-openssl-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -3221,6 +3292,7 @@
                 "/nix/store/9008kiy7xq364i5cvgikrq3smxyqqrjz-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],
@@ -3262,6 +3334,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -3335,6 +3408,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -3379,6 +3453,7 @@
                 "/nix/store/8bsbxr35qw958ix5920bzg1y621yx3lw-xgcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -3571,6 +3646,7 @@
                 "/nix/store/6bys7mii1j2nsmi7ysfpk401k7l0d6xp-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],

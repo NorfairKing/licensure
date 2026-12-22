@@ -196,6 +196,7 @@ spec = do
     let part =
           OwedPart
             { owedPartName = "tool",
+              owedPartKind = PartKindHaskell,
               owedPartActs = [],
               owedPartVersion = "1",
               owedPartUse = SectionShipped,
@@ -1277,6 +1278,7 @@ spec = do
         owed name version use licenses obligations =
           OwedPart
             { owedPartName = PartName name,
+              owedPartKind = PartKindHaskell,
               owedPartActs = ["act"],
               owedPartVersion = Version version,
               owedPartUse = use,
@@ -1355,6 +1357,7 @@ spec = do
                 (owed "s" "2" SectionShipped [LicenseNameGPL3Only] [ObligationShown ShownNotice, ObligationSourced SourcedSource]) {owedPartOwedTo = Map.singleton "recipients" gplOwed},
                 OwedPart
                   { owedPartName = "e",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "3",
                     owedPartUse = SectionEmbedded,
@@ -1522,7 +1525,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "compiler" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartOverridden =
+                  { owedPartKind = PartKindOther,
+                    owedPartOverridden =
                       [ Overridden OverriddenWhatVendored (Just "Looked through."),
                         Overridden OverriddenWhatUse (Just "Its runtime is compiled in.")
                       ]
@@ -1586,7 +1590,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "loaded" "1" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource])
-                  { owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                  { owedPartKind = PartKindOther,
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationSourced SourcedSource, ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations, ObligationAttested AttestedBuildScripts])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its lib holds l.")]
@@ -1607,7 +1612,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "shipped" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced SourcedSource])
-                  { owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
+                  { owedPartKind = PartKindOther,
+                    owedPartOwedTo = Map.singleton "recipients" [ObligationShown ShownNotice],
                     owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" gplOwed)],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its lib holds g.")]
@@ -1625,7 +1631,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "declared" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartVendored = [OwedVendored "v" [LicenseNameCC0] [] Map.empty, OwedVendored "w" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                  { owedPartKind = PartKindOther,
+                    owedPartVendored = [OwedVendored "v" [LicenseNameCC0] [] Map.empty, OwedVendored "w" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its third_party holds v and w.")]
                   }
@@ -2007,6 +2014,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "dual",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -2047,6 +2055,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "both",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -2063,6 +2072,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "neither",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -2079,6 +2089,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "object",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -2280,7 +2291,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "loaded" "1" SectionDynamic [LicenseNameMIT] [])
-                  { owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] [] (Map.singleton "recipients" [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
+                  { owedPartKind = PartKindOther,
+                    owedPartVendored = [OwedVendored "l" [LicenseNameLGPL21Only] [] (Map.singleton "recipients" [ObligationOfProgram OfProgramModificationPermitted, ObligationOfProgram OfProgramRuntimeNotices, ObligationOfProgram OfProgramReplaceable, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Its lib holds l.")]
                   },
                 owed "our-library" "1" SectionDynamic [LicenseNameMIT] [ObligationShown ShownNotice],
@@ -2489,12 +2501,16 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "xz" "1" SectionDynamic [LicenseNameISC] [ObligationShown ShownNotice])
-                  { owedPartOverridden =
+                  { owedPartKind = PartKindOther,
+                    owedPartOverridden =
                       [ Overridden OverriddenWhatLicenses (Just "Its library is ISC."),
                         Overridden OverriddenWhatVendored (Just "Looked through.")
                       ]
                   },
-                (owed "xz" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Looked through.")]}
+                (owed "xz" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartKind = PartKindOther,
+                    owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Looked through.")]
+                  }
               ]
           )
 
@@ -2648,8 +2664,7 @@ spec = do
                   { packageSource = Nothing,
                     packageSources = [],
                     packageChanges = [],
-                    packageOutputs = [Output "out" (StorePath "/nix/store/h-more-s-1")],
-                    packageKind = PackageKindNix
+                    packageOutputs = [Output "out" (StorePath "/nix/store/h-more-s-1")]
                   }
               ]
           }
@@ -2766,6 +2781,35 @@ spec = do
               ]
           )
 
+    it "lists a Haskell library and a C library of one name and version as two parts, each of its kind" $
+      runWithEveryPackageStaticAndHaskellOnly
+        emptyManifest
+          { manifestPackages =
+              [ static "zlib",
+                (cLibrary "zlib")
+                  { packageKey = PackageKey "/drv/c-zlib-1",
+                    packageSource = Just (StorePath "/src/c-zlib"),
+                    packageSources = [StoreSource (StorePath "/src/c-zlib") Nothing Nothing],
+                    packageOutputs = [Output "out" (StorePath "/nix/store/h-c-zlib-1")],
+                    packageLinkedIn = LinkageLinkedIn
+                  }
+              ],
+            manifestParts = Map.singleton "zlib" declaredNone
+          }
+        noInputs
+        `shouldBe` Right
+          ( Obligations
+              -- An entry is about every part of its name, whatever its kind.
+              [ (owed "zlib" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Looked through.")]},
+                (owed "zlib" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartKind = PartKindOther,
+                    owedPartSource = Just (StorePath "/src/c-zlib"),
+                    owedPartSources = [StoreSource (StorePath "/src/c-zlib") Nothing Nothing],
+                    owedPartOverridden = [Overridden OverriddenWhatVendored (Just "Looked through.")]
+                  }
+              ]
+          )
+
     it "reports the problems of parts by name and then version" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
@@ -2797,7 +2841,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "scripts" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing Nothing],
+                  { owedPartKind = PartKindOther,
+                    owedPartSources = [StoreSource (StorePath "/nix/store/h-scripts-src") Nothing Nothing],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "We wrote all of it.")]
                   }
@@ -3152,7 +3197,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "c" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
+                  { owedPartKind = PartKindOther,
+                    owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
                     owedPartLaterVersions = [],
                     owedPartOverridden =
                       [ Overridden OverriddenWhatVendored (Just "Its lib holds g."),
@@ -3923,7 +3969,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "lua-src" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartVendored = [OwedVendored "Lua" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
+                  { owedPartKind = PartKindRust,
+                    owedPartVendored = [OwedVendored "Lua" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles Lua in.")]
                   }
               ]
@@ -4131,6 +4178,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4147,6 +4195,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4187,6 +4236,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "libapache",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4203,6 +4253,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4247,6 +4298,7 @@ spec = do
                            ( Obligations
                                [ OwedPart
                                    { owedPartName = "util",
+                                     owedPartKind = PartKindOther,
                                      owedPartActs = ["act"],
                                      owedPartVersion = "1",
                                      owedPartUse = SectionShipped,
@@ -4291,6 +4343,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "docs",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4336,6 +4389,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4352,6 +4406,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4397,6 +4452,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "slib",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4413,6 +4469,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4457,6 +4514,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4567,7 +4625,8 @@ spec = do
                     owedPartOverridden = [Overridden OverriddenWhatCSources Nothing]
                   },
                 (owed "c" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartChanges = [StorePath "/changes/c"],
+                  { owedPartKind = PartKindOther,
+                    owedPartChanges = [StorePath "/changes/c"],
                     owedPartVendored = [OwedVendored "x" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
                     owedPartLaterVersions = [],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds x.")]
@@ -4932,6 +4991,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "s",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -4948,6 +5008,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "d",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionDynamic,
@@ -4964,6 +5025,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "sh",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -4980,6 +5042,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "e",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionEmbedded,
@@ -5020,15 +5083,18 @@ spec = do
         noInputs
         `shouldBe` Left [OweProblemUnlicensed "a"]
 
-    it "reports an extra part of the same name, version and use as a part found, but not of another use" $
+    it "reports an extra part of the same name, kind, version and use as a part found, but not of another use or kind" $
       runWithEveryPackageStaticAndHaskellOnly
         emptyManifest
           { manifestPackages =
-              [ static "a",
-                package "s" "1" [ExpressionLeaf LicenseNameMIT]
+              [ (cLibrary "a") {packageLinkedIn = LinkageLinkedIn},
+                static "h",
+                (package "s" "1" [ExpressionLeaf LicenseNameMIT]) {packageKind = PackageKindNix}
               ],
+            manifestParts = Map.fromList [("a", declaredNone), ("s", declaredNone)],
             manifestExtraParts =
               [ ExtraPart "a" "1" [LicenseNameMIT] SectionStatic,
+                ExtraPart "h" "1" [LicenseNameMIT] SectionStatic,
                 ExtraPart "s" "1" [LicenseNameMIT] SectionShipped,
                 ExtraPart "s" "1" [LicenseNameMIT] SectionEmbedded
               ]
@@ -5036,7 +5102,10 @@ spec = do
         noInputs {oweInputsClosure = [StorePath "/nix/store/h-s-1"]}
         `shouldBe` Left
           [ OweProblemDuplicateName SectionStatic "a" "1",
-            OweProblemDuplicateName SectionShipped "s" "1"
+            OweProblemDuplicateName SectionShipped "s" "1",
+            -- Only the parts found are declared to hold no code of others.
+            OweProblemActsDiffer SectionStatic "a" "1" ("what overrides it" :| []),
+            OweProblemActsDiffer SectionShipped "s" "1" ("what overrides it" :| [])
           ]
 
     it "uses a part as the user's override of its use says, held to the policy for that, saying why" $
@@ -5154,6 +5223,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "e",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -5195,7 +5265,7 @@ spec = do
         [ Map.singleton "visitors" recipients {audienceDelivery = DeliveryService},
           Map.fromList [("recipients", recipients), ("visitors", recipients {audienceDelivery = DeliveryService})]
         ]
-        `shouldBe` [ Right (Obligations [(owed "classless" "1" SectionShipped [LicenseNameMIT] []) {owedPartOwedTo = Map.empty}, (owed "unseen" "1" SectionShipped [LicenseNameMIT] []) {owedPartOwedTo = Map.empty}]),
+        `shouldBe` [ Right (Obligations [(owed "classless" "1" SectionShipped [LicenseNameMIT] []) {owedPartOwedTo = Map.empty}, (owed "unseen" "1" SectionShipped [LicenseNameMIT] []) {owedPartKind = PartKindOther}]),
                      Left [OweProblemUnclassifiedCSources "classless" ["cbits/c.c"], OweProblemVendoredUndeclared "unseen"]
                    ]
 
@@ -5800,7 +5870,7 @@ spec = do
               ]
           }
         noInputs {oweInputsForeignSources = Map.fromList [(StorePath "/src/plain", ForeignSourceFiles [])]}
-        `shouldBe` Right (Obligations [owed "plain" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]])
+        `shouldBe` Right (Obligations [(owed "plain" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartKind = PartKindRust}])
 
     it "compiles in a boot library that what is distributed links against, without any static archive, and asks how a crate that only build scripts depend on is used there" $
       [ alone
@@ -6098,6 +6168,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "ours",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -6146,6 +6217,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "ours",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -6193,7 +6265,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "holder" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
+                  { owedPartKind = PartKindOther,
+                    owedPartOwedTo = Map.singleton "customers" [ObligationShown ShownNotice],
                     owedPartVendored = [OwedVendored "a" [LicenseNameAGPL3Only] [] (Map.singleton "customers" agplShipped)],
                     owedPartLaterVersions = [],
                     owedPartOverridden =
@@ -6203,6 +6276,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "web",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -6296,6 +6370,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "fonts",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -6312,6 +6387,7 @@ spec = do
                   },
                 OwedPart
                   { owedPartName = "known",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -6375,6 +6451,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "e",
+                    owedPartKind = PartKindOther,
                     owedPartActs = ["act"],
                     owedPartVersion = "1",
                     owedPartUse = SectionStatic,
@@ -6390,7 +6467,8 @@ spec = do
                     owedPartOverridden = []
                   },
                 (owed "holder" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartForm = FormSource,
+                  { owedPartKind = PartKindOther,
+                    owedPartForm = FormSource,
                     owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationOfProgram (OfProgramCombinedUnder LicenseNameGPL3Only), ObligationOfProgram OfProgramRuntimeNotices, ObligationAttested AttestedNoFurtherRestrictions, ObligationAttested AttestedNoConflictingObligations])],
                     owedPartLaterVersions = [],
                     owedPartOverridden =
@@ -6424,7 +6502,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "app" "1" SectionStatic [LicenseNameMIT] [])
-                  { owedPartChanges = [StorePath "/changes/app"],
+                  { owedPartKind = PartKindOther,
+                    owedPartChanges = [StorePath "/changes/app"],
                     owedPartVendored =
                       [ OwedVendored "apache" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles]),
                         OwedVendored "gccrt" [LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31] [] (Map.singleton "recipients" [ObligationAttested AttestedEligibleCompilation])
@@ -6442,7 +6521,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "app" "1" SectionStatic [LicenseNameMIT] [])
-                  { owedPartVendored =
+                  { owedPartKind = PartKindOther,
+                    owedPartVendored =
                       [ OwedVendored "apache" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice]),
                         OwedVendored "gccrt" [LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31] [] (Map.singleton "recipients" [ObligationAttested AttestedEligibleCompilation])
                       ],
@@ -6722,6 +6802,7 @@ spec = do
           ( Obligations
               [ OwedPart
                   { owedPartName = "tool",
+                    owedPartKind = PartKindHaskell,
                     owedPartActs = ["one", "other"],
                     owedPartVersion = "1",
                     owedPartUse = SectionShipped,
@@ -7386,7 +7467,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "asset" "1" SectionEmbedded [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartActs = ["release"],
+                  { owedPartKind = PartKindOther,
+                    owedPartActs = ["release"],
                     owedPartForm = FormSource,
                     owedPartSource = Nothing,
                     owedPartSources = []
@@ -7442,7 +7524,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "lib" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartActs = ["release"],
+                  { owedPartKind = PartKindOther,
+                    owedPartActs = ["release"],
                     owedPartVendored = [OwedVendored "v" [LicenseNameOther "LicenseRef-Vendored"] [] (Map.singleton "recipients" [ObligationShown ShownNotice])],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds v.")]
                   }
@@ -7471,8 +7554,11 @@ spec = do
           }
         `shouldBe` Right
           ( Obligations
-              [ owed "crate" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice],
-                (owed "scripted" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartOverridden = [Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]},
+              [ (owed "crate" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartKind = PartKindRust},
+                (owed "scripted" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice])
+                  { owedPartKind = PartKindRust,
+                    owedPartOverridden = [Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]
+                  },
                 owed "tool" "1" SectionShipped [LicenseNameMIT] [ObligationShown ShownNotice]
               ]
           )
@@ -7511,7 +7597,8 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ (owed "c" "1" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice])
-                  { owedPartChanges = [StorePath "/changes/c"],
+                  { owedPartKind = PartKindOther,
+                    owedPartChanges = [StorePath "/changes/c"],
                     owedPartVendored = [OwedVendored "v" [LicenseNameApache2] [] (Map.singleton "recipients" [ObligationShown ShownNotice, ObligationShown ShownChangedFiles])],
                     owedPartOverridden = [Overridden OverriddenWhatVendored (Just "It holds v.")]
                   }
@@ -7550,8 +7637,11 @@ spec = do
         `shouldBe` Right
           ( Obligations
               [ owedChanged "boot",
-                owedChanged "crate",
-                (owedChanged "scripted") {owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]}
+                (owedChanged "crate") {owedPartKind = PartKindRust},
+                (owedChanged "scripted")
+                  { owedPartKind = PartKindRust,
+                    owedPartOverridden = [Overridden OverriddenWhatCSources Nothing, Overridden OverriddenWhatUse (Just "Its build script compiles it in.")]
+                  }
               ]
           )
 
@@ -7640,6 +7730,7 @@ spec = do
               ( Obligations
                   [ OwedPart
                       { owedPartName = "bulma",
+                        owedPartKind = PartKindOther,
                         owedPartActs = ["act"],
                         owedPartVersion = "1.0.4",
                         owedPartUse = SectionServed,

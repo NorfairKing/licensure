@@ -4,6 +4,7 @@
     "served": [],
     "shipped": [
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -12,6 +13,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -20,6 +22,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -28,6 +31,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -36,6 +40,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -44,6 +49,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -52,6 +58,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "Apache-2.0",
                 "BSD-3-Clause"
@@ -61,6 +68,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -140,6 +148,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -495,6 +504,7 @@
                     "timezone/Makefile"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -636,6 +646,7 @@
             ]
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -644,6 +655,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -652,6 +664,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -660,6 +673,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -696,6 +710,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -717,6 +732,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -725,6 +741,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -733,6 +750,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -749,6 +767,7 @@
             ]
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -757,6 +776,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -838,6 +858,7 @@
                     "src/etc/rust-lldb"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -956,6 +977,7 @@
             ]
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -964,6 +986,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -972,6 +995,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -980,6 +1004,7 @@
             "vendored": []
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1059,6 +1084,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1190,6 +1216,7 @@
             ]
         },
         {
+            "kind": "rust",
             "licenses": [
                 "MIT"
             ],
@@ -1200,6 +1227,7 @@
     ],
     "static": [
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],

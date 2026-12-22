@@ -8,6 +8,7 @@
           "nscd/nscd.h"
         ]
       },
+      "kind": "other",
       "licenses": [
         "LGPL-2.1-or-later"
       ],
@@ -47,6 +48,7 @@
   ],
   "embedded": [
     {
+      "kind": "other",
       "licenses": [
         "MIT"
       ],
@@ -57,6 +59,7 @@
   ],
   "served": [
     {
+      "kind": "other",
       "licenses": [
         "MIT"
       ],
@@ -70,6 +73,7 @@
       "changes": {
         "date": "2026-11-30"
       },
+      "kind": "other",
       "licenses": [
         "GPL-3.0-or-later"
       ],
@@ -118,6 +122,7 @@
         "date": "2026-11-30",
         "diff": "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n"
       },
+      "kind": "other",
       "licenses": [
         "Artistic-2.0"
       ],
@@ -142,6 +147,7 @@
         "date": "2026-11-30",
         "summary": "Applied no-ldconfig.patch."
       },
+      "kind": "other",
       "licenses": [
         "Python-2.0"
       ],
@@ -171,6 +177,7 @@
       "vendored": []
     },
     {
+      "kind": "other",
       "licenses": [
         "Zlib"
       ],
@@ -179,6 +186,7 @@
       "vendored": []
     },
     {
+      "kind": "other",
       "licenses": [
         "Zlib"
       ],
@@ -189,6 +197,7 @@
   ],
   "static": [
     {
+      "kind": "haskell",
       "licenses": [
         "BSD-3-Clause"
       ],
@@ -197,6 +206,7 @@
       "vendored": []
     },
     {
+      "kind": "haskell",
       "licenses": [
         "MPL-2.0"
       ],
@@ -219,6 +229,7 @@
       "vendored": []
     },
     {
+      "kind": "haskell",
       "licenses": [
         "MPL-2.0"
       ],
@@ -239,6 +250,7 @@
       "vendored": []
     },
     {
+      "kind": "haskell",
       "licenses": [
         "MIT"
       ],

@@ -274,6 +274,10 @@
   # An act that runs a service gives those it is for copies of what it serves
   # them, but not of what is embedded.
   # A store path named for one, by its name and version, is taken to be it.
+  # licenses.json lists each as of the kind other, because nothing says which
+  # ecosystem it is from, while it tells Haskell packages and Rust crates
+  # apart from the rest, so that parts of one name from different ecosystems
+  # are not mistaken for each other.
   # pkgs.licensure.lib.npmPart writes the entry of one that is a package of
   # npm, as nix/lib.nix documents.
 , extraParts ? { }

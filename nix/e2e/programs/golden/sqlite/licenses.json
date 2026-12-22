@@ -228,6 +228,7 @@
                     "timezone/Makefile"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -369,6 +370,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -405,6 +407,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -497,6 +500,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -701,6 +705,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],

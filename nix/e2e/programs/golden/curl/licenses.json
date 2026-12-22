@@ -7,6 +7,7 @@
             "changes": {
                 "date": "2026-12-08"
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later"
             ],
@@ -257,6 +258,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -265,6 +267,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "curl"
             ],
@@ -359,6 +362,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -714,6 +718,7 @@
                     "timezone/Makefile"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -863,6 +868,7 @@
                     "request-key.c"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-or-later"
             ],
@@ -929,6 +935,7 @@
         },
         {
             "changes": {},
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -966,6 +973,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1002,6 +1010,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1037,6 +1046,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1079,6 +1089,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1100,6 +1111,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1116,6 +1128,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1132,6 +1145,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1156,6 +1170,7 @@
                     "include/internal/common.h"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1172,6 +1187,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MPL-2.0"
             ],
@@ -1258,6 +1274,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1389,6 +1406,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],

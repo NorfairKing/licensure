@@ -123,13 +123,13 @@ fulfil obligations fulfilments inputs =
         Right found -> fulfilPart inputs (fulfilmentsModificationDate fulfilments) (inOwnEntries (ownEntriesOf fulfilments part)) found part
       results = [(part, resultOf part) | part <- owing]
       problems = concat [partProblems | (_, Left partProblems) <- results] ++ staleFulfilmentProblems obligations fulfilments
-      -- By name and then version, and once where versions of a part are
-      -- listed alike, because a licenses page shows no versions, so it could
-      -- not tell those apart.
+      -- By name, then kind and then version, and once where versions of a part
+      -- are listed alike, because a licenses page shows no versions, so it
+      -- could not tell those apart.
       inSection :: Section -> [Part]
       inSection section =
         nubOrdOn encodeJSONViaCodec . map snd . sortOn fst $
-          [((owedPartName owed, owedPartVersion owed), part) | (owed, Right part) <- results, owedPartUse owed == section]
+          [((owedPartName owed, owedPartKind owed, owedPartVersion owed), part) | (owed, Right part) <- results, owedPartUse owed == section]
    in case problems of
         [] ->
           Right
@@ -289,6 +289,7 @@ fulfilPart inputs date attribute (fulfilment, user) part =
           Right
             Part
               { partName = name,
+                partKind = owedPartKind part,
                 partLicenses = owedPartLicenses part,
                 partText = text,
                 partVendored = vendored,

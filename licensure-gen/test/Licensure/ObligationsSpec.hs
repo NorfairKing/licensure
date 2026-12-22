@@ -59,6 +59,7 @@ spec = do
           Obligations
             [ OwedPart
                 { owedPartName = "hashable",
+                  owedPartKind = PartKindHaskell,
                   owedPartActs = ["cache", "release"],
                   owedPartVersion = "1.5",
                   owedPartUse = SectionStatic,
@@ -75,6 +76,7 @@ spec = do
                 },
               OwedPart
                 { owedPartName = "glibc",
+                  owedPartKind = PartKindOther,
                   owedPartActs = ["release"],
                   owedPartVersion = "2.42",
                   owedPartUse = SectionDynamic,
@@ -91,6 +93,7 @@ spec = do
                 },
               OwedPart
                 { owedPartName = "memchr",
+                  owedPartKind = PartKindRust,
                   owedPartActs = [],
                   owedPartVersion = "2.8.1",
                   owedPartUse = SectionStatic,

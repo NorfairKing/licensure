@@ -1,1 +1,1 @@
-{"static": [], "dynamic": [], "shipped": [{"name": "a", "licenses": ["GPL-3.0-only"], "vendored": [], "sources": [{"name": "a-1.tar.gz", "origin": {"ftp": "ftp://example.org/a-1.tar.gz"}}]}], "embedded": [], "served": []}
+{"static": [], "dynamic": [], "shipped": [{"name": "a", "kind": "other", "licenses": ["GPL-3.0-only"], "vendored": [], "sources": [{"name": "a-1.tar.gz", "origin": {"ftp": "ftp://example.org/a-1.tar.gz"}}]}], "embedded": [], "served": []}

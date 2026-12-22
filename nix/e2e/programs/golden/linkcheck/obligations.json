@@ -5,6 +5,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -36,6 +37,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -67,6 +69,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -98,6 +101,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -129,6 +133,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -160,6 +165,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -186,6 +192,7 @@
                 "/nix/store/hgympm3v73nwl1vc3cs3q9vwczai0y06-assoc-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -217,6 +224,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -251,6 +259,7 @@
                 "/nix/store/3fw9xammjfsnfkyssrqwjq0inn1b0wbm-attoparsec-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -282,6 +291,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -313,6 +323,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -340,6 +351,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -367,6 +379,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -394,6 +407,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -424,6 +438,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/base"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -447,6 +462,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -481,6 +497,7 @@
                 "/nix/store/1sr5r15fgbk5nka9ki0ycgx76iv7kn5q-base16-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -515,6 +532,7 @@
                 "/nix/store/5xlav88ny29d295ihg3sxc2423jhrq9b-base16-bytestring-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -549,6 +567,7 @@
                 "/nix/store/awxhcgbfrcqb8wlkdnpm711c3cnvjg8g-base64-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -583,6 +602,7 @@
                 "/nix/store/9k689kgggyv4zw2mgf51i24srjiix5xd-base64-bytestring-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -617,6 +637,7 @@
                 "/nix/store/vy1brqrgzm30ssf9h58jlnxi97i737jw-bifunctors-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -648,6 +669,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -671,6 +693,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -707,6 +730,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -738,6 +762,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -769,6 +794,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -797,6 +823,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -831,6 +858,7 @@
                 "/nix/store/3wj2x9l0xahs0dm354pvixwc4crd8ag0-cborg-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -891,6 +919,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -922,6 +951,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -953,6 +983,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -984,6 +1015,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1023,6 +1055,7 @@
                 "/nix/store/2b31biyp52d6m65pbskj243976d3aa5l-conduit-extra-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1054,6 +1087,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1082,6 +1116,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1113,6 +1148,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1147,6 +1183,7 @@
                 "/nix/store/m19arscv5him5gn5q6k8gzl9b00ysd1g-cryptohash-md5-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1183,6 +1220,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1320,6 +1358,7 @@
                 "/nix/store/v3qinmc0h4ji2cg5040gigxhykqc9rqr-crypton-asn1-encoding-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1354,6 +1393,7 @@
                 "/nix/store/xkd3qz426lsaw22jb23ras1jll27bzij-crypton-asn1-parse-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1388,6 +1428,7 @@
                 "/nix/store/qdip6aa44n1hgjrl9zqcw9pd5zn7kjqi-crypton-asn1-types-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1422,6 +1463,7 @@
                 "/nix/store/rpa8gq7kh9akl00p7a9hsa6lb73pwna9-crypton-connection-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1456,6 +1498,7 @@
                 "/nix/store/vv98qd1r4jhydph5618rib6v17qhv292-crypton-pem-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1490,6 +1533,7 @@
                 "/nix/store/anz61h9lgpqmv89vkgjd8aali1lwyf36-crypton-socks-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1521,6 +1565,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1552,6 +1597,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1586,6 +1632,7 @@
                 "/nix/store/3w9jr928ng6ck1a2ybbv8nal2gvm3id1-crypton-x509-system-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1620,6 +1667,7 @@
                 "/nix/store/1vd9hnhv00n4gh1wy2lslbxsfciwvnz0-crypton-x509-validation-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1651,6 +1699,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1682,6 +1731,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1716,6 +1766,7 @@
                 "/nix/store/lmv68znwcjabvbmqzk59via7hrpqfbhd-data-fix-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1747,6 +1798,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1770,6 +1822,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1804,6 +1857,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/directory"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1832,6 +1886,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1866,6 +1921,7 @@
                 "/nix/store/4n44aci00pdwzk98k86sz03j07kmka90-dlist-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1897,6 +1953,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1931,6 +1988,7 @@
                 "/nix/store/72jhzkgpx2v4q1wiagbpwf9aj8zlndlx-ech-config-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1962,6 +2020,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1985,6 +2044,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2016,6 +2076,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2039,6 +2100,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2062,6 +2124,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2096,6 +2159,7 @@
                 "/nix/store/s2kc26gd48sj0dqv6xmcxfg5v75yhiv3-foldl-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2130,6 +2194,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/ghc-bignum"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2158,6 +2223,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2184,6 +2250,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/ghc-internal"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2220,6 +2287,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2251,6 +2319,7 @@
                 "/nix/store/44xsq7lw2wm4sd0lgx6mb02ax8hsp90i-half-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2287,6 +2356,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2336,6 +2406,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2367,6 +2438,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2398,6 +2470,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2429,6 +2502,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2460,6 +2534,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2491,6 +2566,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2525,6 +2601,7 @@
                 "/nix/store/rmilzgw486xxj3mhyi35qi6www60bbck-integer-conversion-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2556,6 +2633,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2579,6 +2657,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2610,6 +2689,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2641,6 +2721,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2677,6 +2758,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2728,6 +2810,7 @@
                 "/nix/store/ddybavvslrac66gx6frxvb3g2ca9yyzp-lifted-base-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2775,6 +2858,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2806,6 +2890,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2840,6 +2925,7 @@
                 "/nix/store/qzf8s6dcmq4rcn771sf6vb2fyjy20804-lrucache-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2871,6 +2957,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2902,6 +2989,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2936,6 +3024,7 @@
                 "/nix/store/f6b1z6palyg2akj7lfkkipa2009yzhx0-mmorph-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2967,6 +3056,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2998,6 +3088,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3029,6 +3120,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "publicDomain"
             ],
@@ -3055,6 +3147,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3086,6 +3179,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3109,6 +3203,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3145,6 +3240,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3179,6 +3275,7 @@
                 "/nix/store/lhj51hnc1bxxcczv5lddx16m2h866zl4-network-uri-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3210,6 +3307,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "LGPL-3.0-only"
             ],
@@ -3244,6 +3342,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3267,6 +3366,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -3293,6 +3393,7 @@
                 "/nix/store/0f31cpsviswr91lz757ldjw1xm1nzjka-path-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3327,6 +3428,7 @@
                 "/nix/store/2jkzsd7f6hmhzyggxbcqv0l5z0v7w6z1-path-io-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3358,6 +3460,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3384,6 +3487,7 @@
                 "/nix/store/iwinmy0m94pjizm16123kamf57zngn61-primitive-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3420,6 +3524,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3451,6 +3556,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3485,6 +3591,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/process"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3513,6 +3620,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3544,6 +3652,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3575,6 +3684,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3606,6 +3716,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3637,6 +3748,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3671,6 +3783,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/rts"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3723,6 +3836,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3750,6 +3864,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3777,6 +3892,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3807,6 +3923,7 @@
                 "/nix/store/9nmh8kadf34hbr466kkgj21ddnxmmfqy-safe-exceptions-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3838,6 +3955,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3872,6 +3990,7 @@
                 "/nix/store/3zgvkwn0r6rx52imvlqnck1l0j3y3ygv-selective-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -3903,6 +4022,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -3937,6 +4057,7 @@
                 "/nix/store/8in86j1qwq56fr271113m1psivl61hsl-semigroupoids-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -3971,6 +4092,7 @@
                 "/nix/store/xcwilqmk1k1m5avbyr34l2bdwg0gpwvb-serialise-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4002,6 +4124,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4033,6 +4156,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4072,6 +4196,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/stm"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4095,6 +4220,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4126,6 +4252,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -4157,6 +4284,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -4188,6 +4316,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -4241,6 +4370,7 @@
                 "/nix/store/h15hwxx19viaxylmi19ad5mlyd0bamkn-strict-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4275,6 +4405,7 @@
                 "/nix/store/bfdqgdqpy9xzsiz9gyych8zz5sw68bqc-tagged-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4306,6 +4437,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4337,6 +4469,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4360,6 +4493,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4394,6 +4528,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/terminfo"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4420,6 +4555,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/text"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -4462,6 +4598,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4493,6 +4630,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4529,6 +4667,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "ISC"
             ],
@@ -4560,6 +4699,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4594,6 +4734,7 @@
                 "/nix/store/08w29li1xbp3f8zf7xj8x9n3v6rfdbbb-these-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4628,6 +4769,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/time"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -4659,6 +4801,7 @@
                 "/nix/store/38rfj2h2x3srvai1dc8kh86v0ndkfq44-time-compat-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4693,6 +4836,7 @@
                 "/nix/store/d78y32zdh348kkvj82ggmgrzddy93vsc-time-hourglass-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4730,6 +4874,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4761,6 +4906,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4784,6 +4930,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4815,6 +4962,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4846,6 +4994,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -4880,6 +5029,7 @@
                 "/nix/store/6zjsah42djqhm1jhgl0hnad7wa18vay6-ghc-9.12.4.20261102-boot/changes/unix"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4909,6 +5059,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -4958,6 +5109,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5029,6 +5181,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5068,6 +5221,7 @@
                 "/nix/store/gzgl195y0b83qpki6c9jm0anf2jf504g-unliftio-core-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5102,6 +5256,7 @@
                 "/nix/store/pl7r2mvvrqb6wkqj1swnr2yrr9xlkmc4-unordered-containers-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5133,6 +5288,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5164,6 +5320,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5195,6 +5352,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5226,6 +5384,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5257,6 +5416,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5288,6 +5448,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5319,6 +5480,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5350,6 +5512,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5381,6 +5544,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -5415,6 +5579,7 @@
                 "/nix/store/2p6sw62llic2x8mf7h1gxv89xzbqmwfc-vector-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5454,6 +5619,7 @@
                 "/nix/store/iir6dr09i3yzh8m51wbrfayrk05zma5p-vector-algorithms-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5493,6 +5659,7 @@
                 "/nix/store/f9b69ckai2hvmxqvzcr83d0lyzxz2nv8-vector-stream-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5527,6 +5694,7 @@
                 "/nix/store/vy7c30qqdk295r09i85hz2dx5vbmr5kf-witherable-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5561,6 +5729,7 @@
                 "/nix/store/72srhzhqwycp0yfj23n12p56sii0c9fz-yaml-changes"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5592,6 +5761,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -5635,6 +5805,7 @@
                 "/nix/store/869gv9f6v790lhzd20rqv6x5aj4zrp7w-bzip2-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "bzip2-1.0.6"
             ],
@@ -5693,6 +5864,7 @@
                 "/nix/store/w1flgycgs7gdgszynv9flrcxhb4s5j4j-elfutils-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -5834,6 +6006,7 @@
                 "/nix/store/l5i8gyp437lzbjiyvmlc7zcrcadn5hry-glibc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -6004,6 +6177,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -6063,6 +6237,7 @@
                 "/nix/store/il26cr3d43lz2kq382wlsvxsi131mhyz-libffi-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -6120,6 +6295,7 @@
                 "/nix/store/8was9gklc8i7zqxxdgw6bzxq54nprmp6-ncurses-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -6161,6 +6337,7 @@
                 "/nix/store/gr6m2f498wiwmb3xrj3fzqnpa6kmplp5-numactl-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-only"
             ],
@@ -6225,6 +6402,7 @@
                 "/nix/store/n2860fxxd14bkbq0kmqp6vc7qy03l0pk-xz-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "0BSD"
             ],
@@ -6264,6 +6442,7 @@
                 "/nix/store/7i1pq9jf82162jqblgm8ii56s871h93b-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],
@@ -6311,6 +6490,7 @@
                 "/nix/store/7zghn7cah6jb6afjrd63vxhjf0iyrpvb-zstd-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -6385,6 +6565,7 @@
                 "/nix/store/mckrwklz9r4i8fbz9prz5bm4rgz1arqj-brotli-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -6435,6 +6616,7 @@
                 "/nix/store/9hrqi5kl2n1nzvm3zbcl8f6716yyz4y3-curl-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "curl"
             ],
@@ -6500,6 +6682,7 @@
                 "/nix/store/mn09whlpxdwhwpadiyb5afx161zl44z7-gcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -6692,6 +6875,7 @@
                 "/nix/store/jilyrnvvq047dc0vwlxlwrlbg54yx796-json-c-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -6750,6 +6934,7 @@
                 "/nix/store/mdnkp3nwb994nna68f1wbqkxvksj80zr-keyutils-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-or-later"
             ],
@@ -6839,6 +7024,7 @@
                 "/nix/store/cwyh73pjdnn7g08r9v3iwlysz2hi1hn0-krb5-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -6923,6 +7109,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -6996,6 +7183,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -7061,6 +7249,7 @@
                 "/nix/store/fzg14yb7jxp0l286l7jjv8gc3glmr8ds-libssh2-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -7264,6 +7453,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -7305,6 +7495,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -7335,6 +7526,7 @@
                 "/nix/store/a29d6w4i76f788p509cz8x64dbf7aycv-nghttp2-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -7385,6 +7577,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -7435,6 +7628,7 @@
                 "release"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -7488,6 +7682,7 @@
                 "/nix/store/bpg9373239410cwkm69y467ngp75ds10-openssl-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -7566,6 +7761,7 @@
                 "release"
             ],
             "form": "source",
+            "kind": "other",
             "licenses": [
                 "MPL-2.0"
             ],
@@ -7614,6 +7810,7 @@
                 "/nix/store/i0xs7qgayz2xj3nppz65zlmlhihva20y-sqlite-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "publicDomain"
             ],
@@ -7664,6 +7861,7 @@
                 "/nix/store/5zj5ljk9qkbcl88f4m6vmqspzrknbqbh-xgcc-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -7856,6 +8054,7 @@
                 "/nix/store/q7n7gclkfq6lxg5jnasc3wlhjvahzxw0-zlib-changes"
             ],
             "form": "object",
+            "kind": "other",
             "licenses": [
                 "Zlib"
             ],

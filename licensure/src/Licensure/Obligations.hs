@@ -50,6 +50,7 @@ obligationsCodec =
 
 data OwedPart = OwedPart
   { owedPartName :: !PartName,
+    owedPartKind :: !PartKind,
     owedPartVersion :: !Version,
     owedPartUse :: !Section,
     -- | In which form it is in what is distributed, which some clauses of
@@ -101,6 +102,7 @@ owedPartCodec =
   object "OwedPart" $
     OwedPart
       <$> requiredField "name" "Name" .= owedPartName
+      <*> requiredField "kind" "What kind of code it is" .= owedPartKind
       <*> requiredField "version" "Version" .= owedPartVersion
       <*> requiredField "use" "How it ends up in what is distributed" .= owedPartUse
       <*> requiredField "form" "In which form it is in what is distributed: source, object or both" .= owedPartForm

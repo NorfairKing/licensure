@@ -1,6 +1,7 @@
 {
     "dynamic": [
         {
+            "kind": "other",
             "licenses": [
                 "bzip2-1.0.6"
             ],
@@ -268,6 +269,7 @@
                     "tests/test-wrapper.sh"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -556,6 +558,7 @@
                     "timezone/Makefile"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.0-or-later"
             ],
@@ -697,6 +700,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -726,6 +730,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -756,6 +761,7 @@
                     "test/shmtest"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-only"
             ],
@@ -793,6 +799,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -816,6 +823,7 @@
             "changes": {
                 "date": "2026-12-03"
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later"
             ],
@@ -1066,6 +1074,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1074,6 +1083,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "curl"
             ],
@@ -1168,6 +1178,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1299,6 +1310,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1322,6 +1334,7 @@
                     "request-key.c"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "LGPL-2.1-or-later"
             ],
@@ -1388,6 +1401,7 @@
         },
         {
             "changes": {},
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1425,6 +1439,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1461,6 +1476,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1496,6 +1512,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1538,6 +1555,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "LGPL-3.0-or-later"
             ],
@@ -1559,6 +1577,7 @@
             "vendored": []
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1575,6 +1594,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1591,6 +1611,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MIT"
             ],
@@ -1615,6 +1636,7 @@
                     "include/internal/common.h"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "Apache-2.0"
             ],
@@ -1631,6 +1653,7 @@
             ]
         },
         {
+            "kind": "other",
             "licenses": [
                 "MPL-2.0"
             ],
@@ -1717,6 +1740,7 @@
                     "zlib/configure"
                 ]
             },
+            "kind": "other",
             "licenses": [
                 "GPL-3.0-or-later WITH GCC-exception-3.1"
             ],
@@ -1850,6 +1874,7 @@
     ],
     "static": [
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1858,6 +1883,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1866,6 +1892,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1874,6 +1901,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1882,6 +1910,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1890,6 +1919,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1898,6 +1928,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1906,6 +1937,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1914,6 +1946,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1922,6 +1955,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1930,6 +1964,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1938,6 +1973,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1946,6 +1982,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1954,6 +1991,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1962,6 +2000,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -1970,6 +2009,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1978,6 +2018,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1986,6 +2027,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -1994,6 +2036,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2002,6 +2045,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2010,6 +2054,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2018,6 +2063,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2026,6 +2072,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2034,6 +2081,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2042,6 +2090,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2050,6 +2099,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2058,6 +2108,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2066,6 +2117,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2074,6 +2126,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2082,6 +2135,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2090,6 +2144,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2098,6 +2153,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2106,6 +2162,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2114,6 +2171,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2122,6 +2180,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2130,6 +2189,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2145,6 +2205,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2153,6 +2214,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2169,6 +2231,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2177,6 +2240,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2185,6 +2249,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2193,6 +2258,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2201,6 +2267,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2209,6 +2276,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2224,6 +2292,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2232,6 +2301,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2240,6 +2310,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2248,6 +2319,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2256,6 +2328,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2264,6 +2337,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2272,6 +2346,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2280,6 +2355,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2288,6 +2364,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2296,6 +2373,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2304,6 +2382,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2312,6 +2391,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2320,6 +2400,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2328,6 +2409,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2336,6 +2418,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2344,6 +2427,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2352,6 +2436,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2375,6 +2460,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2383,6 +2469,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2391,6 +2478,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2399,6 +2487,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2407,6 +2496,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2415,6 +2505,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2423,6 +2514,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2431,6 +2523,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2439,6 +2532,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2447,6 +2541,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2455,6 +2550,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2463,6 +2559,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2471,6 +2568,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2488,6 +2586,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2496,6 +2595,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2504,6 +2604,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "ISC"
             ],
@@ -2512,6 +2613,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2520,6 +2622,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2528,6 +2631,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-2-Clause"
             ],
@@ -2536,6 +2640,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2544,6 +2649,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2552,6 +2658,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2560,6 +2667,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2568,6 +2676,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2576,6 +2685,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2592,6 +2702,7 @@
             ]
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2600,6 +2711,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2608,6 +2720,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2616,6 +2729,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2624,6 +2738,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2632,6 +2747,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2640,6 +2756,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2648,6 +2765,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2656,6 +2774,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2664,6 +2783,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2672,6 +2792,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2680,6 +2801,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2688,6 +2810,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "MIT"
             ],
@@ -2696,6 +2819,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2704,6 +2828,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2712,6 +2837,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2720,6 +2846,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],
@@ -2728,6 +2855,7 @@
             "vendored": []
         },
         {
+            "kind": "haskell",
             "licenses": [
                 "BSD-3-Clause"
             ],

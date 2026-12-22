@@ -74,6 +74,7 @@ spec = do
             unlines
               ( map line [UseStatic, UseDynamic, UseShipped, UseNone]
                   ++ map line [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBuildCrate, PackageKindBoot]
+                  ++ map line [PartKindHaskell, PartKindRust, PartKindOther]
                   ++ map line [FormObject, FormSource, FormBoth]
                   ++ map line [AsksNotice, AsksNothing]
                   ++ map (lineVia linkageCodec) [LinkageLinkedIn, LinkageNone]
@@ -92,6 +93,11 @@ spec = do
           [ ExpressionAnd (ExpressionLeaf LicenseNameGPL2OrLater) (ExpressionLeaf LicenseNameBSD3Clause :| []),
             ExpressionLeaf LicenseNameMIT
           ]
+
+  describe "packagePartKind" $
+    it "takes Haskell packages and boot libraries to be Haskell, crates to be Rust, and the rest to be of another kind" $
+      map packagePartKind [PackageKindNix, PackageKindHaskell, PackageKindCrate, PackageKindBuildCrate, PackageKindBoot]
+        `shouldBe` [PartKindOther, PartKindHaskell, PartKindRust, PartKindRust, PartKindHaskell]
 
   describe "ObligationsOverride" $ do
     -- Such as one that says an obligation is owed, as true, because it is read

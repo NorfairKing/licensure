@@ -14,6 +14,7 @@ module Licensure
     renderSection,
     parseSection,
     Part (..),
+    PartKind (..),
     Changes (..),
     ChangesDate (..),
     VendoredPart (..),
@@ -31,6 +32,7 @@ import Autodocodec
 import Control.Exception (IOException, displayException, try)
 import qualified Data.ByteString as SB
 import qualified Data.ByteString.Lazy as LB
+import Data.List.NonEmpty (NonEmpty (..))
 import Data.Text (Text)
 import qualified Data.Text as Text
 import Data.Time.Calendar (Day, toGregorian)
@@ -45,10 +47,11 @@ import Licensure.Name
 import Licensure.Source
 import Path
 
--- | The parts of each section, sorted by name.
--- A name can be in a section more than once, such as for two versions of one
--- library that different programs load, which a licenses page tells apart by
--- their licenses and sources, as it shows no versions.
+-- | The parts of each section, sorted by name and then kind.
+-- A name can be in a section more than once: for parts of different kinds
+-- that share it, such as a Haskell library and a C library, and for two
+-- versions of one library that different programs load, which a licenses page
+-- tells apart by their licenses and sources, as it shows no versions.
 data Licenses = Licenses
   { licensesStatic :: ![Part],
     licensesDynamic :: ![Part],
@@ -132,6 +135,7 @@ parseSection = \case
 
 data Part = Part
   { partName :: !PartName,
+    partKind :: !PartKind,
     partLicenses :: ![LicenseName],
     -- | Its notice: the license files of its source, or a text a fulfilment
     -- gives for it.
@@ -161,11 +165,42 @@ partCodec =
   object "Part" $
     Part
       <$> requiredField "name" "Name" .= partName
+      <*> requiredField "kind" "What kind of code it is" .= partKind
       <*> requiredField "licenses" "The licenses it is used under" .= partLicenses
       <*> optionalFieldOrNull "text" "Its license files" .= partText
       <*> requiredField "vendored" "The code of other projects it compiles in" .= partVendored
       <*> optionalFieldWithOmittedDefault "sources" [] "Where its source and patches can be fetched from" .= partSources
       <*> optionalField "changes" "What its licenses ask of the changes made to it, where it was modified" .= partChanges
+
+-- | What kind of code a part is, which tells apart parts of one name from
+-- different ecosystems, such as the Haskell library zlib and the C library
+-- zlib.
+data PartKind
+  = -- | A Haskell package, such as a library of Hackage or one that comes
+    -- with GHC.
+    PartKindHaskell
+  | -- | A Rust crate.
+    PartKindRust
+  | -- | Anything else, such as a C library, a program or a web asset.
+    PartKindOther
+  deriving (Show, Eq, Ord, Generic)
+
+instance Validity PartKind
+
+instance HasCodec PartKind where
+  codec = partKindCodec
+
+-- [check:ref LicensesFormat]
+-- [check:ref GoldenEnumCodecs]
+{-# ANN partKindCodec ("DisableMutations" :: String) #-}
+partKindCodec :: JSONCodec PartKind
+partKindCodec =
+  stringConstCodec
+    ( (PartKindHaskell, "haskell")
+        :| [ (PartKindRust, "rust"),
+             (PartKindOther, "other")
+           ]
+    )
 
 -- | What the licenses of a part ask about the changes made to it before it
 -- was built.

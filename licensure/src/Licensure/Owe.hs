@@ -416,10 +416,10 @@ entryField = \case
 -- differently, which one entry of a licenses page could not show.
 mergeParts :: [(ActName, OwedPart)] -> ([OweProblem], [OwedPart])
 mergeParts named =
-  let groups :: Map (Section, PartName, Version) (NonEmpty (ActName, OwedPart))
-      groups = Map.fromListWith (<>) [((owedPartUse part, owedPartName part, owedPartVersion part), (act, part) :| []) | (act, part) <- named]
-      mergeGroup :: ((Section, PartName, Version), NonEmpty (ActName, OwedPart)) -> Either OweProblem OwedPart
-      mergeGroup ((use, name, version), group) =
+  let groups :: Map (Section, PartName, PartKind, Version) (NonEmpty (ActName, OwedPart))
+      groups = Map.fromListWith (<>) [((owedPartUse part, owedPartName part, owedPartKind part, owedPartVersion part), (act, part) :| []) | (act, part) <- named]
+      mergeGroup :: ((Section, PartName, PartKind, Version), NonEmpty (ActName, OwedPart)) -> Either OweProblem OwedPart
+      mergeGroup ((use, name, _, version), group) =
         let differing = [aspect | (aspect, differ) <- partAspects, or [differ part other | (_, part) <- NE.toList group, (_, other) <- NE.toList group]]
          in case differing of
               [] ->
@@ -532,8 +532,8 @@ owedInAct handsOn manifest own inputs =
       -- with is no part of what an act hands on.
       fetchedOnly :: (Package, Either OweProblem Use) -> Bool
       fetchedOnly (package, decision) = decision == Right UseShipped && conveyanceOf package == ConveyanceFetched
-      -- Packages of the same name and version, used the same way, are one
-      -- part, because one of them may only copy the other's outputs.
+      -- Packages of the same name, kind and version, used the same way, are
+      -- one part, because one of them may only copy the other's outputs.
       grouped :: [(Use, NonEmpty Package)]
       grouped =
         [ (use, members)
@@ -543,7 +543,7 @@ owedInAct handsOn manifest own inputs =
                 -- Map.fromListWith passes the later value first, so flipping
                 -- keeps packages in the order they were found.
                 (flip (<>))
-                [((nameAndVersion package, use), package :| []) | (package, Right use) <- filter (not . fetchedOnly) decided]
+                [((partIdentity package, use), package :| []) | (package, Right use) <- filter (not . fetchedOnly) decided]
         ]
       resultsUnder :: Map LicenseName LicenseName -> [(Said, WithUnneeded (Either Refused (Maybe Listed)))]
       resultsUnder versions =
@@ -557,8 +557,8 @@ owedInAct handsOn manifest own inputs =
       heldGrouped :: [NonEmpty Package]
       heldGrouped =
         [ members
-        | key <- nubOrd (map nameAndVersion heldUsed),
-          Just members <- [NE.nonEmpty [package | package <- heldUsed, nameAndVersion package == key]]
+        | key <- nubOrd (map partIdentity heldUsed),
+          Just members <- [NE.nonEmpty [package | package <- heldUsed, partIdentity package == key]]
         ]
       extraPartsUnder :: Map LicenseName LicenseName -> [Listed]
       extraPartsUnder versions =
@@ -756,17 +756,17 @@ closureOutputs :: Set StorePath -> Package -> [Text]
 closureOutputs inClosure package = [outputName output | output <- packageOutputs package, Set.member (outputPath output) inClosure]
 
 -- | The names of the outputs in the runtime closure of the part a package
--- makes: those of every package of its name and version found used the same
--- way, given how each is found used, because one of them may hold outputs
--- the others do not.
--- A package of that name and version found used another way, such as the
--- programs of another build of a library that is only loaded, is another
+-- makes: those of every package of its name, kind and version found used the
+-- same way, given how each is found used, because one of them may hold
+-- outputs the others do not.
+-- A package of that name, kind and version found used another way, such as
+-- the programs of another build of a library that is only loaded, is another
 -- part, whose outputs say nothing of this one.
 partClosureOutputs :: Set StorePath -> (Package -> Derived) -> [Package] -> Package -> [Text]
 partClosureOutputs inClosure foundUse packages package =
   concatMap
     (closureOutputs inClosure)
-    (filter (\other -> nameAndVersion other == nameAndVersion package && foundUse other == foundUse package) packages)
+    (filter (\other -> partIdentity other == partIdentity package && foundUse other == foundUse package) packages)
 
 -- | What is said of one version of a part, with these of its outputs in the
 -- runtime closure.
@@ -976,12 +976,12 @@ data SharedLibraries
 --   may only run while compiling;
 -- * and otherwise not used at all.
 --
--- By name and version, because one package may only copy the outputs of
--- another, and so be loaded where the other is.
+-- By name, kind and version, because one package may only copy the outputs
+-- of another, and so be loaded where the other is.
 derivedUse :: Set StorePath -> Set StorePath -> Set StorePath -> Set StorePath -> [Package] -> Package -> Derived
 derivedUse inClosure linked shared static packages package =
-  let holding :: Set StorePath -> Set (PartName, Version)
-      holding paths = Set.fromList [nameAndVersion other | other <- packages, any ((`Set.member` paths) . outputPath) (packageOutputs other)]
+  let holding :: Set StorePath -> Set (PartName, PartKind, Version)
+      holding paths = Set.fromList [partIdentity other | other <- packages, any ((`Set.member` paths) . outputPath) (packageOutputs other)]
       loaded = holding linked
       sharing = holding shared
       archived = packageKind package `elem` [PackageKindCrate, PackageKindBuildCrate, PackageKindBoot] || any ((`Set.member` static) . outputPath) (packageOutputs package)
@@ -993,7 +993,7 @@ derivedUse inClosure linked shared static packages package =
         PackageKindBoot -> DerivedUse use
         PackageKindHaskell -> DerivedUse use
         PackageKindNix -> DerivedUse use
-      key = nameAndVersion package
+      key = partIdentity package
    in case (packageDistributed package, inRuntimeClosure, Set.member key loaded, packageLinkedIn package, Set.member key sharing) of
         -- What is distributed is shipped as it is, whatever loads what of it.
         (DistributionGiven, _, _, _, _) -> DerivedUse UseShipped
@@ -1053,8 +1053,8 @@ usedWhereHeld inClosure package = \case
 
 -- | How a part is told apart from others used the same way, and so how it is
 -- listed.
-nameAndVersion :: Package -> (PartName, Version)
-nameAndVersion package = (packageName package, packageVersion package)
+partIdentity :: Package -> (PartName, PartKind, Version)
+partIdentity package = (packageName package, packagePartKind (packageKind package), packageVersion package)
 
 -- | Whether the source a package is built from differs from its src: whether
 -- a record of how stdenv changes it lists a file it changes.
@@ -1068,8 +1068,8 @@ modifiedIn inputs package = case changedRecords inputs package of
 changedRecords :: OweInputs -> Package -> [StorePath]
 changedRecords inputs package = filter (`Map.member` oweInputsChanged inputs) (packageChanges package)
 
--- | The part that packages of one name and version make, used the given way,
--- held to the policy for that.
+-- | The part that packages of one name, kind and version make, used the
+-- given way, held to the policy for that.
 -- They must agree on their licenses, because only one set of them can be
 -- listed.
 partOf :: Policy -> Map AudienceName Audience -> OurWork -> OweInputs -> Map LicenseName LicenseName -> Said -> Conveyance -> Use -> NonEmpty Package -> WithUnneeded (Either Refused (Maybe Listed))
@@ -1139,6 +1139,7 @@ partOf policy audiences ourWork inputs wholeVersions said conveyance use (first 
                                   override
                                   OwedPart
                                     { owedPartName = name,
+                                      owedPartKind = packagePartKind (packageKind package),
                                       owedPartVersion = packageVersion package,
                                       owedPartUse = partSection,
                                       owedPartForm = form,
@@ -1358,8 +1359,8 @@ data NoticeCost
   | NoticeCostUnnamed
   deriving (Eq, Ord)
 
--- | The part that packages of one name and version whose whole copyright we
--- hold make, where they hold the code of other projects.
+-- | The part that packages of one name, kind and version whose whole
+-- copyright we hold make, where they hold the code of other projects.
 -- It is listed for that code alone, as what is compiled in, owing what the
 -- licenses of that code ask.
 -- They are one part for the same reason packages of others are: one of them
@@ -1393,6 +1394,7 @@ oursPart policy audiences ourWork inputs versions said (first :| rest) =
                                 override
                                 OwedPart
                                   { owedPartName = packageName package,
+                                    owedPartKind = packagePartKind (packageKind package),
                                     owedPartVersion = packageVersion package,
                                     owedPartUse = SectionStatic,
                                     owedPartForm = form,
@@ -1628,9 +1630,9 @@ compilesForeign package = case packageKind package of
   PackageKindBoot -> True
   PackageKindNix -> False
 
--- | Two packages of the same name and version as one part, built from what
--- either is built from, because one of them may only copy the other's outputs
--- and so name no source of its own.
+-- | Two packages of the same name, kind and version as one part, built from
+-- what either is built from, because one of them may only copy the other's
+-- outputs and so name no source of its own.
 mergePackages :: Package -> Package -> Package
 mergePackages package other =
   package
@@ -1980,6 +1982,9 @@ extraPart :: Policy -> Map AudienceName Audience -> Map LicenseName LicenseName 
 extraPart policy audiences versions override part =
   OwedPart
     { owedPartName = extraPartName part,
+      -- Nothing says which ecosystem an extra part is from, so it is of none
+      -- licensure tells apart.
+      owedPartKind = PartKindOther,
       owedPartVersion = extraPartVersion part,
       owedPartUse = extraPartUse part,
       owedPartForm = extraPartForm override part,
@@ -2101,13 +2106,13 @@ applyObligationsOverride override part =
                  ]
         }
 
--- | A part's name and version are how it is found on a licenses page, so
--- they must be unique within how it is used.
+-- | A part's name, kind and version tell it apart from the others used the
+-- same way, so they must be unique within how it is used.
 -- Packages found are merged by them, so only an extra part can collide.
 duplicateProblems :: [OwedPart] -> [OweProblem]
 duplicateProblems parts =
-  let counts = Map.fromListWith (+) [((owedPartUse part, owedPartName part, owedPartVersion part), 1 :: Int) | part <- parts]
-   in [OweProblemDuplicateName use name version | ((use, name, version), count) <- Map.toList counts, count > 1]
+  let counts = Map.fromListWith (+) [((owedPartUse part, owedPartName part, owedPartKind part, owedPartVersion part), 1 :: Int) | part <- parts]
+   in [OweProblemDuplicateName use name version | ((use, name, _, version), count) <- Map.toList counts, count > 1]
 
 -- | The given entries of the user's that change nothing licensure derives,
 -- given what the entry under them, which would be in effect without them,
@@ -2246,8 +2251,8 @@ data OweProblem
   | -- | The own entry of each act that holds a part says instead all that the
     -- entry in parts says of it.
     OweProblemOverriddenInActs !PartName
-  | -- | Acts find a part of one name and version, used one way, differently
-    -- in what one entry of a licenses page shows.
+  | -- | Acts find a part of one name, kind and version, used one way,
+    -- differently in what one entry of a licenses page shows.
     OweProblemActsDiffer !Section !PartName !Version !(NonEmpty Text)
   | -- | A problem found by one act, named, when there are several acts.
     OweProblemInAct !ActName !OweProblem

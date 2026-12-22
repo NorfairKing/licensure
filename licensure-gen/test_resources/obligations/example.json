@@ -6,6 +6,7 @@
         "release"
       ],
       "form": "object",
+      "kind": "haskell",
       "licenses": [
         "BSD-3-Clause"
       ],
@@ -45,6 +46,7 @@
         "/nix/store/h-glibc-changes"
       ],
       "form": "object",
+      "kind": "other",
       "laterVersions": [
         "LGPL-3.0-only"
       ],
@@ -112,6 +114,7 @@
         ]
       },
       "form": "object",
+      "kind": "rust",
       "licenses": [
         "Unlicense"
       ],

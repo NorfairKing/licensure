@@ -25,6 +25,7 @@ module Licensure.Manifest
     directnessCodec,
     Output (..),
     PackageKind (..),
+    packagePartKind,
     CargoMetadata (..),
     HaskellUnits (..),
     Ghc (..),
@@ -532,6 +533,16 @@ packageKindCodec =
              (PackageKindBoot, "boot")
            ]
     )
+
+-- | What kind of part a package of a kind is, as a licenses page tells parts
+-- of one name apart by.
+packagePartKind :: PackageKind -> PartKind
+packagePartKind = \case
+  PackageKindNix -> PartKindOther
+  PackageKindHaskell -> PartKindHaskell
+  PackageKindCrate -> PartKindRust
+  PackageKindBuildCrate -> PartKindRust
+  PackageKindBoot -> PartKindHaskell
 
 -- | Where what Cargo says of the crates of a Rust package is.
 data CargoMetadata = CargoMetadata

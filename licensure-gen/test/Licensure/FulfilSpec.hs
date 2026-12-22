@@ -44,6 +44,7 @@ spec = do
       owing name use licenses obligations =
         OwedPart
           { owedPartName = PartName name,
+            owedPartKind = PartKindHaskell,
             owedPartActs = [],
             owedPartVersion = "1",
             owedPartUse = use,
@@ -257,12 +258,12 @@ spec = do
             `shouldBe` Right
               noLicenses
                 { licensesStatic =
-                    [ Part "alone" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "chosen" [LicenseNameMIT] (Just "who\n\nmit") [] [] Nothing,
-                      Part "excluding" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "generic" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "named" [LicenseNameMIT] (Just "mit") [] [] Nothing,
-                      Part "twice" [LicenseNameMIT] (Just "mit\n\nmit too") [] [] Nothing
+                    [ Part "alone" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "chosen" PartKindHaskell [LicenseNameMIT] (Just "who\n\nmit") [] [] Nothing,
+                      Part "excluding" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "generic" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "named" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing,
+                      Part "twice" PartKindHaskell [LicenseNameMIT] (Just "mit\n\nmit too") [] [] Nothing
                     ]
                 }
 
@@ -280,8 +281,8 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic =
-                [ Part "below" [LicenseNameMIT] (Just "gpl\n\nlgpl") [] [] Nothing,
-                  Part "vendoring" [LicenseNameMIT] (Just "mit") [] [] Nothing
+                [ Part "below" PartKindHaskell [LicenseNameMIT] (Just "gpl\n\nlgpl") [] [] Nothing,
+                  Part "vendoring" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing
                 ]
             }
 
@@ -307,7 +308,7 @@ spec = do
         )
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [("LICENSE-APACHE", "apache"), ("LICENSE-MIT", "mit"), ("LICENSE-UNICODE", "unicode"), ("README", "read me")] [])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\n\nunicode") [] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT, LicenseNameUnicodeDFS2016] (Just "mit\n\nunicode") [] [] Nothing]}
 
     it "asks which license files make the notice of a part whose licenses left a choice, where a license it is used under has no license file named for it" $
       fulfil
@@ -351,7 +352,7 @@ spec = do
             fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameMIT] (Just "b") [] [] Nothing, Part "a" [LicenseNameMIT] (Just "a") [] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "b") [] [] Nothing, Part "a" PartKindHaskell [LicenseNameMIT] (Just "a") [] [] Nothing]}
 
     it "says the entry in parts of a part can go where the own entry of every act that lists the part says all it says instead" $
       fulfil
@@ -377,7 +378,7 @@ spec = do
             fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-a-LICENSE", "a"), (StorePath "/nix/store/h-a-release-LICENSE", "b")]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameGPL3Only] (Just "b") [] [Source "a-full" (fetchedFrom "a-full")] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameGPL3Only] (Just "b") [] [Source "a-full" (fetchedFrom "a-full")] Nothing]}
 
     it "says nothing of an entry in parts of a part that says nothing of how what it owes is met, where the own entry of every act that lists the part says that" $
       fulfil
@@ -387,7 +388,7 @@ spec = do
             fulfilmentsActs = Map.singleton "release" (Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-release-LICENSE")})
           }
         noInputs {fulfilInputsTexts = Map.singleton (StorePath "/nix/store/h-a-release-LICENSE") "b"}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameMIT] (Just "b") [] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "b") [] [] Nothing]}
 
     it "names the act whose own entry gives the sources of a part that does not owe them" $
       fulfil
@@ -453,7 +454,7 @@ spec = do
         (Obligations [(owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartActs = ["machines", "release"]}])
         emptyFulfilments {fulfilmentsActs = Map.fromList [(act, Map.singleton "a" emptyFulfilment {fulfilmentText = Just (StorePath "/nix/store/h-a-LICENSE")}) | act <- ["machines", "release"]]}
         noInputs {fulfilInputsTexts = Map.singleton (StorePath "/nix/store/h-a-LICENSE") "a"}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameMIT] (Just "a") [] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "a") [] [] Nothing]}
 
     it "says an act's own entry of a part that the act does not list can go, naming the act, though another act lists the part" $
       fulfil
@@ -467,14 +468,14 @@ spec = do
         (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "g" [LicenseNameGPL3Only] [] (Map.singleton "recipients" [ObligationSourced SourcedSource])]}])
         emptyFulfilments
         noInputs
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameCC0] Nothing [VendoredPart "g" [LicenseNameGPL3Only] Nothing] [Source "a" (fetchedFrom "a")] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameCC0] Nothing [VendoredPart "g" [LicenseNameGPL3Only] Nothing] [Source "a" (fetchedFrom "a")] Nothing]}
 
     it "ships what nixpkgs builds a part that owes its source from as its source, without an entry saying that is all of it" $
       fulfil
         (Obligations [owing "a" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice, ObligationSourced (SourcedInWhole LicenseNameGPL3Only)]])
         emptyFulfilments
         noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/a") (source [("LICENSE", "a license")] [])}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameMIT] (Just "a license") [] [Source "a" (fetchedFrom "a")] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "a license") [] [Source "a" (fetchedFrom "a")] Nothing]}
 
     it "lists every part that owes something, in the section of its use, by name, once where its versions differ in nothing a licenses page shows, and leaves out the rest" $
       fulfil
@@ -508,14 +509,31 @@ spec = do
           }
         `shouldBe` Right
           Licenses
-            { licensesStatic = [Part "a" [LicenseNameMIT] (Just "a license") [] [] Nothing],
-              licensesDynamic = [Part "l" [LicenseNameLGPL21Only] (Just "l license") [] [Source "l" (fetchedFrom "l")] Nothing],
+            { licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "a license") [] [] Nothing],
+              licensesDynamic = [Part "l" PartKindHaskell [LicenseNameLGPL21Only] (Just "l license") [] [Source "l" (fetchedFrom "l")] Nothing],
               licensesShipped =
-                [ Part "s" [LicenseNameGPL3Only] (Just "s license") [] [Source "s" (fetchedFrom "s")] Nothing,
-                  Part "source-only" [LicenseNameCC0] Nothing [] [Source "source-only" (fetchedFrom "source-only")] Nothing
+                [ Part "s" PartKindHaskell [LicenseNameGPL3Only] (Just "s license") [] [Source "s" (fetchedFrom "s")] Nothing,
+                  Part "source-only" PartKindHaskell [LicenseNameCC0] Nothing [] [Source "source-only" (fetchedFrom "source-only")] Nothing
                 ],
-              licensesEmbedded = [Part "e" [LicenseNameMIT] (Just "e license") [] [] Nothing],
-              licensesServed = [Part "w" [LicenseNameMIT] (Just "w license") [] [] Nothing]
+              licensesEmbedded = [Part "e" PartKindHaskell [LicenseNameMIT] (Just "e license") [] [] Nothing],
+              licensesServed = [Part "w" PartKindHaskell [LicenseNameMIT] (Just "w license") [] [] Nothing]
+            }
+
+    it "lists parts of one name by their kinds, and then by their versions" $
+      fulfil
+        ( Obligations
+            [ (owing "z" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartVersion = "2"},
+              (owing "z" SectionStatic [LicenseNameMIT] [ObligationShown ShownNotice]) {owedPartKind = PartKindOther}
+            ]
+        )
+        emptyFulfilments
+        noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/z") (source [("LICENSE", "z license")] [])}
+        `shouldBe` Right
+          noLicenses
+            { licensesStatic =
+                [ Part "z" PartKindHaskell [LicenseNameMIT] (Just "z license") [] [] Nothing,
+                  Part "z" PartKindOther [LicenseNameMIT] (Just "z license") [] [] Nothing
+                ]
             }
 
     it "asks which license files make the notice of a part under several licenses, or licenses that were overridden" $
@@ -568,6 +586,7 @@ spec = do
             { licensesStatic =
                 [ Part
                     "a"
+                    PartKindHaskell
                     [LicenseNameCC0]
                     (Just "a and w license")
                     [ VendoredPart "v" [LicenseNameMIT] (Just "license\n\n/* Copyright v */\n\nMIT text\n\nISC text"),
@@ -584,7 +603,7 @@ spec = do
         (Obligations [(owing "a" SectionStatic [LicenseNameCC0] []) {owedPartVendored = [OwedVendored "v" [LicenseNameMIT] [] (Map.singleton "recipients" [ObligationShown ShownNotice])]}])
         emptyFulfilments {fulfilmentsParts = Map.fromList [("a", emptyFulfilment {fulfilmentVendored = Map.fromList [("v", emptyVendoredFulfilment {vendoredFulfilmentLicenseFiles = [[relfile|v/ONE|], [relfile|v/TWO|]]})]})]}
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/a", source [] [([relfile|v/ONE|], "one"), ([relfile|v/TWO|], "two")])]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "one\n\ntwo")] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "one\n\ntwo")] [] Nothing]}
 
     it "takes the notice of vendored code given as a file" $
       fulfil
@@ -600,7 +619,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsTexts = Map.fromList [(StorePath "/nix/store/h-v-notice", "Copyright v")]}
-        `shouldBe` Right noLicenses {licensesStatic = [Part "a" [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "Copyright v")] [] Nothing]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "a" PartKindHaskell [LicenseNameCC0] Nothing [VendoredPart "v" [LicenseNameMIT] (Just "Copyright v")] [] Nothing]}
 
     it "fulfils a part of a version by the fulfilment of its name and version, before that of its name" $
       fulfil
@@ -638,8 +657,8 @@ spec = do
           }
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "a" [LicenseNameMIT] (Just "one") [] [] Nothing],
-              licensesShipped = [Part "a" [LicenseNameMIT] (Just "four") [] [] Nothing]
+            { licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "one") [] [] Nothing],
+              licensesShipped = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "four") [] [] Nothing]
             }
 
     it "fulfils only the parts of the versions a fulfilment is scoped to" $
@@ -669,8 +688,8 @@ spec = do
           }
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "a" [LicenseNameMIT] (Just "notice") [] [] Nothing],
-              licensesShipped = [Part "a" [LicenseNameMIT] (Just "four") [] [] Nothing]
+            { licensesStatic = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "notice") [] [] Nothing],
+              licensesShipped = [Part "a" PartKindHaskell [LicenseNameMIT] (Just "four") [] [] Nothing]
             }
 
     it "reports a fulfilment scoped to versions no part of its name has as stale" $
@@ -726,7 +745,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/s", source [("COPYING", "two"), ("LICENSE", "one")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "s" [LicenseNameGPL3Only] (Just "two") [] [Source "s-src" (fetchedFrom "s-src")] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "s" PartKindHaskell [LicenseNameGPL3Only] (Just "two") [] [Source "s-src" (fetchedFrom "s-src")] Nothing]}
 
     it "takes what licensure knows where the user gives no fulfilment, and the user's whole where they do" $
       fulfil
@@ -768,8 +787,8 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic =
-                [ Part "k" [LicenseNameMIT] (Just "k two") [] [] Nothing,
-                  Part "u" [LicenseNameMIT] (Just "u two") [] [] Nothing
+                [ Part "k" PartKindHaskell [LicenseNameMIT] (Just "k two") [] [] Nothing,
+                  Part "u" PartKindHaskell [LicenseNameMIT] (Just "u two") [] [] Nothing
                 ]
             }
 
@@ -789,7 +808,7 @@ spec = do
                 ]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "u" [LicenseNameMIT] (Just "u two") [] [Source "u-src" (fetchedFrom "u-src")] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" PartKindHaskell [LicenseNameMIT] (Just "u two") [] [Source "u-src" (fetchedFrom "u-src")] Nothing]}
 
     it "keeps what licensure knows of the source of a part where the user's fulfilment of it says only where its notice is" $
       fulfil
@@ -807,7 +826,7 @@ spec = do
             fulfilmentsKnown = Map.fromList [("u", emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment Nothing Map.empty "Its src is all of it.")})]
           }
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/u", source [("LICENSE", "u one"), ("COPYING", "u two")] [])]}
-        `shouldBe` Right noLicenses {licensesShipped = [Part "u" [LicenseNameMIT] (Just "u two") [] [Source "u" (fetchedFrom "u")] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "u" PartKindHaskell [LicenseNameMIT] (Just "u two") [] [Source "u" (fetchedFrom "u")] Nothing]}
 
     it "lists a part that owes any audience its notice, or only its source to those who use it over a network, whoever that audience is" $
       forAllValid $ \audience ->
@@ -821,8 +840,8 @@ spec = do
           noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/notice") (source [("LICENSE", "a license")] [])}
           `shouldBe` Right
             noLicenses
-              { licensesStatic = [Part "notice" [LicenseNameMIT] (Just "a license") [] [] Nothing],
-                licensesShipped = [Part "network-source" [LicenseNameAGPL3Only] Nothing [] [Source "network-source" (fetchedFrom "network-source")] Nothing]
+              { licensesStatic = [Part "notice" PartKindHaskell [LicenseNameMIT] (Just "a license") [] [] Nothing],
+                licensesShipped = [Part "network-source" PartKindHaskell [LicenseNameAGPL3Only] Nothing [] [Source "network-source" (fetchedFrom "network-source")] Nothing]
               }
 
     it "leaves off a part that owes only what no licenses page shows" $
@@ -857,8 +876,8 @@ spec = do
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/one", source [("LICENSE", "the license")] [])]}
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "one" [LicenseNameMIT] (Just "the license") [] [] Nothing],
-              licensesShipped = [Part "owing" [LicenseNameGPL3Only] Nothing [] [Source "owing" (fetchedFrom "owing")] Nothing]
+            { licensesStatic = [Part "one" PartKindHaskell [LicenseNameMIT] (Just "the license") [] [] Nothing],
+              licensesShipped = [Part "owing" PartKindHaskell [LicenseNameGPL3Only] Nothing [] [Source "owing" (fetchedFrom "owing")] Nothing]
             }
 
     it "reports a choice of license files of the user's that is not needed, though licensure knows one" $
@@ -907,8 +926,8 @@ spec = do
           emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentLicenseFiles = Just ["LICENSE-MIT", "LICENSE-APACHE"]}}
           noInputs {fulfilInputsSources = Map.singleton (StorePath "/src/k") (source [("LICENSE", "both")] [])}
       ]
-        `shouldBe` [ Right noLicenses {licensesStatic = [Part "k" [LicenseNameMIT] (Just "one\n\ntwo") [] [] Nothing]},
-                     Right noLicenses {licensesStatic = [Part "k" [LicenseNameMIT] (Just "the license 2020") [] [] Nothing]},
+        `shouldBe` [ Right noLicenses {licensesStatic = [Part "k" PartKindHaskell [LicenseNameMIT] (Just "one\n\ntwo") [] [] Nothing]},
+                     Right noLicenses {licensesStatic = [Part "k" PartKindHaskell [LicenseNameMIT] (Just "the license 2020") [] [] Nothing]},
                      Left [FulfilProblemUnchosen "k" "LICENSE", FulfilProblemChoiceMissing "k" "LICENSE-MIT" ["LICENSE"], FulfilProblemChoiceMissing "k" "LICENSE-APACHE" ["LICENSE"]]
                    ]
 
@@ -917,7 +936,7 @@ spec = do
         (Obligations [owing "k" SectionShipped [LicenseNameGPL3Only] [ObligationSourced SourcedSource]])
         emptyFulfilments {fulfilmentsKnown = Map.singleton "k" emptyFulfilment {fulfilmentSources = Just (SourcesFulfilment (Just [StoreSource (StorePath "/nix/store/h-k-src") (Just (fetchedFrom "k-src")) Nothing]) Map.empty "nixpkgs names none.")}}
         noInputs
-        `shouldBe` Right noLicenses {licensesShipped = [Part "k" [LicenseNameGPL3Only] Nothing [] [Source "k-src" (fetchedFrom "k-src")] Nothing]}
+        `shouldBe` Right noLicenses {licensesShipped = [Part "k" PartKindHaskell [LicenseNameGPL3Only] Nothing [] [Source "k-src" (fetchedFrom "k-src")] Nothing]}
 
     it "reports every obligation nothing fulfils, and every fulfilment that fulfils nothing" $
       fulfil
@@ -1058,14 +1077,14 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesStatic =
-                [ Part "dated-files" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) (Just ["a.c", "b.c"]) Nothing Nothing)),
-                  Part "diff" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing (Just "--- a/c.c\n+++ b/c.c\n--- a/a.c\n+++ b/a.c\n") Nothing)),
-                  Part "files" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing (Just ["a.c", "b.c", "c.c"]) Nothing Nothing)),
-                  Part "marked" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
-                  Part "marked-dated" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) Nothing Nothing Nothing)),
-                  Part "only-changes" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
-                  Part "summary" [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing (Just "Patched with a.patch. Edited without a patch: a.c."))),
-                  Part "unmodified" [LicenseNameMIT] (Just "mit") [] [] Nothing
+                [ Part "dated-files" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) (Just ["a.c", "b.c"]) Nothing Nothing)),
+                  Part "diff" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing (Just "--- a/c.c\n+++ b/c.c\n--- a/a.c\n+++ b/a.c\n") Nothing)),
+                  Part "files" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing (Just ["a.c", "b.c", "c.c"]) Nothing Nothing)),
+                  Part "marked" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
+                  Part "marked-dated" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes (Just (ChangesDate (fromGregorian 2026 11 30))) Nothing Nothing Nothing)),
+                  Part "only-changes" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing Nothing)),
+                  Part "summary" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] (Just (Changes Nothing Nothing Nothing (Just "Patched with a.patch. Edited without a patch: a.c."))),
+                  Part "unmodified" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing
                 ]
             }
 
@@ -1102,7 +1121,7 @@ spec = do
                   )
                 ]
           }
-        `shouldBe` Right noLicenses {licensesStatic = [Part "holder" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
+        `shouldBe` Right noLicenses {licensesStatic = [Part "holder" PartKindHaskell [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameApache2] Nothing] [] (Just (Changes Nothing (Just ["v/v.c"]) Nothing Nothing))]}
 
     it "refuses a part whose licenses ask how its files were changed, where the record of its changes cannot show how some were, in every record, beside every other problem with its changes" $
       fulfil
@@ -1207,8 +1226,8 @@ spec = do
           }
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "diffed" [LicenseNameArtistic2] (Just "artistic") [] [] (Just (Changes Nothing Nothing (Just "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n") Nothing))],
-              licensesShipped = [Part "sourced" [LicenseNameMPL2] Nothing [] [Source "sourced" (fetchedFrom "sourced"), Source "/r/sourced" (SourceOriginEdits "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n")] Nothing]
+            { licensesStatic = [Part "diffed" PartKindHaskell [LicenseNameArtistic2] (Just "artistic") [] [] (Just (Changes Nothing Nothing (Just "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n") Nothing))],
+              licensesShipped = [Part "sourced" PartKindHaskell [LicenseNameMPL2] Nothing [] [Source "sourced" (fetchedFrom "sourced"), Source "/r/sourced" (SourceOriginEdits "diff --git a/run.sh b/run.sh\nold mode 100644\nnew mode 100755\n")] Nothing]
             }
 
     it "lists a source inside the output of a derivation as where that derivation fetched it, and refuses one that no one says where to fetch from" $
@@ -1268,10 +1287,10 @@ spec = do
         `shouldBe` Right
           noLicenses
             { licensesShipped =
-                [ Part "binary-patched" [LicenseNameMPL2] Nothing [] [Source "binary-patched" (fetchedFrom "binary-patched"), Source "/r/binary-patched" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n")] Nothing,
-                  Part "edited" [LicenseNameMPL2] Nothing [] [Source "edited" (fetchedFrom "edited"), Source "/r/edited" (SourceOriginEdits "--- a/b.cabal\n+++ b/b.cabal\n")] Nothing,
-                  Part "patched" [LicenseNameMPL2] Nothing [] [Source "patched" (fetchedFrom "patched")] Nothing,
-                  Part "unknown" [LicenseNameMPL2] Nothing [] [Source "unknown" (fetchedFrom "unknown"), Source "/r/unknown" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n--- a/b.cabal\n+++ b/b.cabal\n")] Nothing
+                [ Part "binary-patched" PartKindHaskell [LicenseNameMPL2] Nothing [] [Source "binary-patched" (fetchedFrom "binary-patched"), Source "/r/binary-patched" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n")] Nothing,
+                  Part "edited" PartKindHaskell [LicenseNameMPL2] Nothing [] [Source "edited" (fetchedFrom "edited"), Source "/r/edited" (SourceOriginEdits "--- a/b.cabal\n+++ b/b.cabal\n")] Nothing,
+                  Part "patched" PartKindHaskell [LicenseNameMPL2] Nothing [] [Source "patched" (fetchedFrom "patched")] Nothing,
+                  Part "unknown" PartKindHaskell [LicenseNameMPL2] Nothing [] [Source "unknown" (fetchedFrom "unknown"), Source "/r/unknown" (SourceOriginEdits "--- a/a.c\n+++ b/a.c\n--- a/b.cabal\n+++ b/b.cabal\n")] Nothing
                 ]
             }
       fulfil
@@ -1334,8 +1353,8 @@ spec = do
         noInputs {fulfilInputsSources = Map.fromList [(StorePath "/src/z", source [("LICENSE", "mit")] [])]}
         `shouldBe` Right
           noLicenses
-            { licensesStatic = [Part "z" [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] [] Nothing],
-              licensesDynamic = [Part "z" [LicenseNameMIT] (Just "mit") [] [] Nothing]
+            { licensesStatic = [Part "z" PartKindHaskell [LicenseNameMIT] (Just "mit") [VendoredPart "v" [LicenseNameMIT] Nothing] [] Nothing],
+              licensesDynamic = [Part "z" PartKindHaskell [LicenseNameMIT] (Just "mit") [] [] Nothing]
             }
 
   describe "otherChoiceFiles" $ do

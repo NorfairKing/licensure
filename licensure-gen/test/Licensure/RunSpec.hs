@@ -516,6 +516,7 @@ spec = do
             part name src =
               OwedPart
                 { owedPartName = PartName name,
+                  owedPartKind = PartKindHaskell,
                   owedPartActs = ["release"],
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
@@ -634,6 +635,7 @@ spec = do
             part name src =
               OwedPart
                 { owedPartName = PartName name,
+                  owedPartKind = PartKindHaskell,
                   owedPartActs = ["release"],
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
@@ -691,6 +693,7 @@ spec = do
             part name sources =
               OwedPart
                 { owedPartName = PartName name,
+                  owedPartKind = PartKindHaskell,
                   owedPartActs = ["release"],
                   owedPartVersion = "1",
                   owedPartUse = SectionStatic,
@@ -862,6 +865,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "compiled",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -878,6 +882,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "loaded",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionDynamic,
@@ -894,6 +899,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "shared",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionDynamic,
@@ -910,6 +916,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "tool",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
@@ -1405,6 +1412,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "lua-src",
+                      owedPartKind = PartKindRust,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1428,6 +1436,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
+                      owedPartKind = PartKindRust,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1578,6 +1587,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "lua-src",
+                      owedPartKind = PartKindRust,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
@@ -1601,6 +1611,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "mlua-sys",
+                      owedPartKind = PartKindRust,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
@@ -1617,6 +1628,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "tool",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
@@ -1737,7 +1749,7 @@ spec = do
         written <- LB.readFile (fromAbsFile outFile)
         let bootPart :: PartName -> Path Rel Dir -> OwedPart
             bootPart name dir =
-              OwedPart name "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
+              OwedPart name PartKindHaskell "1" SectionStatic FormObject [LicenseNameBSD3Clause] [] Nothing (Just (storePathOf (boot </> [reldir|sources|] </> dir))) [StoreSource (StorePath "/nix/store/h-ghc-src") Nothing Nothing] (Map.singleton "recipients" [ObligationShown ShownNotice]) [] [] [] ["release"]
         let overridden = [Overridden OverriddenWhatVendored (Just "It holds nothing else.")]
         eitherDecodeJSONViaCodec written
           `shouldBe` Right
@@ -1746,6 +1758,7 @@ spec = do
                   bootPart "exeonly" [reldir|exeonly|],
                   OwedPart
                     { owedPartName = "lib",
+                      owedPartKind = PartKindHaskell,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1762,6 +1775,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "lib2",
+                      owedPartKind = PartKindHaskell,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1778,6 +1792,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "libffi",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1794,6 +1809,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "ncurses",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -1810,6 +1826,7 @@ spec = do
                     },
                   OwedPart
                     { owedPartName = "notlib",
+                      owedPartKind = PartKindOther,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionStatic,
@@ -2181,6 +2198,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "s",
+                      owedPartKind = PartKindHaskell,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
@@ -2208,7 +2226,7 @@ spec = do
               fulfilSettingsOutFile = outFile
             }
         readLicenses outFile
-          `shouldReturn` Right (Licenses [] [] [Part "s" [LicenseNameMIT] (Just "s license") [] [] Nothing] [] [])
+          `shouldReturn` Right (Licenses [] [] [Part "s" PartKindHaskell [LicenseNameMIT] (Just "s license") [] [] Nothing] [] [])
 
       it "fails on an obligation nothing fulfils" $ \tmp -> do
         let obligationsFile = tmp </> [relfile|obligations.json|]
@@ -2217,6 +2235,7 @@ spec = do
             ( Obligations
                 [ OwedPart
                     { owedPartName = "s",
+                      owedPartKind = PartKindHaskell,
                       owedPartActs = ["release"],
                       owedPartVersion = "1",
                       owedPartUse = SectionShipped,
