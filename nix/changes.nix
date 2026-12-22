@@ -21,16 +21,19 @@ in
 {
   inherit hasSource;
 
-  # The record of what nixpkgs edits in a package's outputs after building it,
-  # such as the interpreters its fixup phase writes into scripts.
-  # licensure-records writes it from the outputs alone, in the same format as
+  # The record of what nixpkgs edits in one output of a package after
+  # building it, such as the interpreters its fixup phase writes into scripts.
+  # licensure-records writes it from the output alone, in the same format as
   # the record of source changes.
+  # Each output has a record of its own, so that licensure can leave out the
+  # records of outputs that are not handed on, such as a debug output that
+  # holds the source.
   # [check:ref ChangesRecordFormat]
-  lateChangesOf = pkg:
-    runCommand "${nameOf pkg}-late-changes"
+  lateChangesOf = pkg: output:
+    runCommand "${nameOf pkg}${lib.optionalString (output != "out") "-${output}"}-late-changes"
       {
         nativeBuildInputs = [ licensure-records ];
-        outputsList = lib.concatMapStrings (output: "${output}\t${pkg.${output}}\n") (pkg.outputs or [ "out" ]);
+        outputsList = "${output}\t${pkg.${output}}\n";
         passAsFile = [ "outputsList" ];
       } ''
       licensure-records late --outputs-file "$outputsListPath" --store-dir "$NIX_STORE" --out-dir "$out"

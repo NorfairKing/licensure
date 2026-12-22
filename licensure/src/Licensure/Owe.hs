@@ -190,6 +190,25 @@ actView manifest inputs loads name act closure generated =
         Set.difference
           (Set.fromList (filter (holdsAnyOf (Set.fromList (concat [map storeSourcePath (packageSources package) ++ packageChanges package | package <- manifestPackages manifest]))) closure))
           (Set.fromList [outputPath output | package <- manifestPackages manifest, output <- packageOutputs package])
+      -- A record of edits made after a build names the output each file it
+      -- lists is in, and an output outside the runtime closure is not handed
+      -- on, so a record that lists only files of such outputs is about
+      -- nothing the act hands on, as of a debug output nobody receives.
+      -- [ref:Changes]
+      aboutNothingHandedOn :: Set StorePath
+      aboutNothingHandedOn =
+        Map.keysSet . Map.filter id $
+          Map.fromListWith
+            (&&)
+            [ (record, all (onlyIn (Set.fromList [outputName output | output <- packageOutputs package, Set.notMember (outputPath output) inClosure])) files)
+            | package <- manifestPackages manifest,
+              record <- packageChanges package,
+              Just files <- [Map.lookup record (oweInputsChanged inputs)]
+            ]
+      onlyIn :: Set Text -> ChangedPath -> Bool
+      onlyIn outputs = \case
+        ChangedPathInstalled output _ -> Set.member output outputs
+        ChangedPathInSource _ -> False
       packages =
         [ package {packageDistributed = if Set.member (packageKey package) given then DistributionGiven else DistributionNotGiven}
         | package <- manifestPackages manifest,
@@ -216,6 +235,7 @@ actView manifest inputs loads name act closure generated =
           actViewInputs =
             inputs
               { oweInputsClosure = filter (`Set.notMember` referred) closure,
+                oweInputsChanged = Map.withoutKeys (oweInputsChanged inputs) aboutNothingHandedOn,
                 oweInputsLinked = Set.unions [loaded | (root, loaded) <- Map.toList loads, Set.member root inClosure, Set.member root traced]
               }
         }

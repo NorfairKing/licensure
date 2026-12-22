@@ -709,6 +709,12 @@ let
     meta.license = lib.licenses.gpl3Only;
   };
   greetApache = greet.overrideAttrs (old: { meta = old.meta // { license = lib.licenses.asl20; }; });
+  # The script under Apache 2.0, also installed into an output of its own,
+  # which nothing given refers to, so it is not handed on.
+  greetApacheTwoOutputs = greetApache.overrideAttrs {
+    outputs = [ "out" "examples" ];
+    installPhase = "install -D greet.sh $out/bin/greet; install -D greet.sh $examples/bin/greet-example";
+  };
   greetObligationsOf = script: obligationsOf {
     packages = [ app script ];
     extraRoots = [ tool pkgs.runtimeShellPackage ];
@@ -1341,6 +1347,10 @@ let
     "edited-after-build/obligations.json" = greetObligationsOf greet;
     "edited-after-build/licenses.json" = fulfilOf {
       obligations = greetObligationsOf greetApache;
+      fulfilments.greet = { };
+    };
+    "edited-after-build/other-output.json" = fulfilOf {
+      obligations = greetObligationsOf greetApacheTwoOutputs;
       fulfilments.greet = { };
     };
     "haskell/obligations.json" = haskellObligations;

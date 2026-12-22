@@ -884,6 +884,57 @@ spec = do
       actViewInputs (actView emptyManifest {manifestPackages = [sourced]} inputs Map.empty "hosting" act (oweInputsClosure inputs) [])
         `shouldBe` inputs {oweInputsClosure = [StorePath "/nix/store/h-sourced-1", StorePath "/nix/store/h-sourced-sdist-other"]}
 
+    it "leaves out the records of edits made only to outputs of a package that are not in the runtime closure, as nothing of those is handed on" $ do
+      let tool =
+            Package
+              { packageKey = "/drv/tool",
+                packageName = "tool",
+                packageLinksAgainst = [],
+                packagePropagates = [],
+                packageCompiledInWith = [],
+                packageBuiltWith = [],
+                packageVersion = "1",
+                packageLicenses = [ExpressionLeaf LicenseNameGPL3Only],
+                packageSource = Nothing,
+                packageSourceSubdir = Nothing,
+                packageSources = [],
+                packageChanges = [StorePath "/nix/store/h-tool-changes", StorePath "/nix/store/h-tool-out-late", StorePath "/nix/store/h-tool-debug-late", StorePath "/nix/store/h-tool-late"],
+                packageOutputs = [Output "out" (StorePath "/nix/store/h-tool"), Output "debug" (StorePath "/nix/store/h-tool-debug")],
+                packageLinkedIn = LinkageNone,
+                packageCompiledInto = [],
+                packageOurs = OwnershipOthers,
+                packageDistributed = DistributionGiven,
+                packageKind = PackageKindNix,
+                packageCompiler = Nothing,
+                packageDirect = DirectnessIndirect
+              }
+      let act =
+            Act
+              { actRoots = ["/drv/tool"],
+                actDelivery = DeliveryCopies,
+                actTo = "recipients" :| [],
+                actFound = ["/drv/tool"],
+                actExtraRoots = [],
+                actParts = Map.empty,
+                actClosure = StorePath "/nix/store/h-closure",
+                actGenerated = [],
+                actHandsOn = HandsOnGiven
+              }
+      let changed =
+            Map.fromList
+              [ (StorePath "/nix/store/h-tool-changes", ["src/tool.c"]),
+                (StorePath "/nix/store/h-tool-out-late", ["$out/bin/tool"]),
+                (StorePath "/nix/store/h-tool-debug-late", ["$debug/src/tool.sh", "$debug"]),
+                (StorePath "/nix/store/h-tool-late", ["$debug/src/tool.sh", "$out/bin/tool"])
+              ]
+      let inputs =
+            noInputs
+              { oweInputsClosure = [StorePath "/nix/store/h-tool"],
+                oweInputsChanged = changed
+              }
+      oweInputsChanged (actViewInputs (actView emptyManifest {manifestPackages = [tool]} inputs Map.empty "release" act (oweInputsClosure inputs) []))
+        `shouldBe` Map.delete (StorePath "/nix/store/h-tool-debug-late") changed
+
     it "sees of every act what one act gives, as though it were all that is distributed, to those it gives it to" $ do
       let package :: Text -> Text -> [PackageKey] -> Package
           package key name links =

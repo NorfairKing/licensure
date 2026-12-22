@@ -209,7 +209,7 @@ let
   # phases alone. [ref:UnpacksSource]
   changesRecordsOf = pkg:
     lib.optional (unpacksSource pkg) "${changes.changesOf pkg}"
-    ++ lib.optional (changes.hasSource pkg) "${changes.lateChangesOf pkg}";
+    ++ lib.optionals (changes.hasSource pkg) (map (output: "${changes.lateChangesOf pkg output}") (pkg.outputs or [ "out" ]));
   # Whether a package found can be a part by what the walk tells: as code, as
   # a library that a tool links against, which a tool in the runtime closure
   # can have compiled in or hold, as the runtime of a tool, as the rustc that

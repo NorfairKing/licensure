@@ -601,6 +601,18 @@ spec resultsDir goldenDir modificationDate nixpkgsRevision = do
                          }
                    ]
 
+    it "lists no file the fixup phase edits in an output that is not handed on" $ do
+      licenses <- licensesAt [relfile|edited-after-build/other-output.json|]
+      [partChanges part | part <- licensesShipped licenses, partName part == "greet"]
+        `shouldBe` [ Just
+                       Changes
+                         { changesDate = Nothing,
+                           changesFiles = Just ["$out/bin/greet"],
+                           changesDiff = Nothing,
+                           changesSummary = Nothing
+                         }
+                   ]
+
   it "takes licensure's entry of a part for what a user's entry for it does not say" $ do
     licenses <- licensesAt [relfile|known-use/licenses.json|]
     [part | part <- licensesStatic licenses, partName part == "generator"]
