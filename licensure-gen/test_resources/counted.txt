@@ -1,0 +1,40 @@
+SectionStatic UnmetWithoutOwnSource True
+SectionStatic UnmetWithoutRelinking True
+SectionStatic UnmetOurWorkIncompatible IncompatibilityProprietary True
+SectionStatic UnmetUnstated (SettingClaim ClaimPublishesBuildScripts) True
+SectionStatic UnmetCompilationUnseen (UnseenNoCompiler (PartName {unPartName = "a"}) :| []) True
+SectionStatic UnmetChangesUnseen ChangesByUnseen True
+SectionStatic UnmetStatedOtherwise StatedAtPolicy (SettingClaim ClaimPublishesBuildScripts) True
+SectionStatic UnmetOwesNothing True
+SectionDynamic UnmetWithoutOwnSource True
+SectionDynamic UnmetWithoutRelinking True
+SectionDynamic UnmetOurWorkIncompatible IncompatibilityProprietary True
+SectionDynamic UnmetUnstated (SettingClaim ClaimPublishesBuildScripts) True
+SectionDynamic UnmetCompilationUnseen (UnseenNoCompiler (PartName {unPartName = "a"}) :| []) True
+SectionDynamic UnmetChangesUnseen ChangesByUnseen True
+SectionDynamic UnmetStatedOtherwise StatedAtPolicy (SettingClaim ClaimPublishesBuildScripts) True
+SectionDynamic UnmetOwesNothing True
+SectionShipped UnmetWithoutOwnSource True
+SectionShipped UnmetWithoutRelinking True
+SectionShipped UnmetOurWorkIncompatible IncompatibilityProprietary True
+SectionShipped UnmetUnstated (SettingClaim ClaimPublishesBuildScripts) True
+SectionShipped UnmetCompilationUnseen (UnseenNoCompiler (PartName {unPartName = "a"}) :| []) True
+SectionShipped UnmetChangesUnseen ChangesByUnseen True
+SectionShipped UnmetStatedOtherwise StatedAtPolicy (SettingClaim ClaimPublishesBuildScripts) True
+SectionShipped UnmetOwesNothing True
+SectionEmbedded UnmetWithoutOwnSource True
+SectionEmbedded UnmetWithoutRelinking True
+SectionEmbedded UnmetOurWorkIncompatible IncompatibilityProprietary True
+SectionEmbedded UnmetUnstated (SettingClaim ClaimPublishesBuildScripts) True
+SectionEmbedded UnmetCompilationUnseen (UnseenNoCompiler (PartName {unPartName = "a"}) :| []) True
+SectionEmbedded UnmetChangesUnseen ChangesByUnseen True
+SectionEmbedded UnmetStatedOtherwise StatedAtPolicy (SettingClaim ClaimPublishesBuildScripts) True
+SectionEmbedded UnmetOwesNothing True
+SectionServed UnmetWithoutOwnSource True
+SectionServed UnmetWithoutRelinking True
+SectionServed UnmetOurWorkIncompatible IncompatibilityProprietary True
+SectionServed UnmetUnstated (SettingClaim ClaimPublishesBuildScripts) True
+SectionServed UnmetCompilationUnseen (UnseenNoCompiler (PartName {unPartName = "a"}) :| []) True
+SectionServed UnmetChangesUnseen ChangesByUnseen True
+SectionServed UnmetStatedOtherwise StatedAtPolicy (SettingClaim ClaimPublishesBuildScripts) True
+SectionServed UnmetOwesNothing False

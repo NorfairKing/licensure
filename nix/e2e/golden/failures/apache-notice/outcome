@@ -1,0 +1,3 @@
+exit 1
+libapache-notice: its source holds several different license files, so choose which make its notice in its entry's licenseFiles: LICENSE NOTICE
+

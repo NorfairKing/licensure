@@ -1,0 +1,7 @@
+diff --git a/f b/f
+new file mode 100755
+index 0000000..eeeeeee
+--- /dev/null
++++ b/f
+@@ -0,0 +1 @@
++#!/bin/sh

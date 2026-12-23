@@ -1,0 +1,3 @@
+exit 1
+binaries: libstatic: it owes customers that what it is compiled into can be relinked with a modified version of it (LGPL-2.1-only, §6(a)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.customers.ourSource, and if we give them our object files instead, so that they can relink it, say so in policy.givesObjectFiles.
+

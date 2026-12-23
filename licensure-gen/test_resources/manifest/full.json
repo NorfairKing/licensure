@@ -1,0 +1,395 @@
+{
+  "acts": {
+    "cache": {
+      "closure": "/nix/store/h-cache-closure/store-paths",
+      "delivery": "copies",
+      "found": [
+        "/nix/store/h-app.drv",
+        "/nix/store/h-glibc.drv",
+        "/nix/store/h-hashable.drv"
+      ],
+      "roots": [
+        "/nix/store/h-app.drv"
+      ],
+      "to": [
+        "customers",
+        "anyone"
+      ]
+    },
+    "hosted": {
+      "closure": "/nix/store/h-hosted-closure/store-paths",
+      "delivery": "service",
+      "found": [
+        "/nix/store/h-app-server.drv"
+      ],
+      "generated": [
+        "/nix/store/h-hosted-generated/store-paths"
+      ],
+      "roots": [
+        "/nix/store/h-app-server.drv"
+      ],
+      "to": [
+        "anyone"
+      ]
+    },
+    "release": {
+      "closure": "/nix/store/h-release-closure/store-paths",
+      "delivery": "copies",
+      "extraRoots": [
+        "/nix/store/h-coreutils.drv"
+      ],
+      "found": [
+        "/nix/store/h-app.drv",
+        "/nix/store/h-glibc.drv"
+      ],
+      "handsOn": "given",
+      "parts": {
+        "which": {
+          "use": {
+            "is": "none",
+            "reason": "Only the build of postgresql runs it."
+          }
+        }
+      },
+      "roots": [
+        "/nix/store/h-app.drv"
+      ],
+      "to": [
+        "customers"
+      ]
+    }
+  },
+  "audiences": {
+    "anyone": {
+      "advertising": true,
+      "commercial": false,
+      "userProduct": true
+    },
+    "customers": {
+      "advertising": false,
+      "ourSource": true,
+      "userProduct": false
+    }
+  },
+  "cargoMetadata": [
+    {
+      "file": "/nix/store/h-other-rust-program-cargo-metadata.json",
+      "key": "/nix/store/h-other-rust-program.drv"
+    }
+  ],
+  "copyrightHeld": {
+    "app": "Its author wrote all of it."
+  },
+  "extraParts": [
+    {
+      "licenses": [
+        "MIT"
+      ],
+      "name": "bulma",
+      "use": "embedded",
+      "version": "1.0.4"
+    }
+  ],
+  "ghcs": [
+    {
+      "boot": "/nix/store/h-ghc-boot",
+      "handsOn": [
+        "/nix/store/h-libffi.drv"
+      ],
+      "key": "/nix/store/h-ghc.drv",
+      "nixpkgs": true,
+      "sources": [
+        {
+          "origin": {
+            "git": {
+              "hash": "sha256-AAAA",
+              "repository": "https://gitlab.haskell.org/ghc/ghc.git",
+              "revision": "ghc-9.10.3-release"
+            }
+          },
+          "path": "/nix/store/h-ghc-9.10.3-source"
+        }
+      ]
+    }
+  ],
+  "haskellUnits": [
+    {
+      "file": "/nix/store/h-app-haskell-units",
+      "key": "/nix/store/h-app.drv"
+    }
+  ],
+  "known": {
+    "xz": {
+      "licenses": [
+        "0BSD"
+      ],
+      "onlyOutputs": [
+        "out"
+      ],
+      "versions": [
+        "5.8.4"
+      ]
+    }
+  },
+  "knownLicenseTerms": {
+    "LicenseRef-Genitor": {
+      "asks": "notice",
+      "reason": "It grants copying provided the author's name and its copyright notice are kept."
+    }
+  },
+  "opaque": [
+    "/nix/store/h-a-rust-program.drv"
+  ],
+  "ourPaths": [
+    "/nix/store/h-app.desktop"
+  ],
+  "packages": [
+    {
+      "builtFrom": "source",
+      "builtWith": [
+        "/nix/store/h-gcc.drv"
+      ],
+      "changes": [
+        "/nix/store/h-glibc-changes"
+      ],
+      "compiledInWith": [
+        "/nix/store/h-libunistring.drv"
+      ],
+      "compilers": [
+        {
+          "licenses": [
+            "GPL-3.0-or-later"
+          ],
+          "name": "gcc"
+        }
+      ],
+      "direct": true,
+      "distributed": false,
+      "key": "/nix/store/h-glibc.drv",
+      "kind": "nix",
+      "licenses": [
+        "LGPL-2.1-or-later"
+      ],
+      "linksAgainst": [
+        "/nix/store/h-libidn2.drv"
+      ],
+      "name": "glibc",
+      "nixpkgs": true,
+      "ours": false,
+      "outputs": [
+        {
+          "name": "out",
+          "path": "/nix/store/h-glibc-2.42"
+        },
+        {
+          "name": "bin",
+          "path": "/nix/store/h-glibc-2.42-bin"
+        }
+      ],
+      "propagates": [
+        "/nix/store/h-libidn2.drv"
+      ],
+      "sources": [
+        {
+          "origin": {
+            "fetched": {
+              "hash": "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=",
+              "urls": [
+                "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz"
+              ]
+            }
+          },
+          "path": "/nix/store/h-glibc-2.42.tar.xz"
+        },
+        {
+          "origin": {
+            "nixpkgs": {
+              "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+              "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+            }
+          },
+          "path": "/nix/store/h-patch"
+        }
+      ],
+      "src": "/nix/store/h-glibc-2.42.tar.xz",
+      "tools": [
+        {
+          "licenses": [],
+          "name": "hook"
+        }
+      ],
+      "version": "2.42"
+    },
+    {
+      "builtFrom": "binary",
+      "compiledInto": [
+        "/nix/store/h-other-haskell-program.drv"
+      ],
+      "compiler": "/nix/store/h-ghc.drv",
+      "direct": true,
+      "distributed": false,
+      "key": "/nix/store/h-hashable.drv",
+      "kind": "haskell",
+      "licenses": [
+        "BSD-3-Clause",
+        "unfree"
+      ],
+      "linkedIn": true,
+      "name": "hashable",
+      "ours": false,
+      "outputs": [
+        {
+          "name": "out",
+          "path": "/nix/store/h-hashable-1.5"
+        }
+      ],
+      "version": "1.5"
+    },
+    {
+      "distributed": false,
+      "key": "crate:/nix/store/h-a-rust-program.drv:memchr",
+      "kind": "crate",
+      "licenses": [
+        {
+          "or": [
+            "Unlicense",
+            "MIT"
+          ]
+        }
+      ],
+      "name": "memchr",
+      "nixpkgs": true,
+      "ours": false,
+      "outputs": [],
+      "sources": [
+        {
+          "path": "/nix/store/h-memchr-2.8.1"
+        }
+      ],
+      "src": "/nix/store/h-memchr-2.8.1",
+      "version": "2.8.1"
+    },
+    {
+      "builtFrom": "source",
+      "compiler": "/nix/store/h-ghc.drv",
+      "distributed": true,
+      "key": "/nix/store/h-app.drv",
+      "kind": "haskell",
+      "licenses": [],
+      "linksAgainst": [
+        "/nix/store/h-glibc.drv",
+        "/nix/store/h-hashable.drv"
+      ],
+      "name": "app",
+      "nixpkgs": true,
+      "ours": true,
+      "outputs": [
+        {
+          "name": "out",
+          "path": "/nix/store/h-app-1.0"
+        }
+      ],
+      "sources": [
+        {
+          "path": "/nix/store/h-app-src",
+          "within": {
+            "derivation": "/nix/store/h-app-src.drv",
+            "output": "out"
+          }
+        }
+      ],
+      "src": "/nix/store/h-app-src",
+      "version": "1.0"
+    }
+  ],
+  "parts": {
+    "QuickCheck": {
+      "use": {
+        "is": "none",
+        "reason": "Only the tests of aeson take it."
+      }
+    },
+    "a-rust-program": {
+      "isCompiledByGplCompatibleSoftware": true,
+      "offersChangesUnderPartLicenses": false,
+      "opaque": "Its crates are extra parts."
+    },
+    "glibc": {
+      "vendored": {
+        "code": [
+          {
+            "files": [
+              "resolv/"
+            ],
+            "licenses": [
+              "ISC"
+            ],
+            "name": "The resolver of BIND"
+          }
+        ],
+        "reason": "Its LICENSES file carries every notice of others it holds but this one."
+      }
+    },
+    "hashable": {
+      "cSources": {
+        "own": [
+          "cbits/"
+        ],
+        "unused": [
+          "cbits/win32/"
+        ],
+        "vendored": [
+          {
+            "files": [
+              "xxHash-0.8.3/"
+            ],
+            "licenses": [
+              "BSD-2-Clause"
+            ],
+            "name": "xxHash"
+          }
+        ]
+      }
+    },
+    "lgpl": {
+      "obligations": {
+        "reason": "We ship it as object files.",
+        "source": false
+      }
+    },
+    "memchr": {
+      "choice": {
+        "licenses": [
+          "MIT"
+        ],
+        "reason": "Its other users take it under MIT."
+      }
+    },
+    "some-python-tool": {
+      "form": {
+        "is": "object",
+        "reason": "Only the bytecode compiled from its scripts is shipped."
+      }
+    },
+    "some-web-library": {
+      "obligations": {
+        "networkSource": false,
+        "notice": false,
+        "reason": "Its notice is in the documentation we ship, and the users of our service never interact with it."
+      }
+    },
+    "xz": {
+      "licenses": [
+        "0BSD"
+      ],
+      "reason": "liblzma is 0BSD."
+    }
+  },
+  "policy": {},
+  "systemLibraries": {
+    "libGL.so.1": "The graphics driver of the system it runs on provides it."
+  },
+  "toolsOnly": [
+    "/nix/store/h-cmake.drv"
+  ]
+}

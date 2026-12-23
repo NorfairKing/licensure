@@ -1,0 +1,2 @@
+exit 1
+No notice can be made of the SPDX text of Apache-2.0: licensure makes notices only of the SPDX texts of licenses it knows hold nothing of any one licensor but the copyright it replaces, which are: 0BSD, BSD-2-Clause, BSD-3-Clause, MIT. Give the part's notice as notice.text instead.

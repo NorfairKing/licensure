@@ -1,0 +1,112 @@
+[
+  {
+    "files": [
+      {
+        "file": "/nix/store/h-app/bin/app",
+        "kind": "loadable-elf",
+        "path": "/nix/store/h-app/bin/app"
+      },
+      {
+        "file": "/nix/store/h-lib/lib/libapp.so.1",
+        "kind": "loadable-elf",
+        "path": "/nix/store/h-app/lib/libapp.so"
+      },
+      {
+        "file": "/nix/store/h-app/lib/broken.so",
+        "kind": "loadable-elf",
+        "path": "/nix/store/h-app/lib/broken.so"
+      },
+      {
+        "file": "/nix/store/h-app/lib/odd.so",
+        "kind": "loadable-elf",
+        "path": "/nix/store/h-app/lib/odd.so"
+      },
+      {
+        "file": "/nix/store/h-app/lib/app.o",
+        "kind": "other-elf",
+        "path": "/nix/store/h-app/lib/app.o"
+      },
+      {
+        "file": "/nix/store/h-app/lib/libapp.a",
+        "kind": "static-archive",
+        "path": "/nix/store/h-app/lib/libapp.a"
+      },
+      {
+        "file": "/nix/store/h-app/share/app.jar",
+        "kind": "bytecode",
+        "path": "/nix/store/h-app/share/app.jar"
+      },
+      {
+        "file": "/nix/store/h-app/bin/run",
+        "kind": "script",
+        "path": "/nix/store/h-app/bin/run"
+      },
+      {
+        "file": "/nix/store/h-app/share/doc",
+        "kind": "other",
+        "path": "/nix/store/h-app/share/doc"
+      }
+    ],
+    "objects": [
+      {
+        "elf": {
+          "interpreter": "/nix/store/h-glibc/lib/ld-linux-x86-64.so.2",
+          "needed": [
+            "libapp.so.1",
+            "libc.so.6"
+          ],
+          "rpath": "",
+          "runpath": "$ORIGIN/../lib:/nix/store/h-glibc/lib",
+          "target": {
+            "class": "ELF64",
+            "machine": "Advanced Micro Devices X86-64"
+          }
+        },
+        "file": "/nix/store/h-app/bin/app"
+      },
+      {
+        "elf": {
+          "dynamicSection": "readelf: Error: no dynamic section"
+        },
+        "file": "/nix/store/h-app/lib/broken.so"
+      },
+      {
+        "elf": {
+          "needed": [],
+          "rpath": "",
+          "runpath": "",
+          "target": {
+            "class": "none",
+            "machine": "None"
+          }
+        },
+        "file": "/nix/store/h-app/lib/odd.so"
+      },
+      {
+        "elf": {
+          "programHeaders": "readelf: Error: truncated"
+        },
+        "file": "/nix/store/h-app/lib/truncated.so"
+      },
+      {
+        "elf": {
+          "needed": [],
+          "rpath": "/old",
+          "runpath": "",
+          "soname": "libapp.so.1",
+          "target": {
+            "class": "ELF32",
+            "machine": "Intel 80386"
+          }
+        },
+        "file": "/nix/store/h-lib/lib/libapp.so.1"
+      }
+    ],
+    "storePath": "/nix/store/h-app"
+  },
+  {
+    "files": [],
+    "objects": [],
+    "storePath": "/nix/store/h-empty"
+  }
+]

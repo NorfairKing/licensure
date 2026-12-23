@@ -1,0 +1,3 @@
+exit 1
+tool: /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-tool-3.0 is in the runtime closure of what is distributed, but its package is found only as a tool that builds what is, such as where a store path of it is spliced into a script, so licensure has no record of how it was changed; add its package to the extraRoots of the act that gives it, or to the runs.packages of the act that runs it, which walks it as code.
+

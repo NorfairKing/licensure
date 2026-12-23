@@ -1,0 +1,3 @@
+/* Copyright 2001 FSF */
+/* Copyright 1994 HP */
+// Copyright 1996 SGI

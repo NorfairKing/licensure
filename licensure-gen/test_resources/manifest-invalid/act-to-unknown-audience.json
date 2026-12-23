@@ -1,0 +1,1 @@
+{"policy": {}, "audiences": {"recipients": {"advertising": false, "userProduct": false}, "donors": {"advertising": false, "userProduct": false}}, "acts": {"distribution": {"delivery": "copies", "roots": [], "to": ["recipients", "recipient"], "found": [], "closure": "/nix/store/h-closure"}}, "packages": []}

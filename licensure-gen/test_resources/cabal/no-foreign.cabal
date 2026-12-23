@@ -1,0 +1,6 @@
+cabal-version: 2.4
+name: a
+version: 1
+library
+  exposed-modules: A
+  build-depends: base

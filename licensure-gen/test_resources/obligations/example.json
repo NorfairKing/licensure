@@ -1,0 +1,132 @@
+{
+  "parts": [
+    {
+      "acts": [
+        "cache",
+        "release"
+      ],
+      "form": "object",
+      "kind": "haskell",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "hashable",
+      "overridden": [
+        {
+          "what": "cSources"
+        }
+      ],
+      "owedTo": {
+        "recipients": [
+          "notice"
+        ]
+      },
+      "source": "/nix/store/h-hashable-1.5.tar.gz",
+      "use": "static",
+      "vendored": [
+        {
+          "licenses": [
+            "BSD-2-Clause"
+          ],
+          "name": "xxHash",
+          "owedTo": {
+            "recipients": [
+              "notice"
+            ]
+          }
+        }
+      ],
+      "version": "1.5"
+    },
+    {
+      "acts": [
+        "release"
+      ],
+      "changes": [
+        "/nix/store/h-glibc-changes"
+      ],
+      "form": "object",
+      "kind": "other",
+      "laterVersions": [
+        "LGPL-3.0-only"
+      ],
+      "licenses": [
+        "LGPL-2.1-or-later"
+      ],
+      "name": "glibc",
+      "overridden": [
+        {
+          "reason": "The source is offered in writing.",
+          "what": "obligations.source"
+        }
+      ],
+      "owedTo": {
+        "customers": [
+          "notice",
+          "changes-dated",
+          "changed-files",
+          "source"
+        ],
+        "users": [
+          "notice",
+          "changes-dated",
+          "changed-files"
+        ]
+      },
+      "source": "/nix/store/h-glibc-2.42.tar.xz",
+      "sources": [
+        {
+          "origin": {
+            "fetched": {
+              "hash": "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=",
+              "urls": [
+                "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz"
+              ]
+            }
+          },
+          "path": "/nix/store/h-glibc-2.42.tar.xz"
+        }
+      ],
+      "use": "dynamic",
+      "vendored": [
+        {
+          "laterVersions": [
+            "LGPL-3.0-only"
+          ],
+          "licenses": [
+            "LGPL-2.1-or-later"
+          ],
+          "name": "gnulib",
+          "owedTo": {
+            "users": [
+              "notice"
+            ]
+          }
+        }
+      ],
+      "version": "2.42"
+    },
+    {
+      "chosenFrom": {
+        "or": [
+          "Unlicense",
+          "MIT"
+        ]
+      },
+      "form": "object",
+      "kind": "rust",
+      "licenses": [
+        "Unlicense"
+      ],
+      "name": "memchr",
+      "source": "/nix/store/h-memchr-2.8.1",
+      "sources": [
+        {
+          "path": "/nix/store/h-memchr-2.8.1"
+        }
+      ],
+      "use": "static",
+      "version": "2.8.1"
+    }
+  ]
+}

@@ -1,0 +1,85 @@
+0BSD: True
+AGPL-3.0-only: True
+AGPL-3.0-or-later: True
+Apache-2.0: True
+Apache-2.0 WITH LLVM-exception: True
+Beerware: True
+Brian-Gladman-3-Clause: True
+BSD-2-Clause: True
+BSD-3-Clause: True
+BSD-4-Clause: False
+BSD-4-Clause-UC: True
+BSL-1.0: True
+bzip2-1.0.6: True
+CC0-1.0: True
+CC-BY-4.0: True
+curl: True
+GPL-2.0-only: False
+GPL-2.0-or-later: True
+GPL-3.0-only: True
+GPL-3.0-or-later: True
+GPL-3.0-or-later WITH GCC-exception-3.1: True
+GPL-2.0-or-later WITH GCC-exception-2.0: True
+GPL-2.0-only WITH GCC-exception-2.0: True
+LGPL-2.1-or-later WITH GCC-exception-2.0: True
+LicenseRef-HP-SGI-STL: True
+LicenseRef-MIT-SIPB: True
+LicenseRef-RPI-RC4: True
+LicenseRef-Costello-Punycode: True
+LicenseRef-Salz-Wildmatch: True
+LicenseRef-Unicode-ConvertUTF: True
+GPL-3.0-or-later WITH Bison-exception-2.2: True
+ICU: True
+dtoa: True
+HPND-Markus-Kuhn: True
+ISC: True
+LGPL-2.0-only: True
+LGPL-2.0-or-later: True
+LGPL-2.1-only: True
+LGPL-2.1-or-later: True
+LGPL-3.0-only: True
+LGPL-3.0-or-later: True
+MIT: True
+MIT-0: True
+MPL-2.0: True
+MPL-2.0-no-copyleft-exception: False
+NCSA: True
+OFL-1.1: False
+OpenSSL: False
+PostgreSQL: True
+publicDomain: True
+SunPro: True
+Unicode-3.0: True
+Unicode-DFS-2016: True
+Unlicense: True
+WTFPL: True
+X11: True
+Zlib: True
+libpng-2.0: True
+Artistic-1.0: False
+Artistic-1.0-Perl: False
+Artistic-2.0: True
+blessing: True
+Boehm-GC: True
+BSD-2-Clause-Views: True
+BSD-4.3TAHOE: False
+EUPL-1.2: True
+GPL-1.0-or-later: True
+Info-ZIP: True
+Python-2.0: True
+RSA-MD: False
+lsof: True
+Sleepycat: True
+Spencer-86: True
+Spencer-99: True
+TCL: True
+TTWL: True
+Unicode-DFS-2015: True
+Vim: False
+OML: True
+GFDL-1.3-or-later: False
+GPL-2.0-only WITH GCC-exception-2.0: True
+GPL-3.0-or-later WITH GCC-exception-3.1: True
+GPL-3.0-or-later WITH Bison-exception-2.2: True
+Apache-2.0 WITH LLVM-exception: True
+Some-License: False

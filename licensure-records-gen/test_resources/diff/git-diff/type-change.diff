@@ -1,0 +1,15 @@
+diff --git a/sub/f2l b/sub/f2l
+deleted file mode 100644
+index eeeeeee..0000000
+--- a/sub/f2l
++++ /dev/null
+@@ -1 +0,0 @@
+-file
+diff --git a/sub/f2l b/sub/f2l
+new file mode 120000
+index 0000000..eeeeeee
+--- /dev/null
++++ b/sub/f2l
+@@ -0,0 +1 @@
++a.c
+\ No newline at end of file

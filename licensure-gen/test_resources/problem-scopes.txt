@@ -1,0 +1,76 @@
+OweProblemOpaque: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemClaimUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemClaimUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemForbidden: ScopeAct
+OweProblemForbidden: ScopeAct
+OweProblemForbidden: ScopeAct
+OweProblemVendoredUnlicensed: ScopeAct
+OweProblemLicenseTermsUnneeded: ScopeEveryAct
+OweProblemCombinationRefused: ScopeAct
+OweProblemCombinationRefused: ScopeAct
+OweProblemCombinationRefused: ScopeAct
+OweProblemUnmet: ScopeAct
+OweProblemSettingUnneeded: ScopeEveryAct
+OweProblemSettingUnneeded: ScopeEveryAct
+OweProblemSettingUnneeded: ScopeEveryAct
+OweProblemUnlicensed: ScopeAct
+OweProblemUnknownPath: ScopeAct
+OweProblemToolOnlyInClosure: ScopeAct
+OweProblemUnparseableCabalFile: ScopeAct
+OweProblemUnclassifiedCSources: ScopeAct
+OweProblemCSourcesWithoutC: ScopePart (PartName {unPartName = "a"})
+OweProblemStale: ScopeEveryAct
+OweProblemStaleCSources: ScopeOverride (PartName {unPartName = "a"})
+OweProblemDuplicateName: ScopeAct
+OweProblemDuplicateName: ScopeAct
+OweProblemDuplicateName: ScopeAct
+OweProblemDuplicateName: ScopeAct
+OweProblemDuplicateName: ScopeAct
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemUseUnneeded: ScopeOverride (PartName {unPartName = "a"})
+OweProblemOpaqueUnneeded: ScopeEveryAct
+OweProblemUnused: ScopeAct
+OweProblemUseNoneInClosure: ScopeAct
+OweProblemUndecided: ScopeAct
+OweProblemUndecided: ScopeAct
+OweProblemBuildScriptUndecided: ScopeAct
+OweProblemCrateSourceUnresolved: ScopeAct
+OweProblemCratesUncompared: ScopeAct
+OweProblemMembersDiffer: ScopeAct
+OweProblemNoForeignSource: ScopeAct
+OweProblemNoCabalFile: ScopeAct
+OweProblemSeveralCabalFiles: ScopeAct
+OweProblemCSourcesOverlap: ScopeAct
+OweProblemCSourcesUnmatched: ScopePart (PartName {unPartName = "a"})
+OweProblemVendoredUndeclared: ScopeAct
+OweProblemStaleVendored: ScopeOverride (PartName {unPartName = "a"})
+OweProblemNoChoiceAccepted: ScopeAct
+OweProblemNoChoiceAccepted: ScopeAct
+OweProblemNotAChoice: ScopeAct
+OweProblemChoiceUnneeded: ScopePart (PartName {unPartName = "a"})
+OweProblemOurPathUnneeded: ScopeEveryAct
+OweProblemCopyrightHeldUnneeded: ScopeEveryAct
+OweProblemFormUnneeded: ScopePart (PartName {unPartName = "a"})
+OweProblemNotForExtraPart: ScopeOverride (PartName {unPartName = "a"})
+OweProblemOverriddenInActs: ScopeOverride (PartName {unPartName = "a"})
+OweProblemActsDiffer: ScopeAct
+OweProblemInAct: ScopeAct
+OweProblemInActParts: ScopeAct

@@ -1,0 +1,4 @@
+exit 1
+tool: its entry says where nothing-like-it can be fetched from, but it has no source of that name, so that can go; its sources are: tool
+tool: its entry says where its source tool can be fetched from, but licensure knows that already, so that can go.
+

@@ -1,0 +1,1 @@
+Error in $.spdxDir: Not an absolute directory: spdx

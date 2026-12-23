@@ -1,0 +1,131 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.38.3.
+--
+-- see: https://github.com/sol/hpack
+
+name:           licensure-store-gen
+version:        0.0.0.0
+synopsis:       Generators and tests for licensure-store
+description:    Generators and tests for <https://hackage.haskell.org/package/licensure-store licensure-store>.
+                .
+                For more info, see <https://github.com/NorfairKing/licensure the readme>.
+category:       Nix
+homepage:       https://github.com/NorfairKing/licensure#readme
+bug-reports:    https://github.com/NorfairKing/licensure/issues
+author:         Tom Sydney Kerckhove
+maintainer:     syd@cs-syd.eu
+copyright:      Copyright (c) 2026 Tom Sydney Kerckhove
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    LICENSE
+    CHANGELOG.md
+    test_resources/documentation.txt
+    test_resources/scan/archive-links/etc/libz.a
+    test_resources/scan/archive-links/store/h-y/liby.a
+    test_resources/scan/file-links/etc/z
+    test_resources/scan/file-links/store/h-x/bin/x
+    test_resources/scan/file-links/store/h-y/y
+    test_resources/scan/file-store-path/store/h-x
+    test_resources/scan/holds-static-archive/store/h-archives/lib/a/libx.so
+    test_resources/scan/holds-static-archive/store/h-archives/lib/b/deeper/libx.a
+    test_resources/scan/holds-static-archive/store/h-rlibs/lib/rustlib/x86_64-unknown-linux-gnu/lib/libstd-0123.rlib
+    test_resources/scan/holds-static-archive/store/h-shared/lib/a.txt
+    test_resources/scan/holds-static-archive/store/h-shared/lib/libx.so
+    test_resources/scan/read-kind/not-executable
+    test_resources/scan/read-kind/program
+    test_resources/scan/read-kind/script
+    test_resources/scan/readelf/32-bit-headers.txt
+    test_resources/scan/readelf/archive-headers.txt
+    test_resources/scan/readelf/dynamic-section.txt
+    test_resources/scan/readelf/headers.txt
+    test_resources/scan/scan-files/store/h-x/bin/program
+    test_resources/scan/scan-files/store/h-x/bin/script
+    test_resources/scan/scan-files/store/h-x/lib/libknown.so
+    test_resources/scan/scan-files/store/h-x/share/doc
+    test_resources/scan/scan-store-path/store/h-plain/share/a
+    test_resources/scan/scan-store-path/store/h-program/bin/program
+    test_resources/scan/scan-store-path/store/h-z/lib/libz.a
+    test_resources/scan/scan-store-path/store/h-z/share/a
+    test_resources/scan/scan-store-path/store/h-z/share/b
+    test_resources/scan/scans.json
+    test_resources/scan/static-archives.json
+    test_resources/scan/store-path-file/store/h-libx.a
+    test_resources/unpack/cut-short/tree/a-1/README
+    test_resources/unpack/cut-short/tree/a-1/ro/COPYING
+    test_resources/unpack/directory-top/store/h-a-1/COPYING
+    test_resources/unpack/directory-top/store/h-a-1/doc/NOTICE
+    test_resources/unpack/hard-link/tree/a-1/doc/COPYING
+    test_resources/unpack/link-sources/sources/h-a-1/doc/COPYING
+    test_resources/unpack/links-in-turn/tree/a-1/doc/COPYRIGHT
+    test_resources/unpack/links-in-turn/tree/a-1/doc/real/COPYING
+    test_resources/unpack/named-files/tree/a-1/doc/COPYING
+    test_resources/unpack/named-files/tree/doc/COPYING
+    test_resources/unpack/read-archive/store/h-a-1.whl
+    test_resources/unpack/top-links/tree/doc/deep/manual/index.html
+    test_resources/unpack/top-links/tree/doc/real/COPYING
+    test_resources/unpack/top-links/tree/doc/real/LICENSE
+    test_resources/unpack/whole-links/source/a-1/COPYING
+    test_resources/unpack/zips/store/absolute.zip
+    test_resources/unpack/zips/store/backslashes.zip
+    test_resources/unpack/zips/store/cut-short.zip
+    test_resources/unpack/zips/store/duplicate.zip
+
+source-repository head
+  type: git
+  location: https://github.com/NorfairKing/licensure
+
+library
+  exposed-modules:
+      Licensure.Store.Gen
+      Licensure.Store.Literals
+  other-modules:
+      Paths_licensure_store_gen
+  hs-source-dirs:
+      src/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages
+  build-depends:
+      base >=4.7 && <5
+    , genvalidity
+    , genvalidity-containers
+    , genvalidity-path
+    , genvalidity-text
+    , licensure-store
+    , text
+  default-language: Haskell2010
+
+test-suite licensure-store-test
+  type: exitcode-stdio-1.0
+  main-is: Spec.hs
+  other-modules:
+      Licensure.Store.ElfSpec
+      Licensure.Store.LinkSpec
+      Licensure.Store.OptParseSpec
+      Licensure.Store.ScanSpec
+      Licensure.Store.SourcePathSpec
+      Licensure.Store.StorePathSpec
+      Licensure.Store.UnpackSpec
+      Paths_licensure_store_gen
+  hs-source-dirs:
+      test/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages -threaded -rtsopts -with-rtsopts=-N
+  build-tool-depends:
+      sydtest-discover:sydtest-discover
+  build-depends:
+      aeson-pretty
+    , autodocodec
+    , base >=4.7 && <5
+    , bytestring
+    , containers
+    , genvalidity-sydtest
+    , licensure-store
+    , licensure-store-gen
+    , opt-env-conf-test
+    , path
+    , path-io
+    , sydtest
+    , text
+    , typed-process
+  default-language: Haskell2010

@@ -1,0 +1,30 @@
+a: its notice is given as /nix/store/h-LICENSE which could not be read.
+a: it is a dynamic part whose source is owed, but nixpkgs names none for a licenses page to point at, so give its sources in its entry.
+a: it is a shipped part whose source is owed, but nixpkgs names none for a licenses page to point at, so give its sources in its entry.
+a: the notice of v is said to be in v/LICENSE which its source does not hold.
+a: the notice of v is said to be in a comment of v.c about its copyright, which has none.
+a: the notice of v takes the standard text of NOT-SPDX which has none.
+a: its source holds several different license files, so choose which make its notice in its entry's licenseFiles: LICENSE COPYING
+a: license files are chosen, but its source holds at most one, so the choice can go.
+a: the chosen license file NOTICE is not in its source; the license files at its root are: LICENSE COPYING
+a: its entry says how what it owes is met, but it owes nothing any more, so that can go.
+a: the own entry of each act that lists it says instead all that its entry in parts says of how what it owes is met, so its entry in parts can go.
+a: its entry says where the notice of v is, but it vendors no such code any more, so that can go.
+a: its licenses ask for its notice to be shown, but no license file at the root of its source makes its notice, so give its notice as a text in its entry, or override its obligations if none is owed.
+a: the licenses of v ask for its notice to be shown, so say in its entry's vendored where that is, or that it is in the license files of the part with inPartLicenseFiles.
+a: the notice of v is said to be among its license files, but it has none.
+a: LICENSE is not UTF-8, so its text cannot be shown faithfully; give its notice as a text in its entry.
+a: it is under several licenses, or licenses that were overridden, so no one license file can be assumed to be the notice of them all; choose which make it in its entry's licenseFiles: LICENSE
+a: its source holds the license file COPYING which its entry neither chooses nor excludes, so do one or the other.
+a: its entry excludes the license file COPYING which the root of its source does not hold any more, so that can go.
+a: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go.
+a: its entry gives its sources, but it does not owe them, so they can go.
+a: its source a-sdist/a-1.tar.gz is owed, but licensure knows of no place it can be fetched from, so a licenses page could only name it; say where it can be fetched from in its entry's sources.origins, as "a-sdist/a-1.tar.gz", or, for a file of nixpkgs, give the revision of nixpkgs as nixpkgsRevision.
+a: its entry says where its source a-1.tar.gz can be fetched from, but licensure knows that already, so that can go.
+a: its entry says where b-1.tar.gz can be fetched from, but it has no source of that name, so that can go; its sources are: a-1.tar.gz a.patch
+a: its licenses ask what was changed in it, but no record of how its source was changed before it was built was read, so that cannot be said.
+a: its licenses ask for the date of the changes made to it, so give the date by which they were made, such as that of the revision of nixpkgs it is built from, as modificationDate.
+a: its source is owed, and its build edits it without a patch in a way that its record of changes cannot show, such as a binary file or one that is not UTF-8, so its src, its patches and those edits are not all of it; give its sources in its entry's sources.paths. The files it edits so are: b.cabal a.c
+a: its licenses ask how its files were changed, but the record of its changes cannot show that of these, such as a binary file or one that is not UTF-8, so change its build so that it changes them in a way a unified diff can show, or not at all: b.cabal a.c
+a: the acts that list it, machines, release, say differently in their own entries how what it owes is met, which one entry of a licenses page could not show; say it alike in each, or in its entry in parts.
+acts.release.parts: a: its entry says how what it owes is met, but it owes nothing any more, so that can go.

@@ -1,0 +1,4 @@
+Copyright 2003, R. Barrie Slaymaker, Jr., All Rights Reserved
+
+You may use this module under the terms of the BSD, Artistic, or GPL licenses,
+any version.

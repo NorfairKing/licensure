@@ -1,0 +1,1 @@
+Derive([("out","/nix/store/h-greeting","","")],[("/nix/store/h-bash.drv",["out"])],["/nix/store/h-builder.sh"],"x86_64-linux","/bin/sh",["-e"],[("name","greeting")])

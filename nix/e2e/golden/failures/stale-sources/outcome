@@ -1,0 +1,3 @@
+exit 1
+tool: its entry's sources give no paths, only why what nixpkgs builds it from is all of its source, which licensure takes for granted because nixpkgs bootstraps itself from source, so they can go.
+

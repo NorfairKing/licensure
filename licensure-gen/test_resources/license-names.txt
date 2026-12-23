@@ -1,0 +1,178 @@
+0BSD: LicenseName0BSD, decodes as Right LicenseName0BSD, encodes as "\"0BSD\""
+AGPL-3.0-only: LicenseNameAGPL3Only, decodes as Right LicenseNameAGPL3Only, encodes as "\"AGPL-3.0-only\""
+AGPL-3.0-or-later: LicenseNameAGPL3OrLater, decodes as Right LicenseNameAGPL3OrLater, encodes as "\"AGPL-3.0-or-later\""
+Apache-2.0: LicenseNameApache2, decodes as Right LicenseNameApache2, encodes as "\"Apache-2.0\""
+Apache-2.0 WITH LLVM-exception: LicenseNameWith LicenseNameApache2 ExceptionNameLLVM, decodes as Right (LicenseNameWith LicenseNameApache2 ExceptionNameLLVM), encodes as "\"Apache-2.0 WITH LLVM-exception\""
+Beerware: LicenseNameBeerware, decodes as Right LicenseNameBeerware, encodes as "\"Beerware\""
+Brian-Gladman-3-Clause: LicenseNameBrianGladman3Clause, decodes as Right LicenseNameBrianGladman3Clause, encodes as "\"Brian-Gladman-3-Clause\""
+BSD-2-Clause: LicenseNameBSD2Clause, decodes as Right LicenseNameBSD2Clause, encodes as "\"BSD-2-Clause\""
+BSD-3-Clause: LicenseNameBSD3Clause, decodes as Right LicenseNameBSD3Clause, encodes as "\"BSD-3-Clause\""
+BSD-4-Clause: LicenseNameBSD4Clause, decodes as Right LicenseNameBSD4Clause, encodes as "\"BSD-4-Clause\""
+BSD-4-Clause-UC: LicenseNameBSD4ClauseUC, decodes as Right LicenseNameBSD4ClauseUC, encodes as "\"BSD-4-Clause-UC\""
+BSL-1.0: LicenseNameBSL1, decodes as Right LicenseNameBSL1, encodes as "\"BSL-1.0\""
+bzip2-1.0.6: LicenseNameBzip2106, decodes as Right LicenseNameBzip2106, encodes as "\"bzip2-1.0.6\""
+CC0-1.0: LicenseNameCC0, decodes as Right LicenseNameCC0, encodes as "\"CC0-1.0\""
+CC-BY-4.0: LicenseNameCCBY4, decodes as Right LicenseNameCCBY4, encodes as "\"CC-BY-4.0\""
+curl: LicenseNameCurl, decodes as Right LicenseNameCurl, encodes as "\"curl\""
+GPL-2.0-only: LicenseNameGPL2Only, decodes as Right LicenseNameGPL2Only, encodes as "\"GPL-2.0-only\""
+GPL-2.0-or-later: LicenseNameGPL2OrLater, decodes as Right LicenseNameGPL2OrLater, encodes as "\"GPL-2.0-or-later\""
+GPL-3.0-only: LicenseNameGPL3Only, decodes as Right LicenseNameGPL3Only, encodes as "\"GPL-3.0-only\""
+GPL-3.0-or-later: LicenseNameGPL3OrLater, decodes as Right LicenseNameGPL3OrLater, encodes as "\"GPL-3.0-or-later\""
+GPL-3.0-or-later WITH GCC-exception-3.1: LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31, decodes as Right (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameGCC31), encodes as "\"GPL-3.0-or-later WITH GCC-exception-3.1\""
+GPL-2.0-or-later WITH GCC-exception-2.0: LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20, decodes as Right (LicenseNameWith LicenseNameGPL2OrLater ExceptionNameGCC20), encodes as "\"GPL-2.0-or-later WITH GCC-exception-2.0\""
+GPL-2.0-only WITH GCC-exception-2.0: LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20, decodes as Right (LicenseNameWith LicenseNameGPL2Only ExceptionNameGCC20), encodes as "\"GPL-2.0-only WITH GCC-exception-2.0\""
+LGPL-2.1-or-later WITH GCC-exception-2.0: LicenseNameWith LicenseNameLGPL21OrLater ExceptionNameGCC20, decodes as Right (LicenseNameWith LicenseNameLGPL21OrLater ExceptionNameGCC20), encodes as "\"LGPL-2.1-or-later WITH GCC-exception-2.0\""
+LicenseRef-HP-SGI-STL: LicenseNameRefHPSGISTL, decodes as Right LicenseNameRefHPSGISTL, encodes as "\"LicenseRef-HP-SGI-STL\""
+LicenseRef-MIT-SIPB: LicenseNameRefMITSIPB, decodes as Right LicenseNameRefMITSIPB, encodes as "\"LicenseRef-MIT-SIPB\""
+LicenseRef-RPI-RC4: LicenseNameRefRPIRC4, decodes as Right LicenseNameRefRPIRC4, encodes as "\"LicenseRef-RPI-RC4\""
+LicenseRef-Costello-Punycode: LicenseNameRefCostelloPunycode, decodes as Right LicenseNameRefCostelloPunycode, encodes as "\"LicenseRef-Costello-Punycode\""
+LicenseRef-Salz-Wildmatch: LicenseNameRefSalzWildmatch, decodes as Right LicenseNameRefSalzWildmatch, encodes as "\"LicenseRef-Salz-Wildmatch\""
+LicenseRef-Unicode-ConvertUTF: LicenseNameRefUnicodeConvertUTF, decodes as Right LicenseNameRefUnicodeConvertUTF, encodes as "\"LicenseRef-Unicode-ConvertUTF\""
+GPL-3.0-or-later WITH Bison-exception-2.2: LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22, decodes as Right (LicenseNameWith LicenseNameGPL3OrLater ExceptionNameBison22), encodes as "\"GPL-3.0-or-later WITH Bison-exception-2.2\""
+ICU: LicenseNameICU, decodes as Right LicenseNameICU, encodes as "\"ICU\""
+dtoa: LicenseNameDtoa, decodes as Right LicenseNameDtoa, encodes as "\"dtoa\""
+HPND-Markus-Kuhn: LicenseNameHPNDMarkusKuhn, decodes as Right LicenseNameHPNDMarkusKuhn, encodes as "\"HPND-Markus-Kuhn\""
+ISC: LicenseNameISC, decodes as Right LicenseNameISC, encodes as "\"ISC\""
+LGPL-2.0-only: LicenseNameLGPL2Only, decodes as Right LicenseNameLGPL2Only, encodes as "\"LGPL-2.0-only\""
+LGPL-2.0-or-later: LicenseNameLGPL2OrLater, decodes as Right LicenseNameLGPL2OrLater, encodes as "\"LGPL-2.0-or-later\""
+LGPL-2.1-only: LicenseNameLGPL21Only, decodes as Right LicenseNameLGPL21Only, encodes as "\"LGPL-2.1-only\""
+LGPL-2.1-or-later: LicenseNameLGPL21OrLater, decodes as Right LicenseNameLGPL21OrLater, encodes as "\"LGPL-2.1-or-later\""
+LGPL-3.0-only: LicenseNameLGPL3Only, decodes as Right LicenseNameLGPL3Only, encodes as "\"LGPL-3.0-only\""
+LGPL-3.0-or-later: LicenseNameLGPL3OrLater, decodes as Right LicenseNameLGPL3OrLater, encodes as "\"LGPL-3.0-or-later\""
+MIT: LicenseNameMIT, decodes as Right LicenseNameMIT, encodes as "\"MIT\""
+MIT-0: LicenseNameMIT0, decodes as Right LicenseNameMIT0, encodes as "\"MIT-0\""
+MPL-2.0: LicenseNameMPL2, decodes as Right LicenseNameMPL2, encodes as "\"MPL-2.0\""
+MPL-2.0-no-copyleft-exception: LicenseNameMPL2NoCopyleftException, decodes as Right LicenseNameMPL2NoCopyleftException, encodes as "\"MPL-2.0-no-copyleft-exception\""
+NCSA: LicenseNameNCSA, decodes as Right LicenseNameNCSA, encodes as "\"NCSA\""
+OFL-1.1: LicenseNameOFL11, decodes as Right LicenseNameOFL11, encodes as "\"OFL-1.1\""
+OpenSSL: LicenseNameOpenSSL, decodes as Right LicenseNameOpenSSL, encodes as "\"OpenSSL\""
+PostgreSQL: LicenseNamePostgreSQL, decodes as Right LicenseNamePostgreSQL, encodes as "\"PostgreSQL\""
+publicDomain: LicenseNamePublicDomain, decodes as Right LicenseNamePublicDomain, encodes as "\"publicDomain\""
+SunPro: LicenseNameSunPro, decodes as Right LicenseNameSunPro, encodes as "\"SunPro\""
+Unicode-3.0: LicenseNameUnicode3, decodes as Right LicenseNameUnicode3, encodes as "\"Unicode-3.0\""
+Unicode-DFS-2016: LicenseNameUnicodeDFS2016, decodes as Right LicenseNameUnicodeDFS2016, encodes as "\"Unicode-DFS-2016\""
+Unlicense: LicenseNameUnlicense, decodes as Right LicenseNameUnlicense, encodes as "\"Unlicense\""
+WTFPL: LicenseNameWTFPL, decodes as Right LicenseNameWTFPL, encodes as "\"WTFPL\""
+X11: LicenseNameX11, decodes as Right LicenseNameX11, encodes as "\"X11\""
+Zlib: LicenseNameZlib, decodes as Right LicenseNameZlib, encodes as "\"Zlib\""
+libpng-2.0: LicenseNameLibpng2, decodes as Right LicenseNameLibpng2, encodes as "\"libpng-2.0\""
+Artistic-1.0: LicenseNameArtistic1, decodes as Right LicenseNameArtistic1, encodes as "\"Artistic-1.0\""
+Artistic-1.0-Perl: LicenseNameArtistic1Perl, decodes as Right LicenseNameArtistic1Perl, encodes as "\"Artistic-1.0-Perl\""
+Artistic-2.0: LicenseNameArtistic2, decodes as Right LicenseNameArtistic2, encodes as "\"Artistic-2.0\""
+blessing: LicenseNameBlessing, decodes as Right LicenseNameBlessing, encodes as "\"blessing\""
+Boehm-GC: LicenseNameBoehmGC, decodes as Right LicenseNameBoehmGC, encodes as "\"Boehm-GC\""
+BSD-2-Clause-Views: LicenseNameBSD2ClauseViews, decodes as Right LicenseNameBSD2ClauseViews, encodes as "\"BSD-2-Clause-Views\""
+BSD-4.3TAHOE: LicenseNameBSD43Tahoe, decodes as Right LicenseNameBSD43Tahoe, encodes as "\"BSD-4.3TAHOE\""
+EUPL-1.2: LicenseNameEUPL12, decodes as Right LicenseNameEUPL12, encodes as "\"EUPL-1.2\""
+GPL-1.0-or-later: LicenseNameGPL1OrLater, decodes as Right LicenseNameGPL1OrLater, encodes as "\"GPL-1.0-or-later\""
+Info-ZIP: LicenseNameInfoZIP, decodes as Right LicenseNameInfoZIP, encodes as "\"Info-ZIP\""
+Python-2.0: LicenseNamePython2, decodes as Right LicenseNamePython2, encodes as "\"Python-2.0\""
+RSA-MD: LicenseNameRSAMD, decodes as Right LicenseNameRSAMD, encodes as "\"RSA-MD\""
+lsof: LicenseNameLsof, decodes as Right LicenseNameLsof, encodes as "\"lsof\""
+Sleepycat: LicenseNameSleepycat, decodes as Right LicenseNameSleepycat, encodes as "\"Sleepycat\""
+Spencer-86: LicenseNameSpencer86, decodes as Right LicenseNameSpencer86, encodes as "\"Spencer-86\""
+Spencer-99: LicenseNameSpencer99, decodes as Right LicenseNameSpencer99, encodes as "\"Spencer-99\""
+TCL: LicenseNameTCL, decodes as Right LicenseNameTCL, encodes as "\"TCL\""
+TTWL: LicenseNameTTWL, decodes as Right LicenseNameTTWL, encodes as "\"TTWL\""
+Unicode-DFS-2015: LicenseNameUnicodeDFS2015, decodes as Right LicenseNameUnicodeDFS2015, encodes as "\"Unicode-DFS-2015\""
+Vim: LicenseNameVim, decodes as Right LicenseNameVim, encodes as "\"Vim\""
+OML: LicenseNameOML, decodes as Right LicenseNameOML, encodes as "\"OML\""
+GFDL-1.3-or-later: LicenseNameGFDL13OrLater, decodes as Right LicenseNameGFDL13OrLater, encodes as "\"GFDL-1.3-or-later\""
+GPL-2.0: LicenseNameGPL2Only, decodes as Right LicenseNameGPL2Only, encodes as "\"GPL-2.0-only\""
+GPL-3.0: LicenseNameGPL3Only, decodes as Right LicenseNameGPL3Only, encodes as "\"GPL-3.0-only\""
+LGPL-2.0: LicenseNameLGPL2Only, decodes as Right LicenseNameLGPL2Only, encodes as "\"LGPL-2.0-only\""
+LGPL-2.1: LicenseNameLGPL21Only, decodes as Right LicenseNameLGPL21Only, encodes as "\"LGPL-2.1-only\""
+LGPL-3.0: LicenseNameLGPL3Only, decodes as Right LicenseNameLGPL3Only, encodes as "\"LGPL-3.0-only\""
+AGPL-3.0: LicenseNameAGPL3Only, decodes as Right LicenseNameAGPL3Only, encodes as "\"AGPL-3.0-only\""
+GPL-1.0+: LicenseNameGPL1OrLater, decodes as Right LicenseNameGPL1OrLater, encodes as "\"GPL-1.0-or-later\""
+GPL-2.0+: LicenseNameGPL2OrLater, decodes as Right LicenseNameGPL2OrLater, encodes as "\"GPL-2.0-or-later\""
+GPL-3.0+: LicenseNameGPL3OrLater, decodes as Right LicenseNameGPL3OrLater, encodes as "\"GPL-3.0-or-later\""
+LGPL-2.0+: LicenseNameLGPL2OrLater, decodes as Right LicenseNameLGPL2OrLater, encodes as "\"LGPL-2.0-or-later\""
+LGPL-2.1+: LicenseNameLGPL21OrLater, decodes as Right LicenseNameLGPL21OrLater, encodes as "\"LGPL-2.1-or-later\""
+LGPL-3.0+: LicenseNameLGPL3OrLater, decodes as Right LicenseNameLGPL3OrLater, encodes as "\"LGPL-3.0-or-later\""
+LicenseRef-Some-Notice: LicenseNameOther "LicenseRef-Some-Notice", decodes as Right (LicenseNameOther "LicenseRef-Some-Notice"), encodes as "\"LicenseRef-Some-Notice\""
+LicenseRef-Some-Notice WITH Bison-exception-2.2: LicenseNameWith (LicenseNameOther "LicenseRef-Some-Notice") ExceptionNameBison22, decodes as Right (LicenseNameWith (LicenseNameOther "LicenseRef-Some-Notice") ExceptionNameBison22), encodes as "\"LicenseRef-Some-Notice WITH Bison-exception-2.2\""
+GPL-2.0-or-later WITH Classpath-exception-2.0: LicenseNameOther "GPL-2.0-or-later WITH Classpath-exception-2.0", decodes as Right (LicenseNameOther "GPL-2.0-or-later WITH Classpath-exception-2.0"), encodes as "\"GPL-2.0-or-later WITH Classpath-exception-2.0\""
+GPL-2.0-or-later WITH: LicenseNameOther "GPL-2.0-or-later WITH", decodes as Right (LicenseNameOther "GPL-2.0-or-later WITH"), encodes as "\"GPL-2.0-or-later WITH\""
+WITH GCC-exception-2.0: LicenseNameOther "WITH GCC-exception-2.0", decodes as Right (LicenseNameOther "WITH GCC-exception-2.0"), encodes as "\"WITH GCC-exception-2.0\""
+another license spelled 0BSD: invalid
+another license spelled AGPL-3.0-only: invalid
+another license spelled AGPL-3.0-or-later: invalid
+another license spelled Apache-2.0: invalid
+another license spelled Apache-2.0 WITH LLVM-exception: invalid
+another license spelled Beerware: invalid
+another license spelled Brian-Gladman-3-Clause: invalid
+another license spelled BSD-2-Clause: invalid
+another license spelled BSD-3-Clause: invalid
+another license spelled BSD-4-Clause: invalid
+another license spelled BSD-4-Clause-UC: invalid
+another license spelled BSL-1.0: invalid
+another license spelled bzip2-1.0.6: invalid
+another license spelled CC0-1.0: invalid
+another license spelled CC-BY-4.0: invalid
+another license spelled curl: invalid
+another license spelled GPL-2.0-only: invalid
+another license spelled GPL-2.0-or-later: invalid
+another license spelled GPL-3.0-only: invalid
+another license spelled GPL-3.0-or-later: invalid
+another license spelled GPL-3.0-or-later WITH GCC-exception-3.1: invalid
+another license spelled GPL-2.0-or-later WITH GCC-exception-2.0: invalid
+another license spelled GPL-2.0-only WITH GCC-exception-2.0: invalid
+another license spelled LGPL-2.1-or-later WITH GCC-exception-2.0: invalid
+another license spelled LicenseRef-HP-SGI-STL: invalid
+another license spelled LicenseRef-MIT-SIPB: invalid
+another license spelled LicenseRef-RPI-RC4: invalid
+another license spelled LicenseRef-Costello-Punycode: invalid
+another license spelled LicenseRef-Salz-Wildmatch: invalid
+another license spelled LicenseRef-Unicode-ConvertUTF: invalid
+another license spelled GPL-3.0-or-later WITH Bison-exception-2.2: invalid
+another license spelled ICU: invalid
+another license spelled dtoa: invalid
+another license spelled HPND-Markus-Kuhn: invalid
+another license spelled ISC: invalid
+another license spelled LGPL-2.0-only: invalid
+another license spelled LGPL-2.0-or-later: invalid
+another license spelled LGPL-2.1-only: invalid
+another license spelled LGPL-2.1-or-later: invalid
+another license spelled LGPL-3.0-only: invalid
+another license spelled LGPL-3.0-or-later: invalid
+another license spelled MIT: invalid
+another license spelled MIT-0: invalid
+another license spelled MPL-2.0: invalid
+another license spelled MPL-2.0-no-copyleft-exception: invalid
+another license spelled NCSA: invalid
+another license spelled OFL-1.1: invalid
+another license spelled OpenSSL: invalid
+another license spelled PostgreSQL: invalid
+another license spelled publicDomain: invalid
+another license spelled SunPro: invalid
+another license spelled Unicode-3.0: invalid
+another license spelled Unicode-DFS-2016: invalid
+another license spelled Unlicense: invalid
+another license spelled WTFPL: invalid
+another license spelled X11: invalid
+another license spelled Zlib: invalid
+another license spelled libpng-2.0: invalid
+another license spelled Artistic-1.0: invalid
+another license spelled Artistic-1.0-Perl: invalid
+another license spelled Artistic-2.0: invalid
+another license spelled blessing: invalid
+another license spelled Boehm-GC: invalid
+another license spelled BSD-2-Clause-Views: invalid
+another license spelled BSD-4.3TAHOE: invalid
+another license spelled EUPL-1.2: invalid
+another license spelled GPL-1.0-or-later: invalid
+another license spelled Info-ZIP: invalid
+another license spelled Python-2.0: invalid
+another license spelled RSA-MD: invalid
+another license spelled lsof: invalid
+another license spelled Sleepycat: invalid
+another license spelled Spencer-86: invalid
+another license spelled Spencer-99: invalid
+another license spelled TCL: invalid
+another license spelled TTWL: invalid
+another license spelled Unicode-DFS-2015: invalid
+another license spelled Vim: invalid
+another license spelled OML: invalid
+another license spelled GFDL-1.3-or-later: invalid
+another license spelled LicenseRef-Some-Notice: valid

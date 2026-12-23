@@ -1,0 +1,7 @@
+diff --git a/sub/a.c b/sub/a.c
+index eeeeeee..eeeeeee 100644
+--- a/sub/a.c
++++ b/sub/a.c
+@@ -1 +1 @@
+-one
++two

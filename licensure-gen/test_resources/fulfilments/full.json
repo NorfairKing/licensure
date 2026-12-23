@@ -1,0 +1,100 @@
+{
+  "acts": {
+    "release": {
+      "zstd": {
+        "licenseFiles": [
+          "COPYING"
+        ]
+      }
+    }
+  },
+  "known": {
+    "glibc": {
+      "licenseFiles": [
+        "COPYING.LIB",
+        "LICENSES"
+      ]
+    }
+  },
+  "mirrors": {
+    "gnu": [
+      "https://ftpmirror.gnu.org/",
+      "https://ftp.gnu.org/pub/gnu/"
+    ]
+  },
+  "modificationDate": "2026-11-30",
+  "parts": {
+    "bulma": {
+      "text": "/nix/store/h-bulma-LICENSE"
+    },
+    "cmark": {
+      "vendored": {
+        "houdini": {
+          "texts": [
+            "/nix/store/h-houdini-COPYING"
+          ]
+        },
+        "libcmark": {
+          "inPartLicenseFiles": true
+        }
+      }
+    },
+    "hashable": {
+      "vendored": {
+        "xxHash": {
+          "licenseFiles": [
+            "LICENSE.xxhash"
+          ],
+          "noticeFiles": [
+            "xxHash/xxhash.h"
+          ],
+          "spdxTexts": [
+            "BSD-2-Clause"
+          ]
+        }
+      }
+    },
+    "libfoo": {
+      "excludedLicenseFiles": [
+        "COPYING"
+      ],
+      "reason": "nixpkgs names none.",
+      "sources": {
+        "origins": {
+          "libfoo-src": {
+            "git": {
+              "repository": "https://example.org/libfoo.git",
+              "revision": "v1"
+            }
+          }
+        },
+        "paths": [
+          {
+            "path": "/nix/store/h-libfoo-src"
+          },
+          {
+            "origin": {
+              "fetched": {
+                "urls": [
+                  "https://example.org/libfoo-1.tar.gz"
+                ]
+              }
+            },
+            "path": "/nix/store/h-libfoo-1.tar.gz"
+          }
+        ],
+        "reason": "nixpkgs names none."
+      }
+    },
+    "zstd": {
+      "licenseFiles": [
+        "LICENSE"
+      ],
+      "versions": [
+        "1.5.7"
+      ]
+    }
+  },
+  "patchNormalisation": "filterdiff --clean \"$out\"\n",
+  "spdxDir": "/spdx/"
+}

@@ -1,0 +1,5 @@
+its SPDX template marks no copyright to fill in.
+its SPDX template has text before its copyright, so that copyright is not the one its notice begins with.
+its SPDX text words what its template leaves to each licensor as one licensor of it does, so a notice made of it would be that licensor's.
+its SPDX text has no paragraph right before the line that follows the copyright in its template, so licensure cannot tell which of it is the copyright.
+licensure makes notices only of the SPDX texts of licenses it knows hold nothing of any one licensor but the copyright it replaces, which are: 0BSD, BSD-2-Clause, BSD-3-Clause, MIT.

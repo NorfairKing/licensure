@@ -1,0 +1,24 @@
+{
+  "acknowledgesInAdvertising": false,
+  "acknowledgesInMaterials": true,
+  "distributesParserGenerator": true,
+  "endorsesWithReservedNames": true,
+  "givesInstallationInformation": true,
+  "givesObjectFiles": true,
+  "imposesFurtherRestrictions": true,
+  "isBoundByConflictingObligations": false,
+  "isCompiledByGplCompatibleSoftware": false,
+  "labelsModifiedAsOriginal": true,
+  "licenseTerms": {
+    "LicenseRef-Notice": {
+      "asks": "notice",
+      "reason": "It asks that its notice be kept."
+    }
+  },
+  "offersChangesUnderPartLicenses": true,
+  "permitsModifyingOurs": true,
+  "permitsRedistributingOurSource": false,
+  "publishesBuildScripts": true,
+  "sellsPartsAlone": false,
+  "showsRuntimeNotices": "omittingThoseLicensesAsk"
+}

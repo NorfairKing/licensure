@@ -1,0 +1,35 @@
+always: ConditionAll []; conveyed=True modified=True served=True
+conveyed: ConditionFact FactConveyed; conveyed=True modified=True served=False
+compiledIn: ConditionFact FactCompiledIn; conveyed=False modified=False served=False
+combined: ConditionFact FactCombined; conveyed=False modified=False served=False
+sourceForm: ConditionFact FactSourceForm; conveyed=False modified=False served=False
+objectForm: ConditionFact FactObjectForm; conveyed=True modified=True served=True
+modified: ConditionFact FactModified; conveyed=False modified=True served=False
+networkInteraction: ConditionFact FactNetworkInteraction; conveyed=False modified=False served=False
+advertised: ConditionFact FactAdvertised; conveyed=False modified=False served=False
+userProduct: ConditionFact FactUserProduct; conveyed=False modified=False served=False
+commercial: ConditionFact FactCommercial; conveyed=True modified=True served=True
+any of none: ConditionAny []; conveyed=False modified=False served=False
+not conveyed: ConditionNot (ConditionFact FactConveyed); conveyed=False modified=False served=True
+conveyed and modified: ConditionAll [ConditionFact FactConveyed,ConditionFact FactModified]; conveyed=False modified=True served=False
+conveyed or modified: ConditionAny [ConditionFact FactConveyed,ConditionFact FactModified]; conveyed=True modified=True served=False
+not conveyed or modified: ConditionNot (ConditionAny [ConditionFact FactConveyed,ConditionFact FactModified]); conveyed=False modified=False served=True
+SectionShipped, FormObject, ModifiedUnchanged, recipients: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormObject, ModifiedUnchanged, served: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedNothing, activityNetwork = NetworkInteraction, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormObject, ModifiedUnchanged, advertised to: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingDone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormObject, ModifiedUnchanged, given a user product: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductIncluded, activityCommercial = CommercialUse}
+SectionShipped, FormObject, ModifiedUnchanged, not charged: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialNone}
+SectionStatic, FormObject, ModifiedUnchanged: Activity {activityUse = SectionStatic, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionDynamic, FormObject, ModifiedUnchanged: Activity {activityUse = SectionDynamic, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionEmbedded, FormObject, ModifiedUnchanged: Activity {activityUse = SectionEmbedded, activityForm = FormObject, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormSource, ModifiedUnchanged: Activity {activityUse = SectionShipped, activityForm = FormSource, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormBoth, ModifiedUnchanged: Activity {activityUse = SectionShipped, activityForm = FormBoth, activityModified = ModifiedUnchanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+SectionShipped, FormObject, ModifiedChanged: Activity {activityUse = SectionShipped, activityForm = FormObject, activityModified = ModifiedChanged, activityConveyed = ConveyedCopies, activityNetwork = NetworkNone, activityAdvertising = AdvertisingNone, activityUserProduct = UserProductNone, activityCommercial = CommercialUse}
+permits every act, everything: True
+permits every act, conditionally: False
+permits every act, with an obligation instead: False
+permits every act, all but running it: False
+permits every act, all but modifying it: False
+permits every act, all but giving copies of it: False
+permits every act, all but combining it with other code: False
+permits everything: [Clause {clauseCitation = "\167\&1", clauseCondition = ConditionAll [], clauseEffect = EffectPermits ActRun},Clause {clauseCitation = "\167\&1", clauseCondition = ConditionAll [], clauseEffect = EffectPermits ActModify},Clause {clauseCitation = "\167\&1", clauseCondition = ConditionAll [], clauseEffect = EffectPermits ActConvey},Clause {clauseCitation = "\167\&1", clauseCondition = ConditionAll [], clauseEffect = EffectPermits ActCombine}]

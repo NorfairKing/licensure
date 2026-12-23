@@ -1,0 +1,10 @@
+Error in $.shipped[0].sources[0].origin: 
+Both branches of a disjoint union failed: 
+Left:   Error in $.fetched.urls: Expected a nonempty list, but got an empty list.
+Right:  Error in $: Both branches of a disjoint union failed: 
+Left:   Error in $: key "git" not found
+Right:  Error in $: Both branches of a disjoint union failed: 
+Left:   Error in $: key "nixpkgs" not found
+Right:  Error in $: key "edits" not found
+
+

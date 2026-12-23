@@ -1,0 +1,5 @@
+--- a/dynamic.c
++++ b/dynamic.c
+@@ -1 +1,2 @@
+ int dynamic_answer(void) { return 2; }
++/* A change of our own. */

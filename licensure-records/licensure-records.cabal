@@ -1,0 +1,77 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.38.3.
+--
+-- see: https://github.com/sol/hpack
+
+name:           licensure-records
+version:        0.0.0.0
+synopsis:       Write records of how nixpkgs changes what it builds, for licensure
+description:    Write the records of the changes nixpkgs makes to what it builds, which <https://hackage.haskell.org/package/licensure licensure> reads. It is a package of its own so that the records, which are store paths, change only when it does.
+                .
+                For more info, see <https://github.com/NorfairKing/licensure the readme>.
+category:       Nix
+homepage:       https://github.com/NorfairKing/licensure#readme
+bug-reports:    https://github.com/NorfairKing/licensure/issues
+author:         Tom Sydney Kerckhove
+maintainer:     syd@cs-syd.eu
+copyright:      Copyright (c) 2026 Tom Sydney Kerckhove
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    LICENSE
+    CHANGELOG.md
+
+source-repository head
+  type: git
+  location: https://github.com/NorfairKing/licensure
+
+library
+  exposed-modules:
+      Licensure.Records
+      Licensure.Records.Boot
+      Licensure.Records.CargoSources
+      Licensure.Records.Diff
+      Licensure.Records.Failure
+      Licensure.Records.FileName
+      Licensure.Records.Fingerprint
+      Licensure.Records.LateChanges
+      Licensure.Records.OptParse
+      Licensure.Records.Patched
+      Licensure.Records.Run
+      Licensure.Records.SourceRoot
+      Licensure.Records.Store
+  other-modules:
+      Paths_licensure_records
+  hs-source-dirs:
+      src/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages
+  build-depends:
+      aeson
+    , autodocodec
+    , base >=4.7 && <5
+    , bytestring
+    , containers
+    , cryptohash-sha256
+    , opt-env-conf
+    , path
+    , path-io
+    , text
+    , typed-process
+    , unix
+    , validity
+    , validity-text
+  default-language: Haskell2010
+
+executable licensure-records
+  main-is: Main.hs
+  other-modules:
+      Paths_licensure_records
+  hs-source-dirs:
+      app/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages -threaded -rtsopts
+  build-depends:
+      base >=4.7 && <5
+    , licensure-records
+  default-language: Haskell2010

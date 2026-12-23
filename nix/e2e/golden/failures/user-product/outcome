@@ -1,0 +1,6 @@
+exit 1
+libidn2: it owes recipients what is needed to install a modified version of it in the consumer product it comes in (LGPL-3.0-or-later, §4(e)), which cannot be met: no licenses page can meet it, so say whether we do in policy.givesInstallationInformation, which nix/licenses.nix documents.
+libunistring: it owes recipients what is needed to install a modified version of it in the consumer product it comes in (LGPL-3.0-or-later, §4(e)), which cannot be met: no licenses page can meet it, so say whether we do in policy.givesInstallationInformation, which nix/licenses.nix documents.
+tool: it owes recipients what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-only, §6), which cannot be met: no licenses page can meet it, so say whether we do in policy.givesInstallationInformation, which nix/licenses.nix documents.
+xgcc: it owes recipients what is needed to install a modified version of it in the consumer product it comes in (GPL-3.0-or-later WITH GCC-exception-3.1, §6), which cannot be met: no licenses page can meet it, so say whether we do in policy.givesInstallationInformation, which nix/licenses.nix documents.
+

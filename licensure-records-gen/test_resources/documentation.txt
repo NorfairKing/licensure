@@ -1,0 +1,345 @@
+[36mUsage: [m[33mlicensure-records[m COMMAND
+
+[36mAll settings[m:
+  [34mShow this help text[m
+  switch: [37m-h[m[36m|[m[37m--help[m
+
+  [34mOutput version information[m
+  switch: [37m--version[m
+
+[36mAll commands[m:
+  [34mRecord what nixpkgs edits in what a package installs after building it.[m
+  command: [35mlate[m
+    [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+    option: [37m--outputs-file[m [33mFILE_PATH[m
+    env: [37mOUTPUTS_FILE[m [33mFILE_PATH[m
+    config:
+      [37moutputs-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe directory of the Nix store[m
+    option: [37m--store-dir[m [33mDIRECTORY_PATH[m
+    env: [37mSTORE_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mstore-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to write the record[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mRecord how the patch phase of a package changed its source, from the fingerprints taken of it.[m
+  command: [35mpatched[m
+    [34mWhere to keep what is found of the build as it goes[m
+    option: [37m--work-dir[m [33mDIRECTORY_PATH[m
+    env: [37mWORK_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mwork-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, which the build unpacked its src to[m
+    option: [37m--source-root[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
+    config:
+      [37msource-root[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+    option: [37m--source-root-name[m [33mPATH[m
+    
+    [34mThe name of a patch applied, in the order they are applied[m
+    option: [37m--patch[m [33mNAME[m
+    
+    [34mThe directory of the Nix store[m
+    option: [37m--store-dir[m [33mDIRECTORY_PATH[m
+    env: [37mSTORE_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mstore-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mAn output of the build, which Nix requires to exist, left empty but for the one the record goes to, --out-dir[m
+    option: [37m--output-dir[m [33mDIR[m
+    
+    [34mWhere to write the record[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mAsk cargo metadata about the crates of a Rust package, as its build builds them, and say where the source of each is in the store.[m
+  command: [35mcargo-metadata[m
+    [34mThe platform the package is built for, as rustc names it[m
+    option: [37m--target[m [33mTRIPLE[m
+    
+    [34mThe directory of the build that cargo is run in, as buildAndTestSubdir says[m
+    option: [37m--subdir[m [33mSTR[m
+    
+    [34mThe cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it[m
+    option: [37m--cargo-build-features[m [33mSTR[m
+    
+    [34mThe cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it[m
+    option: [37m--cargo-build-no-default-features[m [33mSTR[m
+    
+    [34mThe cargoExtraArgs of the package, as crane sets it[m
+    option: [37m--cargo-extra-args[m [33mSTR[m
+    
+    [34mThe cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it[m
+    option: [37m--cargo-build-flags[m [33mSTR[m
+    
+    [34mThe top of the build[m
+    option: [37m--build-top[m [33mPATH[m
+    
+    [34mThe cargoDeps of the package, as nixpkgs' buildRustPackage sets it[m
+    option: [37m--cargo-deps[m [33mPATH[m
+    
+    [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mLay out the boot libraries of a GHC, their sources and the records of how its build changes them.[m
+  command: [35mboot[m
+    [34mThe GHC, whose package database lists its boot libraries[m
+    option: [37m--ghc-dir[m [33mDIRECTORY_PATH[m
+    env: [37mGHC_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mghc-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source of the GHC: a directory, or a tarball[m
+    option: [37m--source[m [33mPATH[m
+    
+    [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m
+    option: [37m--records-file[m [33mFILE_PATH[m
+    env: [37mRECORDS_FILE[m [33mFILE_PATH[m
+    config:
+      [37mrecords-file[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to unpack the source, if it is a tarball[m
+    option: [37m--work-dir[m [33mDIRECTORY_PATH[m
+    env: [37mWORK_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mwork-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mWhere to lay out the boot libraries[m
+    option: [37m--out-dir[m [33mDIRECTORY_PATH[m
+    env: [37mOUT_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mout-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+  [34mFingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it.[m
+  command: [35mfingerprint[m
+    [34mWhere to keep what is found of the build as it goes[m
+    option: [37m--work-dir[m [33mDIRECTORY_PATH[m
+    env: [37mWORK_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mwork-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, which the build unpacked its src to[m
+    option: [37m--source-root[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
+    config:
+      [37msource-root[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+    option: [37m--source-root-name[m [33mPATH[m
+    
+    [34mWhat to call these fingerprints, by when they are taken[m
+    option: [37m--name[m [33mNAME[m
+    
+  
+  [34mMake the directories that unpacking alone runs in and unpacks into, in place of the top of the build and its outputs.[m
+  command: [35mprepare[m
+    [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+    option: [37m--pristine-top[m [33mDIRECTORY_PATH[m
+    env: [37mPRISTINE_TOP[m [33mDIRECTORY_PATH[m
+    config:
+      [37mpristine-top[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mA directory that unpacking alone takes for an output of the build[m
+    option: [37m--output-dir[m [33mDIR[m
+    
+  
+  [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
+  command: [35mpristine[m
+    [34mWhere to keep what is found of the build as it goes[m
+    option: [37m--work-dir[m [33mDIRECTORY_PATH[m
+    env: [37mWORK_DIR[m [33mDIRECTORY_PATH[m
+    config:
+      [37mwork-dir[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, which the build unpacked its src to[m
+    option: [37m--source-root[m [33mDIRECTORY_PATH[m
+    env: [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m
+    config:
+      [37msource-root[m: # [32mor null[m
+        [33m<string>[m
+    
+    [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+    option: [37m--source-root-name[m [33mPATH[m
+    
+    [34mThe top of the build, before it unpacks anything there[m
+    option: [37m--build-top[m [33mDIRECTORY_PATH[m
+    env: [37mBUILD_TOP[m [33mDIRECTORY_PATH[m
+    config:
+      [37mbuild-top[m: # [32mor null[m
+        [33m<string>[m
+    
+  
+
+[36mOptions[m:
+  [37m-h[m[36m|[m[37m--help[m [34mShow this help text[m
+  [37m--version[m [34mOutput version information[m
+  [35mlate[m [34mRecord what nixpkgs edits in what a package installs after building it.[m
+      [37m--outputs-file[m [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+      [37m--store-dir[m    [34mThe directory of the Nix store[m                                                       
+      [37m--out-dir[m      [34mWhere to write the record[m                                                            
+  [35mpatched[m [34mRecord how the patch phase of a package changed its source, from the fingerprints taken of it.[m
+      [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                                                          
+      [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                                                         
+      [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m                                      
+      [37m--patch[m            [34mThe name of a patch applied, in the order they are applied[m                                                   
+      [37m--store-dir[m        [34mThe directory of the Nix store[m                                                                               
+      [37m--output-dir[m       [34mAn output of the build, which Nix requires to exist, left empty but for the one the record goes to, --out-dir[m
+      [37m--out-dir[m          [34mWhere to write the record[m                                                                                    
+  [35mcargo-metadata[m [34mAsk cargo metadata about the crates of a Rust package, as its build builds them, and say where the source of each is in the store.[m
+      [37m--target[m                          [34mThe platform the package is built for, as rustc names it[m                                                             
+      [37m--subdir[m                          [34mThe directory of the build that cargo is run in, as buildAndTestSubdir says[m                                          
+      [37m--cargo-build-features[m            [34mThe cargoBuildFeatures of the package, as nixpkgs' buildRustPackage sets it[m                                          
+      [37m--cargo-build-no-default-features[m [34mThe cargoBuildNoDefaultFeatures of the package, as nixpkgs' buildRustPackage sets it[m                                 
+      [37m--cargo-extra-args[m                [34mThe cargoExtraArgs of the package, as crane sets it[m                                                                  
+      [37m--cargo-build-flags[m               [34mThe cargoBuildFlags of the package, as nixpkgs' buildRustPackage sets it[m                                             
+      [37m--build-top[m                       [34mThe top of the build[m                                                                                                 
+      [37m--cargo-deps[m                      [34mThe cargoDeps of the package, as nixpkgs' buildRustPackage sets it[m                                                   
+      [37m--out-dir[m                         [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
+  [35mboot[m [34mLay out the boot libraries of a GHC, their sources and the records of how its build changes them.[m
+      [37m--ghc-dir[m      [34mThe GHC, whose package database lists its boot libraries[m                                             
+      [37m--source[m       [34mThe source of the GHC: a directory, or a tarball[m                                                     
+      [37m--records-file[m [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m
+      [37m--work-dir[m     [34mWhere to unpack the source, if it is a tarball[m                                                       
+      [37m--out-dir[m      [34mWhere to lay out the boot libraries[m                                                                  
+  [35mfingerprint[m [34mFingerprint every file of the source of a build, from the top of what unpacking created, to tell what it changes in it.[m
+      [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                    
+      [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
+      [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+      [37m--name[m             [34mWhat to call these fingerprints, by when they are taken[m                
+  [35mprepare[m [34mMake the directories that unpacking alone runs in and unpacks into, in place of the top of the build and its outputs.[m
+      [37m--pristine-top[m [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+      [37m--output-dir[m   [34mA directory that unpacking alone takes for an output of the build[m           
+  [35mpristine[m [34mNote the source root that unpacking alone leaves, in a build directory of its own, and fingerprint the source from the top of what unpacking created.[m
+      [37m--work-dir[m         [34mWhere to keep what is found of the build as it goes[m                    
+      [37m--source-root[m      [34mThe source root, which the build unpacked its src to[m                   
+      [37m--source-root-name[m [34mThe source root, as stdenv's sourceRoot names it once unpacking is done[m
+      [37m--build-top[m        [34mThe top of the build, before it unpacks anything there[m                 
+
+[36mEnvironment Variables[m:
+  [37mOUTPUTS_FILE[m [33mFILE_PATH[m        [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m                                
+  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m      [34mThe directory of the Nix store[m                                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write the record[m                                                                                            
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mSTORE_DIR[m [33mDIRECTORY_PATH[m      [34mThe directory of the Nix store[m                                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write the record[m                                                                                            
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
+  [37mGHC_DIR[m [33mDIRECTORY_PATH[m        [34mThe GHC, whose package database lists its boot libraries[m                                                             
+  [37mRECORDS_FILE[m [33mFILE_PATH[m        [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m                
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to unpack the source, if it is a tarball[m                                                                       
+  [37mOUT_DIR[m [33mDIRECTORY_PATH[m        [34mWhere to lay out the boot libraries[m                                                                                  
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mPRISTINE_TOP[m [33mDIRECTORY_PATH[m   [34mThe directory that unpacking alone runs in, in place of the top of the build[m                                         
+  [37mWORK_DIR[m [33mDIRECTORY_PATH[m       [34mWhere to keep what is found of the build as it goes[m                                                                  
+  [37mSOURCE_ROOT[m [33mDIRECTORY_PATH[m    [34mThe source root, which the build unpacked its src to[m                                                                 
+  [37mBUILD_TOP[m [33mDIRECTORY_PATH[m      [34mThe top of the build, before it unpacks anything there[m                                                               
+
+[36mConfiguration Values[m:
+  [34mThe outputs of the package, one per line, each as its name, a tab, and its store path[m
+  [37moutputs-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe directory of the Nix store[m
+  [37mstore-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write the record[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to keep what is found of the build as it goes[m
+  [37mwork-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe source root, which the build unpacked its src to[m
+  [37msource-root[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe directory of the Nix store[m
+  [37mstore-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write the record[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to write what cargo metadata says, with the source of each crate, and the records of how the build changed them[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe GHC, whose package database lists its boot libraries[m
+  [37mghc-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mA file listing the directories of the records of how the GHC's build changes its source, one per line[m
+  [37mrecords-file[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to unpack the source, if it is a tarball[m
+  [37mwork-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to lay out the boot libraries[m
+  [37mout-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to keep what is found of the build as it goes[m
+  [37mwork-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe source root, which the build unpacked its src to[m
+  [37msource-root[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe directory that unpacking alone runs in, in place of the top of the build[m
+  [37mpristine-top[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mWhere to keep what is found of the build as it goes[m
+  [37mwork-dir[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe source root, which the build unpacked its src to[m
+  [37msource-root[m:
+    # [32mor null[m
+    [33m<string>[m
+  [34mThe top of the build, before it unpacks anything there[m
+  [37mbuild-top[m:
+    # [32mor null[m
+    [33m<string>[m
+

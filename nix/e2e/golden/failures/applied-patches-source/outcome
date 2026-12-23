@@ -1,0 +1,3 @@
+exit 1
+applied-patches-tool: its source applied-patches-tool-source-patched is owed, but licensure knows of no place it can be fetched from, so a licenses page could only name it; say where it can be fetched from in its entry's sources.origins, as "applied-patches-tool-source-patched", or, for a file of nixpkgs, give the revision of nixpkgs as nixpkgsRevision.
+

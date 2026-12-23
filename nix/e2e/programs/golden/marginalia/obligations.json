@@ -1,0 +1,3871 @@
+{
+    "metByDefault": [
+        {
+            "audience": "users",
+            "code": "LibXDiff",
+            "obligation": "runtime-notices",
+            "part": "libgit2-sys",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "code": "LibXDiff",
+            "obligation": "no-further-restrictions",
+            "part": "libgit2-sys",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "LibXDiff",
+            "obligation": "no-conflicting-obligations",
+            "part": "libgit2-sys",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "LibXDiff",
+            "obligation": "build-scripts",
+            "part": "libgit2-sys",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "runtime-notices",
+            "part": "glibc",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "glibc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "glibc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "glibc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "libidn2",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "libidn2",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "libidn2",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "no-further-restrictions",
+            "part": "libidn2",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "no-conflicting-obligations",
+            "part": "libidn2",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "build-scripts",
+            "part": "libidn2",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "libunistring",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "libunistring",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "libunistring",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "runtime-notices",
+            "part": "xgcc",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "runtime-notices",
+            "part": "xgcc",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        }
+    ],
+    "parts": [
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Unlicense",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unlicense"
+            ],
+            "name": "aho-corasick",
+            "source": "/nix/store/i0hyri17h4zs3pxwchxdpplha5p75c6z-cargo-package-aho-corasick-1.1.5",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/aho-corasick/aho-corasick-1.1.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/i0hyri17h4zs3pxwchxdpplha5p75c6z-cargo-package-aho-corasick-1.1.5"
+                }
+            ],
+            "use": "static",
+            "version": "1.1.5"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "anstream",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/4ad1g66f1h5s1nmcfmakbwnaf9zw9m13-cargo-package-anstream-1.0.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstream/anstream-1.0.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/4ad1g66f1h5s1nmcfmakbwnaf9zw9m13-cargo-package-anstream-1.0.1"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "anstyle",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/6yxkbw6gyi0vr5b1mkfp6h3ag0k57vk4-cargo-package-anstyle-1.0.15",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle/anstyle-1.0.15.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6yxkbw6gyi0vr5b1mkfp6h3ag0k57vk4-cargo-package-anstyle-1.0.15"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.15"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "anstyle-parse",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/6qzc7irl4d4cxpr6kqsydmcghawwaik1-cargo-package-anstyle-parse-1.0.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle-parse/anstyle-parse-1.0.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6qzc7irl4d4cxpr6kqsydmcghawwaik1-cargo-package-anstyle-parse-1.0.1"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "anstyle-query",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/gbks2r0j97mgg5jildgrdczp8p87p7vp-cargo-package-anstyle-query-1.1.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/anstyle-query/anstyle-query-1.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gbks2r0j97mgg5jildgrdczp8p87p7vp-cargo-package-anstyle-query-1.1.6"
+                }
+            ],
+            "use": "static",
+            "version": "1.1.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "bitflags",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/6xw4yxqwlrh555xzbyi7zh3kvb96l0vn-cargo-package-bitflags-2.13.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/bitflags/bitflags-2.13.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6xw4yxqwlrh555xzbyi7zh3kvb96l0vn-cargo-package-bitflags-2.13.2"
+                }
+            ],
+            "use": "static",
+            "version": "2.13.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "clap",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/x5k72qlnc716300hjn9gpdyc6n9yx1nw-cargo-package-clap-4.6.10",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap/clap-4.6.10.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/x5k72qlnc716300hjn9gpdyc6n9yx1nw-cargo-package-clap-4.6.10"
+                }
+            ],
+            "use": "static",
+            "version": "4.6.10"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "clap_builder",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/gw67y144rnvccdzk3855dmc5b8f4sk9h-cargo-package-clap_builder-4.6.10",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap_builder/clap_builder-4.6.10.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gw67y144rnvccdzk3855dmc5b8f4sk9h-cargo-package-clap_builder-4.6.10"
+                }
+            ],
+            "use": "static",
+            "version": "4.6.10"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "clap_lex",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/yx9if4136yh462fcjhyychsmmpsz7d57-cargo-package-clap_lex-1.1.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/clap_lex/clap_lex-1.1.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yx9if4136yh462fcjhyychsmmpsz7d57-cargo-package-clap_lex-1.1.2"
+                }
+            ],
+            "use": "static",
+            "version": "1.1.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "colorchoice",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/pm5izidl5vq1wp97i1b2n7c84rjhmici-cargo-package-colorchoice-1.0.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/colorchoice/colorchoice-1.0.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pm5izidl5vq1wp97i1b2n7c84rjhmici-cargo-package-colorchoice-1.0.6"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "form_urlencoded",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/wvxvbmv2y1hc0k8qymwz04dawp6vkfz7-cargo-package-form_urlencoded-1.2.3",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/form_urlencoded/form_urlencoded-1.2.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wvxvbmv2y1hc0k8qymwz04dawp6vkfz7-cargo-package-form_urlencoded-1.2.3"
+                }
+            ],
+            "use": "static",
+            "version": "1.2.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "git2",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/5xyd6ndgphiq3j9j30w422xxrjns4c3i-cargo-package-git2-0.19.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/git2/git2-0.19.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/5xyd6ndgphiq3j9j30w422xxrjns4c3i-cargo-package-git2-0.19.0"
+                }
+            ],
+            "use": "static",
+            "version": "0.19.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "glob",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/vl9kqz4bq6w2zcyfbmp0y59ym2lzbrrg-cargo-package-glob-0.3.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/glob/glob-0.3.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vl9kqz4bq6w2zcyfbmp0y59ym2lzbrrg-cargo-package-glob-0.3.4"
+                }
+            ],
+            "use": "static",
+            "version": "0.3.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_collections",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/cxf887509h9ww870vwif5i90xqswwyc2-cargo-package-icu_collections-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_collections/icu_collections-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/cxf887509h9ww870vwif5i90xqswwyc2-cargo-package-icu_collections-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_locale_core",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/9kvabh2jdwb57alk72icyq48vdr5pd22-cargo-package-icu_locale_core-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_locale_core/icu_locale_core-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9kvabh2jdwb57alk72icyq48vdr5pd22-cargo-package-icu_locale_core-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_normalizer",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/8fckp1mp7ynz5l0vhvxaig2bq62n3i1f-cargo-package-icu_normalizer-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_normalizer/icu_normalizer-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8fckp1mp7ynz5l0vhvxaig2bq62n3i1f-cargo-package-icu_normalizer-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_normalizer_data",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/bapa196g740jpy0s5zaix1qj1wvsr7m7-cargo-package-icu_normalizer_data-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_normalizer_data/icu_normalizer_data-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bapa196g740jpy0s5zaix1qj1wvsr7m7-cargo-package-icu_normalizer_data-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_properties",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/zbsc1xlns999mi9yck989hg0cmq62dg7-cargo-package-icu_properties-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_properties/icu_properties-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/zbsc1xlns999mi9yck989hg0cmq62dg7-cargo-package-icu_properties-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_properties_data",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/wza62f648ixffn0gw37pn9nmfh0vafsz-cargo-package-icu_properties_data-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_properties_data/icu_properties_data-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wza62f648ixffn0gw37pn9nmfh0vafsz-cargo-package-icu_properties_data-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "icu_provider",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/k515ayqhbyla64jvv9mxbkbn0d5c37n1-cargo-package-icu_provider-2.4.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/icu_provider/icu_provider-2.4.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/k515ayqhbyla64jvv9mxbkbn0d5c37n1-cargo-package-icu_provider-2.4.0"
+                }
+            ],
+            "use": "static",
+            "version": "2.4.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "idna",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/yvlfyh4504jj3vyi4d15sg49zxin6ahi-cargo-package-idna-1.1.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/idna/idna-1.1.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/yvlfyh4504jj3vyi4d15sg49zxin6ahi-cargo-package-idna-1.1.0"
+                }
+            ],
+            "use": "static",
+            "version": "1.1.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Apache-2.0",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "idna_adapter",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/gl674q7m8lqzrw6gd0hdx3ljkvghv81d-cargo-package-idna_adapter-1.2.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/idna_adapter/idna_adapter-1.2.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gl674q7m8lqzrw6gd0hdx3ljkvghv81d-cargo-package-idna_adapter-1.2.2"
+                }
+            ],
+            "use": "static",
+            "version": "1.2.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "is_terminal_polyfill",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/w8am8y2ypfydv9idpnsbnj5zcks5ryp4-cargo-package-is_terminal_polyfill-1.70.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/is_terminal_polyfill/is_terminal_polyfill-1.70.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/w8am8y2ypfydv9idpnsbnj5zcks5ryp4-cargo-package-is_terminal_polyfill-1.70.2"
+                }
+            ],
+            "use": "static",
+            "version": "1.70.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "itoa",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/ac6hdp8mm65cdk3qp7mkkzzgylbh8q56-cargo-package-itoa-1.0.19",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/itoa/itoa-1.0.19.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ac6hdp8mm65cdk3qp7mkkzzgylbh8q56-cargo-package-itoa-1.0.19"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.19"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "libc",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/7qpgg5xr1vh2gmgc131cjp2qjw2qbds1-cargo-package-libc-0.2.191",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libc/libc-0.2.191.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/7qpgg5xr1vh2gmgc131cjp2qjw2qbds1-cargo-package-libc-0.2.191"
+                }
+            ],
+            "use": "static",
+            "version": "0.2.191"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "libgit2-sys",
+            "overridden": [
+                {
+                    "reason": "Its build script compiles libgit2's src/libgit2 and src/util, with its bundled llhttp, xdiff and PCRE, and takes zlib from libz-sys; NTLM, winhttp and the command line program are never compiled. libgit2's own files hold the basename of Android, under BSD-2-Clause, and xoroshiro256**, dedicated to the public domain; src/util holds khash, Swenson's Timsort, the UTF-8 decoder of the Public Software Group, and in util.c MurmurHash3 and the bsearch of BSD, and the wildmatch of Rich Salz, under the terms its COPYING gives.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/0mcxyk8dsa9ad1z4yv3rfr5d3xbwan5y-cargo-package-libgit2-sys-0.17.0+1.8.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libgit2-sys/libgit2-sys-0.17.0+1.8.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0mcxyk8dsa9ad1z4yv3rfr5d3xbwan5y-cargo-package-libgit2-sys-0.17.0+1.8.1"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "GPL-2.0-only WITH GCC-exception-2.0",
+                        "BSD-2-Clause",
+                        "CC0-1.0"
+                    ],
+                    "name": "libgit2",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "LibXDiff",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "relinkable",
+                            "modification-permitted",
+                            "runtime-notices",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "llhttp",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "PCRE",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "SHA-1 collision detection",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "The SHA-256 of RFC 6234",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "OpenSSL"
+                    ],
+                    "name": "Portions of the headers of OpenSSL",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "distinct-name"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "khash by Attractive Chaos",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "Timsort by Christopher Swenson",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The UTF-8 decoder of the Public Software Group",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain",
+                        "BSD-3-Clause"
+                    ],
+                    "name": "MurmurHash3 by Austin Appleby, and bsearch of BSD",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-Rich-Salz"
+                    ],
+                    "name": "wildmatch by Rich Salz",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "0.17.0+1.8.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "libssh2-sys",
+            "overridden": [
+                {
+                    "reason": "Everything foreign under it is libssh2's, which holds the code of others that libssh2 of nixpkgs compiles in, as nix/known.nix says; the code its agent.c takes from the Windows port of OpenSSH is only compiled for Windows.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/b96p625491afyf8hg1bxgcvahwkrnnwb-cargo-package-libssh2-sys-0.3.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libssh2-sys/libssh2-sys-0.3.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/b96p625491afyf8hg1bxgcvahwkrnnwb-cargo-package-libssh2-sys-0.3.4"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "libssh2",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "bcrypt_pbkdf by Ted Unangst",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSD-3-Clause"
+                    ],
+                    "name": "Blowfish by Niels Provos",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "chacha20-poly1305 by Damien Miller",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "ChaCha by D. J. Bernstein"
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "Poly1305 by Andrew Moon"
+                }
+            ],
+            "version": "0.3.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "libz-sys",
+            "overridden": [
+                {
+                    "reason": "Its build script compiles its copy of zlib, or of zlib-ng, only where no zlib of the system is found.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/rk6i7bhlvij3cr8k8xmi34c2rkflsk5s-cargo-package-libz-sys-1.1.33",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/libz-sys/libz-sys-1.1.33.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/rk6i7bhlvij3cr8k8xmi34c2rkflsk5s-cargo-package-libz-sys-1.1.33"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "zlib"
+                },
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "zlib-ng"
+                }
+            ],
+            "version": "1.1.33"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "litemap",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/sb62r6qhjhk7c1566pmslw1bnp9vj9fn-cargo-package-litemap-0.8.3",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/litemap/litemap-0.8.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/sb62r6qhjhk7c1566pmslw1bnp9vj9fn-cargo-package-litemap-0.8.3"
+                }
+            ],
+            "use": "static",
+            "version": "0.8.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "log",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/gk28rvmy4vb360w5sll88wx849lwvg3s-cargo-package-log-0.4.35",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/log/log-0.4.35.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/gk28rvmy4vb360w5sll88wx849lwvg3s-cargo-package-log-0.4.35"
+                }
+            ],
+            "use": "static",
+            "version": "0.4.35"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "AGPL-3.0-or-later"
+            ],
+            "name": "marginalia",
+            "overridden": [
+                {
+                    "reason": "Its build script generates its table of comment syntax from the languages.json of tokei, which is under MIT or Apache-2.0, taken here under MIT; the rest of its source is its own.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/3psr8s0r6nc2xanilrabyr7ggfjh858w-1d6swqxdsryybbgiy8bdsjbjak38c68c-source",
+            "sources": [
+                {
+                    "path": "/nix/store/3psr8s0r6nc2xanilrabyr7ggfjh858w-1d6swqxdsryybbgiy8bdsjbjak38c68c-source"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The comment syntax of tokei's languages.json",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "0.1.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Unlicense",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unlicense"
+            ],
+            "name": "memchr",
+            "source": "/nix/store/fph6w9qnnwcjgnkl5jf750yy4hnsh294-cargo-package-memchr-2.8.3",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/memchr/memchr-2.8.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/fph6w9qnnwcjgnkl5jf750yy4hnsh294-cargo-package-memchr-2.8.3"
+                }
+            ],
+            "use": "static",
+            "version": "2.8.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "openssl-probe",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/bgzs5s1hblfcmwav4329i1z7hn00frbm-cargo-package-openssl-probe-0.1.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/openssl-probe/openssl-probe-0.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/bgzs5s1hblfcmwav4329i1z7hn00frbm-cargo-package-openssl-probe-0.1.6"
+                }
+            ],
+            "use": "static",
+            "version": "0.1.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "openssl-sys",
+            "overridden": [
+                {
+                    "reason": "Its build script only preprocesses build/expando.c, to read which version of OpenSSL it builds against.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/p1x1li0ywgsgmdj0v53bckcbjm3rb991-cargo-package-openssl-sys-0.9.118",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/openssl-sys/openssl-sys-0.9.118.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/p1x1li0ywgsgmdj0v53bckcbjm3rb991-cargo-package-openssl-sys-0.9.118"
+                }
+            ],
+            "use": "static",
+            "version": "0.9.118"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "percent-encoding",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/vhlicq4wkj99xkw7l64phdfjbpxf8ayx-cargo-package-percent-encoding-2.3.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/percent-encoding/percent-encoding-2.3.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vhlicq4wkj99xkw7l64phdfjbpxf8ayx-cargo-package-percent-encoding-2.3.2"
+                }
+            ],
+            "use": "static",
+            "version": "2.3.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "potential_utf",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/shib1may8gqs60ybk2x40i5wnsqbgmym-cargo-package-potential_utf-0.1.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/potential_utf/potential_utf-0.1.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/shib1may8gqs60ybk2x40i5wnsqbgmym-cargo-package-potential_utf-0.1.6"
+                }
+            ],
+            "use": "static",
+            "version": "0.1.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "regex",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/g056kzqqbnvwi56ap4sp922jncaihky7-cargo-package-regex-1.13.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex/regex-1.13.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/g056kzqqbnvwi56ap4sp922jncaihky7-cargo-package-regex-1.13.2"
+                }
+            ],
+            "use": "static",
+            "version": "1.13.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "regex-automata",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/hgs39w4yp1qq25v6zw9z20s7nkgcy498-cargo-package-regex-automata-0.4.19",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-automata/regex-automata-0.4.19.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hgs39w4yp1qq25v6zw9z20s7nkgcy498-cargo-package-regex-automata-0.4.19"
+                }
+            ],
+            "use": "static",
+            "version": "0.4.19"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "regex-syntax",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/51swj7w8sgbwvlk9ihs59fb9nr2ic6wy-cargo-package-regex-syntax-0.8.12",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/regex-syntax/regex-syntax-0.8.12.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/51swj7w8sgbwvlk9ihs59fb9nr2ic6wy-cargo-package-regex-syntax-0.8.12"
+                }
+            ],
+            "use": "static",
+            "version": "0.8.12"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/ayd9g9szajkj1wlip9ggp185c633iilj-rustc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "rustc",
+            "overridden": [
+                {
+                    "reason": "Rust is MIT or Apache-2.0, at the recipient's choice, which nixpkgs lists as if both applied.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "cargo metadata over library/ of its source, for x86_64-unknown-linux-gnu with the backtrace feature its bootstrap builds std with, finds that std compiles in these crates beside its own; std also compiles in backtrace-rs, stdarch and portable-simd, and compiler_builtins the math of libm, by path. Of the licenses each leaves a choice of, the one listed is the one that asks least.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "Its standard library is compiled into every program it builds.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-21a7xk20kc7aa3iigRptEhxjkziQb9lE9yAonL0CJFw=",
+                            "urls": [
+                                "https://static.rust-lang.org/dist/rustc-1.99.1-src.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/kkysz7hkkdzkq1p134gamfi2gclzvssg-rustc-1.99.1-src.tar.gz"
+                },
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YpA5RPSHZ0x5Jfa3Ev0VFdnqxtzmvcfJwOtv9nVNOJg=",
+                            "urls": [
+                                "https://github.com/rust-lang/rust/commit/d3a3f135a353104f5e413c1cdced76e06f73d999.patch"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/dayhx9jg015c33wpk8kxvymka8691jc4-0001-rustc-DEFAULT_STACK_SIZE-17MiB.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/k5pjwqia95ynbyblq23ay91xm9y46xkb-0002-rustc-Pass-chosen-stack-size-to-llvm-worker-threads.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/rust/setup-hook.sh",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/skyp8xs2584fkc44ki1cim9ag55wbi68-setup-hook.sh"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "backtrace-rs",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "stdarch",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "portable-simd",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT",
+                        "Apache-2.0 WITH LLVM-exception"
+                    ],
+                    "name": "compiler-builtins",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changed-files"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libm",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "addr2line",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "0BSD"
+                    ],
+                    "name": "adler2"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "cfg-if",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "foldhash"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "gimli",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "hashbrown",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "libc",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "Unlicense"
+                    ],
+                    "name": "memchr"
+                },
+                {
+                    "licenses": [
+                        "Zlib"
+                    ],
+                    "name": "miniz_oxide"
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "object",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "rustc-demangle",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "1.99.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "serde",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/lzlkb52i9j5wycbjlxzj4n6md425wzhd-cargo-package-serde-1.0.229",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde/serde-1.0.229.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/lzlkb52i9j5wycbjlxzj4n6md425wzhd-cargo-package-serde-1.0.229"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.229"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "serde_core",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/3lmfrazxbnzfpf9l36g2pii4pw3lz0bb-cargo-package-serde_core-1.0.229",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_core/serde_core-1.0.229.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3lmfrazxbnzfpf9l36g2pii4pw3lz0bb-cargo-package-serde_core-1.0.229"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.229"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "serde_json",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/3syigzs0swasxn9q2rxry1andlmy74rv-cargo-package-serde_json-1.0.154",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/serde_json/serde_json-1.0.154.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3syigzs0swasxn9q2rxry1andlmy74rv-cargo-package-serde_json-1.0.154"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.154"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "smallvec",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/a8hwvikrqbf5xl268056446ipiw7ksda-cargo-package-smallvec-1.16.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/smallvec/smallvec-1.16.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a8hwvikrqbf5xl268056446ipiw7ksda-cargo-package-smallvec-1.16.6"
+                }
+            ],
+            "use": "static",
+            "version": "1.16.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "stable_deref_trait",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/57ihaf5mplxla8mmn1hsphm5yd0vqn4b-cargo-package-stable_deref_trait-1.2.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/stable_deref_trait/stable_deref_trait-1.2.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/57ihaf5mplxla8mmn1hsphm5yd0vqn4b-cargo-package-stable_deref_trait-1.2.1"
+                }
+            ],
+            "use": "static",
+            "version": "1.2.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "streaming-iterator",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/d351r5sggjsds2x8873yhj40i7ci6z9a-cargo-package-streaming-iterator-0.1.9",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/streaming-iterator/streaming-iterator-0.1.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d351r5sggjsds2x8873yhj40i7ci6z9a-cargo-package-streaming-iterator-0.1.9"
+                }
+            ],
+            "use": "static",
+            "version": "0.1.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "strsim",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/rla7h04z6jwnrahzqd2fqinihszs69c2-cargo-package-strsim-0.11.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/strsim/strsim-0.11.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/rla7h04z6jwnrahzqd2fqinihszs69c2-cargo-package-strsim-0.11.1"
+                }
+            ],
+            "use": "static",
+            "version": "0.11.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "tinystr",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/89iqwx2w4p28dkbz79dj3vanyxqbrd84-cargo-package-tinystr-0.8.5",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tinystr/tinystr-0.8.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/89iqwx2w4p28dkbz79dj3vanyxqbrd84-cargo-package-tinystr-0.8.5"
+                }
+            ],
+            "use": "static",
+            "version": "0.8.5"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter",
+            "overridden": [
+                {
+                    "reason": "src/unicode holds headers of ICU, under its license since ICU 58; src/wasm is only compiled with its wasm feature.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/8v55w0k3dqnw8gr0k2nq7k7bryvp06i1-cargo-package-tree-sitter-0.24.7",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter/tree-sitter-0.24.7.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/8v55w0k3dqnw8gr0k2nq7k7bryvp06i1-cargo-package-tree-sitter-0.24.7"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "Unicode-DFS-2016"
+                    ],
+                    "name": "ICU",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "0.24.7"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-c",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/a5w1f8hyl3a6s5i2j8vxqfxzxij5ll2i-cargo-package-tree-sitter-c-0.23.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-c/tree-sitter-c-0.23.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a5w1f8hyl3a6s5i2j8vxqfxzxij5ll2i-cargo-package-tree-sitter-c-0.23.4"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-go",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/013xs3ha17ik141h1gcpnc243dx1sf5x-cargo-package-tree-sitter-go-0.23.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-go/tree-sitter-go-0.23.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/013xs3ha17ik141h1gcpnc243dx1sf5x-cargo-package-tree-sitter-go-0.23.4"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-haskell",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/3m3jh71cppf6pxdc48p1ns8krakgivx2-cargo-package-tree-sitter-haskell-0.23.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-haskell/tree-sitter-haskell-0.23.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3m3jh71cppf6pxdc48p1ns8krakgivx2-cargo-package-tree-sitter-haskell-0.23.1"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-javascript",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/crv7cygqzv6mgccqhh4yfmqqn9rb8ji2-cargo-package-tree-sitter-javascript-0.23.1",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-javascript/tree-sitter-javascript-0.23.1.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/crv7cygqzv6mgccqhh4yfmqqn9rb8ji2-cargo-package-tree-sitter-javascript-0.23.1"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.1"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-language",
+            "overridden": [
+                {
+                    "reason": "Its wasm directory is the C library it builds grammars with for WebAssembly, which nothing builds for this platform.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/9mq8874wss1lrjkxjkhywx6kg4iq6a9j-cargo-package-tree-sitter-language-0.1.9",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-language/tree-sitter-language-0.1.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9mq8874wss1lrjkxjkhywx6kg4iq6a9j-cargo-package-tree-sitter-language-0.1.9"
+                }
+            ],
+            "use": "static",
+            "version": "0.1.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-nix",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/pia7m0qznabykabiacvi46f84jf41gdl-cargo-package-tree-sitter-nix-0.0.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-nix/tree-sitter-nix-0.0.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pia7m0qznabykabiacvi46f84jf41gdl-cargo-package-tree-sitter-nix-0.0.2"
+                }
+            ],
+            "use": "static",
+            "version": "0.0.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-python",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/1i9hkq836hy10w5ilvrb2cfxxgkg4j2z-cargo-package-tree-sitter-python-0.23.6",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-python/tree-sitter-python-0.23.6.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1i9hkq836hy10w5ilvrb2cfxxgkg4j2z-cargo-package-tree-sitter-python-0.23.6"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.6"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-rust",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/hg95zkg1f8ipz35wq8zrhib2bb67yypw-cargo-package-tree-sitter-rust-0.23.3",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-rust/tree-sitter-rust-0.23.3.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/hg95zkg1f8ipz35wq8zrhib2bb67yypw-cargo-package-tree-sitter-rust-0.23.3"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "tree-sitter-typescript",
+            "overridden": [
+                {
+                    "reason": "Its parser, and the headers beside it, are what the tree-sitter CLI generated from its grammar, and its scanner is its own.",
+                    "what": "cSources"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/vlmz9xyl9gih4fsn7lmm0q35m579a2f8-cargo-package-tree-sitter-typescript-0.23.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/tree-sitter-typescript/tree-sitter-typescript-0.23.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/vlmz9xyl9gih4fsn7lmm0q35m579a2f8-cargo-package-tree-sitter-typescript-0.23.2"
+                }
+            ],
+            "use": "static",
+            "version": "0.23.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "MIT",
+                    "Apache-2.0"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "url",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/1z53r8q9y1nys8k8i6sw02i4rwis8wnx-cargo-package-url-2.5.9",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/url/url-2.5.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/1z53r8q9y1nys8k8i6sw02i4rwis8wnx-cargo-package-url-2.5.9"
+                }
+            ],
+            "use": "static",
+            "version": "2.5.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Apache-2.0",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "utf8_iter",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/i310ydrxx7f018xn4shlvgsxvsx87x9j-cargo-package-utf8_iter-1.1.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf8_iter/utf8_iter-1.1.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/i310ydrxx7f018xn4shlvgsxvsx87x9j-cargo-package-utf8_iter-1.1.0"
+                }
+            ],
+            "use": "static",
+            "version": "1.1.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Apache-2.0",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "utf8parse",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/3mmx7xwkv4yva054464sr4h2mb5dggj2-cargo-package-utf8parse-0.2.2",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf8parse/utf8parse-0.2.2.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3mmx7xwkv4yva054464sr4h2mb5dggj2-cargo-package-utf8parse-0.2.2"
+                }
+            ],
+            "use": "static",
+            "version": "0.2.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "chosenFrom": {
+                "or": [
+                    "Apache-2.0",
+                    "MIT"
+                ]
+            },
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "utf_types",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/d0zl22bjxvm8rf1xi0nbyv95ngpd1llf-cargo-package-utf_types-1.0.0",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/utf_types/utf_types-1.0.0.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/d0zl22bjxvm8rf1xi0nbyv95ngpd1llf-cargo-package-utf_types-1.0.0"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "writeable",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/ng6xagp5bn6d2995fakpjw941j9b2gp9-cargo-package-writeable-0.6.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/writeable/writeable-0.6.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/ng6xagp5bn6d2995fakpjw941j9b2gp9-cargo-package-writeable-0.6.4"
+                }
+            ],
+            "use": "static",
+            "version": "0.6.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "yoke",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/m04kymy0ix448ai4n2f01884rxw244jv-cargo-package-yoke-0.8.4",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/yoke/yoke-0.8.4.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/m04kymy0ix448ai4n2f01884rxw244jv-cargo-package-yoke-0.8.4"
+                }
+            ],
+            "use": "static",
+            "version": "0.8.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "zerofrom",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/a559v7sqc5v3nk14j603pp9si6s2zwvv-cargo-package-zerofrom-0.1.8",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerofrom/zerofrom-0.1.8.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/a559v7sqc5v3nk14j603pp9si6s2zwvv-cargo-package-zerofrom-0.1.8"
+                }
+            ],
+            "use": "static",
+            "version": "0.1.8"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "zerotrie",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/6dk5ym40a2idapb1740hssa2pr170bp9-cargo-package-zerotrie-0.2.5",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerotrie/zerotrie-0.2.5.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/6dk5ym40a2idapb1740hssa2pr170bp9-cargo-package-zerotrie-0.2.5"
+                }
+            ],
+            "use": "static",
+            "version": "0.2.5"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "Unicode-3.0"
+            ],
+            "name": "zerovec",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/c8iylymc2wwqkqymg07xlzh4fjac3jnx-cargo-package-zerovec-0.11.9",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zerovec/zerovec-0.11.9.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/c8iylymc2wwqkqymg07xlzh4fjac3jnx-cargo-package-zerovec-0.11.9"
+                }
+            ],
+            "use": "static",
+            "version": "0.11.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "rust",
+            "licenses": [
+                "MIT"
+            ],
+            "name": "zmij",
+            "owedTo": {
+                "users": [
+                    "notice"
+                ]
+            },
+            "source": "/nix/store/3dzy92irn8pqb5c2gchd4q6qb9991bqs-cargo-package-zmij-1.0.23",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "urls": [
+                                "https://static.crates.io/crates/zmij/zmij-1.0.23.crate"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/3dzy92irn8pqb5c2gchd4q6qb9991bqs-cargo-package-zmij-1.0.23"
+                }
+            ],
+            "use": "static",
+            "version": "1.0.23"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/98gvadd4527p0iz20hdbm54711fzxncc-gcc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "gcc",
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "eligible-compilation"
+                ]
+            },
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu"
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database"
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
+                }
+            ],
+            "version": "16.2.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/rybi72ldj7iqr4z9x5lhr90j6rkbmjds-glibc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-2.0-or-later"
+            ],
+            "name": "glibc",
+            "overridden": [
+                {
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-dated",
+                    "changed-files",
+                    "source",
+                    "modification-permitted",
+                    "runtime-notices",
+                    "replaceable",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/2.44-master.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/q04sk7l470q1l77mdd5l6j8h63rk5k69-2.44-master.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix-x64-abi.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                }
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The resolver of BIND",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The binary64 math of CORE-MATH",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.44"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/i21xv8h5z33639z58amk1n4qh12jj5ll-openssl-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "Apache-2.0"
+            ],
+            "name": "openssl",
+            "overridden": [
+                {
+                    "reason": "libcrypto compiles in KISA's SEED, whose notice LICENSE.txt does not carry.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changed-files"
+                ]
+            },
+            "source": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-YD9WAuLu8A13+9Qp003NWCK7MBdXobyc2yTGcPHrhZo=",
+                            "urls": [
+                                "https://github.com/openssl/openssl/releases/download/openssl-3.5.9/openssl-3.5.9.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/pv5imjz1sglx59fjg1927pbjzavhvxc2-openssl-3.5.9.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/nix-ssl-cert-file.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/sq4h6bqjx12v9whvm65pjss25hg1538q-nix-ssl-cert-file.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/openssl-disable-kernel-detection.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/cklrwbwi889pp2fdsswdjvn12sdy5i5j-openssl-disable-kernel-detection.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/openssl/3.5/use-etc-ssl-certs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/bhf8y79ia7d72whg9vg45hlhv5y5ds2n-use-etc-ssl-certs.patch"
+                }
+            ],
+            "use": "dynamic",
+            "vendored": [
+                {
+                    "licenses": [
+                        "BSD-2-Clause"
+                    ],
+                    "name": "SEED of KISA",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "3.5.9"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/9008kiy7xq364i5cvgikrq3smxyqqrjz-zlib-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
+            ],
+            "use": "dynamic",
+            "version": "1.4"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libidn2",
+            "overridden": [
+                {
+                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9VeRG/YXFiHh9y/zX1sYJbs1tS7UUyXc3ukx5dPAeHo=",
+                            "urls": [
+                                "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-Costello-Punycode"
+                    ],
+                    "name": "Punycode by Adam M. Costello",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "Gnulib",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.3.8"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libunistring",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6CZksXAGTmIzGWISayWdRS1Tsie7SpOrIAQNhG/sAdg=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                }
+            ],
+            "use": "shipped",
+            "version": "1.4.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/8bsbxr35qw958ix5920bzg1y621yx3lw-xgcc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "xgcc",
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-marked",
+                    "changes-dated",
+                    "source",
+                    "runtime-notices",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu"
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database"
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "runtime-notices",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "16.2.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/6bys7mii1j2nsmi7ysfpk401k7l0d6xp-zlib-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "dd3cfcafd3168dacca0c76edcb40f60247041ade"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
+            ],
+            "use": "shipped",
+            "version": "1.4"
+        }
+    ]
+}

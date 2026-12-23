@@ -1,0 +1,1 @@
+s: it is a shipped part whose source is owed, but nixpkgs names none for a licenses page to point at, so give its sources in its entry.

@@ -1,0 +1,7 @@
+diff --git a/removed.rs b/removed.rs
+deleted file mode 100644
+index eeeeeee..0000000
+--- a/removed.rs
++++ /dev/null
+@@ -1 +0,0 @@
+-removed

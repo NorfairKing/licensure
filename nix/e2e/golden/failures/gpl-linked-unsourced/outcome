@@ -1,0 +1,3 @@
+exit 1
+libgpl: it owes recipients that the whole of what it is compiled or loaded into is offered under GPL-3.0-only (GPL-3.0-only, §5(c)), which cannot be met: they do not receive the source of what is ours; if they do, say so in audiences.recipients.ourSource.
+

@@ -1,0 +1,8 @@
+diff --git a/$out/bin/b b/$out/bin/b
+new file mode 100755
+index 0000000..eeeeeee
+--- /dev/null
++++ b/$out/bin/b
+@@ -0,0 +1,2 @@
++#!/bin/sh
++exec /gnu/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-b/bin/b

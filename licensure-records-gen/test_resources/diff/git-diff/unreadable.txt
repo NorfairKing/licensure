@@ -1,0 +1,1 @@
+licensure-records: git diff could not compare unreadable as it was and as it is: "error: open(\"b/unreadable\"): Permission denied\nfatal: cannot hash b/unreadable\n"

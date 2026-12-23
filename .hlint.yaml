@@ -1,0 +1,691 @@
+# Includes every rule from
+# https://github.com/NorfairKing/haskell-dangerous-functions/
+# and further rules of its author's other projects, leaving out those about
+# libraries that licensure does not use, such as persistent.
+- group: { name: future, enabled: true }
+- group: { name: use-th-quotes, enabled: true }
+# Prefer 'Map' over 'Map.Map', by importing the module a second time as
+# 'import Data.Map.Strict (Map)' alongside the qualified import.
+# The patched hlint of flake.nix makes this a suggestion, so it is stated here
+# as a warning rather than left to its default.
+- warn: { name: "Redundant module qualifier" }
+
+- ignore:
+    name: "Use newtype instead of data"
+- ignore:
+    name: "Use underscore"
+- ignore:
+    name: "Use const"
+- ignore:
+    name: "Use record patterns"
+- ignore:
+    name: "Use when"
+- ignore:
+    name: "Use uncurry"
+- ignore:
+    name: "Use join"
+- ignore:
+    name: "Use unless"
+- ignore:
+    name: "Use fmap"
+- ignore:
+    name: "Use bimap"
+- ignore:
+    name: "Use <&>"
+- ignore:
+    name: "Use &&"
+- ignore:
+    name: "Use ||"
+- ignore:
+    name: "Use ++"
+- ignore:
+    name: "Use :"
+- ignore:
+    name: "Use <$>"
+- ignore:
+    name: "Use tuple-section"
+- ignore:
+    name: "Functor law"
+# An explicit case on a sum type is the house style: it says which constructors
+# exist, and adding one forces every site to be reconsidered.
+- ignore:
+    name: "Replace case with maybe"
+- ignore:
+    name: "Replace case with fromMaybe"
+- ignore:
+    name: "Use for_"
+- ignore:
+    name: "Use traverse_"
+- ignore:
+    name: "Avoid lambda"
+- ignore:
+    name: "Avoid lambda using `infix`"
+- ignore:
+    name: "Use on once"
+- ignore:
+    name: "Fuse on/on"
+- ignore:
+    name: "Avoid NonEmpty.unzip"
+# A law test has to write the law out, so these fire on exactly the assertion
+# they are meant to catch elsewhere.
+# Scoped to test modules, so that a redundant mempty in library code is still
+# reported.
+- ignore:
+    name: "Monoid law, left identity"
+    within:
+      - '**.*Spec'
+- ignore:
+    name: "Monoid law, right identity"
+    within:
+      - '**.*Spec'
+
+- modules:
+    - name: Data.ByteString.Char8
+      within: []
+      message: "Don't use Char8, use proper text encoding instead."
+    - name: Data.ByteString.Lazy.Char8
+      within: []
+      message: "Don't use Char8, use proper text encoding instead."
+    - name: Control.Lens
+      within: []
+      message: "Avoid lenses; they aren't used in this codebase."
+    - name: Data.Map
+      within: []
+      message: "Use Data.Map.Strict, or Data.Map.Lazy where the laziness is the point."
+    - name: Control.Monad.Logger
+      within: []
+      message: "Use Control.Monad.Logger.CallStack instead."
+    - name: Control.Monad.Logger.CallStack
+      importStyle: unqualified
+    - name: Data.Int
+      importStyle: unqualified
+    - name: Data.Word
+      importStyle: unqualified
+    - name: Data.Text
+      as:
+        - Text
+        - Strict
+      importStyle: explicitOrQualified
+    - name: Data.Text.Lazy
+      as:
+        - LT
+        - Lazy
+      importStyle: explicitOrQualified
+    - name: Data.Text.Lazy.Builder
+      as:
+        - LTB
+        - Builder
+        - Text
+      importStyle: explicitOrQualified
+    - name: Data.ByteString
+      as:
+        - SB
+        - ByteString
+        - Strict
+      importStyle: explicitOrQualified
+    - name: Data.ByteString.Lazy
+      as:
+        - LB
+        - Lazy
+      importStyle: explicitOrQualified
+    - name: Data.ByteString.Builder
+      as:
+        - BB
+        - Builder
+        - ByteString
+      importStyle: explicitOrQualified
+    - name: Data.Binary.Builder
+      as:
+        - BB
+        - Builder
+        - Binary
+      importStyle: explicitOrQualified
+    - name: Data.Map.Strict
+      as: [Map]
+      importStyle: explicitOrQualified
+    - name: Data.Set
+      as: [Set]
+      importStyle: explicitOrQualified
+    - name: Data.Vector
+      as: [Vector]
+      importStyle: explicitOrQualified
+    - name: Data.List.NonEmpty
+      as: [NE, NonEmpty]
+      importStyle: explicitOrQualified
+    - name: Data.UUID
+      as: [UUID, Untyped]
+      importStyle: explicitOrQualified
+    - name: Data.UUID.V4
+      as: [UUID]
+      importStyle: qualified
+    - name: Data.UUID.Typed
+      as: [Typed]
+      importStyle: explicitOrQualified
+    - name: Data.Conduit.Combinators
+      as: [C]
+      importStyle: qualified
+    - name: Data.Aeson
+      as: [JSON]
+    - name: Data.Aeson.Types
+      as: [JSON]
+    - name: Data.Aeson.Encode.Pretty
+      as: [JSON]
+    - name: Network.HTTP.Client
+      as: [HTTP]
+    - name: Network.HTTP.Types
+      as: [HTTP]
+    - name: Network.Wai.Handler.Warp
+      as: [Warp]
+      importStyle: explicitOrQualified
+
+# Note: every entry here needs a 'within', otherwise it does nothing.
+# hlint takes a name that comes in with the implicit Prelude import to be
+# Prelude's, whichever module defines it, so banning such a name takes an
+# entry for Prelude as well as one for the module it is imported from
+# explicitly.
+- functions:
+    # Partial list and text functions.
+    - name: Data.List.head
+      message: "Partial function. Use 'listToMaybe' instead."
+      within: []
+    - name: Prelude.head
+      message: "Partial function. Use 'listToMaybe' instead."
+      within: []
+    - name: Data.List.tail
+      message: "Partial function. Use pattern matching instead."
+      within: []
+    - name: Prelude.tail
+      message: "Partial function. Use pattern matching instead."
+      within: []
+    - name: Data.List.init
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
+    - name: Prelude.init
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
+    - name: Data.List.last
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
+    - name: Prelude.last
+      message: "Partial function. Use 'NonEmpty' or pattern matching instead."
+      within: []
+    - name: "Data.List.!!"
+      message: "Partial function. Use 'lookup' or 'Map' instead."
+      within: []
+    - name: "Prelude.!!"
+      message: "Partial function. Use 'lookup' or 'Map' instead."
+      within: []
+    - name: Data.List.genericIndex
+      message: "Partial function. Use 'lookup' or 'Map' instead."
+      within: []
+    - name: Data.Text.head
+      message: "Partial function. Use 'Text.uncons' instead."
+      within: []
+    - name: Data.Text.tail
+      message: "Partial function. Use 'Text.uncons' instead."
+      within: []
+    - name: Data.Text.init
+      message: "Partial function. Use 'Text.unsnoc' instead."
+      within: []
+    - name: Data.Text.last
+      message: "Partial function. Use 'Text.unsnoc' instead."
+      within: []
+    # Partial on empty input.
+    # Banned per module because a bare name would also ban the total functions
+    # of the same name in Data.Foldable1, which are what to use on a NonEmpty.
+    - name: [Prelude.maximum, Prelude.minimum, Prelude.foldr1, Prelude.foldl1]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [Data.Foldable.maximum, Data.Foldable.minimum, Data.Foldable.maximumBy, Data.Foldable.minimumBy, Data.Foldable.foldr1, Data.Foldable.foldl1]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [Data.List.maximum, Data.List.minimum, Data.List.maximumBy, Data.List.minimumBy, Data.List.foldr1, Data.List.foldl1, "Data.List.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [GHC.List.maximum, GHC.List.minimum, GHC.List.foldr1, GHC.List.foldl1, "GHC.List.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [GHC.OldList.maximum, GHC.OldList.minimum, GHC.OldList.maximumBy, GHC.OldList.minimumBy, GHC.OldList.foldr1, GHC.OldList.foldl1, "GHC.OldList.foldl1'"]
+      message: "Partial function. Use 'Foldable1' with 'NonEmpty' instead."
+      within: []
+    - name: [Data.Text.maximum, Data.Text.minimum, Data.Text.foldr1, Data.Text.foldl1, "Data.Text.foldl1'"]
+      message: "Partial function. Fails on empty text."
+      within: []
+    - name: [Data.Text.Lazy.maximum, Data.Text.Lazy.minimum, Data.Text.Lazy.foldr1, Data.Text.Lazy.foldl1, "Data.Text.Lazy.foldl1'"]
+      message: "Partial function. Fails on empty text."
+      within: []
+    - name: [Data.ByteString.maximum, Data.ByteString.minimum, Data.ByteString.foldr1, "Data.ByteString.foldr1'", Data.ByteString.foldl1, "Data.ByteString.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Char8.maximum, Data.ByteString.Char8.minimum, Data.ByteString.Char8.foldr1, "Data.ByteString.Char8.foldr1'", Data.ByteString.Char8.foldl1, "Data.ByteString.Char8.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Lazy.maximum, Data.ByteString.Lazy.minimum, Data.ByteString.Lazy.foldr1, "Data.ByteString.Lazy.foldr1'", Data.ByteString.Lazy.foldl1, "Data.ByteString.Lazy.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Lazy.Char8.maximum, Data.ByteString.Lazy.Char8.minimum, Data.ByteString.Lazy.Char8.foldr1, "Data.ByteString.Lazy.Char8.foldr1'", Data.ByteString.Lazy.Char8.foldl1, "Data.ByteString.Lazy.Char8.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.ByteString.Short.foldr1, "Data.ByteString.Short.foldr1'", Data.ByteString.Short.foldl1, "Data.ByteString.Short.foldl1'"]
+      message: "Partial function. Fails on an empty ByteString."
+      within: []
+    - name: [Data.Vector.maximum, Data.Vector.minimum, Data.Vector.maximumBy, Data.Vector.minimumBy, Data.Vector.maximumOn, Data.Vector.minimumOn, Data.Vector.maxIndex, Data.Vector.minIndex, Data.Vector.maxIndexBy, Data.Vector.minIndexBy, Data.Vector.foldr1, "Data.Vector.foldr1'", Data.Vector.foldl1, "Data.Vector.foldl1'", Data.Vector.fold1M, "Data.Vector.fold1M'", Data.Vector.fold1M_, "Data.Vector.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Unboxed.maximum, Data.Vector.Unboxed.minimum, Data.Vector.Unboxed.maximumBy, Data.Vector.Unboxed.minimumBy, Data.Vector.Unboxed.maximumOn, Data.Vector.Unboxed.minimumOn, Data.Vector.Unboxed.maxIndex, Data.Vector.Unboxed.minIndex, Data.Vector.Unboxed.maxIndexBy, Data.Vector.Unboxed.minIndexBy, Data.Vector.Unboxed.foldr1, "Data.Vector.Unboxed.foldr1'", Data.Vector.Unboxed.foldl1, "Data.Vector.Unboxed.foldl1'", Data.Vector.Unboxed.fold1M, "Data.Vector.Unboxed.fold1M'", Data.Vector.Unboxed.fold1M_, "Data.Vector.Unboxed.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Storable.maximum, Data.Vector.Storable.minimum, Data.Vector.Storable.maximumBy, Data.Vector.Storable.minimumBy, Data.Vector.Storable.maximumOn, Data.Vector.Storable.minimumOn, Data.Vector.Storable.maxIndex, Data.Vector.Storable.minIndex, Data.Vector.Storable.maxIndexBy, Data.Vector.Storable.minIndexBy, Data.Vector.Storable.foldr1, "Data.Vector.Storable.foldr1'", Data.Vector.Storable.foldl1, "Data.Vector.Storable.foldl1'", Data.Vector.Storable.fold1M, "Data.Vector.Storable.fold1M'", Data.Vector.Storable.fold1M_, "Data.Vector.Storable.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Generic.maximum, Data.Vector.Generic.minimum, Data.Vector.Generic.maximumBy, Data.Vector.Generic.minimumBy, Data.Vector.Generic.maximumOn, Data.Vector.Generic.minimumOn, Data.Vector.Generic.maxIndex, Data.Vector.Generic.minIndex, Data.Vector.Generic.maxIndexBy, Data.Vector.Generic.minIndexBy, Data.Vector.Generic.foldr1, "Data.Vector.Generic.foldr1'", Data.Vector.Generic.foldl1, "Data.Vector.Generic.foldl1'", Data.Vector.Generic.fold1M, "Data.Vector.Generic.fold1M'", Data.Vector.Generic.fold1M_, "Data.Vector.Generic.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Strict.maximum, Data.Vector.Strict.minimum, Data.Vector.Strict.maximumBy, Data.Vector.Strict.minimumBy, Data.Vector.Strict.maximumOn, Data.Vector.Strict.minimumOn, Data.Vector.Strict.maxIndex, Data.Vector.Strict.minIndex, Data.Vector.Strict.maxIndexBy, Data.Vector.Strict.minIndexBy, Data.Vector.Strict.foldr1, "Data.Vector.Strict.foldr1'", Data.Vector.Strict.foldl1, "Data.Vector.Strict.foldl1'", Data.Vector.Strict.fold1M, "Data.Vector.Strict.fold1M'", Data.Vector.Strict.fold1M_, "Data.Vector.Strict.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: [Data.Vector.Primitive.maximum, Data.Vector.Primitive.minimum, Data.Vector.Primitive.maximumBy, Data.Vector.Primitive.minimumBy, Data.Vector.Primitive.maximumOn, Data.Vector.Primitive.minimumOn, Data.Vector.Primitive.maxIndex, Data.Vector.Primitive.minIndex, Data.Vector.Primitive.maxIndexBy, Data.Vector.Primitive.minIndexBy, Data.Vector.Primitive.foldr1, "Data.Vector.Primitive.foldr1'", Data.Vector.Primitive.foldl1, "Data.Vector.Primitive.foldl1'", Data.Vector.Primitive.fold1M, "Data.Vector.Primitive.fold1M'", Data.Vector.Primitive.fold1M_, "Data.Vector.Primitive.fold1M'_"]
+      message: "Partial function. Fails on an empty vector."
+      within: []
+    - name: scanl1
+      message: "Partial function. Use pattern matching instead."
+      within: []
+    - name: scanr1
+      message: "Partial function. Use pattern matching instead."
+      within: []
+    - name: "Data.Map.!"
+      message: "Partial. Use 'Map.lookup' or 'Map.findWithDefault' instead."
+      within: []
+    - name: "Data.Map.Strict.!"
+      message: "Partial. Use 'Map.lookup' or 'Map.findWithDefault' instead."
+      within: []
+    - name: Data.List.NonEmpty.fromList
+      message: "Partial function. Use 'NE.nonEmpty' instead."
+      within: []
+    - name: fromJust
+      message: "Partial function. Use pattern matching or 'maybe' instead."
+      within: []
+    - name: read
+      message: "Partial function. Use 'readMaybe' from Text.Read instead."
+      within: []
+    - name: reads
+      message: "You probably want 'readMaybe' from Text.Read instead."
+      within: []
+
+    # Partial arithmetic.
+    - name: quot
+      message: "Partial: fails on division by zero, overflows with minBound/-1."
+      within: []
+    - name: div
+      message: "Partial: fails on division by zero, overflows with minBound/-1."
+      within: []
+    - name: rem
+      message: "Partial: fails on division by zero."
+      within: []
+    - name: mod
+      message: "Partial: fails on division by zero."
+      within: []
+    - name: divMod
+      message: "Partial: fails on division by zero, overflows with minBound/-1."
+      within: []
+    - name: quotRem
+      message: "Partial: fails on division by zero, overflows with minBound/-1."
+      within: []
+    - name: GHC.Enum.pred
+      message: "Partial function. Can fail at minBound."
+      within: []
+    - name: Prelude.pred
+      message: "Partial function. Can fail at minBound."
+      within: []
+    - name: GHC.Enum.succ
+      message: "Partial function. Can fail at maxBound."
+      within: []
+    - name: Prelude.succ
+      message: "Partial function. Can fail at maxBound."
+      within: []
+    - name: GHC.Enum.toEnum
+      message: "Partial function. Use bounded checks instead."
+      within: []
+    - name: Prelude.toEnum
+      message: "Partial function. Use bounded checks instead."
+      within: []
+
+    # Errors and abrupt termination.
+    - name: Prelude.error
+      message: "Use proper error handling instead."
+      within: [Licensure.Literals, Licensure.Store.Literals]
+    - name: errorWithoutStackTrace
+      message: "Use proper error handling instead."
+      within: []
+    - name: throw
+      message: "Don't throw from pure code. Use 'throwIO' instead."
+      within: []
+    - name: System.Exit.exitWith
+      message: "Abrupt termination. Use 'die' with a message instead."
+      within: []
+    - name: System.Exit.exitFailure
+      message: "Abrupt termination. Use 'die' with a message instead."
+      within: []
+
+    # Unsafe.
+    - name: unsafePerformIO
+      message: "Unsafe. Avoid unless absolutely necessary."
+      within: []
+    - name: unsafeDupablePerformIO
+      message: "Unsafe. Avoid unless absolutely necessary."
+      within: []
+    - name: unsafeInterleaveIO
+      message: "Unsafe lazy IO. Avoid unless absolutely necessary."
+      within: []
+    - name: unsafeCoerce
+      message: "Unsafe. Avoid unless absolutely necessary."
+      within: []
+
+    # Space leaks and lazy IO.
+    - name: foldl
+      message: "Lazy accumulator causes space leaks. Use 'foldl'' instead."
+      within: []
+    - name: Data.Foldable.foldMap
+      message: "Lazy accumulator causes space leaks. Use 'foldMap'' instead."
+      within: []
+    - name: Prelude.foldMap
+      message: "Lazy accumulator causes space leaks. Use 'foldMap'' instead."
+      within: []
+    - name: modifyIORef
+      message: "Lazy; causes space leaks. Use 'modifyIORef'' instead."
+      within: []
+    - name: System.IO.hGetContents
+      message: "Lazy IO. Read strictly with ByteString/Text instead."
+      within: []
+    - name: Data.Text.IO.readFile
+      message: "Guesses the encoding and reads lazily. Use ByteString.readFile and decode explicitly."
+      within: []
+    - name: Data.Text.Encoding.decodeUtf8
+      message: "Throws on invalid UTF-8. Use 'decodeUtf8'' or 'decodeUtf8Lenient' instead."
+      within: []
+
+    # Confusing.
+    - name: either
+      message: "Confusing. Use an explicit case-match on the 'Either' instead."
+      within: []
+    - name: nub
+      message: "O(n^2). Use 'nubOrd' from Data.Containers.ListUtils or a 'Set' instead."
+      within: []
+    - name: "return"
+      message: "Deprecated. Use 'pure' instead."
+      within: []
+    - name: fromIntegral
+      message: "Polymorphic conversion can silently overflow or truncate. Use a monomorphic conversion."
+      within: []
+
+    # Debugging leftovers.
+    - name: trace
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: traceShow
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: traceShowId
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: traceM
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: traceShowM
+      message: "Debugging only. Remove before committing."
+      within: []
+
+    # Testing.
+    - name: Test.QuickCheck.generate
+      message: "Use 'forAllValid' instead: generate a property-test input, not a one-off random value."
+      within: []
+    - name: "==>"
+      message: "Don't filter iterations; bake the precondition into the generator instead."
+      within: []
+    - name: "==="
+      message: "Use 'shouldBe' instead, for an exact and readable assertion."
+      within: []
+
+    # The rest of haskell-dangerous-functions.
+    - name: unsafeFixIO
+      message: "Unsafe. Avoid unless absolutely necessary."
+      within: []
+    - name: forkIO
+      message: "Very hard to get right. Use the async library instead."
+      within: []
+    - name: forkProcess
+      message: "Mostly impossible to get right. Rethink what you are doing."
+      within: []
+    - name: undefined
+      message: "Purposely fails. Deal with errors appropriately instead."
+      within: []
+    - name: Data.List.genericLength
+      message: "Polymorphic result type that can silently overflow."
+      within: []
+    - name: GHC.Enum.fromEnum
+      message: "Does not do what you think it does."
+      within: []
+    - name: Prelude.fromEnum
+      message: "Does not do what you think it does."
+      within: []
+    - name: GHC.Enum.enumFrom
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFrom
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: GHC.Enum.enumFromThen
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFromThen
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: GHC.Enum.enumFromTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFromTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: GHC.Enum.enumFromThenTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: Prelude.enumFromThenTo
+      message: "Does not do what you think it does, depending on the type."
+      within: []
+    - name: unless
+      message: "Really confusing. Use 'when' instead."
+      within: []
+    - name: Data.Foldable.sum
+      message: "Lazy accumulator causes space leaks."
+      within: []
+    - name: Prelude.sum
+      message: "Lazy accumulator causes space leaks."
+      within: []
+    - name: Data.Foldable.product
+      message: "Lazy accumulator causes space leaks."
+      within: []
+    - name: Prelude.product
+      message: "Lazy accumulator causes space leaks."
+      within: []
+    - name: realToFrac
+      message: "Does unexpected things. See https://github.com/NorfairKing/haskell-WAT#real-double"
+      within: []
+    - name: "Data.Ratio.%"
+      message: "Constructs rationals, which is either wrong or a bad idea."
+      within: []
+    - name: System.IO.putChar
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.putChar
+      message: "Don't use String for command-line output."
+      within: []
+    - name: System.IO.putStr
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.putStr
+      message: "Don't use String for command-line output."
+      within: []
+    - name: System.IO.putStrLn
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.putStrLn
+      message: "Don't use String for command-line output."
+      within: []
+    - name: System.IO.print
+      message: "Don't use String for command-line output."
+      within: []
+    - name: Prelude.print
+      message: "Don't use String for command-line output."
+      within: []
+    - name: System.IO.getChar
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.getChar
+      message: "Don't use String for command-line input."
+      within: []
+    - name: System.IO.getLine
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.getLine
+      message: "Don't use String for command-line input."
+      within: []
+    - name: System.IO.getContents
+      message: "Lazy IO, and String for command-line input."
+      within: []
+    - name: Prelude.getContents
+      message: "Lazy IO, and String for command-line input."
+      within: []
+    - name: System.IO.interact
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.interact
+      message: "Don't use String for command-line input."
+      within: []
+    - name: System.IO.readIO
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.readIO
+      message: "Don't use String for command-line input."
+      within: []
+    - name: System.IO.readLn
+      message: "Don't use String for command-line input."
+      within: []
+    - name: Prelude.readLn
+      message: "Don't use String for command-line input."
+      within: []
+    - name: System.IO.readFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: Prelude.readFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: System.IO.writeFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: Prelude.writeFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: System.IO.appendFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: Prelude.appendFile
+      message: "Don't use String to interact with files."
+      within: []
+    - name: Data.Text.IO.Lazy.readFile
+      message: "Guesses the encoding and reads lazily. Use ByteString.readFile and decode explicitly."
+      within: []
+    - name: fromInteger
+      message: "Polymorphic conversion can silently overflow or truncate. Use a monomorphic conversion."
+      within: []
+
+    # The further rules of its author's other projects.
+    - name: foldr
+      message: "foldr is rarely what you want; use foldl' (or Data.List.find / maximum). For a genuine right-to-left fold, use the strict Data.Foldable.foldr'."
+      within: []
+    - name: reverse
+      message: "Reversing to reach the end of a list means 'last'; say that instead. Reversing an accumulator is fine when nothing reads it before it is finished, and wants a 'Seq' when something does. If reverse is the right function here after all, add an exception to this rule and say why."
+      within: []
+    - name: async
+      message: "Unsupervised: the spawned thread can outlive its parent and leak, and its exceptions are silently dropped unless waited on. Use 'concurrently', 'race', or 'withAsync' instead."
+      within: []
+    - name: atomicModifyIORef
+      message: "Lazy; causes space leaks. Use 'atomicModifyIORef'' instead."
+      within: []
+    - name: [logDebugN, logInfoN, logWarnN, logErrorN]
+      message: "Use the functions of Control.Monad.Logger.CallStack instead."
+      within: []
+    - name: [traceId, traceWith, traceShowWith, traceStack, traceIO, putTraceMsg]
+      message: "Debugging only. Remove before committing."
+      within: []
+    - name: "Data.IntMap.!"
+      message: "Partial. Use 'IntMap.lookup' or 'IntMap.findWithDefault' instead."
+      within: []
+    - name: "Data.IntMap.Strict.!"
+      message: "Partial. Use 'IntMap.lookup' or 'IntMap.findWithDefault' instead."
+      within: []
+    - name: [Data.Map.findMin, Data.Map.Strict.findMin]
+      message: "Partial. Use 'Map.lookupMin' instead."
+      within: []
+    - name: [Data.Map.findMax, Data.Map.Strict.findMax]
+      message: "Partial. Use 'Map.lookupMax' instead."
+      within: []
+    - name: Data.Set.findMin
+      message: "Partial. Use 'Set.lookupMin' instead."
+      within: []
+    - name: Data.Set.findMax
+      message: "Partial. Use 'Set.lookupMax' instead."
+      within: []
+    - name: ["Data.Vector.!", Data.Vector.head, Data.Vector.last]
+      message: "Partial. Use 'Vector.!?' or pattern matching instead."
+      within: []
+    - name: [Data.Vector.unsafeIndex, unsafeShiftL, unsafeShiftR]
+      message: "Unsafe; no bounds check."
+      within: []
+    - name: Data.Text.Lazy.IO.hGetContents
+      message: "Lazy IO. Use strict 'Data.Text.IO.hGetContents' instead."
+      within: []
+    - name: System.Environment.getEnv
+      message: "Throws if the variable is unset. Use 'lookupEnv' instead."
+      within: []
+    - name: System.Exit.exitSuccess
+      message: "Abrupt termination. Restrict to executable entry points."
+      within: []
+    - name: "Prelude.^"
+      message: "Partial on a negative exponent."
+      within: []
+
+# Ad-hoc polymorphic functions that must carry a visible type application, so a
+# silent change to the inferred type cannot change behaviour unnoticed.
+# 'typeApplications' needs the patched hlint of flake.nix.
+- functions:
+    - name: show
+      typeApplications: required
+- functions:
+    - name: ppShow
+      typeApplications: required
+# Only require the type application in library code; tests may use bare 'show'.
+- ignore:
+    name: "Use visible type application"
+    within:
+      - '**.*Spec'
+      - '**.*TestUtils'
+
+- extensions:
+    - name: DeriveAnyClass
+      message: "Can produce unexpected runtime behavior. Use explicit instances or DerivingVia."
+      within: []
+    - name: DisambiguateRecordFields
+      message: "Causes confusion. Use qualified imports or hiding instead."
+      within: []
+    - name: DuplicateRecordFields
+      message: "Causes ambiguous field access. Use unique field names."
+      within: []
+    - name: NamedFieldPuns
+      message: "Reduces clarity. Use explicit record field syntax."
+      within: []
+    - name: TupleSections
+      message: "Reduces clarity. Use explicit lambdas or functions."
+      within: []
+    - name: OverloadedLabels
+      message: "Not used in this codebase."
+      within: []

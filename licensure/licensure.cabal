@@ -1,0 +1,105 @@
+cabal-version: 1.12
+
+-- This file has been generated from package.yaml by hpack version 0.38.3.
+--
+-- see: https://github.com/sol/hpack
+
+name:           licensure
+version:        0.0.0.0
+synopsis:       Check that what a set of Nix packages distributes may be distributed
+description:    Check the licenses of everything a set of Nix packages distributes against a policy, and write what a licenses page needs to list.
+                .
+                For more info, see <https://github.com/NorfairKing/licensure the readme>.
+category:       Nix
+homepage:       https://github.com/NorfairKing/licensure#readme
+bug-reports:    https://github.com/NorfairKing/licensure/issues
+author:         Tom Sydney Kerckhove
+maintainer:     syd@cs-syd.eu
+copyright:      Copyright (c) 2026 Tom Sydney Kerckhove
+license:        MIT
+license-file:   LICENSE
+build-type:     Simple
+extra-source-files:
+    LICENSE
+    CHANGELOG.md
+
+source-repository head
+  type: git
+  location: https://github.com/NorfairKing/licensure
+
+library
+  exposed-modules:
+      Licensure
+      Licensure.Cabal
+      Licensure.Cargo
+      Licensure.Changes
+      Licensure.Derivation
+      Licensure.Fulfil
+      Licensure.Fulfilments
+      Licensure.Ghc
+      Licensure.License
+      Licensure.License.Advertising
+      Licensure.License.Apache
+      Licensure.License.Content
+      Licensure.License.Exception
+      Licensure.License.GPL
+      Licensure.License.LGPL
+      Licensure.License.Obligation
+      Licensure.License.Permissive
+      Licensure.License.Strong
+      Licensure.License.Weak
+      Licensure.LicenseExpression
+      Licensure.LicenseName
+      Licensure.Licenses
+      Licensure.Loader
+      Licensure.Manifest
+      Licensure.Name
+      Licensure.Notice
+      Licensure.Obligation
+      Licensure.Obligations
+      Licensure.OptParse
+      Licensure.Origin
+      Licensure.Owe
+      Licensure.Policy
+      Licensure.Run
+      Licensure.Scan
+      Licensure.Source
+      Licensure.SourcePath
+  other-modules:
+      Paths_licensure
+  hs-source-dirs:
+      src/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages
+  build-depends:
+      Cabal-syntax
+    , aeson
+    , autodocodec
+    , base >=4.7 && <5
+    , base16-bytestring
+    , base64-bytestring
+    , bytestring
+    , containers
+    , licensure-store
+    , opt-env-conf
+    , path
+    , path-io
+    , text
+    , time
+    , validity
+    , validity-containers
+    , validity-path
+    , validity-text
+    , validity-time
+  default-language: Haskell2010
+
+executable licensure
+  main-is: Main.hs
+  other-modules:
+      Paths_licensure
+  hs-source-dirs:
+      app/
+  ghc-options: -Wall -Wincomplete-uni-patterns -Wincomplete-record-updates -Wpartial-fields -Widentities -Wredundant-constraints -Wcpp-undef -Wunused-packages -threaded -rtsopts
+  build-depends:
+      base >=4.7 && <5
+    , licensure
+  default-language: Haskell2010

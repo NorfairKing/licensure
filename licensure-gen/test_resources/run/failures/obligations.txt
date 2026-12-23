@@ -1,0 +1,4 @@
+systemLibraries."libcuda.so.1": nothing needs it from outside the search path of the dynamic loader any more, so it can go.
+/nix/store/h-a/lib/liba.so is loaded, but is not an ELF file of the runtime closure that the dynamic loader can load.
+acts.release.extraRoots: no output of /nix/store/h-tool-1.drv is in the runtime closure of the act any more, so it changes nothing for the act and can go.
+vendoring: its dependencies are vendored in one derivation without their licenses, which licensure cannot see into, so say in its opaque how they are accounted for, such as by extraParts.

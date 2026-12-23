@@ -1,0 +1,10 @@
+[
+  {
+    "staticArchive": true,
+    "storePath": "/nix/store/h-app"
+  },
+  {
+    "staticArchive": false,
+    "storePath": "/nix/store/h-empty"
+  }
+]

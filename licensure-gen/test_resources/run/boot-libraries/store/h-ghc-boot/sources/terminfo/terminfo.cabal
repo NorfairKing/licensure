@@ -1,0 +1,4 @@
+cabal-version: 2.4
+name: terminfo
+version: 1
+library

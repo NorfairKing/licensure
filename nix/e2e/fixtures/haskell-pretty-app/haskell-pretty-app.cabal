@@ -1,0 +1,10 @@
+cabal-version: 2.4
+name: haskell-pretty-app
+version: 0
+license: MIT
+build-type: Simple
+
+executable haskell-pretty-app
+  main-is: Main.hs
+  default-language: Haskell2010
+  build-depends: base, aeson, aeson-pretty, bytestring

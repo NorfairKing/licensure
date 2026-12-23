@@ -1,0 +1,4 @@
+Error in $.parts[0].chosenFrom: 
+  Previous branch failure: Error in $.and: An AND or an OR needs at least two operands.
+  Previous branch failure: Error in $: key "or" not found
+parsing Text failed, expected String, but encountered Object

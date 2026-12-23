@@ -1,0 +1,9 @@
+diff --git a/ext/lib b/ext/lib
+index eeeeeee..eeeeeee 120000
+--- a/ext/lib
++++ b/ext/lib
+@@ -1 +1 @@
+-old
+\ No newline at end of file
++new
+\ No newline at end of file

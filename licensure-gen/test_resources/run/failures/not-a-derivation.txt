@@ -1,0 +1,1 @@
+/nix/store/h-a.drv is not a derivation licensure can read.

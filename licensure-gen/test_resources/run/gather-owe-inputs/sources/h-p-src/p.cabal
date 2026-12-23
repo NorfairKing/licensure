@@ -1,0 +1,6 @@
+cabal-version: 2.4
+name: p
+version: 1
+executable p
+  main-is: Main.hs
+  c-sources: p.c

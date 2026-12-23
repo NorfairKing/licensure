@@ -1,0 +1,4 @@
+exit 1
+libbsd4: it owes recipients its acknowledgement in advertising that mentions what it does (BSD-4-Clause, condition 3), which cannot be met: no licenses page can meet it, so say whether we do in policy.acknowledgesInAdvertising, which nix/licenses.nix documents.
+libbsd4: it owes recipients that the names its license reserves are not used to endorse or promote what holds it without permission (BSD-4-Clause, condition 4), which cannot be met: no licenses page can meet it, so say whether we do in policy.endorsesWithReservedNames, which nix/licenses.nix documents.
+

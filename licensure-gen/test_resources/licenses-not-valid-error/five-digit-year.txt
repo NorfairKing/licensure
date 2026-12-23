@@ -1,0 +1,10 @@
+Licenses
+ \ licensesStatic
+  \ The element at index 0 in the list
+   \ Part
+    \ partChanges
+     \ The 'Just'
+      \ Changes
+       \ changesDate
+        \ The 'Just'
+         \ Violated: Its year has four digits

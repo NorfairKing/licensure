@@ -1,0 +1,964 @@
+{
+    "metByDefault": [
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "glibc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "glibc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "glibc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "hello",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "hello",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "hello",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "gnulib",
+            "obligation": "no-further-restrictions",
+            "part": "hello",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "gnulib",
+            "obligation": "no-conflicting-obligations",
+            "part": "hello",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "gnulib",
+            "obligation": "build-scripts",
+            "part": "hello",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "libidn2",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "libidn2",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "libidn2",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "no-further-restrictions",
+            "part": "libidn2",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "no-conflicting-obligations",
+            "part": "libidn2",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "Gnulib",
+            "obligation": "build-scripts",
+            "part": "libidn2",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "libunistring",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "libunistring",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "libunistring",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "obligation": "runtime-notices",
+            "part": "xgcc",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "runtime-notices",
+            "part": "xgcc",
+            "setting": "showsRuntimeNotices"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "cp-demangle from libiberty",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "no-further-restrictions",
+            "part": "xgcc",
+            "setting": "imposesFurtherRestrictions"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "no-conflicting-obligations",
+            "part": "xgcc",
+            "setting": "isBoundByConflictingObligations"
+        },
+        {
+            "audience": "users",
+            "code": "soft-fp from the GNU C Library",
+            "obligation": "build-scripts",
+            "part": "xgcc",
+            "setting": "publishesBuildScripts"
+        }
+    ],
+    "parts": [
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/bvvmjkdaw8wghc8mglhfm25zmr57fhg5-gcc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "gcc",
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "eligible-compilation"
+                ]
+            },
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
+            ],
+            "use": "static",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu"
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database"
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "changes-dated",
+                            "changed-files",
+                            "changes-licensed"
+                        ]
+                    }
+                }
+            ],
+            "version": "16.2.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/h27zd5l0ph0w6az8l74xw4ffqx8idpgr-glibc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-2.0-or-later"
+            ],
+            "name": "glibc",
+            "overridden": [
+                {
+                    "reason": "Its LICENSES file carries the notices of the code of others it holds, but for the copyright of the Internet Systems Consortium on its resolver, and those of the authors of the binary64 functions of CORE-MATH in libm that its notice for the binary32 ones of CORE-MATH does not name.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-dated",
+                    "changed-files",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-N/YA8r7zxegwAUcFlWiyouQKetbMxlzpQlVtSUKcxmc=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/glibc/glibc-2.44.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/jq00nlpdcxgcj5xwx25jibn61a611234-glibc-2.44.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/2.44-master.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/f7g7ycqbpvlwdc6gzlzgkdsczbfbvx5p-2.44-master.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/pyrilqws1mgmdh6x5i3aj1c1xa53hb6r-nix-locale-archive.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-cache.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/43lp683anlywwy1m6rv0mrw9m2iv681q-dont-use-system-ld-so-cache.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/dont-use-system-ld-so-preload.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/mnglr8rr7nl444h7p50ysyq8qd0fm1lm-dont-use-system-ld-so-preload.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix_path_attribute_in_getconf.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/llr530f1l6c470xkl2w80k2kkfqddmpm-fix_path_attribute_in_getconf.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/fix-x64-abi.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7kw224hdyxd7115lrqh9a4dv2x8msq2s-fix-x64-abi.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/nix-nss-open-files.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/jzyh2wkk6dvv1rxj2skhly6izqsaf6im-nix-nss-open-files.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/ywdz7fsdiff19745v59snscar3qsgd79-0001-Revert-Remove-all-usage-of-BASH-or-BASH-in-installed.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/reenable_DT_HASH.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/sj0qllprnrmk1cqnnk57vvn2cqgjynbx-reenable_DT_HASH.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0001-localedata-allow-reproducible-parallel-install-of-lo.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/f1qmmr4f6mi99xr5bvfrqmynjx9j038p-0001-localedata-allow-reproducible-parallel-install-of-lo.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/glibc/0002-Makeconfig-make-inst_complocaledir-overridable.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/62qh08ij1zvw5lxj69n98lzv0byda0di-0002-Makeconfig-make-inst_complocaledir-overridable.patch"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "ISC"
+                    ],
+                    "name": "The resolver of BIND",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "The binary64 math of CORE-MATH",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.44"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "GPL-3.0-or-later"
+            ],
+            "name": "hello",
+            "overridden": [
+                {
+                    "reason": "It compiles in modules of gnulib, under these licenses by their headers, and nothing else of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-DV9gFUOC/uELEUocNOeF2LH0kgc64tOm97FHaHs2aqA=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/hello/hello-2.12.3.tar.gz",
+                                "https://ftp.nluug.nl/pub/gnu/hello/hello-2.12.3.tar.gz",
+                                "https://mirrors.kernel.org/gnu/hello/hello-2.12.3.tar.gz",
+                                "https://mirror.ibcp.fr/pub/gnu/hello/hello-2.12.3.tar.gz",
+                                "https://mirror.dogado.de/gnu/hello/hello-2.12.3.tar.gz",
+                                "https://mirror.tochlab.net/pub/gnu/hello/hello-2.12.3.tar.gz",
+                                "https://ftp.gnu.org/pub/gnu/hello/hello-2.12.3.tar.gz",
+                                "ftp://ftp.funet.fi/pub/mirrors/ftp.gnu.org/gnu/hello/hello-2.12.3.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/wj7phsmi7ncidl8k00p489krqss7n9sd-hello-2.12.3.tar.gz"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "GPL-3.0-or-later",
+                        "LGPL-3.0-or-later",
+                        "LGPL-2.1-or-later",
+                        "LGPL-2.0-or-later"
+                    ],
+                    "name": "gnulib",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.12.3"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libidn2",
+            "overridden": [
+                {
+                    "reason": "Its library, in its out output, is LGPL-3.0-or-later or GPL-2.0-or-later, at the recipient's choice; its program, under GPL-3.0-or-later, is in its bin output.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "Its library compiles in Costello's Punycode sample code and parts of Gnulib.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-9VeRG/YXFiHh9y/zX1sYJbs1tS7UUyXc3ukx5dPAeHo=",
+                            "urls": [
+                                "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/9dcs318zy7jbxz8kfdjnxd1c6s1xd2vy-libidn2-2.3.8.tar.gz"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "LicenseRef-Costello-Punycode"
+                    ],
+                    "name": "Punycode by Adam M. Costello",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later"
+                    ],
+                    "name": "Gnulib",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "2.3.8"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "LGPL-3.0-or-later"
+            ],
+            "name": "libunistring",
+            "overridden": [
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "source",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-6CZksXAGTmIzGWISayWdRS1Tsie7SpOrIAQNhG/sAdg=",
+                            "urls": [
+                                "https://ftpmirror.gnu.org/libunistring/libunistring-1.4.2.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/l6b9nvw7fhknbn8f4g7zgglg5y2cf5ki-libunistring-1.4.2.tar.gz"
+                }
+            ],
+            "use": "shipped",
+            "version": "1.4.2"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/kj94g5705vpqz9d671hw01f9pnaqpirh-xgcc-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "GPL-3.0-or-later WITH GCC-exception-3.1"
+            ],
+            "name": "xgcc",
+            "overridden": [
+                {
+                    "reason": "Its runtime is covered by the GCC Runtime Library Exception.",
+                    "what": "licenses"
+                },
+                {
+                    "reason": "libstdc++ compiles in fast_float, Ryu, the STL of HP and SGI, the tz database and libiberty's cp-demangle, and libgcc_s soft-fp, as their build files and the built libraries' symbols show.",
+                    "what": "vendored"
+                },
+                {
+                    "reason": "libgcc and its start files are compiled into every program it compiles.",
+                    "what": "use"
+                }
+            ],
+            "owedTo": {
+                "users": [
+                    "notice",
+                    "changes-marked",
+                    "changes-dated",
+                    "source",
+                    "runtime-notices",
+                    "no-further-restrictions",
+                    "no-conflicting-obligations",
+                    "changes-licensed",
+                    "build-scripts"
+                ]
+            },
+            "source": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-5nOOKVl/czJwcxqpBgDzf/3ARQed/CfsfoGSzIEIXD4=",
+                            "urls": [
+                                "https://mirrorservice.org/sites/sourceware.org/pub/gcc/releases/gcc-16.2.0/gcc-16.2.0.tar.xz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/chw5kxp89wq3wkc37f6fr8wiw4yc7paj-gcc-16.2.0.tar.xz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/gcc-12-no-sys-dirs.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9577hmdlmhki67cg8ar85cvidyg7xr7p-gcc-12-no-sys-dirs.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/no-sys-dirs-riscv.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/7x6bimj6ipi6ag859gi2fc6by87x37j7-no-sys-dirs-riscv.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/13/mangle-NIX_STORE-in-__FILE__.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/xpplvxiwb4li2qd5nvhyd2mngrpna0ya-mangle-NIX_STORE-in-__FILE__.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/ppc-musl.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/632b0y5mkcdwbsw2g3xh5qznw2vv5axr-ppc-musl.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/cfi_startproc-reorder-label-14-1.diff",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/3cj8qm3xjz1g5f7qnnxlc95i9imkicbk-cfi_startproc-reorder-label-14-1.diff"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/patches/16/loongarch-fix-miscompile-of-both_non_zero.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/dkxrwjh0a5sdzzhz0syswy6mv8zzbp34-loongarch-fix-miscompile-of-both_non_zero.patch"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/compilers/gcc/ng/16/libgomp/uid-buffer-size.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/9b5n5vd3cf9v9yvqzfa52i4awnwy9w7m-uid-buffer-size.patch"
+                }
+            ],
+            "use": "shipped",
+            "vendored": [
+                {
+                    "licenses": [
+                        "MIT"
+                    ],
+                    "name": "fast_float",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "BSL-1.0"
+                    ],
+                    "name": "Ryu"
+                },
+                {
+                    "licenses": [
+                        "LicenseRef-HP-SGI-STL"
+                    ],
+                    "name": "The STL of HP and SGI",
+                    "owedTo": {
+                        "users": [
+                            "notice"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "publicDomain"
+                    ],
+                    "name": "The tz database"
+                },
+                {
+                    "licenses": [
+                        "GPL-2.0-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "cp-demangle from libiberty",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "runtime-notices",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                },
+                {
+                    "licenses": [
+                        "LGPL-2.1-or-later WITH GCC-exception-2.0"
+                    ],
+                    "name": "soft-fp from the GNU C Library",
+                    "owedTo": {
+                        "users": [
+                            "notice",
+                            "changes-dated",
+                            "changed-files",
+                            "source",
+                            "no-further-restrictions",
+                            "no-conflicting-obligations",
+                            "changes-licensed",
+                            "build-scripts"
+                        ]
+                    }
+                }
+            ],
+            "version": "16.2.0"
+        },
+        {
+            "acts": [
+                "release"
+            ],
+            "changes": [
+                "/nix/store/kv7wr58aiq0ksf0zvi9na0fvkvrkqswx-zlib-changes"
+            ],
+            "form": "object",
+            "kind": "other",
+            "licenses": [
+                "Zlib"
+            ],
+            "name": "zlib",
+            "overridden": [
+                {
+                    "what": "cSources"
+                },
+                {
+                    "reason": "Its source holds no code of other projects.",
+                    "what": "vendored"
+                }
+            ],
+            "source": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz",
+            "sources": [
+                {
+                    "origin": {
+                        "fetched": {
+                            "hash": "sha256-At0Vl4NnenScBK290CtVuKK8x+BU9Rt2tUkZmpFq1YQ=",
+                            "urls": [
+                                "https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz"
+                            ]
+                        }
+                    },
+                    "path": "/nix/store/0sigm30gxm8bxs90wk4mgq5h3wjhv4a8-zlib-1.4.tar.gz"
+                },
+                {
+                    "origin": {
+                        "nixpkgs": {
+                            "path": "pkgs/development/libraries/zlib/mingw-shared.patch",
+                            "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+                        }
+                    },
+                    "path": "/nix/store/28hg7v3lmbl7bpddfc5gzpxxph79lism-mingw-shared.patch"
+                }
+            ],
+            "use": "shipped",
+            "version": "1.4"
+        }
+    ]
+}

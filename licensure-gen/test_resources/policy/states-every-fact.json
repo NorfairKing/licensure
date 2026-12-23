@@ -1,0 +1,18 @@
+{
+  "acknowledgesInAdvertising": true,
+  "acknowledgesInMaterials": false,
+  "distributesParserGenerator": false,
+  "endorsesWithReservedNames": true,
+  "givesInstallationInformation": true,
+  "givesObjectFiles": false,
+  "imposesFurtherRestrictions": true,
+  "isBoundByConflictingObligations": false,
+  "isCompiledByGplCompatibleSoftware": false,
+  "labelsModifiedAsOriginal": false,
+  "offersChangesUnderPartLicenses": true,
+  "permitsModifyingOurs": false,
+  "permitsRedistributingOurSource": true,
+  "publishesBuildScripts": false,
+  "sellsPartsAlone": true,
+  "showsRuntimeNotices": "includingThoseLicensesAsk"
+}

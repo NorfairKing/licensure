@@ -1,0 +1,2 @@
+acts.sold.to: it names costumers but there is no such audience, so say who they are in audiences, or name one that is there.
+audiences.donors: no act gives to it, so it is owed nothing, which most likely means it is misspelt; name it in the to of the acts that give to it.

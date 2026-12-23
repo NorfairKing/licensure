@@ -1,0 +1,1 @@
+/* Public domain by Andrew M. */

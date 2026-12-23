@@ -1,0 +1,4 @@
+cabal-version: 2.4
+name: lib2
+version: 1
+library

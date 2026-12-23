@@ -1,0 +1,9 @@
+File: libx.a(a.o)
+ELF Header:
+  Class:                             ELF64
+  Machine:                           Advanced Micro Devices X86-64
+
+File: libx.a(b.o)
+ELF Header:
+  Class:                             ELF32
+  Machine:                           Intel 80386

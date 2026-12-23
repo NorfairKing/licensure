@@ -1,0 +1,6 @@
+--- a/tool.c
++++ b/tool.c
+@@ -1,2 +1,2 @@
+ #include <stdio.h>
+-int main(void) { puts("tool"); return 0; }
++int main(void) { puts("patched tool"); return 0; }

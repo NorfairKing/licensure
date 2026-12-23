@@ -1,0 +1,3 @@
+exit 1
+contributed-linker: it asks that the whole of what it is compiled or loaded into is offered under GPL-3.0-only, but libstatic is compiled or loaded into that too, under MPL-2.0-no-copyleft-exception, which may not be: no clause of MPL-2.0-no-copyleft-exception permits that.
+

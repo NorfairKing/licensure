@@ -1,0 +1,270 @@
+{
+  "dynamic": [
+    {
+      "changes": {
+        "date": "2026-11-30",
+        "files": [
+          "elf/dl-load.c",
+          "nscd/nscd.h"
+        ]
+      },
+      "kind": "other",
+      "licenses": [
+        "LGPL-2.1-or-later"
+      ],
+      "name": "glibc",
+      "sources": [
+        {
+          "name": "glibc-2.42.tar.xz",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-0VbVTzMw6sKdEvLlxbIvLR4yy2B1N+1MPXkFz49SOgQ=",
+              "urls": [
+                "https://ftpmirror.gnu.org/glibc/glibc-2.42.tar.xz",
+                "https://ftp.gnu.org/pub/gnu/glibc/glibc-2.42.tar.xz"
+              ]
+            }
+          }
+        },
+        {
+          "name": "nix-locale-archive.patch",
+          "origin": {
+            "nixpkgs": {
+              "path": "pkgs/development/libraries/glibc/nix-locale-archive.patch",
+              "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+            }
+          }
+        },
+        {
+          "name": "glibc-changes",
+          "origin": {
+            "edits": "--- a/nscd/nscd.h\n+++ b/nscd/nscd.h\n@@ -1 +1 @@\n-#define _PATH_NSCDPID \"/var/run/nscd/nscd.pid\"\n+#define _PATH_NSCDPID \"/run/nscd/nscd.pid\"\n"
+          }
+        }
+      ],
+      "text": "GNU LESSER GENERAL PUBLIC LICENSE",
+      "vendored": []
+    }
+  ],
+  "embedded": [
+    {
+      "kind": "other",
+      "licenses": [
+        "MIT"
+      ],
+      "name": "bulma",
+      "text": "Copyright (c) 2023 Jeremy Thomas",
+      "vendored": []
+    }
+  ],
+  "served": [
+    {
+      "kind": "other",
+      "licenses": [
+        "MIT"
+      ],
+      "name": "alpinejs",
+      "text": "Copyright (c) 2019-2021 Caleb Porzio and contributors",
+      "vendored": []
+    }
+  ],
+  "shipped": [
+    {
+      "changes": {
+        "date": "2026-11-30"
+      },
+      "kind": "other",
+      "licenses": [
+        "GPL-3.0-or-later"
+      ],
+      "name": "bash",
+      "sources": [
+        {
+          "name": "bash-5.3.tar.gz",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-DVzYaWX4aaJs9k9Lcb57lvkKO6iz104n6OnZ1VUPMbo=",
+              "urls": [
+                "https://ftpmirror.gnu.org/bash/bash-5.3.tar.gz"
+              ]
+            }
+          }
+        },
+        {
+          "name": "bash53-001",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-H2CENDZK+GubRciw6j+zsWX7gw0naX5s38esF97jKH8=",
+              "urls": [
+                "https://ftpmirror.gnu.org/bash/bash-5.3-patches/bash53-001"
+              ]
+            }
+          }
+        },
+        {
+          "name": "reverted.diff",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-oC+bRjEHixv1QEFO9XAm4HHOwoiT+NkhknKGPydnZ5E=",
+              "postFetch": "filterdiff --clean \"$out\" > \"$tmpfile\"\ninterdiff \"$tmpfile\" /dev/null > \"$out\"\n",
+              "urls": [
+                "https://git.savannah.gnu.org/cgit/bash.git/patch/?id=0000000"
+              ]
+            }
+          }
+        }
+      ],
+      "text": "GNU GENERAL PUBLIC LICENSE",
+      "vendored": []
+    },
+    {
+      "changes": {
+        "date": "2026-11-30",
+        "diff": "--- a/Configure\n+++ b/Configure\n@@ -1 +1 @@\n-#! /bin/sh\n+#! /nix/store/eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee-bash-5.3p9/bin/sh\n"
+      },
+      "kind": "other",
+      "licenses": [
+        "Artistic-2.0"
+      ],
+      "name": "perl",
+      "sources": [
+        {
+          "name": "source",
+          "origin": {
+            "git": {
+              "hash": "sha256-8uQSnHqAj1D9Mm4dDmN4XoYblxBy3Ihc7LTxsfBNvcU=",
+              "repository": "https://github.com/Perl/perl5.git",
+              "revision": "v5.40.0"
+            }
+          }
+        }
+      ],
+      "text": "The Artistic License 2.0",
+      "vendored": []
+    },
+    {
+      "changes": {
+        "date": "2026-11-30",
+        "summary": "Applied no-ldconfig.patch."
+      },
+      "kind": "other",
+      "licenses": [
+        "Python-2.0"
+      ],
+      "name": "python3",
+      "sources": [
+        {
+          "name": "Python-3.13.9.tar.xz",
+          "origin": {
+            "fetched": {
+              "urls": [
+                "https://www.python.org/ftp/python/3.13.9/Python-3.13.9.tar.xz"
+              ]
+            }
+          }
+        },
+        {
+          "name": "no-ldconfig.patch",
+          "origin": {
+            "nixpkgs": {
+              "path": "pkgs/development/interpreters/python/cpython/3.13/no-ldconfig.patch",
+              "revision": "4d32be5ef474bfdd57d7074c70e61e1f029b62af"
+            }
+          }
+        }
+      ],
+      "text": "PYTHON SOFTWARE FOUNDATION LICENSE VERSION 2",
+      "vendored": []
+    },
+    {
+      "kind": "other",
+      "licenses": [
+        "Zlib"
+      ],
+      "name": "zlib",
+      "text": "Copyright (C) 1995-2024 Jean-loup Gailly and Mark Adler",
+      "vendored": []
+    },
+    {
+      "kind": "other",
+      "licenses": [
+        "Zlib"
+      ],
+      "name": "zlib",
+      "text": "Copyright (C) 1995-2026 Jean-loup Gailly and Mark Adler",
+      "vendored": []
+    }
+  ],
+  "static": [
+    {
+      "kind": "haskell",
+      "licenses": [
+        "BSD-3-Clause"
+      ],
+      "name": "aeson",
+      "text": "Copyright (c) 2011, MailRank, Inc.",
+      "vendored": []
+    },
+    {
+      "kind": "haskell",
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "amazonka-core",
+      "sources": [
+        {
+          "name": "source/lib/amazonka-core",
+          "origin": {
+            "fetched": {
+              "hash": "sha256-ZnB7PSr2pL4+VnKOpybBJdUkBoqo6UUt9hXcCt4OrvE=",
+              "subpath": "lib/amazonka-core",
+              "urls": [
+                "https://github.com/brendanhay/amazonka/archive/2.0.tar.gz"
+              ]
+            }
+          }
+        }
+      ],
+      "text": "Copyright (c) 2013-2023 Brendan Hay",
+      "vendored": []
+    },
+    {
+      "kind": "haskell",
+      "licenses": [
+        "MPL-2.0"
+      ],
+      "name": "amazonka-s3",
+      "sources": [
+        {
+          "name": "source/lib/services/amazonka-s3",
+          "origin": {
+            "git": {
+              "repository": "https://github.com/brendanhay/amazonka.git",
+              "revision": "2.0",
+              "subpath": "lib/services/amazonka-s3"
+            }
+          }
+        }
+      ],
+      "text": "Copyright (c) 2013-2023 Brendan Hay",
+      "vendored": []
+    },
+    {
+      "kind": "haskell",
+      "licenses": [
+        "MIT"
+      ],
+      "name": "libyaml-clib",
+      "text": "Copyright (c) 2015 Kazu Yamamoto",
+      "vendored": [
+        {
+          "licenses": [
+            "MIT"
+          ],
+          "name": "libyaml",
+          "text": "Copyright (c) 2006-2016 Kirill Simonov"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+Error in $: 
+Error in $.showsRuntimeNotices: 
+Both branches of a disjoint union failed: 
+Left:   Error in $: Expected "noneAndNotInteractive" but got "some"
+Right:  Error in $: Both branches of a disjoint union failed: 
+Left:   Error in $: Expected "includingThoseLicensesAsk" but got "some"
+Right:  Error in $: Expected "omittingThoseLicensesAsk" but got "some"
+

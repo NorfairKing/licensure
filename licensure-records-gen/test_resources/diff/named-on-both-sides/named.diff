@@ -1,0 +1,28 @@
+diff --git a/f b/f
+index d00491f..0cfbf08 100644
+--- a/f
++++ b/f
+@@ -1 +1 @@
+-1
++2
+diff --git "a/sp ace/q\"é" "b/sp ace/q\"é"
+new file mode 100644
+index 0000000..3e75765
+--- /dev/null
++++ "b/sp ace/q\"é"	
+@@ -0,0 +1 @@
++new
+diff --git a/x/gone b/x/gone
+deleted file mode 100644
+index 286c5f5..0000000
+--- a/x/gone
++++ /dev/null
+@@ -1 +0,0 @@
+-gone
+diff --git "a/q\"uote" "b/q\"uote"
+deleted file mode 100644
+index 3367afd..0000000
+--- "a/q\"uote"
++++ /dev/null
+@@ -1 +0,0 @@
+-old

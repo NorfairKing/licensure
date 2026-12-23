@@ -1,0 +1,1 @@
+Error in $: Error in $.publishesBuildScripts: expected Bool, but encountered String
