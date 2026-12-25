@@ -18,8 +18,15 @@ let
   cargoMetadataArgs = pkg: attrs:
     let
       setTo = value: if isSet value then toString value else null;
+      # licensure-records takes each option and its value as separate
+      # arguments, as toCommandLineShellGNU, which joins them with =, would not.
+      optionThenValue = optionName: {
+        option = "--${optionName}";
+        sep = null;
+        explicitBool = false;
+      };
     in
-    lib.cli.toGNUCommandLineShell { } {
+    lib.cli.toCommandLineShell optionThenValue {
       target = pkg.stdenv.hostPlatform.rust.rustcTarget;
       subdir = setTo (attrs.buildAndTestSubdir or null);
       cargo-build-features = setTo (attrs.cargoBuildFeatures or null);
