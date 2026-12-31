@@ -11,6 +11,7 @@
 # looks again.
 # One that names each file of a part's own needs none, as any file it does
 # not name fails.
+# Neither does one whose license is not expected to ever change, which says so.
 # What it says about how a part is used only applies where licensure cannot
 # tell otherwise.
 #
@@ -277,8 +278,9 @@ in
     };
     # The configuration of a Linux kernel, generated from its Kconfig, which
     # nixpkgs says no license of.
+    # It is about every version, as neither the license of Linux nor what the
+    # configuration is generated from is expected to ever change.
     linux-config = {
-      versions = [ "6.18.67" ];
       licenses = [ "GPL-2.0-only" ];
       reason = "It is generated from the Kconfig files of Linux, which are under its COPYING, the GPL 2.0 only.";
     };
